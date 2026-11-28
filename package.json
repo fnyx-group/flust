@@ -24,7 +24,7 @@
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
-    "i18next": "^27.2.2",
+    "i18next": "^27.2.3",
     "react": "19.3.0",
     "react-i18next": "^18.0.3",
     "react-native": "0.88.1",
@@ -49,7 +49,7 @@
     "globals": "^17.14.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.15",
-    "knip": "^6.46.1",
+    "knip": "^6.47.0",
     "lefthook": "^2.2.2",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3"
