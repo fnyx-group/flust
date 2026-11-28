@@ -1,68 +1,28 @@
 name: Native builds
 
-# Production builds of both apps, checked like a release. Separate from CI so that editing a pull
-# request's title does not start them again. They also run weekly, so that a runner image change
-# that breaks a build shows before a release. The iOS build runs weekly only. native-manual.yml
-# runs the same builds by hand. Nothing is uploaded: the APK is signed with the template's debug
-# key. See docs/decisions/0037-ci-native-builds.md.
+# Production builds of both apps, checked like a release, run by hand only: on a pull request that
+# touches native code before it is merged, and on the release commit. Nothing is uploaded: the APK
+# is signed with the template's debug key. See docs/decisions/0037-ci-native-builds.md.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  push:
-    branches: [main]
-  schedule:
-    - cron: '41 4 * * 2'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Apps to build
+        type: choice
+        options: [android, ios, both]
+        default: android
 
 permissions: {}
 
+# A new run cancels the previous one of the same platform on the same ref only.
 concurrency:
-  group: native-${{ github.ref }}
+  group: native-${{ inputs.platform }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  native-paths:
-    # A skipped job counts as passed for a required check, while a workflow filtered by paths would
-    # leave it pending, so the builds are skipped here instead. This job must be required too:
-    # when it fails, the builds are skipped.
-    name: native-paths
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      changed: ${{ steps.diff.outputs.changed }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - id: diff
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ $EVENT != pull_request ]]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
-          native=$(grep -E '^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.node-version|app\.json|app\.config\.ts|eas\.json|plugins/|modules/|lists/|scripts/lists/|scripts/build-lists\.ts|scripts/check-(android|ios)-release\.sh|scripts/bundletool\.sh|scripts/(url-schemes|vpn-services)\.awk|licenses/|scripts/licenses/|scripts/(build|update)-licenses\.(ts|sh)|src/features/settings/third-party-licenses\.json|\.github/workflows/native\.yml|\.github/actions/)' <<<"$files" || true)
-          if [[ -n $native ]]; then
-            echo "Native paths changed:"
-            echo "$native"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "No native path changed: the builds are skipped."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-
   android-release:
     name: android-release
-    needs: native-paths
-    if: needs.native-paths.outputs.changed == 'true'
+    if: inputs.platform != 'ios'
     runs-on: ubuntu-latest
     # The four ABIs of the bundle about double the native build of one.
     timeout-minutes: 75
@@ -76,9 +36,8 @@ jobs:
       - uses: ./.github/actions/android-release
 
   ios-build:
-    # The slowest runner, and not a required check: weekly here, and by hand in native-manual.yml.
     name: ios-build
-    if: github.event_name == 'schedule'
+    if: inputs.platform != 'android'
     runs-on: macos-26
     timeout-minutes: 60
     permissions:

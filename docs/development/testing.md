@@ -21,9 +21,9 @@ Three workflows run on pull requests and on `main`. Each job has a timeout and o
   - `audit`: `pnpm audit --prod --audit-level moderate`.
   - `dependency-review`: the dependencies a pull request adds, failing on a moderate or worse advisory.
 - `codeql.yml`: `codeql (javascript-typescript)` and `codeql (actions)`, also weekly.
-- `native.yml`, also weekly ([0037](../decisions/0037-ci-native-builds.md)). `native-manual.yml` runs the same builds by hand on any branch, as `android-release (manual)` and `ios-build (manual)` ([Release](release.md#native-builds-by-hand)). The steps are shared through the composite actions of `.github/actions/`:
-  - `android-release`, on `main` and on pull requests only when a native path changes (`native-paths` decides): a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
-  - `ios-build`, weekly only: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
+- `native.yml`, by hand only, on a pull request that touches native code and on the release commit ([Release](release.md#native-builds-by-hand), [0037](../decisions/0037-ci-native-builds.md)). Its steps are the composite actions of `.github/actions/`:
+  - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
+  - `ios-build`, for `ios` or `both`: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
 
 ## Network
 
@@ -35,7 +35,7 @@ flust makes no network calls ([0006](../decisions/0006-no-network-access.md)), c
 
 These checks cover flust's own code, against mistakes rather than deliberate evasion. Dependencies are not scanned.
 
-The release builds themselves are checked in CI on every change to a native path: see [CI](#ci).
+The release builds themselves are checked by a manual run of `native.yml`: see [CI](#ci).
 
 The Kotlin tests of `modules/flust-reminders` and `modules/flust-filter` run in their own CI job, on the JVM without the Android SDK, with the tests of `plugins/android-upload-signing.gradle`, which pick the release signing key without the Android Gradle plugin:
 

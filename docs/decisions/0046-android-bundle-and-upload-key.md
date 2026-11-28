@@ -26,7 +26,7 @@ Play reads crash reports with the R8 mapping and the native symbol tables, which
 - 32-bit libraries are not held to 16 KB. Devices with 16 KB pages are 64-bit only and never load them, Play checks the 64-bit ones, and the 32-bit prebuilt libraries of React Native, Hermes and the NDK are aligned on 4 KB.
 - NDK 27.1, which React Native 0.88 sets, is kept. The React Native and Expo builds pass `ANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES`, and the prebuilt 64-bit libraries are already aligned, so every 64-bit library of the bundle is aligned on 16 KB.
 - The build script copies the bundle, the R8 mapping, the native symbols, the source map and their SHA-256 into a new folder for each build in `$FLUST_RELEASE_DIR`, `~/flust-releases` by default, outside the repository. With `--field-apk`, it adds the universal APK of the checked bundle, signed with the template's debug key.
-- In CI, the `android-release` job builds the bundle next to the APK, both for the four ABIs and signed with the debug key, and checks both. bundletool's version and SHA-256 are kept in `scripts/bundletool.sh`, which the workflow downloads it with, and the two scripts check `$BUNDLETOOL` against on every run.
+- In CI, the `android-release` job, run by hand ([0037](0037-ci-native-builds.md)), builds the bundle next to the APK, both for the four ABIs and signed with the debug key, and checks both. bundletool's version and SHA-256 are kept in `scripts/bundletool.sh`, which the workflow downloads it with, and the two scripts check `$BUNDLETOOL` against on every run.
 
 ## Consequences
 
