@@ -2,7 +2,7 @@
 
 The checks before each store release, in order. A release that fails one is not submitted.
 
-1. `main` is green in CI, every job of the three workflows ([Testing](testing.md#ci)), the native builds included: the Android check, on the release APK and on the bundle, and the iOS URL type check have passed on a production build of the release commit.
+1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds by hand](#native-builds-by-hand)): the Android check, on the release APK and on the bundle, and the iOS URL type check on a production build of that commit.
 2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`.
 3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)).
 4. The Android bundle passes the release check, which `scripts/build-android-bundle.sh` runs:
@@ -17,6 +17,22 @@ The checks before each store release, in order. A release that fails one is not 
 5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
 6. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
 7. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
+
+## Native builds by hand
+
+The native builds of `native.yml` run by hand only, never on pull requests, pushes or a schedule ([0037](../decisions/0037-ci-native-builds.md)):
+
+- A pull request that touches native code gets an `android` run on its branch before it is merged: `modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices, the dependencies, the release checks or `.github/actions/`.
+- Every release gets a `both` run on the release commit (step 1 above).
+
+To start one:
+
+- In GitHub: Actions, Native builds, Run workflow, then pick the branch and the platform: `android` (the default), `ios` or `both`.
+- With the GitHub CLI:
+
+      gh workflow run native.yml --ref <branch> -f platform=android
+
+The jobs are `android-release` and `ios-build`. Neither is a required check: check the run before merging. Nothing is uploaded: the builds are checked, then dropped.
 
 ## Upload key
 

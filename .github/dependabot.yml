@@ -63,7 +63,8 @@ updates:
         patterns: ['*']
 
   - package-ecosystem: github-actions
-    directory: /
+    # The root covers .github/workflows only: the composite actions are listed apart.
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
     cooldown:
