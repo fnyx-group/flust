@@ -101,5 +101,5 @@ lefthook (`lefthook.yml`) runs on every commit:
   - `shellcheck`: the scripts in `scripts/`.
   - `audit` and `dependency-review`: advisories in production dependencies and in the dependencies the pull request adds.
   - `codeql (javascript-typescript)` and `codeql (actions)`: CodeQL on the code and the workflows.
-  - `native-paths` and `android-release`: the production Android build, checked like a release, when a native path changes ([0037](../decisions/0037-ci-native-builds.md)). `ios-build` runs on the same changes but is not required.
+  - `native-paths` and `android-release`: the production Android build, checked like a release, when a native path changes ([0037](../decisions/0037-ci-native-builds.md)). `ios-build` runs weekly and by hand only, and is not required. Manual runs are named `(manual)` and do not count ([Release](release.md#native-builds-by-hand)).
 - Architecture decisions come with a new file in `docs/decisions/`.

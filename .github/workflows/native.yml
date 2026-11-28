@@ -2,7 +2,8 @@ name: Native builds
 
 # Production builds of both apps, checked like a release. Separate from CI so that editing a pull
 # request's title does not start them again. They also run weekly, so that a runner image change
-# that breaks a build shows before a release. See docs/decisions/0037-ci-native-builds.md.
+# that breaks a build shows before a release, and by hand on any branch. Nothing is uploaded: the
+# APK is signed with the template's debug key. See docs/decisions/0037-ci-native-builds.md.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -10,19 +11,30 @@ on:
     branches: [main]
   schedule:
     - cron: '41 4 * * 2'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Apps to build
+        type: choice
+        options: [android, ios, both]
+        default: android
 
 permissions: {}
 
+# The event and the platform are in the group so that a manual run never cancels, or is cancelled
+# by, a pull request, push or weekly run of the same ref, nor a manual run of the other platform.
 concurrency:
-  group: native-${{ github.ref }}
+  group: native-${{ github.event_name }}-${{ inputs.platform }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   native-paths:
     # A skipped job counts as passed for a required check, while a workflow filtered by paths would
     # leave it pending, so the builds are skipped here instead. This job must be required too:
-    # when it fails, the builds are skipped.
-    name: native-paths
+    # when it fails, the builds are skipped. A manual run always builds. Its jobs are named apart,
+    # since check runs count by name on the commit: a skipped android-release of a manual ios run
+    # would otherwise pass for a pull request whose own build failed.
+    name: ${{ github.event_name == 'workflow_dispatch' && 'native-paths (manual)' || 'native-paths' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -58,9 +70,9 @@ jobs:
           fi
 
   android-release:
-    name: android-release
+    name: ${{ github.event_name == 'workflow_dispatch' && 'android-release (manual)' || 'android-release' }}
     needs: native-paths
-    if: needs.native-paths.outputs.changed == 'true'
+    if: needs.native-paths.outputs.changed == 'true' && (github.event_name != 'workflow_dispatch' || inputs.platform != 'ios')
     runs-on: ubuntu-latest
     # The four ABIs of the bundle about double the native build of one.
     timeout-minutes: 75
@@ -119,9 +131,10 @@ jobs:
       - run: scripts/check-android-release.sh android/app/build/outputs/bundle/release/app-release.aab
 
   ios-build:
-    name: ios-build
+    # Weekly and by hand only: the macOS runner is the slowest, and the job is not required.
+    name: ${{ github.event_name == 'workflow_dispatch' && 'ios-build (manual)' || 'ios-build' }}
     needs: native-paths
-    if: needs.native-paths.outputs.changed == 'true'
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.platform != 'android')
     runs-on: macos-26
     timeout-minutes: 60
     permissions:
