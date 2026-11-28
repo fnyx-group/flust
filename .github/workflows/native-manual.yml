@@ -1,0 +1,50 @@
+name: Native builds (manual)
+
+# The native builds of native.yml, by hand on any branch, whatever it changes. The job names differ
+# from native.yml so that a manual run never creates, or skips, a check a pull request requires.
+# Nothing is uploaded: the APK is signed with the template's debug key.
+# See docs/decisions/0037-ci-native-builds.md.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Apps to build
+        type: choice
+        options: [android, ios, both]
+        default: android
+
+permissions: {}
+
+concurrency:
+  group: native-manual-${{ inputs.platform }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-release:
+    name: android-release (manual)
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    # The four ABIs of the bundle about double the native build of one.
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/android-release
+
+  ios-build:
+    name: ios-build (manual)
+    if: inputs.platform != 'android'
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/ios-build

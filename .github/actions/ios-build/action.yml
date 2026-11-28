@@ -1,0 +1,45 @@
+name: iOS release build
+description: >
+  The production Release build for the simulator, without signing, through
+  scripts/check-ios-release.sh. Expects the repository checked out on macOS. Uploads nothing.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "APP_VARIANT=production" >> "$GITHUB_ENV"
+
+    - uses: ./.github/actions/setup-js
+
+    - shell: bash
+      run: pnpm expo prebuild --platform ios --clean --no-install
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/Library/Caches/CocoaPods
+        key: cocoapods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'modules/**/*.podspec') }}
+        restore-keys: cocoapods-${{ runner.os }}-
+
+    - name: pod install
+      shell: bash
+      working-directory: ios
+      run: pod install
+
+    # Release for the simulator needs no signing, and bundles the JavaScript as a store build
+    # does. The runner's architecture only.
+    - name: xcodebuild
+      shell: bash
+      working-directory: ios
+      run: |
+        xcodebuild build -quiet \
+          -workspace flust.xcworkspace \
+          -scheme flust \
+          -configuration Release \
+          -sdk iphonesimulator \
+          -destination 'generic/platform=iOS Simulator' \
+          -derivedDataPath "$RUNNER_TEMP/derived-data" \
+          ARCHS=arm64 \
+          CODE_SIGNING_ALLOWED=NO
+
+    - shell: bash
+      run: scripts/check-ios-release.sh "$RUNNER_TEMP/derived-data/Build/Products/Release-iphonesimulator/flust.app"

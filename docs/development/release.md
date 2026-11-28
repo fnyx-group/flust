@@ -20,14 +20,14 @@ The checks before each store release, in order. A release that fails one is not 
 
 ## Native builds by hand
 
-`native.yml` builds Android on pull requests that change a native path, on `main` and weekly, and iOS weekly only ([0037](../decisions/0037-ci-native-builds.md)). To build a branch at any time, whatever it changes:
+`native.yml` builds Android on pull requests that change a native path, on `main` and weekly, and iOS weekly only ([0037](../decisions/0037-ci-native-builds.md)). To build a branch at any time, whatever it changes, run `native-manual.yml`:
 
-- In GitHub: Actions, Native builds, Run workflow, then pick the branch and the platform: `android` (the default), `ios` or `both`.
+- In GitHub: Actions, Native builds (manual), Run workflow, then pick the branch and the platform: `android` (the default), `ios` or `both`.
 - With the GitHub CLI:
 
-      gh workflow run native.yml --ref <branch> -f platform=both
+      gh workflow run native-manual.yml --ref <branch> -f platform=both
 
-The jobs of a manual run are named `android-release (manual)` and `ios-build (manual)`. They do not count for a pull request's required checks, which only its own run fills. Nothing is uploaded: the builds are checked, then dropped.
+Its jobs are named `android-release (manual)` and `ios-build (manual)`. They do not count for a pull request's required checks, which only `native.yml` fills. Nothing is uploaded: the builds are checked, then dropped.
 
 ## Upload key
 

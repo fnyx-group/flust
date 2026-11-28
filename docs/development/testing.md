@@ -21,9 +21,9 @@ Three workflows run on pull requests and on `main`. Each job has a timeout and o
   - `audit`: `pnpm audit --prod --audit-level moderate`.
   - `dependency-review`: the dependencies a pull request adds, failing on a moderate or worse advisory.
 - `codeql.yml`: `codeql (javascript-typescript)` and `codeql (actions)`, also weekly.
-- `native.yml`, also weekly and by hand on any branch ([Release](release.md#native-builds-by-hand)); see [0037](../decisions/0037-ci-native-builds.md):
+- `native.yml`, also weekly ([0037](../decisions/0037-ci-native-builds.md)). `native-manual.yml` runs the same builds by hand on any branch, as `android-release (manual)` and `ios-build (manual)` ([Release](release.md#native-builds-by-hand)). The steps are shared through the composite actions of `.github/actions/`:
   - `android-release`, on `main` and on pull requests only when a native path changes (`native-paths` decides): a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
-  - `ios-build`, weekly and by hand only: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
+  - `ios-build`, weekly only: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
 
 ## Network
 
