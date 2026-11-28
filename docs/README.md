@@ -68,7 +68,8 @@
 - [0042 Filter onboarding step and disclosure](decisions/0042-filter-onboarding-and-disclosure.md): an Android-only step before the start point, Google Play's disclosure before every VPN consent.
 - [0043 Third-party licenses](decisions/0043-third-party-licenses.md): notices generated from what the release build ships, committed, with an allowlist checked in CI.
 - [0044 Development modules out of production](decisions/0044-production-modules.md): the development client and the DOM web view are not linked into production builds.
-- [0045 Resolver chain of the Android filter](decisions/0045-resolver-chain.md): Quad9, then Cloudflare, then DNS4EU over DNS over TLS, probed in the background, never plain DNS.
+- [0045 Resolver chain of the Android filter](decisions/0045-resolver-chain.md): Quad9, then Cloudflare, then DNS4EU over DNS over TLS, probed in the background, never plain DNS. Superseded by 0051.
+- [0051 DNS.SB in the resolver chain](decisions/0051-resolver-chain-dns-sb.md): Quad9, then DNS.SB, then Cloudflare, DNS4EU removed, the rest of the chain unchanged.
 - [0046 Android App Bundle and upload key](decisions/0046-android-bundle-and-upload-key.md): the Play bundle built and signed locally with an upload key kept outside the repository, and checked for what Google Play refuses.
 - [0047 Foreground service and restart jobs of the Android filter](decisions/0047-filter-foreground-service.md): the VPN service in the foreground with a silent notification that flust never asks permission for, and restart jobs after a kill.
 - [0048 Router of each root](decisions/0048-router-per-root.md): navigation through `useRouter()` only, since the global router breaks when Android recreates the activity.

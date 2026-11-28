@@ -26,7 +26,7 @@ export type TunnelStartMeasure = {
   totalMillis: number;
 };
 
-const RESOLVERS = ['Quad9', 'Cloudflare', 'DNS4EU'] as const;
+const RESOLVERS = ['Quad9', 'DNS.SB', 'Cloudflare'] as const;
 
 export type Resolver = (typeof RESOLVERS)[number];
 

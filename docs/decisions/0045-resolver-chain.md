@@ -1,5 +1,7 @@
 # 0045 Resolver chain of the Android filter
 
+Superseded by [0051](0051-resolver-chain-dns-sb.md).
+
 ## Context
 
 The Android filter forwarded every allowed lookup to Quad9 alone ([0033](0033-android-filter-network-access.md)). On 22 October 2026, Quad9 announced that from 24 November 2026 it will no longer serve users located in France, after a French court ruling in a case brought by beIN. It has not said how it will cut them off: a dropped connection, a refused one, a TLS failure, a `REFUSED` or `SERVFAIL` answer to everything are all possible. With one resolver, the filter would stop resolving anything there.

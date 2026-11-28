@@ -172,7 +172,7 @@ class BackgroundThreads(threads: Int) : Background {
   }
 }
 
-// The resolvers in the order flust prefers them (Resolvers.CHAIN, docs/decisions/0045-resolver-chain.md).
+// The resolvers in the order flust prefers them (Resolvers.CHAIN, docs/decisions/0051-resolver-chain-dns-sb.md).
 // Probes in the background tell which ones answer, and a query goes to the first that passed, so
 // it never waits on one known to fail. A resolver fails a query on any error, a timeout of the
 // short query budgets included, or on REFUSED: it will not answer this phone. SERVFAIL, NXDOMAIN

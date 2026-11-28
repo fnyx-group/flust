@@ -5,7 +5,7 @@ import java.net.InetAddress
 // The resolvers, in the order the filter prefers them, each over DNS over TLS and reached by its
 // fixed addresses, so that flust never looks up their names, which strict mode blocks for every
 // app. Each certificate must be valid for the resolver's name. Addresses and names checked against
-// each operator's documentation on 2026-11-20. See docs/decisions/0045-resolver-chain.md.
+// each operator's documentation on 2026-11-28. See docs/decisions/0051-resolver-chain-dns-sb.md.
 object Resolvers {
   const val PORT = 853
 
@@ -16,9 +16,11 @@ object Resolvers {
   // IPv4 failure there is immediate.
   val QUAD9 = endpoint("dns.quad9.net", "9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9")
 
-  // Cloudflare's malware-blocking resolver comes before DNS4EU: it deletes its logs and the
-  // truncated addresses within 25 hours, where DNS4EU keeps pseudonymous query logs for up to six
-  // months and shares them with its project partners.
+  // DNS.SB comes before Cloudflare where Quad9 does not answer, as in France: it says it logs no
+  // query and sends no part of the client's address upstream. It blocks no malware.
+  val DNSSB = endpoint("dot.sb", "185.222.222.222", "45.11.45.11", "2a09::", "2a11::")
+
+  // Cloudflare's malware-blocking resolver, the last fallback.
   val CLOUDFLARE = endpoint(
     "security.cloudflare-dns.com",
     "1.1.1.2",
@@ -27,17 +29,8 @@ object Resolvers {
     "2606:4700:4700::1002",
   )
 
-  // DNS4EU's Protective resolution, which blocks malware like the two others.
-  val DNS4EU = endpoint(
-    "protective.joindns4.eu",
-    "86.54.11.1",
-    "86.54.11.201",
-    "2a13:1001::86:54:11:1",
-    "2a13:1001::86:54:11:201",
-  )
-
-  val CHAIN = listOf(QUAD9, CLOUDFLARE, DNS4EU)
-  val NAMES = listOf("Quad9", "Cloudflare", "DNS4EU")
+  val CHAIN = listOf(QUAD9, DNSSB, CLOUDFLARE)
+  val NAMES = listOf("Quad9", "DNS.SB", "Cloudflare")
 
   private fun endpoint(host: String, vararg addresses: String) =
     ResolverEndpoint(host, PORT, addresses.map(::literal))

@@ -6,7 +6,7 @@ Notes for the declaration that every app using `VpnService` fills in the Play Co
 
 Device security, for a filter that blocks content on the device. Reasons:
 
-1. The VPN filters DNS on the phone and blocks harmful domains, as a firewall or DNS filter does, and its resolvers, Quad9, Cloudflare and DNS4EU, also block malware domains.
+1. The VPN filters DNS on the phone and blocks harmful domains, as a firewall or DNS filter does, and two of its resolvers, Quad9 and Cloudflare, also block malware domains.
 2. People set the filter on themselves, on their own phone. Parental control describes a parent and a child, which flust is not.
 3. Only DNS is handled in the tunnel. The tunnel also takes the traffic to the addresses of known public DNS servers, so that apps cannot reach them directly: anything there other than DNS on port 53 is dropped or reset, never forwarded. All other traffic stays outside flust, and nothing reaches a server of ours.
 
@@ -16,9 +16,9 @@ The alternative is parental control and content filtering. The choice waits for 
 
 Shown in the app before Android's VPN dialog: in the onboarding step, and in a sheet on the filter screen whenever consent is missing ([0042](../decisions/0042-filter-onboarding-and-disclosure.md)). The person accepts with "Accepter et activer" or declines with "Plus tard".
 
-French: « flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers Cloudflare puis DNS4EU quand Quad9 ne répond pas. Cloudflare efface les adresses IP anonymisées sous 25 heures. DNS4EU peut garder des données de requêtes jusqu'à six mois pour la recherche sur les menaces, sans les vendre ni s'en servir pour du profilage ou de la publicité. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées. »
+French: « flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP anonymisées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées. »
 
-English: "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to Cloudflare then DNS4EU when Quad9 does not answer. Cloudflare deletes anonymized IP addresses within 25 hours. DNS4EU can keep query data for up to six months for threat research, without selling it or using it for profiling or advertising. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked."
+English: "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, as in France. Quad9 does not log IP addresses, DNS.SB says it logs no query, and Cloudflare deletes anonymized IP addresses within 25 hours. Quad9 and Cloudflare block malware sites, DNS.SB does not. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked."
 
 ## Foreground service declaration
 
@@ -34,10 +34,10 @@ Video: the video of the VPN in use below, which shows the person turning the fil
 
 ## Data safety
 
-Play counts as collected any data the app sends off the device, including to a service provider, and as shared only data passed to a third party other than a service provider acting on the app's behalf. The filter sends the names of the allowed sites to Quad9, or to Cloudflare then DNS4EU when Quad9 does not answer, which resolve them for the person and nothing else ([0045](../decisions/0045-resolver-chain.md)), so:
+Play counts as collected any data the app sends off the device, including to a service provider, and as shared only data passed to a third party other than a service provider acting on the app's behalf. The filter sends the names of the allowed sites to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, which resolve them for the person and nothing else ([0051](../decisions/0051-resolver-chain-dns-sb.md)), so:
 
 - Data collected: yes, web browsing (the names of the allowed sites the phone looks up), only when the filter is on. They go to the resolver that answers, with the phone's IP address. Blocked names never leave the phone.
-- Data shared: no. Each resolver is a service provider that answers the lookups on the person's behalf. Quad9's policy is not to log client IP addresses, Cloudflare deletes the truncated addresses within 25 hours, and DNS4EU keeps some query data up to six months for threat research and says queries are not sold, profiled or used for advertising, which flust cannot verify ([threat model](../security/threat-model.md)). What each operator keeps, aggregates and passes to research or threat intelligence partners is in [Content filter](../product/content-filter.md#resolver).
+- Data shared: no. Each resolver is a service provider that answers the lookups on the person's behalf. Quad9's policy is not to log client IP addresses, DNS.SB says it logs no query, and Cloudflare deletes the truncated addresses within 25 hours, which flust cannot verify ([threat model](../security/threat-model.md)). What each operator keeps, aggregates and passes to research or threat intelligence partners is in [Content filter](../product/content-filter.md#resolver).
 - Processed ephemerally: yes. flust keeps no name after its answer and has no server. The resolvers use each name to answer it, under the policies above.
 - Encrypted in transit: yes, DNS over TLS.
 - Optional: the person chooses to turn the filter on. Without it, nothing is sent.

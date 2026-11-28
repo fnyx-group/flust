@@ -125,15 +125,15 @@ class ResolverTransportTest {
   @Test
   fun reachesEachResolverOfTheChainByItsAddressesOnTheDnsOverTlsPort() {
     assertEquals(
-      listOf("dns.quad9.net", "security.cloudflare-dns.com", "protective.joindns4.eu"),
+      listOf("dns.quad9.net", "dot.sb", "security.cloudflare-dns.com"),
       Resolvers.CHAIN.map { it.host },
     )
     assertTrue(Resolvers.CHAIN.all { it.port == 853 })
     assertEquals(
       listOf(
         listOf("9.9.9.9", "149.112.112.112", "2620:fe:0:0:0:0:0:fe", "2620:fe:0:0:0:0:0:9"),
+        listOf("185.222.222.222", "45.11.45.11", "2a09:0:0:0:0:0:0:0", "2a11:0:0:0:0:0:0:0"),
         listOf("1.1.1.2", "1.0.0.2", "2606:4700:4700:0:0:0:0:1112", "2606:4700:4700:0:0:0:0:1002"),
-        listOf("86.54.11.1", "86.54.11.201", "2a13:1001:0:0:86:54:11:1", "2a13:1001:0:0:86:54:11:201"),
       ),
       Resolvers.CHAIN.map { endpoint -> endpoint.addresses.map { it.hostAddress } },
     )
@@ -242,6 +242,8 @@ class ResolverTransportTest {
     val names = bypass.readLines().map { it.substringBefore('#').trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
 
     for (endpoint in Resolvers.CHAIN) assertTrue(endpoint.host, endpoint.host in names)
+    // flust reaches DNS.SB by address, so all its names stay blocked for apps.
+    for (name in listOf("dns.sb", "dot.sb", "doh.sb")) assertTrue(name, name in names)
   }
 
   @Test
