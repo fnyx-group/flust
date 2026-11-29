@@ -81,7 +81,7 @@
 - [Setup](development/setup.md): local environment, first run and development builds.
 - [Conventions](development/conventions.md): code style, layers, lint rules, commits, branches, pull requests.
 - [Testing](development/testing.md): what to test, where, and how.
-- [Release](development/release.md): the checks before each store release, the upload key, the Android bundle and its field APK, and a local production build.
+- [Release](development/release.md): the checks before each store release, the encryption export, the upload key, the Android bundle and its field APK, and a local production build.
 - [Manual checklist](development/manual-checklist.md): the device checks before each release that tests cannot cover.
 
 ## Release
