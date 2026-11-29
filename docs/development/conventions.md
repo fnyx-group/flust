@@ -7,6 +7,7 @@
 - ESLint uses `eslint-config-expo`, with `eslint-config-prettier` turning off formatting rules, plus the project rules below (`eslint.config.js`). TypeScript files are linted with type information, through the TypeScript project service.
 - Self-explanatory code. Comments are written in English and only explain a non-obvious reason (why, not what). No commented-out code, no banner comments, no emojis.
 - Small, focused functions and files.
+- Kotlin is linted by ktlint 1.8.0 (`scripts/ktlint.sh`, rules in `.editorconfig`): the IntelliJ IDEA style with two spaces and 140 columns, without the rules that would fold signatures onto one line or add blank lines between `when` branches, commented declarations and the `@Field` properties of Expo records. Run it with `KTLINT=<jar> scripts/ktlint.sh`, add `--format` to fix what it can; `scripts/ktlint.sh --download <dir>` fetches the pinned jar and checks its hash.
 
 ## Layers
 
@@ -96,7 +97,7 @@ lefthook (`lefthook.yml`) runs on every commit:
 - Pull requests are merged by squash only. The pull request title becomes the commit message on `main`, so it follows the commit rules above.
 - CI must pass. The required checks, by job name:
   - `checks`: typecheck, tests with coverage, lint, knip, format check, and commitlint on the commits and the pull request title.
-  - `kotlin`: the Kotlin JVM tests of the reminders and the filter.
+  - `kotlin`: ktlint, and the Kotlin JVM tests of the reminders and the filter.
   - `secrets`: gitleaks on the commits of the pull request.
   - `shellcheck`: the scripts in `scripts/`.
   - `audit` and `dependency-review`: advisories in production dependencies and in the dependencies the pull request adds.

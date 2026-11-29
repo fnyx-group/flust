@@ -17,10 +17,17 @@ class ResolverTransportTest {
   private val protected = mutableListOf<Socket>()
   private var protects = true
 
-  private fun transport(server: TestTls.Server, host: String = Resolvers.QUAD9.host, addresses: List<InetAddress> = listOf(TestTls.loopback)) =
+  private fun transport(
+    server: TestTls.Server,
+    host: String = Resolvers.QUAD9.host,
+    addresses: List<InetAddress> = listOf(TestTls.loopback),
+  ) =
     ResolverTransport(
       ResolverEndpoint(host, server.port, addresses),
-      { socket -> protected += socket; protects },
+      { socket ->
+        protected += socket
+        protects
+      },
       TestTls.clientContext,
       connectTimeoutMillis = 2_000,
     )
@@ -39,7 +46,13 @@ class ResolverTransportTest {
     ServerSocket(0, 8, TestTls.loopback).use { server ->
       val held = mutableListOf<Socket>()
       thread(isDaemon = true) {
-        while (!server.isClosed) held += try { server.accept() } catch (closed: IOException) { break }
+        while (!server.isClosed) {
+          held += try {
+            server.accept()
+          } catch (closed: IOException) {
+            break
+          }
+        }
       }
       use(server)
       held.forEach(Socket::close)

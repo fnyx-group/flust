@@ -15,7 +15,7 @@ Three workflows run on pull requests and on `main`. Each job has a timeout and o
 
 - `ci.yml`:
   - `checks`: typecheck, tests with coverage, lint, knip, format check and commitlint.
-  - `kotlin`: the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle script that picks the release signing key.
+  - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle script that picks the release signing key.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
   - `shellcheck`: `scripts/*.sh`.
   - `audit`: `pnpm audit --prod --audit-level moderate`.

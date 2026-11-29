@@ -31,16 +31,18 @@ class PacketHandler(
     run(
       task = { queries.answer(datagram.payload, overUdp = true) },
       reply = { answer ->
-        if (answer != null) send(
-          Packets.buildUdp(
-            packet.version,
-            packet.destination,
-            packet.source,
-            datagram.destinationPort,
-            datagram.sourcePort,
-            answer,
-          ),
-        )
+        if (answer != null) {
+          send(
+            Packets.buildUdp(
+              packet.version,
+              packet.destination,
+              packet.source,
+              datagram.destinationPort,
+              datagram.sourcePort,
+              answer,
+            ),
+          )
+        }
       },
       failed = { servfail(datagram.payload) },
     )
