@@ -6,7 +6,7 @@ Development happens inside a distrobox container, which keeps Node, pnpm and the
 
 Requirements:
 
-- Node 24 (see `.node-version`).
+- Node 24 or later (see `.node-version`, and `engines` in `package.json`). `pnpm install` fails on an older version, and so does `pnpm test`, whose database tests need `node:sqlite`.
 - pnpm 12 (the exact version is pinned by `packageManager` in `package.json`).
 - gitleaks 8.19 or later, installed as a binary (the pre-commit hook runs `gitleaks git --staged`).
 - `EXPO_NO_TELEMETRY=1` exported in the container shell profile, so the Expo and EAS CLIs send no usage data:

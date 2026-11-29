@@ -1,6 +1,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+// pnpm checks the Node version on install only. Under an older Node, the tests that open a
+// database through node:sqlite fail one by one with 'database-unreadable', far from the cause.
+const requiredNode = Number(/\d+/.exec(require('./package.json').engines.node)?.[0]);
+if (Number(process.versions.node.split('.')[0]) < requiredNode) {
+  throw new Error(
+    `flust needs Node ${requiredNode} or later (package.json engines), found ${process.versions.node}: the tests use node:sqlite.`,
+  );
+}
+
 const coveredFolders = ['src/domain', 'src/data'];
 const threshold = { lines: 90, branches: 90 };
 
