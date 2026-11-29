@@ -20,7 +20,7 @@ CI checked the JavaScript and the Kotlin JVM tests only. The production APK was 
   - `shellcheck` on `scripts/*.sh`.
   - `audit`: `pnpm audit --prod --audit-level moderate`. Production dependencies only, since the advisories on development tools are dismissed. An advisory is ignored only in `pnpm-workspace.yaml`, with its reason, and reviewed at each Expo update.
   - `dependency-review` on pull requests, failing on a new dependency with a moderate or worse advisory.
-- `codeql.yml` runs CodeQL on the TypeScript and on the workflows, with the `security-extended` queries.
+- `codeql.yml` runs CodeQL on the TypeScript, on the workflows and on the Kotlin that the jvm-test projects compile, with the `security-extended` queries.
 - Every job has a timeout and only the permissions it needs; actions are pinned by commit SHA.
 
 ## Consequences

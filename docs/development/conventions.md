@@ -101,6 +101,6 @@ lefthook (`lefthook.yml`) runs on every commit:
   - `secrets`: gitleaks on the commits of the pull request.
   - `shellcheck`: the scripts in `scripts/`.
   - `audit` and `dependency-review`: advisories in production dependencies and in the dependencies the pull request adds.
-  - `codeql (javascript-typescript)` and `codeql (actions)`: CodeQL on the code and the workflows.
+  - `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`: CodeQL on the code, the workflows and the Kotlin that the jvm-test projects compile.
 - A pull request that touches native code (`modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices or the dependencies) gets a manual `android` run of `native.yml` on its branch, which must pass before it is merged. The native builds are not required checks, since they run by hand only ([Release](release.md#native-builds-by-hand), [0037](../decisions/0037-ci-native-builds.md)).
 - Architecture decisions come with a new file in `docs/decisions/`.

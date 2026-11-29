@@ -20,7 +20,7 @@ Three workflows run on pull requests and on `main`. Each job has a timeout and o
   - `shellcheck`: `scripts/*.sh`.
   - `audit`: `pnpm audit --prod --audit-level moderate`.
   - `dependency-review`: the dependencies a pull request adds, failing on a moderate or worse advisory.
-- `codeql.yml`: `codeql (javascript-typescript)` and `codeql (actions)`, also weekly.
+- `codeql.yml`: `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`, also weekly. CodeQL reads Kotlin only from a build, so `java-kotlin` compiles the main sources of the two jvm-test projects: the Kotlin that needs the Android SDK, such as the VPN service, the notifications and the Expo modules' glue, is not analyzed.
 - `native.yml`, by hand only, on a pull request that touches native code and on the release commit ([Release](release.md#native-builds-by-hand), [0037](../decisions/0037-ci-native-builds.md)). Its steps are the composite actions of `.github/actions/`:
   - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
   - `ios-build`, for `ios` or `both`: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
