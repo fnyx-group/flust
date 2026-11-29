@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import notices from '@/features/settings/third-party-licenses.json';
 import { THIRD_PARTY_LIBRARIES } from '@/features/settings/third-party-licenses';
 
@@ -27,6 +30,25 @@ describe('the committed third-party licenses', () => {
 
     expect(Object.keys(notices.texts).filter((id) => !used.has(id))).toEqual([]);
     expect([...used].filter((id) => !(id in notices.texts))).toEqual([]);
+  });
+
+  // A dependency update that skips scripts/update-licenses.sh fails here, on every pull request,
+  // instead of only in the native build.
+  it('name the versions of the lockfile', () => {
+    const lockfile = fs.readFileSync(path.join(__dirname, '../../pnpm-lock.yaml'), 'utf8');
+    const locked = new Map<string, Set<string>>();
+    for (const [, name, version] of lockfile.matchAll(
+      /^ {2}'?((?:@[^/\s]+\/)?[^@\s']+)@([^(':\s]+)/gm,
+    )) {
+      if (name === undefined || version === undefined) continue;
+      locked.set(name, (locked.get(name) ?? new Set()).add(version));
+    }
+    const stale = THIRD_PARTY_LIBRARIES.filter((library) => {
+      const versions = locked.get(library.name);
+      return versions !== undefined && !versions.has(library.version);
+    }).map((library) => `${library.name}@${library.version}`);
+
+    expect(stale).toEqual([]);
   });
 
   it('list each version of a library once', () => {
