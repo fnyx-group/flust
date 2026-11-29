@@ -901,7 +901,7 @@
     "youtubeStrict": "YouTube strict",
     "youtubeStrictHint": "Masque plus de vidéos que le mode restreint de base.",
     "blocks": "Bloque les sites pour adultes, le porno IA et les contournements. Impose SafeSearch.",
-    "resolvers": "Les sites autorisés passent chiffrés par Quad9, Cloudflare ou DNS4EU.",
+    "resolvers": "Les sites autorisés passent chiffrés par Quad9, DNS.SB ou Cloudflare.",
     "chrome": "Chrome ne charge plus ? Dans ses paramètres, mets le DNS sécurisé sur Automatique.",
     "alwaysOn": "VPN permanent",
     "alwaysOnGear": "Touche l'engrenage de flust, puis active VPN permanent.",
@@ -961,7 +961,7 @@
     },
     "disclosure": {
       "title": "Avant d'activer le filtre",
-      "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers Cloudflare puis DNS4EU quand Quad9 ne répond pas. Cloudflare efface les adresses IP anonymisées sous 25 heures. DNS4EU peut garder des données de requêtes jusqu'à six mois pour la recherche sur les menaces, sans les vendre ni s'en servir pour du profilage ou de la publicité. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
+      "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP anonymisées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
       "accept": "Accepter et activer",
       "later": "Plus tard"
     },

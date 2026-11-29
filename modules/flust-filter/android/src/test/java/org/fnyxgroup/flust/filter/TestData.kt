@@ -1,12 +1,39 @@
 package org.fnyxgroup.flust.filter
 
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.nio.ByteBuffer
+import java.security.MessageDigest
 
 // Builds DNS messages and reads the compiled lists fixture (test/fixtures/filter-lists.bin,
 // checked by scripts/lists/build.test.ts).
 object TestData {
   val lists: Blocklist by lazy {
     Blocklist.read(TestData::class.java.getResourceAsStream("/filter-lists.bin")!!.use { it.readBytes() })
+  }
+
+  // A file of the repository, found from the directory the tests run in.
+  fun repositoryFile(path: String): File {
+    var directory: File? = File(System.getProperty("user.dir")).absoluteFile
+    while (directory != null && !File(directory, path).isFile) directory = directory.parentFile
+    return File(checkNotNull(directory) { "$path not found" }, path)
+  }
+
+  // The names of one of flust's own lists, such as lists/flust/bypass.txt, without their comments.
+  fun ownListNames(path: String): Set<String> =
+    repositoryFile(path).readLines().map { it.substringBefore('#').trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+
+  // Compiles names into the format of scripts/lists/compile.ts, for tests that run the filter on
+  // the real lists rather than on the fixture.
+  fun compiled(entries: Map<String, Int>): Blocklist {
+    val sha256 = MessageDigest.getInstance("SHA-256")
+    val hashed = entries.map { (name, categories) ->
+      sha256.digest(name.toByteArray(Charsets.ISO_8859_1)).copyOf(8) to categories
+    }.sortedBy { ByteBuffer.wrap(it.first).long.toULong() }
+    val out = ByteBuffer.allocate(12 + hashed.size * 9)
+    out.put("FLST".toByteArray(Charsets.US_ASCII)).put(1).put(ByteArray(3)).putInt(hashed.size)
+    for ((hash, categories) in hashed) out.put(hash).put(categories.toByte())
+    return Blocklist.read(out.array())
   }
 
   fun query(

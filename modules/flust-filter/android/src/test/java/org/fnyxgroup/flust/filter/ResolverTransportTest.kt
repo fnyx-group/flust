@@ -5,7 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -125,15 +124,15 @@ class ResolverTransportTest {
   @Test
   fun reachesEachResolverOfTheChainByItsAddressesOnTheDnsOverTlsPort() {
     assertEquals(
-      listOf("dns.quad9.net", "security.cloudflare-dns.com", "protective.joindns4.eu"),
+      listOf("dns.quad9.net", "dot.sb", "security.cloudflare-dns.com"),
       Resolvers.CHAIN.map { it.host },
     )
     assertTrue(Resolvers.CHAIN.all { it.port == 853 })
     assertEquals(
       listOf(
         listOf("9.9.9.9", "149.112.112.112", "2620:fe:0:0:0:0:0:fe", "2620:fe:0:0:0:0:0:9"),
+        listOf("185.222.222.222", "45.11.45.11", "2a09:0:0:0:0:0:0:0", "2a11:0:0:0:0:0:0:0"),
         listOf("1.1.1.2", "1.0.0.2", "2606:4700:4700:0:0:0:0:1112", "2606:4700:4700:0:0:0:0:1002"),
-        listOf("86.54.11.1", "86.54.11.201", "2a13:1001:0:0:86:54:11:1", "2a13:1001:0:0:86:54:11:201"),
       ),
       Resolvers.CHAIN.map { endpoint -> endpoint.addresses.map { it.hostAddress } },
     )
@@ -233,15 +232,17 @@ class ResolverTransportTest {
   }
 
   // Strict mode blocks the names of the filter's own resolvers for every app, like those of the
-  // other DoH and DoT providers.
+  // other DoH and DoT providers, and the names under them, such as DNS.SB's unicast DoH servers,
+  // whose addresses the tunnel does not route. flust reaches the resolvers by address only.
   @Test
-  fun findsEveryResolverOfTheChainInTheBypassList() {
-    var directory: File? = File(System.getProperty("user.dir")).absoluteFile
-    while (directory != null && !File(directory, "lists/flust/bypass.txt").isFile) directory = directory.parentFile
-    val bypass = File(checkNotNull(directory) { "lists/flust/bypass.txt not found" }, "lists/flust/bypass.txt")
-    val names = bypass.readLines().map { it.substringBefore('#').trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+  fun blocksTheNamesOfEveryResolverOfTheChainInStrictMode() {
+    val bypass = TestData.compiled(TestData.ownListNames("lists/flust/bypass.txt").associateWith { Categories.BYPASS })
+    val names = Resolvers.CHAIN.map { it.host } + listOf("dns.sb", "dot.sb", "doh.sb", "doq.sb", "doh.dns.sb", "de-dus.doh.sb")
 
-    for (endpoint in Resolvers.CHAIN) assertTrue(endpoint.host, endpoint.host in names)
+    for (name in names) {
+      assertEquals(name, Decision.Block, FilterPolicy(bypass, FilterConfig(enabled = true)).decide(name))
+      assertEquals(name, Decision.Forward, FilterPolicy(bypass, FilterConfig(strict = false)).decide(name))
+    }
   }
 
   @Test

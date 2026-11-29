@@ -901,7 +901,7 @@
     "youtubeStrict": "Strict YouTube",
     "youtubeStrictHint": "Hides more videos than the basic restricted mode.",
     "blocks": "Blocks adult sites, AI porn and bypasses. Enforces SafeSearch.",
-    "resolvers": "Allowed sites go encrypted through Quad9, Cloudflare or DNS4EU.",
+    "resolvers": "Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.",
     "chrome": "Chrome not loading? In its settings, set secure DNS to Automatic.",
     "alwaysOn": "Always-on VPN",
     "alwaysOnGear": "Tap flust's gear, then turn on Always-on VPN.",
@@ -961,7 +961,7 @@
     },
     "disclosure": {
       "title": "Before turning the filter on",
-      "text": "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to Cloudflare then DNS4EU when Quad9 does not answer. Cloudflare deletes anonymized IP addresses within 25 hours. DNS4EU can keep query data for up to six months for threat research, without selling it or using it for profiling or advertising. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked.",
+      "text": "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, as in France. Quad9 does not log IP addresses, DNS.SB says it logs no query, and Cloudflare deletes anonymized IP addresses within 25 hours. Quad9 and Cloudflare block malware sites, DNS.SB does not. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked.",
       "accept": "Accept and turn on",
       "later": "Not now"
     },

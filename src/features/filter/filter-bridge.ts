@@ -26,7 +26,8 @@ export type TunnelStartMeasure = {
   totalMillis: number;
 };
 
-const RESOLVERS = ['Quad9', 'Cloudflare', 'DNS4EU'] as const;
+// The names Resolvers.NAMES sends, in the chain's order; a Kotlin test checks they match.
+const RESOLVERS = ['Quad9', 'DNS.SB', 'Cloudflare'] as const;
 
 export type Resolver = (typeof RESOLVERS)[number];
 

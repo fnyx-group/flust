@@ -17,6 +17,9 @@ odvr.nic.cz                              # chromium net/dns/public/doh_provider_
 protective.joindns4.eu                   # chromium net/dns/public/doh_provider_entry.cc, checked 2026-11-19
 dns.sb                                   # chromium net/dns/public/doh_provider_entry.cc, checked 2026-11-19
 doh.dns.sb                               # chromium net/dns/public/doh_provider_entry.cc, checked 2026-11-19
+dot.sb                                   # dns.sb/dot, checked 2026-11-28
+doh.sb                                   # dns.sb/doh, checked 2026-11-28
+doq.sb                                   # certificate of dot.sb, checked 2026-11-29
 dns.google                               # chromium net/dns/public/doh_provider_entry.cc, checked 2026-11-19
 dns64.dns.google                         # chromium net/dns/public/doh_provider_entry.cc, checked 2026-11-19
 public.dns.iij.jp                        # chromium net/dns/public/doh_provider_entry.cc, checked 2026-11-19

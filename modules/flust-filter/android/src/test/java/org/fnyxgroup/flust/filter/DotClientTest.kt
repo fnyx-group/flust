@@ -325,9 +325,9 @@ class ResolverChainTest {
   }
 
   private val quad9 = FakeResolver()
+  private val dnssb = FakeResolver()
   private val cloudflare = FakeResolver()
-  private val dns4eu = FakeResolver()
-  private val all = listOf(quad9, cloudflare, dns4eu)
+  private val all = listOf(quad9, dnssb, cloudflare)
   private val chain = ResolverChain(all.map { it.client }, background, { background.time })
 
   private fun rcode(answer: ByteArray) = TestData.u16(answer, 2) and 0x000f
@@ -343,9 +343,9 @@ class ResolverChainTest {
   }
 
   @Test
-  fun prefersQuad9ThenCloudflareThenDns4eu() {
+  fun prefersQuad9ThenDnsSbThenCloudflare() {
     assertEquals(
-      listOf("dns.quad9.net", "security.cloudflare-dns.com", "protective.joindns4.eu"),
+      listOf("dns.quad9.net", "dot.sb", "security.cloudflare-dns.com"),
       Resolvers.CHAIN.map { it.host },
     )
     started()
@@ -360,12 +360,27 @@ class ResolverChainTest {
     assertEquals(listOf(1, 1, 0), all.map { it.asked() })
     assertEquals(1, chain.active())
 
-    cloudflare.rcode = Dns.REFUSED
+    dnssb.rcode = Dns.REFUSED
     chain.networksChanged(setOf(102L))
     background.runAll()
     ask()
     assertEquals(listOf(1, 1, 1), all.map { it.asked() })
     assertEquals(2, chain.active())
+  }
+
+  // The app reads the name of the resolver in use against its own list: a name it does not know
+  // reads as no resolver.
+  @Test
+  fun namesEachResolverInTheChainsOrderAsTheAppDoes() {
+    assertEquals(
+      listOf("dns.quad9.net" to "Quad9", "dot.sb" to "DNS.SB", "security.cloudflare-dns.com" to "Cloudflare"),
+      Resolvers.CHAIN.map { it.host }.zip(Resolvers.NAMES),
+    )
+    val bridge = TestData.repositoryFile("src/features/filter/filter-bridge.ts").readText()
+    val declared = checkNotNull(Regex("""const RESOLVERS = \[([^\]]*)\] as const;""").find(bridge)) {
+      "RESOLVERS not found in filter-bridge.ts"
+    }
+    assertEquals(Resolvers.NAMES, Regex("'([^']*)'").findAll(declared.groupValues[1]).map { it.groupValues[1] }.toList())
   }
 
   @Test
@@ -393,7 +408,7 @@ class ResolverChainTest {
     quad9.rcode = Dns.REFUSED
 
     assertEquals(Dns.NOERROR, rcode(ask()))
-    assertEquals(1, cloudflare.asked())
+    assertEquals(1, dnssb.asked())
   }
 
   @Test
@@ -404,7 +419,7 @@ class ResolverChainTest {
       quad9.probeRcode = Dns.NOERROR
 
       assertEquals(final, rcode(ask()))
-      assertEquals(0, cloudflare.asked() + dns4eu.asked())
+      assertEquals(0, dnssb.asked() + cloudflare.asked())
       background.runAll()
       assertEquals(0, chain.active())
     }
@@ -457,12 +472,12 @@ class ResolverChainTest {
     quad9.rcode = Dns.SERVFAIL
 
     assertEquals(Dns.SERVFAIL, rcode(ask()))
-    assertEquals(0, cloudflare.asked())
+    assertEquals(0, dnssb.asked())
     background.runAll()
     assertEquals(1, chain.active())
 
     assertEquals(Dns.NOERROR, rcode(ask()))
-    assertEquals(1, cloudflare.asked())
+    assertEquals(1, dnssb.asked())
     assertEquals(listOf(30_000L), background.delays())
   }
 
@@ -476,7 +491,7 @@ class ResolverChainTest {
     assertEquals(Dns.NOERROR, rcode(ask()))
     assertEquals(Timeouts.QUERY.readMillis, quad9.readBudgets.last())
     assertEquals(1, quad9.connects)
-    assertEquals(1, cloudflare.asked())
+    assertEquals(1, dnssb.asked())
     assertEquals(1, chain.active())
   }
 
@@ -488,7 +503,7 @@ class ResolverChainTest {
 
     background.runAll()
     assertEquals(listOf(Timeouts.QUERY.readMillis, Timeouts.PROBE.readMillis), quad9.readBudgets)
-    assertEquals(listOf(Timeouts.PROBE), cloudflare.timeouts)
+    assertEquals(listOf(Timeouts.PROBE), dnssb.timeouts)
     assertEquals(1_000, Timeouts.QUERY.connectMillis)
     assertEquals(2_000, Timeouts.QUERY.handshakeMillis)
     assertEquals(3_000, Timeouts.QUERY.readMillis)
@@ -568,7 +583,7 @@ class ResolverChainTest {
     quad9.failure = SocketException("Connection reset")
 
     ask()
-    assertEquals(1, cloudflare.asked())
+    assertEquals(1, dnssb.asked())
     assertEquals(1, background.tasks.size)
     quad9.failure = null
     background.runAll()
@@ -645,7 +660,7 @@ class ResolverChainTest {
 
     repeat(5) { ask() }
     assertEquals(probed, quad9.connects)
-    assertEquals(5, cloudflare.asked())
+    assertEquals(5, dnssb.asked())
   }
 
   @Test
@@ -655,8 +670,8 @@ class ResolverChainTest {
 
     ask()
     assertEquals(listOf(Timeouts.QUERY), quad9.timeouts)
-    assertEquals(listOf(Timeouts.QUERY), cloudflare.timeouts)
-    assertEquals(0, dns4eu.connects)
+    assertEquals(listOf(Timeouts.QUERY), dnssb.timeouts)
+    assertEquals(0, cloudflare.connects)
   }
 
   @Test

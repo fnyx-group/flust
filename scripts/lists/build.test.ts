@@ -132,4 +132,13 @@ describe('the committed lists', () => {
       expect(entries.get(name)! & Category.bypass).toBe(Category.bypass);
     }
   });
+
+  // The Kotlin tests run strict mode on the names of lists/flust/bypass.txt: the build must keep
+  // DNS.SB's, which flust reaches by address, whatever the sources and the exceptions hold.
+  it.each(['dns.sb', 'doh.dns.sb', 'dot.sb', 'doh.sb', 'doq.sb'])(
+    'block %s in strict mode',
+    (name) => {
+      expect((entries.get(name) ?? 0) & Category.bypass).toBe(Category.bypass);
+    },
+  );
 });

@@ -56,7 +56,7 @@
 - [0030 Production Android permissions](decisions/0030-production-android-permissions.md): network and storage permissions blocked in production only, checked in the source and in the release build.
 - [0031 End-to-end tests](decisions/0031-end-to-end-tests.md): Maestro flows on the production release APK, on a local emulator before each release, not in CI.
 - [0032 Accessibility pass](decisions/0032-accessibility-pass.md): a muted color for dimmed text, contrast tests, 44 point calendar days, fades with Reduce Motion, layouts that change with large text and documented caps.
-- [0033 Network access of the Android filter](decisions/0033-android-filter-network-access.md): from V0.2, `INTERNET` for the DNS filter only, network code in its module alone, Quad9 over DNS over TLS, no query logged, an audit before release.
+- [0033 Network access of the Android filter](decisions/0033-android-filter-network-access.md): from V0.2, `INTERNET` for the DNS filter only, network code in its module alone, Quad9 over DNS over TLS, with fallbacks since 0045 and 0051, no query logged by flust, an audit before release.
 - [0034 Visual refresh](decisions/0034-visual-refresh.md): a color per circle and per meaning, red only for destructive actions and emergency numbers, no separators in text, French times as "21 h".
 - [0035 No URL scheme in production](decisions/0035-no-url-scheme-in-production.md): no scheme or URL type in production builds, a release check that fails on one, incoming links sent home or ignored.
 - [0036 Keyboard learning](decisions/0036-keyboard-learning.md): Android text fields ask the keyboard not to learn their content; iOS has no such API.
@@ -68,12 +68,13 @@
 - [0042 Filter onboarding step and disclosure](decisions/0042-filter-onboarding-and-disclosure.md): an Android-only step before the start point, Google Play's disclosure before every VPN consent.
 - [0043 Third-party licenses](decisions/0043-third-party-licenses.md): notices generated from what the release build ships, committed, with an allowlist checked in CI.
 - [0044 Development modules out of production](decisions/0044-production-modules.md): the development client and the DOM web view are not linked into production builds.
-- [0045 Resolver chain of the Android filter](decisions/0045-resolver-chain.md): Quad9, then Cloudflare, then DNS4EU over DNS over TLS, probed in the background, never plain DNS.
+- [0045 Resolver chain of the Android filter](decisions/0045-resolver-chain.md): Quad9, then Cloudflare, then DNS4EU over DNS over TLS, probed in the background, never plain DNS. Superseded by 0051.
 - [0046 Android App Bundle and upload key](decisions/0046-android-bundle-and-upload-key.md): the Play bundle built and signed locally with an upload key kept outside the repository, and checked for what Google Play refuses.
 - [0047 Foreground service and restart jobs of the Android filter](decisions/0047-filter-foreground-service.md): the VPN service in the foreground with a silent notification that flust never asks permission for, and restart jobs after a kill.
 - [0048 Router of each root](decisions/0048-router-per-root.md): navigation through `useRouter()` only, since the global router breaks when Android recreates the activity.
 - [0049 Filter restart after a crash, always-on status and unused app pause](decisions/0049-filter-restart-after-crash.md): a crash handler that schedules the restart job, the always-on state with a pointer to the gear, and a row to turn off the pause of unused apps.
 - [0050 Layout at every text and display size](decisions/0050-layout-matrix.md): home pins only the urge button when its pinned block grows past 35 % of the window, and a Maestro matrix of font scales and display sizes checks each screen's hierarchy for clipped and overlapping content.
+- [0051 DNS.SB in the resolver chain](decisions/0051-resolver-chain-dns-sb.md): Quad9, then DNS.SB, then Cloudflare, DNS4EU removed, the rest of the chain unchanged.
 
 ## Development
 
