@@ -100,5 +100,5 @@ function spokenExcerpt(excerpt: string): string {
   if (line.length <= SPOKEN_EXCERPT_LENGTH) return line;
   const cut = line.slice(0, SPOKEN_EXCERPT_LENGTH + 1);
   const space = cut.lastIndexOf(' ');
-  return `${(space > 0 ? cut.slice(0, space) : cut.slice(0, SPOKEN_EXCERPT_LENGTH)).trimEnd()}…`;
+  return `${(space > 0 ? cut.slice(0, space) : cut.slice(0, SPOKEN_EXCERPT_LENGTH)).trimEnd()}...`;
 }

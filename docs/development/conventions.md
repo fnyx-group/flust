@@ -9,6 +9,10 @@
 - Small, focused functions and files.
 - Kotlin is linted by ktlint 1.8.0 (`scripts/ktlint.sh`, rules in `.editorconfig`): the IntelliJ IDEA style with two spaces and 140 columns, without the rules that would fold signatures onto one line or add blank lines between `when` branches, commented declarations and the `@Field` properties of Expo records. Run it with `KTLINT=<jar> scripts/ktlint.sh`, add `--format` to fix what it can; `scripts/ktlint.sh --download <dir>` fetches the pinned jar and checks its hash.
 
+## Text
+
+No tracked text file holds the typographic signs the website forbids: em and en dashes, the middle dot, bullets, arrows, guillemets and curly quotes, the ellipsis, the check mark, the multiplication and almost equal signs, and the zero width characters. Write `-`, straight quotes and `...`. A test that must name one of them writes it as an escape, such as `\u2014`. The third-party texts of `lists/sources/` and `licenses/` are kept as published. `pnpm check:docs` (`scripts/check-docs.ts`, rules in `scripts/docs/rules.ts`) checks this, and that every internal link of a Markdown file leads to a tracked file, and to one of its headings when it names one. The code points are listed in `scripts/docs/rules.ts`.
+
 ## Layers
 
 Code in `src/` is split into layers. A layer may only import from the layers listed for it; ESLint fails on any other import.
@@ -96,7 +100,7 @@ lefthook (`lefthook.yml`) runs on every commit:
 - One topic per pull request, targeting `main`.
 - Pull requests are merged by squash only. The pull request title becomes the commit message on `main`, so it follows the commit rules above.
 - CI must pass. The required checks, by job name:
-  - `checks`: typecheck, tests with coverage, lint, knip, format check, and commitlint on the commits and the pull request title.
+  - `checks`: typecheck, tests with coverage, lint, knip, format check, the docs check, and commitlint on the commits and the pull request title.
   - `kotlin`: ktlint, and the Kotlin JVM tests of the reminders and the filter.
   - `secrets`: gitleaks on the commits of the pull request.
   - `shellcheck`: the scripts in `scripts/`.

@@ -14,7 +14,7 @@ CI runs it with coverage right after the typecheck. Network access fails any tes
 Three workflows run on pull requests and on `main`. Each job has a timeout and only the permissions it needs.
 
 - `ci.yml`:
-  - `checks`: typecheck, tests with coverage, lint, knip, format check and commitlint.
+  - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)) and commitlint.
   - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle script that picks the release signing key.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
   - `shellcheck`: `scripts/*.sh`.

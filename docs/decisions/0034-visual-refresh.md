@@ -10,7 +10,7 @@ The screen boards in `docs/design/screens` were redrawn. They keep the dark them
 
 The design system said the accent was the only color besides greys, and that flust used no red. Red near a lapse, the streak or the ranks would read as failure, which the [relapse model](0004-relapse-model.md) avoids. The new boards needed rules that keep that promise while allowing the new colors.
 
-The boards also drop the separators of the first version: no "·", no guillemets, no dashes, and no colon inside a sentence. French times read "21 h" rather than "21:00".
+The boards also drop the separators of the first version: no middle dot (U+00B7), no guillemets, no dashes, and no colon inside a sentence. French times read "21 h" rather than "21:00".
 
 ## Decision
 

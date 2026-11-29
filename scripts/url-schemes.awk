@@ -1,7 +1,7 @@
 # Reads `aapt2 dump xmltree --file AndroidManifest.xml` and prints the schemes of the intent
 # filters that open URLs: a VIEW action with a data scheme. The <queries> entry that lets flust
 # open web links is an <intent>, not an <intent-filter>, so it is not one.
-# A value given as a resource reference prints as `@0x7f…`, without quotes, and is not resolved:
+# A value given as a resource reference prints as `@0x7f...`, without quotes, and is not resolved:
 # such a scheme is printed as the reference, and such an action counts as VIEW, so that the check
 # fails rather than miss one.
 function flush(  i) {

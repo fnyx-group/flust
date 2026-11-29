@@ -44,6 +44,8 @@ jobs:
 
       - run: pnpm format:check
 
+      - run: pnpm check:docs
+
       - name: commitlint
         if: github.event_name == 'pull_request'
         env:

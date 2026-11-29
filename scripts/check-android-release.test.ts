@@ -728,7 +728,7 @@ describe('the release check, for the version of app.json', () => {
     ['no versionCode', withAndroid({ versionCode: undefined }), 'none'],
     ['a versionCode of 0', withAndroid({ versionCode: 0 }), '0'],
     ['a fractional versionCode', withAndroid({ versionCode: 1.5 }), '1.5'],
-    ['a versionCode above Play’s limit', withAndroid({ versionCode: 2100000001 }), '2100000001'],
+    ["a versionCode above Play's limit", withAndroid({ versionCode: 2100000001 }), '2100000001'],
   ])('fails with its reason on an app.json with %s', (_name, app, found) => {
     const { status, errors } = failure({ checkScript: install({ app }) });
 

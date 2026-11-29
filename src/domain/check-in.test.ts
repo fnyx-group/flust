@@ -174,7 +174,7 @@ describe('hasLowMoodRun', () => {
     expect(hasLowMoodRun(run([-1, 1], [0, 1], [1, 1]), TODAY)).toBe(false);
   });
 
-  it('stops once today’s mood is edited up', () => {
+  it("stops once today's mood is edited up", () => {
     const before = run([0, 1], [1, 1], [2, 1]);
     expect(hasLowMoodRun(before, TODAY)).toBe(true);
     expect(hasLowMoodRun(withCheckIn(before, checkIn(TODAY, 4)), TODAY)).toBe(false);

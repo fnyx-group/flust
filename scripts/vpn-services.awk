@@ -1,6 +1,6 @@
 # Reads `aapt2 dump xmltree --file AndroidManifest.xml` and prints the name of every service that
 # can act as a VPN: one protected by BIND_VPN_SERVICE, or one with an android.net.VpnService
-# action. A permission or an action given as a resource reference prints as `@0x7f…` and is not
+# action. A permission or an action given as a resource reference prints as `@0x7f...` and is not
 # resolved: it counts as a VPN, so that the check fails rather than miss one.
 function flush() {
   if (inside && vpn) print name
