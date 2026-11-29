@@ -43,7 +43,7 @@ The Kotlin tests of `modules/flust-reminders` and `modules/flust-filter` run in 
     gradle --project-dir modules/flust-filter/jvm-test test
     gradle --project-dir plugins/jvm-test test
 
-They also run in the Android project, with `./gradlew :flust-reminders:testDebugUnitTest` from `android/`. The filter's tests cover packets, DNS messages, the lists, the decision order and DNS over TLS against a local server, with certificates made by `keytool` at run time; they read the compiled fixture `test/fixtures/filter-lists.bin`, which a Jest test builds from `test/fixtures/filter-lists/` and compares. The wall time cases in `test/fixtures/local-to-utc.tsv` are shared with the JS tests of `localToUtc`.
+They also run in the Android project, with `./gradlew :flust-reminders:testDebugUnitTest` from `android/`. The filter's tests cover packets, DNS messages, the lists, the decision order and DNS over TLS against a local server, with certificates made by `keytool` at run time. `ParserFuzzTest` feeds `Packets.parse`, `Dns.parseQuery` and `TcpDnsResponder` random input, from fixed seeds: valid packets and queries cut short, with a length or count made inconsistent or bytes overwritten, plain random bytes, and random TCP segments and answers in any order. None may throw, and every segment the responder sends must read back. A failure gives the seed, the iteration and the input in hexadecimal. The tests read the compiled fixture `test/fixtures/filter-lists.bin`, which a Jest test builds from `test/fixtures/filter-lists/` and compares. The wall time cases in `test/fixtures/local-to-utc.tsv` are shared with the JS tests of `localToUtc`.
 
 ## What to test
 
