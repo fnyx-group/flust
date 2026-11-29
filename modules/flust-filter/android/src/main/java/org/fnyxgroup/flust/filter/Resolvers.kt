@@ -29,8 +29,12 @@ object Resolvers {
     "2606:4700:4700::1002",
   )
 
-  val CHAIN = listOf(QUAD9, DNSSB, CLOUDFLARE)
-  val NAMES = listOf("Quad9", "DNS.SB", "Cloudflare")
+  // Each resolver with the name the app shows for it (RESOLVERS in src/features/filter/filter-bridge.ts),
+  // so that the names cannot fall out of the chain's order.
+  private val NAMED = listOf(QUAD9 to "Quad9", DNSSB to "DNS.SB", CLOUDFLARE to "Cloudflare")
+
+  val CHAIN = NAMED.map { it.first }
+  val NAMES = NAMED.map { it.second }
 
   private fun endpoint(host: String, vararg addresses: String) =
     ResolverEndpoint(host, PORT, addresses.map(::literal))

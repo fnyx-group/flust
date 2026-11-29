@@ -368,6 +368,21 @@ class ResolverChainTest {
     assertEquals(2, chain.active())
   }
 
+  // The app reads the name of the resolver in use against its own list: a name it does not know
+  // reads as no resolver.
+  @Test
+  fun namesEachResolverInTheChainsOrderAsTheAppDoes() {
+    assertEquals(
+      listOf("dns.quad9.net" to "Quad9", "dot.sb" to "DNS.SB", "security.cloudflare-dns.com" to "Cloudflare"),
+      Resolvers.CHAIN.map { it.host }.zip(Resolvers.NAMES),
+    )
+    val bridge = TestData.repositoryFile("src/features/filter/filter-bridge.ts").readText()
+    val declared = checkNotNull(Regex("""const RESOLVERS = \[([^\]]*)\] as const;""").find(bridge)) {
+      "RESOLVERS not found in filter-bridge.ts"
+    }
+    assertEquals(Resolvers.NAMES, Regex("'([^']*)'").findAll(declared.groupValues[1]).map { it.groupValues[1] }.toList())
+  }
+
   @Test
   fun failsOverOnEachKindOfResolverFailure() {
     val failures = listOf(

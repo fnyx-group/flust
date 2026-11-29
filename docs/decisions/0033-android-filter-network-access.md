@@ -36,6 +36,6 @@ V0.1 makes no network calls and blocks `INTERNET` in production Android builds (
 ## Consequences
 
 - From V0.2, the Android build can open sockets, and the guarantee of V0.1 that the app cannot reach the network on Android no longer holds. The containment rests on the module boundary, the source scan, the release check, the tests and the audit instead.
-- The resolver that answers sees the allowed lookups, as a resolver would without flust, and not the blocked ones. Each resolver of the chain also blocks known malware domains, which the app states ([0045](0045-resolver-chain.md)).
+- The resolver that answers sees the allowed lookups, as a resolver would without flust, and not the blocked ones. Quad9 and Cloudflare also block known malware domains, DNS.SB does not, which the app states ([0051](0051-resolver-chain-dns-sb.md)).
 - Where port 853 is blocked, the filter stops resolving and flust says so, rather than sending lookups in clear.
 - iOS is not affected: the Screen Time APIs filter without flust forwarding anything.

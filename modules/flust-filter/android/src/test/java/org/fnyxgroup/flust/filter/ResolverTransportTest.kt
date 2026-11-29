@@ -5,7 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.File
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -233,17 +232,17 @@ class ResolverTransportTest {
   }
 
   // Strict mode blocks the names of the filter's own resolvers for every app, like those of the
-  // other DoH and DoT providers.
+  // other DoH and DoT providers, and the names under them, such as DNS.SB's unicast DoH servers,
+  // whose addresses the tunnel does not route. flust reaches the resolvers by address only.
   @Test
-  fun findsEveryResolverOfTheChainInTheBypassList() {
-    var directory: File? = File(System.getProperty("user.dir")).absoluteFile
-    while (directory != null && !File(directory, "lists/flust/bypass.txt").isFile) directory = directory.parentFile
-    val bypass = File(checkNotNull(directory) { "lists/flust/bypass.txt not found" }, "lists/flust/bypass.txt")
-    val names = bypass.readLines().map { it.substringBefore('#').trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+  fun blocksTheNamesOfEveryResolverOfTheChainInStrictMode() {
+    val bypass = TestData.compiled(TestData.ownListNames("lists/flust/bypass.txt").associateWith { Categories.BYPASS })
+    val names = Resolvers.CHAIN.map { it.host } + listOf("dns.sb", "dot.sb", "doh.sb", "doq.sb", "doh.dns.sb", "de-dus.doh.sb")
 
-    for (endpoint in Resolvers.CHAIN) assertTrue(endpoint.host, endpoint.host in names)
-    // flust reaches DNS.SB by address, so all its names stay blocked for apps.
-    for (name in listOf("dns.sb", "dot.sb", "doh.sb")) assertTrue(name, name in names)
+    for (name in names) {
+      assertEquals(name, Decision.Block, FilterPolicy(bypass, FilterConfig(enabled = true)).decide(name))
+      assertEquals(name, Decision.Forward, FilterPolicy(bypass, FilterConfig(strict = false)).decide(name))
+    }
   }
 
   @Test

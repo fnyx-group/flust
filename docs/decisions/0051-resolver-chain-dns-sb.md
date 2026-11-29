@@ -6,7 +6,7 @@ Supersedes [0045](0045-resolver-chain.md).
 
 The Android filter forwards allowed lookups to Quad9, then Cloudflare, then DNS4EU ([0045](0045-resolver-chain.md)). Quad9 stopped serving users located in France on 24 November 2026, so there the lookups go to the fallbacks. Outside France, Quad9 still answers everything.
 
-DNS4EU keeps query logs with a pseudonym of the address for up to six months, shares them with its project partners, and applies court-ordered blocks to all its resolvers. Cloudflare keeps truncated addresses for up to 25 hours, aggregates without limit, and its place in France is not settled either.
+DNS4EU keeps query logs with a pseudonym of the address for up to six months, shares them with its project partners, and applies court-ordered blocks to all its resolvers. Cloudflare keeps truncated addresses for up to 25 hours and aggregates without limit.
 
 ## Decision
 
@@ -19,7 +19,8 @@ DNS4EU keeps query logs with a pseudonym of the address for up to six months, sh
 
 - DNS4EU leaves the chain. Its addresses stay routed into the tunnel and its name stays in the strict mode list, like those of the other public resolvers.
 - Quad9 stays first wherever it answers: it does not log client addresses and blocks malware.
-- DNS.SB comes second, for privacy where Quad9 does not answer, as in France. It is run by xTom GmbH in Germany, under the GDPR, and says it logs no query and sends no part of the client's address upstream. It blocks no domain.
+- DNS.SB comes second, for privacy where Quad9 does not answer, as in France. It is run by xTom GmbH in Germany, under the GDPR, and says it logs no query and sends no part of the client's address upstream. Its FAQ says it blocks or filters no domain, except for legal requirements. DNS4EU's court-ordered blocks are therefore not what sets the two apart, since DNS.SB may have to apply such orders too: DNS4EU leaves for its query logs, kept up to six months with a pseudonym of the address and shared with its project partners.
+- DNS.SB's terms of service, read on 2026-11-28, allow free use for personal and non-commercial use only (section 3), and require prior authorization for commercial use, such as using DNS.SB as an upstream resolver for commercial products or services, or integrating it into software or hardware sold to customers (section 4). Its FAQ asks applications that need high query volumes to contact it first. flust's use is non-commercial: the app is free, has no ads, is open source and is run by a non-profit association. Each phone queries DNS.SB from its own address for its own lookups. The association asks xTom for written confirmation of this use before the release, and the release checklist checks it ([Release](../development/release.md)).
 - Cloudflare comes last, as the fallback when neither of the two others answers.
 - Everything else of the chain stays as [0045](0045-resolver-chain.md) set it: the short query budgets, the failover on errors and `REFUSED`, the background probes and their waits, the reset on network changes, the kept connections, the restart after a crash ([0049](0049-filter-restart-after-crash.md)), and no fallback to plain DNS or to the system's resolver.
 
@@ -33,4 +34,4 @@ DNS4EU keeps query logs with a pseudonym of the address for up to six months, sh
   - Cloudflare deletes its resolver logs and the truncated addresses within 25 hours, and keeps aggregates without limit ([Content filter](../product/content-filter.md#resolver)).
 - DNS.SB reserves the right to block IP addresses or whole networks, for abuse or legal reasons. A phone on such a network fails over to Cloudflare.
 - The disclosure before the VPN consent names the three in order, says what each keeps and that DNS.SB blocks no malware.
-- Strict mode still blocks `dns.sb`, `dot.sb` and `doh.sb` for every app. flust's own lookups go by address and are not affected.
+- Strict mode still blocks `dns.sb`, `dot.sb`, `doh.sb` and `doq.sb`, which DNS.SB's certificate also names, for every app. flust's own lookups go by address and are not affected.
