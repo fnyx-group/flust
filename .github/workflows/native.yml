@@ -1,9 +1,31 @@
 name: Native builds
 
-# Production builds of both apps, checked like a release, run by hand only: on a pull request that
-# touches native code before it is merged, and on the release commit. Nothing is uploaded: the APK
-# is signed with the template's debug key. See docs/decisions/0037-ci-native-builds.md.
+# Production builds of both apps, checked like a release. The Android one runs on every pull request
+# that touches native code, the lists, the notices, the dependencies or the build itself; both run
+# by hand on the release commit. Nothing is uploaded: the APK is signed with the template's debug
+# key. See docs/decisions/0037-ci-native-builds.md and 0052-android-build-on-pull-requests.md.
 on:
+  pull_request:
+    paths:
+      - 'modules/**'
+      - 'plugins/**'
+      - app.json
+      - app.config.ts
+      - 'lists/**'
+      - scripts/build-lists.ts
+      - 'scripts/lists/**'
+      - 'licenses/**'
+      - 'scripts/licenses/**'
+      - scripts/build-licenses.ts
+      - scripts/update-licenses.sh
+      - src/features/settings/third-party-licenses.json
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - 'scripts/check-*-release.sh'
+      - scripts/bundletool.sh
+      - '.github/actions/**'
+      - .github/workflows/native.yml
   workflow_dispatch:
     inputs:
       platform:
@@ -14,15 +36,16 @@ on:
 
 permissions: {}
 
-# A new run cancels the previous one of the same platform on the same ref only.
+# A new run cancels the previous one of the same platform on the same ref only. A pull request has
+# no inputs and builds Android.
 concurrency:
-  group: native-${{ inputs.platform }}-${{ github.ref }}
+  group: native-${{ inputs.platform || 'android' }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   android-release:
     name: android-release
-    if: inputs.platform != 'ios'
+    if: github.event_name == 'pull_request' || inputs.platform != 'ios'
     runs-on: ubuntu-latest
     # The four ABIs of the bundle about double the native build of one.
     timeout-minutes: 75
@@ -37,7 +60,8 @@ jobs:
 
   ios-build:
     name: ios-build
-    if: inputs.platform != 'android'
+    # Never on a pull request, where the empty platform input would pass the test.
+    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'android'
     runs-on: macos-26
     timeout-minutes: 60
     permissions:

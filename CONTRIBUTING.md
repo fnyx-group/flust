@@ -24,7 +24,7 @@ These must pass, as CI runs them:
     pnpm format:check
     pnpm check:docs
 
-A change to Kotlin also runs `KTLINT=<jar> scripts/ktlint.sh` and the JVM tests of `modules/*/jvm-test` and `plugins/jvm-test`. A change to native code, the filter lists, the third-party notices or the dependencies also needs the Android release build of `native.yml` ([Release](docs/development/release.md#native-builds-by-hand)).
+A change to Kotlin also runs `KTLINT=<jar> scripts/ktlint.sh` and the JVM tests of `modules/*/jvm-test` and `plugins/jvm-test`. A change to native code, the filter lists, the third-party notices or the dependencies also gets the Android release build of `native.yml`, which runs on the pull request and must pass ([Release](docs/development/release.md#native-builds)).
 
 ## Rules
 
