@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/banner-still.svg">
+  <img alt="flust" src="docs/readme/banner.svg">
+</picture>
+
 # flust
 
 flust is a mobile app for iOS and Android that helps people quit pornography, including AI generated pornography. It counts clean days, helps you get through urges with an emergency screen, responds to a lapse without wiping the progress, and keeps a daily check-in and a journal. See [Vision](docs/product/vision.md) and [Features](docs/product/features.md).
