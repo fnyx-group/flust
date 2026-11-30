@@ -164,7 +164,7 @@
       "promptLabels": {
         "helped": "Qu'est-ce qui t'a fait du bien ?",
         "proud": "Une fierté du jour ?",
-        "tomorrow": "Demain, je…"
+        "tomorrow": "Demain, je..."
       },
       "promptStarters": {
         "helped": "Ce qui m'a fait du bien, c'est ",
@@ -961,7 +961,7 @@
     },
     "disclosure": {
       "title": "Avant d'activer le filtre",
-      "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP anonymisées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
+      "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
       "accept": "Accepter et activer",
       "later": "Plus tard"
     },

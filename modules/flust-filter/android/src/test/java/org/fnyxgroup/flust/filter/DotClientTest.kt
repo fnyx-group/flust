@@ -274,7 +274,11 @@ class ResolverChainTest {
     val queries = mutableListOf<ByteArray>()
     val connections = mutableListOf<Closed>()
     val client = DotClient(
-      { budgets -> timeouts += budgets; failure?.let { throw it }; connection() },
+      { budgets ->
+        timeouts += budgets
+        failure?.let { throw it }
+        connection()
+      },
       { background.time },
       closeTransport = { transportClosed = true },
     )
@@ -718,7 +722,8 @@ class ResolverChainTest {
 
   private companion object {
     // a.root-servers.net, as a name in wire format.
-    val ROOT_SERVER = byteArrayOf(1, 'a'.code.toByte(), 12) + "root-servers".toByteArray() + byteArrayOf(3) + "net".toByteArray() + byteArrayOf(0)
+    val ROOT_SERVER =
+      byteArrayOf(1, 'a'.code.toByte(), 12) + "root-servers".toByteArray() + byteArrayOf(3) + "net".toByteArray() + byteArrayOf(0)
   }
 }
 
@@ -726,7 +731,10 @@ class FilterListsTest {
   @Test
   fun readsTheListsOnceAndSharesThem() {
     var reads = 0
-    val lists = FilterLists { reads++; TestData.lists }
+    val lists = FilterLists {
+      reads++
+      TestData.lists
+    }
 
     assertFalse(lists.cached)
     lists.get()
@@ -740,7 +748,10 @@ class FilterListsTest {
   @Test
   fun keepsNothingReadAfterRelease() {
     var reads = 0
-    val lists = FilterLists { reads++; TestData.lists }
+    val lists = FilterLists {
+      reads++
+      TestData.lists
+    }
     lists.get()
     lists.release()
 

@@ -47,7 +47,9 @@ class BlocklistTest {
   @Test
   fun rejectsAFileThatIsNotACompiledList() {
     assertThrows(IllegalArgumentException::class.java) { Blocklist.read(ByteArray(4)) }
-    assertThrows(IllegalArgumentException::class.java) { Blocklist.read("NOPE\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000".toByteArray()) }
+    assertThrows(IllegalArgumentException::class.java) {
+      Blocklist.read("NOPE\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000".toByteArray())
+    }
     val truncated = TestData::class.java.getResourceAsStream("/filter-lists.bin")!!.use { it.readBytes() }.copyOf(20)
     assertThrows(IllegalArgumentException::class.java) { Blocklist.read(truncated) }
   }

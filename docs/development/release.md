@@ -2,7 +2,7 @@
 
 The checks before each store release, in order. A release that fails one is not submitted.
 
-1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds by hand](#native-builds-by-hand)): the Android check, on the release APK and on the bundle, and the iOS URL type check on a production build of that commit.
+1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, and the iOS URL type check on a production build of that commit.
 2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`.
 3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)).
 4. The Android bundle passes the release check, which `scripts/build-android-bundle.sh` runs:
@@ -16,14 +16,15 @@ The checks before each store release, in order. A release that fails one is not 
 
 5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
 6. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
-7. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
-8. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
+7. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
+8. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
+9. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
 
-## Native builds by hand
+## Native builds
 
-The native builds of `native.yml` run by hand only, never on pull requests, pushes or a schedule ([0037](../decisions/0037-ci-native-builds.md)):
+The Android build of `native.yml` runs on every pull request that touches native code, and the native builds run by hand, never on pushes or a schedule ([0037](../decisions/0037-ci-native-builds.md), [0052](../decisions/0052-android-build-on-pull-requests.md)):
 
-- A pull request that touches native code gets an `android` run on its branch before it is merged: `modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices, the dependencies, the release checks or `.github/actions/`.
+- A pull request gets an `android` run when it touches `modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices, the dependencies, the release checks or `.github/actions/`.
 - Every release gets a `both` run on the release commit (step 1 above).
 
 To start one:
@@ -34,6 +35,38 @@ To start one:
       gh workflow run native.yml --ref <branch> -f platform=android
 
 The jobs are `android-release` and `ios-build`. Neither is a required check: check the run before merging. Nothing is uploaded: the builds are checked, then dropped.
+
+## Encryption export
+
+flust encrypts what it keeps, with standard algorithms only, none of its own:
+
+- The database: SQLCipher 4, AES-256 with HMAC-SHA512 for each page, under a random 256-bit key given as a raw key, which the Keychain or the Android Keystore holds. On iOS, SQLCipher is built on Apple's CommonCrypto (`SQLCIPHER_CRYPTO_CC` in expo-sqlite's pod). On Android, it uses the OpenSSL that expo-sqlite bundles.
+- On Android, the filter's settings: AES-256-GCM under a key of the Android Keystore (`FilterConfigStore.kt`), and the lookups sent to the resolvers: DNS over TLS 1.2 or 1.3, through Android's TLS (`ResolverTransport.kt`).
+- The random numbers come from the system.
+
+These count as a cryptology means in France and as encryption under the export rules of the United States, from which both stores distribute the app.
+
+### App Store Connect
+
+`ios.config.usesNonExemptEncryption` is `true` in `app.json`, which sets `ITSAppUsesNonExemptEncryption` in the `Info.plist`; `scripts/check-ios-release.sh` fails on a build without it. App Store Connect then asks its export questions for each build:
+
+- The app uses encryption, with standard algorithms, none proprietary.
+- On iOS, all of it is limited to what Apple's operating system provides: CommonCrypto and the Keychain. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+- If the iPhone build ever ships its own implementation, such as OpenSSL for SQLCipher or a TLS library for the iOS filter, it becomes an industry standard algorithm not provided by the system. Apple then asks for the French encryption declaration, the ANSSI receipt below, to distribute the app in France. Once Apple approves a document, it gives a key value, `ITSEncryptionExportComplianceCode` in the `Info.plist`, which stops the questions on each build.
+
+Google Play asks no export question. The French declaration and the American rules apply to the Android app all the same.
+
+### France: ANSSI declaration
+
+Supplying in France a cryptology means that does more than authenticate or check integrity, and exporting it outside the European Union, needs a prior declaration to ANSSI by the supplier: the association, which publishes flust (loi n° 2004-575, article 30, and décret n° 2007-663). The décret's annex 1 lists the means exempted from any formality; the association checks whether flust falls in one before declaring.
+
+- One form covers both: the declaration of supply in France and the export, by ticking the box for every operation on a cryptology means (annex I of the arrêté of 29 January 2015). It is filed online, on [demarche.numerique.gouv.fr](https://demarche.numerique.gouv.fr/commencer/declaration-relative-a-un-moyen-de-cryptologie).
+- The form asks for the declarant, with two contacts; the product, its version and release date; what it does; and its cryptographic functions, protocols, algorithms and key lengths, as listed above. Its part C asks to classify the product in category 3 of the décret's annex 2, a general public product whose cryptography the user cannot easily change and which needs no help from the supplier to install: request it, since it lets the declared product be exported freely, without an export authorisation from ANSSI or a licence from the SBDU. Attachments: a presentation of the association, the app's description and user guide. The source code, test vectors and copies are sent only if ANSSI asks.
+- The receipt ANSSI issues is kept with the association's records, and given to Apple if it asks for it. A change of the cryptography, such as a new algorithm or library, or the iOS filter, means an updated declaration.
+
+### United States
+
+Both stores export the app from the United States, under the Export Administration Regulations. flust uses standard cryptography in a product sold to the general public, so it falls under mass market encryption (5D992.c), with License Exception ENC (15 CFR 740.17(b)(1)). Its source code is public under the MPL, and publicly available source code with standard cryptography is not subject to the EAR, with no notification since 2021 ([BIS](https://www.bis.gov/learn-support/encryption-controls/encryption-items-not-subject-to-ear)). A CCATS is needed only for proprietary algorithms. Whether a yearly self-classification report is due for the binaries depends on the current text of 740.17(b)(1) and its Supplement No. 8 to part 742, which sources read differently since the rule of 29 March 2021: the association checks it before the first release.
 
 ## Upload key
 

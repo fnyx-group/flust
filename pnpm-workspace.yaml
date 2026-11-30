@@ -2,6 +2,9 @@ allowBuilds:
   '@parcel/watcher': false
   lefthook: false
 minimumReleaseAge: 1440
+# Fails the install on a Node version outside the engines of package.json or of a dependency.
+# pnpm reads this here only, not from .npmrc.
+engineStrict: true
 auditConfig:
   ignoreGhsas:
     # minimatch in @expo/fingerprint, which Expo runs at build time to hash the native project. It

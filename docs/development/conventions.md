@@ -7,6 +7,11 @@
 - ESLint uses `eslint-config-expo`, with `eslint-config-prettier` turning off formatting rules, plus the project rules below (`eslint.config.js`). TypeScript files are linted with type information, through the TypeScript project service.
 - Self-explanatory code. Comments are written in English and only explain a non-obvious reason (why, not what). No commented-out code, no banner comments, no emojis.
 - Small, focused functions and files.
+- Kotlin is linted by ktlint 1.8.0 (`scripts/ktlint.sh`, rules in `.editorconfig`): the IntelliJ IDEA style with two spaces and 140 columns, without the rules that would fold signatures onto one line or add blank lines between `when` branches, commented declarations and the `@Field` properties of Expo records. Run it with `KTLINT=<jar> scripts/ktlint.sh`, add `--format` to fix what it can; `scripts/ktlint.sh --download <dir>` fetches the pinned jar and checks its hash.
+
+## Text
+
+No tracked text file holds the typographic signs the website forbids: em and en dashes, the middle dot, bullets, arrows, guillemets and curly quotes, the ellipsis, the check mark, the multiplication and almost equal signs, and the zero width characters. Write `-`, straight quotes and `...`. A test that must name one of them writes it as an escape, such as `\u2014`. The third-party texts of `lists/sources/` and `licenses/` are kept as published. `pnpm check:docs` (`scripts/check-docs.ts`, rules in `scripts/docs/rules.ts`) checks this, and that every internal link of a Markdown file leads to a tracked file, and to one of its headings when it names one. The code points are listed in `scripts/docs/rules.ts`.
 
 ## Layers
 
@@ -95,11 +100,11 @@ lefthook (`lefthook.yml`) runs on every commit:
 - One topic per pull request, targeting `main`.
 - Pull requests are merged by squash only. The pull request title becomes the commit message on `main`, so it follows the commit rules above.
 - CI must pass. The required checks, by job name:
-  - `checks`: typecheck, tests with coverage, lint, knip, format check, and commitlint on the commits and the pull request title.
-  - `kotlin`: the Kotlin JVM tests of the reminders and the filter.
+  - `checks`: typecheck, tests with coverage, lint, knip, format check, the docs check, and commitlint on the commits and the pull request title.
+  - `kotlin`: ktlint, and the Kotlin JVM tests of the reminders and the filter.
   - `secrets`: gitleaks on the commits of the pull request.
   - `shellcheck`: the scripts in `scripts/`.
   - `audit` and `dependency-review`: advisories in production dependencies and in the dependencies the pull request adds.
-  - `codeql (javascript-typescript)` and `codeql (actions)`: CodeQL on the code and the workflows.
-- A pull request that touches native code (`modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices or the dependencies) gets a manual `android` run of `native.yml` on its branch, which must pass before it is merged. The native builds are not required checks, since they run by hand only ([Release](release.md#native-builds-by-hand), [0037](../decisions/0037-ci-native-builds.md)).
+  - `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`: CodeQL on the code, the workflows and the Kotlin that the jvm-test projects compile.
+- A pull request that touches native code (`modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices or the dependencies) gets an `android` run of `native.yml`, which must pass before it is merged. It is not a required check, since it runs only on the pull requests that touch those paths ([Release](release.md#native-builds), [0052](../decisions/0052-android-build-on-pull-requests.md)).
 - Architecture decisions come with a new file in `docs/decisions/`.

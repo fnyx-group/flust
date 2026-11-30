@@ -75,8 +75,8 @@ describe('noteRowLabel', () => {
     const excerpt = `First line.\n\n${'word '.repeat(60).trim()}`;
     const label = noteRowLabel('en', { ...note, excerpt });
     expect(label.startsWith('Wednesday, Nov 12, First line. word word')).toBe(true);
-    expect(label.endsWith('word…')).toBe(true);
-    expect(label.length).toBeLessThanOrEqual('Wednesday, Nov 12, '.length + 101);
+    expect(label.endsWith('word...')).toBe(true);
+    expect(label.length).toBeLessThanOrEqual('Wednesday, Nov 12, '.length + 103);
   });
 });
 

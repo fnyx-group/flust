@@ -14,14 +14,14 @@ CI runs it with coverage right after the typecheck. Network access fails any tes
 Three workflows run on pull requests and on `main`. Each job has a timeout and only the permissions it needs.
 
 - `ci.yml`:
-  - `checks`: typecheck, tests with coverage, lint, knip, format check and commitlint.
-  - `kotlin`: the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle script that picks the release signing key.
+  - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)) and commitlint.
+  - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle script that picks the release signing key.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
   - `shellcheck`: `scripts/*.sh`.
   - `audit`: `pnpm audit --prod --audit-level moderate`.
   - `dependency-review`: the dependencies a pull request adds, failing on a moderate or worse advisory.
-- `codeql.yml`: `codeql (javascript-typescript)` and `codeql (actions)`, also weekly.
-- `native.yml`, by hand only, on a pull request that touches native code and on the release commit ([Release](release.md#native-builds-by-hand), [0037](../decisions/0037-ci-native-builds.md)). Its steps are the composite actions of `.github/actions/`:
+- `codeql.yml`: `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`, also weekly. CodeQL reads Kotlin only from a build, so `java-kotlin` compiles the main sources of the two jvm-test projects: the Kotlin that needs the Android SDK, such as the VPN service, the notifications and the Expo modules' glue, is not analyzed.
+- `native.yml`, its Android build on every pull request that touches native code, the lists, the notices or the dependencies, and both builds by hand on the release commit ([Release](release.md#native-builds), [0052](../decisions/0052-android-build-on-pull-requests.md)). Its steps are the composite actions of `.github/actions/`:
   - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
   - `ios-build`, for `ios` or `both`: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
 
@@ -43,7 +43,7 @@ The Kotlin tests of `modules/flust-reminders` and `modules/flust-filter` run in 
     gradle --project-dir modules/flust-filter/jvm-test test
     gradle --project-dir plugins/jvm-test test
 
-They also run in the Android project, with `./gradlew :flust-reminders:testDebugUnitTest` from `android/`. The filter's tests cover packets, DNS messages, the lists, the decision order and DNS over TLS against a local server, with certificates made by `keytool` at run time; they read the compiled fixture `test/fixtures/filter-lists.bin`, which a Jest test builds from `test/fixtures/filter-lists/` and compares. The wall time cases in `test/fixtures/local-to-utc.tsv` are shared with the JS tests of `localToUtc`.
+They also run in the Android project, with `./gradlew :flust-reminders:testDebugUnitTest` from `android/`. The filter's tests cover packets, DNS messages, the lists, the decision order and DNS over TLS against a local server, with certificates made by `keytool` at run time. `ParserFuzzTest` feeds `Packets.parse`, `Dns.parseQuery` and `TcpDnsResponder` random input, from fixed seeds: valid packets and queries cut short, with a length or count made inconsistent or bytes overwritten, plain random bytes, and random TCP segments and answers in any order. None may throw, and every segment the responder sends must read back. A failure gives the seed, the iteration and the input in hexadecimal. The tests read the compiled fixture `test/fixtures/filter-lists.bin`, which a Jest test builds from `test/fixtures/filter-lists/` and compares. The wall time cases in `test/fixtures/local-to-utc.tsv` are shared with the JS tests of `localToUtc`.
 
 ## What to test
 

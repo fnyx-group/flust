@@ -23,7 +23,7 @@ Details by version are in [Features](docs/product/features.md).
 
 ## Build and test
 
-flust is an Expo app written in TypeScript, built with pnpm. Setup, development builds, tests and releases are described in [docs/development](docs/development/setup.md). The full documentation index is in [docs](docs/README.md).
+flust is an Expo app written in TypeScript, built with pnpm. Setup, development builds, tests and releases are described in [docs/development](docs/development/setup.md). The full documentation index is in [docs](docs/README.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security
 

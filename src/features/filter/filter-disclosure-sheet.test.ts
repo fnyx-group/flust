@@ -13,7 +13,7 @@ const declaration = readFileSync(
 
 describe('the filter disclosure', () => {
   it('reads word for word as in the Google Play declaration', () => {
-    expect(declaration).toContain(`French: « ${createI18n('fr').t('filter.disclosure.text')} »`);
+    expect(declaration).toContain(`French: "${createI18n('fr').t('filter.disclosure.text')}"`);
     expect(declaration).toContain(`English: "${createI18n('en').t('filter.disclosure.text')}"`);
   });
 });

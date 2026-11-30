@@ -70,7 +70,7 @@ The user can edit their reasons, their risk moments and their if/then plans at a
 
 - Reasons: add, edit and remove, from the presets or in their own words, like the onboarding. At most 10.
 - Risk moments: the chips of the onboarding.
-- Plans: several "If … then …" plans, with the plan editor of the onboarding. At most 5, and always at least one. The first plan is the one the lapse screen adjusts; the emergency screen shows them all.
+- Plans: several "If ... then ..." plans, with the plan editor of the onboarding. At most 5, and always at least one. The first plan is the one the lapse screen adjusts; the emergency screen shows them all.
 
 ### Settings
 

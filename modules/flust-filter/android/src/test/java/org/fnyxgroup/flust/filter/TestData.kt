@@ -113,8 +113,14 @@ object TestData {
 
   val CLIENT_V4 = byteArrayOf(10, 111, 222.toByte(), 1)
   val DNS_V4 = byteArrayOf(10, 111, 222.toByte(), 2)
-  val CLIENT_V6 = ByteArray(16).also { it[0] = 0xfd.toByte(); it[15] = 1 }
-  val DNS_V6 = ByteArray(16).also { it[0] = 0xfd.toByte(); it[15] = 2 }
+  val CLIENT_V6 = ByteArray(16).also {
+    it[0] = 0xfd.toByte()
+    it[15] = 1
+  }
+  val DNS_V6 = ByteArray(16).also {
+    it[0] = 0xfd.toByte()
+    it[15] = 2
+  }
 }
 
 // Notification words that `NotificationText.of` accepts as they are.

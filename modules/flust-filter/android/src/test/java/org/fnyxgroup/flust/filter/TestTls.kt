@@ -93,7 +93,11 @@ object TestTls {
       port = socket.localPort
       thread(isDaemon = true) {
         while (!socket.isClosed) {
-          val client = try { socket.accept() } catch (closed: Exception) { break }
+          val client = try {
+            socket.accept()
+          } catch (closed: Exception) {
+            break
+          }
           accepted.incrementAndGet()
           thread(isDaemon = true) { answer(client) }
         }

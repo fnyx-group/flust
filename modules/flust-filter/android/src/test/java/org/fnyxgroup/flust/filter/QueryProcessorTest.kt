@@ -12,7 +12,10 @@ class QueryProcessorTest {
   private var reply: (ByteArray) -> ByteArray = { query -> TestData.response(query, emptyList()) }
   private val processor = QueryProcessor(
     FilterPolicy(TestData.lists, FilterConfig(enabled = true)),
-    Upstream { query -> sent += query; reply(query) },
+    Upstream { query ->
+      sent += query
+      reply(query)
+    },
   )
 
   @Test

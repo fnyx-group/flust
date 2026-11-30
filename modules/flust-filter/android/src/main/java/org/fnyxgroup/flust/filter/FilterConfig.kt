@@ -72,7 +72,11 @@ data class FilterConfig(
       for (line in text.lineSequence()) {
         val key = line.substringBefore('=', "")
         val value = line.substringAfter('=', "")
-        if (key == "exception") exceptionName(value)?.let(exceptions::add) else if (key != "") values[key] = value
+        if (key == "exception") {
+          exceptionName(value)?.let(exceptions::add)
+        } else if (key != "") {
+          values[key] = value
+        }
       }
       fun flag(key: String, default: Boolean) = values[key]?.toBooleanStrictOrNull() ?: default
       return FilterConfig(

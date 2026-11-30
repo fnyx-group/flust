@@ -1,0 +1,21 @@
+name: Idea
+description: A feature or a change you would like in flust.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        flust keeps everything on the phone: no account, no server, no analytics. An idea that needs
+        one of them will not fit. The roadmap is in docs/product/features.md.
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: How flust could help, if you have one in mind.

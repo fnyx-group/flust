@@ -166,8 +166,11 @@ class TcpDnsResponder(
     if (segment.has(Packets.TCP_RST)) return
     val length = segment.payload.size + (if (segment.has(Packets.TCP_SYN)) 1 else 0) + (if (segment.has(Packets.TCP_FIN)) 1 else 0)
     val (sequence, flags) =
-      if (segment.has(Packets.TCP_ACK)) segment.acknowledgment to Packets.TCP_RST
-      else 0L to (Packets.TCP_RST or Packets.TCP_ACK)
+      if (segment.has(Packets.TCP_ACK)) {
+        segment.acknowledgment to Packets.TCP_RST
+      } else {
+        0L to (Packets.TCP_RST or Packets.TCP_ACK)
+      }
     send(
       Packets.buildTcp(
         packet.version,

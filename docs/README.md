@@ -75,13 +75,14 @@
 - [0049 Filter restart after a crash, always-on status and unused app pause](decisions/0049-filter-restart-after-crash.md): a crash handler that schedules the restart job, the always-on state with a pointer to the gear, and a row to turn off the pause of unused apps.
 - [0050 Layout at every text and display size](decisions/0050-layout-matrix.md): home pins only the urge button when its pinned block grows past 35 % of the window, and a Maestro matrix of font scales and display sizes checks each screen's hierarchy for clipped and overlapping content.
 - [0051 DNS.SB in the resolver chain](decisions/0051-resolver-chain-dns-sb.md): Quad9, then DNS.SB, then Cloudflare, DNS4EU removed, the rest of the chain unchanged.
+- [0052 Android build on pull requests](decisions/0052-android-build-on-pull-requests.md): the Android release build runs on every pull request that touches native code, the lists, the notices or the dependencies; iOS stays manual.
 
 ## Development
 
 - [Setup](development/setup.md): local environment, first run and development builds.
 - [Conventions](development/conventions.md): code style, layers, lint rules, commits, branches, pull requests.
 - [Testing](development/testing.md): what to test, where, and how.
-- [Release](development/release.md): the checks before each store release, the upload key, the Android bundle and its field APK, and a local production build.
+- [Release](development/release.md): the checks before each store release, the encryption export, the upload key, the Android bundle and its field APK, and a local production build.
 - [Manual checklist](development/manual-checklist.md): the device checks before each release that tests cannot cover.
 
 ## Release

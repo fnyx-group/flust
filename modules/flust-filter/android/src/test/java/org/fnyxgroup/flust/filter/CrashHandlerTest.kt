@@ -1,11 +1,11 @@
 package org.fnyxgroup.flust.filter
 
-import java.io.ByteArrayOutputStream
-import java.io.PrintStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.io.PrintStream
 
 class CrashHandlerTest {
   private class Recorded : Thread.UncaughtExceptionHandler {

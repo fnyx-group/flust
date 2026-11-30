@@ -72,6 +72,10 @@ describe('locales', () => {
     ['en', en],
     ['fr', fr],
   ] as const)('use no separator signs in %s', (_, locale) => {
-    expect(valuesOf(locale).filter((text) => /[·«»“”—–:;]/.test(text))).toEqual([]);
+    expect(
+      valuesOf(locale).filter((text) =>
+        /[\u00b7\u00ab\u00bb\u201c\u201d\u2014\u2013:;]/.test(text),
+      ),
+    ).toEqual([]);
   });
 });

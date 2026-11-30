@@ -162,6 +162,14 @@ describe('the Android filter', () => {
   });
 });
 
+// The database is encrypted with SQLCipher: App Store Connect asks its export questions for every
+// build (docs/development/release.md#encryption-export).
+describe('encryption export', () => {
+  it.each(['production', 'development'])('declares the encryption in the %s variant', (variant) => {
+    expect(configFor(variant).ios?.config?.usesNonExemptEncryption).toBe(true);
+  });
+});
+
 describe('the release check', () => {
   it('knows the VPN service of the filter', () => {
     const script = fs.readFileSync(
