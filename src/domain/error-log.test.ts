@@ -9,6 +9,7 @@ import {
   parseStack,
   routeFromName,
   toEntry,
+  validCipherLibrary,
   type ErrorEntry,
 } from '@/domain/error-log';
 
@@ -190,8 +191,27 @@ describe('isErrorEntry', () => {
   });
 });
 
+describe('validCipherLibrary', () => {
+  it.each(['OpenSSL 3.5.10 1 Dec 2026', '61439.42.1'])('keeps %s', (value) => {
+    expect(validCipherLibrary(value)).toBe(value);
+  });
+
+  it.each([undefined, null, 35, '', ' OpenSSL', 'OpenSSL\nnote', "it's me", 'a'.repeat(65)])(
+    'drops %p',
+    (value) => {
+      expect(validCipherLibrary(value)).toBeNull();
+    },
+  );
+});
+
 describe('formatReport', () => {
-  const meta = { now: AT, version: '0.1.0', platform: 'android', osVersion: '35' };
+  const meta = {
+    now: AT,
+    version: '0.1.0',
+    platform: 'android',
+    osVersion: '35',
+    cipherLibrary: 'OpenSSL 3.5.10 1 Dec 2026',
+  };
 
   it('lists the device, the app version and each entry with its details', () => {
     const report = formatReport(
@@ -212,6 +232,7 @@ describe('formatReport', () => {
         'Created: 2026-11-16T09:30:00.000Z',
         'App: 0.1.0',
         'System: android 35',
+        'Cipher library: OpenSSL 3.5.10 1 Dec 2026',
         'Entries: 2',
         '',
         '1. 2026-11-16T09:30:00.000Z',
@@ -227,13 +248,15 @@ describe('formatReport', () => {
     );
   });
 
-  it('says when the version or a time is unknown', () => {
+  it('says when the version, the cipher library or a time is unknown', () => {
     const report = formatReport([entry({ at: Number.MAX_SAFE_INTEGER })], {
       ...meta,
       version: null,
+      cipherLibrary: null,
     });
 
     expect(report).toContain('App: unknown');
+    expect(report).toContain('Cipher library: unknown');
     expect(report).toContain('1. unknown time');
   });
 });

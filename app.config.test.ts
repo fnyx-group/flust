@@ -9,6 +9,7 @@ import createConfig, {
   PRODUCTION_BLOCKED_PERMISSIONS,
 } from './app.config';
 import appJson from './app.json';
+import easJson from './eas.json';
 import {
   FILTER_LOGS_META_DATA,
   FILTER_PERMISSIONS,
@@ -132,6 +133,54 @@ describe('release signing', () => {
   it('is left out of the development variant', () => {
     expect(modsOf(configFor('development'))?.android?.appBuildGradle).toBeUndefined();
   });
+});
+
+// EAS builds the iPhone app only (docs/decisions/0058-openssl-build.md).
+describe('EAS', () => {
+  const refusal = 'EAS does not build flust for Android: build it locally';
+
+  function withEnv(env: Record<string, string>, run: () => void) {
+    const previous = { ...process.env };
+    Object.assign(process.env, env);
+    try {
+      run();
+    } finally {
+      process.env = previous;
+    }
+  }
+
+  it.each(Object.entries(easJson.build))(
+    'refuses Android with the %s profile, before anything is uploaded',
+    (_profile, { env, android }) => {
+      withEnv({ ...env, ...android.env }, () => {
+        expect(() => configFor(env.APP_VARIANT)).toThrow(refusal);
+      });
+    },
+  );
+
+  it.each(['production', 'development'])(
+    'refuses Android on the build server, whatever the profile, in the %s variant',
+    (variant) => {
+      withEnv({ EAS_BUILD_PLATFORM: 'android' }, () => {
+        expect(() => configFor(variant)).toThrow(refusal);
+      });
+    },
+  );
+
+  it.each(Object.entries(easJson.build))('builds iOS with the %s profile', (_profile, { env }) => {
+    withEnv({ ...env, EAS_BUILD_PLATFORM: 'ios' }, () => {
+      expect(configFor(env.APP_VARIANT).ios?.bundleIdentifier).toContain('org.fnyxgroup.flust');
+    });
+  });
+});
+
+describe('OpenSSL', () => {
+  it.each([['production'], [undefined], ['development']])(
+    'is the one built from source in the %s variant',
+    (variant) => {
+      expect(modsOf(configFor(variant))?.android?.projectBuildGradle).toBeDefined();
+    },
+  );
 });
 
 describe('the Android filter', () => {

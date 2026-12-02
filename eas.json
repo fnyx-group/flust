@@ -12,17 +12,32 @@
       },
       "env": {
         "APP_VARIANT": "development"
+      },
+      "android": {
+        "env": {
+          "FLUST_EAS_ANDROID": "refused"
+        }
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
         "APP_VARIANT": "production"
+      },
+      "android": {
+        "env": {
+          "FLUST_EAS_ANDROID": "refused"
+        }
       }
     },
     "production": {
       "env": {
         "APP_VARIANT": "production"
+      },
+      "android": {
+        "env": {
+          "FLUST_EAS_ANDROID": "refused"
+        }
       }
     }
   }

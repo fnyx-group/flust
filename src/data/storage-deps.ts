@@ -23,6 +23,8 @@ export type StorageDeps = {
   files: DatabaseFiles;
   // Told when a backup left by an interrupted migration could not be read and was deleted.
   onBackupDiscarded?: () => void;
+  // Told what SQLCipher runs on, each time a database is opened.
+  onCipherLibrary?: (library: string | null) => void;
 };
 
 export const DATABASE_NAME = 'flust.db';

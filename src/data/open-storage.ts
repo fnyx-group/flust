@@ -25,6 +25,7 @@ import {
 } from '@/data/storage-deps';
 import { createKey, readKey, type StorageKey } from '@/data/storage-key';
 import { createUrgeRepository, type UrgeRepository } from '@/data/urge-repository';
+import { validCipherLibrary } from '@/domain/error-log';
 import { err, ok, type Result } from '@/domain/result';
 
 export type Storage = {
@@ -180,6 +181,7 @@ async function connect(
       await closeQuietly(db);
       return err('cipher-unavailable');
     }
+    deps.onCipherLibrary?.(await readCipherLibrary(db));
     const check = await db.all('PRAGMA quick_check');
     const version = await readUserVersion(db);
     if (check[0]?.quick_check !== 'ok' || version === null) {
@@ -190,6 +192,16 @@ async function connect(
   } catch {
     await closeQuietly(db);
     return err('database-unreadable');
+  }
+}
+
+// Only the error report shows it, so failing to read it never keeps the database from opening.
+async function readCipherLibrary(db: Database): Promise<string | null> {
+  try {
+    const rows = await db.all('PRAGMA cipher_provider_version');
+    return validCipherLibrary(rows[0]?.cipher_provider_version);
+  } catch {
+    return null;
   }
 }
 

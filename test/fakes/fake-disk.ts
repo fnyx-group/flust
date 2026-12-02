@@ -197,10 +197,12 @@ function fakeConnection({
   persist,
   onClose,
 }: FakeConnectionOptions): Connection {
-  // PRAGMA cipher_version reads no page, so it answers even with a wrong key, as in SQLCipher.
+  // These pragmas read no page, so they answer even with a wrong key, as in SQLCipher.
   function cipherVersion(sql: string): Row[] | null {
-    if (!/^\s*PRAGMA cipher_version\s*$/i.test(sql)) return null;
-    return withoutCipher ? [] : [{ cipher_version: 'fake' }];
+    const pragma = /^\s*PRAGMA (cipher_version|cipher_provider_version)\s*$/i.exec(sql)?.[1];
+    if (pragma === undefined) return null;
+    if (withoutCipher) return [];
+    return [pragma === 'cipher_version' ? { cipher_version: 'fake' } : { [pragma]: 'Fake 1.2.3' }];
   }
 
   function guard() {

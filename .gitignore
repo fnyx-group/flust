@@ -60,3 +60,6 @@ modules/*/jvm-test/.gradle/
 modules/*/jvm-test/.kotlin/
 plugins/jvm-test/.gradle/
 plugins/jvm-test/build/
+
+# OpenSSL source and package, written by scripts/build-openssl.sh
+/.openssl/

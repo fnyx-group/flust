@@ -1,0 +1,66 @@
+// Makes Gradle use the OpenSSL of scripts/build-openssl.sh in place of the one expo-sqlite asks for,
+// applied to the generated build.gradle by plugins/with-android-openssl.ts, and run without the
+// Android Gradle plugin by the tests in plugins/jvm-test (docs/decisions/0058-openssl-build.md).
+import java.security.MessageDigest
+
+def replacedGroup = 'io.github.ronickg'
+def packageGroup = 'org.fnyxgroup.thirdparty'
+
+// The pins of scripts/openssl.sh, by name.
+ext.flustOpensslPins = { File file ->
+    file.readLines()
+        .collect { it =~ /^(OPENSSL_[A-Z0-9_]+)=(.*)$/ }
+        .findAll { it.matches() }
+        .collectEntries { [(it.group(1)): it.group(2)] }
+}
+
+// The package's version, once its file is there with the pinned hash.
+ext.flustOpensslVersion = { File repository, Map pins ->
+    def version = "${pins.OPENSSL_VERSION}-${pins.OPENSSL_REVISION}".toString()
+    def file = new File(repository, "org/fnyxgroup/thirdparty/openssl/$version/openssl-${version}.aar")
+    if (!file.isFile()) {
+        throw new GradleException("OpenSSL $version is not built: run scripts/build-openssl.sh.")
+    }
+    def digest = MessageDigest.getInstance('SHA-256')
+    file.withInputStream { stream -> stream.eachByte(1 << 16) { buffer, count -> digest.update(buffer, 0, count) } }
+    def actual = digest.digest().encodeHex().toString()
+    if (actual != pins.OPENSSL_PACKAGE_SHA256) {
+        throw new GradleException(
+            "$file has the SHA-256 $actual, not the one of scripts/openssl.sh: run scripts/build-openssl.sh.")
+    }
+    return version
+}
+
+// No configuration may end up with the package expo-sqlite asks for, whatever brought it.
+ext.flustRefuseReplacedOpenssl = { configuration ->
+    configuration.incoming.afterResolve { resolved ->
+        resolved.resolutionResult.allComponents.each { component ->
+            if (component.moduleVersion?.group == replacedGroup) {
+                throw new GradleException(
+                    "${component.moduleVersion} is in ${resolved.name}: only the OpenSSL of scripts/openssl.sh may be.")
+            }
+        }
+    }
+}
+
+// Only the local folder may provide the package, and it provides nothing else.
+ext.flustUseOpenssl = { project, File repository, String version ->
+    project.repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'flustOpenssl'
+                    url = repository.toURI()
+                    metadataSources { mavenPom() }
+                }
+            }
+            filter { includeGroup packageGroup }
+        }
+    }
+    project.configurations.configureEach { configuration ->
+        configuration.resolutionStrategy.dependencySubstitution {
+            substitute module("$replacedGroup:openssl") using module("$packageGroup:openssl:$version")
+        }
+        flustRefuseReplacedOpenssl(configuration)
+    }
+}

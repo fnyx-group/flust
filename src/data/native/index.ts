@@ -7,6 +7,13 @@ import { expoKeyStore } from '@/data/native/expo-key-store';
 import { createStorageService } from '@/data/storage-service';
 import { toEntry } from '@/domain/error-log';
 
+let openedCipherLibrary: string | null = null;
+
+// Null until a database has opened.
+export function cipherLibrary(): string | null {
+  return openedCipherLibrary;
+}
+
 export const storageService = createStorageService({
   keyStore: expoKeyStore,
   randomBytes: getRandomBytesAsync,
@@ -15,6 +22,9 @@ export const storageService = createStorageService({
   // The kind alone: nothing about the file or its content is recorded.
   onBackupDiscarded: () => {
     void errorLog.record(toEntry({ at: Date.now(), kind: 'backup-discarded' }));
+  },
+  onCipherLibrary: (library) => {
+    openedCipherLibrary = library;
   },
 });
 

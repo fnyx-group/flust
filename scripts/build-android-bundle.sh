@@ -89,6 +89,9 @@ if [[ $upload -eq 1 ]]; then
   tree_is_clean || fail "pnpm install changed the working tree: commit the change, or find out why, before an upload build."
 fi
 
+# Built from source once, then reused (docs/decisions/0058-openssl-build.md).
+"$root/scripts/build-openssl.sh"
+
 # The prebuild rewrites the scripts of package.json, which stays as committed.
 work=$(mktemp -d "${TMPDIR:-/tmp}/flust-bundle.XXXXXX")
 cp package.json "$work/package.json"
