@@ -4,7 +4,7 @@ The checks before each store release, in order. A release that fails one is not 
 
 1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, and the iOS URL type check on a production build of that commit.
 2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`.
-3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)).
+3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)), under the rule of [iPhone entitlement](#iphone-entitlement).
 4. The Android bundle passes the release check, which `scripts/build-android-bundle.sh` runs:
    - The build contains no Firebase, Google Play services or Install Referrer code, and no manifest entries for them ([0021](../decisions/0021-local-notifications.md)).
    - It requests the expected permissions only, none of those blocked in production ([0030](../decisions/0030-production-android-permissions.md)).
@@ -38,6 +38,16 @@ To start one:
 
 The jobs are `android-release` and `ios-build`. Neither is a required check: check the run before merging. Nothing is uploaded: the builds are checked, then dropped.
 
+## iPhone entitlement
+
+The iPhone filter needs Apple's Family Controls (Distribution) entitlement, for `org.fnyxgroup.flust` and `org.fnyxgroup.flust.dev` ([0057](../decisions/0057-ios-content-filter.md)).
+
+**Once Apple enables Family Controls on an identifier, no iOS EAS build may run, with any profile, until `ios.entitlements` in `app.json` has `com.apple.developer.family-controls`.** On each build, EAS turns off at Apple every capability it handles that the project does not declare ([iOS capabilities](https://docs.expo.dev/build-reference/ios-capabilities/)). Whether that also loses Apple's approval is not known.
+
+1. After the enrollment, register both App IDs. The Account Holder then submits a request from the Capability Requests tab of each one.
+2. When Apple approves, check that each App ID lists Family Controls for ad hoc and App Store distribution.
+3. Add the entitlement to `app.json`, merge it, then build.
+
 ## Encryption export
 
 flust encrypts what it keeps, with standard algorithms only, none of its own:
@@ -47,6 +57,7 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - On Android, the filter's settings: AES-256-GCM under a key of the Android Keystore (`FilterConfigStore.kt`), and the lookups sent to the resolvers: DNS over TLS 1.2 or 1.3, through Android's TLS (`ResolverTransport.kt`).
 - From V0.4, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
 - The random numbers come from the system.
+- The iOS filter adds no cryptography of our own. [0057](../decisions/0057-ios-content-filter.md#storage-and-cryptography) lists what would change that.
 - From 1.0, the OpenSSL of the Android build is 3.5 LTS ([0056](../decisions/0056-openssl-3-5-lts.md)). The declaration gives its exact release.
 
 The readable export of V0.4 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
@@ -70,7 +81,7 @@ Supplying in France a cryptology means that does more than authenticate or check
 
 - One form covers both: the declaration of supply in France and the export, by ticking the box for every operation on a cryptology means (annex I of the arrêté of 29 January 2015). It is filed online, on [demarche.numerique.gouv.fr](https://demarche.numerique.gouv.fr/commencer/declaration-relative-a-un-moyen-de-cryptologie).
 - The form asks for the declarant, with two contacts; the product, its version and release date; what it does; and its cryptographic functions, protocols, algorithms and key lengths, as listed above. Its part C asks to classify the product in category 3 of the décret's annex 2, a general public product whose cryptography the user cannot easily change and which needs no help from the supplier to install: request it, since it lets the declared product be exported freely, without an export authorisation from ANSSI or a licence from the SBDU. Attachments: a presentation of the association, the app's description and user guide. The source code, test vectors and copies are sent only if ANSSI asks.
-- The receipt ANSSI issues is kept with the association's records, and given to Apple if it asks for it. A change of the cryptography, such as a new algorithm or library, or the iOS filter, means an updated declaration.
+- The receipt ANSSI issues is kept with the association's records, and given to Apple if it asks for it. A change of the cryptography, such as a new algorithm or library, or an iOS filter that adds cryptography, means an updated declaration.
 
 ### United States
 

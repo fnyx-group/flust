@@ -38,6 +38,8 @@ Builds run on EAS, with the profiles in `eas.json`:
 
 `app.config.ts` reads `APP_VARIANT` on top of `app.json`. The development build has its own identifier, so it installs next to the store app. Without `APP_VARIANT`, the config is production.
 
+On iOS, the `development` and `preview` profiles sign ad hoc, so both identifiers need the Family Controls (Distribution) entitlement. Read [iPhone entitlement](release.md#iphone-entitlement) before any iOS build on EAS.
+
 The development build targets real devices, not simulators. It only needs to be rebuilt when native code or native dependencies change.
 
 1. Register the phone (iOS only, once per device): `pnpm dlx eas-cli device:create`.

@@ -143,7 +143,7 @@ French and English.
 The content filter blocks pornographic sites across the whole phone. The design is in [Content filter](content-filter.md).
 
 - Android uses a local `VpnService` for DNS filtering. Only DNS lookups go through it: blocked ones are answered on the device, allowed ones are sent over DNS over TLS to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer ([0051](../decisions/0051-resolver-chain-dns-sb.md)), and flust logs no query. The Android build requests `INTERNET` and `ACCESS_NETWORK_STATE` from this version, for the filter only ([0033](../decisions/0033-android-filter-network-access.md), [0041](../decisions/0041-filter-network-permissions.md)).
-- iOS uses the Screen Time APIs (`FamilyControls`, `ManagedSettings`) with Apple's automatic adult filter and up to 45 of our domains. They need an entitlement from Apple. Blocking the removal of flust is possible but off by default.
+- iOS uses the Screen Time APIs (`FamilyControls`, `ManagedSettings`) with Apple's automatic adult filter and up to 45 of our domains. They need an entitlement from Apple. While the filter is on, private browsing is disabled in Safari, which the activation screen says first. Nothing blocks the removal of flust in 1.0 ([0057](../decisions/0057-ios-content-filter.md)).
 
 The filter has two controls only, Filter and Strict YouTube. While it is on, it always includes:
 
