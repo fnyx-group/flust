@@ -164,6 +164,44 @@ These run on the production APK of [Release](release.md#local-production-build),
 30. Licenses: About, Licences shows two groups. Listes du filtre: ShadowWhisperer (Unlicense), Sinfonietta and 4skinSkywalker (MIT) and aegis (CC0-1.0). Bibliothèques de l'app: the libraries with their version and license, from `@expo-google-fonts/barlow-condensed` to `Zstandard`. A tap on a row shows its text, another hides it, and TalkBack reads whether it is expanded.
 31. The release check passes on the production APK: `scripts/check-android-release.sh android/app/build/outputs/apk/release/app-release.apk` lists `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`, and the filter's VPN service.
 
+### Video recorder
+
+From the recorder of V0.3 ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.
+
+The leak search, run before a recording, during one, after it, and after a kill in the middle of one. It copies the app's files to the computer and lists those that hold MP4 boxes or H.264 headers, then the files that changed in the app's folders and in shared storage. The last two also catch sound, which has no marker to search for:
+
+    adb shell touch /data/local/tmp/flust-mark    # once, before the first search
+    adb shell run-as org.fnyxgroup.flust.dev touch cache/flust-mark    # once too
+    rm -rf /tmp/flust-leak && mkdir /tmp/flust-leak
+    adb exec-out run-as org.fnyxgroup.flust.dev tar -c . | tar -x -C /tmp/flust-leak
+    (cd /tmp/flust-leak && LC_ALL=C grep -rlaP 'ftyp(isom|iso[0-9]|mp42)|moof\x00\x00\x00\x10mfhd|\x00\x00\x00\x01[\x27\x47\x67]' . | sort)
+    adb shell run-as org.fnyxgroup.flust.dev find . -type f -newer cache/flust-mark
+    adb shell find /sdcard -type f -newer /data/local/tmp/flust-mark
+
+1. First check that the search works: put any MP4 file in the app's cache, and the search lists it. Remove it.
+2. The four searches give the same list, and no file of `no_backup/videos` is in it. The only files that changed in the app's folders are the video, the database and small settings files, and only the video grows with the recording. Nothing from flust is in shared storage. During the recording, search several times. Delete `/tmp/flust-leak` at the end.
+3. After the kill (`adb shell am force-stop org.fnyxgroup.flust.dev`), open flust: the video is there, marked as interrupted, and plays to its last good second. Write down how much was lost.
+4. Call the phone during a recording, and answer: the recording stops and the video plays, up to the call. Do it again and refuse the call.
+5. During a recording, lock the phone, go to the home screen, open the recent apps, then open the camera app: each time the recording stops and the video plays. With the app lock on, flust locks as usual.
+6. Take the camera permission away in the system settings during a recording: the video is kept at the next launch.
+7. Fill the storage until under 200 MiB is free: recording does not start, and says why. Fill it during a recording: it stops under 100 MiB, says why and keeps the video.
+8. Record 10 minutes: it stops by itself. The file is under 256 MiB, and the sound still matches the picture at the end. Record 2 minutes in the dark, then check the sound again.
+9. A screenshot and a screen recording of the preview are refused in a production build, and the recent apps preview is blank.
+10. Refuse the camera, then the microphone: flust explains why, and the text journal still works.
+
+### Video player
+
+From the player of V0.3, on a real phone, with the development build:
+
+1. The leak search of [Video recorder](#video-recorder), before, during and after playing a video: the same list each time.
+2. Seek to the start, the middle and the end, forwards and backwards: the picture and the sound follow, at the right time.
+3. An interrupted video plays to its last good second, and seeks.
+4. Change one byte of a copy of a video, then cut another: each is shown as damaged, and no wrong picture shows.
+5. Unplug headphones, receive a call, lock the phone and leave flust: each time playback pauses. No notification or lock screen control shows.
+6. A screenshot and a screen recording of a playing video are refused in a production build.
+7. Delete a video while it plays: playback stops, and its file is gone from `no_backup/videos`.
+8. With the lock on, let flust relock during playback: playback stops, and the video shows only after unlocking.
+
 ## iOS
 
 After the first iOS build:

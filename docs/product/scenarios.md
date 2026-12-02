@@ -187,11 +187,15 @@ There is no remote crash reporting. Errors go to a local, encrypted log without 
 
 ### V0.3 video journal
 
-| Case                         | Expected behavior                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| Camera or microphone refused | The app explains why access is needed. The text journal stays available.              |
-| Storage full                 | Recording does not start, or stops and keeps what was recorded. The user is told why. |
-| Call during recording        | Recording stops and what was recorded is kept, encrypted.                             |
+| Case                          | Expected behavior                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| Camera or microphone refused  | The app explains why access is needed. The text journal stays available.              |
+| Storage full                  | Recording does not start, or stops and keeps what was recorded. The user is told why. |
+| Call during recording         | Recording stops and what was recorded is kept, encrypted.                             |
+| flust leaves the foreground   | Recording stops and what was recorded is kept, encrypted.                             |
+| Crash during recording        | At the next launch, the good part of the video is kept, and marked as interrupted.    |
+| No video marked as a good day | The emergency screen does not show the video button.                                  |
+| App locked                    | No video is shown before the lock is passed.                                          |
 
 ## Production incidents
 

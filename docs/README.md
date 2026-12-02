@@ -76,7 +76,7 @@
 - [0050 Layout at every text and display size](decisions/0050-layout-matrix.md): home pins only the urge button when its pinned block grows past 35 % of the window, and a Maestro matrix of font scales and display sizes checks each screen's hierarchy for clipped and overlapping content.
 - [0051 DNS.SB in the resolver chain](decisions/0051-resolver-chain-dns-sb.md): Quad9, then DNS.SB, then Cloudflare, DNS4EU removed, the rest of the chain unchanged.
 - [0052 Android build on pull requests](decisions/0052-android-build-on-pull-requests.md): the Android release build runs on every pull request that touches native code, the lists, the notices or the dependencies; iOS stays manual.
-- [0053 Video journal encryption](decisions/0053-video-journal-encryption.md): AES-256-GCM in chunks, one key per video in the database, and a recorder that never writes clear video.
+- [0053 Video journal encryption](decisions/0053-video-journal-encryption.md): AES-256-GCM in chunks, one key per video in the database, a recorder that never writes clear video, Android first, and the limits of a video.
 - [0054 Encrypted backup and restore](decisions/0054-encrypted-backup.md): a passphrase, Argon2id from the bundled reference code, AES-256-GCM, and a restore that checks the whole file first.
 - [0055 Readable export](decisions/0055-readable-export.md): a clear copy that the person asks for, after a warning, in a folder they choose.
 - [0056 OpenSSL 3.5 LTS before 1.0](decisions/0056-openssl-3-5-lts.md): the OpenSSL that SQLCipher uses on Android moves to a supported version, through expo-sqlite or a build of our own.
