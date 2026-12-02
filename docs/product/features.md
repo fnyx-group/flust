@@ -181,6 +181,8 @@ An alternative app icon and name, and neutral notifications.
 - export,
 - full wipe of all data and keys.
 
+The export is a readable copy, not encrypted, that the person asks for. A warning comes first: anyone who can open the files can read them, and the chosen folder may sync to a cloud ([0055](../decisions/0055-readable-export.md)).
+
 ### Help resources
 
 The full list of help resources by country, available offline. V0.1 has a minimal list.
