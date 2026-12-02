@@ -78,6 +78,7 @@
 - [0052 Android build on pull requests](decisions/0052-android-build-on-pull-requests.md): the Android release build runs on every pull request that touches native code, the lists, the notices or the dependencies; iOS stays manual.
 - [0053 Video journal encryption](decisions/0053-video-journal-encryption.md): AES-256-GCM in chunks, one key per video in the database, and a recorder that never writes clear video.
 - [0054 Encrypted backup and restore](decisions/0054-encrypted-backup.md): a passphrase, Argon2id from the bundled reference code, AES-256-GCM, and a restore that checks the whole file first.
+- [0055 Readable export](decisions/0055-readable-export.md): a clear copy that the person asks for, after a warning, in a folder they choose.
 
 ## Development
 

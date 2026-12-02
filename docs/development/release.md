@@ -46,6 +46,8 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - From V0.4, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
 - The random numbers come from the system.
 
+The readable export of V0.4 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
+
 These count as a cryptology means in France and as encryption under the export rules of the United States, from which both stores distribute the app.
 
 ### App Store Connect
