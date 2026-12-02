@@ -11,8 +11,22 @@ auditConfig:
     # is not in the app bundle, and its globs come from Expo, not from users. Reviewed at each Expo
     # update; remove once Expo depends on minimatch 11.0.1 or later.
     - GHSA-g3hv-75wg-m249
+    # Same package: minimatch.escape() can return a pattern that matches too much or too little.
+    # @expo/fingerprint never calls it, and is not in the app bundle. Reviewed at each Expo update;
+    # remove once Expo depends on minimatch 11.0.8 or later.
+    - GHSA-c859-jr93-m5j4
 overrides:
   # Jest coverage pulls test-exclude 6 and 7 with glob 7 and 10 (SNYK-JS-GLOB-22112102). Remove once
   # jest-expo and Jest ship test-exclude with glob 13.0.7 or later.
   test-exclude: ^7.0.2
   test-exclude>glob: ^13.0.7
+  # cross-spawn (GHSA-ghv9-86vm-4v8m) comes from Expo and React Native tools, not the app. Remove
+  # once @expo/spawn-async and @react-native/debugger-shell require 7.1.0 or later.
+  cross-spawn@7: ^7.1.0
+  # ws (GHSA-37g9-w4hg-h9qr) serves Metro, the Expo CLI and React Native tools, not the app. Remove
+  # each line once every package that uses that major requires the patched version or later.
+  ws@7: ^7.5.14
+  ws@8: ^8.23.0
+  # terser (GHSA-6jpm-p5cq-9q44) comes from Metro and does not run in release builds, which use
+  # Hermes. Remove once metro-minify-terser requires 5.51.3 or later.
+  terser@5: ^5.51.3
