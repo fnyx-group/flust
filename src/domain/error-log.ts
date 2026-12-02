@@ -33,6 +33,9 @@ export type ReportMeta = {
   readonly version: string | null;
   readonly platform: string;
   readonly osVersion: string;
+  // What SQLCipher says it runs on, such as "OpenSSL 3.5.10 1 Dec 2026". Null until the database
+  // has opened, as in safe mode.
+  readonly cipherLibrary: string | null;
 };
 
 export const MAX_ENTRIES = 50;
@@ -60,6 +63,7 @@ const SEGMENT = /^(?:\([a-z0-9-]+\)|\[(?:\.\.\.)?[A-Za-z]+\]|[a-z0-9][a-z0-9_+-]
 const ID_LIKE = /^\d+$|(?:\D*\d){4}/;
 const FUNCTION_NAME = /^[\w$.<>?]{1,80}$/;
 const FILE_NAME = /^[\w.-]{1,80}$/;
+const LIBRARY = /^[A-Za-z0-9][A-Za-z0-9 .+_-]{0,63}$/;
 const FRAME = /^[\w$.<>?]{1,80}@[\w.-]{1,80}:\d{1,9}:\d{1,9}$/;
 
 // "at fn (file:1:2)", "at fn (address at file:1:2)" (Hermes) and "at file:1:2". Every other line,
@@ -120,6 +124,11 @@ function validCode(code: string | null): string | null {
   return code !== null && code.length <= MAX_CODE_LENGTH && CODE.test(code) ? code : null;
 }
 
+// The library's own name and version, never anything else the database could answer with.
+export function validCipherLibrary(value: unknown): string | null {
+  return typeof value === 'string' && LIBRARY.test(value) ? value : null;
+}
+
 export function appendEntries(
   entries: readonly ErrorEntry[],
   added: readonly ErrorEntry[],
@@ -153,6 +162,7 @@ export function formatReport(entries: readonly ErrorEntry[], meta: ReportMeta): 
     `Created: ${isoTime(meta.now)}`,
     `App: ${meta.version ?? 'unknown'}`,
     `System: ${meta.platform} ${meta.osVersion}`,
+    `Cipher library: ${meta.cipherLibrary ?? 'unknown'}`,
     `Entries: ${entries.length}`,
   ];
   const blocks = entries.map((entry, index) => formatEntry(entry, index + 1));

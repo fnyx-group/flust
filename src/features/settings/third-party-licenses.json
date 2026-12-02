@@ -1370,7 +1370,7 @@
     },
     {
       "name": "OpenSSL",
-      "version": "3.3.2",
+      "version": "3.5.10",
       "license": "Apache-2.0",
       "text": "cfc7749b96f6"
     },

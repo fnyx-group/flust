@@ -2,6 +2,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 import { withAndroidFilter } from './plugins/with-android-filter.ts';
 import { withAndroidNoBackup } from './plugins/with-android-no-backup.ts';
+import { withAndroidOpenssl } from './plugins/with-android-openssl.ts';
 import { withAndroidUploadSigning } from './plugins/with-android-upload-signing.ts';
 import { withNoUrlScheme } from './plugins/with-no-url-scheme.ts';
 import { withProductionModules } from './plugins/with-production-modules.ts';
@@ -42,7 +43,21 @@ export const PRODUCTION_ANDROID_PERMISSIONS = [
   `${production.identifier}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`,
 ];
 
+// EAS builds the iPhone app only: the Android one needs the OpenSSL of scripts/build-openssl.sh
+// and is built on the maintainer's machine. Each profile of eas.json sets FLUST_EAS_ANDROID for
+// Android, which the EAS CLI reads before it uploads anything, and EAS_BUILD_PLATFORM is set on the
+// build server. See docs/decisions/0058-openssl-build.md.
+function refuseAndroidOnEas(): void {
+  if (process.env.FLUST_EAS_ANDROID === undefined && process.env.EAS_BUILD_PLATFORM !== 'android') {
+    return;
+  }
+  throw new Error(
+    'EAS does not build flust for Android: build it locally, as docs/development/setup.md#android-development-build and docs/development/release.md#android-bundle describe.',
+  );
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => {
+  refuseAndroidOnEas();
   const name = process.env.APP_VARIANT || 'production';
   const variant = variants[name];
   if (!variant) {
@@ -78,7 +93,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   );
   // The Android content filter ships in every variant (docs/decisions/0038-content-filter.md).
   // Its log of why the tunnel stopped is a development tool.
-  const withFilter = withAndroidFilter(configured, { logs: name === 'development' });
+  const withFilter = withAndroidOpenssl(
+    withAndroidFilter(configured, { logs: name === 'development' }),
+  );
   // The development build keeps flust-dev, which the dev client is opened with, and the dev client.
   // Only production builds are signed for Google Play
   // (docs/decisions/0046-android-bundle-and-upload-key.md).

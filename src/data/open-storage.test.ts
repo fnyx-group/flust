@@ -2,7 +2,12 @@ import { MIGRATIONS } from '@/data/migrations';
 import type { Migration } from '@/data/migrations/migration';
 import { openStorage } from '@/data/open-storage';
 import { createDatabase } from '@/data/database';
-import { BACKUP_NAME, BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-deps';
+import {
+  BACKUP_NAME,
+  BACKUP_TEMP_NAME,
+  DATABASE_NAME,
+  type DatabaseDriver,
+} from '@/data/storage-deps';
 import { isStorageKey } from '@/data/storage-key';
 import { parseNoteContent } from '@/domain/journal';
 import { err } from '@/domain/result';
@@ -242,6 +247,38 @@ describe('openStorage', () => {
 
       expect(await openStorage(plain.deps)).toEqual(err('cipher-unavailable'));
       expect(plain.disk.openConnections()).toBe(0);
+    });
+
+    it('tells what SQLCipher runs on', async () => {
+      const fake = await installed();
+      const told = jest.fn();
+
+      const storage = unwrap(await openStorage({ ...fake.deps, onCipherLibrary: told }));
+      await storage.close();
+
+      expect(told.mock.calls).toEqual([['Fake 1.2.3']]);
+    });
+
+    it('opens when what SQLCipher runs on cannot be read', async () => {
+      const fake = await installed();
+      const told = jest.fn();
+      const driver: DatabaseDriver = {
+        async open(name, key) {
+          const connection = await fake.deps.driver.open(name, key);
+          return {
+            ...connection,
+            all: async (sql, params) => {
+              if (sql.includes('cipher_provider_version')) throw new Error('not supported');
+              return connection.all(sql, params);
+            },
+          };
+        },
+      };
+
+      const storage = unwrap(await openStorage({ ...fake.deps, driver, onCipherLibrary: told }));
+      await storage.close();
+
+      expect(told.mock.calls).toEqual([[null]]);
     });
 
     it('reports a file system that cannot be read', async () => {

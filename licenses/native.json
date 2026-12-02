@@ -86,8 +86,8 @@
       "license": "Apache-2.0",
       "text": "Apache-2.0.txt",
       "version": {
-        "file": "node_modules/expo-sqlite/android/build.gradle",
-        "pattern": "io\\.github\\.ronickg:openssl:([0-9.]+)"
+        "file": "scripts/openssl.sh",
+        "pattern": "^OPENSSL_VERSION=([0-9.]+)$"
       }
     },
     "public-suffix-list": {

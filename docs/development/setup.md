@@ -8,6 +8,7 @@ Requirements:
 
 - Node 24 or later (see `.node-version`, and `engines` in `package.json`). `pnpm install` fails on an older version, and so does `pnpm test`, whose database tests need `node:sqlite`.
 - pnpm 12 (the exact version is pinned by `packageManager` in `package.json`).
+- For Android: make, perl, zip and unzip, and gpg to change the OpenSSL version ([Release](release.md#openssl)).
 - gitleaks 8.19 or later, installed as a binary (the pre-commit hook runs `gitleaks git --staged`).
 - `EXPO_NO_TELEMETRY=1` exported in the container shell profile, so the Expo and EAS CLIs send no usage data:
 
@@ -28,7 +29,7 @@ Requirements:
 
 ## Development build
 
-Builds run on EAS, with the profiles in `eas.json`:
+iOS builds run on EAS, with the profiles in `eas.json`. EAS refuses Android, which is built locally ([0058](../decisions/0058-openssl-build.md)):
 
 | Profile       | `APP_VARIANT` | Name        | Identifier                | Distribution |
 | ------------- | ------------- | ----------- | ------------------------- | ------------ |
@@ -42,18 +43,34 @@ On iOS, the `development` and `preview` profiles sign ad hoc, so both identifier
 
 The development build targets real devices, not simulators. It only needs to be rebuilt when native code or native dependencies change.
 
-1. Register the phone (iOS only, once per device): `pnpm dlx eas-cli device:create`.
-2. Build: `pnpm dlx eas-cli build --profile development --platform ios` (or `android`).
+On iOS:
+
+1. Register the phone, once per device: `pnpm dlx eas-cli device:create`.
+2. Build: `pnpm dlx eas-cli build --profile development --platform ios`.
 3. Install the build on the phone from the link or QR code EAS prints at the end.
-4. Start the dev server for the development variant:
+
+### Android development build
+
+It needs the [Android build tools](#android-build-tools). With a phone or an emulator connected:
+
+    scripts/build-openssl.sh
+    APP_VARIANT=development pnpm expo prebuild --platform android --clean
+    (cd android && APP_VARIANT=development ./gradlew installDebug)
+    git checkout package.json
+
+The prebuild deletes `android/` first and rewrites the scripts of `package.json`, which the last command puts back. Commit your own changes to it before.
+
+### Start the app
+
+1. Start the dev server for the development variant:
 
        pnpm dev
 
-5. Open `flust dev` on the phone and pick the server, or scan the QR code with the camera. Do not use Expo Go: it lacks the native code of the dev build.
+2. Open `flust dev` on the phone and pick the server, or scan the QR code with the camera. Do not use Expo Go: it lacks the native code of the dev build.
 
 ## Android build tools
 
-Only needed to build Android locally and to run the release check ([Release](release.md)); EAS builds without them. The container has its own home folder, but the host's home stays reachable at its usual path, so it uses the Android SDK and the JDK that Android Studio installed on the host.
+Needed for every Android build and for the release check ([Release](release.md)). The container has its own home folder, but the host's home stays reachable at its usual path, so it uses the Android SDK and the JDK that Android Studio installed on the host.
 
 1. In Android Studio on the host, install the SDK, then in the SDK Manager, under SDK Tools, the Android SDK Command-line Tools.
 2. Export the JDK bundled with Android Studio (JBR) and the SDK in the container shell profile, with the paths of the host:
@@ -63,9 +80,11 @@ Only needed to build Android locally and to run the release check ([Release](rel
 
    Gradle reads the SDK from `ANDROID_HOME`, since the generated project has no `local.properties`.
 
-3. Accept the SDK licenses once, so that Gradle can download the NDK and CMake it needs:
+3. Accept the SDK licenses once, so that Gradle can download the CMake it needs, then install the NDK that builds OpenSSL and the app:
 
        "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager --licenses
+       source scripts/openssl.sh
+       "$ANDROID_HOME"/cmdline-tools/latest/bin/sdkmanager "ndk;$OPENSSL_NDK"
 
 4. The release scripts read a bundle with bundletool, the release whose version and SHA-256 are in `scripts/bundletool.sh`, which CI downloads too. From the root of the repository, download its jar and check it against that hash:
 
@@ -78,7 +97,7 @@ Only needed to build Android locally and to run the release check ([Release](rel
 
    A mismatch means the file is not the one Google published: delete it. `scripts/check-android-release.sh` and `scripts/build-android-bundle.sh` check `$BUNDLETOOL` against the same hash on every run, and stop on another jar. To move to a newer version, change the version and the SHA-256 of `scripts/bundletool.sh` together, the hash taken from the release page, and download it again.
 
-   The check also uses `zipalign` from the newest build-tools of the SDK, which must be 35 or later for its 16 KB check, never one from the `PATH`, and `llvm-readelf` from the newest NDK, which the first Gradle build installs.
+   The check also uses `zipalign` from the newest build-tools of the SDK, which must be 35 or later for its 16 KB check, never one from the `PATH`, and `llvm-readelf` from the newest NDK.
 
 ## End-to-end tests
 

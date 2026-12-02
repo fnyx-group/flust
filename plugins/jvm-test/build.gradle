@@ -1,6 +1,10 @@
-// Runs the release signing decision of plugins/android-upload-signing.gradle with plain Gradle, no
-// Android Gradle plugin and no network. CI runs it (.github/workflows/ci.yml).
+// Runs the release signing decision of plugins/android-upload-signing.gradle, and the replacement of
+// OpenSSL of plugins/android-openssl.gradle, with plain Gradle, no Android Gradle plugin and no
+// network. CI runs it (.github/workflows/ci.yml).
+import java.security.MessageDigest
+
 apply from: '../android-upload-signing.gradle'
+apply from: '../android-openssl.gradle'
 
 def uploadKey = [
     flustUploadStoreFile: '/keys/flust-upload.jks',
@@ -20,7 +24,92 @@ def failureFor = { Map properties ->
     }
 }
 
+// A Maven folder with one package, made of a POM and these bytes.
+def publish = { File repository, String group, String version, String content ->
+    def folder = new File(repository, "${group.replace('.', '/')}/openssl/$version")
+    folder.mkdirs()
+    new File(folder, "openssl-${version}.aar").text = content
+    new File(folder, "openssl-${version}.pom").text = '<project xmlns="http://maven.apache.org/POM/4.0.0">' +
+        "<modelVersion>4.0.0</modelVersion><groupId>$group</groupId><artifactId>openssl</artifactId>" +
+        "<version>$version</version><packaging>aar</packaging></project>"
+}
+
+def sha256 = { String content ->
+    MessageDigest.getInstance('SHA-256').digest(content.bytes).encodeHex().toString()
+}
+
+def opensslFolder = { String name ->
+    def folder = layout.buildDirectory.dir("openssl/$name").get().asFile
+    project.delete(folder)
+    folder.mkdirs()
+    return folder
+}
+
+def opensslPins = [
+    OPENSSL_VERSION: '3.5.10',
+    OPENSSL_REVISION: '1',
+    OPENSSL_PACKAGE_SHA256: sha256('package'),
+]
+
+def messageOf = { Closure run ->
+    try {
+        run()
+        return null
+    } catch (Exception error) {
+        def messages = []
+        for (def cause = error; cause != null; cause = cause.cause) messages << cause.message
+        return messages.join('\n')
+    }
+}
+
+// Other modules of the group of expo-sqlite's package, so that the substitution leaves them alone.
+def central = opensslFolder('central')
+publish(central, 'io.github.ronickg', '3.3.2-1', 'old')
+def otherFolder = new File(central, 'io/github/ronickg/other/1')
+otherFolder.mkdirs()
+new File(otherFolder, 'other-1.jar').text = 'other'
+new File(otherFolder, 'other-1.pom').text = '<project xmlns="http://maven.apache.org/POM/4.0.0">' +
+    '<modelVersion>4.0.0</modelVersion><groupId>io.github.ronickg</groupId><artifactId>other</artifactId>' +
+    '<version>1</version></project>'
+repositories { maven { url = central.toURI() } }
+
+def localRepository = opensslFolder('local')
+publish(localRepository, 'org.fnyxgroup.thirdparty', '3.5.10-1', 'package')
+flustUseOpenssl(project, localRepository, '3.5.10-1')
+
+def replaced = configurations.create('replaced')
+dependencies.add('replaced', 'io.github.ronickg:openssl:3.3.2-1')
+def refused = configurations.create('refused')
+dependencies.add('refused', 'io.github.ronickg:other:1')
+
 def cases = [
+    'reads the pins of scripts/openssl.sh': {
+        def pins = flustOpensslPins(file('../../scripts/openssl.sh'))
+        assert pins.OPENSSL_VERSION ==~ /\d+\.\d+\.\d+/
+        assert pins.OPENSSL_PACKAGE_SHA256 ==~ /[0-9a-f]{64}/
+    },
+    'takes the OpenSSL package with the pinned hash': {
+        assert flustOpensslVersion(localRepository, opensslPins) == '3.5.10-1'
+    },
+    'fails without the OpenSSL package, and says what to run': {
+        assert messageOf { flustOpensslVersion(opensslFolder('empty'), opensslPins) } ==
+            'OpenSSL 3.5.10-1 is not built: run scripts/build-openssl.sh.'
+    },
+    'fails on an OpenSSL package with another hash': {
+        def message = messageOf {
+            flustOpensslVersion(localRepository, opensslPins + [OPENSSL_PACKAGE_SHA256: sha256('other')])
+        }
+        assert message?.contains("has the SHA-256 ${sha256('package')}, not the one of scripts/openssl.sh")
+    },
+    'replaces the OpenSSL that expo-sqlite asks for': {
+        def found = replaced.incoming.resolutionResult.allComponents.collect { it.moduleVersion?.toString() }
+        assert found.contains('org.fnyxgroup.thirdparty:openssl:3.5.10-1')
+        assert !found.any { it?.startsWith('io.github.ronickg') }
+        assert replaced.singleFile.text == 'package'
+    },
+    'fails when anything of the group of the replaced OpenSSL is left': {
+        assert messageOf { refused.singleFile }?.contains('io.github.ronickg:other:1 is in refused')
+    },
     'signs with the debug key when nothing is set': {
         assert signingFor([:]) == null
     },

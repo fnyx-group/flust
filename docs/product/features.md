@@ -197,4 +197,4 @@ Yearly seals after Free soul: every additional 365 total clean days adds a seal 
 
 ## V1.0
 
-Release on the App Store and Google Play under the fnyx-group organization, once the association is registered. The Android build ships a supported OpenSSL, 3.5 LTS ([0056](../decisions/0056-openssl-3-5-lts.md)).
+Release on the App Store and Google Play under the fnyx-group organization, once the association is registered. The Android build ships a supported OpenSSL, 3.5 LTS, built from source ([0058](../decisions/0058-openssl-build.md)).

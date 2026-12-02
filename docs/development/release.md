@@ -10,11 +10,12 @@ The checks before each store release, in order. A release that fails one is not 
    - It requests the expected permissions only, none of those blocked in production ([0030](../decisions/0030-production-android-permissions.md)).
    - It registers no URL scheme, meaning no intent filter with a `VIEW` action and a data scheme ([0035](../decisions/0035-no-url-scheme-in-production.md)).
    - It is what Google Play accepts: the production package, not debuggable, the target API level Play requires, the version of `app.json`, the native libraries of the four ABIs, uncompressed and aligned for 16 KB pages in the 64-bit ones, and the R8 mapping and native symbols in the bundle. It is signed with the upload key, whose certificate the check knows by its SHA-256 ([0046](../decisions/0046-android-bundle-and-upload-key.md)).
+   - Its `libcrypto.so` has the pinned OpenSSL version and build ID for each ABI ([OpenSSL](#openssl)).
    - Its universal APK passes the same checks, and the Licenses screen lists what it ships: every dependency has its text and a license allowed by `scripts/licenses/allowed.ts` ([0043](../decisions/0043-third-party-licenses.md)).
 
    The check lists the permissions the build requests, the 32-bit native libraries not aligned for 16 KB pages, which it does not fail on, and prints the signer. It exits with 1 and lists what it found when the build has something it must not ship, and with 2 when it cannot read the build. A new permission is either blocked, or added to `PRODUCTION_ANDROID_PERMISSIONS` in `app.config.ts` and to the script, with a reason.
 
-   From 1.0, the version of OpenSSL in `libcrypto.so` is also read by hand, until the release check does it: the newest fixed release of 3.5 LTS ([0056](../decisions/0056-openssl-3-5-lts.md)).
+   The weekly `openssl.yml` job must also be green, or run by hand: the check compares the build with the pinned OpenSSL, not with the newest one.
 
 5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
 6. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
@@ -26,7 +27,7 @@ The checks before each store release, in order. A release that fails one is not 
 
 The Android build of `native.yml` runs on every pull request that touches native code, and the native builds run by hand, never on pushes or a schedule ([0037](../decisions/0037-ci-native-builds.md), [0052](../decisions/0052-android-build-on-pull-requests.md)):
 
-- A pull request gets an `android` run when it touches `modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices, the dependencies, the release checks or `.github/actions/`.
+- A pull request gets an `android` run when it touches `modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices, the dependencies, the pinned OpenSSL and its build, the release checks or `.github/actions/`.
 - Every release gets a `both` run on the release commit (step 1 above).
 
 To start one:
@@ -58,7 +59,7 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
   - On Android, wrapped: the Keystore holds another key, AES-256-GCM, which encrypts it. The wrapped copy is in the `SecureStore` preferences file. The Keystore does not hold the database key itself.
 - The code SQLCipher runs on:
   - On iOS, Apple's CommonCrypto (`SQLCIPHER_CRYPTO_CC` in expo-sqlite's pod).
-  - On Android, OpenSSL, from the Maven package `io.github.ronickg:openssl`, version 3.3.2 today. It must be 3.5 LTS before 1.0 ([0056](../decisions/0056-openssl-3-5-lts.md)). The declaration does not give the exact release: see [the ANSSI declaration](#france-anssi-declaration).
+  - On Android, OpenSSL, 3.5 LTS, built from the official source ([OpenSSL](#openssl)). The declaration does not give the exact release: see [the ANSSI declaration](#france-anssi-declaration).
 - The error log, on both platforms: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under its own random 256-bit key, kept like the database key. The cipher is Android's, or Apple's CryptoKit ([0029](../decisions/0029-local-error-log.md)).
 - On Android, the filter's settings: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under a key of their own in the Android Keystore (`FilterConfigStore.kt`).
 - On Android, the lookups sent to the resolvers: DNS over TLS through Android's TLS, version 1.2 or 1.3 only, with Android's default cipher suites. Only the certificate authorities that ship with Android are trusted, never those added by the user. The certificate must name the resolver. No certificate is pinned (`ResolverTransport.kt`, `SystemTrust.kt`).
@@ -144,6 +145,7 @@ It needs the [Android build tools](setup.md#android-build-tools), bundletool inc
    It asks for the keystore and key passwords (Enter for the key when it shares the keystore's), then:
    - refuses a working tree with changes, and any `.env*` file at the root of the repository, which Git ignores and Expo loads into the build: move it out for the release;
    - runs `pnpm install --frozen-lockfile --offline`, so that `node_modules` is what `pnpm-lock.yaml` says, and refuses a working tree the install changed;
+   - builds OpenSSL if it is not there yet ([OpenSSL](#openssl));
    - runs the production prebuild, then `./gradlew --no-daemon bundleRelease` for the four ABIs, `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`, given on the command line so that a `reactNativeArchitectures` of `~/.gradle/gradle.properties` cannot leave one out;
    - runs `scripts/check-android-release.sh --upload` on the bundle. The check also builds the bundle's universal APK, runs every APK check on it, and checks the Licenses screen against it.
 
@@ -173,15 +175,19 @@ The field APK and the Google Play build have different signers: Android refuses 
 
 To check a production build after a dependency change, build a release APK in the distrobox. It needs the Android SDK and the JDK set up as described in [Setup](setup.md#android-build-tools).
 
-1. Generate the native project for the production variant. `--clean` deletes `android/` first, so local changes there are lost, which is expected since it is generated:
+1. Build OpenSSL, once per version ([OpenSSL](#openssl)):
+
+       scripts/build-openssl.sh
+
+2. Generate the native project for the production variant. `--clean` deletes `android/` first, so local changes there are lost, which is expected since it is generated:
 
        APP_VARIANT=production pnpm expo prebuild --platform android --clean
 
-2. Build the release APK. Gradle downloads its dependencies, and the NDK and CMake versions it needs into the SDK, the first time. The release build is signed with the template's debug key: the APK installs on a test device, but is not for the stores.
+3. Build the release APK. Gradle downloads its dependencies, and the NDK and CMake versions it needs into the SDK, the first time. The release build is signed with the template's debug key: the APK installs on a test device, but is not for the stores.
 
        (cd android && ./gradlew assembleRelease)
 
-3. Run the check on it. It prints every permission the build requests, then fails on Firebase or Google Play services code, a blocked permission, an unexpected one, a URL scheme, a build without the content filter's VPN service and its two permissions, or a build Google Play refuses:
+4. Run the check on it. It prints every permission the build requests, then fails on Firebase or Google Play services code, a blocked permission, an unexpected one, a URL scheme, a build without the content filter's VPN service and its two permissions, another OpenSSL than the pinned one, or a build Google Play refuses:
 
        scripts/check-android-release.sh android/app/build/outputs/apk/release/app-release.apk
 
@@ -189,17 +195,37 @@ To check a production build after a dependency change, build a release APK in th
 
        "$ANDROID_HOME"/build-tools/<version>/aapt2 dump permissions android/app/build/outputs/apk/release/app-release.apk
 
-4. After a dependency change, regenerate the notices of the Licenses screen from this APK and commit `src/features/settings/third-party-licenses.json`. The script fails and says why when a dependency has no license text or a license not allowed, when a native library of the APK is not in `licenses/native.json`, or when an override is no longer used. `--check` compares instead of writing:
+5. After a dependency change, regenerate the notices of the Licenses screen from this APK and commit `src/features/settings/third-party-licenses.json`. The script fails and says why when a dependency has no license text or a license not allowed, when a native library of the APK is not in `licenses/native.json`, or when an override is no longer used. `--check` compares instead of writing:
 
        scripts/update-licenses.sh
 
-5. Optionally install it with `adb install -r`, next to the development build, which has its own identifier. It runs from its bundled JavaScript only: its `INTERNET` permission serves the content filter, and nothing loads JavaScript from Metro in a release build.
+6. Optionally install it with `adb install -r`, next to the development build, which has its own identifier. It runs from its bundled JavaScript only: its `INTERNET` permission serves the content filter, and nothing loads JavaScript from Metro in a release build.
 
-6. Go back to the development variant before working with Metro again:
+7. Go back to the development variant before working with Metro again:
 
        APP_VARIANT=development pnpm expo prebuild --platform android --clean
 
 The prebuild rewrites the `android` and `ios` scripts of `package.json`. `scripts/build-android-bundle.sh` puts the file back. After a prebuild by hand, restore it with `git checkout package.json`.
+
+## OpenSSL
+
+On Android, SQLCipher runs on an OpenSSL that flust builds from source ([0058](../decisions/0058-openssl-build.md)). `scripts/openssl.sh` holds its version and the hashes it must have. `scripts/build-openssl.sh` builds it into `.openssl/`, and does nothing when the pinned package is already there.
+
+To move to a new 3.5 release:
+
+1. Read [its flaws](https://openssl-library.org/news/vulnerabilities-3.5/). One rated high or critical: the work starts the same day, and the fix ships in the next few days. A lower one: read within a week, shipped in the next release, or sooner if it touches what SQLCipher uses.
+2. In `scripts/openssl.sh`, change `OPENSSL_VERSION`, set `OPENSSL_REVISION` to 1, take `OPENSSL_SOURCE_SHA256` from the release page, and set `OPENSSL_SOURCE_DATE_EPOCH` to the release date.
+3. Check the signature and build. It prints the new hashes: write them in `scripts/openssl.sh`.
+
+       scripts/build-openssl.sh --record
+
+   A signature refused means the source is not the one OpenSSL signed, or that OpenSSL changed its key: check the key at [openssl-library.org](https://openssl-library.org/source/) before changing the pin.
+
+4. Run `scripts/build-openssl.sh`, build the release APK, and run `scripts/update-licenses.sh` for the new version in the notices.
+5. Install the new APK over the previous release with data, and check that it opens and that a note saves ([Manual checklist](manual-checklist.md)).
+6. CI builds it again and must find the same hash.
+
+When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION` and start at step 3.
 
 ## Local iOS build
 

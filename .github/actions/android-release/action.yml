@@ -19,6 +19,15 @@ runs:
     # Uses the wrapper of the generated project. The cache is written from main only.
     - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+    # The runner image holds other NDKs. The package is built on every run, never cached: its pinned
+    # hash then proves that another machine gives the same bytes.
+    - name: Build OpenSSL
+      shell: bash
+      run: |
+        source scripts/openssl.sh
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$OPENSSL_NDK" > /dev/null
+        scripts/build-openssl.sh
+
     - shell: bash
       run: pnpm expo prebuild --platform android --clean --no-install
 

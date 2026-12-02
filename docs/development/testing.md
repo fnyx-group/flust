@@ -11,19 +11,20 @@ CI runs it with coverage right after the typecheck. Network access fails any tes
 
 ## CI
 
-Three workflows run on pull requests and on `main`. Each job has a timeout and only the permissions it needs.
+Three workflows run on pull requests and on `main`, and a fourth every week. Each job has a timeout and only the permissions it needs.
 
 - `ci.yml`:
   - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)) and commitlint.
-  - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle script that picks the release signing key.
+  - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle scripts that pick the release signing key and replace OpenSSL.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
   - `shellcheck`: `scripts/*.sh`.
   - `audit`: `pnpm audit --prod --audit-level moderate`.
   - `dependency-review`: the dependencies a pull request adds, failing on a moderate or worse advisory.
 - `codeql.yml`: `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`, also weekly. CodeQL reads Kotlin only from a build, so `java-kotlin` compiles the main sources of the two jvm-test projects: the Kotlin that needs the Android SDK, such as the VPN service, the notifications and the Expo modules' glue, is not analyzed.
 - `native.yml`, its Android build on every pull request that touches native code, the lists, the notices or the dependencies, and both builds by hand on the release commit ([Release](release.md#native-builds), [0052](../decisions/0052-android-build-on-pull-requests.md)). Its steps are the composite actions of `.github/actions/`:
-  - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
+  - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. It builds OpenSSL first, without a cache. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
   - `ios-build`, for `ios` or `both`: a production Release build for the simulator, without signing, checked with `scripts/check-ios-release.sh`. It is the only place the Swift code of `modules/` compiles before an EAS build.
+- `openssl.yml`, every week: fails when OpenSSL 3.5 has a newer release than the pinned one, or when its replacement must be chosen ([0058](../decisions/0058-openssl-build.md)).
 
 ## Network
 
@@ -31,13 +32,13 @@ flust makes no network calls ([0006](../decisions/0006-no-network-access.md)), c
 
 - `test/setup.ts` makes `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource` throw in every test, and fails the test even if the error is caught.
 - `test/no-network-apis.test.ts` fails if any source file references them: TypeScript and JavaScript are parsed, so comments and longer names such as `prefetch` do not count. It also fails on a URL in the app's code outside the links handed to other apps. Kotlin and Swift sources are searched for the platform network APIs, and Java, Objective-C or C sources fail the test since they are not searched. Only the test setup is excluded. The Android content filter is the one exception ([0033](../decisions/0033-android-filter-network-access.md)): each of its files may use only the APIs its part needs, sockets are opened in `ResolverTransport.kt` alone, and the resolver endpoints are built in `Resolvers.kt` alone.
-- `app.config.test.ts` checks that production builds block `INTERNET` and the other unused permissions, that the filter's VPN service is declared in the development build only, and that `scripts/check-android-release.sh` blocks and expects the same permissions as `app.config.ts` ([0030](../decisions/0030-production-android-permissions.md)). The script itself runs on the built APK or bundle: see [Release](release.md). `scripts/check-android-release.test.ts` runs a copy of it, in a repository of its own with its own `app.json`, on small APKs and bundles, with `aapt2`, `zipalign`, `llvm-readelf`, bundletool, `keytool` and the licenses check replaced by scripts. The copy pins the fake bundletool jar, and some copies replace the upload certificate, which the script itself never takes from outside. It covers the rule that pairs the filter's VPN service with `INTERNET` and refuses any other VPN service, what Google Play refuses: the version, the target API level, 16 KB alignment, the bundle's ABIs and its signer, and the missing tools that stop the check. `scripts/build-android-bundle.test.ts` runs the build script with pnpm, Gradle, bundletool and the check replaced by scripts: what an upload build refuses, how the upload key reaches Gradle, the archive and the cleanup after a failure. `zip` must be installed.
+- `app.config.test.ts` checks that production builds block `INTERNET` and the other unused permissions, that the filter's VPN service is declared in the development build only, and that `scripts/check-android-release.sh` blocks and expects the same permissions as `app.config.ts` ([0030](../decisions/0030-production-android-permissions.md)). The script itself runs on the built APK or bundle: see [Release](release.md). `scripts/check-android-release.test.ts` runs a copy of it, in a repository of its own with its own `app.json`, on small APKs and bundles, with `aapt2`, `zipalign`, `llvm-readelf`, bundletool, `keytool` and the licenses check replaced by scripts. The copy pins the fake bundletool jar, and some copies replace the upload certificate, which the script itself never takes from outside. It covers the rule that pairs the filter's VPN service with `INTERNET` and refuses any other VPN service, what Google Play refuses: the version, the target API level, 16 KB alignment, the bundle's ABIs and its signer, and the missing tools that stop the check. `scripts/build-android-bundle.test.ts` runs the build script with pnpm, Gradle, bundletool and the check replaced by scripts: what an upload build refuses, how the upload key reaches Gradle, the archive and the cleanup after a failure. `scripts/build-openssl.test.ts` builds a fake source signed with temporary keys: a wrong hash or signature is refused, and two builds give the same bytes. `zip`, `unzip`, `make` and `gpg` must be installed.
 
 These checks cover flust's own code, against mistakes rather than deliberate evasion. Dependencies are not scanned.
 
 The release builds themselves are checked by a manual run of `native.yml`: see [CI](#ci).
 
-The Kotlin tests of `modules/flust-reminders` and `modules/flust-filter` run in their own CI job, on the JVM without the Android SDK, with the tests of `plugins/android-upload-signing.gradle`, which pick the release signing key without the Android Gradle plugin:
+The Kotlin tests of `modules/flust-reminders` and `modules/flust-filter` run in their own CI job, on the JVM without the Android SDK, with the tests of `plugins/android-upload-signing.gradle`, and of `plugins/android-openssl.gradle`, which need no Android Gradle plugin:
 
     gradle --project-dir modules/flust-reminders/jvm-test test
     gradle --project-dir modules/flust-filter/jvm-test test

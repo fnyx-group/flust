@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
-import { errorLog } from '@/data/native';
+import { cipherLibrary, errorLog } from '@/data/native';
 import { formatReport } from '@/domain/error-log';
 import { appVersion } from '@/features/settings/app-version';
 
@@ -23,6 +23,7 @@ export function useErrorReport() {
         version: appVersion() ?? null,
         platform: Platform.OS,
         osVersion: String(Platform.Version),
+        cipherLibrary: cipherLibrary(),
       });
       setReport({ status: 'ready', count: entries.length, text });
     });

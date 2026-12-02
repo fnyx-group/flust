@@ -52,6 +52,12 @@ printf '%s\\n' "$@" > "$LOG/check-args"
 exit "\${FAKE_CHECK_STATUS:-0}"
 `;
 
+// Logs to the same file as pnpm, for the order.
+const fakeBuildOpenssl = `#!/usr/bin/env bash
+echo build-openssl >> "$LOG/pnpm"
+exit "\${FAKE_OPENSSL_STATUS:-0}"
+`;
+
 // bundletool, run as java -jar <jar> build-apks: an APK set holding a universal APK.
 const fakeJava = `#!/usr/bin/env bash
 for argument; do [[ $argument == --output=* ]] && output=\${argument#--output=}; done
@@ -98,6 +104,7 @@ function repository(): string {
   fs.mkdirSync(scripts, { recursive: true });
   fs.copyFileSync(script, path.join(scripts, 'build-android-bundle.sh'));
   writeTool(path.join(scripts, 'check-android-release.sh'), fakeCheck);
+  writeTool(path.join(scripts, 'build-openssl.sh'), fakeBuildOpenssl);
   fs.writeFileSync(path.join(root, 'package.json'), '{}\n');
   fs.writeFileSync(
     path.join(root, 'app.json'),
@@ -243,7 +250,8 @@ describe('the bundle build, for upload', () => {
     expect(build(repository(), { args: ['--upload'] }).status).toBe(0);
 
     expect(logged('pnpm')[0]).toBe('install --frozen-lockfile --offline');
-    expect(logged('pnpm')[1]).toMatch(/^expo prebuild /);
+    expect(logged('pnpm')[1]).toBe('build-openssl');
+    expect(logged('pnpm')[2]).toMatch(/^expo prebuild /);
   });
 
   it('refuses a tree that the install changed', () => {
@@ -310,12 +318,27 @@ describe('the bundle build, for upload', () => {
 });
 
 describe('the bundle build, signed with the debug key', () => {
+  it('builds OpenSSL before the prebuild', () => {
+    expect(build(repository()).status).toBe(0);
+
+    const steps = logged('pnpm').map((line) => line.split(' ').slice(0, 2).join(' '));
+    expect(steps).toEqual(['build-openssl', 'expo prebuild']);
+  });
+
+  it('stops when OpenSSL cannot be built', () => {
+    const { status } = build(repository(), { env: { FAKE_OPENSSL_STATUS: '1' } });
+
+    expect(status).toBe(1);
+    expect(prebuilt()).toBe(false);
+    expect(archives()).toEqual([]);
+  });
+
   it('builds from a tree with changes, with no upload key, no install and its own daemon', () => {
     const root = repository();
     fs.writeFileSync(path.join(root, 'new.txt'), 'new');
 
     expect(build(root).status).toBe(0);
-    expect(logged('pnpm')).toHaveLength(1);
+    expect(logged('pnpm').some((line) => line.startsWith('install'))).toBe(false);
     expect(logged('gradle-args')).toEqual(['bundleRelease', architectures]);
     expect(logged('gradle-env')).toEqual([]);
     expect(logged('check-args')).toHaveLength(1);

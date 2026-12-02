@@ -8,7 +8,9 @@
 # permissions it needs (docs/decisions/0041-filter-network-permissions.md), or runs that service
 # without the systemExempted foreground type or lacks its restart job bound with BIND_JOB_SERVICE
 # (docs/decisions/0047-filter-foreground-service.md), or when it holds classes
-# of the development modules that production leaves out (docs/decisions/0044-production-modules.md).
+# of the development modules that production leaves out (docs/decisions/0044-production-modules.md),
+# or when the libcrypto.so of an ABI is not the OpenSSL that scripts/openssl.sh pins, by its version
+# and its build ID (docs/decisions/0058-openssl-build.md).
 # It also fails on what Google Play refuses: another package than the production one, a debuggable
 # build, a target API level below Play's, a version that is not the one of app.json, and 64-bit
 # native libraries not aligned for 16 KB pages (docs/decisions/0046-android-bundle-and-upload-key.md).
@@ -196,6 +198,8 @@ else
   [[ -x $update_licenses ]] || cannot_check "Cannot run $update_licenses"
 fi
 command -v node >/dev/null || cannot_check "node not found: it reads the version of app.json."
+# shellcheck disable=SC1091
+source "$script_dir/openssl.sh"
 
 mapfile -t dex_files < <(unzip -Z1 "$build" | grep -E "$dex_pattern" || true)
 if [[ ${#dex_files[@]} -eq 0 ]]; then
@@ -385,6 +389,31 @@ trap 'rm -rf "$work"' EXIT
 unaligned_libraries=()
 unaligned_32bit_libraries=()
 zip_misaligned=''
+openssl_problems=()
+
+# The build ID is a hash of the library that stripping keeps, so it tells the library Gradle packed
+# from any other, even one that gives the same version.
+check_openssl() {
+  local library=$1 file=$2 abi versions build_id expected relro_end
+  abi=$(basename "$(dirname "$library")")
+  expected=OPENSSL_BUILD_ID_$(tr 'a-z-' 'A-Z_' <<<"$abi")
+  expected=${!expected}
+  versions=$(matches -aoE 'OpenSSL [0-9]+\.[0-9]+\.[0-9]+[a-z0-9.+-]* [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}' "$file" | sort -u | cut -d ' ' -f 2 | paste -s -d ' ')
+  [[ $versions == "$OPENSSL_VERSION" ]] ||
+    openssl_problems+=("$library is OpenSSL ${versions:-of unknown version}, not $OPENSSL_VERSION")
+  build_id=$("$readelf" --notes --wide "$file" | sed -nE 's/^ *Build ID: ([0-9a-f]+)$/\1/p') ||
+    cannot_check "Cannot read the notes of $library in $build"
+  [[ $build_id == "$expected" ]] ||
+    openssl_problems+=("$library has the build ID ${build_id:-(none)}, not $expected")
+  # The system protects whole pages, so on 16 KB pages the region must end on one of them.
+  if [[ $abi == arm64-v8a || $abi == x86_64 ]]; then
+    relro_end=$("$readelf" --program-headers --wide "$file" | awk '$1 == "GNU_RELRO" { print $3, $6; exit }') ||
+      cannot_check "Cannot read the program headers of $library in $build"
+    [[ $relro_end =~ ^0x[0-9a-fA-F]+\ 0x[0-9a-fA-F]+$ ]] || cannot_check "No GNU_RELRO segment read from $library in $build"
+    (((${relro_end% *} + ${relro_end#* }) % 0x4000 == 0)) ||
+      openssl_problems+=("$library has a GNU_RELRO segment that does not end on a 16 KB page")
+  fi
+}
 if [[ $build == *.apk ]]; then
   mapfile -t libraries < <(unzip -Z1 "$build" | grep -E '^lib/(armeabi-v7a|arm64-v8a|x86|x86_64)/[^/]+\.so$' || true)
   for library in "${libraries[@]}"; do
@@ -401,7 +430,15 @@ if [[ $build == *.apk ]]; then
         break
       fi
     done <<<"$alignments"
+    [[ $library != */libcrypto.so ]] || check_openssl "$library" "$work/library.so"
   done
+  for abi in "${bundle_abis[@]}"; do
+    case " ${libraries[*]} " in
+      *" lib/$abi/libcrypto.so "*) ;;
+      *" lib/$abi/"*) openssl_problems+=("it has no lib/$abi/libcrypto.so") ;;
+    esac
+  done
+  [[ " ${libraries[*]} " == *"/libcrypto.so "* ]] || openssl_problems+=("it has no libcrypto.so at all")
   if ! "$zipalign" -c -P 16 4 "$build" >/dev/null 2>&1; then
     # Run again to name the entries: it exits with 1 again, which is expected here. A zipalign that
     # names none failed on something else, such as an option it does not know.
@@ -553,6 +590,11 @@ if [[ ${#unaligned_libraries[@]} -gt 0 ]]; then
   printf '  %s\n' "${unaligned_libraries[@]}" >&2
   failed=1
 fi
+if [[ ${#openssl_problems[@]} -gt 0 ]]; then
+  echo "$build does not ship the OpenSSL of scripts/openssl.sh:" >&2
+  printf '  %s\n' "${openssl_problems[@]}" >&2
+  failed=1
+fi
 if [[ -n $zip_misaligned ]]; then
   echo "$build has entries not aligned in the archive, uncompressed native libraries on 16 KB:" >&2
   indent '  ' <<<"$zip_misaligned" >&2
@@ -587,7 +629,7 @@ if [[ $build == *.aab ]]; then
 fi
 [[ $failed -eq 0 ]] || exit 1
 
-echo "$build: no Firebase, Google Play services or Install Referrer code or manifest entries, no development module, only expected permissions, no URL scheme, the content filter's VPN service with its permissions, its foreground type and its restart job, and no other VPN service, the production package and the version of app.json, target API level $target_sdk, and 64-bit native libraries aligned for 16 KB pages."
+echo "$build: no Firebase, Google Play services or Install Referrer code or manifest entries, no development module, only expected permissions, no URL scheme, the content filter's VPN service with its permissions, its foreground type and its restart job, and no other VPN service, the production package and the version of app.json, target API level $target_sdk, 64-bit native libraries aligned for 16 KB pages, and OpenSSL $OPENSSL_VERSION."
 if [[ $build == *.aab ]]; then
   echo "$build: its universal APK passes the same checks, the Licenses screen matches it, and it carries the native libraries of ${bundle_abis[*]}, its R8 mapping and native symbols."
 fi

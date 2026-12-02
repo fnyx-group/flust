@@ -51,6 +51,13 @@ describe('the committed third-party licenses', () => {
     expect(stale).toEqual([]);
   });
 
+  it('name the pinned version of OpenSSL', () => {
+    const pins = fs.readFileSync(path.join(__dirname, '../openssl.sh'), 'utf8');
+    const listed = THIRD_PARTY_LIBRARIES.find((library) => library.name === 'OpenSSL');
+
+    expect(listed?.version).toBe(/^OPENSSL_VERSION=(.*)$/m.exec(pins)?.[1]);
+  });
+
   it('list each version of a library once', () => {
     const ids = THIRD_PARTY_LIBRARIES.map((library) => `${library.name}@${library.version}`);
 

@@ -13,6 +13,7 @@ const scriptFiles = [
   'vpn-services.awk',
   'service-attribute.awk',
   'bundletool.sh',
+  'openssl.sh',
 ];
 const uploadCertificate = /^upload_certificate_sha256=.*$/m;
 const xmltree = path.join(__dirname, '..', 'test', 'fixtures', 'xmltree');
@@ -63,12 +64,23 @@ const fakeZipalign = `#!/usr/bin/env bash
 exit 1
 `;
 
+// The build ID is the one of the ABI in the file's content, which the fake library names.
 const fakeReadelf = `#!/usr/bin/env bash
+if [[ $1 == --notes ]]; then
+  [[ -z $FAKE_NO_BUILD_ID ]] || exit 0
+  echo '  GNU   0x00000014   NT_GNU_BUILD_ID (unique build ID bitstring)'
+  echo "    Build ID: $(sed -nE 's/^id: (.*)$/\\1/p' "$3")"
+  exit 0
+fi
 echo 'Program Headers:'
 echo '  Type  Offset   VirtAddr           PhysAddr           FileSiz  MemSiz   Flg Align'
 echo '  PHDR  0x000040 0x0000000000000040 0x0000000000000040 0x000230 0x000230 R   0x8'
 echo "  LOAD  0x000000 0x0000000000000000 0x0000000000000000 0x001000 0x001000 R   0x4000"
-echo "  LOAD  0x001000 0x0000000000005000 0x0000000000005000 0x002000 0x002000 R E $FAKE_LOAD_ALIGN"
+align=$FAKE_LOAD_ALIGN
+# The OpenSSL of the fake archives is always aligned.
+grep -q '^id: ' "$3" && align=0x4000
+echo "  LOAD  0x001000 0x0000000000005000 0x0000000000005000 0x002000 0x002000 R E $align"
+echo "  GNU_RELRO 0x003000 0x0000000000007000 0x0000000000007000 0x001000 $FAKE_RELRO_SIZE R 0x1"
 `;
 
 // bundletool, run as java -jar <jar> <command>: the bundle manifest answers the queries of the
@@ -159,20 +171,46 @@ function archive(name: string, files: Record<string, string>): string {
   return output;
 }
 
+const opensslPins = new Map(
+  [
+    ...fs
+      .readFileSync(path.join(__dirname, 'openssl.sh'), 'utf8')
+      .matchAll(/^(OPENSSL_\w+)=(.*)$/gm),
+  ].map((match) => [match[1] ?? '', match[2] ?? '']),
+);
+const opensslVersion = opensslPins.get('OPENSSL_VERSION') ?? '';
+
+function opensslBuildId(abi: string): string {
+  return opensslPins.get(`OPENSSL_BUILD_ID_${abi.toUpperCase().replace('-', '_')}`) ?? '';
+}
+
+// A libcrypto.so as the check reads it: its version between other bytes, and its build ID.
+function libcrypto(abi: string, version = opensslVersion, id = opensslBuildId(abi)): string {
+  return `elf\u0000OpenSSL ${version} 1 Dec 2026\u0000\nid: ${id}\n`;
+}
+
+// An APK with the OpenSSL of each ABI, and whatever these files add or replace. An empty content
+// leaves the file out.
+function apkWith(name: string, files: Record<string, string> = {}, apkAbis = abis): string {
+  const all = {
+    'classes.dex': 'dex',
+    'AndroidManifest.xml': 'manifest',
+    ...Object.fromEntries(apkAbis.map((abi) => [`lib/${abi}/libcrypto.so`, libcrypto(abi)])),
+    ...files,
+  };
+  return archive(
+    `${name}.apk`,
+    Object.fromEntries(Object.entries(all).filter(([, content]) => content !== '')),
+  );
+}
+
 // An APK whose dex holds these class names, as a dex holds them: plain text between other bytes.
 function apkWithClasses(name: string, classes: readonly string[]): string {
-  return archive(`${name}.apk`, {
-    'classes.dex': `dex\u0000${classes.join('\u0000')}\u0000`,
-    'AndroidManifest.xml': 'manifest',
-  });
+  return apkWith(name, { 'classes.dex': `dex\u0000${classes.join('\u0000')}\u0000` });
 }
 
 function apkWithLibrary(abi = 'arm64-v8a'): string {
-  return archive('library.apk', {
-    'classes.dex': 'dex',
-    'AndroidManifest.xml': 'manifest',
-    [`lib/${abi}/libflust.so`]: 'elf',
-  });
+  return apkWith('library', { [`lib/${abi}/libflust.so`]: 'elf' }, [abi]);
 }
 
 function bundle(metadata: readonly string[] = [mapping, symbols], bundleAbis = abis): string {
@@ -230,6 +268,7 @@ function pathWithout(...left: string[]): string {
     'mkdir',
     'mktemp',
     'node',
+    'paste',
     'rm',
     'sed',
     'sha256sum',
@@ -315,6 +354,8 @@ function check({
       FAKE_DEBUGGABLE: 'false',
       FAKE_ZIPALIGN_BAD: '',
       FAKE_LOAD_ALIGN: '0x4000',
+      FAKE_RELRO_SIZE: '0x1000',
+      FAKE_NO_BUILD_ID: '',
       FAKE_BUNDLE_CONFIG: aligned16k,
       FAKE_UNIVERSAL: apk,
       FAKE_CERTIFICATE: debugCertificate,
@@ -512,6 +553,126 @@ describe('the release check, for what Google Play accepts', () => {
 
     expect(status).toBe(2);
     expect(errors).toContain('without naming a misaligned entry');
+  });
+});
+
+describe('the release check, for OpenSSL', () => {
+  const wrong = 'does not ship the OpenSSL of scripts/openssl.sh:';
+
+  it('has a build ID for every ABI', () => {
+    const ids = abis.map(opensslBuildId);
+
+    expect(ids.filter((id) => /^[0-9a-f]{40}$/.test(id))).toHaveLength(abis.length);
+    expect(new Set(ids).size).toBe(abis.length);
+  });
+
+  it('passes the pinned version on every ABI', () => {
+    expect(failure({ build: apkWith('openssl') })).toEqual({ status: 0, errors: '' });
+  });
+
+  it.each(abis)('fails on the 3.3.2 that expo-sqlite asks for, on %s alone', (abi) => {
+    const file = `lib/${abi}/libcrypto.so`;
+    const build = apkWith('old', { [file]: libcrypto(abi, '3.3.2', 'ab'.repeat(20)) });
+    const { status, errors } = failure({ build });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(`${wrong}\n  ${file} is OpenSSL 3.3.2, not ${opensslVersion}\n`);
+    expect(errors).toContain(
+      `  ${file} has the build ID ${'ab'.repeat(20)}, not ${opensslBuildId(abi)}\n`,
+    );
+  });
+
+  it.each(abis)('fails on another build of the same version, on %s', (abi) => {
+    const file = `lib/${abi}/libcrypto.so`;
+    const build = apkWith('rebuilt', { [file]: libcrypto(abi, opensslVersion, 'cd'.repeat(20)) });
+    const { status, errors } = failure({ build });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(
+      `${wrong}\n  ${file} has the build ID ${'cd'.repeat(20)}, not ${opensslBuildId(abi)}\n`,
+    );
+  });
+
+  it('fails on a library built for another ABI', () => {
+    const build = apkWith('swapped', { 'lib/x86_64/libcrypto.so': libcrypto('x86') });
+
+    expect(failure({ build }).errors).toContain(
+      `has the build ID ${opensslBuildId('x86')}, not ${opensslBuildId('x86_64')}`,
+    );
+  });
+
+  it('fails on a library with no build ID', () => {
+    const { status, errors } = failure({ env: { FAKE_NO_BUILD_ID: 'true' } });
+
+    expect(status).toBe(1);
+    expect(errors).toContain('has the build ID (none), not');
+  });
+
+  it.each([
+    ['no version', 'elf\u0000', 'of unknown version'],
+    [
+      'two versions',
+      `${libcrypto('x86')}\u0000OpenSSL 3.3.2 3 Sep 2024\u0000`,
+      `3.3.2 ${opensslVersion}`,
+    ],
+  ])('fails on a library with %s', (_name, content, found) => {
+    const { status, errors } = failure({
+      build: apkWith('versions', { 'lib/x86/libcrypto.so': content }),
+    });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(`lib/x86/libcrypto.so is OpenSSL ${found}, not ${opensslVersion}\n`);
+  });
+
+  it.each(abis)('fails without the library on %s, when others have it', (abi) => {
+    const build = apkWith('missing', {
+      [`lib/${abi}/libcrypto.so`]: '',
+      [`lib/${abi}/libflust.so`]: 'elf',
+    });
+    const { status, errors } = failure({ build });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(`${wrong}\n  it has no lib/${abi}/libcrypto.so\n`);
+  });
+
+  it('fails without the library at all', () => {
+    const { status, errors } = failure({ build: apkWith('none', {}, []) });
+
+    expect(status).toBe(1);
+    expect(errors).toContain('  it has no libcrypto.so at all\n');
+  });
+
+  it('passes a build of one ABI, as local builds can be', () => {
+    expect(failure({ build: apkWith('one', {}, ['x86_64']) }).status).toBe(0);
+  });
+
+  it.each([
+    ['arm64-v8a', 1],
+    ['x86_64', 1],
+    ['armeabi-v7a', 0],
+    ['x86', 0],
+  ])('reads the end of GNU_RELRO on %s: %d', (abi, expected) => {
+    const { status, errors } = failure({
+      build: apkWith('relro', {}, [abi]),
+      env: { FAKE_RELRO_SIZE: '0x2000' },
+    });
+
+    expect(status).toBe(expected);
+    expect(errors.includes('GNU_RELRO segment that does not end on a 16 KB page')).toBe(
+      expected === 1,
+    );
+  });
+
+  it('checks the universal APK of a bundle', () => {
+    const { status, errors } = failure({
+      build: bundle(),
+      env: {
+        FAKE_UNIVERSAL: apkWith('old', { 'lib/x86/libcrypto.so': libcrypto('x86', '3.3.2') }),
+      },
+    });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(`lib/x86/libcrypto.so is OpenSSL 3.3.2, not ${opensslVersion}`);
   });
 });
 

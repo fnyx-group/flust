@@ -16,7 +16,7 @@ Once, on the first bundle built for Google Play, then again whenever the build s
 ### Install and update
 
 1. Fresh install: the onboarding starts, in the device language.
-2. Update over the previous release with data: the data is kept, and the [migration checks](testing.md#storage) (items 6 and 7) pass when the schema changed.
+2. Update over the previous release with data: the data is kept, and the [migration checks](testing.md#storage) (items 6 and 7) pass when the schema changed. A new note saves and is still there after a restart. When OpenSSL changed, an error report reads its new version on the `Cipher library` line, and a copy of the old database put at the backup's name is restored ([0058](../decisions/0058-openssl-build.md)).
 3. Installing an older release over this one is refused by Android; uninstalling erases everything.
 
 ### Startup
