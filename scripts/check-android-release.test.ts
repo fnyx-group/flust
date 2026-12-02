@@ -14,7 +14,7 @@ const scriptFiles = [
   'service-attribute.awk',
   'bundletool.sh',
 ];
-const placeholder = "upload_certificate_sha256=''";
+const uploadCertificate = /^upload_certificate_sha256=.*$/m;
 const xmltree = path.join(__dirname, '..', 'test', 'fixtures', 'xmltree');
 const internet = 'android.permission.INTERNET';
 const networkState = 'android.permission.ACCESS_NETWORK_STATE';
@@ -190,7 +190,7 @@ interface Install {
 }
 
 // A repository holding a copy of the check, its files and an app.json. The bundletool pin is that
-// of the fake jar, and the upload certificate can replace the placeholder, in these copies only.
+// of the fake jar, and the upload certificate can be replaced, in these copies only.
 function install({ app = appJson, uploadSha256 }: Install = {}): string {
   const root = fs.mkdtempSync(path.join(folder, 'repo-'));
   const scripts = path.join(root, 'scripts');
@@ -205,9 +205,9 @@ function install({ app = appJson, uploadSha256 }: Install = {}): string {
       .replace(/^BUNDLETOOL_SHA256=.*$/m, `BUNDLETOOL_SHA256=${jarSha256}`),
   );
   let source = fs.readFileSync(script, 'utf8');
-  expect(source).toContain(placeholder);
+  expect(source).toMatch(uploadCertificate);
   if (uploadSha256 !== undefined) {
-    source = source.replace(placeholder, `upload_certificate_sha256='${uploadSha256}'`);
+    source = source.replace(uploadCertificate, `upload_certificate_sha256='${uploadSha256}'`);
   }
   fs.writeFileSync(path.join(scripts, 'check-android-release.sh'), source, { mode: 0o755 });
   fs.writeFileSync(path.join(root, 'app.json'), JSON.stringify(app));
@@ -610,6 +610,7 @@ describe('the release check, for a bundle', () => {
     const { status, errors } = failure({
       build: bundle(),
       args: ['--upload'],
+      checkScript: install({ uploadSha256: '' }),
       env: { FAKE_CERTIFICATE: ownCertificate() },
     });
 
