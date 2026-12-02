@@ -89,7 +89,7 @@ Once, before the first upload:
          -alias flust-upload -keyalg RSA -keysize 4096 -validity 10000
 
 2. Keep the password in a password manager. Back up the keystore to an encrypted medium kept offline, apart from the computer. If the key is lost or leaked, Google Play can register a new upload key on request. Apps already installed are not affected, since the app signing key does not change.
-3. Write the certificate's SHA-256 into `upload_certificate_sha256` of `scripts/check-android-release.sh`, in place of the placeholder, and commit it. A certificate fingerprint is public. Until then, `--upload` fails on every bundle:
+3. The certificate's SHA-256, which is public, is recorded in `upload_certificate_sha256` of `scripts/check-android-release.sh`: `--upload` fails on a bundle signed with any other key. If the upload key changes, write the new SHA-256 there and commit it. This command prints it:
 
        keytool -list -v -keystore ~/.config/flust/flust-upload.jks -alias flust-upload | grep SHA256:
 

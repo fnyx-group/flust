@@ -43,9 +43,9 @@ min_target_sdk=36
 # The greatest versionCode Google Play accepts.
 max_version_code=2100000000
 
-# PLACEHOLDER: the SHA-256 of the upload certificate, set once the upload key exists, as
-# docs/development/release.md#upload-key describes. Until then, --upload fails on every bundle.
-upload_certificate_sha256=''
+# The certificate of the upload key, which only the maintainer has
+# (docs/development/release.md#upload-key). A bundle checked with --upload must be signed with it.
+upload_certificate_sha256=EC:3E:ED:C7:F2:A1:5B:C2:29:CC:86:86:29:46:C5:7F:58:E8:A5:03:8E:B1:27:BD:2E:8D:B7:D6:B8:9F:B1:F1
 min_upload_key_bits=2048
 # The certificate of android/app/debug.keystore, which the Expo template ships. A bundle checked
 # without --upload must be signed with it, so that a local build signed with anything else stands out.
@@ -458,8 +458,8 @@ if [[ $build == *.aab ]]; then
     if [[ $upload -eq 0 ]]; then
       [[ $signed_with_debug_key -eq 1 ]] ||
         bundle_problems+=("it is not signed with the template's debug key ($debug_certificate_sha256) but with $signer_sha256: check an upload build with --upload")
-    # The debug key is refused before the fingerprint is compared, so that it is named as such even
-    # while the upload certificate is a placeholder.
+    # The debug key is refused before the fingerprint is compared, so that it is named as such
+    # rather than as another certificate.
     elif [[ $signed_with_debug_key -eq 1 ]]; then
       bundle_problems+=("it is signed with the debug key, not the upload key")
     elif [[ -z $upload_certificate_sha256 ]]; then
