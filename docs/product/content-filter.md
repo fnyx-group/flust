@@ -2,31 +2,32 @@
 
 flust 0.2 adds a filter that blocks pornography and AI-generated pornography across the whole phone. It is built only from what Android and iOS provide. There is no server of ours, no subscription, and flust always says when the filter is not protecting.
 
-This document records the design for both platforms. Android ships first. iPhone follows once the association has a paid Apple developer account. The decisions are [0038](../decisions/0038-content-filter.md) for the filter on both platforms, [0039](../decisions/0039-filter-lists-and-licenses.md) for the lists, [0033](../decisions/0033-android-filter-network-access.md) and [0041](../decisions/0041-filter-network-permissions.md) for the network access of the Android filter, [0040](../decisions/0040-filter-delay.md) for the delay, and [0042](../decisions/0042-filter-onboarding-and-disclosure.md) for the onboarding step and the disclosure.
+This document records the design for both platforms. Android ships first. iPhone follows once the association has a paid Apple developer account. The decisions are [0038](../decisions/0038-content-filter.md) for the filter on both platforms, [0057](../decisions/0057-ios-content-filter.md) for the iPhone, [0039](../decisions/0039-filter-lists-and-licenses.md) for the lists, [0033](../decisions/0033-android-filter-network-access.md) and [0041](../decisions/0041-filter-network-permissions.md) for the network access of the Android filter, [0040](../decisions/0040-filter-delay.md) for the delay, and [0042](../decisions/0042-filter-onboarding-and-disclosure.md) for the onboarding step and the disclosure.
 
 ## Principles
 
-1. No one sees the browsing. There is no remote filtering service, and no query is logged, and no reference to a queried name is kept after its answer ([0033](../decisions/0033-android-filter-network-access.md)).
+1. flust never sees the browsing on iPhone, and keeps nothing of it on Android. flust runs no remote filtering service, and no query is logged, and no reference to a queried name is kept after its answer ([0033](../decisions/0033-android-filter-network-access.md)). On iPhone, flust sends nothing. The adult filter is Apple's, and works under Apple's own terms.
 2. Anything that weakens the filter waits 20 minutes on the continuous clock ([0024](../decisions/0024-lock-wait.md)). Anything that strengthens it is immediate.
 3. The filter stops the impulse, not a determined adult. A second phone or a factory reset will always get through, and flust says so.
-4. The same lists on both platforms, under permissive licenses only.
+4. Lists under permissive licenses only. Android applies them all, the iPhone at most 45 names.
 5. One maintainer can keep it running. Network code stays small, lives in one module and is audited before release.
 6. flust tells the truth. The app shows when the filter is inactive and why, and the website says what each platform allows.
 
 ## What people get
 
-| Feature                                         | Android                                         | iPhone                                               |
-| ----------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
-| Controls in the app                             | Filter, Strict YouTube                          | Filter                                               |
-| Adult sites                                     | Our lists, about 304,000 domains                | Apple's automatic adult filter                       |
-| AI porn: nudify, deepfakes, sexual AI chat      | Our AI list                                     | Our 45 priority domains                              |
-| SafeSearch on Google, Bing, DuckDuckGo, YouTube | Forced through DNS                              | Not available                                        |
-| Browsers covered                                | Every app that uses the system DNS              | Every app that uses WebKit, to be checked one by one |
-| Turning the filter off in flust                 | Waits 20 minutes                                | Waits 20 minutes                                     |
-| One-step bypass                                 | Strict Private DNS, another VPN                 | Removing the Screen Time authorization with Face ID  |
-| Bypass detected                                 | At once, the app shows filter inactive          | When flust is opened again                           |
-| Blocking the removal of flust                   | Not possible without Device Owner               | Possible, off by default                             |
-| What leaves the phone                           | Allowed DNS lookups, encrypted, to the resolver | Nothing                                              |
+| Feature                                         | Android                                         | iPhone                                                                               |
+| ----------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Controls in the app                             | Filter, Strict YouTube                          | Filter                                                                               |
+| Safari private browsing                         | Unchanged                                       | Disabled while the filter is on                                                      |
+| Adult sites                                     | Our lists, about 304,000 domains                | Apple's automatic adult filter                                                       |
+| AI porn: nudify, deepfakes, sexual AI chat      | Our AI list                                     | Our 45 priority domains                                                              |
+| SafeSearch on Google, Bing, DuckDuckGo, YouTube | Forced through DNS                              | Not available                                                                        |
+| Browsers covered                                | Every app that uses the system DNS              | Every app that uses WebKit, to be checked one by one                                 |
+| Turning the filter off in flust                 | Waits 20 minutes                                | Waits 20 minutes                                                                     |
+| One-step bypass                                 | Strict Private DNS, another VPN                 | Removing the Screen Time authorization with Face ID                                  |
+| Bypass detected                                 | At once, the app shows filter inactive          | When flust is opened again                                                           |
+| Blocking the removal of flust                   | Not possible without Device Owner               | Not in 1.0                                                                           |
+| What leaves the phone                           | Allowed DNS lookups, encrypted, to the resolver | flust sends nothing. The adult filter is Apple's, and works under Apple's own terms. |
 
 ## Controls
 
@@ -166,16 +167,18 @@ These rules from [0033](../decisions/0033-android-filter-network-access.md) and 
 
 ## iPhone
 
-Screen Time with individual authorization, available since iOS 16. There is no VPN and nothing leaves the phone.
+Screen Time with individual authorization, available since iOS 16. There is no VPN. flust sends nothing. The adult filter is Apple's, and works under Apple's own terms. The decision is [0057](../decisions/0057-ios-content-filter.md).
 
 ### How it works
 
 1. flust asks for the Screen Time authorization, confirmed with Face ID or the passcode.
-2. flust turns on Apple's automatic adult filter and adds our domains.
-3. Our domains are capped at 45 in code, with a test. Above about 49 domains, Screen Time stops blocking without any error. The 45 places go first to AI nudify sites, then to sites Apple's filter lets through in our tests.
-4. On request, flust blocks its own removal. This is off by default, since developers report it can stay active after being turned off.
+2. flust turns on Apple's automatic adult filter and adds our domains. This disables private browsing in Safari, which the activation screen says before the person turns the filter on.
+3. Our domains are capped at 45 in code, with a test. Apple documents a limit of 50, and a developer saw Screen Time stop blocking without any error above 49. The rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains) chooses them among the AI list.
+4. Nothing blocks the removal of flust in 1.0. Apple's setting covers every app, and individual authorization does not guarantee it.
 5. Turning the filter off in flust waits 20 minutes, as on Android.
-6. At each launch, flust checks that the authorization is still granted, and shows filter inactive otherwise.
+6. At each launch, flust checks that the authorization is still granted and that the store holds the filter, and shows filter inactive otherwise.
+
+The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings."
 
 ### Known limits
 
@@ -186,7 +189,7 @@ Screen Time with individual authorization, available since iOS 16. There is no V
 
 ### Requirements
 
-The Family Controls capability is not available to free personal teams, even in development. The iPhone work starts once the association has a paid Apple developer account, and distribution needs the Family Controls (Distribution) entitlement, requested from Apple.
+The Family Controls capability is not available to free personal teams, even in development. The iPhone work starts once the association has a paid Apple developer account, and distribution needs the Family Controls (Distribution) entitlement, requested from Apple for `org.fnyxgroup.flust` and `org.fnyxgroup.flust.dev`. No extension ships.
 
 ### Rejected
 
@@ -275,7 +278,7 @@ An exception removes a domain and every name under it from the blocking categori
 2. Read every list, lowercase it, convert it to Punycode, drop invalid entries and duplicates, and remove the exceptions.
 3. Sort each domain into its category.
 4. Write one compact file into the APK: the first 8 bytes of each domain's SHA-256, with a byte of categories, sorted for a binary search. The domains themselves are not readable in the app.
-5. Select the 45 iPhone domains, with lot 3.
+5. Select the 45 iPhone domains, with lot 3, by the rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains).
 
 `pnpm test` runs the same check on every pull request.
 
@@ -291,14 +294,14 @@ Every build compiles the lists from lot 2, so `lists/`, `scripts/lists/` and `sc
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | 1, the engine  | This design in the repository, the lists and their build step, the Kotlin filter module, strict mode, SafeSearch, the release check that pairs `INTERNET` with the filter's VPN service, all behind a development setting                                                                                                                                                        | The filter blocks on the emulator behind a development setting |
 | 2, the product | Onboarding step, settings screen, 20-minute delay, filter inactive states, `INTERNET` and the VPN service in the production build, the decision on `ACCESS_NETWORK_STATE`, `lists/` in the native build triggers, Maestro flows, Licenses screen, Play declaration, a start at boot that Android refuses shown as such rather than as an error                                   | Someone who does not know the app turns the filter on alone    |
-| 3, iPhone      | Screen Time module in Swift, the 45 domains, removal block, launch check, the same screens as lot 2                                                                                                                                                                                                                                                                              | The filter works on a test iPhone through TestFlight           |
+| 3, iPhone      | Screen Time module in Swift, the 45 domains and their file, the private browsing notice, launch check, the wait without the date, the same screens as lot 2                                                                                                                                                                                                                      | The filter works on a test iPhone through TestFlight           |
 | 4, the field   | The test plan on real phones, website wording per platform, store declarations, the lookup timeouts when no resolver can be reached. Done before the store release: the lists and the system certificates read off the main thread at each tunnel start, the status read from memory, and the Licenses screen covering the JavaScript and native dependencies shipped in the APK | Both platforms pass the test plan                              |
 
 ## Store requirements
 
 Every app that uses VpnService fills a declaration in the Play Console, with an in-app disclosure shown before consent and two videos of 90 seconds or less, one of the VPN in use and one of the disclosure. The foreground service type of the VPN service is declared there too. [Google Play VpnService declaration](../release/google-play-vpn-declaration.md) holds the proposed category, the disclosure, the foreground service declaration, the Data safety answers and the video scripts. The category stays open until comparable apps are compared.
 
-On Apple's side, the association enrolls in the Apple Developer Program and asks for the fee waiver, then requests the Family Controls (Distribution) entitlement. Both take weeks and start as soon as the association is registered.
+On Apple's side, the association enrolls in the Apple Developer Program and asks for the fee waiver, then requests the Family Controls (Distribution) entitlement for both identifiers ([Release](../development/release.md#iphone-entitlement)). Both take weeks and start as soon as the association is registered.
 
 ## Test plan
 
@@ -323,7 +326,10 @@ Real phones, with a fixed set of domains. It holds about a hundred common adult 
 1. Coverage of Apple's automatic filter on the test set, AI sites included, in Safari, Chrome, Firefox and the in-app browsers of Instagram and Reddit.
 2. The filter keeps blocking at 45 domains.
 3. Removing the authorization in the Settings, with and without Face ID, then detection when flust opens.
-4. The removal block turned on, then off.
+4. The activation screen tells about Safari private browsing before the filter can be turned on, and private browsing is back once it is off.
+5. Whether blocking a name blocks its subdomains.
+6. Which candidates Apple's filter blocks by itself.
+7. What the store holds after flust is removed and installed again, and after everything is erased.
 
 ## References
 

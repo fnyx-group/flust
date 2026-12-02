@@ -80,6 +80,7 @@
 - [0054 Encrypted backup and restore](decisions/0054-encrypted-backup.md): a passphrase, Argon2id from the bundled reference code, AES-256-GCM, and a restore that checks the whole file first.
 - [0055 Readable export](decisions/0055-readable-export.md): a clear copy that the person asks for, after a warning, in a folder they choose.
 - [0056 OpenSSL 3.5 LTS before 1.0](decisions/0056-openssl-3-5-lts.md): the OpenSSL that SQLCipher uses on Android moves to a supported version, through expo-sqlite or a build of our own.
+- [0057 iOS content filter](decisions/0057-ios-content-filter.md): Apple's adult filter and 45 domains chosen by a fixed rule, no extension, two identifiers with Family Controls, no removal block in 1.0, no cryptography of our own.
 
 ## Development
 
