@@ -160,7 +160,7 @@ The onboarding gets a filter step on Android, with Google Play's disclosure befo
 
 ### Video journal
 
-An encrypted video journal. Videos are recorded in the app and stored encrypted on the device.
+An encrypted video journal. Videos are recorded in the app and stored encrypted on the device. The recording is encrypted before it reaches the disk, and each video has its own key ([0053](../decisions/0053-video-journal-encryption.md)).
 
 ## V0.4
 

@@ -76,6 +76,7 @@
 - [0050 Layout at every text and display size](decisions/0050-layout-matrix.md): home pins only the urge button when its pinned block grows past 35 % of the window, and a Maestro matrix of font scales and display sizes checks each screen's hierarchy for clipped and overlapping content.
 - [0051 DNS.SB in the resolver chain](decisions/0051-resolver-chain-dns-sb.md): Quad9, then DNS.SB, then Cloudflare, DNS4EU removed, the rest of the chain unchanged.
 - [0052 Android build on pull requests](decisions/0052-android-build-on-pull-requests.md): the Android release build runs on every pull request that touches native code, the lists, the notices or the dependencies; iOS stays manual.
+- [0053 Video journal encryption](decisions/0053-video-journal-encryption.md): AES-256-GCM in chunks, one key per video in the database, and a recorder that never writes clear video.
 
 ## Development
 

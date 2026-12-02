@@ -41,6 +41,7 @@ The jobs are `android-release` and `ios-build`. Neither is a required check: che
 flust encrypts what it keeps, with standard algorithms only, none of its own:
 
 - The database: SQLCipher 4, AES-256 with HMAC-SHA512 for each page, under a random 256-bit key given as a raw key, which the Keychain or the Android Keystore holds. On iOS, SQLCipher is built on Apple's CommonCrypto (`SQLCIPHER_CRYPTO_CC` in expo-sqlite's pod). On Android, it uses the OpenSSL that expo-sqlite bundles.
+- From V0.3, the video journal: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, kept in the database. The cipher is Android's or CryptoKit's ([0053](../decisions/0053-video-journal-encryption.md)).
 - On Android, the filter's settings: AES-256-GCM under a key of the Android Keystore (`FilterConfigStore.kt`), and the lookups sent to the resolvers: DNS over TLS 1.2 or 1.3, through Android's TLS (`ResolverTransport.kt`).
 - The random numbers come from the system.
 
