@@ -177,7 +177,7 @@ An alternative app icon and name, and neutral notifications.
 
 ### Data management
 
-- encrypted backup,
+- encrypted backup, protected by a passphrase, with videos as an option that is off by default, and the restore of a backup ([0054](../decisions/0054-encrypted-backup.md)),
 - export,
 - full wipe of all data and keys.
 

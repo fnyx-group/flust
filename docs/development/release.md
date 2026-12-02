@@ -43,6 +43,7 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - The database: SQLCipher 4, AES-256 with HMAC-SHA512 for each page, under a random 256-bit key given as a raw key, which the Keychain or the Android Keystore holds. On iOS, SQLCipher is built on Apple's CommonCrypto (`SQLCIPHER_CRYPTO_CC` in expo-sqlite's pod). On Android, it uses the OpenSSL that expo-sqlite bundles.
 - From V0.3, the video journal: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, kept in the database. The cipher is Android's or CryptoKit's ([0053](../decisions/0053-video-journal-encryption.md)).
 - On Android, the filter's settings: AES-256-GCM under a key of the Android Keystore (`FilterConfigStore.kt`), and the lookups sent to the resolvers: DNS over TLS 1.2 or 1.3, through Android's TLS (`ResolverTransport.kt`).
+- From V0.4, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
 - The random numbers come from the system.
 
 These count as a cryptology means in France and as encryption under the export rules of the United States, from which both stores distribute the app.
@@ -52,8 +53,9 @@ These count as a cryptology means in France and as encryption under the export r
 `ios.config.usesNonExemptEncryption` is `true` in `app.json`, which sets `ITSAppUsesNonExemptEncryption` in the `Info.plist`; `scripts/check-ios-release.sh` fails on a build without it. App Store Connect then asks its export questions for each build:
 
 - The app uses encryption, with standard algorithms, none proprietary.
-- On iOS, all of it is limited to what Apple's operating system provides: CommonCrypto and the Keychain. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+- Until V0.4, on iOS, all of it is limited to what Apple's operating system provides: CommonCrypto and the Keychain. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
 - If the iPhone build ever ships its own implementation, such as OpenSSL for SQLCipher or a TLS library for the iOS filter, it becomes an industry standard algorithm not provided by the system. Apple then asks for the French encryption declaration, the ANSSI receipt below, to distribute the app in France. Once Apple approves a document, it gives a key value, `ITSEncryptionExportComplianceCode` in the `Info.plist`, which stops the questions on each build.
+- From V0.4, the iPhone build ships Argon2id, so this case applies: the ANSSI receipt is ready before that version is submitted ([0054](../decisions/0054-encrypted-backup.md)).
 
 Google Play asks no export question. The French declaration and the American rules apply to the Android app all the same.
 
