@@ -52,13 +52,28 @@ The iPhone filter needs Apple's Family Controls (Distribution) entitlement, for 
 
 flust encrypts what it keeps, with standard algorithms only, none of its own:
 
-- The database: SQLCipher 4, AES-256 with HMAC-SHA512 for each page, under a random 256-bit key given as a raw key, which the Keychain or the Android Keystore holds. On iOS, SQLCipher is built on Apple's CommonCrypto (`SQLCIPHER_CRYPTO_CC` in expo-sqlite's pod). On Android, it uses the OpenSSL that expo-sqlite bundles.
+- The database: SQLCipher 4, with AES-256-CBC and a random 16-byte IV for each page. Each page also has an HMAC-SHA512, under a separate 256-bit key derived from the database key by PBKDF2-HMAC-SHA512 with 2 iterations. The database key is random, 256 bits, and given to SQLCipher as a raw key.
+- Where the database key is kept:
+  - On iOS, in the Keychain, as `AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`.
+  - On Android, wrapped: the Keystore holds another key, AES-256-GCM, which encrypts it. The wrapped copy is in the `SecureStore` preferences file. The Keystore does not hold the database key itself.
+- The code SQLCipher runs on:
+  - On iOS, Apple's CommonCrypto (`SQLCIPHER_CRYPTO_CC` in expo-sqlite's pod).
+  - On Android, OpenSSL, from the Maven package `io.github.ronickg:openssl`, version 3.3.2 today. It must be 3.5 LTS before 1.0 ([0056](../decisions/0056-openssl-3-5-lts.md)). The declaration does not give the exact release: see [the ANSSI declaration](#france-anssi-declaration).
+- The error log, on both platforms: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under its own random 256-bit key, kept like the database key. The cipher is Android's, or Apple's CryptoKit ([0029](../decisions/0029-local-error-log.md)).
+- On Android, the filter's settings: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under a key of their own in the Android Keystore (`FilterConfigStore.kt`).
+- On Android, the lookups sent to the resolvers: DNS over TLS through Android's TLS, version 1.2 or 1.3 only, with Android's default cipher suites. Only the certificate authorities that ship with Android are trusted, never those added by the user. The certificate must name the resolver. No certificate is pinned (`ResolverTransport.kt`, `SystemTrust.kt`).
 - From V0.3, the video journal: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, kept in the database. The cipher is Android's or CryptoKit's ([0053](../decisions/0053-video-journal-encryption.md)).
-- On Android, the filter's settings: AES-256-GCM under a key of the Android Keystore (`FilterConfigStore.kt`), and the lookups sent to the resolvers: DNS over TLS 1.2 or 1.3, through Android's TLS (`ResolverTransport.kt`).
 - From V0.4, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
-- The random numbers come from the system.
+- Random numbers come from the system, with one exception: on Android, SQLCipher's IVs and salt come from OpenSSL's random generator.
+- On iOS, everything above is Apple's until V0.4: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. From V0.4, the Argon2id code is not.
 - The iOS filter adds no cryptography of our own. [0057](../decisions/0057-ios-content-filter.md#storage-and-cryptography) lists what would change that.
-- From 1.0, the OpenSSL of the Android build is 3.5 LTS ([0056](../decisions/0056-openssl-3-5-lts.md)). The declaration gives its exact release.
+
+Also in the app, but protecting no data:
+
+- SHA-256 of the domain names in the Android filter's lists, cut to 8 bytes, to look names up.
+- MD5 on Android, to check the font files in the cache (expo-asset).
+- The `androidxBiometric` key, AES-CBC, which the AndroidX biometric library creates in the Keystore on Android 10 to test for strong biometrics. flust encrypts nothing with it.
+- The algorithms in OpenSSL's `libcrypto.so` that SQLCipher, and so flust, never calls.
 
 The readable export of V0.4 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
 
@@ -69,7 +84,7 @@ These count as a cryptology means in France and as encryption under the export r
 `ios.config.usesNonExemptEncryption` is `true` in `app.json`, which sets `ITSAppUsesNonExemptEncryption` in the `Info.plist`; `scripts/check-ios-release.sh` fails on a build without it. App Store Connect then asks its export questions for each build:
 
 - The app uses encryption, with standard algorithms, none proprietary.
-- Until V0.4, on iOS, all of it is limited to what Apple's operating system provides: CommonCrypto and the Keychain. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+- Until V0.4, on iOS, all of it is limited to what Apple's operating system provides: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
 - If the iPhone build ever ships its own implementation, such as OpenSSL for SQLCipher or a TLS library for the iOS filter, it becomes an industry standard algorithm not provided by the system. Apple then asks for the French encryption declaration, the ANSSI receipt below, to distribute the app in France. Once Apple approves a document, it gives a key value, `ITSEncryptionExportComplianceCode` in the `Info.plist`, which stops the questions on each build.
 - From V0.4, the iPhone build ships Argon2id, so this case applies: the ANSSI receipt is ready before that version is submitted ([0054](../decisions/0054-encrypted-backup.md)).
 
@@ -82,6 +97,10 @@ Supplying in France a cryptology means that does more than authenticate or check
 - One form covers both: the declaration of supply in France and the export, by ticking the box for every operation on a cryptology means (annex I of the arrêté of 29 January 2015). It is filed online, on [demarche.numerique.gouv.fr](https://demarche.numerique.gouv.fr/commencer/declaration-relative-a-un-moyen-de-cryptologie).
 - The form asks for the declarant, with two contacts; the product, its version and release date; what it does; and its cryptographic functions, protocols, algorithms and key lengths, as listed above. Its part C asks to classify the product in category 3 of the décret's annex 2, a general public product whose cryptography the user cannot easily change and which needs no help from the supplier to install: request it, since it lets the declared product be exported freely, without an export authorisation from ANSSI or a licence from the SBDU. Attachments: a presentation of the association, the app's description and user guide. The source code, test vectors and copies are sent only if ANSSI asks.
 - The receipt ANSSI issues is kept with the association's records, and given to Apple if it asks for it. A change of the cryptography, such as a new algorithm or library, or an iOS filter that adds cryptography, means an updated declaration.
+
+The declaration for flust 1.0 was filed on 2 December 2026, with classification in category 3 of annex 2 requested. Unless ANSSI objects, supply in France and the European Union is allowed from 2 January 2027, and export from 2 February 2027.
+
+For OpenSSL, the declaration gives no exact release. It says OpenSSL series 3, a long-term support version kept up to date with security fixes. It also asks ANSSI to confirm that updating a bundled cryptographic library, without changing an algorithm, mode or key size, needs no new declaration. ANSSI's answer will be recorded here.
 
 ### United States
 

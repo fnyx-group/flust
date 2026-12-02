@@ -22,7 +22,7 @@ Checked on 2026-12-02:
 ## Consequences
 
 - The database format should not change: it depends on SQLCipher and its settings, not on the OpenSSL version. The last check above proves it.
-- The declaration of flust's cryptology names OpenSSL 3.5, and its exact release ([Release](../development/release.md#encryption-export)).
+- The declaration of flust's cryptology gives no exact release of OpenSSL. It says OpenSSL series 3, a long-term support version kept up to date with security fixes. It also asks ANSSI to confirm that updating a bundled cryptographic library, without changing an algorithm, mode or key size, needs no new declaration ([Release](../development/release.md#france-anssi-declaration)).
 - With its own build, flust follows OpenSSL's advisories and ships the fixes itself, until expo-sqlite catches up.
 - Versions before 1.0 may still ship 3.3.2. The [threat model](../security/threat-model.md#known-limitations) says so.
 - The build on Android has not been tried yet. Dropping the algorithms that flust does not use is left for later.
