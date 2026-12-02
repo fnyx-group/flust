@@ -14,6 +14,8 @@ The checks before each store release, in order. A release that fails one is not 
 
    The check lists the permissions the build requests, the 32-bit native libraries not aligned for 16 KB pages, which it does not fail on, and prints the signer. It exits with 1 and lists what it found when the build has something it must not ship, and with 2 when it cannot read the build. A new permission is either blocked, or added to `PRODUCTION_ANDROID_PERMISSIONS` in `app.config.ts` and to the script, with a reason.
 
+   From 1.0, the version of OpenSSL in `libcrypto.so` is also read by hand, until the release check does it: the newest fixed release of 3.5 LTS ([0056](../decisions/0056-openssl-3-5-lts.md)).
+
 5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
 6. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
 7. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
@@ -45,6 +47,7 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - On Android, the filter's settings: AES-256-GCM under a key of the Android Keystore (`FilterConfigStore.kt`), and the lookups sent to the resolvers: DNS over TLS 1.2 or 1.3, through Android's TLS (`ResolverTransport.kt`).
 - From V0.4, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
 - The random numbers come from the system.
+- From 1.0, the OpenSSL of the Android build is 3.5 LTS ([0056](../decisions/0056-openssl-3-5-lts.md)). The declaration gives its exact release.
 
 The readable export of V0.4 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
 
