@@ -101,7 +101,7 @@ lefthook (`lefthook.yml`) runs on every commit:
 - Pull requests are merged by squash only. The pull request title becomes the commit message on `main`, so it follows the commit rules above.
 - CI must pass. The required checks, by job name:
   - `checks`: typecheck, tests with coverage, lint, knip, format check, the docs check, and commitlint on the commits and the pull request title.
-  - `kotlin`: ktlint, and the Kotlin JVM tests of the reminders and the filter.
+  - `kotlin`: ktlint, and the Kotlin JVM tests of the reminders, the filter and the video format.
   - `secrets`: gitleaks on the commits of the pull request.
   - `shellcheck`: the scripts in `scripts/`.
   - `audit` and `dependency-review`: advisories in production dependencies and in the dependencies the pull request adds.

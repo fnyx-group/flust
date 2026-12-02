@@ -20,8 +20,9 @@ The checks before each store release, in order. A release that fails one is not 
 5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
 6. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
 7. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
-8. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
-9. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
+8. From V0.3, the privacy policy covers the video journal ([Privacy policy](#privacy-policy)).
+9. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
+10. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
 
 ## Native builds
 
@@ -226,6 +227,23 @@ To move to a new 3.5 release:
 6. CI builds it again and must find the same hash.
 
 When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION` and start at step 3.
+
+## Privacy policy
+
+The policy is in another repository, `fnyx-group/website`, on the `confidentialite` page. It is updated by a pull request there, published when V0.3 ships. Google Play's Data safety form must say the same.
+
+For the video journal, it must say:
+
+- What is recorded: the picture and the sound of a video, only while the person records.
+- Why: for the person's own journal. flust does not analyze videos.
+- The camera and microphone permissions: asked when the person first records, never used in the background, and what happens when they are refused.
+- Where: on the phone only, encrypted before it is written, each video under its own key. flust sends no video, and no one else receives one.
+- The date, the length and the good day mark of a video are in the encrypted database. The person sets the mark, and flust never picks a video.
+- How long: until the person deletes the video, erases everything or uninstalls flust. A deleted video cannot be recovered.
+- Backups: videos are in no backup of the phone, on Android or on iOS, so a lost phone loses them.
+- What is not hidden: someone who can read the phone's storage sees the number, size and dates of the encrypted files.
+
+Play's Data safety form: videos are neither collected nor shared, since they never leave the phone. The answers about the filter do not change ([Google Play VpnService declaration](../release/google-play-vpn-declaration.md#data-safety)).
 
 ## Local iOS build
 

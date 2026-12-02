@@ -41,7 +41,7 @@ The emergency screen helps the user get through an urge. It contains:
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse".
 
-Each visit is recorded with its start, end and outcome, for future statistics. Two rows above the exits offer to write a note now, over the screen, and, for dark thoughts rather than urges, to open the help resources over the screen. Other help actions, such as a video from a good day or writing to someone, are added with the features they open.
+Each visit is recorded with its start, end and outcome, for future statistics. Two rows above the exits offer to write a note now, over the screen, and, for dark thoughts rather than urges, to open the help resources over the screen. Other help actions, such as writing to someone, are added with the features they open. [A video from a good day](#video-from-a-good-day) comes in V0.3.
 
 ### Lapse screen
 
@@ -160,7 +160,22 @@ The onboarding gets a filter step on Android, with Google Play's disclosure befo
 
 ### Video journal
 
-An encrypted video journal. Videos are recorded in the app and stored encrypted on the device. The recording is encrypted before it reaches the disk, and each video has its own key ([0053](../decisions/0053-video-journal-encryption.md)).
+An encrypted video journal. Videos are recorded in the app and stored encrypted on the device. The recording is encrypted before it reaches the disk, and each video has its own key ([0053](../decisions/0053-video-journal-encryption.md)). It comes to Android first.
+
+- A video lasts at most 10 minutes and takes at most 256 MiB. Recording needs 200 MiB of free space to start, and stops under 100 MiB. What was recorded is kept, and the person is told why it stopped.
+- Recording stops, and keeps what was recorded, on a call, when the phone locks and when flust leaves the foreground.
+- The camera and the microphone are asked for only when the person first records. If they refuse, flust explains why it needs them, and the text journal stays available.
+- The journal shows notes and videos, with a filter for either. Videos have no thumbnail.
+- Deleting a video deletes its key first, then its file.
+
+### Video from a good day
+
+The person can mark a video as a good day, and take the mark off. flust never marks or picks one itself.
+
+- The emergency screen shows "Watch a video from a good day" only when at least one video is marked and its file is still there.
+- With one marked video, the button opens it. With several, it opens their list, and the person chooses.
+- On the emergency screen, a video starts without sound, with a button to turn the sound on.
+- No video is shown before the app lock is passed. The emergency screen is behind the lock today, and the rule holds if that changes. When flust locks again, playback stops and the video is hidden.
 
 ## V0.4
 

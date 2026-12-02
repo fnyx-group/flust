@@ -1,0 +1,15 @@
+# Test vectors of the video format (docs/decisions/0053-video-journal-encryption.md), computed with Node's crypto.
+# Every one uses the bytes (i * 7 + 3) mod 256 as the key and 0xa0 + i as the identifier, and the video holds
+# the bytes (i * 31 + (i >> 8)) mod 256. A nonce is a counter from 0, in big endian over 12 bytes.
+# chunk: number, last mark, nonce counter, length of the video, stored chunk
+# file: length of the video, length of the stored file, SHA-256 of the stored file
+chunk	0	0	0	1	0000000000000000000000008d7403e15232adb07a71f1dbb09d0b76f0
+chunk	0	1	1	16	000000000000000000000001c746e4a0955a2936500abf0f8d72b6119924fa4895af3b6b2003de941472382c
+chunk	5	0	2	33	00000000000000000000000241ee573a6796fe794f50a1225b3a431af15a41c0e097f4aa6dca8aaf80b0c45473d620db840afd19de91387d4b0d4a539d
+chunk	4294967296	1	3	20	0000000000000000000000034053017b380895225d0539176a354ac66f4e67932ad8a57e2aff45a680358a7bc33fbeb3
+file	1	29	5d87f83b351bfed0ea21aa226fdba13f4c1667ab8ff0c4321561c8daa79c4f22
+file	65535	65563	ec51f024aefce4a996caa910a38ea43f6bb44aed7d7b230173a20fc2ee400535
+file	65536	65564	7d5c3e592438b413211203098188c31bd6e87fd41b7e6205789a3fa77ab6e35d
+file	65537	65593	f27bd784fb60bda9026c44b9b0b31f533e2f6df4d738f12c4f0bde5858594dfa
+file	196608	196692	264e11fd7f1f1d7b8b56658feee5875f1f076368028043fc6b5b6f8f616b4859
+file	150000	150084	7aabe83c83fc1c88e051f9339621865a98a9c551fd77f9da8f53f66365ab7f6d

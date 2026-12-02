@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'org.fnyxgroup.flust'
+version = '0.1.0'
+
+android {
+  namespace "org.fnyxgroup.flust.video"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+  sourceSets {
+    // The format's test vectors, which the iOS code will read too.
+    test.resources.srcDir "$projectDir/../../../test/fixtures"
+  }
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}
