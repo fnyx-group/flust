@@ -847,6 +847,8 @@
     "safeMode": {
       "title": "Mode sans échec",
       "stopped": "flust n'a pas pu démarrer deux fois de suite. Tes données n'ont pas été touchées.",
+      "eraseStopped": "Un effacement n'a pas pu être vérifié ou terminé. Rien n'a été ouvert.",
+      "open": "Ouvrir le mode sans échec",
       "retry": "Réessayer",
       "report": "Voir le rapport d'erreurs",
       "reportHint": "Demande d'abord le déverrouillage du téléphone, s'il en a un.",

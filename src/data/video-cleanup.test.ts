@@ -134,6 +134,38 @@ describe('the launch cleanup', () => {
     expect(Object.values(states(fake))).toEqual(['complete', 'complete']);
   });
 
+  // Its row is saved before its file, so its file is listed only after its row can be read.
+  it('never deletes a video created between its two reads', async () => {
+    const fake = await setUp();
+    const created = 'dd'.repeat(16);
+    let reads = 0;
+    const driver: typeof fake.disk.driver = {
+      async open(name, key) {
+        const connection = await fake.disk.driver.open(name, key);
+        return {
+          ...connection,
+          all: async (sql, params) => {
+            const rows = await connection.all(sql, params);
+            if (sql === 'SELECT id FROM video') {
+              reads += 1;
+              await connection.run(
+                `INSERT INTO video (id, local_day, created_at, utc_offset, format_version,
+                   encryption_key, state) VALUES ('${created}', 1, 0, 0, 1, '${OTHER_KEY}', 'recording')`,
+              );
+              fake.disk.videos.add(created);
+            }
+            return rows;
+          },
+        };
+      },
+    };
+
+    unwrap(await openStorage({ ...fake.deps, driver }));
+    expect(reads).toBe(1);
+    expect([...fake.disk.videos]).toEqual([...fake.ids, created]);
+    expect(states(fake)[created]).toBe('recording');
+  });
+
   it('does nothing where there is no video folder', async () => {
     const fake = await setUp();
     expect((await openStorage({ ...fake.deps, videoFiles: null })).ok).toBe(true);

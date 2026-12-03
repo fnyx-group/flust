@@ -48,6 +48,7 @@ export function LaunchGate({ erased, children }: LaunchGateProps) {
   if (state.status === 'safe-mode') {
     return (
       <SafeModeScreen
+        reason="launch"
         onRetry={() => setState({ status: 'normal' })}
         onErased={() => setState({ status: launch.erasedFromSafeMode() })}
       />

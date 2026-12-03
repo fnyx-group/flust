@@ -1,5 +1,11 @@
 import { err, ok } from '@/domain/result';
-import { createErasedNotice, createEraseFlow } from '@/features/storage/erase-flow';
+import {
+  createErasedNotice,
+  createEraseFlow,
+  createEraseRuns,
+} from '@/features/storage/erase-flow';
+import { onReminderSyncIdle, pauseReminderSync } from '@/features/reminders/sync-requests';
+import { STEP_LIMIT_MS } from '@/lib/erase-steps';
 
 function setUp(
   resets: ('ok' | 'fail')[],
@@ -47,6 +53,7 @@ function setUp(
         if (throws.includes('unmark')) throw new Error('storage unavailable');
       },
     },
+    runs: createEraseRuns(),
     show: (step) => void events.push(step),
   });
   const storage = { close: async () => void events.push('close') };
@@ -59,10 +66,10 @@ describe('createEraseFlow', () => {
 
     await flow.eraseAll(storage);
     expect(events).toEqual([
-      'pause log',
       'erasing',
-      'mark',
+      'pause log',
       'pause',
+      'mark',
       'reminders',
       'close',
       'reset',
@@ -145,10 +152,10 @@ describe('createEraseFlow', () => {
 
     await flow.eraseAll(storage);
     expect(events).toEqual([
-      'pause log',
       'erasing',
-      'mark',
+      'pause log',
       'pause',
+      'mark',
       'reminders',
       'close',
       'reset',
@@ -166,10 +173,10 @@ describe('createEraseFlow', () => {
 
     await flow.eraseWithoutStorage();
     expect(events).toEqual([
-      'pause log',
       'erasing',
-      'mark',
+      'pause log',
       'pause',
+      'mark',
       'reminders',
       'reset',
       'reminders',
@@ -192,10 +199,10 @@ describe('createEraseFlow', () => {
     events.length = 0;
     await flow.eraseWithoutStorage();
     expect(events).toEqual([
-      'pause log',
       'erasing',
-      'mark',
+      'pause log',
       'pause',
+      'mark',
       'reminders',
       'reset',
       'reminders',
@@ -228,6 +235,156 @@ describe('createEraseFlow', () => {
     await flow.eraseWithoutStorage();
     await flow.eraseWithoutStorage();
     expect(events.filter((event) => event === 'reset')).toHaveLength(2);
+  });
+});
+
+type Deps = Parameters<typeof createEraseFlow>[0];
+
+// The flows of two roots in one process, as when Android mounts the app again during an erase.
+function twoFlows(changes: Partial<Deps> = {}) {
+  const runs = createEraseRuns();
+  let resets = 0;
+  const base: Omit<Deps, 'show'> = {
+    reset: async () => {
+      resets += 1;
+      return ok(undefined);
+    },
+    applyDeviceLanguage: async () => undefined,
+    pauseReminders: async () => () => undefined,
+    clearReminders: async () => undefined,
+    eraseDiagnostics: async () => true,
+    pauseDiagnostics: () => () => undefined,
+    marker: {
+      write: async () => undefined,
+      exists: async () => false,
+      remove: async () => undefined,
+    },
+    runs,
+    ...changes,
+  };
+  const flow = () => {
+    const steps: string[] = [];
+    return { steps, ...createEraseFlow({ ...base, show: (step) => void steps.push(step) }) };
+  };
+  return { runs, first: flow(), second: flow(), resets: () => resets };
+}
+
+describe('two erases in one process', () => {
+  it('runs one only: the second flow waits for it and shows how it ends', async () => {
+    const { first, second, resets, runs } = twoFlows();
+    await Promise.all([
+      first.eraseAll({ close: async () => undefined }),
+      second.eraseWithoutStorage(),
+    ]);
+
+    expect(resets()).toBe(1);
+    expect(first.steps).toEqual(['erasing', 'erased']);
+    expect(second.steps).toEqual(['erasing', 'erased']);
+    expect(runs.current).toBeNull();
+  });
+
+  it('shows the failure in both, and either can then try again', async () => {
+    const results = [err('reset-failed' as const), ok(undefined)];
+    const { first, second } = twoFlows({ reset: async () => results.shift() ?? ok(undefined) });
+    await Promise.all([first.eraseWithoutStorage(), second.eraseWithoutStorage()]);
+    expect(first.steps).toEqual(['erasing', 'erase-failed']);
+    expect(second.steps).toEqual(['erasing', 'erase-failed']);
+
+    await second.eraseWithoutStorage();
+    expect(second.steps.slice(2)).toEqual(['erasing', 'erased']);
+  });
+
+  it('closes the storage of the flow that waits', async () => {
+    const { first, second } = twoFlows();
+    const close = jest.fn(async () => undefined);
+    await Promise.all([first.eraseWithoutStorage(), second.eraseAll({ close })]);
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a reminder plan being made', () => {
+  it('is waited for, even though the screens go while the marker is written', async () => {
+    let waited = false;
+    const unregister = onReminderSyncIdle(async () => {
+      waited = true;
+    });
+    const { first } = twoFlows({
+      pauseReminders: pauseReminderSync,
+      marker: {
+        // The screens that plan reminders unmount meanwhile.
+        write: async () => unregister(),
+        exists: async () => false,
+        remove: async () => undefined,
+      },
+    });
+
+    await first.eraseWithoutStorage();
+    expect(waited).toBe(true);
+  });
+});
+
+describe('a step that never answers', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const never = () => new Promise<never>(() => undefined);
+  const marker = {
+    write: async () => undefined,
+    exists: async () => false,
+    remove: async () => undefined,
+  };
+
+  it.each<[string, Partial<Deps>]>([
+    ['writing the marker', { marker: { ...marker, write: never } }],
+    ['pausing reminders', { pauseReminders: never }],
+    ['cancelling reminders', { clearReminders: never }],
+    ['erasing the log', { eraseDiagnostics: never }],
+    ['removing the marker', { marker: { ...marker, remove: never } }],
+  ])('still erases the data, then shows the failure (%s)', async (_, changes) => {
+    const { first, resets } = twoFlows(changes);
+    const done = first.eraseWithoutStorage();
+    await jest.advanceTimersByTimeAsync(4 * STEP_LIMIT_MS);
+    await done;
+
+    expect(resets()).toBe(1);
+    expect(first.steps).toEqual(['erasing', 'erase-failed']);
+  });
+
+  it('opens once the late step has settled, after another try', async () => {
+    let settle: () => void = () => undefined;
+    const writes = [
+      () => new Promise<void>((resolve) => void (settle = resolve)),
+      async () => undefined,
+    ];
+    const { first } = twoFlows({
+      marker: { ...marker, write: () => (writes.shift() ?? (async () => undefined))() },
+    });
+    const done = first.eraseWithoutStorage();
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    await done;
+    expect(first.steps.at(-1)).toBe('erase-failed');
+
+    await first.eraseWithoutStorage();
+    expect(first.steps.at(-1)).toBe('erase-failed');
+
+    settle();
+    await first.eraseWithoutStorage();
+    expect(first.steps.at(-1)).toBe('erased');
+  });
+
+  it('lets reminders resume when the pause comes too late', async () => {
+    let pausedLate: (resume: () => void) => void = () => undefined;
+    const resume = jest.fn();
+    const { first } = twoFlows({
+      pauseReminders: () => new Promise((resolve) => void (pausedLate = resolve)),
+    });
+    const done = first.eraseWithoutStorage();
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    await done;
+
+    pausedLate(resume);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(resume).toHaveBeenCalledTimes(1);
   });
 });
 

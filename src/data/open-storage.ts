@@ -59,19 +59,24 @@ export type OpenStorageError =
   | 'storage-unavailable';
 
 type StorageResult = Result<Storage, OpenStorageError>;
+type OpenResult = Result<{ readonly db: Database }, OpenStorageError>;
 
 export async function openStorage(
   deps: StorageDeps,
   migrations: readonly Migration[] = MIGRATIONS,
+  cleanUp: typeof cleanUpVideos = cleanUpVideos,
 ): Promise<StorageResult> {
   try {
-    return await open(deps, migrations);
+    const opened = await open(deps, migrations);
+    // Only once the database has opened for good: one that did not says nothing about the videos.
+    if (opened.ok) await cleanUp(opened.value.db, deps.videoFiles);
+    return opened.ok ? ok(toStorage(deps, opened.value.db)) : opened;
   } catch {
     return err('storage-unavailable');
   }
 }
 
-async function open(deps: StorageDeps, migrations: readonly Migration[]): Promise<StorageResult> {
+async function open(deps: StorageDeps, migrations: readonly Migration[]): Promise<OpenResult> {
   // A copy cut short is never restored: only a backup that was renamed once complete is.
   await deps.files.remove(BACKUP_TEMP_NAME);
 
@@ -144,18 +149,18 @@ async function openWithKey(
   deps: StorageDeps,
   key: StorageKey,
   migrations: readonly Migration[],
-): Promise<StorageResult> {
+): Promise<OpenResult> {
   const opened = await connect(deps, key);
   if (!opened.ok) return opened;
   const { db, version } = opened.value;
   const latest = latestVersion(migrations);
 
-  if (version === latest) return ready(deps, db);
+  if (version === latest) return ready(db);
   if (version > latest) {
     await closeQuietly(db);
     return err('schema-too-new');
   }
-  if (version === 0) return migrateNew(deps, db, migrations);
+  if (version === 0) return migrateNew(deps.files, db, migrations);
 
   await db.close();
   await deps.files.copy(DATABASE_NAME, BACKUP_TEMP_NAME);
@@ -211,16 +216,16 @@ async function readCipherLibrary(db: Database): Promise<string | null> {
 // A database at version 0 holds no data yet. Removing it on failure lets the next launch start
 // fresh instead of offering a reset for an empty file.
 async function migrateNew(
-  deps: StorageDeps,
+  files: DatabaseFiles,
   db: Database,
   migrations: readonly Migration[],
-): Promise<StorageResult> {
+): Promise<OpenResult> {
   try {
     await applyMigrations(db, migrations, 0);
-    return await ready(deps, db);
+    return await ready(db);
   } catch {
     await closeQuietly(db);
-    await deps.files.remove(DATABASE_NAME);
+    await files.remove(DATABASE_NAME);
     return err('migration-failed');
   }
 }
@@ -230,7 +235,7 @@ async function migrateWithBackup(
   key: StorageKey,
   migrations: readonly Migration[],
   from: number,
-): Promise<StorageResult> {
+): Promise<OpenResult> {
   const db = createDatabase(await deps.driver.open(DATABASE_NAME, key));
   try {
     await applyMigrations(db, migrations, from);
@@ -246,22 +251,21 @@ async function migrateWithBackup(
     await closeQuietly(db);
     return err('storage-unavailable');
   }
-  return ready(deps, db);
+  return ready(db);
 }
 
 // Deleted rows are overwritten with zeros instead of staying in free pages until reused, so a
 // deleted note cannot be read back from the file, even by someone holding the key. The setting
 // belongs to the connection, so the connection handed to the app sets it. It is set last, so
 // that a database refused or rolled back is left exactly as it was found.
-async function ready(deps: StorageDeps, db: Database): Promise<StorageResult> {
+async function ready(db: Database): Promise<OpenResult> {
   try {
     await db.exec('PRAGMA secure_delete = ON');
   } catch {
     await closeQuietly(db);
     return err('storage-unavailable');
   }
-  await cleanUpVideos(db, deps.videoFiles);
-  return ok(toStorage(deps, db));
+  return ok({ db });
 }
 
 function toStorage(deps: StorageDeps, db: Database): Storage {

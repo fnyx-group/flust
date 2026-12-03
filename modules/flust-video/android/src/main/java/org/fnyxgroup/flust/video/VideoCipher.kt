@@ -10,18 +10,23 @@ import javax.crypto.spec.SecretKeySpec
 //
 // Writing, reading and recovering a video all need one, so a version flust does not know is refused
 // here, with an UnknownVersionException, before anything else is done with the video.
-class VideoCipher(
+class VideoCipher internal constructor(
   private val version: Int,
   key: ByteArray,
   id: ByteArray,
-  private val random: SecureRandom = SecureRandom(),
+  private val random: SecureRandom,
+  // Only the tests give another range, to seal with a version that does not exist yet.
+  knownVersions: IntRange,
 ) {
+  constructor(version: Int, key: ByteArray, id: ByteArray, random: SecureRandom = SecureRandom()) :
+    this(version, key, id, random, VideoFormat.KNOWN_VERSIONS)
+
   private val id: ByteArray
   private val keySpec: SecretKeySpec
   private val cipher: Cipher
 
   init {
-    if (!VideoFormat.isKnown(version)) throw UnknownVersionException(version)
+    if (version !in knownVersions) throw UnknownVersionException(version)
     require(key.size == VideoFormat.KEY_BYTES) { "The video key is not 256 bits long" }
     require(id.size == VideoFormat.ID_BYTES) { "The video identifier is not 128 bits long" }
     this.id = id.copyOf()
