@@ -9,7 +9,13 @@ export function createFakeStorage(options?: FakeDiskOptions) {
   const disk = createFakeDisk(options);
   const keyStore = createFakeKeyStore();
   const randomBytes = createFakeRandomBytes();
-  const deps: StorageDeps = { keyStore, randomBytes, driver: disk.driver, files: disk.files };
+  const deps: StorageDeps = {
+    keyStore,
+    randomBytes,
+    driver: disk.driver,
+    files: disk.files,
+    videoFiles: disk.videoFiles,
+  };
 
   // A second connection to the database, keyed like the app's, to set up or inspect rows.
   async function rawDatabase(): Promise<Database> {

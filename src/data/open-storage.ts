@@ -25,6 +25,8 @@ import {
 } from '@/data/storage-deps';
 import { createKey, readKey, type StorageKey } from '@/data/storage-key';
 import { createUrgeRepository, type UrgeRepository } from '@/data/urge-repository';
+import { cleanUpVideos } from '@/data/video-cleanup';
+import { createVideoRepository, type VideoRepository } from '@/data/video-repository';
 import { validCipherLibrary } from '@/domain/error-log';
 import { err, ok, type Result } from '@/domain/result';
 
@@ -34,6 +36,7 @@ export type Storage = {
   readonly urges: UrgeRepository;
   readonly checkIns: CheckInRepository;
   readonly journal: JournalRepository;
+  readonly videos: VideoRepository;
   readonly profile: ProfileRepository;
   readonly ranks: RankRepository;
   readonly onboarding: OnboardingRepository;
@@ -56,19 +59,24 @@ export type OpenStorageError =
   | 'storage-unavailable';
 
 type StorageResult = Result<Storage, OpenStorageError>;
+type OpenResult = Result<{ readonly db: Database }, OpenStorageError>;
 
 export async function openStorage(
   deps: StorageDeps,
   migrations: readonly Migration[] = MIGRATIONS,
+  cleanUp: typeof cleanUpVideos = cleanUpVideos,
 ): Promise<StorageResult> {
   try {
-    return await open(deps, migrations);
+    const opened = await open(deps, migrations);
+    // Only once the database has opened for good: one that did not says nothing about the videos.
+    if (opened.ok) await cleanUp(opened.value.db, deps.videoFiles);
+    return opened.ok ? ok(toStorage(deps, opened.value.db)) : opened;
   } catch {
     return err('storage-unavailable');
   }
 }
 
-async function open(deps: StorageDeps, migrations: readonly Migration[]): Promise<StorageResult> {
+async function open(deps: StorageDeps, migrations: readonly Migration[]): Promise<OpenResult> {
   // A copy cut short is never restored: only a backup that was renamed once complete is.
   await deps.files.remove(BACKUP_TEMP_NAME);
 
@@ -141,7 +149,7 @@ async function openWithKey(
   deps: StorageDeps,
   key: StorageKey,
   migrations: readonly Migration[],
-): Promise<StorageResult> {
+): Promise<OpenResult> {
   const opened = await connect(deps, key);
   if (!opened.ok) return opened;
   const { db, version } = opened.value;
@@ -211,7 +219,7 @@ async function migrateNew(
   files: DatabaseFiles,
   db: Database,
   migrations: readonly Migration[],
-): Promise<StorageResult> {
+): Promise<OpenResult> {
   try {
     await applyMigrations(db, migrations, 0);
     return await ready(db);
@@ -227,7 +235,7 @@ async function migrateWithBackup(
   key: StorageKey,
   migrations: readonly Migration[],
   from: number,
-): Promise<StorageResult> {
+): Promise<OpenResult> {
   const db = createDatabase(await deps.driver.open(DATABASE_NAME, key));
   try {
     await applyMigrations(db, migrations, from);
@@ -250,23 +258,24 @@ async function migrateWithBackup(
 // deleted note cannot be read back from the file, even by someone holding the key. The setting
 // belongs to the connection, so the connection handed to the app sets it. It is set last, so
 // that a database refused or rolled back is left exactly as it was found.
-async function ready(db: Database): Promise<StorageResult> {
+async function ready(db: Database): Promise<OpenResult> {
   try {
     await db.exec('PRAGMA secure_delete = ON');
   } catch {
     await closeQuietly(db);
     return err('storage-unavailable');
   }
-  return ok(toStorage(db));
+  return ok({ db });
 }
 
-function toStorage(db: Database): Storage {
+function toStorage(deps: StorageDeps, db: Database): Storage {
   return {
     journey: createJourneyRepository(db),
     lapses: createLapseRepository(db),
     urges: createUrgeRepository(db),
     checkIns: createCheckInRepository(db),
     journal: createJournalRepository(db),
+    videos: createVideoRepository(db, deps.randomBytes, deps.videoFiles),
     profile: createProfileRepository(db),
     ranks: createRankRepository(db),
     onboarding: createOnboardingRepository(db),

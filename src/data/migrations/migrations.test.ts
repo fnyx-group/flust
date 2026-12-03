@@ -4,8 +4,10 @@ import { onboarding } from '@/data/migrations/0002-onboarding';
 import { lapsesAndUrges } from '@/data/migrations/0003-lapses-and-urges';
 import { checkIns } from '@/data/migrations/0004-check-ins';
 import { journalNotes } from '@/data/migrations/0005-journal-notes';
+import { planIdentity } from '@/data/migrations/0006-plan-identity';
 import { openStorage } from '@/data/open-storage';
 import { DATABASE_NAME } from '@/data/storage-deps';
+import { parseNoteContent } from '@/domain/journal';
 import { EMPTY_DRAFT } from '@/domain/onboarding';
 import { ok } from '@/domain/result';
 import { journeyOf, unwrap } from '@test/arbitraries';
@@ -40,6 +42,7 @@ describe('migrations', () => {
       'setting',
       'unlocked_rank',
       'urge_event',
+      'video',
     ]);
   });
 
@@ -329,6 +332,102 @@ describe('migrations', () => {
         { trigger: 'urge', action: { kind: 'preset', id: 'journal-three-lines' } },
       ]);
       await after.close();
+    });
+  });
+
+  describe('version 7', () => {
+    const ID = 'a0'.repeat(16);
+    const KEY = 'b1'.repeat(32);
+
+    async function raw() {
+      const fake = createFakeStorage();
+      unwrap(await openStorage(fake.deps));
+      return fake.rawDatabase();
+    }
+
+    // A good row, with some of its values replaced by the SQL given.
+    function insert(changes: Record<string, string> = {}): string {
+      const values: Record<string, string> = {
+        id: `'${ID}'`,
+        local_day: '1',
+        created_at: '0',
+        utc_offset: '0',
+        format_version: '1',
+        encryption_key: `'${KEY}'`,
+        state: "'recording'",
+        ...changes,
+      };
+      const columns = Object.keys(values).join(', ');
+      return `INSERT INTO video (${columns}) VALUES (${Object.values(values).join(', ')})`;
+    }
+
+    it('keeps the notes of version 6, with no video', async () => {
+      const fake = createFakeStorage();
+      const versions = [initial, onboarding, lapsesAndUrges, checkIns, journalNotes, planIdentity];
+      const before = unwrap(await openStorage(fake.deps, versions));
+      const note = unwrap(
+        await before.journal.create(
+          { day: 1, at: 0, offset: 0 },
+          unwrap(parseNoteContent({ title: '', body: 'Text' })),
+        ),
+      );
+      await before.close();
+
+      const after = unwrap(await openStorage(fake.deps));
+      expect(await after.journal.get(note.id)).toEqual(ok(note));
+      expect(await after.videos.list()).toEqual(ok([]));
+      await after.close();
+    });
+
+    it.each([
+      ['a video being recorded', {}],
+      ['a whole video', { state: "'complete'", size_bytes: '100', duration_ms: '5' }],
+      ['a whole video of unknown duration', { state: "'complete'", size_bytes: '100' }],
+      ['an interrupted video', { state: "'interrupted'", size_bytes: '100', chunks: '1' }],
+      ['a damaged video', { state: "'damaged'" }],
+      ['a missing video', { state: "'missing'" }],
+      ['a video of a newer format', { format_version: '255' }],
+    ])('accept %s', async (_, changes) => {
+      const db = await raw();
+      await expect(db.run(insert(changes))).resolves.toBeUndefined();
+      await db.close();
+    });
+
+    it.each([
+      ['an interrupted video without its chunks', { state: "'interrupted'", size_bytes: '100' }],
+      [
+        'an interrupted video with no good chunk',
+        { state: "'interrupted'", size_bytes: '100', chunks: '0' },
+      ],
+      ['a video being recorded with chunks', { chunks: '1' }],
+      ['a whole video with chunks', { state: "'complete'", size_bytes: '100', chunks: '1' }],
+      ['a damaged video with chunks', { state: "'damaged'", chunks: '1' }],
+      ['a missing video with chunks', { state: "'missing'", chunks: '1' }],
+      ['an unknown state', { state: "'playing'" }],
+      ['a whole video without a size', { state: "'complete'" }],
+      ['an interrupted video without a size', { state: "'interrupted'", chunks: '1' }],
+      ['a negative duration', { duration_ms: '-1' }],
+      ['a version of 0', { format_version: '0' }],
+      ['a version over one byte', { format_version: '256' }],
+      ['a video without a version', { format_version: 'NULL' }],
+      ['a video without a key', { encryption_key: 'NULL' }],
+      ['a short key', { encryption_key: `'${KEY.slice(2)}'` }],
+      ['a key in capitals', { encryption_key: `'${KEY.toUpperCase()}'` }],
+      ['a video without an id', { id: 'NULL' }],
+      ['an id that is not a plain file name', { id: "'../../files/SQLite/flust.db.....'" }],
+      ['an offset beyond 18 hours', { utc_offset: '1081' }],
+      ['a day stored as text', { local_day: "'one'" }],
+    ])('refuse %s', async (_, changes) => {
+      const db = await raw();
+      await expect(db.run(insert(changes))).rejects.toThrow();
+      await db.close();
+    });
+
+    it('refuse the same id twice', async () => {
+      const db = await raw();
+      await db.run(insert());
+      await expect(db.run(insert())).rejects.toThrow();
+      await db.close();
     });
   });
 });

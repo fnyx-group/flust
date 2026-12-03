@@ -1,11 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
 
 import type { Connection, Row, SqlValue } from '@/data/database';
-import type { DatabaseDriver, DatabaseFiles } from '@/data/storage-deps';
+import type { DatabaseDriver, DatabaseFiles, VideoFiles } from '@/data/storage-deps';
 
 type StoredFile = { readonly bytes: Uint8Array; readonly key: string };
 
-type FileOperation = keyof DatabaseFiles | 'open';
+type FileOperation = keyof DatabaseFiles | 'open' | 'list-videos' | 'remove-video';
 
 // 'garbage' replaces the whole file, 'pages' wipes a page after the header, 'freelist' leaves
 // every page readable but makes the header inconsistent, which only an integrity check notices,
@@ -21,6 +21,9 @@ export type FakeDisk = {
   files: DatabaseFiles;
   driver: DatabaseDriver;
   stored: Map<string, StoredFile>;
+  videoFiles: VideoFiles;
+  // The names of the files in the video folder.
+  videos: Set<string>;
   openConnections(): number;
   failNext(operation: FileOperation, name?: string): void;
   // The next copy from `name` writes half the file to its destination, then fails, like a
@@ -40,6 +43,7 @@ const SIDE_SUFFIXES = ['-journal', '-wal', '-shm'];
 // database next to one applies it, as SQLite does with a hot journal.
 export function createFakeDisk({ withoutCipher = false }: FakeDiskOptions = {}): FakeDisk {
   const stored = new Map<string, StoredFile>();
+  const videos = new Set<string>();
   const failures: { operation: FileOperation; name: string | undefined }[] = [];
   const interruptedCopies: (string | undefined)[] = [];
   let open = 0;
@@ -98,6 +102,17 @@ export function createFakeDisk({ withoutCipher = false }: FakeDiskOptions = {}):
     },
   };
 
+  const videoFiles: VideoFiles = {
+    async list() {
+      failIfPlanned('list-videos', 'videos');
+      return [...videos];
+    },
+    async remove(name) {
+      failIfPlanned('remove-video', name);
+      videos.delete(name);
+    },
+  };
+
   const driver: DatabaseDriver = {
     async open(name, key) {
       failIfPlanned('open', name);
@@ -138,6 +153,8 @@ export function createFakeDisk({ withoutCipher = false }: FakeDiskOptions = {}):
     files,
     driver,
     stored,
+    videoFiles,
+    videos,
     openConnections: () => open,
     failNext(operation, name) {
       failures.push({ operation, name });

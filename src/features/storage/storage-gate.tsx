@@ -83,7 +83,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
 
   async function reset() {
     setState({ status: 'opening' });
-    const result = await storageService.reset();
+    const result = await storageService.reset(null);
     if (result.ok) setAttempt((count) => count + 1);
     else setState({ status: 'failed', failure: result.error });
   }
