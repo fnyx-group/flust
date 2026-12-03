@@ -16,11 +16,24 @@ export type DatabaseFiles = {
   remove(name: string): Promise<void>;
 };
 
+// The folder of the video files, each named after its video's id. `list` fails when the folder
+// cannot be read, and never takes that for an empty one. `remove` does nothing if the file is gone.
+export type VideoFiles = {
+  list(): Promise<readonly string[]>;
+  remove(name: string): Promise<void>;
+};
+
 export type StorageDeps = {
   keyStore: KeyStore;
   randomBytes: RandomBytes;
   driver: DatabaseDriver;
   files: DatabaseFiles;
+  // Null where flust has no video journal yet, as on iOS.
+  videoFiles: VideoFiles | null;
+  // Set by the recorder and the player once they exist. Each must be safe to call again, and when
+  // nothing is running.
+  stopRecorder?: () => Promise<void>;
+  stopPlayer?: () => Promise<void>;
   // Told when a backup left by an interrupted migration could not be read and was deleted.
   onBackupDiscarded?: () => void;
   // Told what SQLCipher runs on, each time a database is opened.

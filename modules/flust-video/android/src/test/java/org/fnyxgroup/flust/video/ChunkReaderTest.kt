@@ -130,14 +130,14 @@ class ChunkReaderTest {
 
   @Test
   fun refusesAnotherVersion() {
-    val data = VideoFormat.associatedData(ID, 5, last = true)
+    val data = VideoFormat.associatedData(VERSION, ID, 5, last = true)
     assertEquals(26, data.size)
-    assertEquals(VideoFormat.VERSION, data[0].toInt())
+    assertEquals(VERSION, data[0].toInt())
     assertArrayEquals(ID, data.copyOfRange(1, 17))
     assertArrayEquals(byteArrayOf(0, 0, 0, 0, 0, 0, 0, 5), data.copyOfRange(17, 25))
     assertEquals(1, data[25].toInt())
     assertThrows(DamagedVideoException::class.java) { openVideo(sealWithVersion(2)) }
-    openVideo(sealWithVersion(VideoFormat.VERSION)).close()
+    openVideo(sealWithVersion(VERSION)).close()
   }
 
   @Test
@@ -256,7 +256,7 @@ class ChunkReaderTest {
       javax.crypto.spec.SecretKeySpec(KEY, "AES"),
       javax.crypto.spec.GCMParameterSpec(128, nonce),
     )
-    cipher.updateAAD(VideoFormat.associatedData(ID, 0, last = true).also { it[0] = version.toByte() })
+    cipher.updateAAD(VideoFormat.associatedData(VERSION, ID, 0, last = true).also { it[0] = version.toByte() })
     return nonce + cipher.doFinal(video(100))
   }
 }

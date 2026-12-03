@@ -22,6 +22,7 @@ import { useReminderSync } from '@/features/reminders/use-reminder-sync';
 import { SessionGate } from '@/features/session/session-gate';
 import { useSession } from '@/features/session/session-context';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
+import { EraseGate } from '@/features/storage/erase-gate';
 import { StorageGate } from '@/features/storage/storage-gate';
 import { i18n } from '@/lib/i18n';
 import { colors, fonts } from '@/ui/theme';
@@ -56,23 +57,27 @@ export default function RootLayout() {
   });
   const ready = fontsLoaded || fontError !== null;
 
-  // The splash screen stays up until a gate shows a first screen: safe mode, a storage failure,
-  // the lock or the first screen of the session.
+  // The splash screen stays up until a gate shows a first screen: an erase that failed, safe mode,
+  // a storage failure, the lock or the first screen of the session.
   if (!ready) return null;
 
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeProvider value={navigationTheme}>
         <StatusBar style="light" />
-        <LaunchGate>
-          <StorageGate>
-            <LockGate>
-              <SessionGate>
-                <RootStack />
-              </SessionGate>
-            </LockGate>
-          </StorageGate>
-        </LaunchGate>
+        <EraseGate>
+          {(erased) => (
+            <LaunchGate erased={erased}>
+              <StorageGate>
+                <LockGate>
+                  <SessionGate>
+                    <RootStack />
+                  </SessionGate>
+                </LockGate>
+              </StorageGate>
+            </LaunchGate>
+          )}
+        </EraseGate>
       </ThemeProvider>
     </I18nextProvider>
   );

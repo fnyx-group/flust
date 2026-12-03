@@ -5,11 +5,12 @@ function setUp(
   resets: ('ok' | 'fail')[],
   clearReminders: 'ok' | 'fail' = 'ok',
   diagnostics: ('ok' | 'fail')[] = [],
-  throws: ('language' | 'pause' | 'diagnostics')[] = [],
+  throws: ('language' | 'pause' | 'diagnostics' | 'mark' | 'unmark')[] = [],
 ) {
   const events: string[] = [];
   const flow = createEraseFlow({
-    reset: async () => {
+    reset: async (storage) => {
+      await storage?.close();
       events.push('reset');
       return resets.shift() === 'fail' ? err('reset-failed') : ok(undefined);
     },
@@ -35,6 +36,17 @@ function setUp(
       events.push('pause log');
       return () => void events.push('resume log');
     },
+    marker: {
+      write: async () => {
+        events.push('mark');
+        if (throws.includes('mark')) throw new Error('storage full');
+      },
+      exists: async () => false,
+      remove: async () => {
+        events.push('unmark');
+        if (throws.includes('unmark')) throw new Error('storage unavailable');
+      },
+    },
     show: (step) => void events.push(step),
   });
   const storage = { close: async () => void events.push('close') };
@@ -49,12 +61,14 @@ describe('createEraseFlow', () => {
     expect(events).toEqual([
       'pause log',
       'erasing',
+      'mark',
       'pause',
       'reminders',
       'close',
       'reset',
       'reminders',
       'diagnostics',
+      'unmark',
       'device language',
       'erased',
       'resume',
@@ -81,11 +95,49 @@ describe('createEraseFlow', () => {
     },
   );
 
-  it('still erases when reminders cannot be cancelled', async () => {
+  it('still erases the data when reminders cannot be paused', async () => {
+    const { events, flow, storage } = setUp(['ok'], 'ok', [], ['pause']);
+
+    await flow.eraseAll(storage);
+    expect(events).toContain('close');
+    expect(events).toContain('reset');
+    expect(events).toContain('diagnostics');
+    expect(events).not.toContain('erased');
+  });
+
+  it('still erases the data when reminders cannot be cancelled, and reports it', async () => {
     const { events, flow, storage } = setUp(['ok'], 'fail');
 
     await flow.eraseAll(storage);
+    expect(events).toContain('reset');
+    expect(events).toContain('diagnostics');
+    expect(events).not.toContain('unmark');
+    expect(events.at(-3)).toBe('erase-failed');
+  });
+
+  it('still erases when the marker cannot be written', async () => {
+    const { events, flow, storage } = setUp(['ok'], 'ok', [], ['mark']);
+
+    await flow.eraseAll(storage);
+    expect(events).toContain('reset');
     expect(events).toContain('erased');
+  });
+
+  it('tries again to write a marker when the erase did not finish', async () => {
+    const { events, flow, storage } = setUp(['fail'], 'ok', [], ['mark']);
+
+    await flow.eraseAll(storage);
+    expect(events.filter((event) => event === 'mark')).toHaveLength(2);
+    expect(events.indexOf('reset')).toBeLessThan(events.lastIndexOf('mark'));
+  });
+
+  // It would erase what the person records next, at the launch after.
+  it('never opens the app while the marker stays', async () => {
+    const { events, flow, storage } = setUp(['ok'], 'ok', [], ['unmark']);
+
+    await flow.eraseAll(storage);
+    expect(events).toContain('erase-failed');
+    expect(events).not.toContain('erased');
   });
 
   it('shows the failure and keeps the language when erasing fails', async () => {
@@ -95,6 +147,7 @@ describe('createEraseFlow', () => {
     expect(events).toEqual([
       'pause log',
       'erasing',
+      'mark',
       'pause',
       'reminders',
       'close',
@@ -115,11 +168,13 @@ describe('createEraseFlow', () => {
     expect(events).toEqual([
       'pause log',
       'erasing',
+      'mark',
       'pause',
       'reminders',
       'reset',
       'reminders',
       'diagnostics',
+      'unmark',
       'device language',
       'erased',
       'resume',
@@ -139,11 +194,13 @@ describe('createEraseFlow', () => {
     expect(events).toEqual([
       'pause log',
       'erasing',
+      'mark',
       'pause',
       'reminders',
       'reset',
       'reminders',
       'diagnostics',
+      'unmark',
       'device language',
       'erased',
       'resume',
@@ -175,6 +232,12 @@ describe('createEraseFlow', () => {
 });
 
 describe('createErasedNotice', () => {
+  it('is waiting at once after a launch that finished an erase', () => {
+    const notice = createErasedNotice(true);
+    expect(notice.take()).toBe(true);
+    expect(notice.take()).toBe(false);
+  });
+
   it('is taken once after each erase', () => {
     const notice = createErasedNotice();
     expect(notice.take()).toBe(false);

@@ -25,6 +25,8 @@ import {
 } from '@/data/storage-deps';
 import { createKey, readKey, type StorageKey } from '@/data/storage-key';
 import { createUrgeRepository, type UrgeRepository } from '@/data/urge-repository';
+import { cleanUpVideos } from '@/data/video-cleanup';
+import { createVideoRepository, type VideoRepository } from '@/data/video-repository';
 import { validCipherLibrary } from '@/domain/error-log';
 import { err, ok, type Result } from '@/domain/result';
 
@@ -34,6 +36,7 @@ export type Storage = {
   readonly urges: UrgeRepository;
   readonly checkIns: CheckInRepository;
   readonly journal: JournalRepository;
+  readonly videos: VideoRepository;
   readonly profile: ProfileRepository;
   readonly ranks: RankRepository;
   readonly onboarding: OnboardingRepository;
@@ -147,12 +150,12 @@ async function openWithKey(
   const { db, version } = opened.value;
   const latest = latestVersion(migrations);
 
-  if (version === latest) return ready(db);
+  if (version === latest) return ready(deps, db);
   if (version > latest) {
     await closeQuietly(db);
     return err('schema-too-new');
   }
-  if (version === 0) return migrateNew(deps.files, db, migrations);
+  if (version === 0) return migrateNew(deps, db, migrations);
 
   await db.close();
   await deps.files.copy(DATABASE_NAME, BACKUP_TEMP_NAME);
@@ -208,16 +211,16 @@ async function readCipherLibrary(db: Database): Promise<string | null> {
 // A database at version 0 holds no data yet. Removing it on failure lets the next launch start
 // fresh instead of offering a reset for an empty file.
 async function migrateNew(
-  files: DatabaseFiles,
+  deps: StorageDeps,
   db: Database,
   migrations: readonly Migration[],
 ): Promise<StorageResult> {
   try {
     await applyMigrations(db, migrations, 0);
-    return await ready(db);
+    return await ready(deps, db);
   } catch {
     await closeQuietly(db);
-    await files.remove(DATABASE_NAME);
+    await deps.files.remove(DATABASE_NAME);
     return err('migration-failed');
   }
 }
@@ -243,30 +246,32 @@ async function migrateWithBackup(
     await closeQuietly(db);
     return err('storage-unavailable');
   }
-  return ready(db);
+  return ready(deps, db);
 }
 
 // Deleted rows are overwritten with zeros instead of staying in free pages until reused, so a
 // deleted note cannot be read back from the file, even by someone holding the key. The setting
 // belongs to the connection, so the connection handed to the app sets it. It is set last, so
 // that a database refused or rolled back is left exactly as it was found.
-async function ready(db: Database): Promise<StorageResult> {
+async function ready(deps: StorageDeps, db: Database): Promise<StorageResult> {
   try {
     await db.exec('PRAGMA secure_delete = ON');
   } catch {
     await closeQuietly(db);
     return err('storage-unavailable');
   }
-  return ok(toStorage(db));
+  await cleanUpVideos(db, deps.videoFiles);
+  return ok(toStorage(deps, db));
 }
 
-function toStorage(db: Database): Storage {
+function toStorage(deps: StorageDeps, db: Database): Storage {
   return {
     journey: createJourneyRepository(db),
     lapses: createLapseRepository(db),
     urges: createUrgeRepository(db),
     checkIns: createCheckInRepository(db),
     journal: createJournalRepository(db),
+    videos: createVideoRepository(db, deps.randomBytes, deps.videoFiles),
     profile: createProfileRepository(db),
     ranks: createRankRepository(db),
     onboarding: createOnboardingRepository(db),

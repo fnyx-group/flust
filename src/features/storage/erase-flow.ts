@@ -1,8 +1,8 @@
+import type { EraseMarker } from '@/data/erase-marker';
 import type { Storage } from '@/data/open-storage';
 import type { ResetStorageError } from '@/data/reset-storage';
 import type { StorageService } from '@/data/storage-service';
 import type { Result } from '@/domain/result';
-import { eraseAll } from '@/features/storage/erase-all';
 
 export type EraseStep = 'erasing' | 'erase-failed' | 'erased';
 
@@ -19,6 +19,9 @@ type EraseFlowDeps = Pick<StorageService, 'reset'> & {
   eraseDiagnostics: () => Promise<boolean>;
   // Paused for the whole erase, so an error during it writes no new log after the old one goes.
   pauseDiagnostics: () => () => void;
+  // Written before anything else and removed last, so that a launch after an erase cut short
+  // finishes it.
+  marker: EraseMarker;
   show: (step: EraseStep) => void;
 };
 
@@ -38,16 +41,26 @@ export function createEraseFlow(deps: EraseFlowDeps) {
       deps.show('erasing');
       let erased = false;
       // Whatever throws, the screen leaves "erasing". An erase that did not finish shows the
-      // failure, whose retry erases again.
+      // failure, whose retry erases again. No step keeps the data from being erased, not even a
+      // marker that cannot be written.
+      const marked = await succeeds(deps.marker.write);
       try {
-        resumeReminders = await deps.pauseReminders();
-        await deps.clearReminders().catch(() => undefined);
+        const paused = await succeeds(async () => {
+          resumeReminders = await deps.pauseReminders();
+        });
+        await succeeds(deps.clearReminders);
         const result = await erase();
-        await deps.clearReminders().catch(() => undefined);
-        erased = result.ok && (await deps.eraseDiagnostics());
+        const remindersGone = await succeeds(deps.clearReminders);
+        const diagnosticsGone = result.ok && (await deps.eraseDiagnostics());
+        erased = paused && remindersGone && diagnosticsGone;
       } catch {
         erased = false;
       }
+      // A marker that stays would erase again at the next launch, over new data, so the app does
+      // not open until it is gone. One that could not be written gets a second try, since erasing
+      // may have made room for it.
+      if (erased) erased = await succeeds(deps.marker.remove);
+      else if (!marked) await succeeds(deps.marker.write);
       if (!erased) {
         deps.show('erase-failed');
         return;
@@ -64,15 +77,24 @@ export function createEraseFlow(deps: EraseFlowDeps) {
   }
 
   return {
-    eraseAll: (storage: Pick<Storage, 'close'>) => run(() => eraseAll(storage, deps)),
-    eraseWithoutStorage: () => run(() => deps.reset()),
+    eraseAll: (storage: Pick<Storage, 'close'>) => run(() => deps.reset(storage)),
+    eraseWithoutStorage: () => run(() => deps.reset(null)),
   };
+}
+
+async function succeeds(step: () => Promise<void>): Promise<boolean> {
+  try {
+    await step();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Set when an erase finishes, read once by the welcome screen that follows, so the confirmation
 // is announced after that screen has mounted and never again.
-export function createErasedNotice() {
-  let pending = false;
+export function createErasedNotice(erased = false) {
+  let pending = erased;
   return {
     mark: () => {
       pending = true;

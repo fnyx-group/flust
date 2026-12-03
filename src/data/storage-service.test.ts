@@ -30,9 +30,10 @@ describe('storage service', () => {
   it('resets storage', async () => {
     const fake = createFakeStorage();
     const service = createStorageService(fake.deps);
-    await unwrap(await service.open()).close();
+    const storage = unwrap(await service.open());
 
-    expect(await service.reset()).toEqual(ok(undefined));
+    expect(await service.reset(storage)).toEqual(ok(undefined));
     expect(fake.disk.stored.size).toBe(0);
+    expect(fake.disk.openConnections()).toBe(0);
   });
 });

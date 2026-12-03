@@ -8,6 +8,9 @@ import java.security.SecureRandom
 val KEY = ByteArray(VideoFormat.KEY_BYTES) { (it * 7 + 3).toByte() }
 val ID = ByteArray(VideoFormat.ID_BYTES) { (0xa0 + it).toByte() }
 
+// The version of the vectors.
+const val VERSION = 1
+
 const val PLAIN = VideoFormat.PLAIN_BYTES
 const val CHUNK = VideoFormat.CHUNK_BYTES
 
@@ -24,7 +27,7 @@ class CountingRandom(private var next: Int = 0) : SecureRandom() {
   }
 }
 
-fun cipher(key: ByteArray = KEY, id: ByteArray = ID): VideoCipher = VideoCipher(key, id)
+fun cipher(key: ByteArray = KEY, id: ByteArray = ID): VideoCipher = VideoCipher(VERSION, key, id)
 
 // The stored file of a video, written in pieces of the given size.
 fun store(video: ByteArray, cipher: VideoCipher = cipher(), piece: Int = 10_007): ByteArray {

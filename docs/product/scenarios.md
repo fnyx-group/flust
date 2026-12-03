@@ -194,6 +194,11 @@ There is no remote crash reporting. Errors go to a local, encrypted log without 
 | Call during recording         | Recording stops and what was recorded is kept, encrypted.                             |
 | flust leaves the foreground   | Recording stops and what was recorded is kept, encrypted.                             |
 | Crash during recording        | At the next launch, the good part of the video is kept, and marked as interrupted.    |
+| Video file gone               | The video is shown as missing, and can be deleted.                                    |
+| Video from a newer flust      | It stays in the list and is never shown as damaged. flust refuses to open it.         |
+| Database that does not open   | No video file is deleted.                                                             |
+| Erase cut short (Android)     | The next launch finishes it before opening anything, then shows the app as new.       |
+| Erase while a video records   | Everything is erased, even if the recorder does not stop.                             |
 | No video marked as a good day | The emergency screen does not show the video button.                                  |
 | App locked                    | No video is shown before the lock is passed.                                          |
 

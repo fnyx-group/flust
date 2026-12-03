@@ -6,7 +6,8 @@ import type { Result } from '@/domain/result';
 
 export type StorageService = {
   open(): Promise<Result<Storage, OpenStorageError>>;
-  reset(): Promise<Result<void, ResetStorageError>>;
+  // Takes the open storage, which it closes, or null when it never opened.
+  reset(storage: Pick<Storage, 'close'> | null): Promise<Result<void, ResetStorageError>>;
 };
 
 // Two opens running at once on a first launch would each create a key, and the database could
@@ -23,6 +24,6 @@ export function createStorageService(
       });
       return opening;
     },
-    reset: () => resetStorage(deps),
+    reset: (storage) => resetStorage(deps, storage),
   };
 }

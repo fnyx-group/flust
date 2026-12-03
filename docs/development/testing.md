@@ -47,7 +47,7 @@ The Kotlin tests of `modules/flust-reminders`, `modules/flust-filter` and `modul
 
 They also run in the Android project, with `./gradlew :flust-reminders:testDebugUnitTest` from `android/`. The filter's tests cover packets, DNS messages, the lists, the decision order and DNS over TLS against a local server, with certificates made by `keytool` at run time. `ParserFuzzTest` feeds `Packets.parse`, `Dns.parseQuery` and `TcpDnsResponder` random input, from fixed seeds: valid packets and queries cut short, with a length or count made inconsistent or bytes overwritten, plain random bytes, and random TCP segments and answers in any order. None may throw, and every segment the responder sends must read back. A failure gives the seed, the iteration and the input in hexadecimal. The tests read the compiled fixture `test/fixtures/filter-lists.bin`, which a Jest test builds from `test/fixtures/filter-lists/` and compares. The wall time cases in `test/fixtures/local-to-utc.tsv` are shared with the JS tests of `localToUtc`.
 
-The video tests cover chunks that are swapped, missing, repeated, altered or cut, chunks of another video, a wrong key, a full disk and recordings cut off anywhere. The vectors in `test/fixtures/video-format.tsv` were computed with Node's crypto, not with flust's code. They fix the format, and the iOS code must pass them too.
+The video tests cover chunks that are swapped, missing, repeated, altered or cut, chunks of another video, a wrong key, a full disk, recordings cut off anywhere, known and unknown format versions, the folder of the video files, and the erase marker. The vectors in `test/fixtures/video-format.tsv` were computed with Node's crypto, not with flust's code. They fix the format, and the iOS code must pass them too.
 
 ## What to test
 
@@ -70,7 +70,7 @@ Every fixed bug gets a test that reproduces it.
 
 `src/data/` is tested without a device:
 
-- SQL runs on `node:sqlite`, built into Node, in memory. `test/fakes/fake-disk.ts` models the database directory as serialized databases tagged with the key they were created with. Opening one with another key fails on the first read, as with SQLCipher. A file can be damaged on purpose, and a copy can be cut short halfway, as when the process dies during it.
+- SQL runs on `node:sqlite`, built into Node, in memory. `test/fakes/fake-disk.ts` models the database directory as serialized databases tagged with the key they were created with. Opening one with another key fails on the first read, as with SQLCipher. A file can be damaged on purpose, and a copy can be cut short halfway, as when the process dies during it. It also holds the folder of the video files, as names only.
 - `test/fakes/fake-key-store.ts` replaces the keystore and the random source. The keystore can fail on read, write or remove, or drop writes.
 - `test/fakes/fake-storage.ts` wires both into the dependencies `openStorage` takes, and gives tests a second connection to set up or inspect rows.
 - `src/data/migrations/frozen-migrations.test.ts` records the SHA-256 of each published migration file and fails if one changes.

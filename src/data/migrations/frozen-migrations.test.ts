@@ -17,6 +17,7 @@ const PUBLISHED: Record<number, string> = {
   4: 'a0a5d9ced2189258762c2ebc949533e23ceef7747f56ea325aceea273fb037d4',
   5: '0325d813c09f50947d015c0525ca69bf5854e5527e4655ef88607ddde51378de',
   6: '032c0c030609a415db50aa33ffa24ee309ead3226580e1a3d0ad586292a01490',
+  7: '345445fbbd2471b721110a15b80b3d9b663b62b17cbbd9a905fabab3b4f2bb63',
 };
 
 const directory = __dirname;
