@@ -847,6 +847,8 @@
     "safeMode": {
       "title": "Safe mode",
       "stopped": "flust could not start twice in a row. Your data has not been touched.",
+      "eraseStopped": "An erase could not be checked or finished. Nothing has been opened.",
+      "open": "Open safe mode",
       "retry": "Try again",
       "report": "See the error report",
       "reportHint": "Asks for your phone's unlock first, if it has one.",

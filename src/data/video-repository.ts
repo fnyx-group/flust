@@ -21,11 +21,12 @@ export type VideoOrigin = { readonly day: number; readonly at: Timestamp; readon
 // The duration is null when a crash cut the recording short before it was known.
 export type RecordedVideo = { readonly durationMs: number | null; readonly sizeBytes: number };
 
-type MarkError = StorageError | 'not-found';
+type MarkError = StorageError | 'not-found' | 'unknown-version';
 
 export type VideoRepository = {
   // Saves the row and its new key. The recording starts only once this succeeds.
   create(origin: VideoOrigin): Promise<Result<VideoWithKey, StorageError>>;
+  // An unknown format version cannot be checked, so none of the three changes such a video.
   // Both end a recording: 'not-found' when the video is not being recorded any more.
   markComplete(id: VideoId, video: RecordedVideo): Promise<Result<void, MarkError>>;
   markInterrupted(
@@ -139,8 +140,10 @@ function mark(
 ): Promise<Result<void, MarkError>> {
   return attempt(() =>
     db.transaction(async (tx) => {
-      const rows = await tx.all('SELECT state FROM video WHERE id = ?', [id]);
-      if (!from.some((allowed) => allowed === rows[0]?.state)) return err('not-found');
+      const rows = await tx.all('SELECT state, format_version FROM video WHERE id = ?', [id]);
+      const row = rows[0];
+      if (!from.some((allowed) => allowed === row?.state)) return err('not-found');
+      if (!isKnownVideoVersion(Number(row?.format_version))) return err('unknown-version');
       await tx.run(
         `UPDATE video SET state = ?, chunks = ?, duration_ms = coalesce(?, duration_ms),
            size_bytes = coalesce(?, size_bytes) WHERE id = ?`,

@@ -33,7 +33,7 @@ object VideoFormat {
 
   private const val ASSOCIATED_BYTES = 1 + ID_BYTES + Long.SIZE_BYTES + 1
 
-  fun isKnown(version: Int): Boolean = version in 1..CURRENT_VERSION
+  val KNOWN_VERSIONS = 1..CURRENT_VERSION
 
   // What a chunk authenticates besides its content: the version, the video, the chunk's number in
   // big endian, and whether it is the last one. A chunk that is moved, taken from another video or

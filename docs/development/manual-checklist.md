@@ -55,6 +55,27 @@ The encryption, keystore and backup checks of [Testing](testing.md#storage), ite
 
 5. The error report lists one `backup-discarded` entry, with no other detail.
 
+### Erase cut short
+
+With the development build, since `run-as` needs a debuggable build ([0053](../decisions/0053-video-journal-encryption.md)):
+
+1. With some data in flust, stop it and put the marker in place, as an erase cut short leaves it:
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb shell run-as org.fnyxgroup.flust.dev touch no_backup/erase-marker
+
+2. Launch flust: the onboarding starts and says that the data has been erased. The marker is gone:
+
+       adb shell run-as org.fnyxgroup.flust.dev ls no_backup
+
+3. Add data, turn a reminder on, then kill the app as it erases everything from the settings. Tap the last confirmation and run this at once:
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+
+   At the next launch, flust is either as new, with no reminder left, or as it was if the kill came before the marker. It never shows part of the data.
+
+4. With the filter on, erase everything, and change the font size in the system settings at once: flust ends on the onboarding, and a journey started then is still there after a restart.
+
 ### Lock
 
 The wait between attempts ([0024](../decisions/0024-lock-wait.md)), with the lock on:

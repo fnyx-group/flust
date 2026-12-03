@@ -188,6 +188,20 @@ describe('video repository', () => {
     ]);
   });
 
+  it('changes nothing about a video of an unknown version', async () => {
+    const { storage, record, change } = await setUp();
+    const { id } = await record();
+    await change(`UPDATE video SET format_version = ${CURRENT_VIDEO_VERSION + 1}`);
+    const before = await storage.videos.list();
+
+    expect(await storage.videos.markDamaged(id)).toEqual(err('unknown-version'));
+    expect(await storage.videos.markComplete(id, whole)).toEqual(err('unknown-version'));
+    expect(await storage.videos.markInterrupted(id, { ...whole, chunks: 1 })).toEqual(
+      err('unknown-version'),
+    );
+    expect(await storage.videos.list()).toEqual(before);
+  });
+
   it('reads no row that fails validation', async () => {
     const { storage, record, change } = await setUp();
     const { id } = await record();

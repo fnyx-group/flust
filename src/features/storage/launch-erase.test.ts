@@ -6,8 +6,9 @@ import { BACKUP_NAME, BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-dep
 import { createStorageService } from '@/data/storage-service';
 import { toEntry } from '@/domain/error-log';
 import { ok } from '@/domain/result';
-import { createEraseFlow, type EraseStep } from '@/features/storage/erase-flow';
+import { createEraseFlow, createEraseRuns, type EraseStep } from '@/features/storage/erase-flow';
 import { finishPendingErase } from '@/features/storage/launch-erase';
+import { STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeKeyStore, createFakeRandomBytes } from '@test/fakes/fake-key-store';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -18,8 +19,8 @@ const ENTRY = toEntry({ at: 1, kind: 'backup-discarded' });
 
 // Every step of an erase, in order, named after what it does.
 const STEPS = [
-  'write marker',
   'pause reminders',
+  'write marker',
   'clear reminders',
   'stop recorder',
   'stop player',
@@ -135,6 +136,7 @@ function createPhone() {
       remove: step('remove marker', async () => void (phone.marker = false)),
     };
     const steps: EraseStep[] = [];
+    const runs = createEraseRuns();
     const flow = createEraseFlow({
       reset: (storage) => service.reset(storage),
       applyDeviceLanguage: async () => undefined,
@@ -147,6 +149,7 @@ function createPhone() {
       },
       pauseDiagnostics: () => errorLog.pause(),
       marker,
+      runs,
       show: (shown) => void steps.push(shown),
     });
 
@@ -156,6 +159,7 @@ function createPhone() {
       let unknown = false;
       await finishPendingErase({
         marker,
+        running: () => runs.current !== null,
         finish: flow.eraseWithoutStorage,
         show: (shown) => {
           clear = shown === 'clear';
@@ -235,7 +239,7 @@ describe('an erase without any failure', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('takes every step, the marker first and last', async () => {
+  it('takes every step, the marker before any deletion and last', async () => {
     const all = await full();
     await all.app.flow.eraseAll(all.app.closing(all.storage));
     expect([...new Set(all.phone.events)]).toEqual([...STEPS]);
@@ -353,11 +357,63 @@ describe('a marker that cannot be read', () => {
     const finish = jest.fn(async () => undefined);
     await finishPendingErase({
       marker: { exists: () => Promise.reject(new Error('storage unavailable')) },
+      running: () => false,
       finish,
       show: (step) => void shown.push(step),
     });
     expect(shown).toEqual(['unknown']);
     expect(finish).not.toHaveBeenCalled();
     expect(all.phone.left()).toEqual(before);
+  });
+});
+
+describe('finishPendingErase', () => {
+  afterEach(() => jest.useRealTimers());
+
+  function check(exists: () => Promise<boolean>, running: () => boolean) {
+    const shown: string[] = [];
+    const finish = jest.fn(async () => undefined);
+    const done = finishPendingErase({
+      marker: { exists },
+      running,
+      finish,
+      show: (step) => void shown.push(step),
+    });
+    return { shown, finish, done };
+  }
+
+  it('waits for an erase that runs but has not written its marker yet', async () => {
+    const { shown, finish, done } = check(
+      async () => false,
+      () => true,
+    );
+    await done;
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(shown).toEqual([]);
+  });
+
+  it('waits for an erase that begins while the marker is read', async () => {
+    let running = false;
+    const { finish, done } = check(
+      async () => {
+        running = true;
+        return false;
+      },
+      () => running,
+    );
+    await done;
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens and erases nothing when reading the marker never answers', async () => {
+    jest.useFakeTimers();
+    const { shown, finish, done } = check(
+      () => new Promise(() => undefined),
+      () => false,
+    );
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    await done;
+    expect(shown).toEqual(['unknown']);
+    expect(finish).not.toHaveBeenCalled();
   });
 });

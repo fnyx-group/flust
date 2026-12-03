@@ -81,6 +81,8 @@ align=$FAKE_LOAD_ALIGN
 grep -q '^id: ' "$3" && align=0x4000
 echo "  LOAD  0x001000 0x0000000000005000 0x0000000000005000 0x002000 0x002000 R E $align"
 echo "  GNU_RELRO 0x003000 0x0000000000007000 0x0000000000007000 0x001000 $FAKE_RELRO_SIZE R 0x1"
+# More than a pipe holds, so a reader that leaves early breaks the write.
+[[ -z $FAKE_LONG_HEADERS ]] || exec seq 200000
 `;
 
 // bundletool, run as java -jar <jar> <command>: the bundle manifest answers the queries of the
@@ -355,6 +357,7 @@ function check({
       FAKE_ZIPALIGN_BAD: '',
       FAKE_LOAD_ALIGN: '0x4000',
       FAKE_RELRO_SIZE: '0x1000',
+      FAKE_LONG_HEADERS: '',
       FAKE_NO_BUILD_ID: '',
       FAKE_BUNDLE_CONFIG: aligned16k,
       FAKE_UNIVERSAL: apk,
@@ -661,6 +664,16 @@ describe('the release check, for OpenSSL', () => {
     expect(errors.includes('GNU_RELRO segment that does not end on a 16 KB page')).toBe(
       expected === 1,
     );
+  });
+
+  it('reads the headers to the end, so that readelf never writes to a closed pipe', () => {
+    const { status, errors } = failure({
+      build: apkWith('long-headers', {}, ['x86_64']),
+      env: { FAKE_LONG_HEADERS: '1' },
+    });
+
+    expect(errors).not.toContain('Cannot read the program headers');
+    expect(status).toBe(0);
   });
 
   it('checks the universal APK of a bundle', () => {

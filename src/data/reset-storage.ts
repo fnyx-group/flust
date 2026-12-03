@@ -7,6 +7,7 @@ import {
   type VideoFiles,
 } from '@/data/storage-deps';
 import { err, ok, type Result } from '@/domain/result';
+import { createEraseSteps, succeedsInTime, type EraseSteps } from '@/lib/erase-steps';
 
 export type ResetStorageError = 'reset-failed';
 
@@ -15,11 +16,8 @@ type ResetDeps = Pick<
   'files' | 'keyStore' | 'videoFiles' | 'stopRecorder' | 'stopPlayer'
 >;
 
-// A recorder or a player that never answers must not keep the data from being erased.
-export const STOP_TIMEOUT_MS = 3000;
-
-// Deletes all it can: a step that fails never keeps the next ones from running. It is reported at
-// the end, so that the person can try again.
+// Deletes all it can: a step that fails or is late never keeps the next ones from running. It is
+// reported at the end, so that the person can try again.
 //
 // The backup goes before the database, which would otherwise be restored from it on next launch.
 // The database key follows: without it, a file that stays can never be read. The video files go
@@ -30,60 +28,50 @@ export const STOP_TIMEOUT_MS = 3000;
 export async function resetStorage(
   deps: ResetDeps,
   storage: Pick<Storage, 'close'> | null,
+  steps: EraseSteps = createEraseSteps(),
 ): Promise<Result<void, ResetStorageError>> {
   const stopped = await stopVideo(deps);
-  await succeeds(async () => storage?.close());
+  await succeedsInTime(() => storage?.close());
   const deleted = [
-    await succeeds(() => deps.files.remove(BACKUP_TEMP_NAME)),
-    await succeeds(() => deps.files.remove(BACKUP_NAME)),
-    await succeeds(() => deps.files.remove(DATABASE_NAME)),
-    await succeeds(() => deps.keyStore.remove()),
+    await steps.run(() => deps.files.remove(BACKUP_TEMP_NAME)),
+    await steps.run(() => deps.files.remove(BACKUP_NAME)),
+    await steps.run(() => deps.files.remove(DATABASE_NAME)),
+    await steps.run(() => deps.keyStore.remove()),
   ];
-  let videosGone = await removeVideoFiles(deps.videoFiles);
+  let videosGone = await removeVideoFiles(deps.videoFiles, steps);
   if (!stopped) {
     await stopVideo(deps);
-    videosGone = await removeVideoFiles(deps.videoFiles);
+    videosGone = await removeVideoFiles(deps.videoFiles, steps);
   }
-  return videosGone && deleted.every(Boolean) ? ok(undefined) : err('reset-failed');
-}
-
-async function succeeds(step: () => Promise<void>): Promise<boolean> {
-  try {
-    await step();
-    return true;
-  } catch {
-    return false;
-  }
+  const gone = videosGone && deleted.every(Boolean) && !steps.unfinished();
+  return gone ? ok(undefined) : err('reset-failed');
 }
 
 async function stopVideo({ stopRecorder, stopPlayer }: ResetDeps): Promise<boolean> {
-  const stopped = await Promise.all([stops(stopRecorder), stops(stopPlayer)]);
+  const stopped = await Promise.all([
+    succeedsInTime(() => stopRecorder?.()),
+    succeedsInTime(() => stopPlayer?.()),
+  ]);
   return stopped.every(Boolean);
-}
-
-async function stops(stop: (() => Promise<void>) | undefined): Promise<boolean> {
-  if (stop === undefined) return true;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<boolean>((resolve) => {
-    timer = setTimeout(() => resolve(false), STOP_TIMEOUT_MS);
-  });
-  try {
-    return await Promise.race([stop().then(() => true), late]);
-  } catch {
-    return false;
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 // One file that stays does not keep the others. The folder is read again at the end: only an empty
 // one counts as erased.
-async function removeVideoFiles(files: VideoFiles | null): Promise<boolean> {
+async function removeVideoFiles(files: VideoFiles | null, steps: EraseSteps): Promise<boolean> {
   if (files === null) return true;
-  try {
-    for (const name of await files.list()) await files.remove(name).catch(() => undefined);
-    return (await files.list()).length === 0;
-  } catch {
-    return false;
-  }
+  const names = await listVideoFiles(files, steps);
+  if (names === null) return false;
+  for (const name of names) await steps.run(() => files.remove(name));
+  return (await listVideoFiles(files, steps))?.length === 0;
+}
+
+async function listVideoFiles(
+  files: VideoFiles,
+  steps: EraseSteps,
+): Promise<readonly string[] | null> {
+  let names: readonly string[] | null = null;
+  const listed = await steps.run(async () => {
+    names = await files.list();
+  });
+  return listed ? names : null;
 }

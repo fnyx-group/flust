@@ -1,7 +1,8 @@
 import { openStorage } from '@/data/open-storage';
-import { resetStorage, STOP_TIMEOUT_MS } from '@/data/reset-storage';
+import { resetStorage } from '@/data/reset-storage';
 import { BACKUP_NAME, BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-deps';
 import { err, ok } from '@/domain/result';
+import { createEraseSteps, STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { NO_PROTECTION_SETTINGS } from '@test/protection';
@@ -33,7 +34,7 @@ describe('resetStorage', () => {
     expect(await storage.journey.load()).toEqual(ok(null));
   });
 
-  it('removes the backup first, so that an interrupted reset never brings old data back', async () => {
+  it('removes the backup even when the database stays', async () => {
     const fake = await unreadable();
     fake.disk.failNext('remove', DATABASE_NAME);
 
@@ -41,7 +42,7 @@ describe('resetStorage', () => {
     expect(fake.disk.stored.has(BACKUP_NAME)).toBe(false);
   });
 
-  it('removes the key after the database, so that an interrupted reset ends in a fresh start', async () => {
+  it('removes the database even when the key stays, and the next open starts fresh', async () => {
     const fake = await unreadable();
     fake.keyStore.failRemove = true;
 
@@ -317,7 +318,7 @@ describe('resetStorage when video does not stop', () => {
     const stopRecorder = jest.fn(() => new Promise<void>(() => undefined));
 
     const reset = resetStorage({ ...fake.deps, stopRecorder }, storage);
-    await jest.advanceTimersByTimeAsync(2 * STOP_TIMEOUT_MS);
+    await jest.advanceTimersByTimeAsync(2 * STEP_LIMIT_MS);
     expect(await reset).toEqual(ok(undefined));
     expect(stopRecorder).toHaveBeenCalledTimes(2);
     expectDataGone(fake);
@@ -362,5 +363,76 @@ describe('resetStorage when video does not stop', () => {
 
     unwrap(await openStorage(fake.deps));
     expect(fake.disk.videos.size).toBe(0);
+  });
+});
+
+describe('resetStorage when a step never answers', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const never = () => new Promise<never>(() => undefined);
+
+  it('does not wait for ever for storage to close, and erases everything', async () => {
+    const all = await full();
+    const reset = resetStorage(all.deps, { close: never });
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    expect(await reset).toEqual(ok(undefined));
+    expect(all.left()).toEqual([]);
+  });
+
+  it.each<[string, (full: Full) => Full['deps'], string[]]>([
+    [
+      'the database',
+      ({ deps }) => ({
+        ...deps,
+        files: {
+          ...deps.files,
+          remove: (name) => (name === DATABASE_NAME ? never() : deps.files.remove(name)),
+        },
+      }),
+      [DATABASE_NAME],
+    ],
+    [
+      'the key',
+      ({ deps, fake }) => ({
+        ...deps,
+        keyStore: { ...deps.keyStore, get: () => fake.keyStore.get(), remove: never },
+      }),
+      ['key'],
+    ],
+    [
+      'the video folder',
+      ({ deps, fake }) => ({ ...deps, videoFiles: { ...fake.disk.videoFiles, list: never } }),
+      [VIDEO, OTHER_VIDEO],
+    ],
+    [
+      'a video file',
+      ({ deps, fake }) => ({
+        ...deps,
+        videoFiles: {
+          ...fake.disk.videoFiles,
+          remove: (name) => (name === VIDEO ? never() : fake.disk.videoFiles.remove(name)),
+        },
+      }),
+      [VIDEO],
+    ],
+  ])('deletes the rest when %s does not go, and reports it', async (_, stuck, rest) => {
+    const all = await full();
+    const reset = resetStorage(stuck(all), all.storage);
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    expect(await reset).toEqual(err('reset-failed'));
+    expect(all.left()).toEqual([...rest].sort());
+  });
+
+  // It could delete the new key, once the app has opened again.
+  it('reports a deletion that is still going, even when all else is gone', async () => {
+    const all = await full();
+    const steps = createEraseSteps();
+    const late = steps.run(never);
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    expect(await late).toBe(false);
+
+    expect(await resetStorage(all.deps, all.storage, steps)).toEqual(err('reset-failed'));
+    expect(all.left()).toEqual([]);
   });
 });

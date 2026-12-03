@@ -1,6 +1,7 @@
 import { DATABASE_NAME } from '@/data/storage-deps';
 import { createStorageService } from '@/data/storage-service';
-import { ok } from '@/domain/result';
+import { err, ok } from '@/domain/result';
+import { STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -35,5 +36,96 @@ describe('storage service', () => {
     expect(await service.reset(storage)).toEqual(ok(undefined));
     expect(fake.disk.stored.size).toBe(0);
     expect(fake.disk.openConnections()).toBe(0);
+  });
+
+  it('opens only once a reset that runs has ended', async () => {
+    const fake = createFakeStorage();
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+
+    const reset = service.reset({
+      close: async () => {
+        await held;
+        await storage.close();
+      },
+    });
+    const opening = service.open();
+    release();
+    expect(await reset).toEqual(ok(undefined));
+
+    const opened = unwrap(await opening);
+    unwrap(await opened.settings.saveLanguage('fr'));
+    expect(await opened.settings.loadLanguage()).toEqual(ok('fr'));
+    expect([...fake.disk.stored.keys()]).toEqual([DATABASE_NAME]);
+    expect(fake.disk.stored.get(DATABASE_NAME)?.key).toBe(fake.keyStore.value);
+  });
+
+  describe('after a deletion that is late', () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('opens nothing until it has settled', async () => {
+      const fake = createFakeStorage();
+      let settle: () => void = () => undefined;
+      const service = createStorageService({
+        ...fake.deps,
+        keyStore: {
+          get: () => fake.keyStore.get(),
+          set: (value) => fake.keyStore.set(value),
+          remove: () =>
+            new Promise((resolve) => {
+              settle = () => {
+                fake.keyStore.value = null;
+                resolve();
+              };
+            }),
+        },
+      });
+      const reset = service.reset(unwrap(await service.open()));
+      await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+      expect(await reset).toEqual(err('reset-failed'));
+      expect(await service.open()).toEqual(err('storage-unavailable'));
+
+      settle();
+      await jest.advanceTimersByTimeAsync(0);
+      expect((await service.open()).ok).toBe(true);
+      expect(fake.keyStore.value).not.toBeNull();
+    });
+  });
+
+  // Android can mount the app again while a recording has its row, but not its file yet.
+  it('cleans up the videos once per process', async () => {
+    const fake = createFakeStorage();
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+    const origin = { day: 1, at: 0, offset: 0 };
+    const { id } = unwrap(await storage.videos.create(origin));
+
+    unwrap(await service.open());
+    fake.disk.videos.add(id);
+    expect(await storage.videos.markComplete(id, { durationMs: 1, sizeBytes: 1 })).toEqual(
+      ok(undefined),
+    );
+
+    fake.disk.videos.add('ee'.repeat(16));
+    unwrap(await createStorageService(fake.deps).open());
+    expect([...fake.disk.videos]).toEqual([id]);
+  });
+
+  it('cleans up at the first open that succeeds', async () => {
+    const fake = createFakeStorage();
+    fake.disk.videos.add('ee'.repeat(16));
+    fake.keyStore.failGet = true;
+    const service = createStorageService(fake.deps);
+    await service.open();
+    expect(fake.disk.videos.size).toBe(1);
+
+    fake.keyStore.failGet = false;
+    unwrap(await service.open());
+    expect(fake.disk.videos.size).toBe(0);
   });
 });

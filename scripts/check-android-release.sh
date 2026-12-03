@@ -407,7 +407,8 @@ check_openssl() {
     openssl_problems+=("$library has the build ID ${build_id:-(none)}, not $expected")
   # The system protects whole pages, so on 16 KB pages the region must end on one of them.
   if [[ $abi == arm64-v8a || $abi == x86_64 ]]; then
-    relro_end=$("$readelf" --program-headers --wide "$file" | awk '$1 == "GNU_RELRO" { print $3, $6; exit }') ||
+    # Read to the end: if awk left at the first match, readelf could fail on the closed pipe.
+    relro_end=$("$readelf" --program-headers --wide "$file" | awk '$1 == "GNU_RELRO" && !found { print $3, $6; found = 1 }') ||
       cannot_check "Cannot read the program headers of $library in $build"
     [[ $relro_end =~ ^0x[0-9a-fA-F]+\ 0x[0-9a-fA-F]+$ ]] || cannot_check "No GNU_RELRO segment read from $library in $build"
     (((${relro_end% *} + ${relro_end#* }) % 0x4000 == 0)) ||

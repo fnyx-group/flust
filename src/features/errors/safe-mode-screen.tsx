@@ -15,6 +15,8 @@ import { MessageScreen } from '@/ui/message-screen';
 type SafeModeView = 'choices' | 'report' | 'erase' | 'erasing' | 'erase-failed';
 
 type SafeModeScreenProps = {
+  // Why it opened: launches that never reached a screen, or an erase that cannot finish.
+  reason: 'launch' | 'erase';
   onRetry: () => void;
   onErased: () => void;
 };
@@ -23,7 +25,7 @@ type SafeModeScreenProps = {
 // settings live in the database that may be what fails. The error report asks for the phone's
 // own check first; erasing does not, since uninstalling erases the same data. See
 // docs/decisions/0028-error-boundaries-and-safe-mode.md.
-export function SafeModeScreen({ onRetry, onErased }: SafeModeScreenProps) {
+export function SafeModeScreen({ reason, onRetry, onErased }: SafeModeScreenProps) {
   const { t } = useTranslation();
   const [view, setView] = useState<SafeModeView>('choices');
   const [checking, setChecking] = useState(false);
@@ -66,7 +68,9 @@ export function SafeModeScreen({ onRetry, onErased }: SafeModeScreenProps) {
       return (
         <MessageScreen
           title={t('errors.safeMode.title')}
-          paragraphs={[t('errors.safeMode.stopped')]}
+          paragraphs={[
+            t(reason === 'erase' ? 'errors.safeMode.eraseStopped' : 'errors.safeMode.stopped'),
+          ]}
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
           actions={
             <>
