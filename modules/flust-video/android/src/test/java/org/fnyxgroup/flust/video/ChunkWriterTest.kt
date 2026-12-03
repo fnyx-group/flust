@@ -36,9 +36,9 @@ class ChunkWriterTest {
   @Test
   fun theSizeOfThePiecesDoesNotChangeTheFile() {
     val video = video(2 * PLAIN + 500)
-    val whole = store(video, VideoCipher(KEY, ID, CountingRandom()), piece = video.size)
+    val whole = store(video, VideoCipher(VERSION, KEY, ID, CountingRandom()), piece = video.size)
     for (piece in listOf(1_000, PLAIN - 1, PLAIN, PLAIN + 1)) {
-      assertArrayEquals(whole, store(video, VideoCipher(KEY, ID, CountingRandom()), piece))
+      assertArrayEquals(whole, store(video, VideoCipher(VERSION, KEY, ID, CountingRandom()), piece))
     }
   }
 

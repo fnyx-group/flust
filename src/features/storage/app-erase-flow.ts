@@ -1,4 +1,4 @@
-import { errorLog, launchGuard, storageService } from '@/data/native';
+import { eraseMarker, errorLog, launchGuard, storageService } from '@/data/native';
 import { notifier } from '@/features/reminders/notifier';
 import { pauseReminderSync } from '@/features/reminders/sync-requests';
 import { createEraseFlow, type EraseStep } from '@/features/storage/erase-flow';
@@ -6,10 +6,10 @@ import { i18n } from '@/lib/i18n';
 import { getDeviceLanguage } from '@/lib/i18n/language';
 
 // The erase flow wired to the app's storage, reminders, error log and launch counter, for the
-// settings and for safe mode.
+// settings, for safe mode and for a launch that finishes an erase.
 export function createAppEraseFlow(show: (step: EraseStep) => void) {
   return createEraseFlow({
-    reset: () => storageService.reset(),
+    reset: (storage) => storageService.reset(storage),
     applyDeviceLanguage: async () => {
       await i18n.changeLanguage(getDeviceLanguage());
     },
@@ -24,6 +24,7 @@ export function createAppEraseFlow(show: (step: EraseStep) => void) {
       return cleared.ok && counterGone;
     },
     pauseDiagnostics: () => errorLog.pause(),
+    marker: eraseMarker,
     show,
   });
 }

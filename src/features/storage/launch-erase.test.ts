@@ -1,0 +1,363 @@
+import type { EraseMarker } from '@/data/erase-marker';
+import { createErrorLog, type BinaryFile } from '@/data/error-log-store';
+import { createLaunchGuard, type TextFile } from '@/data/launch-guard';
+import type { Storage } from '@/data/open-storage';
+import { BACKUP_NAME, BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-deps';
+import { createStorageService } from '@/data/storage-service';
+import { toEntry } from '@/domain/error-log';
+import { ok } from '@/domain/result';
+import { createEraseFlow, type EraseStep } from '@/features/storage/erase-flow';
+import { finishPendingErase } from '@/features/storage/launch-erase';
+import { journeyOf, unwrap } from '@test/arbitraries';
+import { createFakeKeyStore, createFakeRandomBytes } from '@test/fakes/fake-key-store';
+import { createFakeStorage } from '@test/fakes/fake-storage';
+import { NO_PROTECTION_SETTINGS } from '@test/protection';
+
+const VIDEO = 'a0'.repeat(16);
+const ENTRY = toEntry({ at: 1, kind: 'backup-discarded' });
+
+// Every step of an erase, in order, named after what it does.
+const STEPS = [
+  'write marker',
+  'pause reminders',
+  'clear reminders',
+  'stop recorder',
+  'stop player',
+  'close',
+  `remove ${BACKUP_TEMP_NAME}`,
+  `remove ${BACKUP_NAME}`,
+  `remove ${DATABASE_NAME}`,
+  'remove key',
+  'list videos',
+  'remove video',
+  'remove log',
+  'remove log key',
+  'remove launch counter',
+  'remove marker',
+] as const;
+
+type Step = (typeof STEPS)[number];
+
+// What is on the phone: it outlives the process. A step can fail for good, or never answer, until
+// the phone "restarts".
+function createPhone() {
+  const fake = createFakeStorage();
+  const logKeyStore = createFakeKeyStore();
+  const logRandom = createFakeRandomBytes();
+  const phone = {
+    marker: false,
+    reminders: 1,
+    log: null as Uint8Array | null,
+    counter: null as string | null,
+    events: [] as string[],
+    broken: null as { step: Step; how: 'fails' | 'hangs'; reached: () => void } | null,
+    left: () => [
+      ...fake.disk.stored.keys(),
+      ...fake.disk.videos,
+      ...(fake.keyStore.value === null ? [] : ['key']),
+      ...(phone.log === null ? [] : ['log']),
+      ...(logKeyStore.value === null ? [] : ['log key']),
+      ...(phone.reminders === 0 ? [] : ['reminders']),
+      ...(phone.marker ? ['marker'] : []),
+    ],
+  };
+
+  function step(name: Step, task: () => Promise<void>): () => Promise<void>;
+  function step<T>(name: Step, task: () => Promise<T>): () => Promise<T>;
+  function step<T>(name: Step, task: () => Promise<T>): () => Promise<T> {
+    return async () => {
+      phone.events.push(name);
+      const { broken } = phone;
+      if (broken?.step === name) {
+        broken.reached();
+        if (broken.how === 'fails') throw new Error(`${name} failed`);
+        return new Promise<T>(() => undefined);
+      }
+      return task();
+    };
+  }
+
+  // One run of the app: everything in memory is new.
+  function process() {
+    const { files, videoFiles } = fake.disk;
+    const service = createStorageService({
+      ...fake.deps,
+      driver: {
+        open: async (name, key) => {
+          phone.events.push('open database');
+          return fake.disk.driver.open(name, key);
+        },
+      },
+      files: {
+        ...files,
+        remove: (name) => step(`remove ${name}` as Step, async () => files.remove(name))(),
+      },
+      keyStore: {
+        get: () => fake.keyStore.get(),
+        set: (value) => fake.keyStore.set(value),
+        remove: step('remove key', async () => fake.keyStore.remove()),
+      },
+      videoFiles: {
+        list: step('list videos', async () => videoFiles.list()),
+        remove: (name) => step('remove video', async () => videoFiles.remove(name))(),
+      },
+      stopRecorder: step('stop recorder', async () => undefined),
+      stopPlayer: step('stop player', async () => undefined),
+    });
+    const logFile: BinaryFile = {
+      read: async () => phone.log,
+      write: async (bytes) => void (phone.log = bytes),
+      remove: step('remove log', async () => void (phone.log = null)),
+    };
+    const errorLog = createErrorLog({
+      keyStore: {
+        get: () => logKeyStore.get(),
+        set: (value) => logKeyStore.set(value),
+        remove: step('remove log key', async () => logKeyStore.remove()),
+      },
+      randomBytes: logRandom,
+      box: { seal: async (plain) => plain, open: async (sealed) => sealed },
+      file: logFile,
+    });
+    const counterFile: TextFile = {
+      read: async () => phone.counter,
+      // Broken with the rest of its file: the counter can then neither go nor be set to zero.
+      write: async (text) => {
+        if (phone.broken?.step === 'remove launch counter') throw new Error('counter broken');
+        phone.counter = text;
+      },
+      remove: step('remove launch counter', async () => void (phone.counter = null)),
+    };
+    const launchGuard = createLaunchGuard(counterFile);
+    const marker: EraseMarker = {
+      write: step('write marker', async () => void (phone.marker = true)),
+      exists: async () => phone.marker,
+      remove: step('remove marker', async () => void (phone.marker = false)),
+    };
+    const steps: EraseStep[] = [];
+    const flow = createEraseFlow({
+      reset: (storage) => service.reset(storage),
+      applyDeviceLanguage: async () => undefined,
+      pauseReminders: step('pause reminders', async () => () => undefined),
+      clearReminders: step('clear reminders', async () => void (phone.reminders = 0)),
+      eraseDiagnostics: async () => {
+        const cleared = await errorLog.clear();
+        const counterGone = await launchGuard.finish();
+        return cleared.ok && counterGone;
+      },
+      pauseDiagnostics: () => errorLog.pause(),
+      marker,
+      show: (shown) => void steps.push(shown),
+    });
+
+    // What the gates do: nothing opens before the marker is dealt with.
+    async function launch() {
+      let clear = false;
+      let unknown = false;
+      await finishPendingErase({
+        marker,
+        finish: flow.eraseWithoutStorage,
+        show: (shown) => {
+          clear = shown === 'clear';
+          unknown = shown === 'unknown';
+        },
+      });
+      const opens = clear || steps.at(-1) === 'erased';
+      if (!opens) return { shown: unknown ? 'unknown' : steps.at(-1), storage: null };
+      await launchGuard.begin();
+      return { shown: steps.at(-1) ?? 'clear', storage: unwrap(await service.open()) };
+    }
+
+    // Closes as the app does, through the step that a test can break.
+    const closing = (storage: Storage) => ({ close: step('close', () => storage.close()) });
+
+    return { service, errorLog, flow, marker, steps, launch, closing };
+  }
+
+  return { fake, phone, process };
+}
+
+// A phone with something of everything.
+async function full() {
+  const { fake, phone, process } = createPhone();
+  const app = process();
+  const { storage } = await app.launch();
+  if (storage === null) throw new Error('Expected open storage');
+  unwrap(
+    await storage.onboarding.complete({
+      journey: journeyOf(Date.UTC(2026, 0, 1)),
+      reasons: [],
+      riskMoments: [],
+      plans: [],
+      ...NO_PROTECTION_SETTINGS,
+    }),
+  );
+  await app.errorLog.record(ENTRY);
+  fake.disk.videos.add(VIDEO);
+  await fake.disk.files.copy(DATABASE_NAME, BACKUP_NAME);
+  await fake.disk.files.copy(DATABASE_NAME, BACKUP_TEMP_NAME);
+  const oldKey = fake.keyStore.value;
+  phone.events.length = 0;
+  return { fake, phone, process, app, storage, oldKey };
+}
+
+// Erases with one step broken, then kills the process once that step is reached or the erase ends.
+async function erase(
+  { phone, app, storage }: Awaited<ReturnType<typeof full>>,
+  step: Step,
+  how: 'fails' | 'hangs',
+) {
+  const reached = new Promise<void>((resolve) => {
+    phone.broken = { step, how, reached: resolve };
+  });
+  const done = app.flow.eraseAll(app.closing(storage));
+  await (how === 'hangs' ? reached : done);
+  expect(phone.events).toContain(step);
+  phone.broken = null;
+}
+
+// The app as it is on a new phone.
+async function expectNew(
+  { fake, phone, oldKey }: Awaited<ReturnType<typeof full>>,
+  { storage, errorLog }: { storage: Storage | null; errorLog: ReturnType<typeof createErrorLog> },
+) {
+  expect(storage).not.toBeNull();
+  expect(await storage?.journey.load()).toEqual(ok(null));
+  expect(await errorLog.entries()).toEqual([]);
+  expect(fake.keyStore.value).not.toBe(oldKey);
+  expect(phone.marker).toBe(false);
+  expect(phone.reminders).toBe(0);
+  expect([...fake.disk.videos]).toEqual([]);
+  expect([...fake.disk.stored.keys()]).toEqual([DATABASE_NAME]);
+}
+
+describe('an erase without any failure', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('takes every step, the marker first and last', async () => {
+    const all = await full();
+    await all.app.flow.eraseAll(all.app.closing(all.storage));
+    expect([...new Set(all.phone.events)]).toEqual([...STEPS]);
+    expect(all.phone.left()).toEqual([]);
+  });
+
+  it('removes the marker only once everything else is gone', async () => {
+    const all = await full();
+    await erase(all, 'remove marker', 'hangs');
+    expect(all.phone.left()).toEqual(['marker']);
+  });
+});
+
+describe('a restart after an erase cut short', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  // Nothing is erased before the marker is written: a process that dies while writing it leaves
+  // the app as it was, and the person asks again. That one step has its own tests below.
+  const afterMarker = STEPS.filter((step) => step !== 'write marker');
+
+  it.each(afterMarker)('finishes it when "%s" never answers', async (step) => {
+    const all = await full();
+    await erase(all, step, 'hangs');
+    expect(all.phone.marker).toBe(true);
+    all.phone.events.length = 0;
+
+    const next = all.process();
+    const { shown, storage } = await next.launch();
+    expect(shown).toBe('erased');
+    expect(all.phone.events.indexOf('open database')).toBeGreaterThan(
+      all.phone.events.indexOf('remove marker'),
+    );
+    await expectNew(all, { storage, errorLog: next.errorLog });
+  });
+
+  // Failing to stop or to close leaves nothing behind, so that erase is already finished.
+  const harmless: readonly Step[] = ['stop recorder', 'stop player', 'close'];
+
+  it.each(afterMarker)('never reopens old data when "%s" fails', async (step) => {
+    const all = await full();
+    await erase(all, step, 'fails');
+    const finished = harmless.includes(step);
+    expect(all.app.steps.at(-1)).toBe(finished ? 'erased' : 'erase-failed');
+    expect(all.phone.marker).toBe(!finished);
+    expect(all.phone.events).not.toContain('open database');
+    all.phone.events.length = 0;
+
+    const next = all.process();
+    const { shown, storage } = await next.launch();
+    expect(shown).toBe(finished ? 'clear' : 'erased');
+    await expectNew(all, { storage, errorLog: next.errorLog });
+  });
+
+  it.each(afterMarker.filter((step) => !harmless.includes(step)))(
+    'opens nothing while "%s" still fails, then starts as new',
+    async (step) => {
+      const all = await full();
+      await erase(all, step, 'fails');
+      all.phone.events.length = 0;
+
+      all.phone.broken = { step, how: 'fails', reached: () => undefined };
+      const stuck = await all.process().launch();
+      expect(stuck).toEqual({ shown: 'erase-failed', storage: null });
+      expect(all.phone.events).not.toContain('open database');
+      expect(all.phone.marker).toBe(true);
+
+      all.phone.broken = null;
+      const next = all.process();
+      const { storage } = await next.launch();
+      await expectNew(all, { storage, errorLog: next.errorLog });
+    },
+  );
+
+  it('is not needed when only the marker could not be written', async () => {
+    const all = await full();
+    await erase(all, 'write marker', 'fails');
+    expect(all.app.steps.at(-1)).toBe('erased');
+
+    const next = all.process();
+    const { storage } = await next.launch();
+    await expectNew(all, { storage, errorLog: next.errorLog });
+  });
+
+  it('erases nothing when the process dies before the marker is written', async () => {
+    const all = await full();
+    const before = all.phone.left();
+    await erase(all, 'write marker', 'hangs');
+    expect(all.phone.left()).toEqual(before);
+
+    // The backup of an interrupted migration is restored, as at any launch.
+    const { shown, storage } = await all.process().launch();
+    expect(shown).toBe('clear');
+    expect(await storage?.journey.load()).not.toEqual(ok(null));
+  });
+
+  it('keeps what the person records after the erase', async () => {
+    const all = await full();
+    await erase(all, 'remove key', 'fails');
+    const { storage } = await all.process().launch();
+    unwrap(await (storage ?? all.storage).settings.saveLanguage('fr'));
+    await storage?.close();
+
+    const next = await all.process().launch();
+    expect(next.shown).toBe('clear');
+    expect(await next.storage?.settings.loadLanguage()).toEqual(ok('fr'));
+  });
+});
+
+describe('a marker that cannot be read', () => {
+  it('opens nothing and erases nothing', async () => {
+    const all = await full();
+    const before = all.phone.left();
+    const shown: string[] = [];
+    const finish = jest.fn(async () => undefined);
+    await finishPendingErase({
+      marker: { exists: () => Promise.reject(new Error('storage unavailable')) },
+      finish,
+      show: (step) => void shown.push(step),
+    });
+    expect(shown).toEqual(['unknown']);
+    expect(finish).not.toHaveBeenCalled();
+    expect(all.phone.left()).toEqual(before);
+  });
+});
