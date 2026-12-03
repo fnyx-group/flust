@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
 
-// Part of the data may already be gone, so trying again erases again: opening what is left would
-// bring back a half-erased journey.
 type EraseFailedScreenProps = {
   onRetry: () => void;
   // Given at launch only, where nothing else is within reach.
   onSafeMode?: () => void;
 };
 
+// Part of the data may already be gone, so trying again erases again: opening what is left would
+// bring back a half-erased journey.
 export function EraseFailedScreen({ onRetry, onSafeMode }: EraseFailedScreenProps) {
   const { t } = useTranslation();
   return (

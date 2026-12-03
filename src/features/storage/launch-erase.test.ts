@@ -7,8 +7,8 @@ import { createStorageService } from '@/data/storage-service';
 import { toEntry } from '@/domain/error-log';
 import { ok } from '@/domain/result';
 import { createEraseFlow, createEraseRuns, type EraseStep } from '@/features/storage/erase-flow';
-import { finishPendingErase } from '@/features/storage/launch-erase';
-import { STEP_LIMIT_MS } from '@/lib/erase-steps';
+import { createLaunchCheck } from '@/features/storage/launch-erase';
+import { createEraseSteps, STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeKeyStore, createFakeRandomBytes } from '@test/fakes/fake-key-store';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -81,7 +81,8 @@ function createPhone() {
   // One run of the app: everything in memory is new.
   function process() {
     const { files, videoFiles } = fake.disk;
-    const service = createStorageService({
+    const eraseSteps = createEraseSteps();
+    const storageDeps: Parameters<typeof createStorageService>[0] = {
       ...fake.deps,
       driver: {
         open: async (name, key) => {
@@ -104,7 +105,8 @@ function createPhone() {
       },
       stopRecorder: step('stop recorder', async () => undefined),
       stopPlayer: step('stop player', async () => undefined),
-    });
+    };
+    const service = createStorageService(storageDeps, undefined, eraseSteps);
     const logFile: BinaryFile = {
       read: async () => phone.log,
       write: async (bytes) => void (phone.log = bytes),
@@ -136,7 +138,7 @@ function createPhone() {
       remove: step('remove marker', async () => void (phone.marker = false)),
     };
     const steps: EraseStep[] = [];
-    const runs = createEraseRuns();
+    const runs = createEraseRuns(eraseSteps);
     const flow = createEraseFlow({
       reset: (storage) => service.reset(storage),
       applyDeviceLanguage: async () => undefined,
@@ -157,15 +159,16 @@ function createPhone() {
     async function launch() {
       let clear = false;
       let unknown = false;
-      await finishPendingErase({
+      await createLaunchCheck({
         marker,
         running: () => runs.current !== null,
+        unfinished: eraseSteps.unfinished,
         finish: flow.eraseWithoutStorage,
         show: (shown) => {
           clear = shown === 'clear';
           unknown = shown === 'unknown';
         },
-      });
+      }).check();
       const opens = clear || steps.at(-1) === 'erased';
       if (!opens) return { shown: unknown ? 'unknown' : steps.at(-1), storage: null };
       await launchGuard.begin();
@@ -355,65 +358,142 @@ describe('a marker that cannot be read', () => {
     const before = all.phone.left();
     const shown: string[] = [];
     const finish = jest.fn(async () => undefined);
-    await finishPendingErase({
+    await createLaunchCheck({
       marker: { exists: () => Promise.reject(new Error('storage unavailable')) },
       running: () => false,
+      unfinished: () => false,
       finish,
       show: (step) => void shown.push(step),
-    });
+    }).check();
     expect(shown).toEqual(['unknown']);
     expect(finish).not.toHaveBeenCalled();
     expect(all.phone.left()).toEqual(before);
   });
 });
 
-describe('finishPendingErase', () => {
+describe('createLaunchCheck', () => {
   afterEach(() => jest.useRealTimers());
 
-  function check(exists: () => Promise<boolean>, running: () => boolean) {
+  function setUp(
+    exists: () => Promise<boolean>,
+    running: () => boolean = () => false,
+    unfinished: () => boolean = () => false,
+  ) {
     const shown: string[] = [];
     const finish = jest.fn(async () => undefined);
-    const done = finishPendingErase({
+    const launch = createLaunchCheck({
       marker: { exists },
       running,
+      unfinished,
       finish,
       show: (step) => void shown.push(step),
     });
-    return { shown, finish, done };
+    return { shown, finish, launch };
   }
 
   it('waits for an erase that runs but has not written its marker yet', async () => {
-    const { shown, finish, done } = check(
+    const { shown, finish, launch } = setUp(
       async () => false,
       () => true,
     );
-    await done;
+    await launch.check();
     expect(finish).toHaveBeenCalledTimes(1);
     expect(shown).toEqual([]);
   });
 
   it('waits for an erase that begins while the marker is read', async () => {
     let running = false;
-    const { finish, done } = check(
+    const { finish, launch } = setUp(
       async () => {
         running = true;
         return false;
       },
       () => running,
     );
-    await done;
+    await launch.check();
     expect(finish).toHaveBeenCalledTimes(1);
   });
 
   it('opens and erases nothing when reading the marker never answers', async () => {
     jest.useFakeTimers();
-    const { shown, finish, done } = check(
-      () => new Promise(() => undefined),
-      () => false,
-    );
+    const { shown, finish, launch } = setUp(() => new Promise(() => undefined));
+    const done = launch.check();
     await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
     await done;
     expect(shown).toEqual(['unknown']);
     expect(finish).not.toHaveBeenCalled();
+  });
+
+  // That step may be the one that writes the marker.
+  it('opens nothing while a step of an erase is still going, then looks again', async () => {
+    let marker = false;
+    let unfinished = true;
+    const { shown, finish, launch } = setUp(
+      async () => marker,
+      undefined,
+      () => unfinished,
+    );
+    await launch.check();
+    expect(shown).toEqual(['unknown']);
+    expect(finish).not.toHaveBeenCalled();
+
+    marker = true;
+    unfinished = false;
+    await launch.check();
+    expect(shown).toEqual(['unknown']);
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens nothing when that step settles while the marker is read', async () => {
+    let unfinished = true;
+    const { shown, launch } = setUp(
+      async () => {
+        unfinished = false;
+        return false;
+      },
+      undefined,
+      () => unfinished,
+    );
+    await launch.check();
+    expect(shown).toEqual(['unknown']);
+  });
+
+  it('opens nothing when a step becomes late while the marker is read', async () => {
+    let unfinished = false;
+    const { shown, launch } = setUp(
+      async () => {
+        unfinished = true;
+        return false;
+      },
+      undefined,
+      () => unfinished,
+    );
+    await launch.check();
+    expect(shown).toEqual(['unknown']);
+  });
+
+  it('ignores a check that a newer one has replaced', async () => {
+    const answers: ((marker: boolean) => void)[] = [];
+    const { shown, finish, launch } = setUp(
+      () => new Promise((resolve) => void answers.push(resolve)),
+    );
+    const old = launch.check();
+    const latest = launch.check();
+    answers[1]?.(false);
+    await latest;
+    expect(shown).toEqual(['clear']);
+
+    answers[0]?.(true);
+    await old;
+    expect(shown).toEqual(['clear']);
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it('ignores a check that was cancelled', async () => {
+    const { shown, launch } = setUp(async () => false);
+    const done = launch.check();
+    launch.cancel();
+    await done;
+    expect(shown).toEqual([]);
   });
 });

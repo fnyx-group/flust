@@ -26,8 +26,9 @@ type MarkError = StorageError | 'not-found' | 'unknown-version';
 export type VideoRepository = {
   // Saves the row and its new key. The recording starts only once this succeeds.
   create(origin: VideoOrigin): Promise<Result<VideoWithKey, StorageError>>;
-  // An unknown format version cannot be checked, so none of the three changes such a video.
-  // Both end a recording: 'not-found' when the video is not being recorded any more.
+  // The three marks refuse a video of an unknown format version, which cannot be checked.
+  //
+  // These two end a recording: 'not-found' when the video is not being recorded any more.
   markComplete(id: VideoId, video: RecordedVideo): Promise<Result<void, MarkError>>;
   markInterrupted(
     id: VideoId,

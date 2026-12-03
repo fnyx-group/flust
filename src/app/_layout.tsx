@@ -66,8 +66,8 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <StatusBar style="light" />
         <EraseGate>
-          {(erased) => (
-            <LaunchGate erased={erased}>
+          {(erased, onEraseFailed) => (
+            <LaunchGate erased={erased} onEraseFailed={onEraseFailed}>
               <StorageGate>
                 <LockGate>
                   <SessionGate>

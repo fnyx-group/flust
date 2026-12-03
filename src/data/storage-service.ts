@@ -4,7 +4,7 @@ import { resetStorage, type ResetStorageError } from '@/data/reset-storage';
 import type { StorageDeps } from '@/data/storage-deps';
 import { cleanUpVideos } from '@/data/video-cleanup';
 import { err, type Result } from '@/domain/result';
-import { createEraseSteps } from '@/lib/erase-steps';
+import { createEraseSteps, type EraseSteps } from '@/lib/erase-steps';
 
 export type StorageService = {
   open(): Promise<Result<Storage, OpenStorageError>>;
@@ -15,19 +15,21 @@ export type StorageService = {
 // Two opens running at once on a first launch would each create a key, and the database could
 // end up encrypted with the one that was overwritten. Concurrent calls share the same open.
 //
-// Resets run one after the other, and an open waits for them: a reset that went on after an open
-// would delete the new database. A deletion that is late keeps everything closed until it settles.
+// Resets run one after the other, and an open waits until none is left: a reset that went on after
+// an open would delete the new database. `steps` is shared with the erase flow: a step that is late,
+// even one that deletes nothing here, such as writing the marker, keeps the database closed until it
+// settles.
 //
 // The videos are cleaned up once per process. Android can mount the app again while it runs, and
 // a recording being started then has its row before its file: it must not be marked as missing.
 export function createStorageService(
   deps: StorageDeps,
   migrations?: readonly Migration[],
+  steps: EraseSteps = createEraseSteps(),
 ): StorageService {
   let opening: Promise<Result<Storage, OpenStorageError>> | null = null;
   let resets: Promise<unknown> = Promise.resolve();
   let cleaned = false;
-  const steps = createEraseSteps();
 
   const cleanUpOnce: typeof cleanUpVideos = async (db, files) => {
     if (cleaned) return;
@@ -36,7 +38,11 @@ export function createStorageService(
   };
 
   async function openAfterResets(): Promise<Result<Storage, OpenStorageError>> {
-    await resets;
+    let waitedFor: Promise<unknown>;
+    do {
+      waitedFor = resets;
+      await waitedFor;
+    } while (waitedFor !== resets);
     if (steps.unfinished()) return err('storage-unavailable');
     return openStorage(deps, migrations, cleanUpOnce);
   }

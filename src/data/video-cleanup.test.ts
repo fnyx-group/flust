@@ -84,6 +84,18 @@ describe('the launch cleanup', () => {
     expect([...fake.disk.videos]).toEqual([fake.ids[1]]);
   });
 
+  // A newer flust may keep its file elsewhere, and only that flust can tell.
+  it('changes nothing about a video of an unknown version without its file', async () => {
+    const fake = await setUp();
+    await change(fake, "UPDATE video SET format_version = 200, state = 'interrupted', chunks = 3");
+    fake.disk.videos.clear();
+    unwrap(await openStorage(fake.deps));
+    expect(fake.disk.query(DATABASE_NAME, 'SELECT state, chunks FROM video')).toEqual([
+      { state: 'interrupted', chunks: 3 },
+      { state: 'interrupted', chunks: 3 },
+    ]);
+  });
+
   it('keeps the file of a row that fails validation or has an unknown version', async () => {
     const fake = await setUp();
     await change(
@@ -146,7 +158,7 @@ describe('the launch cleanup', () => {
           ...connection,
           all: async (sql, params) => {
             const rows = await connection.all(sql, params);
-            if (sql === 'SELECT id FROM video') {
+            if (sql === 'SELECT id, format_version FROM video') {
               reads += 1;
               await connection.run(
                 `INSERT INTO video (id, local_day, created_at, utc_offset, format_version,

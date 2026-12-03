@@ -1,7 +1,7 @@
 import type { EraseMarker } from '@/data/erase-marker';
 import type { Storage } from '@/data/open-storage';
 import type { StorageService } from '@/data/storage-service';
-import { createEraseSteps, succeedsInTime, type EraseSteps } from '@/lib/erase-steps';
+import { succeedsInTime, type EraseSteps } from '@/lib/erase-steps';
 
 export type EraseStep = 'erasing' | 'erase-failed' | 'erased';
 
@@ -32,8 +32,9 @@ export type EraseRuns = {
   readonly steps: EraseSteps;
 };
 
-export function createEraseRuns(): EraseRuns {
-  return { current: null, steps: createEraseSteps() };
+// `steps` is the one the storage service uses too, so that nothing opens while a step still runs.
+export function createEraseRuns(steps: EraseSteps): EraseRuns {
+  return { current: null, steps };
 }
 
 // Every screen goes away first ("erasing"), so none reads storage while it closes. Storage is
@@ -50,15 +51,19 @@ export function createEraseFlow(deps: EraseFlowDeps) {
     if (running) return;
     running = true;
     deps.show('erasing');
-    const joined = runs.current !== null;
-    // The erase that runs closes its own storage only.
-    if (joined) await succeedsInTime(() => storage?.close());
-    runs.current ??= erase(storage).finally(() => {
-      runs.current = null;
-    });
+    const joined = runs.current;
     try {
-      const erased = await runs.current;
-      if (joined) deps.show(erased ? 'erased' : 'erase-failed');
+      if (joined === null) {
+        runs.current = erase(storage).finally(() => {
+          runs.current = null;
+        });
+        await runs.current;
+        return;
+      }
+      // The erase that runs closes its own storage only. It may end during this wait, and the app
+      // may open again: only that erase is awaited, so that none begins over the new data.
+      await succeedsInTime(() => storage?.close());
+      deps.show((await joined) ? 'erased' : 'erase-failed');
     } finally {
       running = false;
     }
