@@ -1,7 +1,7 @@
 import { DATABASE_NAME } from '@/data/storage-deps';
 import { createStorageService } from '@/data/storage-service';
 import { err, ok } from '@/domain/result';
-import { STEP_LIMIT_MS } from '@/lib/erase-steps';
+import { createEraseSteps, STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -64,11 +64,67 @@ describe('storage service', () => {
     expect(fake.disk.stored.get(DATABASE_NAME)?.key).toBe(fake.keyStore.value);
   });
 
-  describe('after a deletion that is late', () => {
+  it('opens only once no reset is left, even one asked for while the open waited', async () => {
+    const fake = createFakeStorage();
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+
+    const first = service.reset(storage);
+    const opening = service.open();
+    const second = service.reset(null);
+    expect([await first, await second]).toEqual([ok(undefined), ok(undefined)]);
+
+    unwrap(await opening);
+    expect(fake.keyStore.value).not.toBeNull();
+    expect(fake.disk.stored.get(DATABASE_NAME)?.key).toBe(fake.keyStore.value);
+  });
+
+  it('runs one reset at a time', async () => {
+    const fake = createFakeStorage();
+    const events: string[] = [];
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const service = createStorageService(fake.deps);
+    const closing = (name: string, wait: Promise<void>) => ({
+      close: async () => {
+        events.push(`${name} closes`);
+        await wait;
+      },
+    });
+
+    const first = service.reset(closing('first', held)).then(() => events.push('first ends'));
+    const second = service.reset(closing('second', Promise.resolve()));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(events).toEqual(['first closes']);
+
+    release();
+    await Promise.all([first, second]);
+    expect(events).toEqual(['first closes', 'first ends', 'second closes']);
+  });
+
+  describe('after a step that is late', () => {
     beforeEach(() => jest.useFakeTimers());
     afterEach(() => jest.useRealTimers());
 
-    it('opens nothing until it has settled', async () => {
+    it('opens nothing until a step of the erase flow has settled', async () => {
+      const fake = createFakeStorage();
+      const steps = createEraseSteps();
+      const service = createStorageService(fake.deps, undefined, steps);
+      let settle: () => void = () => undefined;
+      const late = steps.run(() => new Promise<void>((resolve) => void (settle = resolve)));
+      await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+      expect(await late).toBe(false);
+      expect(await service.open()).toEqual(err('storage-unavailable'));
+      expect(fake.disk.stored.size).toBe(0);
+
+      settle();
+      await jest.advanceTimersByTimeAsync(0);
+      expect((await service.open()).ok).toBe(true);
+    });
+
+    it('opens nothing until a deletion has settled', async () => {
       const fake = createFakeStorage();
       let settle: () => void = () => undefined;
       const service = createStorageService({

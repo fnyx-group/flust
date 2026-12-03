@@ -11,6 +11,9 @@ import { createErasedNotice } from '@/features/storage/erase-flow';
 type LaunchGateProps = {
   // This launch has just finished an erase, which the welcome screen then announces.
   erased: boolean;
+  // An erase asked for in safe mode failed: EraseGate takes over, since the app must not open on what
+  // is left.
+  onEraseFailed: () => void;
   children: ReactNode;
 };
 
@@ -19,7 +22,7 @@ type LaunchState = { status: 'checking' } | { status: LaunchMode };
 // Counts the launch before storage opens, and opens safe mode after two launches in a row that
 // never reached a first screen. The first screen to show, whichever gate draws it, hides the
 // splash screen and marks the launch as finished.
-export function LaunchGate({ erased, children }: LaunchGateProps) {
+export function LaunchGate({ erased, onEraseFailed, children }: LaunchGateProps) {
   const [state, setState] = useState<LaunchState>({ status: 'checking' });
   const [launch] = useState(() =>
     createLaunchSession({
@@ -51,6 +54,7 @@ export function LaunchGate({ erased, children }: LaunchGateProps) {
         reason="launch"
         onRetry={() => setState({ status: 'normal' })}
         onErased={() => setState({ status: launch.erasedFromSafeMode() })}
+        onEraseFailed={onEraseFailed}
       />
     );
   }

@@ -68,11 +68,15 @@ With the development build, since `run-as` needs a debuggable build ([0053](../d
 
        adb shell run-as org.fnyxgroup.flust.dev ls no_backup
 
-3. Add data, turn a reminder on, then kill the app as it erases everything from the settings. Tap the last confirmation and run this at once:
+3. Add data and turn a reminder on. Its alarm is listed:
 
-       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb shell dumpsys alarm | grep 'Alarm{.*org.fnyxgroup.flust.dev'
 
-   At the next launch, flust is either as new, with no reminder left, or as it was if the kill came before the marker. It never shows part of the data.
+   Erase everything from the settings: tap the last confirmation and kill the app at once. `am crash` ends the process and leaves its alarms, while `am force-stop` would cancel them, and hide a reminder that the erase left:
+
+       adb shell am crash org.fnyxgroup.flust.dev
+
+   List the alarms again, then launch flust. It is either as new, with no alarm left in the list, or as it was, with its alarm, if the kill came before the marker. It never shows part of the data. If no alarm was left before the launch, the kill came too late to check the reminders: start again.
 
 4. With the filter on, erase everything, and change the font size in the system settings at once: flust ends on the onboarding, and a journey started then is still there after a restart.
 

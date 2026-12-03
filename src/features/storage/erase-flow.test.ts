@@ -5,7 +5,7 @@ import {
   createEraseRuns,
 } from '@/features/storage/erase-flow';
 import { onReminderSyncIdle, pauseReminderSync } from '@/features/reminders/sync-requests';
-import { STEP_LIMIT_MS } from '@/lib/erase-steps';
+import { createEraseSteps, STEP_LIMIT_MS } from '@/lib/erase-steps';
 
 function setUp(
   resets: ('ok' | 'fail')[],
@@ -53,7 +53,7 @@ function setUp(
         if (throws.includes('unmark')) throw new Error('storage unavailable');
       },
     },
-    runs: createEraseRuns(),
+    runs: createEraseRuns(createEraseSteps()),
     show: (step) => void events.push(step),
   });
   const storage = { close: async () => void events.push('close') };
@@ -242,7 +242,7 @@ type Deps = Parameters<typeof createEraseFlow>[0];
 
 // The flows of two roots in one process, as when Android mounts the app again during an erase.
 function twoFlows(changes: Partial<Deps> = {}) {
-  const runs = createEraseRuns();
+  const runs = createEraseRuns(createEraseSteps());
   let resets = 0;
   const base: Omit<Deps, 'show'> = {
     reset: async () => {
@@ -299,6 +299,25 @@ describe('two erases in one process', () => {
     const close = jest.fn(async () => undefined);
     await Promise.all([first.eraseWithoutStorage(), second.eraseAll({ close })]);
     expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('an erase that ends while another flow closes its storage', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  // The app may have opened again by then: a second erase would delete what was recorded since.
+  it('is the only one, and its end is shown once', async () => {
+    const { first, second, resets } = twoFlows();
+    const done = first.eraseWithoutStorage();
+    const joined = second.eraseAll({ close: () => new Promise<void>(() => undefined) });
+    await done;
+    expect(first.steps).toEqual(['erasing', 'erased']);
+
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    await joined;
+    expect(resets()).toBe(1);
+    expect(second.steps).toEqual(['erasing', 'erased']);
   });
 });
 
