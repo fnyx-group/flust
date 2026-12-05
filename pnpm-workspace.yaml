@@ -16,10 +16,14 @@ auditConfig:
     # remove once Expo depends on minimatch 11.0.8 or later.
     - GHSA-c859-jr93-m5j4
 overrides:
-  # Jest coverage pulls test-exclude 6 and 7 with glob 7 and 10 (SNYK-JS-GLOB-22112102). Remove once
-  # jest-expo and Jest ship test-exclude with glob 13.0.7 or later.
+  # Jest coverage pulls test-exclude 6 and 7 with glob 7 and 10 (SNYK-JS-GLOB-22112102,
+  # GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g). Remove once jest-expo and Jest ship test-exclude with
+  # glob 14.0.6 or later.
   test-exclude: ^7.0.2
-  test-exclude>glob: ^13.0.7
+  test-exclude>glob: ^14.0.7
+  # Jest's config and coverage reporter ask for glob 13 (GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g).
+  # Remove once jest-config and @jest/reporters require glob 14.0.6 or later.
+  glob@13: ^14.0.7
   # cross-spawn (GHSA-ghv9-86vm-4v8m) comes from Expo and React Native tools, not the app. Remove
   # once @expo/spawn-async and @react-native/debugger-shell require 7.1.0 or later.
   cross-spawn@7: ^7.1.0
@@ -30,3 +34,6 @@ overrides:
   # terser (GHSA-6jpm-p5cq-9q44) comes from Metro and does not run in release builds, which use
   # Hermes. Remove once metro-minify-terser requires 5.51.3 or later.
   terser@5: ^5.51.3
+  # node-forge (GHSA-w73w-hhm4-q25p) comes from the Expo CLI and its code signing, not the app.
+  # Remove once @expo/cli and @expo/code-signing-certificates require 1.4.4 or later.
+  node-forge@1: ^1.4.4

@@ -32,7 +32,7 @@
     },
     {
       "name": "@expo/cli",
-      "version": "58.1.21",
+      "version": "58.1.23",
       "license": "MIT",
       "text": "371567d5d899"
     },
@@ -50,13 +50,13 @@
     },
     {
       "name": "@expo/metro-runtime",
-      "version": "58.0.17",
+      "version": "58.0.18",
       "license": "MIT",
       "text": "371567d5d899"
     },
     {
       "name": "@expo/ui",
-      "version": "58.0.29",
+      "version": "58.1.0",
       "license": "MIT",
       "text": "fb3ca4a837f5"
     },
@@ -1142,7 +1142,7 @@
     },
     {
       "name": "expo",
-      "version": "58.0.26",
+      "version": "58.1.1",
       "license": "MIT",
       "text": "371567d5d899"
     },
@@ -1160,13 +1160,13 @@
     },
     {
       "name": "expo-crypto",
-      "version": "58.0.8",
+      "version": "58.0.9",
       "license": "MIT",
       "text": "371567d5d899"
     },
     {
       "name": "expo-file-system",
-      "version": "58.0.14",
+      "version": "58.0.16",
       "license": "MIT",
       "text": "371567d5d899"
     },
@@ -1178,7 +1178,7 @@
     },
     {
       "name": "expo-glass-effect",
-      "version": "58.0.5",
+      "version": "58.0.6",
       "license": "MIT",
       "text": "371567d5d899"
     },
@@ -1208,13 +1208,13 @@
     },
     {
       "name": "expo-modules-core",
-      "version": "58.1.0",
+      "version": "58.2.1",
       "license": "MIT",
       "text": "371567d5d899"
     },
     {
       "name": "expo-router",
-      "version": "58.0.32",
+      "version": "58.0.34",
       "license": "MIT",
       "text": "fb3ca4a837f5"
     },
@@ -1226,7 +1226,7 @@
     },
     {
       "name": "expo-splash-screen",
-      "version": "58.0.14",
+      "version": "58.0.15",
       "license": "MIT",
       "text": "371567d5d899"
     },
@@ -1292,7 +1292,7 @@
     },
     {
       "name": "i18next",
-      "version": "27.2.3",
+      "version": "27.2.11",
       "license": "MIT",
       "text": "95745ba564f1"
     },
@@ -1304,19 +1304,19 @@
     },
     {
       "name": "io.github.expo:expo-modules-v2-react",
-      "version": "0.2.7",
+      "version": "0.3.0",
       "license": "MIT",
       "text": "fb3ca4a837f5"
     },
     {
       "name": "io.github.expo.kolibri:kolibri-android",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "license": "MIT",
       "text": "fb3ca4a837f5"
     },
     {
       "name": "io.github.expo.kolibri:runtime",
-      "version": "0.2.4",
+      "version": "0.3.0",
       "license": "MIT",
       "text": "fb3ca4a837f5"
     },
