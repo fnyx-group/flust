@@ -82,7 +82,7 @@ The settings show only what works in this version:
 - "Verrouillage": the method, "Désactivé" or "En pause".
 - "Langue": the device language, French or English, applied at once and stored.
 - "À propos": the version, the MPL-2.0 license, links to the website and the source code, the privacy promise in one line, and the error report.
-- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding.
+- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
 On Android, the filter has its row in the settings, with its state.
 
