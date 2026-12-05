@@ -228,7 +228,7 @@ it('shows a long erase after a delay, then offers safe mode, which opens nothing
 });
 
 const UNFINISHED = 'Erasing did not finish. Some data may still be here.';
-const UNCHECKED = 'flust could not check for an unfinished erase. Nothing was opened.';
+const UNCHECKED = 'flust could not check for an unfinished erase. Your data was not opened.';
 
 // A launch that finds an erase cut short, and cannot finish it.
 async function launchOnAStuckErase() {
