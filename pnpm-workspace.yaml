@@ -30,3 +30,6 @@ overrides:
   # terser (GHSA-6jpm-p5cq-9q44) comes from Metro and does not run in release builds, which use
   # Hermes. Remove once metro-minify-terser requires 5.51.3 or later.
   terser@5: ^5.51.3
+  # node-forge (GHSA-w73w-hhm4-q25p) comes from the Expo CLI and its code signing, not the app.
+  # Remove once @expo/cli and @expo/code-signing-certificates require 1.4.4 or later.
+  node-forge@1: ^1.4.4
