@@ -64,7 +64,7 @@ With the development build, since `run-as` needs a debuggable build ([0053](../d
        adb shell am force-stop org.fnyxgroup.flust.dev
        adb shell run-as org.fnyxgroup.flust.dev touch no_backup/erase-marker
 
-2. Launch flust: the onboarding starts and says that the data has been erased. The marker is gone:
+2. Launch flust: the onboarding starts and, with TalkBack on, says that the data has been erased. Nothing on the screen says it. The marker is gone:
 
        adb shell run-as org.fnyxgroup.flust.dev ls no_backup
 
@@ -72,11 +72,11 @@ With the development build, since `run-as` needs a debuggable build ([0053](../d
 
        adb shell dumpsys alarm | grep 'Alarm{.*org.fnyxgroup.flust.dev'
 
-   Erase everything from the settings: tap the last confirmation and kill the app at once. `am crash` ends the process and leaves its alarms, while `am force-stop` would cancel them, and hide a reminder that the erase left:
+   Run this, which waits on the device for the marker and kills the process as soon as it shows, then erase everything from the settings. A command typed after the last confirmation comes too late on the emulator, where the erase ends before `am crash` has started. `kill -9` from `run-as` ends the process at once and leaves its alarms, while `am force-stop` would cancel them, and hide a reminder that the erase left:
 
-       adb shell am crash org.fnyxgroup.flust.dev
+       adb shell "run-as org.fnyxgroup.flust.dev sh -c 'while [ ! -e no_backup/erase-marker ]; do sleep 0.002; done; kill -9 \$(pidof org.fnyxgroup.flust.dev)'"
 
-   List the alarms again, then launch flust. It is either as new, with no alarm left in the list, or as it was, with its alarm, if the kill came before the marker. It never shows part of the data. If no alarm was left before the launch, the kill came too late to check the reminders: start again.
+   List the alarms again: they are all still there, and so is the marker. Then launch flust. It is as new, with no alarm left in the list, and never shows part of the data. If no alarm was left before the launch, the kill came too late to check the reminders: start again.
 
 4. With the filter on, erase everything, and change the font size in the system settings at once: flust ends on the onboarding, and a journey started then is still there after a restart.
 
