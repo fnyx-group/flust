@@ -136,6 +136,7 @@
     "libexpo-modules-worklets.so": ["npm:expo-modules-core"],
     "libexpo-sqlite.so": ["npm:expo-sqlite", "native:sqlcipher", "native:sqlite", "native:openssl"],
     "libfbjni.so": ["maven:com.facebook.fbjni:fbjni"],
+    "libflustargon2id.so": [],
     "libgesturehandler.so": ["npm:react-native-gesture-handler"],
     "libgifimage.so": ["maven:com.facebook.fresco:animated-gif", "native:giflib"],
     "libhermestooling.so": ["maven:com.facebook.hermes:hermes-android"],

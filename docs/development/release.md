@@ -64,7 +64,7 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - The error log, on both platforms: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under its own random 256-bit key, kept like the database key. The cipher is Android's, or Apple's CryptoKit ([0029](../decisions/0029-local-error-log.md)).
 - On Android, the filter's settings: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under a key of their own in the Android Keystore (`FilterConfigStore.kt`).
 - On Android, the lookups sent to the resolvers: DNS over TLS through Android's TLS, version 1.2 or 1.3 only, with Android's default cipher suites. Only the certificate authorities that ship with Android are trusted, never those added by the user. The certificate must name the resolver. No certificate is pinned (`ResolverTransport.kt`, `SystemTrust.kt`).
-- From V0.3, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
+- From V0.3, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), which uses BLAKE2b, by OpenSSL's `libcrypto.so` on Android and by a library still to choose on iOS; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
 - Random numbers come from the system, with one exception: on Android, SQLCipher's IVs and salt come from OpenSSL's random generator.
 - On iOS, everything above is Apple's until V0.3: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. From V0.3, the Argon2id code is not.
 - The iOS filter adds no cryptography of our own. [0057](../decisions/0057-ios-content-filter.md#storage-and-cryptography) lists what would change that.
@@ -74,7 +74,7 @@ Also in the app, but protecting no data:
 - SHA-256 of the domain names in the Android filter's lists, cut to 8 bytes, to look names up.
 - MD5 on Android, to check the font files in the cache (expo-asset).
 - The `androidxBiometric` key, AES-CBC, which the AndroidX biometric library creates in the Keystore on Android 10 to test for strong biometrics. flust encrypts nothing with it.
-- The algorithms in OpenSSL's `libcrypto.so` that SQLCipher, and so flust, never calls.
+- The algorithms in OpenSSL's `libcrypto.so` that neither SQLCipher nor the backup call.
 - On Android, the format of the video journal, which is kept as an idea: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, which would be kept in the database, with Android's cipher. The code is in the app, but no video is recorded while the journal is not built ([0053](../decisions/0053-video-journal-encryption.md)).
 
 The readable export of V0.3 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
@@ -214,7 +214,7 @@ On Android, SQLCipher runs on an OpenSSL that flust builds from source ([0058](.
 
 To move to a new 3.5 release:
 
-1. Read [its flaws](https://openssl-library.org/news/vulnerabilities-3.5/). One rated high or critical: the work starts the same day, and the fix ships in the next few days. A lower one: read within a week, shipped in the next release, or sooner if it touches what SQLCipher uses.
+1. Read [its flaws](https://openssl-library.org/news/vulnerabilities-3.5/). One rated high or critical: the work starts the same day, and the fix ships in the next few days. A lower one: read within a week, shipped in the next release, or sooner if it touches what SQLCipher or the backup use.
 2. In `scripts/openssl.sh`, change `OPENSSL_VERSION`, set `OPENSSL_REVISION` to 1, take `OPENSSL_SOURCE_SHA256` from the release page, and set `OPENSSL_SOURCE_DATE_EPOCH` to the release date.
 3. Check the signature and build. It prints the new hashes: write them in `scripts/openssl.sh`.
 
@@ -223,7 +223,7 @@ To move to a new 3.5 release:
    A signature refused means the source is not the one OpenSSL signed, or that OpenSSL changed its key: check the key at [openssl-library.org](https://openssl-library.org/source/) before changing the pin.
 
 4. Run `scripts/build-openssl.sh`, build the release APK, and run `scripts/update-licenses.sh` for the new version in the notices.
-5. Install the new APK over the previous release with data, and check that it opens and that a note saves ([Manual checklist](manual-checklist.md)).
+5. Install the new APK over the previous release with data, and check that it opens and that a note saves ([Manual checklist](manual-checklist.md)). Run `scripts/argon2-check.sh` on an ARM phone: the backup's key must not change ([0054](../decisions/0054-encrypted-backup.md)).
 6. CI builds it again and must find the same hash.
 
 When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION` and start at step 3.

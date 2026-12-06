@@ -27,13 +27,34 @@ const linkFiles = new Set([
 ]);
 
 const scannedFolders = ['src', 'test', 'plugins', 'modules'];
-const ignoredFolders = new Set(['node_modules', 'build', '.gradle', '.kotlin', 'Pods']);
-const scannedSource = /\.(tsx?|jsx?|mjs|cjs|kt|swift)$/;
-const unscannedNativeSource = /\.(java|m|mm|c|cc|cpp|h|hpp)$/;
+const ignoredFolders = new Set(['node_modules', 'build', '.gradle', '.kotlin', '.cxx', 'Pods']);
+const scannedSource = /\.(tsx?|jsx?|mjs|cjs|kt|swift|c|h)$/;
+const nativeSource = /\.(kt|swift|c|h)$/;
+const unscannedNativeSource = /\.(java|m|mm|cc|cpp|hpp)$/;
 
-// Native APIs that open connections. Kotlin and Swift are searched as text, comments removed:
+// The C of flust calls OpenSSL for Argon2id only (docs/decisions/0054-encrypted-backup.md): no
+// socket, name lookup, TLS or HTTP, from libc or from OpenSSL.
+const cNetworkApis: readonly RegExp[] = [
+  /\bsys\/socket\.h\b/,
+  /\bnetinet\//,
+  /\barpa\/inet\.h\b/,
+  /\bnetdb\.h\b/,
+  /\bsocket\s*\(/,
+  /\bconnect\s*\(/,
+  /\bgetaddrinfo\b/,
+  /\bgethostbyname\w*/,
+  /\bcurl\//,
+  /\bopenssl\/(ssl|http|ocsp|ct|ts)\.h\b/,
+  /\bSSL_\w+/,
+  /\bBIO_(new_connect|new_accept|s_connect|s_accept|s_socket|s_datagram)\b/,
+  /\bOSSL_HTTP_\w+/,
+];
+
+// Native APIs that open connections. Kotlin, Swift and C are searched as text, comments removed:
 // any match, including an import, fails the test.
 const nativeNetworkApis: Record<string, readonly RegExp[]> = {
+  '.c': cNetworkApis,
+  '.h': cNetworkApis,
   '.kt': [
     /\bjava\.net\b/,
     /\bjavax\.net\b/,
@@ -158,7 +179,12 @@ function urlLiterals(file: string, source: string): string[] {
   });
 }
 
-function blockCommentEnd(source: string, start: number): number {
+// Kotlin and Swift nest block comments; C ends one at the first `*/`.
+function blockCommentEnd(source: string, start: number, nested: boolean): number {
+  if (!nested) {
+    const end = source.indexOf('*/', start + 2);
+    return end === -1 ? source.length : end + 2;
+  }
   let depth = 0;
   let i = start;
   do {
@@ -190,7 +216,7 @@ function stringEnd(source: string, start: number): number {
 
 // Kotlin and Swift nest block comments, and a string such as a URL may hold `//`: a regex would
 // cut the code that follows it.
-function withoutComments(source: string): string {
+function withoutComments(source: string, nested: boolean): string {
   let code = '';
   let i = 0;
   while (i < source.length) {
@@ -198,7 +224,7 @@ function withoutComments(source: string): string {
       const lineEnd = source.indexOf('\n', i);
       i = lineEnd === -1 ? source.length : lineEnd;
     } else if (source.startsWith('/*', i)) {
-      i = blockCommentEnd(source, i);
+      i = blockCommentEnd(source, i, nested);
       code += ' ';
     } else if (source[i] === '"' || source[i] === "'") {
       const end = stringEnd(source, i);
@@ -212,9 +238,14 @@ function withoutComments(source: string): string {
   return code;
 }
 
+// The code of a native file, comments removed by the rules of its language.
+function nativeCode(file: string, source: string): string {
+  return withoutComments(source, !/\.[ch]$/.test(file));
+}
+
 function nativeReferences(file: string, source: string): string[] {
   const patterns = nativeNetworkApis[path.extname(file)] ?? [];
-  const code = withoutComments(source);
+  const code = nativeCode(file, source);
   return patterns.flatMap((pattern) => {
     const match = new RegExp(pattern.source, 'g');
     return [...code.matchAll(match)].map((found) => `${file} ${found[0]}`);
@@ -231,17 +262,18 @@ function disallowedNativeReferences(file: string, source: string): string[] {
 
 function references(file: string): string[] {
   const source = fs.readFileSync(path.join(root, file), 'utf8');
-  if (/\.(kt|swift)$/.test(file)) return disallowedNativeReferences(file, source);
+  if (nativeSource.test(file)) return disallowedNativeReferences(file, source);
   const urls = isAppCode(file) && !linkFiles.has(file) ? urlLiterals(file, source) : [];
   return [...scriptReferences(file, source), ...urls];
 }
 
 describe('source files', () => {
-  it('scan TypeScript, Kotlin and Swift', () => {
+  it('scan TypeScript, Kotlin, Swift and C', () => {
     const files = sourceFiles();
     expect(files).toContain('app.config.ts');
     expect(files.some((file) => file.endsWith('.kt'))).toBe(true);
     expect(files.some((file) => file.endsWith('.swift'))).toBe(true);
+    expect(files).toContain('modules/flust-backup/android/src/main/cpp/argon2id.c');
   });
 
   it('include no native language the scan cannot read', () => {
@@ -270,7 +302,7 @@ describe('the Android filter', () => {
   it('opens sockets in ResolverTransport.kt alone', () => {
     const opening = sources.filter((file) =>
       /\b(Socket|SSLSocket|SocketFactory|DatagramSocket|SocketChannel)\b/.test(
-        withoutComments(fs.readFileSync(path.join(root, file), 'utf8')),
+        nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8')),
       ),
     );
     expect(opening).toEqual([`${filterSource}ResolverTransport.kt`]);
@@ -278,7 +310,7 @@ describe('the Android filter', () => {
 
   it('builds the resolver endpoints in Resolvers.kt alone', () => {
     const building = sources.filter((file) =>
-      /\bResolverEndpoint\(/.test(withoutComments(fs.readFileSync(path.join(root, file), 'utf8'))),
+      /\bResolverEndpoint\(/.test(nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8'))),
     );
     expect(building.sort()).toEqual([
       `${filterSource}ResolverTransport.kt`,
@@ -294,7 +326,7 @@ describe('the Android filter', () => {
         file.endsWith('.kt') &&
         !file.includes('/src/test/') &&
         /\bandroid\.util\.Log\b|\bLog\.(v|d|i|w|e|wtf)\(/.test(
-          withoutComments(fs.readFileSync(path.join(root, file), 'utf8')),
+          nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8')),
         ),
     );
     expect(logging).toEqual([`${filterSource}FilterLog.kt`]);
@@ -367,5 +399,19 @@ describe('the scan', () => {
       'a.swift URLSession',
     ]);
     expect(nativeReferences('a.kt', '/* a /* b */ java.net */ val x = 1')).toEqual([]);
+  });
+
+  it('finds C network APIs outside comments, which C does not nest', () => {
+    expect(
+      nativeReferences('a.c', '#include <sys/socket.h>\nint s = socket (AF_INET, 1, 0);'),
+    ).toEqual(['a.c sys/socket.h', 'a.c socket (']);
+    expect(
+      nativeReferences('a.h', '#include <openssl/ssl.h>\nSSL_CTX *c = SSL_CTX_new(m);'),
+    ).toEqual(['a.h openssl/ssl.h', 'a.h SSL_CTX', 'a.h SSL_CTX_new']);
+    expect(nativeReferences('a.c', '// getaddrinfo\n/* connect(fd) */ int x = 1;')).toEqual([]);
+    expect(nativeReferences('a.c', '/* a /* b */ connect(fd, a, n); */')).toEqual(['a.c connect(']);
+    expect(
+      nativeReferences('a.c', '#include <openssl/kdf.h>\nEVP_KDF_fetch(NULL, "ARGON2ID", NULL);'),
+    ).toEqual([]);
   });
 });

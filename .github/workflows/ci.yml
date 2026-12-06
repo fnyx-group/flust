@@ -62,8 +62,8 @@ jobs:
   kotlin:
     # ktlint on the Kotlin sources, then the Kotlin modules' tests that need no Android SDK: wall
     # time conversion, rescheduling and the cases shared with the JS tests; the filter's packets,
-    # DNS, lists, policy and TLS; the video format. Also the Gradle script that picks the release
-    # signing key.
+    # DNS, lists, policy and TLS; the video format; the backup format. Also the Gradle script that
+    # picks the release signing key.
     name: kotlin
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -94,6 +94,8 @@ jobs:
       - run: gradle --project-dir modules/flust-filter/jvm-test test
 
       - run: gradle --project-dir modules/flust-video/jvm-test test
+
+      - run: gradle --project-dir modules/flust-backup/jvm-test test
 
       - run: gradle --project-dir plugins/jvm-test test
 

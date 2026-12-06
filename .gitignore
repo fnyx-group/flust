@@ -55,6 +55,7 @@ example
 # test coverage
 coverage/
 modules/*/android/build/
+modules/*/android/.cxx/
 modules/*/jvm-test/build/
 modules/*/jvm-test/.gradle/
 modules/*/jvm-test/.kotlin/

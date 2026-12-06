@@ -60,7 +60,7 @@ jobs:
       # Compiled from scratch, in the Gradle process, so that CodeQL sees every Kotlin compilation.
       - if: matrix.build-mode == 'manual'
         run: |
-          for project in modules/flust-reminders/jvm-test modules/flust-filter/jvm-test modules/flust-video/jvm-test; do
+          for project in modules/flust-reminders/jvm-test modules/flust-filter/jvm-test modules/flust-video/jvm-test modules/flust-backup/jvm-test; do
             gradle --project-dir "$project" --no-daemon --no-build-cache --rerun-tasks \
               -Pkotlin.compiler.execution.strategy=in-process compileKotlin
           done

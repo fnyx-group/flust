@@ -1,0 +1,6 @@
+{
+  "name": "flust-backup",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The encrypted backup on Android: Argon2id from the OpenSSL that flust ships."
+}
