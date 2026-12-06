@@ -6,33 +6,62 @@ import { canOpenReport } from '@/features/errors/report-access';
 import { authenticate, deviceSecurity } from '@/features/lock/local-auth';
 import { EraseView } from '@/features/settings/erase-view';
 import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
-import { EraseFailedScreen } from '@/features/storage/erase-failed-screen';
 import type { EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { Button } from '@/ui/button';
 import { MessageScreen } from '@/ui/message-screen';
 
-type SafeModeView = 'choices' | 'report' | 'erase' | 'erasing' | 'erase-failed';
+type SafeModeView = 'choices' | 'report' | 'erase' | 'erasing';
+
+const REASONS = {
+  launch: 'errors.safeMode.stopped',
+  unfinished: 'errors.safeMode.eraseUnfinished',
+  unchecked: 'errors.safeMode.eraseUnchecked',
+} as const;
 
 type SafeModeScreenProps = {
+  // Why it opened: launches that never reached a screen, an erase that did not finish, or one that
+  // could not be looked for.
+  reason: keyof typeof REASONS;
   onRetry: () => void;
+  // Told before any other choice opens, so that a slow "Try again" does not close it.
+  onNavigate?: () => void;
   onErased: () => void;
+  // "Try again" opens the app only if no erase is unfinished, so a failed one leaves this screen.
+  onEraseFailed: () => void;
 };
 
 // Opens neither storage nor the session, and shows no data, so it sits outside the lock: the lock
 // settings live in the database that may be what fails. The error report asks for the phone's
 // own check first; erasing does not, since uninstalling erases the same data. See
 // docs/decisions/0028-error-boundaries-and-safe-mode.md.
-export function SafeModeScreen({ onRetry, onErased }: SafeModeScreenProps) {
+export function SafeModeScreen({
+  reason,
+  onRetry,
+  onNavigate,
+  onErased,
+  onEraseFailed,
+}: SafeModeScreenProps) {
   const { t } = useTranslation();
   const [view, setView] = useState<SafeModeView>('choices');
   const [checking, setChecking] = useState(false);
   const [reportRefused, setReportRefused] = useState(false);
   const [eraseFlow] = useState(() =>
-    createAppEraseFlow((step: EraseStep) => (step === 'erased' ? onErased() : setView(step))),
+    createAppEraseFlow((step: EraseStep) => {
+      if (step === 'erased') onErased();
+      else if (step === 'erase-failed') onEraseFailed();
+      else setView(step);
+    }),
   );
 
+  function navigate(next: SafeModeView) {
+    onNavigate?.();
+    setView(next);
+  }
+
   async function openReport() {
+    // Before the phone's own check, which the app must not open under.
+    onNavigate?.();
     setChecking(true);
     setReportRefused(false);
     const allowed = await canOpenReport({
@@ -50,23 +79,21 @@ export function SafeModeScreen({ onRetry, onErased }: SafeModeScreenProps) {
 
   switch (view) {
     case 'report':
-      return <ErrorReportView onBack={() => setView('choices')} />;
+      return <ErrorReportView onBack={() => navigate('choices')} />;
     case 'erase':
       return (
         <EraseView
-          onBack={() => setView('choices')}
+          onBack={() => navigate('choices')}
           onErase={() => void eraseFlow.eraseWithoutStorage()}
         />
       );
     case 'erasing':
       return <ErasingScreen />;
-    case 'erase-failed':
-      return <EraseFailedScreen onRetry={() => void eraseFlow.eraseWithoutStorage()} />;
     case 'choices':
       return (
         <MessageScreen
           title={t('errors.safeMode.title')}
-          paragraphs={[t('errors.safeMode.stopped')]}
+          paragraphs={[t(REASONS[reason])]}
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
           actions={
             <>
@@ -81,7 +108,7 @@ export function SafeModeScreen({ onRetry, onErased }: SafeModeScreenProps) {
               <Button
                 variant="plain"
                 label={t('errors.safeMode.erase')}
-                onPress={() => setView('erase')}
+                onPress={() => navigate('erase')}
               />
             </>
           }

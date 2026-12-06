@@ -162,15 +162,16 @@ Notification text is always neutral and never reveals what the app is about.
 
 There is no remote crash reporting. Errors go to a local, encrypted log without personal data: no message, no user content. The person can read the report and share it through the share sheet; nothing is ever sent by flust. See [0028](../decisions/0028-error-boundaries-and-safe-mode.md) and [0029](../decisions/0029-local-error-log.md).
 
-| Case                                       | Expected behavior                                                                                                                                                                                                               |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Error in a screen                          | That screen shows a calm message with "Try again" and "Back to home". The tab bar and the other screens keep working.                                                                                                           |
-| Error in the gates (storage, lock)         | A root message offers "Try again". It shows no data.                                                                                                                                                                            |
-| Two launches in a row stop before a screen | The app starts in safe mode, which offers to try again, to see and share the error report, or to erase everything. It shows no data. The report asks for the phone's authentication first, unless the phone has no screen lock. |
-| Error report shared                        | The report screen shows the exact text first. It holds times, screens, error types, codes and code locations, never user content.                                                                                               |
-| Keystore not readable yet                  | Errors are kept in memory and written to the log once the key can be read.                                                                                                                                                      |
-| Everything erased                          | The error log, its key and the launch counter are erased with the rest.                                                                                                                                                         |
-| Corrupted settings                         | Settings fall back to their defaults. User data is not affected.                                                                                                                                                                |
+| Case                                                | Expected behavior                                                                                                                                                                                                               |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Error in a screen                                   | That screen shows a calm message with "Try again" and "Back to home". The tab bar and the other screens keep working.                                                                                                           |
+| Error in the gates (storage, lock)                  | A root message offers "Try again". It shows no data.                                                                                                                                                                            |
+| Two launches in a row stop before a screen          | The app starts in safe mode, which offers to try again, to see and share the error report, or to erase everything. It shows no data. The report asks for the phone's authentication first, unless the phone has no screen lock. |
+| An erase cannot be finished or looked for at launch | Nothing opens. The app offers to try again, or safe mode, whose "Try again" opens the app only once no erase is left to finish.                                                                                                 |
+| Error report shared                                 | The report screen shows the exact text first. It holds times, screens, error types, codes and code locations, never user content.                                                                                               |
+| Keystore not readable yet                           | Errors are kept in memory and written to the log once the key can be read.                                                                                                                                                      |
+| Everything erased                                   | The error log, its key and the launch counter are erased with the rest.                                                                                                                                                         |
+| Corrupted settings                                  | Settings fall back to their defaults. User data is not affected.                                                                                                                                                                |
 
 ## Later versions
 
@@ -194,6 +195,11 @@ There is no remote crash reporting. Errors go to a local, encrypted log without 
 | Call during recording         | Recording stops and what was recorded is kept, encrypted.                             |
 | flust leaves the foreground   | Recording stops and what was recorded is kept, encrypted.                             |
 | Crash during recording        | At the next launch, the good part of the video is kept, and marked as interrupted.    |
+| Video file gone               | The video is shown as missing, and can be deleted.                                    |
+| Video from a newer flust      | It stays in the list and is never shown as damaged. flust refuses to open it.         |
+| Database that does not open   | No video file is deleted.                                                             |
+| Erase cut short (Android)     | The next launch finishes it before opening anything, then shows the app as new.       |
+| Erase while a video records   | Everything is erased, even if the recorder does not stop.                             |
 | No video marked as a good day | The emergency screen does not show the video button.                                  |
 | App locked                    | No video is shown before the lock is passed.                                          |
 

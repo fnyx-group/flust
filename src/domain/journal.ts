@@ -209,11 +209,11 @@ function isNoteId(value: unknown): value is NoteId {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
-function isDay(value: unknown): value is number {
+export function isDay(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value);
 }
 
-function isOffset(value: unknown): value is number {
+export function isOffset(value: unknown): value is number {
   return (
     typeof value === 'number' && Number.isInteger(value) && Math.abs(value) <= MAX_OFFSET_MINUTES
   );

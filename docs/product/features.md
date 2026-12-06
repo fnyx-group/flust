@@ -82,7 +82,7 @@ The settings show only what works in this version:
 - "Verrouillage": the method, "Désactivé" or "En pause".
 - "Langue": the device language, French or English, applied at once and stored.
 - "À propos": the version, the MPL-2.0 license, links to the website and the source code, the privacy promise in one line, and the error report.
-- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding.
+- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
 On Android, the filter has its row in the settings, with its state.
 
@@ -124,7 +124,7 @@ Buttons open the phone app or the messages app with the number filled in. flust 
 
 ### Errors and safe mode
 
-A screen that fails shows a calm message with a retry and a way home, without any data from the failed state. After two launches in a row that stop before the first screen, flust opens in safe mode: try again, see and share the error report, or erase everything.
+A screen that fails shows a calm message with a retry and a way home, without any data from the failed state. After two launches in a row that stop before the first screen, flust opens in safe mode: try again, see and share the error report, or erase everything. Safe mode is also offered when an erase cannot be finished, or cannot be looked for, at launch. "Try again" then opens the app only once no erase is left to finish.
 
 Errors go to a local, encrypted error report: the last 50, with their time, screen, error type and place in the code, never their message or any user content. "Rapport d'erreurs" in About, and safe mode, show the exact text before the share sheet opens. flust never sends it. See [0028](../decisions/0028-error-boundaries-and-safe-mode.md) and [0029](../decisions/0029-local-error-log.md).
 

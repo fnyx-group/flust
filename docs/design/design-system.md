@@ -337,6 +337,8 @@ A screen that fails to render is replaced by a message screen, built like the st
 
 After two launches in a row that stopped before the first screen, a message screen: "Mode sans échec", what happened and that the data was neither opened nor changed, then what can be done (16/400, secondary text). At the bottom: "Réessayer" (primary), "Voir le rapport d'erreurs" (secondary button) and "Tout effacer" (text button). The report first asks for the phone's own authentication, unless the phone has no screen lock, then opens the error report screen, its back button returning to safe mode. If the phone does not confirm, a line in text color above the buttons says the report stays closed. "Tout effacer" opens the erase screen and its confirmation sheet, as from the settings.
 
+At a launch, the message screens for an erase that did not finish, and for one that could not be looked for, also offer "Ouvrir le mode sans échec" (text button), under "Réessayer" (primary). Safe mode then says which of the two happened, and that some data may still be here or that the data was not opened. It never says that the data was not changed. An erase that fails in safe mode leads to the first of these screens.
+
 ## Help
 
 A screen pushed over the others: the back button and "Besoin d'aide" title, then, scrolling, with 24 points between blocks:

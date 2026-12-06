@@ -1,5 +1,5 @@
 // Runs the video format's plain Kotlin tests on the JVM, without the Android SDK: the chunks, their
-// encryption and the recovery of a recording cut short use only the JDK. CI runs it
+// encryption, the recovery of a recording cut short and the folder of the videos use only the JDK. CI runs it
 // (.github/workflows/ci.yml).
 plugins {
   kotlin("jvm") version "2.2.0"
@@ -21,7 +21,9 @@ kotlin {
         "**/ChunkReader.kt",
         "**/ChunkSource.kt",
         "**/ChunkWriter.kt",
+        "**/EraseMarker.kt",
         "**/VideoCipher.kt",
+        "**/VideoFiles.kt",
         "**/VideoFormat.kt",
         "**/VideoRecovery.kt",
       )

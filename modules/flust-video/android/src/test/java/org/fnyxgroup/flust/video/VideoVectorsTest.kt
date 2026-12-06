@@ -17,7 +17,7 @@ class VideoVectorsTest {
   fun sealsAndOpensEveryChunkAsTheVectors() {
     for ((_, number, last, nonce, length, stored) in vectors("chunk")) {
       val plain = video(length.toInt())
-      val sealed = VideoCipher(KEY, ID, CountingRandom(nonce.toInt()))
+      val sealed = VideoCipher(VERSION, KEY, ID, CountingRandom(nonce.toInt()))
         .seal(number.toLong(), last == "1", plain, plain.size)
       assertEquals(stored, sealed.hex())
       assertArrayEquals(plain, cipher().open(number.toLong(), last == "1", sealed))
@@ -27,7 +27,7 @@ class VideoVectorsTest {
   @Test
   fun writesEveryFileAsTheVectors() {
     for ((_, length, storedLength, hash) in vectors("file")) {
-      val stored = store(video(length.toInt()), VideoCipher(KEY, ID, CountingRandom()))
+      val stored = store(video(length.toInt()), VideoCipher(VERSION, KEY, ID, CountingRandom()))
       assertEquals(storedLength.toInt(), stored.size)
       assertEquals(hash, MessageDigest.getInstance("SHA-256").digest(stored).hex())
     }

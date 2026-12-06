@@ -16,8 +16,8 @@ import javax.crypto.CipherSpi
 class VideoCipherTest {
   @Test
   fun refusesAKeyOrAnIdentifierOfAnotherSize() {
-    assertThrows(IllegalArgumentException::class.java) { VideoCipher(ByteArray(16), ID) }
-    assertThrows(IllegalArgumentException::class.java) { VideoCipher(KEY, ByteArray(15)) }
+    assertThrows(IllegalArgumentException::class.java) { VideoCipher(VERSION, ByteArray(16), ID) }
+    assertThrows(IllegalArgumentException::class.java) { VideoCipher(VERSION, KEY, ByteArray(15)) }
   }
 
   @Test
@@ -36,7 +36,7 @@ class VideoCipherTest {
   @Test
   fun keepsItsOwnCopyOfTheIdentifier() {
     val id = ID.copyOf()
-    val cipher = VideoCipher(KEY, id)
+    val cipher = VideoCipher(VERSION, KEY, id)
     id.fill(0)
     val sealed = cipher.seal(0, last = true, video(10), 10)
     assertNull(cipher(id = id).open(0, last = true, sealed))
