@@ -77,7 +77,7 @@ The ranks tab shows the current rank with its emblem, circle and the days left t
 
 ## After Free soul
 
-This section describes a planned evolution, not implemented yet. It is planned for V0.4 (see [Features](features.md)).
+This section describes a planned evolution, not implemented yet. It is planned for V0.3 (see [Features](features.md)).
 
 Once Free soul is unlocked, every additional 365 total clean days adds a yearly seal to the rank. The rank then reads "Âme libre, an II" at 730 total clean days, "Âme libre, an III" at 1095, and so on. The year is shown in Roman numerals on screen and spoken as a number by screen readers, such as "Âme libre, an 2".
 
