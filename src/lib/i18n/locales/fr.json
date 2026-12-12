@@ -217,7 +217,35 @@
     "reminders": "Rappels",
     "lock": "Verrouillage",
     "help": "Besoin d'aide",
-    "filter": "Filtre"
+    "filter": "Filtre",
+    "backup": "Sauvegarde"
+  },
+  "backup": {
+    "back": "Retour",
+    "title": "Sauvegarde",
+    "what": "Ton parcours, ton journal et tes réglages sont copiés dans un fichier chiffré. Il te permet de tout retrouver sur un autre téléphone.",
+    "noRecovery": "Si tu oublies ta phrase de passe, personne ne pourra ouvrir la sauvegarde, pas même flust.",
+    "passphrase": "Phrase de passe",
+    "confirmation": "Confirme la phrase de passe",
+    "rule": "Au moins 12 caractères. Plusieurs mots faciles à retenir protègent mieux le fichier.",
+    "missing_one": "Encore {{count}} caractère.",
+    "missing_other": "Encore {{count}} caractères.",
+    "different": "Les deux phrases ne sont pas identiques.",
+    "show": "Afficher la phrase",
+    "hide": "Masquer la phrase",
+    "save": "Choisir un dossier et sauvegarder",
+    "saving": "Sauvegarde en cours",
+    "cancel": "Annuler",
+    "notConfirmed": "Non confirmé. Aucune sauvegarde n'a été faite.",
+    "encryptionFailed": "Le chiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
+    "failed": "La sauvegarde n'a pas pu être enregistrée. Réessaie, ou choisis un autre dossier.",
+    "saved": {
+      "title": "Sauvegarde enregistrée",
+      "file": "Le fichier {{name}} est dans le dossier choisi.",
+      "unnamed": "La sauvegarde est dans le dossier choisi.",
+      "keep": "Garde ta phrase de passe en lieu sûr. Sans elle, le fichier ne s'ouvre pas.",
+      "done": "Terminé"
+    }
   },
   "about": {
     "title": "À propos",

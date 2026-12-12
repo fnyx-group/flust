@@ -195,6 +195,18 @@ On an ARM phone, with USB debugging on, and on every release that changes OpenSS
 
 1. `scripts/argon2-check.sh` passes its three vectors and prints the time of five derivations of a backup key, on one thread then on four. Write down the phone, its Android version and the times ([0054](../decisions/0054-encrypted-backup.md)).
 
+### Backup
+
+With the development build, on the emulator or a phone, with test data:
+
+1. Settings, Sauvegarde. With an 11 character passphrase the button stays disabled and the line reads "Encore 1 caractère.". With a confirmation that differs, a line says the two are not the same.
+2. With the app lock on, "Choisir un dossier et sauvegarder" asks for the phone's code first. Cancel: "Non confirmé" shows and no file is written. Try again with the code.
+3. In the picker, open Documents, then close the picker without choosing: the screen comes back with its fields and no line.
+4. Choose Documents and allow: "Sauvegarde enregistrée" names `flust-AAAA-MM-JJ.flustbackup`. A second backup the same day is named `flust-AAAA-MM-JJ (1).flustbackup`, and the screen says so.
+5. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the low mood day, the reminders and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+6. On the production APK, steps 3 and 4 again: R8 renames the class whose name gives the picker's cancel code, so closing the picker must still bring the screen back with no line.
+7. Delete the test files from Documents.
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.
