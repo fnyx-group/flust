@@ -283,7 +283,7 @@ A tab screen, scrolling, with 16 points between blocks: the "Réglages" screen t
 1. "Raisons et plans" (violet sparkle), with the number of plans ("2 plans"); "Rappels" (gold bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (teal lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Langue" (violet globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself.
    On Android, "Filtre" (violet shield) follows, with "Activé", "Désactivé" or "Inactif", which opens the filter screen.
 2. "Besoin d'aide" (teal heart), which opens the help screen, and "À propos" (grey info).
-3. On Android, "Sauvegarde" (violet document), which opens the backup screen, then "Tout effacer", in red with a red trash tile, which opens the erase screen.
+3. On Android, "Sauvegarde" (violet document), which opens the backup screen, "Restaurer une sauvegarde" (violet document), which opens the restore screen, then "Tout effacer", in red with a red trash tile, which opens the erase screen.
 
 At the end, a teal lock and a line in body text and secondary color: "flust 0.1.0", with the version from the app config.
 
@@ -376,6 +376,16 @@ A screen pushed over the tabs: the back button and "Tout effacer" title, then, s
 
 At the bottom, "Effacer mes données" (red button with dark text) and "Annuler" (text button), which goes back. The red button opens a sheet, "Effacer définitivement ?", with "Annuler" (primary) and "Tout effacer" (red text button). While erasing, and until the app has opened again, a screen shows "Effacement en cours" (screen title). Once erased, the onboarding welcome screen appears and, once it shows, screen readers hear "Tes données ont été effacées." If erasing fails, a message screen offers to try again, which erases again.
 
+## Restore
+
+A screen pushed over the welcome screen or the tabs, Android only until iOS has an Argon2id: the back button and "Restaurer une sauvegarde" title, then, scrolling above the keyboard:
+
+1. "Choisis un fichier de sauvegarde flust, puis donne sa phrase de passe. Ton parcours, ton journal et tes réglages reviennent tels qu'ils étaient." (16/400, text color).
+2. From the settings only, a card with a red border, a red trash tile and "Tout ce qui est sur ce téléphone sera remplacé par la sauvegarde. Ce qui n'y est pas sera perdu." (16/700).
+3. Once a file is chosen, a violet document tile with "Fichier choisi. Donne la phrase de passe de cette sauvegarde.", the field "Phrase de passe", "Afficher la phrase" (secondary button) and "Choisir un autre fichier" (text button).
+
+At the bottom, "Choisir le fichier" (primary), which opens the system's "open" dialog, after the phone's check when the app lock is on and a journey exists. Once a file is chosen, it becomes "Restaurer", red from the settings, primary from the welcome screen, enabled once the field is not empty. From the settings, it opens a sheet, "Remplacer tes données ?", with "Annuler" (primary) and "Remplacer" (red text button). "Annuler" (text button) goes back. While the file is read or restored, the button reads "Lecture du fichier" or "Restauration en cours", the buttons that choose a file, restore, cancel or go back are disabled, and the system's back waits. A line above the buttons, announced when it appears, says why a restore did not happen, and that nothing was changed. Once the data is checked, a screen shows "Restauration en cours" (screen title) until the app opens again on home.
+
 ## Reminders
 
 A screen pushed over the tabs: the back button and "Rappels" title, then, scrolling, with 32 points between blocks:
@@ -437,7 +447,7 @@ The boards are drawn at 390 points wide.
 
 ![Onboarding, start](screens/onboarding-5.png)
 
-The welcome screen shows the brand lockup and the language pill at the top, then the first emblem of each circle in its color, the title and the promise. It scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side. Reasons are chosen as violet chips and risk moments as gold ones. The plan step uses the plan editor. The start step shows "Point de départ" (section label, accent text) over its segmented control, and "Protection" (section label, teal) over a switch row for the lock (teal lock tile) and one for the evening check-in reminder (gold bell tile, "Un rappel discret à 21 h"), both off. Its subtitle reads "Choisis ton point de départ.", and its footer "Tu pourras tout changer dans les réglages."
+The welcome screen shows the brand lockup and the language pill at the top, then the first emblem of each circle in its color, the title and the promise. At the bottom, "Commencer" (primary), then on Android "Restaurer une sauvegarde" (text button), which opens the restore screen. It scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side. Reasons are chosen as violet chips and risk moments as gold ones. The plan step uses the plan editor. The start step shows "Point de départ" (section label, accent text) over its segmented control, and "Protection" (section label, teal) over a switch row for the lock (teal lock tile) and one for the evening check-in reminder (gold bell tile, "Un rappel discret à 21 h"), both off. Its subtitle reads "Choisis ton point de départ.", and its footer "Tu pourras tout changer dans les réglages."
 
 On Android, a filter step comes before the start, with the progress out of five: "Un filtre pour tout le téléphone", a subtitle, "Ce que fait le filtre" (section label, violet) over a card holding what it blocks and the disclosure in full (16/400, text color), and a line under it saying it can wait. At the bottom, "Accepter et activer" (primary), which opens Android's VPN dialog, and "Plus tard" (text button). Once on, the line reads "Le filtre est activé." and the primary button becomes "Continuer".
 
@@ -512,6 +522,10 @@ On Android, a filter step comes before the start, with the progress out of five:
 ### Backup
 
 ![Backup](screens/backup.png)
+
+### Restore
+
+![Restore](screens/restore.png)
 
 ### Erase everything
 

@@ -218,7 +218,8 @@
     "lock": "Verrouillage",
     "help": "Besoin d'aide",
     "filter": "Filtre",
-    "backup": "Sauvegarde"
+    "backup": "Sauvegarde",
+    "restore": "Restaurer une sauvegarde"
   },
   "backup": {
     "back": "Retour",
@@ -245,6 +246,37 @@
       "unnamed": "La sauvegarde est dans le dossier choisi.",
       "keep": "Garde ta phrase de passe en lieu sûr. Sans elle, le fichier ne s'ouvre pas.",
       "done": "Terminé"
+    }
+  },
+  "restore": {
+    "back": "Retour",
+    "title": "Restaurer une sauvegarde",
+    "what": "Choisis un fichier de sauvegarde flust, puis donne sa phrase de passe. Ton parcours, ton journal et tes réglages reviennent tels qu'ils étaient.",
+    "replaces": "Tout ce qui est sur ce téléphone sera remplacé par la sauvegarde. Ce qui n'y est pas sera perdu.",
+    "choose": "Choisir le fichier",
+    "reading": "Lecture du fichier",
+    "chosen": "Fichier choisi. Donne la phrase de passe de cette sauvegarde.",
+    "another": "Choisir un autre fichier",
+    "passphrase": "Phrase de passe",
+    "show": "Afficher la phrase",
+    "hide": "Masquer la phrase",
+    "restore": "Restaurer",
+    "restoringButton": "Restauration en cours",
+    "cancel": "Annuler",
+    "restoring": "Restauration en cours",
+    "notConfirmed": "Non confirmé. Rien n'a été changé.",
+    "notABackup": "Ce fichier n'est pas une sauvegarde flust.",
+    "tooNew": "Cette sauvegarde vient d'une version plus récente de flust. Mets flust à jour, puis réessaie.",
+    "unknownFile": "Ce fichier n'est pas une sauvegarde flust, ou il vient d'une version plus récente de flust. Rien n'a été changé.",
+    "wrongPassphrase": "La phrase de passe ne correspond pas, ou le fichier est abîmé. Rien n'a été changé.",
+    "decryptionFailed": "Le déchiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
+    "refused": "Cette sauvegarde ne peut pas être relue par flust. Rien n'a été changé.",
+    "failed": "La restauration n'a pas abouti. Rien n'a été changé. Réessaie.",
+    "confirm": {
+      "title": "Remplacer tes données ?",
+      "message": "Ton parcours, ton journal et tes réglages actuels seront remplacés par ceux de la sauvegarde. Cela ne peut pas être annulé.",
+      "cancel": "Annuler",
+      "restore": "Remplacer"
     }
   },
   "about": {
@@ -410,6 +442,7 @@
       "title": "Reprends le contrôle.",
       "promise": "Sans compte, sans pub, sans pistage. Tout reste chiffré sur ton téléphone.",
       "start": "Commencer",
+      "restore": "Restaurer une sauvegarde",
       "footer": "Open source"
     },
     "reasons": {

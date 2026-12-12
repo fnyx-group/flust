@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 class FlustBackupModule : Module() {
   private val cipher by lazy { BackupCipher(Argon2id(Argon2idNative::derive)) }
   private lateinit var createDocument: AppContextActivityResultLauncher<CreateBackupRequest, Uri?>
+  private lateinit var openDocument: AppContextActivityResultLauncher<OpenBackupRequest, Uri?>
 
   override fun definition() =
     ModuleDefinition {
@@ -23,7 +24,12 @@ class FlustBackupModule : Module() {
 
       RegisterActivityContracts {
         createDocument = registerForActivityResult(CreateBackupContract())
+        openDocument = registerForActivityResult(OpenBackupContract())
       }
+
+      // Asks for a backup with the system's dialog and reads it whole. Null when the person closes
+      // the dialog. A file larger than any backup is refused with "too-large".
+      AsyncFunction("pickBackup") Coroutine ::pickBackup
 
       // The clear content is cleared here too once sealed: this copy is the module's own.
       AsyncFunction("seal") { passphrase: String, plain: ByteArray ->
@@ -65,6 +71,27 @@ class FlustBackupModule : Module() {
         }
       }
     }
+
+  private suspend fun pickBackup(): ByteArray? {
+    val resolver = appContext.reactContext?.contentResolver ?: throw Exceptions.ReactContextLost()
+    val document = openDocument.launch(OpenBackupRequest()) ?: return null
+    return withContext(Dispatchers.IO) {
+      val input = resolver.openInputStream(document) ?: throw CodedException("unreadable", "No input for the file", null)
+      try {
+        input.use { readBounded(it, MAX_BACKUP_BYTES) }
+      } catch (tooLarge: TooLargeException) {
+        throw CodedException("too-large", tooLarge.message, null)
+      } catch (outOfMemory: OutOfMemoryError) {
+        throw CodedException("too-large", outOfMemory.message, null)
+      }
+    }
+  }
+
+  companion object {
+    // Far above a backup without videos, which holds text and numbers only, and small enough for
+    // the few copies the restore makes in memory on any phone.
+    private const val MAX_BACKUP_BYTES = 16 * 1024 * 1024
+  }
 
   // OpenSSL refused to derive, for example for want of 64 MiB on a phone short of memory.
   private fun <T> derived(work: () -> T): T =

@@ -174,7 +174,7 @@ An alternative app icon and name, and neutral notifications.
 - encrypted backup, protected by a passphrase, and the restore of a backup ([0054](../decisions/0054-encrypted-backup.md)),
 - export.
 
-On Android, the backup is in the settings. It saves the encrypted file where the person chooses, with the system's "save as" dialog. The restore comes next, and iOS waits for its own Argon2id.
+On Android, the backup is in the settings. It saves the encrypted file where the person chooses, with the system's "save as" dialog. The restore opens a backup with the system's "open" dialog, from the welcome screen or the settings, and replaces all the data once the file and its content are checked. iOS waits for its own Argon2id.
 
 The export is a readable copy, not encrypted, that the person asks for. A warning comes first: anyone who can open the files can read them, and the chosen folder may sync to a cloud ([0055](../decisions/0055-readable-export.md)).
 

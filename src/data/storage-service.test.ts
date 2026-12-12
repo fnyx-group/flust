@@ -1,9 +1,10 @@
-import { DATABASE_NAME } from '@/data/storage-deps';
+import { BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-deps';
 import { createStorageService } from '@/data/storage-service';
 import { err, ok } from '@/domain/result';
 import { createEraseSteps, STEP_LIMIT_MS } from '@/lib/erase-steps';
-import { unwrap } from '@test/arbitraries';
+import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
+import { seedJourney } from '@test/seed';
 
 describe('storage service', () => {
   it('shares one open between concurrent calls, so a first launch creates a single key', async () => {
@@ -183,5 +184,47 @@ describe('storage service', () => {
     fake.keyStore.failGet = false;
     unwrap(await service.open());
     expect(fake.disk.videos.size).toBe(0);
+  });
+});
+
+describe('storage service restore', () => {
+  async function backupOf(fake: ReturnType<typeof createFakeStorage>) {
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+    await seedJourney(fake, journeyOf(Date.UTC(2026, 10, 1)));
+    const plain = unwrap(await storage.backup.snapshot(Date.UTC(2026, 11, 12)));
+    await storage.close();
+    return plain;
+  }
+
+  it('puts the restored data in place at the next open', async () => {
+    const plain = await backupOf(createFakeStorage());
+    const fake = createFakeStorage();
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+
+    unwrap(await service.prepareRestore(plain));
+    expect(await service.commitRestore(storage)).toEqual(ok(undefined));
+    const reopened = unwrap(await service.open());
+
+    expect(unwrap(await reopened.journey.load())?.start).toBe(Date.UTC(2026, 10, 1));
+  });
+
+  it('gives up while a second mount of the app still has storage open', async () => {
+    const plain = await backupOf(createFakeStorage());
+    const fake = createFakeStorage();
+    const service = createStorageService(fake.deps);
+    const first = unwrap(await service.open());
+    const second = unwrap(await service.open());
+
+    unwrap(await service.prepareRestore(plain));
+    expect(await service.commitRestore(first)).toEqual(err('storage-failed'));
+    expect(fake.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
+    expect(unwrap(await second.journey.load())).toBeNull();
+    await second.close();
+
+    const third = unwrap(await service.open());
+    unwrap(await service.prepareRestore(plain));
+    expect(await service.commitRestore(third)).toEqual(ok(undefined));
   });
 });

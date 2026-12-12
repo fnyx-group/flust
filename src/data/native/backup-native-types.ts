@@ -11,4 +11,10 @@ export type BackupNative = {
   // The system's "save as" dialog, which grants flust that one file and no folder, then the
   // write, read back and compared. Rejects when either fails, once the file is deleted.
   saveAs(name: string, file: Uint8Array): Promise<SaveOutcome>;
+  // The system's "open" dialog, which grants flust that one file, read whole. Null when the
+  // person closed it. Rejects with the code 'too-large' for a file larger than any backup.
+  pickBackup(): Promise<Uint8Array | null>;
+  // The decrypted content, once every chunk of the file checked out. Rejects with the code
+  // 'unknown-version', 'not-a-backup', 'wrong-passphrase-or-damaged' or 'derivation-failed'.
+  open(passphrase: string, file: Uint8Array): Promise<Uint8Array>;
 };

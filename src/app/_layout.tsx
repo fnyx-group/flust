@@ -103,7 +103,9 @@ function RootStack() {
   useFilterResume();
   return (
     <Stack screenOptions={{ headerShown: false, ...(reduceMotion && { animation: 'fade' }) }}>
-      <Stack.Protected guard={started}>
+      {/* Without a journey, the restore screen is open too: the onboarding is named so that a
+          guarded screen never falls back to it. */}
+      <Stack.Protected guard={started} redirectTo="/onboarding">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="emergency" options={covering} />
         <Stack.Screen name="check-in" />
@@ -126,6 +128,9 @@ function RootStack() {
       <Stack.Protected guard={!started}>
         <Stack.Screen name="onboarding" />
       </Stack.Protected>
+      {/* From the welcome screen and from the settings: it says what it replaces when there is a
+          journey. */}
+      <Stack.Screen name="restore" />
     </Stack>
   );
 }

@@ -8,6 +8,8 @@ import type { BackupNative, SaveOutcome } from '@/data/native/backup-native-type
 type FlustBackup = {
   seal(passphrase: string, plain: Uint8Array): Promise<Uint8Array>;
   saveAs(name: string, file: Uint8Array): Promise<{ saved: boolean; name: string | null }>;
+  pickBackup(): Promise<Uint8Array | null>;
+  open(passphrase: string, file: Uint8Array): Promise<Uint8Array>;
 };
 
 // Looked up at each call: in a build without the module the call fails, and the backup says so.
@@ -21,4 +23,6 @@ export const backupNative: BackupNative | null = {
     const outcome = await native().saveAs(name, file);
     return outcome.saved ? { saved: true, name: outcome.name } : { saved: false };
   },
+  pickBackup: () => native().pickBackup(),
+  open: (passphrase, file) => native().open(passphrase, file),
 };

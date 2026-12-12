@@ -218,7 +218,8 @@
     "lock": "App lock",
     "help": "Need help",
     "filter": "Filter",
-    "backup": "Backup"
+    "backup": "Backup",
+    "restore": "Restore a backup"
   },
   "backup": {
     "back": "Back",
@@ -245,6 +246,37 @@
       "unnamed": "The backup is in the chosen folder.",
       "keep": "Keep your passphrase somewhere safe. Without it, the file does not open.",
       "done": "Done"
+    }
+  },
+  "restore": {
+    "back": "Back",
+    "title": "Restore a backup",
+    "what": "Choose a flust backup file, then give its passphrase. Your journey, journal and settings come back as they were.",
+    "replaces": "Everything on this phone will be replaced by the backup. What it does not hold will be lost.",
+    "choose": "Choose the file",
+    "reading": "Reading the file",
+    "chosen": "File chosen. Give the passphrase of this backup.",
+    "another": "Choose another file",
+    "passphrase": "Passphrase",
+    "show": "Show the passphrase",
+    "hide": "Hide the passphrase",
+    "restore": "Restore",
+    "restoringButton": "Restoring",
+    "cancel": "Cancel",
+    "restoring": "Restoring",
+    "notConfirmed": "Not confirmed. Nothing was changed.",
+    "notABackup": "This file is not a flust backup.",
+    "tooNew": "This backup comes from a newer version of flust. Update flust, then try again.",
+    "unknownFile": "This file is not a flust backup, or it comes from a newer version of flust. Nothing was changed.",
+    "wrongPassphrase": "The passphrase does not match, or the file is damaged. Nothing was changed.",
+    "decryptionFailed": "The decryption did not finish. Close other apps to free some memory, then try again.",
+    "refused": "flust cannot read this backup back. Nothing was changed.",
+    "failed": "The restore did not finish. Nothing was changed. Try again.",
+    "confirm": {
+      "title": "Replace your data?",
+      "message": "Your current journey, journal and settings will be replaced by those of the backup. This cannot be undone.",
+      "cancel": "Cancel",
+      "restore": "Replace"
     }
   },
   "about": {
@@ -410,6 +442,7 @@
       "title": "Take back control.",
       "promise": "No account, no ads, no tracking. Everything stays encrypted on your phone.",
       "start": "Start",
+      "restore": "Restore a backup",
       "footer": "Open source"
     },
     "reasons": {

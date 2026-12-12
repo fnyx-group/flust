@@ -116,6 +116,26 @@ Notification text is always neutral and never reveals what the app is about.
 | Argon2id cannot run                   | Such as for want of memory on an old phone. Nothing is written, and the screen suggests closing other apps.                                                                             |
 | iPhone                                | No backup yet, so the settings show no row for it.                                                                                                                                      |
 
+## Restore
+
+| Case                                       | Expected behavior                                                                                                                                                               |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| From the welcome screen                    | No warning and no confirmation, since nothing is there yet. Once restored, the app opens on home.                                                                               |
+| From the settings                          | A red card says everything will be replaced. With the app lock on, the phone asks to unlock before the dialog. A sheet asks once more before the restore.                       |
+| Open dialog closed                         | The screen comes back as it was.                                                                                                                                                |
+| Wrong passphrase or damaged file           | Both fail on the first chunk and cannot be told apart. The screen says so, and nothing changed. The passphrase can be typed again.                                              |
+| File cut short                             | Refused like a damaged file, before anything changes.                                                                                                                           |
+| A file of another kind                     | Refused as not a backup when its length or content says so. When its first byte is not a known version, the screen says it is not a flust backup, or one from a newer flust.    |
+| Backup from a newer flust                  | A newer snapshot format or schema is refused, and the screen asks to update flust.                                                                                              |
+| Content flust cannot read back             | A row a column refuses, no journey, or a value the app cannot read: refused, and the data in use stays as it was.                                                               |
+| Argon2id cannot run                        | Nothing changes, and the screen suggests closing other apps.                                                                                                                    |
+| flust killed during the restore            | Before the restored database has its final name, the next launch deletes it and opens the data in use. After, the next launch puts it in place, as after a migration cut short. |
+| Restored database refused at the next open | It fails the checks run after a migration: it is deleted, the data in use opens, and the error log records it.                                                                  |
+| Storage cannot close or the move fails     | The data in use is still there, and the retry screen opens it.                                                                                                                  |
+| flust mounted twice by Android             | The restore is given up while another storage is open, and the data in use stays. Trying again works once only one is left.                                                     |
+| After the restore                          | The language and the reminders follow the restored settings. The attempts of the lock and a request to stop the filter start again. The filter's state stays the phone's own.   |
+| iPhone                                     | No restore yet, so neither the welcome screen nor the settings offer it.                                                                                                        |
+
 ## Emergency screen
 
 | Case                             | Expected behavior                                                                                                                 |
