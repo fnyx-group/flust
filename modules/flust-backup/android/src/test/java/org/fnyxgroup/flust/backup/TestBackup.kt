@@ -1,13 +1,15 @@
 package org.fnyxgroup.flust.backup
 
 import java.nio.ByteBuffer
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.security.SecureRandom
 
 // The key, the salt and the content of the vectors in test/fixtures/backup-format.tsv.
 val KEY = ByteArray(Argon2id.KEY_BYTES) { (it * 7 + 3).toByte() }
 val SALT = ByteArray(BackupFormat.SALT_BYTES) { (0xb0 + it).toByte() }
-val HEADER = byteArrayOf(1) + SALT
+val SIGNATURE = "flustbak".toByteArray(StandardCharsets.US_ASCII)
+val HEADER = SIGNATURE + byteArrayOf(1) + SALT
 
 const val PLAIN = BackupFormat.PLAIN_BYTES
 const val CHUNK = BackupFormat.CHUNK_BYTES

@@ -34,7 +34,6 @@ const NOTICES = {
   'not-confirmed': 'restore.notConfirmed',
   'not-a-backup': 'restore.notABackup',
   'too-new': 'restore.tooNew',
-  'unknown-file': 'restore.unknownFile',
   'wrong-passphrase': 'restore.wrongPassphrase',
   'decryption-failed': 'restore.decryptionFailed',
   refused: 'restore.refused',

@@ -18,10 +18,8 @@ class BackupCipher(
   // The backup file of the content, with the current version, a new salt and new nonces.
   fun seal(passphrase: String, plain: ByteArray): ByteArray {
     require(plain.size in 1..BackupFormat.MAX_PLAIN_BYTES) { "A backup holds 1 byte to 1 GiB" }
-    val header = ByteArray(BackupFormat.HEADER_BYTES)
-    header[0] = BackupFormat.CURRENT_VERSION.toByte()
     val salt = ByteArray(BackupFormat.SALT_BYTES).also(random::nextBytes)
-    salt.copyInto(header, 1)
+    val header = BackupFormat.header(BackupFormat.CURRENT_VERSION, salt)
     val key = derive(passphrase, BackupFormat.CURRENT_VERSION, salt)
     try {
       return sealWithKey(header, key, plain)
@@ -31,14 +29,18 @@ class BackupCipher(
   }
 
   // The content of the backup, once every chunk has passed its check, to the last one. Throws
-  // UnknownVersionException, NotABackupException or WrongPassphraseOrDamagedException, in that order
-  // of checks: the first two cost no derivation.
+  // NotABackupException without the signature or with a version below CURRENT_VERSION that flust
+  // does not know, then UnknownVersionException above it, NotABackupException for a length no
+  // backup has, or WrongPassphraseOrDamagedException, in that order of checks: all
+  // but the last cost no derivation.
   fun open(passphrase: String, file: ByteArray): ByteArray {
-    if (file.isEmpty()) throw NotABackupException()
-    val version = file[0].toInt() and 0xff
-    if (BackupFormat.parameters(version) == null) throw UnknownVersionException(version)
+    if (file.size <= BackupFormat.VERSION_OFFSET || !BackupFormat.isSigned(file)) throw NotABackupException()
+    val version = file[BackupFormat.VERSION_OFFSET].toInt() and 0xff
+    if (BackupFormat.parameters(version) == null) {
+      throw if (version > BackupFormat.CURRENT_VERSION) UnknownVersionException(version) else NotABackupException()
+    }
     if (BackupFormat.plainLength(file.size) == null) throw NotABackupException()
-    val salt = file.copyOfRange(1, BackupFormat.HEADER_BYTES)
+    val salt = file.copyOfRange(BackupFormat.SALT_OFFSET, BackupFormat.HEADER_BYTES)
     val key = derive(passphrase, version, salt)
     try {
       return openWithKey(file, key)

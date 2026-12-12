@@ -50,7 +50,7 @@ They also run in the Android project, with `./gradlew :flust-reminders:testDebug
 
 The video tests cover chunks that are swapped, missing, repeated, altered or cut, chunks of another video, a wrong key, a full disk, recordings cut off anywhere, known and unknown format versions, the folder of the video files, and the erase marker. The vectors in `test/fixtures/video-format.tsv` were computed with Node's crypto, not with flust's code. They fix the format, and the iOS code must pass them too.
 
-The backup tests cover the same changes to a backup file, a wrong passphrase, a passphrase typed with combining accents, unknown versions and lengths that no backup has, which must be refused before any derivation. On the JVM, a fake replaces OpenSSL's Argon2id. The vectors in `test/fixtures/backup-format.tsv` were computed with Node's crypto, and the iOS code must pass them too. The derivation itself runs on a device, without the app:
+The backup tests cover the same changes to a backup file, a wrong passphrase, a passphrase typed with combining accents, a file without the signature, unknown versions and lengths that no backup has, which must be refused before any derivation. On the JVM, a fake replaces OpenSSL's Argon2id. The vectors in `test/fixtures/backup-format.tsv` were computed with Node's crypto, and the iOS code must pass them too. The derivation itself runs on a device, without the app:
 
     scripts/argon2-check.sh
 

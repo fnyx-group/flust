@@ -35,13 +35,31 @@ class BackupCipherTest {
   }
 
   @Test
-  fun `writes the current version and a new salt and new nonces at each backup`() {
+  fun `writes the signature, the current version and a new salt and new nonces at each backup`() {
     val first = sealed(100)
     val second = sealed(100)
 
-    assertEquals(BackupFormat.CURRENT_VERSION.toByte(), first[0])
-    assertFalse(first.copyOfRange(1, 17).contentEquals(second.copyOfRange(1, 17)))
+    assertEquals(25, BackupFormat.HEADER_BYTES)
+    assertArrayEquals(SIGNATURE, first.copyOfRange(0, 8))
+    assertEquals(BackupFormat.CURRENT_VERSION.toByte(), first[8])
+    assertFalse(first.copyOfRange(9, 25).contentEquals(second.copyOfRange(9, 25)))
     assertFalse(first.contentEquals(second))
+  }
+
+  @Test
+  fun `refuses a file without the signature before any derivation`() {
+    val file = sealed(100)
+    for (position in 0 until BackupFormat.SIGNATURE_BYTES) {
+      val changed = file.copyOf()
+      changed[position] = (changed[position].toInt() xor 1).toByte()
+
+      assertNotABackupWithoutDerivation(changed)
+    }
+    // A backup of the first builds, without the signature, and text that is not a backup.
+    assertNotABackupWithoutDerivation(file.copyOfRange(BackupFormat.SIGNATURE_BYTES, file.size))
+    assertNotABackupWithoutDerivation("flust".toByteArray())
+    assertNotABackupWithoutDerivation("flustbak".toByteArray())
+    assertNotABackupWithoutDerivation("I like big flustbak files".toByteArray())
   }
 
   @Test
@@ -60,9 +78,13 @@ class BackupCipherTest {
 
   @Test
   fun `refuses a version it does not know before any derivation`() {
-    for (version in listOf(0, 2, 255)) {
+    val zero = sealed(100)
+    zero[BackupFormat.VERSION_OFFSET] = 0
+    // No flust wrote a version 0: a newer flust cannot have made it.
+    assertNotABackupWithoutDerivation(zero)
+    for (version in listOf(2, 255)) {
       val file = sealed(100)
-      file[0] = version.toByte()
+      file[BackupFormat.VERSION_OFFSET] = version.toByte()
       val before = fake.passwords.size
 
       val refused = assertThrows(UnknownVersionException::class.java) { cipher.open(passphrase, file) }
@@ -78,6 +100,7 @@ class BackupCipherTest {
 
     assertNotABackupWithoutDerivation(ByteArray(0))
     assertNotABackupWithoutDerivation(file.copyOf(1))
+    assertNotABackupWithoutDerivation(file.copyOf(BackupFormat.VERSION_OFFSET + 1))
     assertNotABackupWithoutDerivation(file.copyOf(BackupFormat.HEADER_BYTES))
     assertNotABackupWithoutDerivation(file.copyOf(BackupFormat.HEADER_BYTES + BackupFormat.OVERHEAD_BYTES))
     // Cut inside the nonce or the tag of the last chunk.
@@ -115,7 +138,7 @@ class BackupCipherTest {
   fun `refuses a file with a byte changed anywhere`() {
     val file = sealed(PLAIN + 100)
     val secondChunk = BackupFormat.HEADER_BYTES + CHUNK
-    for (position in listOf(1, 16, 17, 30, 100, secondChunk - 1, secondChunk + 3, file.size - 1)) {
+    for (position in listOf(9, 24, 25, 38, 100, secondChunk - 1, secondChunk + 3, file.size - 1)) {
       val changed = file.copyOf()
       changed[position] = (changed[position].toInt() xor 1).toByte()
 
@@ -139,7 +162,7 @@ class BackupCipherTest {
   @Test
   fun `refuses a chunk taken from another backup under the same key`() {
     val sealer = BackupCipher(fake.argon2id)
-    val otherHeader = byteArrayOf(1) + ByteArray(16) { 9 }
+    val otherHeader = BackupFormat.header(1, ByteArray(16) { 9 })
     val ours = sealer.sealWithKey(HEADER, KEY, content(2 * PLAIN))
     val theirs = sealer.sealWithKey(otherHeader, KEY, content(2 * PLAIN))
     val mixed = ours.copyOfRange(0, BackupFormat.HEADER_BYTES + CHUNK) + theirs.copyOfRange(BackupFormat.HEADER_BYTES + CHUNK, theirs.size)
