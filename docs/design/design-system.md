@@ -362,9 +362,9 @@ A screen pushed over the tabs, Android only until iOS has an Argon2id: the back 
 4. A line in secondary body text, "Au moins 12 caractères. Plusieurs mots faciles à retenir protègent mieux le fichier.", which reads "Encore 3 caractères." while the passphrase is too short, and "Les deux phrases ne sont pas identiques." under it once the confirmation is as long as the passphrase and differs.
 5. "Afficher la phrase" (secondary button), which shows both fields in clear and becomes "Masquer la phrase".
 
-At the bottom, over the keyboard, "Choisir un dossier et sauvegarder" (primary), enabled once the passphrase has 12 characters and matches, and "Annuler" (text button). When the app lock is on, the phone asks to unlock first. The system's folder picker follows. While the file is written, the button reads "Sauvegarde en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Non confirmé. Aucune sauvegarde n'a été faite." when the phone's check did not pass, "Le chiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie." when the encryption failed, and "La sauvegarde n'a pas pu être enregistrée. Réessaie, ou choisis un autre dossier." when reading or writing failed. Closing the picker brings the screen back as it was, with no line.
+At the bottom, over the keyboard, "Enregistrer la sauvegarde" (primary), enabled once the passphrase has 12 characters and matches, and "Annuler" (text button). When the app lock is on, the phone asks to unlock first. Once the data is encrypted, the system's "save as" dialog opens with the name `flust-2026-12-12.flustbackup`. From the button until the end, the button reads "Sauvegarde en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Non confirmé. Aucune sauvegarde n'a été faite." when the phone's check did not pass, "Le chiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie." when the encryption failed, and "La sauvegarde n'a pas pu être enregistrée. Réessaie, ou choisis un autre dossier." when reading or writing failed. Closing the dialog brings the screen back as it was, with no line.
 
-Once saved, a message screen: "Sauvegarde enregistrée" (screen title), "Le fichier flust-2026-12-12.flustbackup est dans le dossier choisi." with the name the system gave it, or "La sauvegarde est dans le dossier choisi." when the folder's provider does not show it, "Garde ta phrase de passe en lieu sûr. Sans elle, le fichier ne s'ouvre pas.", and "Terminé" (primary), which goes back to the settings.
+Once saved, a message screen: "Sauvegarde enregistrée" (screen title), "Le fichier flust-2026-12-12.flustbackup est dans le dossier choisi." with the name the system gave it, or "La sauvegarde est dans le dossier choisi." when the provider of the folder does not show it, "Garde ta phrase de passe en lieu sûr. Sans elle, le fichier ne s'ouvre pas.", and "Terminé" (primary), which goes back to the settings.
 
 ## Erase everything
 
@@ -508,6 +508,10 @@ On Android, a filter step comes before the start, with the progress out of five:
 ![About](screens/about.png)
 
 ![Error report](screens/error-report.png)
+
+### Backup
+
+![Backup](screens/backup.png)
 
 ### Erase everything
 

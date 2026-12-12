@@ -233,7 +233,7 @@
     "different": "The two passphrases are not the same.",
     "show": "Show the passphrase",
     "hide": "Hide the passphrase",
-    "save": "Choose a folder and back up",
+    "save": "Save the backup",
     "saving": "Backing up",
     "cancel": "Cancel",
     "notConfirmed": "Not confirmed. No backup was made.",

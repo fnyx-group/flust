@@ -200,12 +200,14 @@ On an ARM phone, with USB debugging on, and on every release that changes OpenSS
 With the development build, on the emulator or a phone, with test data:
 
 1. Settings, Sauvegarde. With an 11 character passphrase the button stays disabled and the line reads "Encore 1 caractère.". With a confirmation that differs, a line says the two are not the same.
-2. With the app lock on, "Choisir un dossier et sauvegarder" asks for the phone's code first. Cancel: "Non confirmé" shows and no file is written. Try again with the code.
-3. In the picker, open Documents, then close the picker without choosing: the screen comes back with its fields and no line.
-4. Choose Documents and allow: "Sauvegarde enregistrée" names `flust-AAAA-MM-JJ.flustbackup`. A second backup the same day is named `flust-AAAA-MM-JJ (1).flustbackup`, and the screen says so.
-5. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the low mood day, the reminders and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
-6. On the production APK, steps 3 and 4 again: R8 renames the class whose name gives the picker's cancel code, so closing the picker must still bring the screen back with no line.
-7. Delete the test files from Documents.
+2. With the app lock on, "Enregistrer la sauvegarde" asks for the phone's code first. Cancel: "Non confirmé" shows and no file is created. Try again with the code.
+3. The "save as" dialog opens with `flust-AAAA-MM-JJ.flustbackup`. Close it: the screen comes back with its fields and no line, and no file was created.
+4. Save in Documents: "Sauvegarde enregistrée" names the file. A second backup with the same name in the same folder is numbered, and the screen gives the new name.
+5. Push a file larger than a backup, `head -c 5000 /dev/urandom > old.flustbackup` then `adb push old.flustbackup /sdcard/Documents/`, choose it in the dialog and replace it: `adb shell ls -l /sdcard/Documents` shows the size of a backup, and the file opens as in step 7.
+6. flust has no lasting access: in `adb shell dumpsys activity permissions`, the app's package holds only the saved files, each with `persisted=0x0`, and no `tree` on a folder.
+7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the low mood day, the reminders and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+8. On the production APK, steps 3 and 4 again.
+9. Delete the test files from Documents.
 
 ### Video recorder
 

@@ -17,11 +17,9 @@ export function checkPassphrase(passphrase: string, confirmation: string): Passp
   return 'ok';
 }
 
-export const BACKUP_EXTENSION = '.flustbackup';
-
 // flust-2026-12-12.flustbackup, from the local date, so that the person finds it by its day.
 export function backupFileName(now: Date): string {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
-  return `flust-${now.getFullYear()}-${month}-${day}${BACKUP_EXTENSION}`;
+  return `flust-${now.getFullYear()}-${month}-${day}.flustbackup`;
 }
