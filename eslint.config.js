@@ -115,6 +115,7 @@ const ownedColors = [
       'src/ui/button.tsx',
       'src/ui/nav-row.tsx',
       'src/features/settings/erase-view.tsx',
+      'src/features/restore/restore-screen.tsx',
       'src/features/settings/settings-screen.tsx',
       'src/features/help/help-screen.tsx',
     ],

@@ -209,6 +209,19 @@ With the development build, on the emulator or a phone, with test data:
 8. On the production APK, steps 3 and 4 again.
 9. Delete the test files from Documents.
 
+### Restore
+
+With the development build, on the emulator or a phone, with the backup of the previous section in Documents and its passphrase:
+
+1. Settings, "Restaurer une sauvegarde": a red card says everything will be replaced. With the app lock on, "Choisir le fichier" asks for the phone's code first; cancel shows "Non confirmé".
+2. The "open" dialog lists every file. Close it: the screen comes back as it was.
+3. Push a text file, `adb push notes.txt /sdcard/Documents/`, and a cut backup, `adb shell "head -c 400 /sdcard/Documents/flust-AAAA-MM-JJ.flustbackup > /sdcard/Documents/cut.flustbackup"`. The text file reads "pas une sauvegarde flust, ou une version plus récente", the cut file "La phrase de passe ne correspond pas, ou le fichier est abîmé", and nothing changed.
+4. Change the language after the backup, then restore with a wrong passphrase: refused, nothing changed. With the right one, a sheet asks "Remplacer tes données ?"; "Remplacer" shows "Restauration en cours", then home with the backup's streak and language.
+5. `adb shell run-as org.fnyxgroup.flust.dev ls files/SQLite` lists `flust.db` only.
+6. Tout effacer: the welcome screen appears with "Restaurer une sauvegarde". Restore from there: no sheet, and home opens.
+7. `adb shell dumpsys activity permissions` shows no persisted access for the chosen file.
+8. Delete the test files from Documents.
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.

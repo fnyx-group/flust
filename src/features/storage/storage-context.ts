@@ -1,6 +1,8 @@
 import { createContext, use } from 'react';
 
 import type { Storage } from '@/data/open-storage';
+import type { RestoreError } from '@/data/restore-database';
+import type { Result } from '@/domain/result';
 import type { ErasedNotice } from '@/features/storage/erase-flow';
 import type { StorageFailure } from '@/features/storage/storage-failure';
 
@@ -11,6 +13,10 @@ export const StorageFailureContext = createContext<((failure: StorageFailure) =>
 );
 
 export const EraseAllContext = createContext<(() => void) | null>(null);
+
+type Restore = (plain: Uint8Array) => Promise<Result<void, RestoreError>>;
+
+export const RestoreContext = createContext<Restore | null>(null);
 
 export const ErasedNoticeContext = createContext<ErasedNotice | null>(null);
 
@@ -45,4 +51,13 @@ export function useErasedNotice(): ErasedNotice {
   const notice = use(ErasedNoticeContext);
   if (notice === null) throw new Error('useErasedNotice must be called below StorageGate.');
   return notice;
+}
+
+// Puts the decrypted content of a backup in place of every piece of data. StorageGate does the
+// work, since storage must be closed and every screen using it gone first. Nothing changes until
+// the content has been checked; once it resolves ok, the app opens on the restored data.
+export function useRestore(): Restore {
+  const restore = use(RestoreContext);
+  if (restore === null) throw new Error('useRestore must be called below StorageGate.');
+  return restore;
 }

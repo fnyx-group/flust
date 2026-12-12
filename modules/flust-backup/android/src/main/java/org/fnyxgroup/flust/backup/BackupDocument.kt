@@ -36,6 +36,30 @@ class CreateBackupContract : AppContextActivityResultContract<CreateBackupReques
   ): Uri? = if (resultCode == Activity.RESULT_OK) intent?.data else null
 }
 
+// The system's "open" dialog, for a backup to restore. It grants flust that one file and nothing
+// else, and flust takes no persisted access. Backups have no MIME type of their own, so every file
+// shows.
+class OpenBackupContract : AppContextActivityResultContract<OpenBackupRequest, Uri?> {
+  override fun createIntent(
+    context: Context,
+    input: OpenBackupRequest,
+  ): Intent =
+    Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+      addCategory(Intent.CATEGORY_OPENABLE)
+      type = "*/*"
+    }
+
+  // Null when the person closes the dialog.
+  override fun parseResult(
+    input: OpenBackupRequest,
+    resultCode: Int,
+    intent: Intent?,
+  ): Uri? = if (resultCode == Activity.RESULT_OK) intent?.data else null
+}
+
+// The dialog needs no input. A class, since the contract's input must be serializable.
+class OpenBackupRequest : Serializable
+
 class ContentDocuments(
   private val resolver: ContentResolver,
 ) : Documents<Uri> {

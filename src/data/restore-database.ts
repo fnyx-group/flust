@@ -1,0 +1,133 @@
+import { BACKUP_TABLES, type BackupSnapshot } from '@/data/backup-repository';
+import { createCheckInRepository } from '@/data/check-in-repository';
+import { createDatabase, type Database, type Executor } from '@/data/database';
+import { createJournalRepository } from '@/data/journal-repository';
+import { createJourneyRepository } from '@/data/journey-repository';
+import { createLapseRepository } from '@/data/lapse-repository';
+import { createLockRepository } from '@/data/lock-repository';
+import { applyMigrations, latestVersion } from '@/data/migrate';
+import type { Migration } from '@/data/migrations/migration';
+import { createProfileRepository } from '@/data/profile-repository';
+import { createRankRepository } from '@/data/rank-repository';
+import { createReminderRepository } from '@/data/reminder-repository';
+import { createSettingsRepository } from '@/data/settings-repository';
+import { parseSnapshot, type SnapshotError } from '@/data/snapshot-codec';
+import { BACKUP_NAME, BACKUP_TEMP_NAME, type StorageDeps } from '@/data/storage-deps';
+import { readKey } from '@/data/storage-key';
+import { err, ok, type Result } from '@/domain/result';
+
+// 'refused' when the content has the shape of a backup but this flust cannot read it back, such
+// as a row a column does not allow. 'storage-failed' when the phone could not write the copy.
+export type RestoreError = SnapshotError | 'refused' | 'storage-failed';
+
+class Refused extends Error {}
+
+// Builds the restored database next to the one in use, which nothing here touches: under the
+// name of a migration's backup cut short, which the next open deletes. It gets the schema of the
+// snapshot's version, its rows, the migrations that came after, then must pass quick_check and be
+// read back by the repositories the app uses. Any failure deletes it.
+export async function prepareRestore(
+  deps: Pick<StorageDeps, 'keyStore' | 'driver' | 'files'>,
+  plain: Uint8Array,
+  migrations: readonly Migration[],
+): Promise<Result<void, RestoreError>> {
+  const snapshot = parseSnapshot(plain, latestVersion(migrations));
+  if (!snapshot.ok) return snapshot;
+  const key = await readKey(deps.keyStore);
+  if (!key.ok || key.value === null) return err('storage-failed');
+
+  let db: Database | null = null;
+  try {
+    await deps.files.remove(BACKUP_TEMP_NAME);
+    db = createDatabase(await deps.driver.open(BACKUP_TEMP_NAME, key.value));
+    const { schemaVersion } = snapshot.value;
+    await applyMigrations(
+      db,
+      migrations.filter((migration) => migration.version <= schemaVersion),
+      0,
+    );
+    await db.transaction((tx) => insertSnapshot(tx, snapshot.value));
+    await applyMigrations(db, migrations, schemaVersion).catch((error: unknown) => {
+      throw new Refused(String(error));
+    });
+    await checkReadable(db);
+    const toClose = db;
+    db = null;
+    await toClose.close();
+    return ok(undefined);
+  } catch (error) {
+    if (db !== null) await db.close().catch(() => undefined);
+    await deps.files.remove(BACKUP_TEMP_NAME).catch(() => undefined);
+    return err(error instanceof Refused ? 'refused' : 'storage-failed');
+  }
+}
+
+// Gives the prepared database the name of a migration's backup, once storage is closed. The next
+// open puts it in place of the database, as after a migration cut short, and a launch that
+// follows a crash here does the same. Before this, the data in use stays as it was.
+export async function commitRestore(files: StorageDeps['files']): Promise<void> {
+  await files.move(BACKUP_TEMP_NAME, BACKUP_NAME);
+}
+
+// Column names come from the schema, never from the file, and values are bound: the file only
+// chooses which known columns it fills.
+async function insertSnapshot(tx: Executor, snapshot: BackupSnapshot): Promise<void> {
+  for (const table of BACKUP_TABLES) {
+    const rows = snapshot.tables[table];
+    if (rows === undefined || rows.length === 0) continue;
+    const columns = await columnsOf(tx, table);
+    if (columns.size === 0) throw new Refused(`No table ${table} at this version.`);
+    for (const row of rows) {
+      const names = Object.keys(row);
+      if (names.length === 0 || names.some((name) => !columns.has(name))) {
+        throw new Refused(`A row of ${table} has an unknown column.`);
+      }
+      const list = names.map((name) => `"${name}"`).join(', ');
+      const marks = names.map(() => '?').join(', ');
+      await tx
+        .run(
+          `INSERT INTO ${table} (${list}) VALUES (${marks})`,
+          names.map((name) => row[name] ?? null),
+        )
+        .catch((error: unknown) => {
+          throw new Refused(String(error));
+        });
+    }
+  }
+  for (const [key, value] of Object.entries(snapshot.settings)) {
+    await tx.run('INSERT INTO setting (key, value) VALUES (?, ?)', [key, value]).catch(() => {
+      throw new Refused(`The setting ${key} cannot be stored.`);
+    });
+  }
+}
+
+async function columnsOf(tx: Executor, table: string): Promise<ReadonlySet<string>> {
+  const rows = await tx.all(`PRAGMA table_info(${table})`);
+  return new Set(rows.map((row) => row.name).filter((name) => typeof name === 'string'));
+}
+
+// What the app reads at launch and on its screens. A backup without a journey has nothing to
+// restore, and one the app cannot read would end on a screen that offers to erase everything.
+async function checkReadable(db: Database): Promise<void> {
+  const check = await db.all('PRAGMA quick_check');
+  if (check[0]?.quick_check !== 'ok') throw new Error('quick_check failed');
+  const journey = await createJourneyRepository(db).load();
+  if (!journey.ok || journey.value === null) throw new Refused('No journey to restore.');
+  const profile = createProfileRepository(db);
+  const settings = createSettingsRepository(db);
+  const reads = [
+    createRankRepository(db).loadUnlocked(),
+    createLapseRepository(db).latest(),
+    createCheckInRepository(db).since(0),
+    createJournalRepository(db).list(),
+    profile.load(),
+    profile.loadEntries(),
+    settings.loadLanguage(),
+    settings.loadLowMoodDismissedDay(),
+    createReminderRepository(db).load(),
+    createLockRepository(db).loadSettings(),
+  ];
+  for (const read of await Promise.all(reads)) {
+    if (!read.ok) throw new Refused('A row cannot be read back.');
+  }
+}

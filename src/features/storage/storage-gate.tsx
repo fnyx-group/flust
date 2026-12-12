@@ -14,17 +14,22 @@ import { RetryScreen } from '@/features/storage/retry-screen';
 import {
   EraseAllContext,
   ErasedNoticeContext,
+  RestoreContext,
   StorageContext,
   StorageFailureContext,
 } from '@/features/storage/storage-context';
+import { createRestoreSwap, type RestoreStep } from '@/features/storage/restore-swap';
+import { RestoringScreen } from '@/features/storage/restoring-screen';
 import { failureScreen, type StorageFailure } from '@/features/storage/storage-failure';
+import { pauseReminderSync } from '@/features/reminders/sync-requests';
 
 type GateState =
   | { status: 'opening' }
   | { status: 'ready'; storage: Storage }
   | { status: 'failed'; failure: StorageFailure }
   | { status: 'erasing' }
-  | { status: 'erase-failed' };
+  | { status: 'erase-failed' }
+  | { status: 'restoring' };
 
 // Renders its children only once storage is open. The splash screen stays up until then, and
 // after that until SessionGate has loaded the first screen; a failure here hides it at once.
@@ -42,6 +47,21 @@ export function StorageGate({ children }: { children: ReactNode }) {
       // The erasing screen stays until storage is open again, so nothing blank shows between.
       erasedNotice.mark();
       setAttempt((count) => count + 1);
+    }),
+  );
+
+  const [restoreSwap] = useState(() =>
+    createRestoreSwap({
+      prepareRestore: (plain) => storageService.prepareRestore(plain),
+      commitRestore: (storage) => storageService.commitRestore(storage),
+      pauseReminders: pauseReminderSync,
+      show: (step: RestoreStep) => {
+        if (step === 'restoring') setState({ status: 'restoring' });
+        // The restoring screen stays until storage is open again, on the restored data.
+        else if (step === 'restored') setAttempt((count) => count + 1);
+        // Storage is closed, but the data in use is still there: trying again opens it.
+        else setState({ status: 'failed', failure: 'storage-unavailable' });
+      },
     }),
   );
 
@@ -78,6 +98,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
   }
 
   function fail(storage: Storage, failure: StorageFailure) {
+    if (restoreSwap.closing()) return;
     void closeThenShow(storage, failure, (shown) => setState({ status: 'failed', failure: shown }));
   }
 
@@ -95,7 +116,9 @@ export function StorageGate({ children }: { children: ReactNode }) {
       <StorageContext value={storage}>
         <StorageFailureContext value={(failure) => fail(storage, failure)}>
           <EraseAllContext value={() => void eraseFlow.eraseAll(storage)}>
-            <ErasedNoticeContext value={erasedNotice}>{children}</ErasedNoticeContext>
+            <RestoreContext value={(plain) => restoreSwap.restore(storage, plain)}>
+              <ErasedNoticeContext value={erasedNotice}>{children}</ErasedNoticeContext>
+            </RestoreContext>
           </EraseAllContext>
         </StorageFailureContext>
       </StorageContext>
@@ -103,6 +126,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
   }
 
   if (state.status === 'erasing') return <ErasingScreen />;
+  if (state.status === 'restoring') return <RestoringScreen />;
   if (state.status === 'erase-failed') {
     return <EraseFailedScreen onRetry={() => void eraseFlow.eraseWithoutStorage()} />;
   }

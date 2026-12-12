@@ -136,3 +136,19 @@ class VerifiedWriteTest {
     assertTrue(failure.suppressed.single() is IOException)
   }
 }
+
+class ReadBoundedTest {
+  @Test
+  fun readsAFileUpToTheLimit() {
+    val file = ByteArray(200_000) { it.toByte() }
+
+    assertArrayEquals(file, readBounded(ByteArrayInputStream(file), 200_000))
+  }
+
+  @Test
+  fun refusesAFileOverTheLimit() {
+    assertThrows(TooLargeException::class.java) {
+      readBounded(ByteArrayInputStream(ByteArray(200_001)), 200_000)
+    }
+  }
+}

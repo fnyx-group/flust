@@ -1,0 +1,77 @@
+import { err, ok } from '@/domain/result';
+import { createRestoreSwap, type RestoreStep } from '@/features/storage/restore-swap';
+
+function setUp({
+  prepared = ok(undefined),
+  committed = ok(undefined),
+}: {
+  prepared?: Awaited<ReturnType<Parameters<typeof createRestoreSwap>[0]['prepareRestore']>>;
+  committed?: Awaited<ReturnType<Parameters<typeof createRestoreSwap>[0]['commitRestore']>>;
+} = {}) {
+  const events: string[] = [];
+  const storage = { close: jest.fn(async () => undefined) };
+  const swap = createRestoreSwap({
+    prepareRestore: async () => {
+      events.push('prepare');
+      return prepared;
+    },
+    commitRestore: async () => {
+      events.push(swap.closing() ? 'commit while closing' : 'commit');
+      return committed;
+    },
+    pauseReminders: async () => {
+      events.push('pause');
+      return () => events.push('resume');
+    },
+    show: (step: RestoreStep) => events.push(step),
+  });
+  return { restore: swap.restore, swap, storage, events };
+}
+
+const PLAIN = new Uint8Array([1]);
+
+describe('restore swap', () => {
+  it('prepares, then lets the screens go, closes storage and opens it on the restored data', async () => {
+    const { restore, swap, storage, events } = setUp();
+
+    expect(await restore(storage, PLAIN)).toEqual(ok(undefined));
+    expect(events).toEqual([
+      'prepare',
+      'pause',
+      'restoring',
+      'commit while closing',
+      'restored',
+      'resume',
+    ]);
+    expect(swap.closing()).toBe(false);
+  });
+
+  it('leaves the screens and the data as they were when the backup is refused', async () => {
+    const { restore, storage, events } = setUp({ prepared: err('refused') });
+
+    expect(await restore(storage, PLAIN)).toEqual(err('refused'));
+    expect(events).toEqual(['prepare']);
+  });
+
+  it('says so when storage cannot close or the database cannot move', async () => {
+    const { restore, storage, events } = setUp({ committed: err('storage-failed') });
+
+    expect(await restore(storage, PLAIN)).toEqual(err('storage-failed'));
+    expect(events).toEqual([
+      'prepare',
+      'pause',
+      'restoring',
+      'commit while closing',
+      'restore-failed',
+      'resume',
+    ]);
+  });
+
+  it('refuses a second restore while one runs', async () => {
+    const { restore, storage } = setUp();
+
+    const first = restore(storage, PLAIN);
+    expect(await restore(storage, PLAIN)).toEqual(err('storage-failed'));
+    expect(await first).toEqual(ok(undefined));
+  });
+});

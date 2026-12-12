@@ -63,3 +63,20 @@ private fun <D> deleteAfter(
     failed.addSuppressed(notDeleted)
   }
 }
+
+class TooLargeException : IOException("The file is larger than any backup")
+
+// Reads a whole file, up to `limit` bytes. A longer one is refused before it fills the memory.
+fun readBounded(
+  input: InputStream,
+  limit: Int,
+): ByteArray {
+  val out = java.io.ByteArrayOutputStream()
+  val buffer = ByteArray(64 * 1024)
+  while (true) {
+    val read = input.read(buffer)
+    if (read < 0) return out.toByteArray()
+    if (out.size() + read > limit) throw TooLargeException()
+    out.write(buffer, 0, read)
+  }
+}
