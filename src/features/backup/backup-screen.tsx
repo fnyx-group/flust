@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { backupCipher } from '@/data/native/backup-cipher';
-import { pickBackupFolder } from '@/data/native/backup-folder';
+import { backupNative } from '@/data/native/backup-native';
 import {
   backupFileName,
   checkPassphrase,
@@ -36,8 +35,8 @@ const NOTICES = {
 type Saved = { readonly fileName: string | null };
 
 // The passphrase is the only way into the file, so the screen says first that it cannot be
-// recovered, then asks for it twice. The folder comes from the system's picker, and the app lock,
-// when on, asks first (docs/decisions/0054-encrypted-backup.md).
+// recovered, then asks for it twice. The app lock, when on, asks first, and the system's "save as"
+// dialog gives the place of the file (docs/decisions/0054-encrypted-backup.md).
 export function BackupScreen() {
   const { t } = useTranslation();
   const goBack = useGoBack('/settings');
@@ -70,8 +69,8 @@ export function BackupScreen() {
     check === 'different' && passphraseLength(confirmation) >= passphraseLength(passphrase);
 
   async function save() {
-    const cipher = backupCipher;
-    if (cipher === null || check !== 'ok' || started.current) return;
+    const native = backupNative;
+    if (native === null || check !== 'ok' || started.current) return;
     started.current = true;
     setSaving(true);
     setNotice(null);
@@ -86,9 +85,9 @@ export function BackupScreen() {
                 authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
               ),
           }),
-        pickFolder: () => lock.withSystemScreen(pickBackupFolder),
         snapshot: () => storage.backup.snapshot(Date.now()),
-        seal: (text, plain) => cipher.seal(text, plain),
+        seal: (text, plain) => native.seal(text, plain),
+        saveAs: (name, file) => lock.withSystemScreen(() => native.saveAs(name, file)),
         fileName: () => backupFileName(new Date()),
       },
       passphrase,
@@ -106,7 +105,7 @@ export function BackupScreen() {
   }
 
   // Where there is no cipher yet, iOS for now, no link opens a screen that cannot save.
-  if (backupCipher === null) return <Redirect href="/settings" />;
+  if (backupNative === null) return <Redirect href="/settings" />;
 
   if (saved !== null) {
     const where =

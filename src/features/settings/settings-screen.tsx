@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { backupCipher } from '@/data/native/backup-cipher';
+import { backupNative } from '@/data/native/backup-native';
 import { filterView } from '@/domain/filter-state';
 import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/domain/reminders';
 import { filterValue } from '@/features/filter/labels';
@@ -166,7 +166,7 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <RowGroup>
-          {backupCipher !== null && (
+          {backupNative !== null && (
             <NavRow
               label={t('settings.backup')}
               icon={{ icon: DocumentIcon, color: colors.accent }}

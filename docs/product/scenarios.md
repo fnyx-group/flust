@@ -102,17 +102,19 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Backup
 
-| Case                                 | Expected behavior                                                                                                                                                                       |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Passphrase too short                 | The button stays disabled, and the line under the fields says how many characters are missing. Characters are counted after Unicode NFC, so an accent counts once however it was typed. |
-| Confirmation differs                 | The button stays disabled, and a line says the two passphrases are not the same once the confirmation is as long.                                                                       |
-| App lock on                          | The phone asks to unlock before the folder picker. Cancelled or failed, nothing is read or written, and the screen says the backup was not made.                                        |
-| Folder picker closed                 | The screen comes back as it was. Nothing was read or written.                                                                                                                           |
-| A file has the same name             | The system numbers the new file, and the screen gives the name it got.                                                                                                                  |
-| Name hidden by the folder's provider | The screen says the backup is in the chosen folder, without a name.                                                                                                                     |
-| Writing fails                        | The file cut short is deleted, and the screen suggests trying again or choosing another folder.                                                                                         |
-| Argon2id cannot run                  | Such as for want of memory on an old phone. Nothing is written, and the screen suggests closing other apps.                                                                             |
-| iPhone                               | No backup yet, so the settings show no row for it.                                                                                                                                      |
+| Case                                  | Expected behavior                                                                                                                                                                       |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passphrase too short                  | The button stays disabled, and the line under the fields says how many characters are missing. Characters are counted after Unicode NFC, so an accent counts once however it was typed. |
+| Confirmation differs                  | The button stays disabled, and a line says the two passphrases are not the same once the confirmation is as long.                                                                       |
+| App lock on                           | The phone asks to unlock before anything is read. Cancelled or failed, nothing is read or written, and the screen says the backup was not made.                                         |
+| Save dialog closed                    | The screen comes back as it was. No file was created.                                                                                                                                   |
+| A file has the same name              | The system numbers the new file, and the screen gives the name it got.                                                                                                                  |
+| An existing file chosen               | The dialog asks to replace it. flust truncates it and writes the backup. If it cannot be opened, the old file stays as it was.                                                          |
+| flust killed while the dialog is open | The dialog has already created an empty file, which flust cannot delete. The app opens again without saying the backup was saved. The format refuses it as too short to be a backup.    |
+| Name hidden by the folder's provider  | The screen says the backup is in the chosen folder, without a name.                                                                                                                     |
+| Writing fails                         | The file is read back after the write. When the write fails or the file differs, it is deleted, and the screen suggests trying again or choosing another folder.                        |
+| Argon2id cannot run                   | Such as for want of memory on an old phone. Nothing is written, and the screen suggests closing other apps.                                                                             |
+| iPhone                                | No backup yet, so the settings show no row for it.                                                                                                                                      |
 
 ## Emergency screen
 
