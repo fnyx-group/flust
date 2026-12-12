@@ -21,14 +21,13 @@ The Android build requests the `INTERNET` permission for the filter only. The ru
 
 ## Status and roadmap
 
-Version 0.1 is complete. flust is still in development. It is not in the App Store or Google Play yet.
+Version 0.1 is complete, and so is 0.2 on Android. The iOS content filter of 0.2 is not built yet. flust is still in development. It is not in the App Store or Google Play yet.
 
 - 0.2 adds a content filter for pornographic sites and AI generators.
-- 0.3 adds an encrypted video journal.
-- 0.4 adds statistics, a discreet mode, encrypted backup and export, and a full list of help resources.
+- 0.3 adds statistics, a discreet mode, encrypted backup and export, and a full list of help resources.
 - 1.0 is the release on the App Store and Google Play.
 
-Details by version are in [Features](docs/product/features.md).
+An encrypted video journal is kept as an idea, not planned. Details by version are in [Features](docs/product/features.md).
 
 ## Build and test
 

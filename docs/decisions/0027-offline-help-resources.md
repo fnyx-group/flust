@@ -23,4 +23,4 @@ The emergency screen helps with urges, not with dark thoughts, and the low mood 
 - Numbers only change with a store release.
 - The device region can be missing or differ from where the person is. The fallback and the country row cover both.
 - The last consequence of [0018](0018-daily-check-in.md), a card without country-specific numbers, no longer holds: the card opens the help screen.
-- The full list by country stays planned for V0.4.
+- The full list by country stays planned for V0.3.

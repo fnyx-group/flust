@@ -41,7 +41,7 @@ The emergency screen helps the user get through an urge. It contains:
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse".
 
-Each visit is recorded with its start, end and outcome, for future statistics. Two rows above the exits offer to write a note now, over the screen, and, for dark thoughts rather than urges, to open the help resources over the screen. Other help actions, such as writing to someone, are added with the features they open. [A video from a good day](#video-from-a-good-day) comes in V0.3.
+Each visit is recorded with its start, end and outcome, for future statistics. Two rows above the exits offer to write a note now, over the screen, and, for dark thoughts rather than urges, to open the help resources over the screen. Other help actions, such as writing to someone, are added with the features they open.
 
 ### Lapse screen
 
@@ -158,27 +158,6 @@ The onboarding gets a filter step on Android, with Google Play's disclosure befo
 
 ## V0.3
 
-### Video journal
-
-An encrypted video journal. Videos are recorded in the app and stored encrypted on the device. The recording is encrypted before it reaches the disk, and each video has its own key ([0053](../decisions/0053-video-journal-encryption.md)). It comes to Android first.
-
-- A video lasts at most 10 minutes and takes at most 256 MiB. Recording needs 200 MiB of free space to start, and stops under 100 MiB. What was recorded is kept, and the person is told why it stopped.
-- Recording stops, and keeps what was recorded, on a call, when the phone locks and when flust leaves the foreground.
-- The camera and the microphone are asked for only when the person first records. If they refuse, flust explains why it needs them, and the text journal stays available.
-- The journal shows notes and videos, with a filter for either. Videos have no thumbnail.
-- Deleting a video deletes its key first, then its file.
-
-### Video from a good day
-
-The person can mark a video as a good day, and take the mark off. flust never marks or picks one itself.
-
-- The emergency screen shows "Watch a video from a good day" only when at least one video is marked and its file is still there.
-- With one marked video, the button opens it. With several, it opens their list, and the person chooses.
-- On the emergency screen, a video starts without sound, with a button to turn the sound on.
-- No video is shown before the app lock is passed. The emergency screen is behind the lock today, and the rule holds if that changes. When flust locks again, playback stops and the video is hidden.
-
-## V0.4
-
 ### Statistics
 
 - a calendar of clean days,
@@ -192,9 +171,8 @@ An alternative app icon and name, and neutral notifications.
 
 ### Data management
 
-- encrypted backup, protected by a passphrase, with videos as an option that is off by default, and the restore of a backup ([0054](../decisions/0054-encrypted-backup.md)),
-- export,
-- full wipe of all data and keys.
+- encrypted backup, protected by a passphrase, and the restore of a backup ([0054](../decisions/0054-encrypted-backup.md)),
+- export.
 
 The export is a readable copy, not encrypted, that the person asks for. A warning comes first: anyone who can open the files can read them, and the chosen folder may sync to a cloud ([0055](../decisions/0055-readable-export.md)).
 
@@ -213,3 +191,28 @@ Yearly seals after Free soul: every additional 365 total clean days adds a seal 
 ## V1.0
 
 Release on the App Store and Google Play under the fnyx-group organization, once the association is registered. The Android build ships a supported OpenSSL, 3.5 LTS, built from source ([0058](../decisions/0058-openssl-build.md)).
+
+## Ideas
+
+Ideas are not planned for a version. They may be planned later.
+
+### Video journal
+
+Kept as an idea since December 2026: its own recorder and player, in Kotlin and Swift, and the camera and microphone permissions cost more than the journal brings over written notes. The design is in [0053](../decisions/0053-video-journal-encryption.md). The encrypted video format, the video table and the cleanup at launch are already in the app. The cleanup runs at each launch, with no video to handle.
+
+An encrypted video journal. Videos would be recorded in the app and stored encrypted on the device. The recording would be encrypted before it reaches the disk, and each video would have its own key ([0053](../decisions/0053-video-journal-encryption.md)). It would come to Android first.
+
+- A video lasts at most 10 minutes and takes at most 256 MiB. Recording needs 200 MiB of free space to start, and stops under 100 MiB. What was recorded is kept, and the person is told why it stopped.
+- Recording stops, and keeps what was recorded, when the phone locks and when flust leaves the foreground, which covers a call answered from the call screen.
+- The camera and the microphone are asked for only when the person first records. If they refuse, flust explains why it needs them, and the text journal stays available.
+- The journal shows notes and videos, with a filter for either. Videos have no thumbnail.
+- Deleting a video deletes its key first, then its file.
+
+### Video from a good day
+
+The person can mark a video as a good day, and take the mark off. flust never marks or picks one itself.
+
+- The emergency screen shows "Watch a video from a good day" only when at least one video is marked and its file is still there.
+- With one marked video, the button opens it. With several, it opens their list, and the person chooses.
+- On the emergency screen, a video starts without sound, with a button to turn the sound on.
+- No video is shown before the app lock is passed. The emergency screen is behind the lock today, and the rule holds if that changes. When flust locks again, playback stops and the video is hidden.

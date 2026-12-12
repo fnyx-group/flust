@@ -2,7 +2,7 @@
 
 ## Context
 
-The database can be read on one phone only, since its key never leaves it ([0011](0011-encrypted-sqlite-storage.md)). V0.4 adds an encrypted backup, the way to move the data to another phone. A backup leaves the phone, so whoever gets the file can try passphrases on it for as long as they want. Turning a passphrase into a key must therefore be slow and use a lot of memory.
+The database can be read on one phone only, since its key never leaves it ([0011](0011-encrypted-sqlite-storage.md)). V0.3 adds an encrypted backup, the way to move the data to another phone. A backup leaves the phone, so whoever gets the file can try passphrases on it for as long as they want. Turning a passphrase into a key must therefore be slow and use a lot of memory.
 
 Neither platform has such a function that suits flust. Android offers PBKDF2 with SHA-256 from API level 26 only, while flust supports 24, and PBKDF2 uses little memory. No Argon2 was found in Apple's CryptoKit or CommonCrypto. The OpenSSL of the Android build contains Argon2id, but iOS has no OpenSSL.
 
@@ -13,8 +13,8 @@ Neither platform has such a function that suits flust. Android offers PBKDF2 wit
 - libsodium is rejected: it is maintained, but ships many algorithms that flust does not use. A long code made by the app instead of a passphrase is rejected, since the person would have to keep it safe.
 - The content is encrypted with AES-256-GCM in chunks of 64 KiB, each with a random 12-byte nonce and a 16-byte tag, with `javax.crypto` on Android and CryptoKit on iOS. Each chunk also authenticates the file's header, its number and whether it is the last one.
 - The header, in clear, holds the format version and the salt. The version sets the Argon2 parameters. A file of an unknown version is refused before any derivation, so a hostile file cannot ask for more memory.
-- A backup holds the person's data. Videos are optional and off by default: they are added as stored, with their keys inside the encrypted content. `database-key` and `diagnostics-key` are never in it.
-- Restoring is part of V0.4. The whole file is checked, to its last chunk, before anything in the app changes, and what is read before then is kept encrypted. A wrong passphrase, or a file that is damaged or cut short, is refused and leaves the current data as it is. Restored data is stored under the phone's own database key.
+- A backup holds the person's data. If the video journal is built, videos are optional and off by default: they are added as stored, with their keys inside the encrypted content. `database-key` and `diagnostics-key` are never in it.
+- Restoring is part of V0.3. The whole file is checked, to its last chunk, before anything in the app changes, and what is read before then is kept encrypted. A wrong passphrase, or a file that is damaged or cut short, is refused and leaves the current data as it is. Restored data is stored under the phone's own database key.
 
 ## Consequences
 
