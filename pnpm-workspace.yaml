@@ -15,6 +15,12 @@ auditConfig:
     # @expo/fingerprint never calls it, and is not in the app bundle. Reviewed at each Expo update;
     # remove once Expo depends on minimatch 11.0.8 or later.
     - GHSA-c859-jr93-m5j4
+    # css-what in css-select, which react-native-svg uses only in react-native-svg/css. flust never
+    # imports it (ESLint refuses the import), and the Android bundle holds no module of css-select
+    # or css-what. Remove once react-native-svg depends on css-what 8.1.0 or later.
+    - GHSA-4x64-245j-54h4
+    - GHSA-2xp8-p559-r942
+    - GHSA-9j36-46c5-8qff
 overrides:
   # Jest coverage pulls test-exclude 6 and 7 with glob 7 and 10 (SNYK-JS-GLOB-22112102,
   # GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g). Remove once jest-expo and Jest ship test-exclude with
