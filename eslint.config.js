@@ -237,6 +237,14 @@ const routerSyntax = ["object.name='router'", "object.callee.name='useRouter'"].
 
 const networkImportPatterns = [{ regex: '^expo-file-system/legacy$', message: networkMessage }];
 
+// react-native-svg/css is the only path to css-select and css-what, whose advisories pnpm audit
+// ignores because no module of them reaches the app (pnpm-workspace.yaml).
+const svgCssPattern = {
+  regex: '^react-native-svg/css(/|$)',
+  message:
+    'react-native-svg/css brings css-what, whose advisories are ignored only because flust never imports it. See pnpm-workspace.yaml.',
+};
+
 const networkProperties = ['downloadFileAsync', 'upload'].map((property) => ({
   property,
   message: networkMessage,
@@ -264,7 +272,12 @@ function layer(
   name,
   { forbidden, typesOnly = [], packages = false, allowNativeScroll = false, owner = null },
 ) {
-  const patterns = [parentImport, ...networkImportPatterns, ...ownedPackagePatterns(owner)];
+  const patterns = [
+    parentImport,
+    ...networkImportPatterns,
+    svgCssPattern,
+    ...ownedPackagePatterns(owner),
+  ];
   if (forbidden.length > 0) {
     patterns.push({
       regex: layerImports(forbidden),
