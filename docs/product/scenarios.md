@@ -90,6 +90,7 @@ Notification text is always neutral and never reveals what the app is about.
 | Biometrics changed on the device | The system decides whether biometrics are still trusted, and offers the device passcode otherwise. Data stays readable: the key is not bound to biometrics.                                                   |
 | Forgotten passcode               | flust has no passcode of its own. The device passcode is reset through the device, and flust data is not affected.                                                                                            |
 | Erase from the settings          | Two steps say what is erased and that it cannot be undone. Storage is closed, the database, its backup and the key are deleted, and the onboarding starts again. If erasing fails, trying again erases again. |
+| Erase cut short (Android)        | The next launch finishes it before opening anything, then shows the app as new.                                                                                                                               |
 | Failed unlock attempts           | The first two are free. Then each one waits longer: 30 seconds, 1, 5 and 15 minutes, up to 1 hour. Changing the clock does not shorten it, and a restart resumes it. A system interruption does not count.    |
 | Device screen lock removed       | The lock is paused, and the settings say so. It works again once a screen lock is set.                                                                                                                        |
 | App sent to the background       | Its content is covered at once. Coming back within the chosen delay uncovers it; after it, the app asks again.                                                                                                |
@@ -186,22 +187,23 @@ There is no remote crash reporting. Errors go to a local, encrypted log without 
 | iOS Screen Time authorization revoked     | The app detects it and shows that the filter is inactive.                                         |
 | Delay bypass through clock changes        | Changing the device clock does not shorten the 20 minute delay.                                   |
 
-### V0.3 video journal
+### Video journal (idea)
 
-| Case                          | Expected behavior                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| Camera or microphone refused  | The app explains why access is needed. The text journal stays available.              |
-| Storage full                  | Recording does not start, or stops and keeps what was recorded. The user is told why. |
-| Call during recording         | Recording stops and what was recorded is kept, encrypted.                             |
-| flust leaves the foreground   | Recording stops and what was recorded is kept, encrypted.                             |
-| Crash during recording        | At the next launch, the good part of the video is kept, and marked as interrupted.    |
-| Video file gone               | The video is shown as missing, and can be deleted.                                    |
-| Video from a newer flust      | It stays in the list and is never shown as damaged. flust refuses to open it.         |
-| Database that does not open   | No video file is deleted.                                                             |
-| Erase cut short (Android)     | The next launch finishes it before opening anything, then shows the app as new.       |
-| Erase while a video records   | Everything is erased, even if the recorder does not stop.                             |
-| No video marked as a good day | The emergency screen does not show the video button.                                  |
-| App locked                    | No video is shown before the lock is passed.                                          |
+The video journal is kept as an idea ([Features](features.md#video-journal)). These cases hold if it is built.
+
+| Case                          | Expected behavior                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Camera or microphone refused  | The app explains why access is needed. The text journal stays available.                                 |
+| Storage full                  | Recording does not start, or stops and keeps what was recorded. The user is told why.                    |
+| Call during recording         | The call screen sends flust to the background: recording stops and what was recorded is kept, encrypted. |
+| flust leaves the foreground   | Recording stops and what was recorded is kept, encrypted.                                                |
+| Crash during recording        | At the next launch, the good part of the video is kept, and marked as interrupted.                       |
+| Video file gone               | The video is shown as missing, and can be deleted.                                                       |
+| Video from a newer flust      | It stays in the list and is never shown as damaged. flust refuses to open it.                            |
+| Database that does not open   | No video file is deleted.                                                                                |
+| Erase while a video records   | Everything is erased, even if the recorder does not stop.                                                |
+| No video marked as a good day | The emergency screen does not show the video button.                                                     |
+| App locked                    | No video is shown before the lock is passed.                                                             |
 
 ## Production incidents
 

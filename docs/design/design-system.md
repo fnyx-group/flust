@@ -257,7 +257,7 @@ With no notes, the list gives way to a calm centered block: "Rien d'écrit pour 
 
 At the bottom, above the tab bar: a teal lock icon and "Chiffré sur ton téléphone" (body, secondary text), centered.
 
-The video button and the "Tout / Notes / Vidéos" filter of the mockup come with the video journal in V0.3.
+The video button and the "Tout / Notes / Vidéos" filter of the mockup come with the video journal, which is kept as an idea ([Features](../product/features.md#video-journal)).
 
 ## Note
 

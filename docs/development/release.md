@@ -20,7 +20,7 @@ The checks before each store release, in order. A release that fails one is not 
 5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
 6. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
 7. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
-8. From V0.3, the privacy policy covers the video journal ([Privacy policy](#privacy-policy)).
+8. If the video journal is built, the privacy policy covers it ([Privacy policy](#privacy-policy)).
 9. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
 10. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
 
@@ -64,10 +64,9 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - The error log, on both platforms: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under its own random 256-bit key, kept like the database key. The cipher is Android's, or Apple's CryptoKit ([0029](../decisions/0029-local-error-log.md)).
 - On Android, the filter's settings: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under a key of their own in the Android Keystore (`FilterConfigStore.kt`).
 - On Android, the lookups sent to the resolvers: DNS over TLS through Android's TLS, version 1.2 or 1.3 only, with Android's default cipher suites. Only the certificate authorities that ship with Android are trusted, never those added by the user. The certificate must name the resolver. No certificate is pinned (`ResolverTransport.kt`, `SystemTrust.kt`).
-- From V0.3, the video journal: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, kept in the database. The cipher is Android's or CryptoKit's ([0053](../decisions/0053-video-journal-encryption.md)).
-- From V0.4, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
+- From V0.3, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), by the reference code bundled in the app on both platforms, which uses BLAKE2b; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md)).
 - Random numbers come from the system, with one exception: on Android, SQLCipher's IVs and salt come from OpenSSL's random generator.
-- On iOS, everything above is Apple's until V0.4: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. From V0.4, the Argon2id code is not.
+- On iOS, everything above is Apple's until V0.3: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. From V0.3, the Argon2id code is not.
 - The iOS filter adds no cryptography of our own. [0057](../decisions/0057-ios-content-filter.md#storage-and-cryptography) lists what would change that.
 
 Also in the app, but protecting no data:
@@ -76,8 +75,9 @@ Also in the app, but protecting no data:
 - MD5 on Android, to check the font files in the cache (expo-asset).
 - The `androidxBiometric` key, AES-CBC, which the AndroidX biometric library creates in the Keystore on Android 10 to test for strong biometrics. flust encrypts nothing with it.
 - The algorithms in OpenSSL's `libcrypto.so` that SQLCipher, and so flust, never calls.
+- On Android, the format of the video journal, which is kept as an idea: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, which would be kept in the database, with Android's cipher. The code is in the app, but no video is recorded while the journal is not built ([0053](../decisions/0053-video-journal-encryption.md)).
 
-The readable export of V0.4 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
+The readable export of V0.3 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
 
 These count as a cryptology means in France and as encryption under the export rules of the United States, from which both stores distribute the app.
 
@@ -86,9 +86,9 @@ These count as a cryptology means in France and as encryption under the export r
 `ios.config.usesNonExemptEncryption` is `true` in `app.json`, which sets `ITSAppUsesNonExemptEncryption` in the `Info.plist`; `scripts/check-ios-release.sh` fails on a build without it. App Store Connect then asks its export questions for each build:
 
 - The app uses encryption, with standard algorithms, none proprietary.
-- Until V0.4, on iOS, all of it is limited to what Apple's operating system provides: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
+- Until V0.3, on iOS, all of it is limited to what Apple's operating system provides: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. In Apple's table, this case needs no document in App Store Connect ([Export compliance documentation](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)).
 - If the iPhone build ever ships its own implementation, such as OpenSSL for SQLCipher or a TLS library for the iOS filter, it becomes an industry standard algorithm not provided by the system. Apple then asks for the French encryption declaration, the ANSSI receipt below, to distribute the app in France. Once Apple approves a document, it gives a key value, `ITSEncryptionExportComplianceCode` in the `Info.plist`, which stops the questions on each build.
-- From V0.4, the iPhone build ships Argon2id, so this case applies: the ANSSI receipt is ready before that version is submitted ([0054](../decisions/0054-encrypted-backup.md)).
+- From V0.3, the iPhone build ships Argon2id, so this case applies: the ANSSI receipt is ready before that version is submitted ([0054](../decisions/0054-encrypted-backup.md)).
 
 Google Play asks no export question. The French declaration and the American rules apply to the Android app all the same.
 
@@ -230,9 +230,9 @@ When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION
 
 ## Privacy policy
 
-The policy is in another repository, `fnyx-group/website`, on the `confidentialite` page. It is updated by a pull request there, published when V0.3 ships. Google Play's Data safety form must say the same.
+The policy is in another repository, `fnyx-group/website`, on the `confidentialite` page. It is updated by a pull request there, published with the version that needs it. Google Play's Data safety form must say the same.
 
-For the video journal, it must say:
+If the video journal is built, the policy must say:
 
 - What is recorded: the picture and the sound of a video, only while the person records.
 - Why: for the person's own journal. flust does not analyze videos.

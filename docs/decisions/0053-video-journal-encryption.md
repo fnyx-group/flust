@@ -2,7 +2,9 @@
 
 ## Context
 
-V0.3 adds a video journal, stored encrypted on the device ([Features](../product/features.md#video-journal)). A video is too large to encrypt in one piece, must be playable from any point, and must be kept, encrypted, when a call or full storage stops the recording ([Scenarios](../product/scenarios.md#v03-video-journal)).
+In December 2026, after the format and the storage were built, the video journal was taken off the roadmap and kept as an idea ([Features](../product/features.md#video-journal)). The recorder and the player are not built. The format, the video table, the cleanup at launch and the erase marker stay in the app. This record still holds if the journal comes back.
+
+The video journal stores videos encrypted on the device. A video is too large to encrypt in one piece, must be playable from any point, and must be kept, encrypted, when a call or full storage stops the recording ([Scenarios](../product/scenarios.md#video-journal-idea)).
 
 expo-camera 58.0.14 records to a clear file in the cache folder on both platforms. Encrypting that file afterwards leaves the video readable on the disk during the recording, and until the next launch after a crash. expo-video 58.0.14 lets another module feed it data on iOS (`VideoAssetTransportRegistry`), but nothing similar was found in its Android code.
 

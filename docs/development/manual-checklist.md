@@ -191,7 +191,7 @@ These run on the production APK of [Release](release.md#local-production-build),
 
 ### Video recorder
 
-From the recorder of V0.3 ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.
+For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.
 
 The leak search, run before a recording, during one, after it, and after a kill in the middle of one. It copies the app's files to the computer and lists those that hold MP4 boxes or H.264 headers, then the files that changed in the app's folders and in shared storage. The last two also catch sound, which has no marker to search for:
 
@@ -216,7 +216,7 @@ The leak search, run before a recording, during one, after it, and after a kill 
 
 ### Video player
 
-From the player of V0.3, on a real phone, with the development build:
+For the player of the video journal, kept as an idea, on a real phone, with the development build:
 
 1. The leak search of [Video recorder](#video-recorder), before, during and after playing a video: the same list each time.
 2. Seek to the start, the middle and the end, forwards and backwards: the picture and the sound follow, at the right time.
