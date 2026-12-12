@@ -283,7 +283,7 @@ A tab screen, scrolling, with 16 points between blocks: the "Réglages" screen t
 1. "Raisons et plans" (violet sparkle), with the number of plans ("2 plans"); "Rappels" (gold bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (teal lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Langue" (violet globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself.
    On Android, "Filtre" (violet shield) follows, with "Activé", "Désactivé" or "Inactif", which opens the filter screen.
 2. "Besoin d'aide" (teal heart), which opens the help screen, and "À propos" (grey info).
-3. "Tout effacer", in red with a red trash tile, which opens the erase screen.
+3. On Android, "Sauvegarde" (violet document), which opens the backup screen, then "Tout effacer", in red with a red trash tile, which opens the erase screen.
 
 At the end, a teal lock and a line in body text and secondary color: "flust 0.1.0", with the version from the app config.
 
@@ -351,6 +351,20 @@ A screen pushed over the others: the back button and "Besoin d'aide" title, then
 6. A footer: "flust n'envoie rien. L'appel part de ton téléphone." (15/400, secondary text), then "Numéros vérifiés en novembre 2026" (body, muted), the month of the oldest check of the list shown.
 
 Red marks the emergency numbers only. Nothing on the screen promises confidentiality beyond what each service states.
+
+## Backup
+
+A screen pushed over the tabs, Android only until iOS has an Argon2id: the back button and "Sauvegarde" title, then, scrolling above the keyboard:
+
+1. "Ton parcours, ton journal et tes réglages sont copiés dans un fichier chiffré. Il te permet de tout retrouver sur un autre téléphone." (16/400, line height 24, text color).
+2. A card with a gold border at half opacity, a gold lock tile and "Si tu oublies ta phrase de passe, personne ne pourra ouvrir la sauvegarde, pas même flust." (16/700).
+3. Two passphrase fields (surface color, radius 20, body large), "Phrase de passe" and "Confirme la phrase de passe", hidden as dots. The keyboard's key moves from the first to the second. They take no suggestion and no autofill.
+4. A line in secondary body text, "Au moins 12 caractères. Plusieurs mots faciles à retenir protègent mieux le fichier.", which reads "Encore 3 caractères." while the passphrase is too short, and "Les deux phrases ne sont pas identiques." under it once the confirmation is as long as the passphrase and differs.
+5. "Afficher la phrase" (secondary button), which shows both fields in clear and becomes "Masquer la phrase".
+
+At the bottom, over the keyboard, "Choisir un dossier et sauvegarder" (primary), enabled once the passphrase has 12 characters and matches, and "Annuler" (text button). When the app lock is on, the phone asks to unlock first. The system's folder picker follows. While the file is written, the button reads "Sauvegarde en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Non confirmé. Aucune sauvegarde n'a été faite." when the phone's check did not pass, "Le chiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie." when the encryption failed, and "La sauvegarde n'a pas pu être enregistrée. Réessaie, ou choisis un autre dossier." when reading or writing failed. Closing the picker brings the screen back as it was, with no line.
+
+Once saved, a message screen: "Sauvegarde enregistrée" (screen title), "Le fichier flust-2026-12-12.flustbackup est dans le dossier choisi." with the name the system gave it, or "La sauvegarde est dans le dossier choisi." when the folder's provider does not show it, "Garde ta phrase de passe en lieu sûr. Sans elle, le fichier ne s'ouvre pas.", and "Terminé" (primary), which goes back to the settings.
 
 ## Erase everything
 

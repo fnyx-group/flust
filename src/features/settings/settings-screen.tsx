@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { backupCipher } from '@/data/native/backup-cipher';
 import { filterView } from '@/domain/filter-state';
 import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/domain/reminders';
 import { filterValue } from '@/features/filter/labels';
@@ -26,6 +27,7 @@ import {
   type LanguagePreference,
 } from '@/lib/i18n/language';
 import { BellIcon } from '@/ui/icons/bell-icon';
+import { DocumentIcon } from '@/ui/icons/document-icon';
 import { HeartIcon } from '@/ui/icons/heart-icon';
 import { InfoIcon } from '@/ui/icons/info-icon';
 import { LockIcon } from '@/ui/icons/lock-icon';
@@ -40,9 +42,9 @@ import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { colors, spacing, typography } from '@/ui/theme';
 
-// Only what works in this version: the filter shows only where it exists, on Android until the
-// iPhone filter of lot 3. The values are read again each time the tab comes into focus, since the
-// screens behind the rows change them.
+// Only what works in this version: the filter and the backup show only where they exist, on
+// Android until the iPhone filter of lot 3 and an Argon2id for iOS. The values are read again each
+// time the tab comes into focus, since the screens behind the rows change them.
 export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n: translation } = useTranslation();
@@ -164,6 +166,13 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <RowGroup>
+          {backupCipher !== null && (
+            <NavRow
+              label={t('settings.backup')}
+              icon={{ icon: DocumentIcon, color: colors.accent }}
+              onPress={() => router.push('/backup')}
+            />
+          )}
           <NavRow
             label={t('settings.erase')}
             icon={{ icon: TrashIcon, color: colors.danger }}

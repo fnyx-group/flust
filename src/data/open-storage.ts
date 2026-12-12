@@ -1,3 +1,4 @@
+import { createBackupRepository, type BackupRepository } from '@/data/backup-repository';
 import { createCheckInRepository, type CheckInRepository } from '@/data/check-in-repository';
 import { createDatabase, type Database } from '@/data/database';
 import { createFilterRepository, type FilterRepository } from '@/data/filter-repository';
@@ -44,6 +45,7 @@ export type Storage = {
   readonly reminders: ReminderRepository;
   readonly lock: LockRepository;
   readonly filter: FilterRepository;
+  readonly backup: BackupRepository;
   close(): Promise<void>;
 };
 
@@ -283,6 +285,7 @@ function toStorage(deps: StorageDeps, db: Database): Storage {
     reminders: createReminderRepository(db),
     lock: createLockRepository(db),
     filter: createFilterRepository(db),
+    backup: createBackupRepository(db),
     close: () => db.close(),
   };
 }
