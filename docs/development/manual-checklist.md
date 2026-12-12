@@ -189,6 +189,12 @@ These run on the production APK of [Release](release.md#local-production-build),
 30. Licenses: About, Licences shows two groups. Listes du filtre: ShadowWhisperer (Unlicense), Sinfonietta and 4skinSkywalker (MIT) and aegis (CC0-1.0). Bibliothèques de l'app: the libraries with their version and license, from `@expo-google-fonts/barlow-condensed` to `Zstandard`. A tap on a row shows its text, another hides it, and TalkBack reads whether it is expanded.
 31. The release check passes on the production APK: `scripts/check-android-release.sh android/app/build/outputs/apk/release/app-release.apk` lists `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`, and the filter's VPN service.
 
+### Backup key
+
+On an ARM phone, with USB debugging on, and on every release that changes OpenSSL or the NDK:
+
+1. `scripts/argon2-check.sh` passes its three vectors and prints the time of five derivations of a backup key, on one thread then on four. Write down the phone, its Android version and the times ([0054](../decisions/0054-encrypted-backup.md)).
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.

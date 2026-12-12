@@ -1,0 +1,17 @@
+# Test vectors of the backup format (docs/decisions/0054-encrypted-backup.md), computed with Node's crypto.
+# key: the passphrase as typed in UTF-8, the salt, then the key of version 1 (Argon2id 1.3, 64 MiB, 3 passes,
+# 4 lanes) from the passphrase normalized to NFC.
+# stored, file: the salt is the bytes 0xb0 + i, the key the bytes (i * 7 + 3) mod 256, and the content the
+# bytes (i * 31 + (i >> 8)) mod 256. A nonce is a counter from 0, in big endian over 12 bytes.
+# stored: length of the content, stored file
+# file: length of the content, length of the stored file, SHA-256 of the stored file
+key	636f727265637420686f727365206261747465727920737461706c65	000102030405060708090a0b0c0d0e0f	853b272a44db1421c02962669a55eb0994f3cab385ed1c4c79253eee19bab49e
+key	756e2065cc816c65cc817068616e7420726f73652061cc80207665cc816c6f	fffefdfcfbfaf9f8f7f6f5f4f3f2f1f0	5854503cd7e52f7612bfed34a900defacf410fcef61e4b98ce3b801d2174318e
+stored	1	01b0b1b2b3b4b5b6b7b8b9babbbcbdbebf0000000000000000000000008d7be85f82df8d9ea9b7a9d9dab93d9d6b
+stored	20	01b0b1b2b3b4b5b6b7b8b9babbbcbdbebf0000000000000000000000008def6b9b274620cefcbdf5e79b36950481dd3547c18a69270e05c768ca1d11888df47d52
+file	1	46	d506c00d34f4e6e1622d4c09f9126123e297fbf289d912a2031d53293c892fde
+file	65535	65580	41a97b913ec4c8847cb9e80f2dfd19b903517766c601da7e5f2fc538e06cbf76
+file	65536	65581	43c391f3b8c52164bf5da4c03820ae3520723f61801c93c82bcb31a56e6b2488
+file	65537	65610	a153310c37d63ad9d54beb8854cc0aa316053cea1cca83f12b0d78cf53b451f5
+file	131072	131145	eea4248db80bf2023fc6509ccba5e7c6eb0591f60acf0e3d60e546baa70d1914
+file	200000	200129	4fced2778f3cf7cda6e3124a47a469c6c6d210510dae020ceca45b13a88f1bab

@@ -21,6 +21,7 @@ Checked on 2026-12-02:
 - In every variant, a config plugin makes Gradle use this package in place of expo-sqlite's. Gradle stops when the package is missing, when its hash differs, or when anything from `io.github.ronickg` is still there.
 - The release check reads the version and the build ID of `libcrypto.so` for each ABI, and fails on any other. The build ID is a hash of the library that stays the same when Gradle strips it.
 - The error report gives what SQLCipher says it runs on ([0029](0029-local-error-log.md)).
+- The backup's Argon2id calls the same `libcrypto.so` directly, through the same package, from `modules/flust-backup` ([0054](0054-encrypted-backup.md)). The APK still holds one OpenSSL.
 
 ### EAS
 
@@ -30,7 +31,7 @@ Checked on 2026-12-02:
 
 - A weekly CI job (`openssl.yml`) fails when a newer 3.5 is out.
 - When a release fixes a flaw rated high or critical, the work starts the same day, and the fix ships in the next few days.
-- For a lower rating, the advisory is read within a week. The fix ships in the next release, or sooner if it touches what SQLCipher uses.
+- For a lower rating, the advisory is read within a week. The fix ships in the next release, or sooner if it touches what SQLCipher or the backup use.
 - What replaces 3.5 is chosen by April 2029, one year before its support ends. The weekly job fails from 1 April 2029 until then.
 - When expo-sqlite ships a supported OpenSSL, this build can go. A test fails when expo-sqlite changes the dependency.
 
