@@ -18,6 +18,10 @@ import { createRankRepository, type RankRepository } from '@/data/rank-repositor
 import { createReminderRepository, type ReminderRepository } from '@/data/reminder-repository';
 import { createSettingsRepository, type SettingsRepository } from '@/data/settings-repository';
 import {
+  createStatisticsRepository,
+  type StatisticsRepository,
+} from '@/data/statistics-repository';
+import {
   BACKUP_NAME,
   BACKUP_TEMP_NAME,
   DATABASE_NAME,
@@ -46,6 +50,7 @@ export type Storage = {
   readonly lock: LockRepository;
   readonly filter: FilterRepository;
   readonly backup: BackupRepository;
+  readonly statistics: StatisticsRepository;
   close(): Promise<void>;
 };
 
@@ -286,6 +291,7 @@ function toStorage(deps: StorageDeps, db: Database): Storage {
     lock: createLockRepository(db),
     filter: createFilterRepository(db),
     backup: createBackupRepository(db),
+    statistics: createStatisticsRepository(db),
     close: () => db.close(),
   };
 }

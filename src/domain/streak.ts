@@ -62,13 +62,20 @@ export function remainingParts(ms: number): HoursAndMinutes {
   return { hours: Math.floor(minutes / 60), minutes: minutes % 60 };
 }
 
+// One streak: from the start or a lapse to the next lapse, or to now for the last one.
+export type StreakSegment = { readonly start: Timestamp; readonly end: Timestamp };
+
 // Points are capped at now so that lapses logged while the clock was ahead add no time.
-function segmentsMs(journey: Journey, now: Timestamp): number[] {
+export function streakSegments(journey: Journey, now: Timestamp): StreakSegment[] {
   let previous = Math.min(journey.start, now);
   return [...journey.lapses, now].map((point) => {
+    const start = previous;
     const end = Math.min(point, now);
-    const segment = elapsedMs(previous, end);
     previous = end;
-    return segment;
+    return { start, end };
   });
+}
+
+function segmentsMs(journey: Journey, now: Timestamp): number[] {
+  return streakSegments(journey, now).map((segment) => elapsedMs(segment.start, segment.end));
 }

@@ -30,7 +30,7 @@ The check-in does not mention the lapse.
 
 ## Over time
 
-The app detects patterns from lapses and check-ins, such as the time of day and recurring contexts. It shows them in plain words, for example "Your lapses often happen late in the evening", and suggests a targeted plan or reminder.
+The app detects patterns from lapses, visits to the emergency screen and check-ins, such as the time of day and recurring contexts. It shows them in plain words, for example "Your urges and lapses often come late in the evening", and suggests a targeted plan or reminder.
 
 Pattern detection is computed on the device only. Nothing is sent anywhere.
 
@@ -48,7 +48,7 @@ Pattern detection is computed on the device only. Nothing is sent anywhere.
 
 - Frequent lapses over a long period lead to a gentle suggestion to talk to someone, with a link to the help page.
 - When the three most recent check-ins of the last 14 local days all have a mood of 1 or 2, home shows a calm card. It suggests talking to someone close or to a professional, and reminds the user to call the local emergency number if they are in danger. It can be closed for the day, and opens the help page with the numbers of the device's country. See [0018](../decisions/0018-daily-check-in.md) and [0027](../decisions/0027-offline-help-resources.md).
-- The app never reads the journal. Pattern detection and suggestions use lapses and check-ins only.
+- The app never reads the journal. Pattern detection and suggestions use lapses, visits to the emergency screen and check-ins only.
 - A lapse logged by mistake can be undone from the "Undo the lapse" button under "Lapse noted." on the home screen, until local midnight and never less than an hour after it was logged. The previous streak, the answers and the plan are restored. See [0016](../decisions/0016-lapse-records-and-urge-events.md).
 
 ## Related documents
