@@ -51,6 +51,8 @@ export type BackupSnapshot = {
 export type BackupRepository = {
   // The snapshot as UTF-8 JSON, the bytes the backup encrypts. The caller clears them after use.
   snapshot(now: number): Promise<Result<Uint8Array, StorageError>>;
+  // The same snapshot, read the same way, for the readable export (docs/decisions/0055-readable-export.md).
+  read(now: number): Promise<Result<BackupSnapshot, StorageError>>;
 };
 
 export function createBackupRepository(db: Database): BackupRepository {
@@ -61,6 +63,7 @@ export function createBackupRepository(db: Database): BackupRepository {
         const snapshot = await db.transaction((tx) => readSnapshot(tx, now));
         return ok(new TextEncoder().encode(JSON.stringify(snapshot)));
       }),
+    read: (now) => attempt(async () => ok(await db.transaction((tx) => readSnapshot(tx, now)))),
   };
 }
 

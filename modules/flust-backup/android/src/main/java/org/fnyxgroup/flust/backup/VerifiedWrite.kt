@@ -45,7 +45,12 @@ fun <D> writeVerified(
   try {
     output.use { it.write(file) }
     val back = documents.input(document).use { it.readBytes() }
-    if (!back.contentEquals(file)) throw ReadBackDiffersException()
+    // The export is in clear, so the copy read back is cleared once compared.
+    try {
+      if (!back.contentEquals(file)) throw ReadBackDiffersException()
+    } finally {
+      back.fill(0)
+    }
   } catch (failed: Exception) {
     deleteAfter(failed, documents, document)
     throw failed

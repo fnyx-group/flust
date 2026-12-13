@@ -180,6 +180,13 @@ export function SettingsScreen() {
               onPress={() => router.push('/restore')}
             />
           )}
+          {backupNative !== null && (
+            <NavRow
+              label={t('settings.export')}
+              icon={{ icon: DocumentIcon, color: colors.accent }}
+              onPress={() => router.push('/export')}
+            />
+          )}
           <NavRow
             label={t('settings.erase')}
             icon={{ icon: TrashIcon, color: colors.danger }}

@@ -1,6 +1,7 @@
 import {
   backupFileName,
   checkPassphrase,
+  exportFileName,
   MIN_PASSPHRASE_LENGTH,
   passphraseLength,
 } from '@/domain/backup';
@@ -47,5 +48,10 @@ describe('backup file name', () => {
   it('names the file after the local date', () => {
     expect(backupFileName(new Date(2026, 11, 12, 23, 59))).toBe('flust-2026-12-12.flustbackup');
     expect(backupFileName(new Date(2027, 0, 3, 0, 0))).toBe('flust-2027-01-03.flustbackup');
+  });
+
+  it('names the export after the local day too', () => {
+    expect(exportFileName(new Date(2026, 11, 12, 23, 59))).toBe('flust-export-2026-12-12.json');
+    expect(exportFileName(new Date(2027, 0, 3, 0, 0))).toBe('flust-export-2027-01-03.json');
   });
 });

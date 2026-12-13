@@ -3,6 +3,9 @@
 export type SaveOutcome =
   { readonly saved: false } | { readonly saved: true; readonly name: string | null };
 
+// An encrypted backup, or the readable export: the kind gives the type of the file.
+export type SavedKind = 'backup' | 'export';
+
 export type BackupNative = {
   // The backup file: the header, then the content in encrypted chunks. Clears its own copy of
   // the content. Rejects with the code 'derivation-failed' when Argon2id cannot run, such as for
@@ -10,7 +13,7 @@ export type BackupNative = {
   seal(passphrase: string, plain: Uint8Array): Promise<Uint8Array>;
   // The system's "save as" dialog, which grants flust that one file and no folder, then the
   // write, read back and compared. Rejects when either fails, once the file is deleted.
-  saveAs(name: string, file: Uint8Array): Promise<SaveOutcome>;
+  saveAs(name: string, file: Uint8Array, kind: SavedKind): Promise<SaveOutcome>;
   // The system's "open" dialog, which grants flust that one file, read whole. Null when the
   // person closed it. Rejects with the code 'too-large' for a file larger than any backup.
   pickBackup(): Promise<Uint8Array | null>;

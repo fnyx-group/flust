@@ -18,7 +18,7 @@ kotlin {
   sourceSets {
     main {
       kotlin.setSrcDirs(listOf("../android/src/main/java"))
-      kotlin.include("**/Argon2id.kt", "**/BackupCipher.kt", "**/BackupFormat.kt", "**/VerifiedWrite.kt")
+      kotlin.include("**/Argon2id.kt", "**/BackupCipher.kt", "**/BackupFormat.kt", "**/SavedKind.kt", "**/VerifiedWrite.kt")
     }
     test {
       kotlin.setSrcDirs(listOf("../android/src/test/java"))

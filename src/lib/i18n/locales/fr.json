@@ -219,7 +219,8 @@
     "help": "Besoin d'aide",
     "filter": "Filtre",
     "backup": "Sauvegarde",
-    "restore": "Restaurer une sauvegarde"
+    "restore": "Restaurer une sauvegarde",
+    "export": "Exporter mes données"
   },
   "backup": {
     "back": "Retour",
@@ -276,6 +277,36 @@
       "message": "Ton parcours, ton journal et tes réglages actuels seront remplacés par ceux de la sauvegarde. Cela ne peut pas être annulé.",
       "cancel": "Annuler",
       "restore": "Remplacer"
+    }
+  },
+  "export": {
+    "back": "Retour",
+    "title": "Exporter mes données",
+    "what": "Ton parcours, ton journal et tes choix sont écrits dans un fichier lisible sans flust, dans n'importe quel éditeur de texte. Il ne se restaure pas. Pour passer sur un autre téléphone, fais une sauvegarde.",
+    "warning": "Ce fichier n'est pas chiffré. Toute personne qui peut l'ouvrir peut le lire, le dossier choisi peut se synchroniser dans un cloud, et flust ne peut ensuite ni le protéger ni l'effacer.",
+    "export": "Exporter",
+    "exporting": "Export en cours",
+    "cancel": "Annuler",
+    "notConfirmed": "Non confirmé. Rien n'a été exporté.",
+    "readFailed": "Tes données n'ont pas pu être lues. Rien n'a été écrit. Réessaie.",
+    "failed": "L'export n'a pas pu être enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier.",
+    "confirm": {
+      "title": "Exporter sans chiffrement ?",
+      "message": "Toute personne qui peut ouvrir le fichier pourra lire ton parcours et ton journal.",
+      "cancel": "Annuler",
+      "export": "Exporter"
+    },
+    "saved": {
+      "title": "Export enregistré",
+      "file": "Le fichier {{name}} est dans le dossier choisi.",
+      "unnamed": "L'export est dans le dossier choisi.",
+      "keep": "Il n'est pas protégé. Supprime-le quand tu n'en as plus besoin.",
+      "done": "Terminé"
+    },
+    "outcomes": {
+      "held": "Tenu",
+      "lapse": "Écart",
+      "closed": "Fermé sans réponse"
     }
   },
   "about": {

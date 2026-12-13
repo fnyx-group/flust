@@ -4,6 +4,8 @@ import {
   addMonths,
   dateOfDay,
   daysInMonth,
+  isoDay,
+  isoLocalTime,
   localDayNumber,
   localToUtc,
   monthGrid,
@@ -350,5 +352,44 @@ describe('dateOfDay', () => {
       month: 3,
       day: 1,
     });
+  });
+});
+
+describe('isoDay', () => {
+  it('writes the date of a local day number', () => {
+    expect(isoDay(0)).toBe('1970-01-01');
+    expect(isoDay(20435)).toBe('2025-12-13');
+    expect(isoDay(-1)).toBe('1969-12-31');
+  });
+
+  it('reads back as the same day', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: -100_000, max: 100_000 }), (day) => {
+        expect(Date.parse(`${isoDay(day)}T00:00:00Z`) / MS_PER_DAY).toBe(day);
+      }),
+    );
+  });
+});
+
+describe('isoLocalTime', () => {
+  const at = Date.UTC(2026, 11, 13, 9, 24, 5, 900);
+
+  it('writes the local time with its offset, to the second', () => {
+    expect(isoLocalTime(at, 60)).toBe('2026-12-13T10:24:05+01:00');
+    expect(isoLocalTime(at, 0)).toBe('2026-12-13T09:24:05+00:00');
+    expect(isoLocalTime(at, -570)).toBe('2026-12-12T23:54:05-09:30');
+    expect(isoLocalTime(at, 345)).toBe('2026-12-13T15:09:05+05:45');
+  });
+
+  it('reads back as the same instant, to the second', () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 0, max: Date.UTC(2100, 0, 1) }),
+        fc.integer({ min: -1080, max: 1080 }),
+        (utc, offset) => {
+          expect(Date.parse(isoLocalTime(utc, offset))).toBe(utc - (utc % 1000));
+        },
+      ),
+    );
   });
 });

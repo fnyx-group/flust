@@ -112,6 +112,7 @@ Notification text is always neutral and never reveals what the app is about.
 | An existing file chosen               | The dialog asks to replace it. flust truncates it and writes the backup. If it cannot be opened, the old file stays as it was.                                                          |
 | flust killed while the dialog is open | The dialog has already created an empty file, which flust cannot delete. The app opens again without saying the backup was saved. The format refuses it as too short to be a backup.    |
 | Name hidden by the folder's provider  | The screen says the backup is in the chosen folder, without a name.                                                                                                                     |
+| Data cannot be read                   | No dialog opens and nothing is written. The screen says the data could not be read.                                                                                                     |
 | Writing fails                         | The file is read back after the write. When the write fails or the file differs, it is deleted, and the screen suggests trying again or choosing another folder.                        |
 | Argon2id cannot run                   | Such as for want of memory on an old phone. Nothing is written, and the screen suggests closing other apps.                                                                             |
 | iPhone                                | No backup yet, so the settings show no row for it.                                                                                                                                      |
@@ -135,6 +136,20 @@ Notification text is always neutral and never reveals what the app is about.
 | flust mounted twice by Android             | The restore is given up while another storage is open, and the data in use stays. Trying again works once only one is left.                                                     |
 | After the restore                          | The language and the reminders follow the restored settings. The attempts of the lock and a request to stop the filter start again. The filter's state stays the phone's own.   |
 | iPhone                                     | No restore yet, so neither the welcome screen nor the settings offer it.                                                                                                        |
+
+## Export
+
+| Case                      | Expected behavior                                                                                                                                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Before anything is read   | The screen says the file is not encrypted, that the chosen folder may sync to a cloud and that flust can neither protect nor delete it. A sheet asks once more.  |
+| App lock on               | The phone asks to unlock before anything is read. Cancelled or failed, nothing is read or written, and the screen says nothing was exported.                     |
+| Save dialog closed        | The screen comes back as it was. No file was created.                                                                                                            |
+| A file has the same name  | The system numbers the new file, and the screen gives the name it got.                                                                                           |
+| Data cannot be read       | No dialog opens and nothing is written. The screen says the data could not be read.                                                                              |
+| Writing fails             | The file is read back after the write. When the write fails or the file differs, it is deleted, and the screen suggests trying again or choosing another folder. |
+| A value flust cannot read | Kept in the file as stored, never dropped.                                                                                                                       |
+| Erase everything          | The exported file stays where it was saved: flust cannot reach it.                                                                                               |
+| iPhone                    | No export yet, so the settings show no row for it.                                                                                                               |
 
 ## Emergency screen
 

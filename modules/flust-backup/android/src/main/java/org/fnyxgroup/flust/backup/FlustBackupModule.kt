@@ -40,21 +40,29 @@ class FlustBackupModule : Module() {
         }
       }
 
-      // Asks where to save with the system's dialog, writes the sealed file and reads it back.
-      // saved is false when the person closes the dialog, and nothing is created then. name is
-      // the one the provider shows, or null when it shows none.
-      // The resolver comes first, so a lost context fails before the dialog creates anything.
-      AsyncFunction("saveAs") Coroutine { name: String, file: ByteArray ->
-        val resolver = appContext.reactContext?.contentResolver ?: throw Exceptions.ReactContextLost()
-        val document = createDocument.launch(CreateBackupRequest(name))
-        if (document == null) {
-          mapOf("saved" to false, "name" to null)
-        } else {
-          val documents = ContentDocuments(resolver)
-          withContext(Dispatchers.IO) {
-            writeVerified(documents, document, file)
-            mapOf("saved" to true, "name" to runCatching { documents.displayName(document) }.getOrNull())
+      // Asks where to save with the system's dialog, writes the file and reads it back: a sealed
+      // backup, or the readable export (docs/decisions/0055-readable-export.md). saved is false
+      // when the person closes the dialog, and nothing is created then. name is the one the
+      // provider shows, or null when it shows none.
+      // The kind and the resolver come first, so a wrong kind or a lost context fails before the
+      // dialog creates anything.
+      // The bytes are this module's own copy, cleared however it ends: the export is in clear.
+      AsyncFunction("saveAs") Coroutine { name: String, file: ByteArray, kind: String ->
+        try {
+          val saved = SavedKind.of(kind)
+          val resolver = appContext.reactContext?.contentResolver ?: throw Exceptions.ReactContextLost()
+          val document = createDocument.launch(CreateBackupRequest(name, saved))
+          if (document == null) {
+            mapOf("saved" to false, "name" to null)
+          } else {
+            val documents = ContentDocuments(resolver)
+            withContext(Dispatchers.IO) {
+              writeVerified(documents, document, file)
+              mapOf("saved" to true, "name" to runCatching { documents.displayName(document) }.getOrNull())
+            }
           }
+        } finally {
+          file.fill(0)
         }
       }
 

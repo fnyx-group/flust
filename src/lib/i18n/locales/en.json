@@ -219,7 +219,8 @@
     "help": "Need help",
     "filter": "Filter",
     "backup": "Backup",
-    "restore": "Restore a backup"
+    "restore": "Restore a backup",
+    "export": "Export my data"
   },
   "backup": {
     "back": "Back",
@@ -276,6 +277,36 @@
       "message": "Your current journey, journal and settings will be replaced by those of the backup. This cannot be undone.",
       "cancel": "Cancel",
       "restore": "Replace"
+    }
+  },
+  "export": {
+    "back": "Back",
+    "title": "Export my data",
+    "what": "Your journey, journal and choices are written to a file you can read without flust, in any text editor. It cannot be restored. To move to another phone, make a backup.",
+    "warning": "This file is not encrypted. Anyone who can open it can read it, the folder you choose may sync to a cloud, and flust can neither protect nor delete it afterwards.",
+    "export": "Export",
+    "exporting": "Exporting",
+    "cancel": "Cancel",
+    "notConfirmed": "Not confirmed. Nothing was exported.",
+    "readFailed": "Your data could not be read. Nothing was written. Try again.",
+    "failed": "The export could not be saved, and no file was kept. Try again, or choose another folder.",
+    "confirm": {
+      "title": "Export without encryption?",
+      "message": "Anyone who can open the file will be able to read your journey and your journal.",
+      "cancel": "Cancel",
+      "export": "Export"
+    },
+    "saved": {
+      "title": "Export saved",
+      "file": "The file {{name}} is in the chosen folder.",
+      "unnamed": "The export is in the chosen folder.",
+      "keep": "It is not protected. Delete it once you no longer need it.",
+      "done": "Done"
+    },
+    "outcomes": {
+      "held": "Held on",
+      "lapse": "Lapse",
+      "closed": "Closed without an answer"
     }
   },
   "about": {

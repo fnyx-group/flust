@@ -283,7 +283,7 @@ A tab screen, scrolling, with 16 points between blocks: the "Réglages" screen t
 1. "Raisons et plans" (violet sparkle), with the number of plans ("2 plans"); "Rappels" (gold bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (teal lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Langue" (violet globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself.
    On Android, "Filtre" (violet shield) follows, with "Activé", "Désactivé" or "Inactif", which opens the filter screen.
 2. "Besoin d'aide" (teal heart), which opens the help screen, and "À propos" (grey info).
-3. On Android, "Sauvegarde" (violet document), which opens the backup screen, "Restaurer une sauvegarde" (violet document), which opens the restore screen, then "Tout effacer", in red with a red trash tile, which opens the erase screen.
+3. On Android, "Sauvegarde" (violet document), which opens the backup screen, "Restaurer une sauvegarde" (violet document), which opens the restore screen, "Exporter mes données" (violet document), which opens the export screen, then "Tout effacer", in red with a red trash tile, which opens the erase screen.
 
 At the end, a teal lock and a line in body text and secondary color: "flust 0.1.0", with the version from the app config.
 
@@ -385,6 +385,17 @@ A screen pushed over the welcome screen or the tabs, Android only until iOS has 
 3. Once a file is chosen, a violet document tile with "Fichier choisi. Donne la phrase de passe de cette sauvegarde.", the field "Phrase de passe", "Afficher la phrase" (secondary button) and "Choisir un autre fichier" (text button).
 
 At the bottom, "Choisir le fichier" (primary), which opens the system's "open" dialog, after the phone's check when the app lock is on and a journey exists. Once a file is chosen, it becomes "Restaurer", red from the settings, primary from the welcome screen, enabled once the field is not empty. From the settings, it opens a sheet, "Remplacer tes données ?", with "Annuler" (primary) and "Remplacer" (red text button). "Annuler" (text button) goes back. While the file is read or restored, the button reads "Lecture du fichier" or "Restauration en cours", the buttons that choose a file, restore, cancel or go back are disabled, and the system's back waits. A line above the buttons, announced when it appears, says why a restore did not happen, and that nothing was changed. Once the data is checked, a screen shows "Restauration en cours" (screen title) until the app opens again on home.
+
+## Export
+
+A screen pushed over the tabs, Android only until iOS has its "save as" dialog: the back button and "Exporter mes données" title, then, scrolling:
+
+1. "Ton parcours, ton journal et tes choix sont écrits dans un fichier lisible sans flust, dans n'importe quel éditeur de texte. Il ne se restaure pas. Pour passer sur un autre téléphone, fais une sauvegarde." (16/400, text color).
+2. A card with a gold border at half opacity, a gold external tile and "Ce fichier n'est pas chiffré. Toute personne qui peut l'ouvrir peut le lire, le dossier choisi peut se synchroniser dans un cloud, et flust ne peut ensuite ni le protéger ni l'effacer." (16/700). Gold, as for the backup's warning: the export loses nothing, but leaves flust's protection.
+
+At the bottom, "Exporter" (primary) and "Annuler" (text button). "Exporter" opens a sheet, "Exporter sans chiffrement ?", with the line "Toute personne qui peut ouvrir le fichier pourra lire ton parcours et ton journal.", "Annuler" (primary) and "Exporter" (text button). Then the phone asks to unlock when the app lock is on, and the system's "save as" dialog opens with the name `flust-export-2026-12-13.json`. Until the end, the button reads "Export en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Non confirmé. Rien n'a été exporté." when the phone's check did not pass, "Tes données n'ont pas pu être lues. Rien n'a été écrit. Réessaie." when reading failed, and "L'export n'a pas pu être enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier." when writing failed. Closing the dialog brings the screen back as it was, with no line.
+
+Once saved, a message screen: "Export enregistré" (screen title), "Le fichier flust-export-2026-12-13.json est dans le dossier choisi." with the name the system gave it, or "L'export est dans le dossier choisi." when the provider of the folder does not show it, "Il n'est pas protégé. Supprime-le quand tu n'en as plus besoin.", and "Terminé" (primary), which goes back to the settings.
 
 ## Reminders
 
@@ -526,6 +537,10 @@ On Android, a filter step comes before the start, with the progress out of five:
 ### Restore
 
 ![Restore](screens/restore.png)
+
+### Export
+
+![Export](screens/export.png)
 
 ### Erase everything
 

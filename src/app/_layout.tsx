@@ -118,6 +118,7 @@ function RootStack() {
         <Stack.Screen name="error-report" />
         <Stack.Screen name="help" />
         <Stack.Screen name="backup" />
+        <Stack.Screen name="export" />
         <Stack.Screen name="erase" />
         <Stack.Screen name="reminders" />
         <Stack.Screen name="lock-settings" />

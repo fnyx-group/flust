@@ -19,7 +19,16 @@ export function checkPassphrase(passphrase: string, confirmation: string): Passp
 
 // flust-2026-12-12.flustbackup, from the local date, so that the person finds it by its day.
 export function backupFileName(now: Date): string {
+  return `flust-${localDate(now)}.flustbackup`;
+}
+
+// flust-export-2026-12-12.json, the readable export of the same day (docs/decisions/0055-readable-export.md).
+export function exportFileName(now: Date): string {
+  return `flust-export-${localDate(now)}.json`;
+}
+
+function localDate(now: Date): string {
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
-  return `flust-${now.getFullYear()}-${month}-${day}.flustbackup`;
+  return `${now.getFullYear()}-${month}-${day}`;
 }
