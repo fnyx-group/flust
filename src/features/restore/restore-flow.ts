@@ -32,11 +32,8 @@ export type RestoreOutcome =
   // A wrong passphrase and a damaged file cannot be told apart.
   | { readonly kind: 'wrong-passphrase' }
   | { readonly kind: 'not-a-backup' }
-  // Made by a later flust: an update reads it.
+  // Made by a later flust, whether its file format or its content: an update reads it.
   | { readonly kind: 'too-new' }
-  // A first byte that is not a known version: the format has no signature, so this is a file of
-  // another kind as often as one a later flust wrote.
-  | { readonly kind: 'unknown-file' }
   // Argon2id could not run, such as for want of memory.
   | { readonly kind: 'decryption-failed' }
   // A backup this flust cannot read back.
@@ -51,7 +48,7 @@ export type RestoreDeps = {
 };
 
 const OPEN_ERRORS: Readonly<Record<string, RestoreOutcome['kind']>> = {
-  'unknown-version': 'unknown-file',
+  'unknown-version': 'too-new',
   'not-a-backup': 'not-a-backup',
   'wrong-passphrase-or-damaged': 'wrong-passphrase',
   'derivation-failed': 'decryption-failed',

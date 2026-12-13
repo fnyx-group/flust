@@ -267,7 +267,6 @@
     "notConfirmed": "Non confirmé. Rien n'a été changé.",
     "notABackup": "Ce fichier n'est pas une sauvegarde flust.",
     "tooNew": "Cette sauvegarde vient d'une version plus récente de flust. Mets flust à jour, puis réessaie.",
-    "unknownFile": "Ce fichier n'est pas une sauvegarde flust, ou il vient d'une version plus récente de flust. Rien n'a été changé.",
     "wrongPassphrase": "La phrase de passe ne correspond pas, ou le fichier est abîmé. Rien n'a été changé.",
     "decryptionFailed": "Le déchiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
     "refused": "Cette sauvegarde ne peut pas être relue par flust. Rien n'a été changé.",

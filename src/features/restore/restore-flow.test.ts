@@ -64,7 +64,7 @@ describe('restoreFromFile', () => {
 
   it.each([
     ['wrong-passphrase-or-damaged', 'wrong-passphrase'],
-    ['unknown-version', 'unknown-file'],
+    ['unknown-version', 'too-new'],
     ['not-a-backup', 'not-a-backup'],
     ['derivation-failed', 'decryption-failed'],
     ['something else', 'failed'],

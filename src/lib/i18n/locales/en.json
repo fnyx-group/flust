@@ -267,7 +267,6 @@
     "notConfirmed": "Not confirmed. Nothing was changed.",
     "notABackup": "This file is not a flust backup.",
     "tooNew": "This backup comes from a newer version of flust. Update flust, then try again.",
-    "unknownFile": "This file is not a flust backup, or it comes from a newer version of flust. Nothing was changed.",
     "wrongPassphrase": "The passphrase does not match, or the file is damaged. Nothing was changed.",
     "decryptionFailed": "The decryption did not finish. Close other apps to free some memory, then try again.",
     "refused": "flust cannot read this backup back. Nothing was changed.",

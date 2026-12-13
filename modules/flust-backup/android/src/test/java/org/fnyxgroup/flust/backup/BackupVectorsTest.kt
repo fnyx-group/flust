@@ -45,7 +45,7 @@ class BackupVectorsTest {
     for ((_, typed, salt) in keys) {
       val passphrase = String(typed.unhex(), StandardCharsets.UTF_8)
       val fake = FakeArgon2id()
-      val file = byteArrayOf(1) + salt.unhex() + ByteArray(BackupFormat.OVERHEAD_BYTES + 1)
+      val file = BackupFormat.header(1, salt.unhex()) + ByteArray(BackupFormat.OVERHEAD_BYTES + 1)
 
       assertThrows(WrongPassphraseOrDamagedException::class.java) { BackupCipher(fake.argon2id).open(passphrase, file) }
 
@@ -57,7 +57,7 @@ class BackupVectorsTest {
     val (_, typed, salt) = keys[1]
     val fake = FakeArgon2id()
     runCatching {
-      BackupCipher(fake.argon2id).open(String(typed.unhex(), StandardCharsets.UTF_8), byteArrayOf(1) + salt.unhex() + ByteArray(29))
+      BackupCipher(fake.argon2id).open(String(typed.unhex(), StandardCharsets.UTF_8), BackupFormat.header(1, salt.unhex()) + ByteArray(29))
     }
     assertNotEquals(typed, fake.passwords.single().hex())
   }
