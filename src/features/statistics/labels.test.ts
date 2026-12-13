@@ -1,0 +1,133 @@
+import { localDayNumber } from '@/domain/local-time';
+import type { CalendarDay } from '@/domain/statistics';
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
+import {
+  leadingSlotText,
+  monthCountText,
+  slotText,
+  spokenCount,
+  spokenDay,
+  streakRowText,
+} from '@/features/statistics/labels';
+import { createI18n } from '@/lib/i18n';
+import { fixedOffset } from '@test/zones';
+
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
+
+const english = createI18n('en').t;
+const french = createI18n('fr').t;
+const utc = fixedOffset(0);
+const NBSP = '\u00a0';
+
+const NOV_12 = Date.UTC(2026, 10, 12, 21);
+const NOW = Date.UTC(2026, 10, 21, 9);
+
+function day(status: CalendarDay['status']): CalendarDay {
+  return { day: localDayNumber(NOV_12, utc), date: 12, status };
+}
+
+describe('calendar labels', () => {
+  it('counts the clean days of the month', () => {
+    expect(monthCountText(french, 'fr', 23, { year: 2026, month: 11 })).toBe(
+      '23 jours propres en novembre 2026',
+    );
+    expect(monthCountText(french, 'fr', 1, { year: 2026, month: 11 })).toBe(
+      '1 jour propre en novembre 2026',
+    );
+    expect(monthCountText(english, 'en', 0, { year: 2026, month: 2 })).toBe(
+      '0 clean days in February 2026',
+    );
+  });
+
+  it('reads each day with its date and its state, never as missing', () => {
+    expect(spokenDay(french, 'fr', day('clean'))).toBe('12 novembre, jour propre');
+    expect(spokenDay(french, 'fr', day('lapse'))).toBe('12 novembre, écart noté');
+    expect(spokenDay(french, 'fr', day('today'))).toBe("12 novembre, aujourd'hui");
+    expect(spokenDay(french, 'fr', day('before-start'))).toBe('12 novembre');
+    expect(spokenDay(english, 'en', day('future'))).toBe('November 12');
+  });
+});
+
+describe('streakRowText', () => {
+  it('writes the streak in progress from its start, in days', () => {
+    expect(
+      streakRowText(french, 'fr', { start: NOV_12, end: null, ms: NOW - NOV_12 }, utc, NOW),
+    ).toEqual({
+      dates: 'Depuis le 12 novembre',
+      value: '8',
+      unit: 'jours',
+      spokenLabel: 'Depuis le 12 novembre, 8 jours',
+    });
+  });
+
+  it('writes an earlier streak between its dates', () => {
+    const start = Date.UTC(2026, 10, 3, 8);
+    const text = streakRowText(english, 'en', { start, end: NOV_12, ms: NOV_12 - start }, utc, NOW);
+    expect(text.dates).toBe('From November 3 to November 12');
+    expect(text.spokenLabel).toBe('From November 3 to November 12, 9 days');
+  });
+
+  it('writes hours and minutes under a day, on the day it began and ended', () => {
+    const start = NOV_12 - 5 * MS_PER_HOUR - 20 * MS_PER_MINUTE;
+    const text = streakRowText(french, 'fr', { start, end: NOV_12, ms: NOV_12 - start }, utc, NOW);
+    expect(text).toEqual({
+      dates: 'Le 12 novembre',
+      value: `5${NBSP}h${NBSP}20`,
+      unit: null,
+      spokenLabel: 'Le 12 novembre, 5 heures 20 minutes',
+    });
+  });
+
+  it('writes the first day of a month "1er" in French', () => {
+    const start = Date.UTC(2026, 10, 1, 8);
+    expect(streakRowText(french, 'fr', { start, end: null, ms: NOW - start }, utc, NOW).dates).toBe(
+      'Depuis le 1er novembre',
+    );
+    expect(
+      streakRowText(english, 'en', { start, end: null, ms: NOW - start }, utc, NOW).dates,
+    ).toBe('Since November 1');
+  });
+
+  it('adds the years when a date is in another year', () => {
+    const start = Date.UTC(2025, 11, 28, 8);
+    const end = start + 6 * MS_PER_DAY;
+    const text = streakRowText(french, 'fr', { start, end, ms: end - start }, utc, NOW);
+    expect(text.dates).toBe('Du 28 décembre 2025 au 3 janvier 2026');
+  });
+
+  it('reads the dates in the zone it is given', () => {
+    // 21:00 UTC on November 12 is already November 13 in Tokyo.
+    const text = streakRowText(
+      english,
+      'en',
+      { start: NOV_12, end: null, ms: NOW - NOV_12 },
+      fixedOffset(9 * 60),
+      NOW,
+    );
+    expect(text.dates).toBe('Since November 13');
+  });
+});
+
+describe('counts and hours', () => {
+  it('reads a count with its label', () => {
+    expect(spokenCount(french, 'Le stress', 3)).toBe('Le stress, 3 fois');
+    expect(spokenCount(english, 'Stress', 1)).toBe('Stress, once');
+    expect(spokenCount(english, 'Stress', 2)).toBe('Stress, 2 times');
+  });
+
+  it('names the slots in the phone format, the last one up to midnight', () => {
+    expect(slotText(french, 'fr', 0, false)).toBe(`0${NBSP}h à 4${NBSP}h`);
+    expect(slotText(french, 'fr', 5, false)).toBe(`20${NBSP}h à minuit`);
+    expect(slotText(english, 'en', 1, true)).toMatch(/^4:00\sAM to 8:00\sAM$/);
+    expect(slotText(english, 'en', 5, true)).toMatch(/^8:00\sPM to midnight$/);
+  });
+
+  it('says when urges and lapses mostly come', () => {
+    expect(leadingSlotText(french, 'fr', 5, false)).toBe(
+      `Tes envies et tes écarts arrivent surtout entre 20${NBSP}h et minuit.`,
+    );
+    expect(leadingSlotText(english, 'en', 2, false)).toBe(
+      'Your urges and lapses mostly come between 08:00 and 12:00.',
+    );
+  });
+});

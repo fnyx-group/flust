@@ -1,0 +1,212 @@
+import { useState } from 'react';
+import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import type { Journey } from '@/domain/journey';
+import { addMonths, localDayNumber } from '@/domain/local-time';
+import {
+  calendarMonth,
+  calendarMonths,
+  type CalendarDay,
+  type CalendarDayStatus,
+  type YearMonth,
+} from '@/domain/statistics';
+import { useClock } from '@/features/clock/clock-context';
+import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
+import { formatMonth, formatWeekdays } from '@/features/shared/time-picker/format';
+import { monthCountText, spokenDay } from '@/features/statistics/labels';
+import { IconButton } from '@/ui/icon-button';
+import { BackIcon } from '@/ui/icons/back-icon';
+import { ForwardIcon } from '@/ui/icons/forward-icon';
+import { colors, fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+
+// One month at a time, from the month the journey started to the current one. The current month
+// shows first; a month left behind by midnight is followed unless another one was chosen.
+export function CleanDaysCalendar({ journey }: { journey: Journey }) {
+  const { t, i18n } = useTranslation();
+  const language = i18n.language;
+  const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
+  const { first, last } = calendarMonths(journey, today, deviceOffsetAt);
+  const [chosen, setChosen] = useState<YearMonth | null>(null);
+  const visible = clamp(chosen ?? last, first, last);
+  const { firstWeekday } = deviceCalendar();
+  const month = calendarMonth(journey, visible, firstWeekday, today, deviceOffsetAt);
+  const weeks = chunk(month.cells, 7);
+
+  // Back on the current month, the calendar follows it again across midnight.
+  function choose(next: YearMonth) {
+    setChosen(index(next) >= index(last) ? null : next);
+  }
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <IconButton
+          accessibilityLabel={t('statistics.calendar.previous')}
+          disabled={index(visible) <= index(first)}
+          onPress={() => choose(addMonths(visible, -1))}
+        >
+          <BackIcon color={colors.text} size={sizes.icon} />
+        </IconButton>
+        <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.month}>
+          {formatMonth(language, visible.year, visible.month)}
+        </Text>
+        <IconButton
+          accessibilityLabel={t('statistics.calendar.next')}
+          disabled={index(visible) >= index(last)}
+          onPress={() => choose(addMonths(visible, 1))}
+        >
+          <ForwardIcon color={colors.text} size={sizes.icon} />
+        </IconButton>
+      </View>
+      <View
+        style={styles.week}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {formatWeekdays(language, firstWeekday).map((name, column) => (
+          <Text key={column} style={styles.weekday}>
+            {name}
+          </Text>
+        ))}
+      </View>
+      {weeks.map((week, row) => (
+        <View key={row} style={styles.week}>
+          {week.map((cell, column) =>
+            cell === null ? (
+              <View key={column} style={styles.cell} />
+            ) : (
+              <Day key={column} cell={cell} label={spokenDay(t, language, cell)} />
+            ),
+          )}
+        </View>
+      ))}
+      <Text style={styles.count}>{monthCountText(t, language, month.cleanDays, visible)}</Text>
+    </View>
+  );
+}
+
+function Day({ cell, label }: { cell: CalendarDay; label: string }) {
+  return (
+    <View accessible accessibilityLabel={label} style={styles.cell}>
+      <View style={[styles.dot, DOT_STYLES[cell.status]]}>
+        <Text style={[styles.date, DATE_STYLES[cell.status]]}>{cell.date}</Text>
+      </View>
+    </View>
+  );
+}
+
+function index({ year, month }: YearMonth): number {
+  return year * 12 + month;
+}
+
+function clamp(month: YearMonth, first: YearMonth, last: YearMonth): YearMonth {
+  if (index(month) < index(first)) return first;
+  if (index(month) > index(last)) return last;
+  return month;
+}
+
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, start) =>
+    items.slice(start * size, start * size + size),
+  );
+}
+
+// The week strip's states: a clean day is filled, today a bright ring, a day with a lapse a faint
+// ring. Days before the start and to come are only dimmed, so a whole month stays easy to read.
+// No red and no cross.
+const styles = StyleSheet.create({
+  // Seven cells of 44 points need 308: a 360 point screen leaves 320 inside its padding, so the
+  // card keeps only a thin side padding, as the date picker does.
+  card: {
+    gap: spacing.xs,
+    paddingVertical: spacing.m,
+    paddingHorizontal: spacing.xxs,
+    borderRadius: radii.card,
+    backgroundColor: colors.surface,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.s,
+    paddingHorizontal: spacing.s,
+  },
+  month: {
+    ...typography.row,
+    flex: 1,
+    textAlign: 'center',
+    color: colors.text,
+  },
+  week: {
+    flexDirection: 'row',
+  },
+  weekday: {
+    ...typography.label,
+    flex: 1,
+    textAlign: 'center',
+  },
+  cell: {
+    flex: 1,
+    minHeight: sizes.touchTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Grows with the text size instead of clipping the date.
+  dot: {
+    minWidth: sizes.calendarDot,
+    minHeight: sizes.calendarDot,
+    aspectRatio: 1,
+    paddingHorizontal: spacing.xxs,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clean: {
+    backgroundColor: colors.accent,
+  },
+  today: {
+    borderWidth: sizes.weekDayToday,
+    borderColor: colors.text,
+  },
+  faint: {
+    borderWidth: sizes.weekDayRing,
+    borderColor: colors.separator,
+  },
+  date: {
+    ...typography.calendarDay,
+    color: colors.text,
+  },
+  cleanDate: {
+    fontFamily: fonts.numberSemiBold,
+    color: colors.onAccent,
+  },
+  lapseDate: {
+    color: colors.textSecondary,
+  },
+  mutedDate: {
+    color: colors.muted,
+  },
+  count: {
+    ...typography.body,
+    marginTop: spacing.s,
+    paddingHorizontal: spacing.l,
+    color: colors.textSecondary,
+  },
+});
+
+const DOT_STYLES: Record<CalendarDayStatus, ViewStyle | null> = {
+  clean: styles.clean,
+  today: styles.today,
+  lapse: styles.faint,
+  'before-start': null,
+  future: null,
+};
+
+const DATE_STYLES: Record<CalendarDayStatus, TextStyle | null> = {
+  clean: styles.cleanDate,
+  today: null,
+  lapse: styles.lapseDate,
+  'before-start': styles.mutedDate,
+  future: styles.mutedDate,
+};

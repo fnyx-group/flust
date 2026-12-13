@@ -1,0 +1,189 @@
+import { useMemo } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import type { Journey } from '@/domain/journey';
+import {
+  frequentMoments,
+  frequentPlaces,
+  riskyHours,
+  type Ranking,
+  type StatisticsFacts,
+} from '@/domain/statistics';
+import { streakStart } from '@/domain/streak';
+import { ClockContext } from '@/features/clock/clock-context';
+import { createMinuteClock } from '@/features/clock/minute-clock';
+import { nativeClockDeps } from '@/features/clock/native-clock';
+import { useGoBack } from '@/features/navigation/use-go-back';
+import { useSession } from '@/features/session/session-context';
+import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
+import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
+import { CleanDaysCalendar } from '@/features/statistics/clean-days-calendar';
+import { CountBars, type CountBar } from '@/features/statistics/count-bars';
+import { leadingSlotText, slotText, spokenCount } from '@/features/statistics/labels';
+import { StreakList } from '@/features/statistics/streak-list';
+import { useStatisticsFacts, type FactsState } from '@/features/statistics/use-statistics-facts';
+import { useStorage } from '@/features/storage/storage-context';
+import { BackHeader } from '@/ui/back-header';
+import { Button } from '@/ui/button';
+import { Screen } from '@/ui/screen';
+import { ScrollView } from '@/ui/scroll-view';
+import { SectionLabel } from '@/ui/section-label';
+import { colors, radii, spacing, typography } from '@/ui/theme';
+
+export function StatisticsScreen() {
+  const { journey } = useSession();
+  // The screen is only reachable once a journey exists.
+  if (journey === null) return null;
+  return <Statistics journey={journey} />;
+}
+
+// The calendar and the streaks come from the journey already loaded, so they show at once; the
+// contexts and hours wait for their read, and only they are replaced when it fails.
+function Statistics({ journey }: { journey: Journey }) {
+  const { t } = useTranslation();
+  const goBack = useGoBack('/ranks');
+  const storage = useStorage();
+  const { state, retry } = useStatisticsFacts(storage.statistics);
+  const anchor = streakStart(journey);
+  const clock = useMemo(() => createMinuteClock(anchor, nativeClockDeps), [anchor]);
+
+  return (
+    <Screen bottomInset>
+      <BackHeader backLabel={t('statistics.back')} title={t('statistics.title')} onBack={goBack} />
+      <ClockContext value={clock}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View style={styles.section}>
+            <SectionLabel>{t('statistics.calendar.label')}</SectionLabel>
+            <CleanDaysCalendar journey={journey} />
+          </View>
+          <View style={styles.section}>
+            <SectionLabel>{t('statistics.streaks.label')}</SectionLabel>
+            <StreakList journey={journey} />
+          </View>
+          <Patterns state={state} retry={retry} />
+        </ScrollView>
+      </ClockContext>
+    </Screen>
+  );
+}
+
+// Contexts and hours come from the same read: while it runs their cards are empty, and when it
+// fails one card says so, once, with a way to try again.
+function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
+  const { t } = useTranslation();
+  if (state.status === 'failed') {
+    return (
+      <View style={styles.card}>
+        <Text accessibilityLiveRegion="polite" style={styles.paragraph}>
+          {t('statistics.failed')}
+        </Text>
+        <Button variant="plain" label={t('statistics.retry')} onPress={retry} />
+      </View>
+    );
+  }
+  const facts = state.status === 'ready' ? state.facts : null;
+  return (
+    <>
+      <View style={styles.section}>
+        <SectionLabel>{t('statistics.contexts.label')}</SectionLabel>
+        <View style={styles.card}>{facts !== null && <Contexts facts={facts} />}</View>
+      </View>
+      <View style={styles.section}>
+        <SectionLabel>{t('statistics.hours.label')}</SectionLabel>
+        <View style={styles.card}>{facts !== null && <Hours facts={facts} />}</View>
+      </View>
+    </>
+  );
+}
+
+function Contexts({ facts }: { facts: StatisticsFacts }) {
+  const { t } = useTranslation();
+  const moments = frequentMoments(facts);
+  const places = frequentPlaces(facts);
+  return (
+    <>
+      <Ranked ranking={moments} label={(id) => riskMomentLabel(t, id)} />
+      <Text accessibilityRole="header" style={styles.subLabel}>
+        {t('statistics.contexts.places')}
+      </Text>
+      <Ranked ranking={places} label={(id) => placeLabel(t, id)} />
+    </>
+  );
+}
+
+function Ranked<Id extends string>({
+  ranking,
+  label,
+}: {
+  ranking: Ranking<Id> | null;
+  label: (id: Id) => string;
+}) {
+  const { t } = useTranslation();
+  if (ranking === null) return <NotEnough />;
+  const bars: CountBar[] = ranking.counts.map(({ id, count }) => ({
+    key: id,
+    label: label(id),
+    count,
+    spokenLabel: spokenCount(t, label(id), count),
+  }));
+  return <CountBars bars={bars} />;
+}
+
+function Hours({ facts }: { facts: StatisticsFacts }) {
+  const { t, i18n } = useTranslation();
+  const hours = riskyHours(facts, deviceOffsetAt);
+  if (hours === null) return <NotEnough />;
+  const { hour12 } = deviceCalendar();
+  const bars: CountBar[] = hours.slots.map((count, slot) => {
+    const label = slotText(t, i18n.language, slot, hour12);
+    return { key: String(slot), label, count, spokenLabel: spokenCount(t, label, count) };
+  });
+  return (
+    <>
+      {hours.leading !== null && (
+        <Text style={styles.paragraph}>
+          {leadingSlotText(t, i18n.language, hours.leading, hour12)}
+        </Text>
+      )}
+      <CountBars bars={bars} />
+      <Text style={styles.caption}>{t('statistics.hours.source')}</Text>
+    </>
+  );
+}
+
+function NotEnough() {
+  const { t } = useTranslation();
+  return <Text style={styles.notEnough}>{t('statistics.notEnough')}</Text>;
+}
+
+const styles = StyleSheet.create({
+  content: {
+    gap: spacing.xl,
+  },
+  section: {
+    gap: spacing.m,
+  },
+  card: {
+    gap: spacing.l,
+    padding: spacing.card,
+    borderRadius: radii.cardLarge,
+    backgroundColor: colors.surface,
+  },
+  paragraph: {
+    ...typography.paragraph,
+    color: colors.text,
+  },
+  subLabel: {
+    ...typography.label,
+    marginTop: spacing.s,
+  },
+  notEnough: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+  caption: {
+    ...typography.caption,
+    color: colors.muted,
+  },
+});

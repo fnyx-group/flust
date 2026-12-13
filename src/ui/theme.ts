@@ -240,6 +240,10 @@ export const sizes = {
   weekDay: 28,
   weekDayRing: 2,
   weekDayToday: 3,
+  // A day of the statistics calendar, inside its 44 point cell.
+  calendarDot: 36,
+  // The bars of the statistics.
+  countBarHeight: 8,
   // A tinted square behind a row's icon.
   iconTile: 36,
   callButton: 40,

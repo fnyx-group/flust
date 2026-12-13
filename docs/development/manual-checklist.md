@@ -234,6 +234,17 @@ With the development build, on the emulator or a phone, with test data that hold
 6. `adb shell dumpsys activity permissions` shows no persisted access for the saved file.
 7. Tout effacer: the exported file is still in Documents. Delete the test files from Documents.
 
+### Statistics
+
+With the development build, on the emulator or a phone, after an onboarding a few days back, a lapse with a place and a context, a check-in with a context, and a visit to the emergency screen held:
+
+1. Ranks, "Voir mes statistiques": the calendar shows the current month, the clean days filled in violet, today with a white ring, the day of the lapse with a faint ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
+2. The previous month arrow goes back to the month of the start, then is disabled; the next one stops at the current month.
+3. "Séries": the streak in progress first, in violet, then the one the lapse ended, with its dates.
+4. "Contextes fréquents" and "Heures à risque" say there is not enough data yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.
+5. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
+6. Largest font size: the dates and lengths of the streaks wrap instead of clipping, the calendar keeps seven columns.
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.

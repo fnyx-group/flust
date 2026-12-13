@@ -1,0 +1,144 @@
+import type { TFunction } from 'i18next';
+
+import { dateOfDay, utcToLocal, type UtcOffsetAt } from '@/domain/local-time';
+import { HOURS_PER_SLOT, type CalendarDay, type PastStreak } from '@/domain/statistics';
+import { streakDisplay } from '@/domain/streak';
+import type { Timestamp } from '@/domain/time';
+import { formatClockTime } from '@/features/shared/clock-time';
+import { spokenStreak } from '@/features/shared/streak-labels';
+
+type LocalDate = { readonly year: number; readonly month: number; readonly day: number };
+
+// Local fields are formatted as if they were UTC, so the device time zone cannot shift them a
+// second time.
+// French writes the first day of a month "1er".
+function formatDate(language: string, { year, month, day }: LocalDate, withYear: boolean): string {
+  const text = new Intl.DateTimeFormat(language, {
+    day: 'numeric',
+    month: 'long',
+    ...(withYear ? { year: 'numeric' } : {}),
+    timeZone: 'UTC',
+  }).format(Date.UTC(year, month - 1, day));
+  return language.startsWith('fr') && day === 1 ? text.replace(/^1(?=\s)/, '1er') : text;
+}
+
+// "23 jours propres en novembre 2026".
+export function monthCountText(
+  t: TFunction,
+  language: string,
+  cleanDays: number,
+  { year, month }: { year: number; month: number },
+): string {
+  const name = new Intl.DateTimeFormat(language, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(Date.UTC(year, month - 1, 1));
+  return t('statistics.calendar.count', { count: cleanDays, month: name });
+}
+
+// "12 novembre, jour propre". Days before the start and to come are read with their date only.
+export function spokenDay(t: TFunction, language: string, cell: CalendarDay): string {
+  const date = formatDate(language, dateOfDay(cell.day), false);
+  switch (cell.status) {
+    case 'clean':
+      return t('statistics.calendar.spoken.clean', { date });
+    case 'lapse':
+      return t('statistics.calendar.spoken.lapse', { date });
+    case 'today':
+      return t('statistics.calendar.spoken.today', { date });
+    case 'before-start':
+    case 'future':
+      return date;
+  }
+}
+
+export type StreakRowText = {
+  readonly dates: string;
+  // The number and its unit apart, so the number can use the figures' typeface.
+  readonly value: string;
+  readonly unit: string | null;
+  readonly spokenLabel: string;
+};
+
+// "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an
+// earlier one, "Le 3 novembre" when it began and ended the same day. The year shows when either
+// date is in another year than today.
+export function streakRowText(
+  t: TFunction,
+  language: string,
+  streak: PastStreak,
+  offsetAt: UtcOffsetAt,
+  now: Timestamp,
+): StreakRowText {
+  const currentYear = utcToLocal(now, offsetAt).year;
+  const start = utcToLocal(streak.start, offsetAt);
+  const end = streak.end === null ? null : utcToLocal(streak.end, offsetAt);
+  const withYear = start.year !== currentYear || (end !== null && end.year !== currentYear);
+  const from = formatDate(language, start, withYear);
+  let dates: string;
+  if (end === null) dates = t('statistics.streaks.since', { date: from });
+  else if (end.year === start.year && end.month === start.month && end.day === start.day)
+    dates = t('statistics.streaks.on', { date: from });
+  else
+    dates = t('statistics.streaks.range', {
+      start: from,
+      end: formatDate(language, end, withYear),
+    });
+
+  const display = streakDisplay(streak.ms);
+  const length = spokenStreak(t, display);
+  const value =
+    display.unit === 'days'
+      ? String(display.days)
+      : t('statistics.streaks.hoursValue', { hours: display.hours, minutes: pad(display.minutes) });
+  const unit =
+    display.unit === 'days' ? t('statistics.streaks.days', { count: display.days }) : null;
+  return {
+    dates,
+    value,
+    unit,
+    spokenLabel: t('statistics.streaks.spoken', { dates, length }),
+  };
+}
+
+function pad(minutes: number): string {
+  return String(minutes).padStart(2, '0');
+}
+
+// "Le stress, 3 fois".
+export function spokenCount(t: TFunction, label: string, count: number): string {
+  return t('statistics.spokenCount', { label, count });
+}
+
+// "20 h à minuit", "4:00 AM to 8:00 AM": the slot from its first hour, in the phone's format.
+export function slotText(t: TFunction, language: string, slot: number, hour12: boolean): string {
+  return t('statistics.hours.range', slotBounds(t, language, slot, hour12));
+}
+
+// "Tes envies et tes écarts arrivent surtout entre 20 h et minuit."
+export function leadingSlotText(
+  t: TFunction,
+  language: string,
+  slot: number,
+  hour12: boolean,
+): string {
+  return t('statistics.hours.leading', slotBounds(t, language, slot, hour12));
+}
+
+function slotBounds(
+  t: TFunction,
+  language: string,
+  slot: number,
+  hour12: boolean,
+): { start: string; end: string } {
+  const startHour = slot * HOURS_PER_SLOT;
+  const endHour = startHour + HOURS_PER_SLOT;
+  return {
+    start: formatClockTime(language, startHour, 0, hour12),
+    end:
+      endHour === 24
+        ? t('statistics.hours.midnight')
+        : formatClockTime(language, endHour, 0, hour12),
+  };
+}

@@ -1,4 +1,5 @@
 appId: org.fnyxgroup.flust
 ---
+- back
 - tapOn: Réglages
 - assertVisible: Raisons et plans.*

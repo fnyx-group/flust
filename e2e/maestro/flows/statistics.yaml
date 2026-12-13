@@ -1,0 +1,37 @@
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Ranks
+- scrollUntilVisible:
+    element: See my statistics
+- tapOn: See my statistics
+- assertVisible: Clean days
+- assertVisible: Since .*
+- assertVisible: '.*, today'
+- scrollUntilVisible:
+    element: Risky hours
+- assertVisible: Not enough data yet\..*
+- back
+- tapOn: Home
+- repeat:
+    times: 3
+    commands:
+      - tapOn: I had a lapse
+      - assertVisible: A lapse, not a reset.
+      - scrollUntilVisible:
+          element: Stress
+      - tapOn: Stress
+      - scrollUntilVisible:
+          element: Save and start again
+      - tapOn: Save and start again
+      - assertVisible: Lapse noted\.
+- tapOn: Ranks
+- scrollUntilVisible:
+    element: See my statistics
+- tapOn: See my statistics
+# A day with a lapse is read as such, never as a failure.
+- assertVisible: '.*, lapse noted'
+- scrollUntilVisible:
+    element: Stress, 3 times
+- scrollUntilVisible:
+    element: Your urges and lapses mostly come between .*

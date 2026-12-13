@@ -124,6 +124,7 @@ function RootStack() {
         <Stack.Screen name="lock-settings" />
         <Stack.Screen name="filter" />
         <Stack.Screen name="licenses" />
+        <Stack.Screen name="statistics" />
         <Stack.Screen name="lapse" options={covering} />
         <Stack.Screen name="rank-unlocked" options={covering} />
       </Stack.Protected>

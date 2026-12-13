@@ -660,6 +660,50 @@
       "5": "Circle of the Absolute"
     }
   },
+  "statistics": {
+    "back": "Back",
+    "title": "Statistics",
+    "open": "See my statistics",
+    "calendar": {
+      "label": "Clean days",
+      "previous": "Previous month",
+      "next": "Next month",
+      "count_one": "{{count}} clean day in {{month}}",
+      "count_other": "{{count}} clean days in {{month}}",
+      "spoken": {
+        "clean": "{{date}}, clean day",
+        "lapse": "{{date}}, lapse noted",
+        "today": "{{date}}, today"
+      }
+    },
+    "streaks": {
+      "label": "Streaks",
+      "since": "Since {{date}}",
+      "on": "On {{date}}",
+      "range": "From {{start}} to {{end}}",
+      "hoursValue": "{{hours}} h {{minutes}}",
+      "days_one": "day",
+      "days_other": "days",
+      "spoken": "{{dates}}, {{length}}",
+      "older": "Show older ones"
+    },
+    "contexts": {
+      "label": "Frequent contexts",
+      "places": "Places"
+    },
+    "hours": {
+      "label": "Risky hours",
+      "range": "{{start}} to {{end}}",
+      "midnight": "midnight",
+      "leading": "Your urges and lapses mostly come between {{start}} and {{end}}.",
+      "source": "Lapses and visits to the emergency screen, in your phone's time."
+    },
+    "notEnough": "Not enough data yet. Patterns show up over time.",
+    "failed": "The patterns could not be read.",
+    "retry": "Try again",
+    "spokenCount_one": "{{label}}, once",
+    "spokenCount_other": "{{label}}, {{count}} times"
+  },
   "quotes": {
     "nothing-great": "Nothing great comes into being all at once.",
     "urge-wave": "An urge is a wave. It rises, peaks and passes.",

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +13,9 @@ import { CurrentRankCard } from '@/features/ranks/current-rank-card';
 import { RankGrid } from '@/features/ranks/rank-grid';
 import { WeekStrip } from '@/features/ranks/week-strip';
 import { useSession } from '@/features/session/session-context';
+import { ChartIcon } from '@/ui/icons/chart-icon';
+import { NavRow } from '@/ui/nav-row';
+import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
@@ -33,6 +37,7 @@ type RanksProps = {
 // stay current.
 function Ranks({ journey, unlockedRanks }: RanksProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const anchor = streakStart(journey);
   const clock = useMemo(() => createMinuteClock(anchor, nativeClockDeps), [anchor]);
   return (
@@ -42,6 +47,13 @@ function Ranks({ journey, unlockedRanks }: RanksProps) {
           <ScreenTitle>{t('tabs.ranks')}</ScreenTitle>
           <CurrentRankCard journey={journey} unlockedRanks={unlockedRanks} />
           <WeekStrip journey={journey} />
+          <RowGroup>
+            <NavRow
+              label={t('statistics.open')}
+              icon={{ icon: ChartIcon, color: colors.accent }}
+              onPress={() => router.push('/statistics')}
+            />
+          </RowGroup>
           <Text style={styles.rule}>{t('ranks.screen.rule')}</Text>
           <RankGrid journey={journey} unlockedRanks={unlockedRanks} />
         </ScrollView>
