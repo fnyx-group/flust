@@ -660,6 +660,50 @@
       "5": "Cercle de l'Absolu"
     }
   },
+  "statistics": {
+    "back": "Retour",
+    "title": "Statistiques",
+    "open": "Voir mes statistiques",
+    "calendar": {
+      "label": "Jours propres",
+      "previous": "Mois précédent",
+      "next": "Mois suivant",
+      "count_one": "{{count}} jour propre en {{month}}",
+      "count_other": "{{count}} jours propres en {{month}}",
+      "spoken": {
+        "clean": "{{date}}, jour propre",
+        "lapse": "{{date}}, écart noté",
+        "today": "{{date}}, aujourd'hui"
+      }
+    },
+    "streaks": {
+      "label": "Séries",
+      "since": "Depuis le {{date}}",
+      "on": "Le {{date}}",
+      "range": "Du {{start}} au {{end}}",
+      "hoursValue": "{{hours}} h {{minutes}}",
+      "days_one": "jour",
+      "days_other": "jours",
+      "spoken": "{{dates}}, {{length}}",
+      "older": "Voir les plus anciennes"
+    },
+    "contexts": {
+      "label": "Contextes fréquents",
+      "places": "Lieux"
+    },
+    "hours": {
+      "label": "Heures à risque",
+      "range": "{{start}} à {{end}}",
+      "midnight": "minuit",
+      "leading": "Tes envies et tes écarts arrivent surtout entre {{start}} et {{end}}.",
+      "source": "Écarts et visites de l'écran d'urgence, à l'heure de ton téléphone."
+    },
+    "notEnough": "Pas encore assez de données. Les tendances apparaissent avec le temps.",
+    "failed": "Les tendances n'ont pas pu être lues.",
+    "retry": "Réessayer",
+    "spokenCount_one": "{{label}}, {{count}} fois",
+    "spokenCount_other": "{{label}}, {{count}} fois"
+  },
   "quotes": {
     "nothing-great": "Rien de grand ne naît d'un seul coup.",
     "urge-wave": "Une envie est une vague. Elle monte, culmine, puis retombe.",

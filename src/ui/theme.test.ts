@@ -126,6 +126,8 @@ describe('theme contrast', () => {
     ['orange', 'accentSurface'],
     ['text', 'surface'],
     ['danger', 'background'],
+    // The bars of the statistics, on their track.
+    ['gold', 'separator'],
     // Control outlines: the ring of an unchecked radio button, the border of a secondary button and
     // the off switch track, which show that something can be chosen or pressed.
     ['muted', 'background'],

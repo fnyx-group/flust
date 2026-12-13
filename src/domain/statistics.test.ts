@@ -213,12 +213,15 @@ describe('streakHistory', () => {
     expect(history).toHaveLength(2);
   });
 
-  it('leaves out an earlier streak of no time between two lapses at the same instant', () => {
+  it('leaves out an earlier streak shorter than a minute, between two lapses in a row', () => {
     const at = parisTime(1, 10, 22);
-    expect(streakHistory(journeyOf(start, [at, at]), now).map((streak) => streak.start)).toEqual([
-      at,
+    const soon = at + 59_000;
+    expect(streakHistory(journeyOf(start, [at, soon]), now).map((streak) => streak.start)).toEqual([
+      soon,
       start,
     ]);
+    const minute = at + 60_000;
+    expect(streakHistory(journeyOf(start, [at, minute]), now)).toHaveLength(3);
   });
 
   it('caps every streak at now when the clock moved back', () => {

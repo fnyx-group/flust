@@ -9,7 +9,7 @@ import {
 } from '@/domain/local-time';
 import { PLACE_IDS, RISK_MOMENT_IDS, type PlaceId, type RiskMomentId } from '@/domain/presets';
 import { streakSegments } from '@/domain/streak';
-import { elapsedMs, MS_PER_DAY, type Timestamp } from '@/domain/time';
+import { elapsedMs, MS_PER_DAY, MS_PER_MINUTE, type Timestamp } from '@/domain/time';
 import type { UrgeOutcome } from '@/domain/urge';
 import { dayStatus, journeyDays, type WeekDayStatus } from '@/domain/week';
 
@@ -39,7 +39,7 @@ export const MIN_EVENTS = 3;
 // The most frequent contexts and places shown, so the list stays short.
 export const TOP_COUNT = 5;
 
-const HOURS_PER_SLOT = 4;
+export const HOURS_PER_SLOT = 4;
 const SLOT_COUNT = 24 / HOURS_PER_SLOT;
 
 export type CalendarDayStatus = WeekDayStatus | 'future';
@@ -103,8 +103,9 @@ export type PastStreak = {
   readonly ms: number;
 };
 
-// The streak in progress first, then the earlier ones, latest first. An earlier streak of no
-// time, between two lapses logged at the same instant, says nothing and is left out.
+// The streak in progress first, then the earlier ones, latest first. An earlier streak shorter
+// than a minute, between two lapses logged one after the other, says nothing and is left out:
+// it would read "0 h 00".
 export function streakHistory(journey: Journey, now: Timestamp): PastStreak[] {
   const segments = streakSegments(journey, now);
   const last = segments.length - 1;
@@ -114,7 +115,7 @@ export function streakHistory(journey: Journey, now: Timestamp): PastStreak[] {
       end: index === last ? null : segment.end,
       ms: elapsedMs(segment.start, segment.end),
     }))
-    .filter((streak) => streak.end === null || streak.ms > 0)
+    .filter((streak) => streak.end === null || streak.ms >= MS_PER_MINUTE)
     .reverse();
 }
 

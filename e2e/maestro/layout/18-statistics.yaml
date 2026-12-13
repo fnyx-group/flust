@@ -1,0 +1,7 @@
+appId: org.fnyxgroup.flust
+---
+- scrollUntilVisible:
+    element: Voir mes statistiques
+    direction: UP
+- tapOn: Voir mes statistiques
+- assertVisible: Jours propres

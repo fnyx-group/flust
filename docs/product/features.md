@@ -165,6 +165,8 @@ The onboarding gets a filter step on Android, with Google Play's disclosure befo
 - frequent contexts,
 - risky hours.
 
+They are on Android and iOS, on a screen opened from the Ranks tab by "Voir mes statistiques". The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a faint ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
+
 ### Discreet mode
 
 An alternative app icon and name, and neutral notifications.

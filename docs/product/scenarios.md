@@ -151,6 +151,19 @@ Notification text is always neutral and never reveals what the app is about.
 | Erase everything          | The exported file stays where it was saved: flust cannot reach it.                                                                                               |
 | iPhone                    | No export yet, so the settings show no row for it.                                                                                                               |
 
+## Statistics
+
+| Case                                | Expected behavior                                                                                                                       |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| First day, nothing logged           | The calendar shows today in progress and the days before the start dimmed, one streak in progress, and "not enough data yet" below.     |
+| A lapse today                       | Today has the faint ring of a day with a lapse, a new streak starts, and the previous one is listed with its dates. No record is named. |
+| A check-in skipped                  | Nothing changes: a missing check-in is never shown, in the calendar or anywhere else.                                                   |
+| Fewer than three events             | Contexts and hours say there is not enough data yet. Places wait for three lapses with a place.                                         |
+| Two moments or slots tie at the top | Both are listed by count; the hours name no leading slot.                                                                               |
+| A move to another time zone         | Past lapses and visits are read in the new zone, as the week strip reads them.                                                          |
+| A journey of several years          | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                          |
+| Reading fails                       | The calendar and the streaks stay. Contexts and hours say they could not be read, with "Réessayer".                                     |
+
 ## Emergency screen
 
 | Case                             | Expected behavior                                                                                                                 |

@@ -172,8 +172,9 @@ From top to bottom, in a scrolling screen with the screen padding of 20 and 24 p
 1. The "Rangs" screen title.
 2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (row style), the rank name (28/800) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Sorcier à 45"). Before day one it shows "Premier rang" and the time left to Novice, with the emblem locked.
 3. The week strip.
-4. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
-5. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both 16/700, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/800) and the threshold (body, secondary text).
+4. A card of one row, "Voir mes statistiques" with a violet chart tile and a chevron, which opens the statistics screen.
+5. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
+6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both 16/700, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/800) and the threshold (body, secondary text).
 
 | Rank         | Emblem           | Name                 | Outline                    |
 | ------------ | ---------------- | -------------------- | -------------------------- |
@@ -198,6 +199,30 @@ The last 7 local days, today on the right. Each day is a 28 point circle with it
 A day with a lapse keeps a neutral ring like the days before the start: the strip never uses red or crosses, and only clean days stand out. Today turns to the separator ring once a lapse is logged. Days change at local midnight. Screen readers read the strip as one summary, such as "6 jours propres sur les 7 derniers".
 
 Each grid cell is read as one label: name or "Rang verrouillé", circle, state and threshold, such as "Sorcier, cercle 2, rang actuel, 45 jours".
+
+## Statistics
+
+A screen pushed over the tabs, from the Ranks tab: the back button and the "Statistiques" title, then, scrolling, with 24 points between blocks, each under its section label. Everything is computed on the phone ([0059](../decisions/0059-statistics.md)).
+
+1. "Jours propres": a calendar card like the date picker's (surface, radius 20, thin side padding so that seven 44 point cells fit a 360 point screen). The month in the middle (row style), arrows on each side to the previous and next months, from the month the journey started to the current one, disabled at both ends. The weekday initials, then the days (calendar day style) in 36 point circles, with the week strip's states, except that days before the start, like days to come, have no ring, so that a whole month stays easy to read. Under the grid, "23 jours propres en novembre 2026" (body, secondary text).
+
+| Day                | Circle                   | Number         |
+| ------------------ | ------------------------ | -------------- |
+| Clean              | Accent fill              | On-accent, 600 |
+| Today, in progress | White ring, 3 points     | Text color     |
+| With a lapse       | Separator ring, 2 points | Secondary text |
+| Before the start   | None                     | Muted          |
+| To come            | None                     | Muted          |
+
+2. "Séries": a card of rows separated by lines, latest first. Each row has the dates on the left (row style), "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an earlier one, "Le 3 novembre" when it began and ended the same day, with the year when it is not the current year, and the length on the right in Barlow Condensed 600 with its unit in secondary text, "9 jours", or "5 h 20" under a day. The streak in progress is in accent text, the others in text color. The rows are not buttons. After ten rows, "Voir les plus anciennes" (text button) shows the rest. No record is named.
+3. "Contextes fréquents": a card of up to five rows: the moment (body) and its count on the right (Barlow Condensed 600), over an 8 point bar in gold on the separator track, its length relative to the most frequent. Then the label "Lieux" (label style) and the places the same way. A part that has fewer than three lapses or check-ins to count is replaced by "Pas encore assez de données. Les tendances apparaissent avec le temps." (body, secondary text).
+4. "Heures à risque": a card. When one slot holds strictly the most events, "Tes envies et tes écarts arrivent surtout entre 20 h et minuit." first. Then six rows, "0 h à 4 h" to "20 h à minuit" in the phone's time format, with their count and gold bar as above, and a caption under them, "Écarts et visites de l'écran d'urgence, à l'heure de ton téléphone." (caption, muted). Under three events, the same line as above.
+
+Gold, the color of moments, is used for contexts and hours, and violet only for clean days and the streak in progress. Nothing is red, a day with a lapse has the same faint ring as in the week strip, and the calendar never shows a cross. The calendar's count and the ranks' total are never shown side by side, since they count days differently.
+
+While contexts and hours load, their cards are empty. When they cannot be read, one card, "Les tendances n'ont pas pu être lues." with "Réessayer" (text button), replaces both sections; the calendar and the streaks, which come from the journey already loaded, stay.
+
+Screen readers read each day as one label, "12 novembre, jour propre", "13 novembre, écart noté", "14 novembre, aujourd'hui", the days before the start and to come with their date only; each streak as "Du 3 novembre au 12 novembre, 9 jours"; each bar as "Le stress, 3 fois"; each slot as "20 h à minuit, 4 fois". The weekday initials and the bars are hidden from them.
 
 ## Rank unlock screen
 
@@ -473,6 +498,10 @@ On Android, a filter step comes before the start, with the progress out of five:
 ### Ranks
 
 ![Ranks](screens/ranks.png)
+
+### Statistics
+
+![Statistics](screens/statistics.png)
 
 ### Rank unlocked
 

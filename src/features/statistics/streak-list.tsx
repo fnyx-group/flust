@@ -1,0 +1,93 @@
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import type { Journey } from '@/domain/journey';
+import { streakHistory } from '@/domain/statistics';
+import { useClock } from '@/features/clock/clock-context';
+import { deviceOffsetAt } from '@/features/shared/device-time';
+import { streakRowText } from '@/features/statistics/labels';
+import { Button } from '@/ui/button';
+import { RowGroup } from '@/ui/row-group';
+import { colors, fonts, spacing, typography } from '@/ui/theme';
+
+// The latest streaks first; the rest only when asked, so the screen stays short.
+const SHOWN_FIRST = 10;
+
+export function StreakList({ journey }: { journey: Journey }) {
+  const { t, i18n } = useTranslation();
+  const now = useClock((time) => time);
+  const [showAll, setShowAll] = useState(false);
+  const history = streakHistory(journey, now);
+  const shown = showAll ? history : history.slice(0, SHOWN_FIRST);
+
+  return (
+    <View style={styles.block}>
+      <RowGroup>
+        {shown.map((streak) => {
+          const text = streakRowText(t, i18n.language, streak, deviceOffsetAt, now);
+          const current = streak.end === null;
+          return (
+            <View
+              key={streak.start}
+              accessible
+              accessibilityLabel={text.spokenLabel}
+              style={styles.row}
+            >
+              <Text style={[styles.dates, current && styles.current]}>{text.dates}</Text>
+              <Text style={styles.length}>
+                <Text style={[styles.value, current && styles.current]}>{text.value}</Text>
+                {text.unit !== null && <Text style={styles.unit}> {text.unit}</Text>}
+              </Text>
+            </View>
+          );
+        })}
+      </RowGroup>
+      {!showAll && history.length > SHOWN_FIRST && (
+        <Button
+          variant="plain"
+          label={t('statistics.streaks.older')}
+          onPress={() => setShowAll(true)}
+        />
+      )}
+    </View>
+  );
+}
+
+// The dates and the length share a line, and the length goes under the dates when both do not
+// fit, so that large text never squeezes them.
+const styles = StyleSheet.create({
+  block: {
+    gap: spacing.s,
+  },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: spacing.m,
+    rowGap: spacing.xs,
+    paddingHorizontal: spacing.card,
+    paddingVertical: spacing.l,
+  },
+  dates: {
+    ...typography.row,
+    flexShrink: 1,
+    color: colors.text,
+  },
+  current: {
+    color: colors.accentText,
+  },
+  length: {
+    marginLeft: 'auto',
+  },
+  value: {
+    ...typography.calendarDay,
+    fontFamily: fonts.numberSemiBold,
+    color: colors.text,
+  },
+  unit: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
+});
