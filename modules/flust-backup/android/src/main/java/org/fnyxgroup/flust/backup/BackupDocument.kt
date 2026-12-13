@@ -13,6 +13,7 @@ import java.io.Serializable
 
 data class CreateBackupRequest(
   val name: String,
+  val kind: SavedKind = SavedKind.BACKUP,
 ) : Serializable
 
 // The system's "save as" dialog. It grants flust this one document and nothing else: no folder,
@@ -24,7 +25,7 @@ class CreateBackupContract : AppContextActivityResultContract<CreateBackupReques
   ): Intent =
     Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
       addCategory(Intent.CATEGORY_OPENABLE)
-      type = "application/octet-stream"
+      type = input.kind.mimeType
       putExtra(Intent.EXTRA_TITLE, input.name)
     }
 

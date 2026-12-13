@@ -36,6 +36,15 @@ describe('backup repository', () => {
     expect(BACKUP_TABLES.filter((table) => TABLES_LEFT_OUT.includes(table as never))).toEqual([]);
   });
 
+  it('reads for the export the same snapshot a backup encrypts', async () => {
+    const fake = await setUp();
+    await seedJourney(fake, journeyOf(Date.UTC(2026, 10, 1), [Date.UTC(2026, 10, 20)]));
+
+    const read = unwrap(await fake.storage.backup.read(NOW));
+
+    expect(read).toEqual(await snapshotOf(fake.storage));
+  });
+
   it('keeps the settings of this phone alone out of a backup', () => {
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.lockAttempts);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.filterRequest);

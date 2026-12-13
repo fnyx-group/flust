@@ -117,3 +117,24 @@ export function dateOfDay(day: number): { year: number; month: number; day: numb
   const date = new Date(day * MS_PER_DAY);
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
 }
+
+// 2026-12-13, the date of a local day number as ISO 8601 writes it.
+export function isoDay(day: number): string {
+  const date = dateOfDay(day);
+  return `${String(date.year).padStart(4, '0')}-${twoDigits(date.month)}-${twoDigits(date.day)}`;
+}
+
+// 2026-12-13T10:24:00+01:00: the local time of an instant with the offset it had, to the second,
+// as ISO 8601 writes it. The offset is in minutes east of UTC.
+export function isoLocalTime(utc: Timestamp, offsetMinutes: number): string {
+  const local = new Date(utc + offsetMinutes * MS_PER_MINUTE);
+  const date = `${String(local.getUTCFullYear()).padStart(4, '0')}-${twoDigits(local.getUTCMonth() + 1)}-${twoDigits(local.getUTCDate())}`;
+  const time = `${twoDigits(local.getUTCHours())}:${twoDigits(local.getUTCMinutes())}:${twoDigits(local.getUTCSeconds())}`;
+  const sign = offsetMinutes < 0 ? '-' : '+';
+  const offset = Math.abs(offsetMinutes);
+  return `${date}T${time}${sign}${twoDigits(Math.floor(offset / 60))}:${twoDigits(offset % 60)}`;
+}
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0');
+}

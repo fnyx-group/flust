@@ -176,7 +176,7 @@ An alternative app icon and name, and neutral notifications.
 
 On Android, the backup is in the settings. It saves the encrypted file where the person chooses, with the system's "save as" dialog. The restore opens a backup with the system's "open" dialog, from the welcome screen or the settings, and replaces all the data once the file and its content are checked. iOS waits for its own Argon2id.
 
-The export is a readable copy, not encrypted, that the person asks for. A warning comes first: anyone who can open the files can read them, and the chosen folder may sync to a cloud ([0055](../decisions/0055-readable-export.md)).
+The export is a readable copy, not encrypted, that the person asks for: one JSON file with the journey, lapses, urges, check-ins, journal, ranks, reasons, risk moments and plans, its dates in local time and the choices written out in the app's language. A warning comes first: anyone who can open the file can read it, and the chosen folder may sync to a cloud. A sheet asks once more, then the app lock when it is on. On Android, it is in the settings and saves with the system's "save as" dialog, like the backup ([0055](../decisions/0055-readable-export.md)).
 
 ### Help resources
 

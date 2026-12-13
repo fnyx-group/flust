@@ -84,6 +84,7 @@ Every fixed bug gets a test that reproduces it.
 - `src/data/migrations/frozen-migrations.test.ts` records the SHA-256 of each published migration file and fails if one changes.
 - `src/data/restore-database.test.ts` restores a snapshot on another phone over these fakes: the data replaced, an older schema brought up to date, refused content that leaves the data in use, and a stop before the restored database takes its name.
 - `src/data/backup-repository.test.ts` fails when a migration adds a table that is neither in the backup nor left out of it, so each new table gets a decision ([0054](../decisions/0054-encrypted-backup.md)).
+- `src/features/export/export-document.test.ts` fails when a migration adds a column the readable export neither reads nor leaves out, and checks the export of a database over these fakes: local times with their offset, the choices in the app's language, values flust cannot read kept as stored, and no setting or key ([0055](../decisions/0055-readable-export.md)).
 
 The adapters in `src/data/native/` only forward to Expo modules and are excluded from coverage. Encryption itself, the keystore and backups are checked by hand on devices:
 

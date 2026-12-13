@@ -222,6 +222,18 @@ With the development build, on the emulator or a phone, with the backup of the p
 7. `adb shell dumpsys activity permissions` shows no persisted access for the chosen file.
 8. Delete the test files from Documents.
 
+### Export
+
+With the development build, on the emulator or a phone, with test data that holds a lapse with its details, a check-in, a note and a custom reason:
+
+1. Settings, "Exporter mes données": the gold card says the file is not encrypted. "Exporter" opens a sheet, "Exporter sans chiffrement ?". Cancel: nothing happens.
+2. With the app lock on, "Exporter" in the sheet asks for the phone's code first; cancel shows "Non confirmé" and no file is created.
+3. The "save as" dialog opens with `flust-export-AAAA-MM-JJ.json`. Close it: the screen comes back as it was. Save in Documents: "Export enregistré" names the file.
+4. `adb shell cat /sdcard/Documents/flust-export-AAAA-MM-JJ.json`: indented JSON, the times in local time with their offset, the choices in French, the note and the custom reason as written, and no setting, key or `lock`.
+5. Change the language to English and export again: the choices are in English, the names of the fields the same.
+6. `adb shell dumpsys activity permissions` shows no persisted access for the saved file.
+7. Tout effacer: the exported file is still in Documents. Delete the test files from Documents.
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.

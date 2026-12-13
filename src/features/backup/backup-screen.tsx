@@ -87,7 +87,7 @@ export function BackupScreen() {
           }),
         snapshot: () => storage.backup.snapshot(Date.now()),
         seal: (text, plain) => native.seal(text, plain),
-        saveAs: (name, file) => lock.withSystemScreen(() => native.saveAs(name, file)),
+        saveAs: (name, file) => lock.withSystemScreen(() => native.saveAs(name, file, 'backup')),
         fileName: () => backupFileName(new Date()),
       },
       passphrase,
