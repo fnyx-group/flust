@@ -22,6 +22,6 @@ The text journal lets the user write notes with an optional title, edit them and
 - A note written in Paris late in the evening stays on that day, at that time, after a flight to Tokyo.
 - Deleting a note leaves no trace of its text in the database file.
 - The list is read again each time the journal tab comes into focus. Hundreds of short excerpts make this cheap; paging can come later if needed.
-- Statistics can read when notes were written, in local time, without a further migration.
+- Notes keep when they were written, in local time. The statistics never read the journal ([0059](0059-statistics.md)). Changed on 13 December 2026.
 - Text typed before a crash or before the app is killed is lost. An encrypted draft could be added later.
 - The video journal of V0.3 will add its own table and the "Tout / Notes / Vidéos" filter.
