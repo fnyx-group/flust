@@ -104,8 +104,9 @@ function RootStack() {
   return (
     <Stack screenOptions={{ headerShown: false, ...(reduceMotion && { animation: 'fade' }) }}>
       {/* Without a journey, the restore screen is open too: the onboarding is named so that a
-          guarded screen never falls back to it. */}
-      <Stack.Protected guard={started} redirectTo="/onboarding">
+          guarded screen never falls back to it. A route name replaces the guarded screens in the
+          same render, and fails at once if no route has it. */}
+      <Stack.Protected guard={started} redirectTo={{ name: 'onboarding' }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="emergency" options={covering} />
         <Stack.Screen name="check-in" />
