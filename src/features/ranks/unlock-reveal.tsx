@@ -5,6 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 import type { Rank } from '@/domain/ranks';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { SealMark } from '@/ui/seal-mark';
 import { circleColors, colors, sizes, tint, tintAlpha } from '@/ui/theme';
 
 const DURATION_MS = 900;
@@ -57,10 +58,11 @@ export function revealTextStyle(progress: Animated.Value) {
   };
 }
 
-type UnlockRevealProps = { rank: Rank; progress: Animated.Value };
+// A yearly seal is lighter: no sparks, and the seal mark on the emblem.
+type UnlockRevealProps = { rank: Rank; seal: boolean; progress: Animated.Value };
 
 // Decorative: the screen announces the rank in words.
-export function UnlockReveal({ rank, progress }: UnlockRevealProps) {
+export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
   const half = AREA / 2;
   const color = circleColors[rank.circle];
   const ringsOpacity = progress.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1] });
@@ -81,25 +83,43 @@ export function UnlockReveal({ rank, progress }: UnlockRevealProps) {
             stroke={tint(color, tintAlpha.border)}
             strokeWidth={RING_STROKE}
           />
-          {SPARKS.map((spark, index) => (
-            <Circle
-              key={index}
-              cx={half + spark.x}
-              cy={half + spark.y}
-              r={spark.r}
-              fill={spark.own ? color : SMALL_SPARKS[index % SMALL_SPARKS.length]}
-            />
-          ))}
+          {!seal &&
+            SPARKS.map((spark, index) => (
+              <Circle
+                key={index}
+                cx={half + spark.x}
+                cy={half + spark.y}
+                r={spark.r}
+                fill={spark.own ? color : SMALL_SPARKS[index % SMALL_SPARKS.length]}
+              />
+            ))}
         </Svg>
       </Animated.View>
       <Animated.View style={{ opacity: emblemOpacity, transform: [{ scale: emblemScale }] }}>
         <RankEmblem circle={rank.circle} tier={rank.tier} unlocked size={sizes.unlockEmblem} />
+        {seal && (
+          <View style={styles.seal}>
+            <SealMark size={sizes.sealMarkUnlock} />
+          </View>
+        )}
       </Animated.View>
     </View>
   );
 }
 
+const SEAL_HALO = 4;
+
 const styles = StyleSheet.create({
+  // At the bottom right of the emblem, on a disc of the background color so that it stands out
+  // from the white sun.
+  seal: {
+    position: 'absolute',
+    right: -SEAL_HALO,
+    bottom: -SEAL_HALO,
+    padding: SEAL_HALO,
+    borderRadius: sizes.sealMarkUnlock,
+    backgroundColor: colors.background,
+  },
   container: {
     width: AREA,
     height: AREA,

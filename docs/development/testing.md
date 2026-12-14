@@ -68,6 +68,8 @@ Tests target business logic and sensitive code:
 
 `src/domain/statistics.test.ts` checks the statistics in Paris, New York and Tokyo, across a summer time change: the calendar agrees with the week strip on any journey, and the streaks add up to the total clean days ([0059](../decisions/0059-statistics.md)).
 
+`src/domain/ranks.test.ts` checks the yearly seals with fast-check: the year never goes back as the total grows, the bar of the year stays between 0 and 1, a seal is never announced below year 2 or twice, and the next one is reached at the first instant of its year ([0061](../decisions/0061-yearly-seals.md)).
+
 What not to test:
 
 - snapshots,

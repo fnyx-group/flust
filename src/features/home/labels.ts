@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 
 import type { Rank, RankStanding } from '@/domain/ranks';
 import { remainingParts, type StreakDisplay } from '@/domain/streak';
-import { rankName } from '@/features/shared/rank-labels';
+import { rankName, rankTitle, sealYearText } from '@/features/shared/rank-labels';
 import { spokenHoursMinutes, spokenStreak } from '@/features/shared/streak-labels';
 
 function twoDigits(value: number): string {
@@ -42,6 +42,8 @@ export type RankLineText = {
   readonly rank: Rank;
   readonly unlocked: boolean;
   readonly name: string;
+  // Whether the seal mark follows the name.
+  readonly sealed: boolean;
   readonly detail: string;
   // The line is a single button, so its one label says everything on it, in full words.
   readonly spokenLabel: string;
@@ -65,21 +67,22 @@ export function rankLineText(t: TFunction, standing: RankStanding): RankLineText
       rank: standing.first,
       unlocked: false,
       name,
+      sealed: false,
       detail,
       spokenLabel: t('home.rank.spoken', { name, detail: spokenDetail }),
     };
   }
-  const { current, next, totalCleanDays } = standing;
-  const name = rankName(t, current);
-  const detail = next
-    ? t('home.rank.nextIn', { name: rankName(t, next), count: next.threshold - totalCleanDays })
-    : t('home.rank.allUnlocked');
+  const title = rankTitle(t, standing.current, standing.seal?.year ?? null);
+  const target = nextTarget(t, standing);
+  const detail = t('home.rank.nextIn', { name: target.name, count: target.daysLeft });
+  const spokenDetail = t('home.rank.nextIn', { name: target.spoken, count: target.daysLeft });
   return {
-    rank: current,
+    rank: standing.current,
     unlocked: true,
-    name,
+    name: title.name,
+    sealed: title.sealed,
     detail,
-    spokenLabel: t('home.rank.spoken', { name, detail }),
+    spokenLabel: t('home.rank.spoken', { name: title.spoken, detail: spokenDetail }),
   };
 }
 
@@ -98,4 +101,32 @@ export function spokenQuote(t: TFunction, text: string, author: string | null): 
   return author === null
     ? t('home.quote.spoken', { text })
     : t('home.quote.spokenWithAuthor', { text, author });
+}
+
+export type NextTarget = {
+  // "Mage blanc", or "An III" for the next yearly seal.
+  readonly name: string;
+  readonly spoken: string;
+  readonly daysLeft: number;
+  readonly threshold: number;
+};
+
+// What the total counts toward: the next rank, or once every rank is unlocked, the next seal.
+export function nextTarget(
+  t: TFunction,
+  standing: Extract<RankStanding, { status: 'ranked' }>,
+): NextTarget {
+  if (standing.next !== null) {
+    const name = rankName(t, standing.next);
+    const { threshold } = standing.next;
+    return { name, spoken: name, daysLeft: threshold - standing.totalCleanDays, threshold };
+  }
+  const { nextYear, daysLeft } = standing.seal;
+  const year = sealYearText(t, nextYear);
+  return {
+    name: year.text,
+    spoken: year.spoken,
+    daysLeft,
+    threshold: standing.totalCleanDays + daysLeft,
+  };
 }

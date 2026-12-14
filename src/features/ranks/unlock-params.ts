@@ -1,20 +1,73 @@
-import { unlockFromIds, type RankId, type RankUnlock } from '@/domain/ranks';
+import {
+  FIRST_SEAL_YEAR,
+  sealYear,
+  unlockFromIds,
+  type Rank,
+  type RankId,
+  type RankUnlock,
+} from '@/domain/ranks';
 
-export type UnlockParams = { ranks: string; days: string };
+export type UnlockParams = { ranks?: string; days: string; seal?: string };
 
-export type UnlockScreenData = { readonly unlock: RankUnlock; readonly totalCleanDays: number };
+// A rank, named with the yearly seal reached at the same time if any, or a seal alone, which
+// shows the Free soul emblem.
+export type UnlockScreenData =
+  | {
+      readonly kind: 'rank';
+      readonly unlock: RankUnlock;
+      readonly seal: number | null;
+      readonly totalCleanDays: number;
+    }
+  | {
+      readonly kind: 'seal';
+      readonly rank: Rank;
+      readonly seal: number;
+      readonly totalCleanDays: number;
+    };
 
-export function toUnlockParams(ids: readonly RankId[], totalCleanDays: number): UnlockParams {
-  return { ranks: ids.join(','), days: String(totalCleanDays) };
+export function toUnlockParams(
+  ids: readonly RankId[],
+  totalCleanDays: number,
+  seal: number | null = null,
+): UnlockParams {
+  const params = { ranks: ids.join(','), days: String(totalCleanDays) };
+  return seal === null ? params : { ...params, seal: String(seal) };
 }
 
-// Route parameters can come from a deep link, so anything malformed is refused.
-export function fromUnlockParams(params: {
+export function toSealParams(year: number, totalCleanDays: number): UnlockParams {
+  return { seal: String(year), days: String(totalCleanDays) };
+}
+
+type RawParams = {
   ranks?: string | string[];
   days?: string | string[];
-}): UnlockScreenData | null {
-  if (typeof params.ranks !== 'string' || typeof params.days !== 'string') return null;
-  if (!/^\d+$/.test(params.days)) return null;
+  seal?: string | string[];
+};
+
+// Route parameters can come from a deep link, so anything malformed is refused. A seal goes with
+// Free soul only, and with a total that reaches it.
+export function fromUnlockParams(params: RawParams): UnlockScreenData | null {
+  if (typeof params.days !== 'string' || !/^\d+$/.test(params.days)) return null;
+  const totalCleanDays = Number(params.days);
+  const seal = parseSeal(params.seal);
+  if (seal === undefined || (seal !== null && seal > sealYear(totalCleanDays))) return null;
+  if (params.ranks === undefined) {
+    const freeSoul = unlockFromIds(['free-soul'])?.highest;
+    return seal === null || freeSoul === undefined
+      ? null
+      : { kind: 'seal', rank: freeSoul, seal, totalCleanDays };
+  }
+  if (typeof params.ranks !== 'string') return null;
   const unlock = unlockFromIds(params.ranks.split(','));
-  return unlock ? { unlock, totalCleanDays: Number(params.days) } : null;
+  if (unlock === null) return null;
+  if (seal !== null && unlock.highest.id !== 'free-soul') return null;
+  return { kind: 'rank', unlock, seal, totalCleanDays };
+}
+
+// Null when there is none, undefined when it cannot be read.
+function parseSeal(value: string | string[] | undefined): number | null | undefined {
+  if (value === undefined) return null;
+  if (typeof value !== 'string' || !/^\d{1,4}$/.test(value)) return undefined;
+  const year = Number(value);
+  return year >= FIRST_SEAL_YEAR ? year : undefined;
 }

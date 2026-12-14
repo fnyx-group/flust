@@ -259,6 +259,18 @@ With the development build, on the emulator or a phone, with a reminder on and t
 8. Update: install the APK of the previous release, put its icon on the home screen, then install this one over it. Note whether the launcher keeps the shortcut; the app list must show flust.
 9. TalkBack: the two choices read as radio buttons with their name and subtitle.
 
+### Yearly seals
+
+With the development build, on the emulator, a reminder for ranks on, and the date set by hand ([0061](../decisions/0061-yearly-seals.md)):
+
+1. Onboarding with a start 740 days back: one unlock screen, "Nouveau rang", "Âme libre, an II", with sparks. Continue: home reads "Âme libre, an II", the seal mark after it, and "An III dans 355 jours". No second screen follows.
+2. Ranks: the card shows the name with its mark, a bar of the current year, "An III à 1095", and the Free soul cell has the mark.
+3. Move the date forward a year: home opens "Nouveau sceau", "Âme libre, an III", "1105 jours propres. Une année de plus.", without sparks and with the mark on the emblem. Back on home, it does not show again, nor after closing and opening the app.
+4. Log a lapse backdated a few hours, then move the date a year on: no "Nouveau sceau" for six hours after the lapse was logged, then once.
+5. The rank reminder comes on the day of the next seal, between 09:00 and 22:00.
+6. Make a backup, erase everything and restore it: home reads the same year, and no seal screen shows again.
+7. TalkBack: the rank line reads "Âme libre, an 2", never "an I I"; the seal mark is not read; the seal screen announces "Nouveau sceau, Âme libre, an 3".
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.

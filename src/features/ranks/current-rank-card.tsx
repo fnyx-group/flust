@@ -2,21 +2,25 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
-import { rankStanding, type RankId } from '@/domain/ranks';
+import { rankStanding, sameStanding, type RankId } from '@/domain/ranks';
 import { useClock } from '@/features/clock/clock-context';
-import { sameFields } from '@/features/clock/minute-clock';
 import { currentRankText } from '@/features/ranks/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { SealMark } from '@/ui/seal-mark';
 import { circleTextColors, colors, radii, sizes, spacing, typography } from '@/ui/theme';
 
 type CurrentRankCardProps = {
   journey: Journey;
   unlockedRanks: readonly RankId[];
+  announcedSeal: number;
 };
 
-export function CurrentRankCard({ journey, unlockedRanks }: CurrentRankCardProps) {
+export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: CurrentRankCardProps) {
   const { t } = useTranslation();
-  const standing = useClock((now) => rankStanding(journey, unlockedRanks, now), sameFields);
+  const standing = useClock(
+    (now) => rankStanding(journey, unlockedRanks, now, announcedSeal),
+    sameStanding,
+  );
   const text = currentRankText(t, standing);
   const fill = `${Math.round(Math.min(1, Math.max(0, standing.fraction)) * 100)}%` as const;
   return (
@@ -37,7 +41,16 @@ export function CurrentRankCard({ journey, unlockedRanks }: CurrentRankCardProps
           >
             {text.circle}
           </Text>
-          <Text style={styles.name}>{text.name}</Text>
+          {/* Inside the text, so that the seal mark follows the last word when the name wraps. */}
+          <Text style={styles.name}>
+            {text.name}
+            {text.sealed && (
+              <>
+                {' '}
+                <SealMark size={sizes.sealMarkLarge} />
+              </>
+            )}
+          </Text>
           <Text style={styles.detail}>{text.detail}</Text>
         </View>
       </View>
@@ -46,7 +59,7 @@ export function CurrentRankCard({ journey, unlockedRanks }: CurrentRankCardProps
       </View>
       <View style={styles.ends}>
         <Text style={styles.end}>{text.total}</Text>
-        {text.target !== null && <Text style={[styles.end, styles.target]}>{text.target}</Text>}
+        <Text style={[styles.end, styles.target]}>{text.target}</Text>
       </View>
     </View>
   );

@@ -21,6 +21,7 @@ import {
 type StreakCounterProps = {
   journey: Journey;
   unlockedRanks: readonly RankId[];
+  announcedSeal: number;
   // Chosen by the home screen to fit its height (fitHome).
   ring: number;
 };
@@ -30,11 +31,13 @@ type StreakCounterProps = {
 // text size: the ring's size depends on the screen, and the number is already the largest text
 // on screen. Screen readers read the whole counter as one sentence instead. Like the rank line,
 // it opens the ranks tab, which shows where the ring is heading.
-export function StreakCounter({ journey, unlockedRanks, ring }: StreakCounterProps) {
+export function StreakCounter({ journey, unlockedRanks, announcedSeal, ring }: StreakCounterProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const display = useClock((now) => streakDisplay(currentStreakMs(journey, now)), sameFields);
-  const fraction = useClock((now) => rankStanding(journey, unlockedRanks, now).fraction);
+  const fraction = useClock(
+    (now) => rankStanding(journey, unlockedRanks, now, announcedSeal).fraction,
+  );
   const fontSize = counterFontSize(ring, counterSize(display));
   const parts = counterParts(t, display);
   return (

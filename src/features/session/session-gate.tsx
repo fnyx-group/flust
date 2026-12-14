@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { localDayNumber } from '@/domain/local-time';
 import { useFirstScreenShown } from '@/features/errors/launch-context';
-import { createUnlockAnnouncer } from '@/features/ranks/unlock-announcer';
+import { createSealAnnouncer, createUnlockAnnouncer } from '@/features/ranks/unlock-announcer';
 import { loadSession } from '@/features/session/load-session';
 import { SessionContext } from '@/features/session/session-context';
 import { sessionSetters, type SessionState } from '@/features/session/session-state';
@@ -23,6 +23,12 @@ export function SessionGate({ children }: { children: ReactNode }) {
     createUnlockAnnouncer({
       persist: (ids) => storage.ranks.unlock(ids),
       addToSession: setters.addUnlocked,
+    }),
+  );
+  const [sealAnnouncer] = useState(() =>
+    createSealAnnouncer({
+      persist: (year) => storage.ranks.announceSeal(year),
+      addToSession: setters.addSeal,
     }),
   );
 
@@ -52,12 +58,14 @@ export function SessionGate({ children }: { children: ReactNode }) {
     journey: data.journey,
     draft: data.draft,
     unlockedRanks: data.unlockedRanks,
+    announcedSeal: data.announcedSeal,
     latestLapse: data.latestLapse,
     checkIns: data.checkIns,
     lowMoodDismissedDay: data.lowMoodDismissedDay,
     setJourney: setters.setJourney,
     setLapses: setters.setLapses,
     announceUnlock: announcer.announce,
+    announceSeal: sealAnnouncer.announce,
     setCheckIn: setters.setCheckIn,
     dismissLowMood: setters.dismissLowMood,
   };

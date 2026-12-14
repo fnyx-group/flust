@@ -17,6 +17,7 @@ export type SessionData = {
   readonly journey: Journey | null;
   readonly draft: OnboardingDraft;
   readonly unlockedRanks: readonly RankId[];
+  readonly announcedSeal: number;
   readonly latestLapse: LapseRecord | null;
   readonly checkIns: readonly CheckIn[];
   readonly lowMoodDismissedDay: number | null;
@@ -35,9 +36,10 @@ const NO_CHECK_INS = { checkIns: [], lowMoodDismissedDay: null } as const;
 // never blocks startup. It is applied even when nothing is stored, so that after an erase the app
 // goes back to the device language rather than keeping the one erased. Journey errors are passed
 // on unchanged, because a corrupted journey and a storage failure lead to different screens. The
-// draft is only read while there is no journey, since the onboarding never shows again afterwards. Unlocked ranks are read with the
-// journey because a backdated lapse can lower the total below a rank that must be kept. The last
-// lapse logged decides whether home offers to undo it and holds rank unlocks for a while.
+// draft is only read while there is no journey, since the onboarding never shows again afterwards.
+// Unlocked ranks and the last yearly seal announced are read with the journey because a backdated
+// lapse can lower the total below a rank or a seal that must be kept. The last lapse logged
+// decides whether home offers to undo it and holds rank unlocks for a while.
 // Check-ins are read from the start of the low mood window of `today`, the local day at launch:
 // the window only moves forward, so check-ins saved later are added by the session. A low mood
 // dismissal that cannot be read only shows the card again.
@@ -71,6 +73,8 @@ async function readSession(
   if (journey.value !== null) {
     const unlockedRanks = await storage.ranks.loadUnlocked();
     if (!unlockedRanks.ok) return err(unlockedRanks.error);
+    const announcedSeal = await storage.ranks.loadAnnouncedSeal();
+    if (!announcedSeal.ok) return err(announcedSeal.error);
     const latestLapse = await storage.lapses.latest();
     if (!latestLapse.ok) return err(latestLapse.error);
     const checkIns = await storage.checkIns.since(lowMoodWindowStart(today));
@@ -80,6 +84,7 @@ async function readSession(
       journey: journey.value,
       draft: EMPTY_DRAFT,
       unlockedRanks: unlockedRanks.value,
+      announcedSeal: announcedSeal.value,
       latestLapse: latestLapse.value,
       checkIns: checkIns.value,
       lowMoodDismissedDay: dismissed.ok ? dismissed.value : null,
@@ -91,6 +96,7 @@ async function readSession(
         journey: null,
         draft: draft.value,
         unlockedRanks: [],
+        announcedSeal: 0,
         latestLapse: null,
         ...NO_CHECK_INS,
       })

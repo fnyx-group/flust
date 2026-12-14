@@ -3,7 +3,7 @@ import { localToUtc, utcToLocal, type UtcOffsetAt } from '@/domain/local-time';
 import { samePlan, type Plan } from '@/domain/onboarding';
 import type { PlaceId, RiskMomentId } from '@/domain/presets';
 import type { PlanEntry } from '@/domain/profile';
-import { rankProgress, type Rank, type RankId } from '@/domain/ranks';
+import { rankProgress, sealStanding, type Rank, type RankId } from '@/domain/ranks';
 import { err, ok, type Result } from '@/domain/result';
 import { clampStart, type TimeBounds } from '@/domain/start-point';
 import { streakDisplay, streakStart, totalCleanDays, type StreakDisplay } from '@/domain/streak';
@@ -51,6 +51,8 @@ export type LapseSummary = {
   readonly totalCleanDays: number;
   readonly endedStreak: StreakDisplay;
   readonly rank: Rank | null;
+  // The yearly seal of Free soul, kept like the rank, or null before Free soul.
+  readonly seal: number | null;
 };
 
 export const SUPPORT_WINDOW_MS = 6 * MS_PER_HOUR;
@@ -92,20 +94,27 @@ export function defaultEarlierLapse(bounds: TimeBounds): Timestamp {
 }
 
 // Computed with the lapse at its chosen time, so a backdated lapse shows the total it really
-// leaves. The rank comes from the stored ranks as well as the total, so it is never lower.
+// leaves. The rank comes from the stored ranks as well as the total, so it is never lower, and so
+// does the seal.
 export function lapseSummary(
   journey: Journey,
   at: Timestamp,
   unlockedRanks: readonly RankId[],
   now: Timestamp,
+  announcedSeal = 0,
 ): Result<LapseSummary, LogLapseError> {
   const after = logLapse(journey, at, now);
   if (!after.ok) return err(after.error);
   const total = totalCleanDays(after.value, now);
+  const progress = rankProgress(unlockedRanks, total);
   return ok({
     totalCleanDays: total,
     endedStreak: streakDisplay(elapsedMs(streakStart(journey), at)),
-    rank: rankProgress(unlockedRanks, total).current,
+    rank: progress.current,
+    seal:
+      progress.current !== null && progress.next === null
+        ? sealStanding(total, announcedSeal).year
+        : null,
   });
 }
 

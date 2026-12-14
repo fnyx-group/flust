@@ -153,13 +153,14 @@ For six hours after a lapse is logged, one supportive line in secondary text sit
 
 One centered line under the ring: the 24 point rank emblem, the rank name (17/800, text color) and a secondary line in secondary body text (16/400), 12 points apart. With large text the parts wrap under each other, still centered. It opens the ranks tab.
 
-| Moment              | Name         | Secondary line             | Ring                                  |
-| ------------------- | ------------ | -------------------------- | ------------------------------------- |
-| Before day one      | Premier rang | "Novice dans 16 h 20"      | Current streak toward 24 hours        |
-| With a next rank    | Current rank | "Mage blanc dans 2 jours"  | Total clean days toward its threshold |
-| After the last rank | Current rank | "Tous les rangs débloqués" | Full                                  |
+| Moment             | Name                                   | Secondary line            | Ring                                  |
+| ------------------ | -------------------------------------- | ------------------------- | ------------------------------------- |
+| Before day one     | Premier rang                           | "Novice dans 16 h 20"     | Current streak toward 24 hours        |
+| With a next rank   | Current rank                           | "Mage blanc dans 2 jours" | Total clean days toward its threshold |
+| At Free soul       | Âme libre                              | "An II dans 120 jours"    | Days of the current year              |
+| With a yearly seal | "Âme libre, an II", then the seal mark | "An III dans 120 jours"   | Days of the current year              |
 
-Before day one, the emblem is the first rank's, locked. Screen readers read the line as one button, such as "Sorcier, Mage blanc dans 2 jours".
+Before day one, the emblem is the first rank's, locked. Screen readers read the line as one button, such as "Sorcier, Mage blanc dans 2 jours", or "Âme libre, an 2, An 3 dans 120 jours": the year is spoken as a number.
 
 ### Daily quote
 
@@ -170,11 +171,11 @@ One discreet centered line under the rank line, two at most (16/400, line height
 From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
 
 1. The "Rangs" screen title.
-2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (row style), the rank name (28/800) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Sorcier à 45"). Before day one it shows "Premier rang" and the time left to Novice, with the emblem locked.
+2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (row style), the rank name (28/800) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Sorcier à 45"). Before day one it shows "Premier rang" and the time left to Novice, with the emblem locked. From Free soul on, the card counts toward the next yearly seal: "An II dans 120 jours", a bar of the days of the current year, and "An II à 730" on the right. With a seal, the name reads "Âme libre, an II", followed by the seal mark.
 3. The week strip.
 4. A card of one row, "Voir mes statistiques" with a violet chart tile and a chevron, which opens the statistics screen.
 5. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
-6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both 16/700, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/800) and the threshold (body, secondary text).
+6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both 16/700, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/800) and the threshold (body, secondary text). Once the first yearly seal is reached, the Free soul cell has the seal mark after its name.
 
 | Rank         | Emblem           | Name                 | Outline                    |
 | ------------ | ---------------- | -------------------- | -------------------------- |
@@ -229,6 +230,12 @@ Screen readers read each day as one label, "12 novembre, jour propre", "13 novem
 A full screen, without the tab bar. Centered in the free space: a 196 point ring in the circle's color at low opacity, eight small sparks around it in the circle's color, teal and violet, with the 120 point emblem inside. Under them: "Nouveau rang" (unlock label, in the circle's text color), the rank name (40/800), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Apprenti, Initié". At the bottom, the "Continuer" primary button and the "Voir mes rangs" text button.
 
 The screen reveals itself in about 900 milliseconds: the ring fades in, then the emblem fades in while growing from 85 to 100 percent, then the text rises 8 points into place. With reduce motion on, everything shows at once. Screen readers announce "Nouveau rang, Mage blanc, cercle 3, Lumière" when the screen opens.
+
+### Yearly seal
+
+The seal mark is a small round seal, 16 points beside a name of 15 to 17 points and 24 beside the 28 point name: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is unlike the twelve point sun of the Free soul emblem. It is drawn for flust and hidden from screen readers, since the name already says the year.
+
+When a seal is reached, home shows a lighter version of the rank unlock screen: the same ring, without the sparks, the 120 point Free soul emblem with a 32 point seal mark at its bottom right, "Nouveau sceau" (unlock label), "Âme libre, an II" (40/800), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The same buttons, and the same reveal without the sparks. Screen readers announce "Nouveau sceau, Âme libre, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Âme libre, an II".
 
 ## Emergency screen
 
@@ -523,6 +530,10 @@ On Android, a filter step comes before the start, with the progress out of five:
 ### Rank unlocked
 
 ![Rank unlocked](screens/rank-unlocked.png)
+
+### Yearly seal
+
+![Yearly seal](screens/seal.png)
 
 ### Emergency
 

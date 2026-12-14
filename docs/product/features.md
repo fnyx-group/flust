@@ -172,6 +172,10 @@ They are on Android and iOS, on a screen opened from the Ranks tab by "Voir mes 
 
 A neutral notebook, "Carnet", in place of flust on the home screen, chosen in the settings. On Android the icon and name change on the home screen and in recent apps, and the small icon of notifications becomes the notebook. On iOS only the icon changes. The name flust stays at the top of notifications, in the phone's settings and on the store, and the screen says so. The app closes on Android as the icon changes. Erasing everything keeps the notebook. Inside the app, nothing changes ([0060](../decisions/0060-discreet-mode.md)).
 
+### Yearly seals
+
+After Free soul, every additional 365 total clean days adds a seal to the rank: "Âme libre, an II" at 730 days, "an III" at 1095. Home and the Ranks tab count toward the next seal with a bar of the current year, a lighter unlock screen shows each new one, and the rank reminder announces it. See [Ranks](ranks.md#after-free-soul) and [0061](../decisions/0061-yearly-seals.md).
+
 ### Data management
 
 - encrypted backup, protected by a passphrase, and the restore of a backup ([0054](../decisions/0054-encrypted-backup.md)),
@@ -188,10 +192,6 @@ The full list of help resources by country, available offline. V0.1 has a minima
 ### About page
 
 A fuller page about flust and fnyx-group, beyond the short "À propos" of V0.1.
-
-### Yearly seals
-
-Yearly seals after Free soul: every additional 365 total clean days adds a seal to the rank. See [Ranks](ranks.md#after-free-soul).
 
 ## V1.0
 

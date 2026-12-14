@@ -2,7 +2,7 @@ import { openStorage } from '@/data/open-storage';
 import { pendingUnlock, withUnlocked, type RankId } from '@/domain/ranks';
 import { err, ok } from '@/domain/result';
 import { MS_PER_DAY } from '@/domain/time';
-import { createUnlockAnnouncer } from '@/features/ranks/unlock-announcer';
+import { createSealAnnouncer, createUnlockAnnouncer } from '@/features/ranks/unlock-announcer';
 import { loadSession } from '@/features/session/load-session';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -76,5 +76,53 @@ describe('createUnlockAnnouncer', () => {
     const session = unwrap(await loadSession(reopened, Math.floor(now / MS_PER_DAY)));
     expect(session.unlockedRanks).toEqual(['novice', 'apprentice', 'initiate', 'watcher']);
     expect(pendingUnlock(journeyOf(start), session.unlockedRanks, now)).toBeNull();
+  });
+});
+
+describe('createSealAnnouncer', () => {
+  function setUpSeal(persistResult: Promise<unknown> = Promise.resolve(ok(undefined))) {
+    const events: string[] = [];
+    const persist = jest.fn((year: number) => {
+      events.push(`persist ${year}`);
+      return persistResult;
+    });
+    const announcer = createSealAnnouncer({
+      persist,
+      addToSession: (year) => events.push(`session ${year}`),
+    });
+    return { announcer, persist, events };
+  }
+
+  it('adds the seal to the session and stores it', () => {
+    const { announcer, events } = setUpSeal();
+    expect(announcer.announce(2)).toBe(true);
+    expect(events).toEqual(['session 2', 'persist 2']);
+  });
+
+  it('announces a year once, and never a lower one', () => {
+    const { announcer, persist } = setUpSeal(new Promise(() => {}));
+    expect(announcer.announce(3)).toBe(true);
+    expect(announcer.announce(3)).toBe(false);
+    expect(announcer.announce(2)).toBe(false);
+    expect(announcer.announce(4)).toBe(true);
+    expect(persist).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves nothing to announce after a relaunch once the seal is stored', async () => {
+    const start = Date.UTC(2020, 0, 1);
+    const fake = createFakeStorage();
+    const storage = unwrap(await openStorage(fake.deps));
+    await seedJourney(fake, journeyOf(start));
+    createSealAnnouncer({
+      persist: (year) => storage.ranks.announceSeal(year),
+      addToSession: () => {},
+    }).announce(2);
+    await Promise.resolve();
+    await storage.close();
+
+    const reopened = unwrap(await openStorage(fake.deps));
+    const now = start + 800 * MS_PER_DAY;
+    const session = unwrap(await loadSession(reopened, Math.floor(now / MS_PER_DAY)));
+    expect(session.announcedSeal).toBe(2);
   });
 });

@@ -25,3 +25,27 @@ export function createUnlockAnnouncer(deps: UnlockAnnouncerDeps): UnlockAnnounce
     },
   };
 }
+
+export type SealAnnouncerDeps = {
+  persist(year: number): Promise<unknown>;
+  addToSession(year: number): void;
+};
+
+export type SealAnnouncer = {
+  // Returns true when the caller should show the seal, or name it on the rank's screen.
+  announce(year: number): boolean;
+};
+
+// The same as ranks: the highest year is kept synchronously, so a seal is shown once in a run.
+export function createSealAnnouncer(deps: SealAnnouncerDeps): SealAnnouncer {
+  let announced = 0;
+  return {
+    announce(year) {
+      if (year <= announced) return false;
+      announced = year;
+      deps.addToSession(year);
+      void deps.persist(year);
+      return true;
+    },
+  };
+}

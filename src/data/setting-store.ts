@@ -23,4 +23,5 @@ export const SETTING_KEYS = {
   lock: 'lock',
   lockAttempts: 'lock-attempts',
   filterRequest: 'filter-request',
+  announcedSeal: 'announced-seal',
 } as const;

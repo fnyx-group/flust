@@ -21,12 +21,20 @@ type LapseSummaryCardsProps = {
   // Null for now.
   at: Timestamp | null;
   unlockedRanks: readonly RankId[];
+  announcedSeal: number;
 };
 
 // Follows the clock, so a lapse logged now shows the streak it really ends even when the screen
 // stays open a while. Nothing shows when the time cannot be used: the error says why on save.
-export function LapseSummaryCards({ journey, at, unlockedRanks }: LapseSummaryCardsProps) {
-  const summary = useClock((now) => lapseSummary(journey, at ?? now, unlockedRanks, now));
+export function LapseSummaryCards({
+  journey,
+  at,
+  unlockedRanks,
+  announcedSeal,
+}: LapseSummaryCardsProps) {
+  const summary = useClock((now) =>
+    lapseSummary(journey, at ?? now, unlockedRanks, now, announcedSeal),
+  );
   return summary.ok ? <SummaryCards summary={summary.value} /> : null;
 }
 
@@ -48,7 +56,9 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
             unlocked
             size={sizes.rankCardEmblem}
           />
-          <Text style={styles.rank}>{rank}</Text>
+          <Text accessibilityLabel={rank.spoken} style={styles.rank}>
+            {rank.text}
+          </Text>
         </View>
       )}
     </View>

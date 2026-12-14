@@ -42,11 +42,38 @@ describe('rank repository', () => {
     expect(await storage.ranks.loadUnlocked()).toEqual(ok(['novice']));
   });
 
+  it('has no seal announced at first', async () => {
+    const { storage } = await setUp();
+    expect(await storage.ranks.loadAnnouncedSeal()).toEqual(ok(0));
+  });
+
+  it('keeps the highest seal announced', async () => {
+    const { storage } = await setUp();
+
+    unwrap(await storage.ranks.announceSeal(3));
+    unwrap(await storage.ranks.announceSeal(2));
+
+    expect(await storage.ranks.loadAnnouncedSeal()).toEqual(ok(3));
+  });
+
+  it('reads a seal it cannot parse as none announced', async () => {
+    const { storage, rawDatabase } = await setUp();
+    const raw = await rawDatabase();
+    await raw.run('INSERT INTO setting (key, value) VALUES (?, ?)', ['announced-seal', 'II']);
+    await raw.close();
+
+    expect(await storage.ranks.loadAnnouncedSeal()).toEqual(ok(0));
+    unwrap(await storage.ranks.announceSeal(2));
+    expect(await storage.ranks.loadAnnouncedSeal()).toEqual(ok(2));
+  });
+
   it('reports storage errors', async () => {
     const { storage } = await setUp();
     await storage.close();
 
     expect(await storage.ranks.loadUnlocked()).toEqual(err('storage-failed'));
     expect(await storage.ranks.unlock(['novice'])).toEqual(err('storage-failed'));
+    expect(await storage.ranks.loadAnnouncedSeal()).toEqual(err('storage-failed'));
+    expect(await storage.ranks.announceSeal(2)).toEqual(err('storage-failed'));
   });
 });

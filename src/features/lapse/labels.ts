@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 
 import type { LapseSummary } from '@/domain/lapse';
-import { rankName } from '@/features/shared/rank-labels';
+import { rankTitle } from '@/features/shared/rank-labels';
 import { spokenStreak } from '@/features/shared/streak-labels';
 
 export type SummaryCardText = {
@@ -35,6 +35,15 @@ export function endedStreakCard(t: TFunction, { endedStreak }: LapseSummary): Su
   };
 }
 
-export function keptRank(t: TFunction, { rank }: LapseSummary): string | null {
-  return rank === null ? null : t('lapse.rank', { name: rankName(t, rank) });
+// "Ton rang reste Âme libre, an II.", with the year spoken as a number.
+export function keptRank(
+  t: TFunction,
+  { rank, seal }: LapseSummary,
+): { readonly text: string; readonly spoken: string } | null {
+  if (rank === null) return null;
+  const title = rankTitle(t, rank, seal);
+  return {
+    text: t('lapse.rank', { name: title.name }),
+    spoken: t('lapse.rank', { name: title.spoken }),
+  };
 }

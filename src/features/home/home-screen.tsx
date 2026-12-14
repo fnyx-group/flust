@@ -31,15 +31,23 @@ import { ScrollView } from '@/ui/scroll-view';
 import { sizes, spacing, streakRingSize } from '@/ui/theme';
 
 export function HomeScreen() {
-  const { journey, unlockedRanks, latestLapse } = useSession();
+  const { journey, unlockedRanks, announcedSeal, latestLapse } = useSession();
   // The tabs are only reachable once a journey exists.
   if (journey === null) return null;
-  return <Home journey={journey} unlockedRanks={unlockedRanks} latestLapse={latestLapse} />;
+  return (
+    <Home
+      journey={journey}
+      unlockedRanks={unlockedRanks}
+      announcedSeal={announcedSeal}
+      latestLapse={latestLapse}
+    />
+  );
 }
 
 type HomeProps = {
   journey: Journey;
   unlockedRanks: readonly RankId[];
+  announcedSeal: number;
   latestLapse: LapseRecord | null;
 };
 
@@ -47,7 +55,7 @@ type HomeProps = {
 // quote, the check-in line and the low mood card subscribe to it, so a tick re-renders them and
 // nothing else. A lapse moves the streak start, which the clock's ticks are aligned to, so it
 // gets a new clock.
-function Home({ journey, unlockedRanks, latestLapse }: HomeProps) {
+function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const anchor = streakStart(journey);
@@ -92,6 +100,7 @@ function Home({ journey, unlockedRanks, latestLapse }: HomeProps) {
         <RankUnlockTrigger
           journey={journey}
           unlockedRanks={unlockedRanks}
+          announcedSeal={announcedSeal}
           latestLapse={latestLapse}
         />
         <View style={styles.header}>
@@ -113,10 +122,15 @@ function Home({ journey, unlockedRanks, latestLapse }: HomeProps) {
             <StreakCounter
               journey={journey}
               unlockedRanks={unlockedRanks}
+              announcedSeal={announcedSeal}
               ring={fit?.ring ?? ringMax}
             />
             <View onLayout={measure('rankLine')}>
-              <RankLine journey={journey} unlockedRanks={unlockedRanks} />
+              <RankLine
+                journey={journey}
+                unlockedRanks={unlockedRanks}
+                announcedSeal={announcedSeal}
+              />
             </View>
             <QuoteSlot shown={fit?.quote ?? true} onLayout={measure('quote')}>
               <DailyQuote start={journey.start} />
@@ -249,7 +263,7 @@ function QuoteSlot({ shown, onLayout, children }: PropsWithChildren<QuoteSlotPro
 }
 
 // A component of its own, so that the clock ticks it subscribes to re-render nothing else.
-function RankUnlockTrigger({ journey, unlockedRanks, latestLapse }: HomeProps) {
-  useRankUnlockTrigger(journey, unlockedRanks, latestLapse);
+function RankUnlockTrigger({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps) {
+  useRankUnlockTrigger(journey, unlockedRanks, announcedSeal, latestLapse);
   return null;
 }

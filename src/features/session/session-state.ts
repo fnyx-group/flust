@@ -25,6 +25,10 @@ export function sessionSetters(setState: UpdateState) {
       setState((previous) =>
         update(previous, (data) => ({ unlockedRanks: withUnlocked(data.unlockedRanks, ids) })),
       ),
+    addSeal: (year: number) =>
+      setState((previous) =>
+        update(previous, (data) => ({ announcedSeal: Math.max(data.announcedSeal, year) })),
+      ),
   };
 }
 

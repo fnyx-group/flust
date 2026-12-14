@@ -19,6 +19,7 @@ import {
   type ReminderPlanInput,
   type ReminderSettings,
 } from '@/domain/reminders';
+import { RANKS } from '@/domain/ranks';
 import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
 import { journeyOf } from '@test/arbitraries';
 import { zoneOffsetAt } from '@test/zones';
@@ -35,6 +36,7 @@ function input(overrides: Partial<ReminderPlanInput> = {}): ReminderPlanInput {
     checkInDays: [],
     journey: null,
     unlockedRanks: [],
+    announcedSeal: 0,
     latestLapse: null,
     ...overrides,
   };
@@ -90,6 +92,7 @@ function planFrom(arb: PlanCase) {
       checkInDays: arb.checkInBack.map((back) => today - back),
       journey,
       unlockedRanks: [],
+      announcedSeal: 0,
       latestLapse: lapseAt === null ? null : { id: 1, at: lapseAt, recordedAt: lapseAt },
     },
     arb.now,
@@ -213,6 +216,38 @@ describe('planReminders', () => {
     const rank = plan.find((reminder) => reminder.kind === 'rank');
     expect(rank).toMatchObject({ floating: false });
     expect(rank?.local).toMatchObject({ day: 3, hour: 9, minute: 0 });
+  });
+
+  it('times the reminder for the next yearly seal once every rank is unlocked', () => {
+    // Year 2 is reached at 12:24 in Paris. Like a rank, it is planned once it is near enough to
+    // come before the return reminder.
+    const start = NOW - 729.9 * MS_PER_DAY;
+    const plan = planReminders(
+      input({
+        settings: only({ ranks: true }),
+        journey: journeyOf(start),
+        unlockedRanks: RANKS.map((rank) => rank.id),
+      }),
+      NOW,
+      paris,
+    );
+    const rank = plan.find((reminder) => reminder.kind === 'rank');
+    expect(rank?.at).toBe(start + 730 * MS_PER_DAY);
+  });
+
+  it('times the seal reminder after the one already announced', () => {
+    const start = NOW - 1094.9 * MS_PER_DAY;
+    const plan = planReminders(
+      input({
+        settings: only({ ranks: true }),
+        journey: journeyOf(start),
+        unlockedRanks: RANKS.map((rank) => rank.id),
+        announcedSeal: 2,
+      }),
+      NOW,
+      paris,
+    );
+    expect(plan.find((reminder) => reminder.kind === 'rank')?.at).toBe(start + 1095 * MS_PER_DAY);
   });
 
   it('holds the rank reminder for six hours after a lapse is logged', () => {

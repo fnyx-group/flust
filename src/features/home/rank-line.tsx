@@ -1,28 +1,32 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
-import { rankStanding, type RankId } from '@/domain/ranks';
+import { rankStanding, sameStanding, type RankId } from '@/domain/ranks';
 import { useClock } from '@/features/clock/clock-context';
-import { sameFields } from '@/features/clock/minute-clock';
 import { rankLineText } from '@/features/home/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { SealMark } from '@/ui/seal-mark';
 import { colors, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 
 type RankLineProps = {
   journey: Journey;
   unlockedRanks: readonly RankId[];
+  announcedSeal: number;
 };
 
 // Ranks reached here are not stored: the unlock screen stores a rank when it shows it, so that
 // unlocked and announced stay the same thing. Until then the total alone gives the right rank.
 // With a rank, the standing only changes once a day, so ticks in between do not re-render.
 // The parts wrap under each other, still centered, when large text makes the line too long.
-export function RankLine({ journey, unlockedRanks }: RankLineProps) {
+export function RankLine({ journey, unlockedRanks, announcedSeal }: RankLineProps) {
   const router = useRouter();
   const { t } = useTranslation();
-  const standing = useClock((now) => rankStanding(journey, unlockedRanks, now), sameFields);
+  const standing = useClock(
+    (now) => rankStanding(journey, unlockedRanks, now, announcedSeal),
+    sameStanding,
+  );
   const text = rankLineText(t, standing);
   return (
     <Pressable
@@ -38,7 +42,11 @@ export function RankLine({ journey, unlockedRanks }: RankLineProps) {
         unlocked={text.unlocked}
         size={sizes.rankLineEmblem}
       />
-      <Text style={styles.name}>{text.name}</Text>
+      {/* The seal mark stays beside the name when the line wraps. */}
+      <View style={styles.title}>
+        <Text style={styles.name}>{text.name}</Text>
+        {text.sealed && <SealMark />}
+      </View>
       <Text style={styles.detail}>{text.detail}</Text>
     </Pressable>
   );
@@ -56,6 +64,11 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: pressedOpacity,
+  },
+  title: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s,
   },
   name: {
     ...typography.rankLineName,

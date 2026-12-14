@@ -77,11 +77,9 @@ The ranks tab shows the current rank with its emblem, circle and the days left t
 
 ## After Free soul
 
-This section describes a planned evolution, not implemented yet. It is planned for V0.3 (see [Features](features.md)).
-
 Once Free soul is unlocked, every additional 365 total clean days adds a yearly seal to the rank. The rank then reads "Âme libre, an II" at 730 total clean days, "Âme libre, an III" at 1095, and so on. The year is shown in Roman numerals on screen and spoken as a number by screen readers, such as "Âme libre, an 2".
 
-A yearly seal reuses the Free soul emblem, with a small seal marker next to the rank name. Reaching a new seal shows a lighter version of the rank unlock screen.
+A yearly seal reuses the Free soul emblem, with a small seal mark next to the rank name. Between two seals, home and the Ranks tab count toward the next one, "An III dans 120 jours", with a bar of the days of the current year. Reaching a new seal shows a lighter version of the rank unlock screen, "Nouveau sceau", on home, with the same rules as a rank. A seal reached together with Free soul is named on the rank's screen. Like a rank, a seal is never lost, and the rank reminder announces the next one ([0061](../decisions/0061-yearly-seals.md)).
 
 There are no new circles or ranks after Free soul. Progress slows down on purpose, to once a year, because the goal is for the person to need the app less over time.
 

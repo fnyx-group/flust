@@ -1,21 +1,14 @@
 import type { TFunction } from 'i18next';
 
-import type { Rank, RankCell, RankStanding, RankUnlock } from '@/domain/ranks';
+import type { Rank, RankCell, RankStanding } from '@/domain/ranks';
 import { MS_PER_DAY } from '@/domain/time';
 import { cleanDayCount, type WeekDay } from '@/domain/week';
-import { rankLineText } from '@/features/home/labels';
-import { rankName } from '@/features/shared/rank-labels';
+import { nextTarget, rankLineText } from '@/features/home/labels';
+import type { UnlockScreenData } from '@/features/ranks/unlock-params';
+import { rankName, rankTitle } from '@/features/shared/rank-labels';
 
 // Punctuation only, so the same in every language.
 const HIDDEN_NAME = '???';
-
-const ROMAN: Record<Rank['circle'], string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
-
-// Written before the circle name in the grid. Screen readers get the Arabic number instead, since
-// they read "II" letter by letter.
-export function romanNumeral(circle: Rank['circle']): string {
-  return ROMAN[circle];
-}
 
 // "Cercle de l'Ombre".
 export function circleName(t: TFunction, circle: Rank['circle']): string {
@@ -45,10 +38,11 @@ export type CurrentRankText = {
   readonly unlocked: boolean;
   readonly circle: string;
   readonly name: string;
+  readonly sealed: boolean;
   readonly detail: string;
   // Under the progress bar: the total on the left, the next threshold on the right.
   readonly total: string;
-  readonly target: string | null;
+  readonly target: string;
   readonly spokenLabel: string;
 };
 
@@ -65,37 +59,55 @@ export function currentRankText(t: TFunction, standing: RankStanding): CurrentRa
       unlocked: false,
       circle,
       name: line.name,
+      sealed: false,
       detail: line.detail,
       total: t('ranks.screen.totalDays', { count: 0 }),
       target: t('ranks.screen.nextAt', { name: rankName(t, rank), count: rank.threshold }),
       spokenLabel: `${line.spokenLabel}, ${spokenRankCircle}`,
     };
   }
-  const { next, totalCleanDays } = standing;
-  const name = rankName(t, rank);
-  const detail = next
-    ? t('ranks.screen.nextIn', { count: next.threshold - totalCleanDays })
-    : t('ranks.screen.allUnlocked');
+  const title = rankTitle(t, rank, standing.seal?.year ?? null);
+  const target = nextTarget(t, standing);
+  // Toward a rank the card says "Prochain rang dans 13 jours", toward a seal "An III dans 120 jours".
+  const detailOf = (name: string) =>
+    standing.next === null
+      ? t('home.rank.nextIn', { name, count: target.daysLeft })
+      : t('ranks.screen.nextIn', { count: target.daysLeft });
   return {
     rank,
     unlocked: true,
     circle,
-    name,
-    detail,
-    total: t('ranks.screen.totalDays', { count: totalCleanDays }),
-    target: next && t('ranks.screen.nextAt', { name: rankName(t, next), count: next.threshold }),
-    spokenLabel: t('ranks.screen.spoken', { name, circle: spokenRankCircle, detail }),
+    name: title.name,
+    sealed: title.sealed,
+    detail: detailOf(target.name),
+    total: t('ranks.screen.totalDays', { count: standing.totalCleanDays }),
+    target: t('ranks.screen.nextAt', { name: target.name, count: target.threshold }),
+    spokenLabel: t('ranks.screen.spoken', {
+      name: title.spoken,
+      circle: spokenRankCircle,
+      detail: detailOf(target.spoken),
+    }),
   };
 }
 
-export type RankCellText = { readonly name: string; readonly spokenLabel: string };
+export type RankCellText = {
+  readonly name: string;
+  readonly sealed: boolean;
+  readonly spokenLabel: string;
+};
 
-export function rankCellText(t: TFunction, { rank, state, nameVisible }: RankCell): RankCellText {
+export function rankCellText(
+  t: TFunction,
+  { rank, state, nameVisible }: RankCell,
+  seal: number | null = null,
+): RankCellText {
   const name = nameVisible ? rankName(t, rank) : HIDDEN_NAME;
+  const title = rankTitle(t, rank, seal);
   return {
     name,
+    sealed: title.sealed,
     spokenLabel: t('ranks.screen.cellSpoken', {
-      name: nameVisible ? name : t('ranks.screen.lockedName'),
+      name: nameVisible ? title.spoken : t('ranks.screen.lockedName'),
       circle: t('ranks.screen.cellCircle', { number: rank.circle }),
       status: t(`ranks.screen.status.${state}`),
       days: t('units.day', { count: rank.threshold }),
@@ -104,6 +116,7 @@ export function rankCellText(t: TFunction, { rank, state, nameVisible }: RankCel
 }
 
 export type UnlockText = {
+  readonly label: string;
   readonly name: string;
   readonly circle: string;
   readonly line: string;
@@ -111,20 +124,31 @@ export type UnlockText = {
   readonly announcement: string;
 };
 
-export function unlockText(t: TFunction, unlock: RankUnlock, totalCleanDays: number): UnlockText {
-  const { highest, others } = unlock;
-  const name = rankName(t, highest);
+// A new rank names its circle; a yearly seal, lighter, only says that one more year has passed.
+export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
+  const days = t('ranks.unlocked.days', { count: data.totalCleanDays });
+  if (data.kind === 'seal') {
+    const title = rankTitle(t, data.rank, data.seal);
+    return {
+      label: t('ranks.seal.label'),
+      name: title.name,
+      circle: circleName(t, data.rank.circle),
+      line: t('ranks.seal.line', { days }),
+      others: null,
+      announcement: t('ranks.seal.spoken', { name: title.spoken }),
+    };
+  }
+  const { highest, others } = data.unlock;
+  const title = rankTitle(t, highest, data.seal);
   const circleLine =
     highest.tier === 1
       ? t(`ranks.unlocked.opens.${highest.circle}`)
       : t(`ranks.unlocked.advances.${highest.circle}`);
   return {
-    name,
+    label: t('ranks.unlocked.label'),
+    name: title.name,
     circle: circleName(t, highest.circle),
-    line: t('ranks.unlocked.line', {
-      days: t('ranks.unlocked.days', { count: totalCleanDays }),
-      circle: circleLine,
-    }),
+    line: t('ranks.unlocked.line', { days, circle: circleLine }),
     others:
       others.length === 0
         ? null
@@ -132,7 +156,10 @@ export function unlockText(t: TFunction, unlock: RankUnlock, totalCleanDays: num
             count: others.length,
             names: others.map((rank) => rankName(t, rank)).join(t('ranks.unlocked.listSeparator')),
           }),
-    announcement: t('ranks.unlocked.spoken', { name, circle: spokenCircle(t, highest.circle) }),
+    announcement: t('ranks.unlocked.spoken', {
+      name: title.spoken,
+      circle: spokenCircle(t, highest.circle),
+    }),
   };
 }
 

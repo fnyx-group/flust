@@ -16,7 +16,7 @@ const journey = created.value;
 const routes = {
   index: () => (
     <ClockContext value={clock}>
-      <StreakCounter journey={journey} unlockedRanks={[]} ring={240} />
+      <StreakCounter journey={journey} unlockedRanks={[]} announcedSeal={0} ring={240} />
     </ClockContext>
   ),
   ranks: () => <Text>Ranks</Text>,
