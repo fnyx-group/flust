@@ -4,6 +4,8 @@ import { DEVICE_LANGUAGE, type LanguagePreference } from '@/lib/i18n/language';
 
 export const WEBSITE_URL = 'https://fnyx-group.org/flust/';
 export const SOURCE_URL = 'https://github.com/fnyx-group/flust';
+export const ASSOCIATION_URL = 'https://fnyx-group.org/association/';
+export const SUPPORT_URL = 'https://fnyx-group.org/support/';
 
 // Each language is named in itself, so someone who chose the wrong one can still find theirs.
 export function languageLabel(t: TFunction, preference: LanguagePreference): string {

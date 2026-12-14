@@ -320,7 +320,15 @@
     "errorReport": "Error report",
     "linkHint": "Opens outside flust, {{address}}",
     "byline": "By fnyx-group",
-    "licenses": "Licenses"
+    "licenses": "Licenses",
+    "intro": "flust is a free app to help people quit porn, including porn made with AI.",
+    "doesNotTitle": "What it does not do",
+    "doesNot": "flust has no account. Everything stays on your phone, encrypted. There are no ads, no analytics and no third-party code that sends data.",
+    "filterNetwork": "The filter uses the Internet only to pass on the phone's web address lookups (DNS), never your data.",
+    "associationTitle": "fnyx-group",
+    "association": "fnyx-group is a non-profit association under the French law of 1901. It designs and maintains free software that protects the privacy, digital security and wellbeing of the people who use it. Its members are volunteers and nobody is paid. Nothing is for sale, not the apps and not your data.",
+    "associationLink": "The association",
+    "support": "Support"
   },
   "erase": {
     "back": "Back",

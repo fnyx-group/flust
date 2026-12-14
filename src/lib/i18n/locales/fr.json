@@ -320,7 +320,15 @@
     "errorReport": "Rapport d'erreurs",
     "linkHint": "Ouvre en dehors de flust, {{address}}",
     "byline": "Par fnyx-group",
-    "licenses": "Licences"
+    "licenses": "Licences",
+    "intro": "flust est une application gratuite pour aider à décrocher du porno, y compris celui généré par IA.",
+    "doesNotTitle": "Ce qu'elle ne fait pas",
+    "doesNot": "flust ne demande aucun compte. Tout reste sur ton téléphone, chiffré. Il n'y a ni publicité, ni mesure d'audience, ni code tiers qui transmet des données.",
+    "filterNetwork": "Le filtre utilise Internet uniquement pour transmettre les recherches d'adresses web (DNS) du téléphone, jamais tes données.",
+    "associationTitle": "fnyx-group",
+    "association": "fnyx-group est une association loi 1901, à but non lucratif. Elle conçoit et maintient des logiciels libres qui protègent la vie privée, la sécurité numérique et le bien-être de ceux qui les utilisent. Ses membres sont bénévoles et personne n'est rémunéré. Rien n'est à vendre, ni les applications ni tes données.",
+    "associationLink": "L'association",
+    "support": "Support"
   },
   "erase": {
     "back": "Retour",

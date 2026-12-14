@@ -82,7 +82,7 @@ The settings show only what works in this version:
 - "Verrouillage": the method, "Désactivé" or "En pause".
 - "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
 - "Langue": the device language, French or English, applied at once and stored.
-- "À propos": the version, the MPL-2.0 license, links to the website and the source code, the privacy promise in one line, and the error report.
+- "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, and the error report ([About page](#about-page)).
 - "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
 On Android, the filter has its row in the settings, with its state.
@@ -201,7 +201,14 @@ Ten more countries in the help resources: Luxembourg, Monaco, Germany, Spain, It
 
 ### About page
 
-A fuller page about flust and fnyx-group, beyond the short "À propos" of V0.1.
+A fuller page about flust and fnyx-group, beyond the short "À propos" of V0.1. Its text comes from fnyx-group.org, so that the app and the site say the same thing:
+
+- what flust is: a free app to help quit porn, including porn made with AI;
+- what it does not do: no account, everything on the phone and encrypted, no ads, no analytics and no third-party code that sends data. On Android, it adds that the filter uses the Internet only to pass on the phone's DNS lookups, never the person's data ([0033](../decisions/0033-android-filter-network-access.md));
+- fnyx-group: a non-profit association under the French law of 1901, its purpose, its volunteer members, and nothing for sale;
+- links to the association page and the support page of fnyx-group.org, next to the website and the source code.
+
+The legal details of the association (RNA, SIREN, seat) are not copied into the app: the association page of the site holds them, so there is one place to keep up to date. The support page is linked rather than the contact address, since it asks people not to send extracts of their journal. Like the other links, they open outside flust, which sends nothing.
 
 ## V1.0
 
