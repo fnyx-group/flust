@@ -220,7 +220,8 @@
     "filter": "Filter",
     "backup": "Backup",
     "restore": "Restore a backup",
-    "export": "Export my data"
+    "export": "Export my data",
+    "discreet": "Discreet mode"
   },
   "backup": {
     "back": "Back",
@@ -782,7 +783,7 @@
       "thought": "Your quote for today is here.",
       "risk-hours": "A moment for yourself, if you need it.",
       "rank": "A new milestone is waiting for you.",
-      "return": "flust is here whenever you like.",
+      "return": "Your space is here whenever you like.",
       "channelName": "Reminders",
       "channelDescription": "Your reminders",
       "previewPlaceholder": "Reminder"
@@ -1123,5 +1124,42 @@
     "showText": "Shows the license text.",
     "hideText": "Hides the license text.",
     "rowLabel": "{{name}}, {{details}}"
+  },
+  "discreet": {
+    "title": "Discreet mode",
+    "back": "Back",
+    "choices": "App icon",
+    "intro": {
+      "android": "Changes the icon and name of flust on the phone's home screen.",
+      "ios": "Changes the icon of flust on the phone's home screen."
+    },
+    "default": {
+      "name": "flust",
+      "android": "Original icon and name",
+      "ios": "Original icon"
+    },
+    "discreet": {
+      "name": "Notebook",
+      "android": "Neutral icon and name",
+      "ios": "Neutral icon, the name stays flust"
+    },
+    "changes": "What changes",
+    "changesText": {
+      "android": "The icon and name on the home screen and in recent apps, and the small icon of notifications in the status bar.",
+      "ios": "The icon on the home screen."
+    },
+    "stays": "What stays visible",
+    "staysText": {
+      "android": "The name flust at the top of notifications, with its icon on recent versions of Android, in the app list of the phone's settings and on the store.",
+      "ios": "The name flust under the icon and at the top of notifications. The phone shows a message each time the icon changes."
+    },
+    "previews": "To hide previews on the lock screen, go to the phone's settings.",
+    "closes": "flust closes while the icon changes. Open it again from the new icon, which can take a few seconds to appear. If it is not on the home screen, look for it in the app list.",
+    "apply": "Apply",
+    "failed": "The icon could not be changed.",
+    "value": {
+      "on": "On",
+      "off": "Off"
+    }
   }
 }

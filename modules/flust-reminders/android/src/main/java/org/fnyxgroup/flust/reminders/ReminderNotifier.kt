@@ -33,9 +33,10 @@ class ReminderNotifier(private val context: Context) {
 
   fun post(reminder: Reminder) {
     if (!canPost()) return
+    val discreet = DiscreetIdentity.on(context)
     val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-      .setSmallIcon(R.drawable.flust_reminder_icon)
-      .setColor(ACCENT)
+      .setSmallIcon(if (discreet) R.drawable.flust_reminder_discreet_icon else R.drawable.flust_reminder_icon)
+      .setColor(if (discreet) DiscreetIdentity.COLOR else ACCENT)
       .setContentText(reminder.body)
       .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
       .setPriority(NotificationCompat.PRIORITY_DEFAULT)

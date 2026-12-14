@@ -179,7 +179,8 @@ class FilterVpnService : VpnService() {
     var networks: ConnectivityManager.NetworkCallback? = null
     try {
       generation = (generation + 1) % TunnelRoutes.DNS.size
-      val established = builder(TunnelRoutes.DNS[generation]).establish() ?: return fail(StopReason.NO_CONSENT)
+      val session = (config.notification ?: NotificationText.DEFAULT).channelName
+      val established = builder(TunnelRoutes.DNS[generation], session).establish() ?: return fail(StopReason.NO_CONSENT)
       descriptor = established
       val trust = SystemTrust.context()
       val clients = Resolvers.CHAIN.map { endpoint ->
@@ -255,8 +256,10 @@ class FilterVpnService : VpnService() {
     return false
   }
 
-  private fun builder(dns: DnsAddresses): Builder = Builder().apply {
-    setSession(TunnelRoutes.SESSION)
+  // The session is named like the notification's channel, neutral words that the system shows
+  // in its VPN screens, never the app's name (docs/decisions/0060-discreet-mode.md).
+  private fun builder(dns: DnsAddresses, session: String): Builder = Builder().apply {
+    setSession(session)
     setMtu(TunnelRoutes.MTU)
     setBlocking(true)
     addAddress(TunnelRoutes.INTERFACE_V4, 32)

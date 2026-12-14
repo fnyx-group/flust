@@ -80,9 +80,10 @@ The settings show only what works in this version:
 - "Raisons et plans", with the number of plans.
 - "Rappels": the check-in time, else the thought time, else "Désactivés" when none is on.
 - "Verrouillage": the method, "Désactivé" or "En pause".
+- "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
 - "Langue": the device language, French or English, applied at once and stored.
 - "À propos": the version, the MPL-2.0 license, links to the website and the source code, the privacy promise in one line, and the error report.
-- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
+- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
 On Android, the filter has its row in the settings, with its state.
 
@@ -95,7 +96,7 @@ Local reminders, all off until turned on, each with a switch:
 - Risk hours: before "In bed at night" (22:30) and on "The weekend" (Saturday 10:00), when those risk moments are chosen. Other risk moments have no time. They come at their moment even on a day that already has other reminders.
 - Ranks and milestones: when the next rank is reached, in the daytime, never in the six hours after a lapse is logged.
 
-Reminders thin out when the app is not opened, and stop after a week with one last message: "flust is here whenever you like." There is no reminder after a lapse. See [0022](../decisions/0022-reminder-schedule.md).
+Reminders thin out when the app is not opened, and stop after a week with one last message: "Your space is here whenever you like." There is no reminder after a lapse. See [0022](../decisions/0022-reminder-schedule.md).
 
 Notification text is always neutral and never reveals what the app is about. It may show on the lock screen, depending on the device's settings: on Android, when sensitive content is shown on the lock screen, which most devices do by default; on iOS, when previews are shown. The reminders screen says that previews on the lock screen are hidden from the phone's settings. The permission is asked only when a reminder is turned on. A refusal leaves it off, with a way to the system settings. When notifications are no longer allowed, every reminder is turned off, and allowing them again turns none back on by itself.
 
@@ -169,7 +170,7 @@ They are on Android and iOS, on a screen opened from the Ranks tab by "Voir mes 
 
 ### Discreet mode
 
-An alternative app icon and name, and neutral notifications.
+A neutral notebook, "Carnet", in place of flust on the home screen, chosen in the settings. On Android the icon and name change on the home screen and in recent apps, and the small icon of notifications becomes the notebook. On iOS only the icon changes. The name flust stays at the top of notifications, in the phone's settings and on the store, and the screen says so. The app closes on Android as the icon changes. Erasing everything keeps the notebook. Inside the app, nothing changes ([0060](../decisions/0060-discreet-mode.md)).
 
 ### Data management
 

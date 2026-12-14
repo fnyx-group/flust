@@ -4,6 +4,7 @@ import { withAndroidFilter } from './plugins/with-android-filter.ts';
 import { withAndroidNoBackup } from './plugins/with-android-no-backup.ts';
 import { withAndroidOpenssl } from './plugins/with-android-openssl.ts';
 import { withAndroidUploadSigning } from './plugins/with-android-upload-signing.ts';
+import { withDiscreetIdentity } from './plugins/with-discreet-identity.ts';
 import { withNoUrlScheme } from './plugins/with-no-url-scheme.ts';
 import { withProductionModules } from './plugins/with-production-modules.ts';
 import { withScreenPrivacy } from './plugins/with-screen-privacy.ts';
@@ -93,8 +94,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   );
   // The Android content filter ships in every variant (docs/decisions/0038-content-filter.md).
   // Its log of why the tunnel stopped is a development tool.
-  const withFilter = withAndroidOpenssl(
-    withAndroidFilter(configured, { logs: name === 'development' }),
+  // The discreet mode's second icon, in every variant (docs/decisions/0060-discreet-mode.md).
+  const withFilter = withDiscreetIdentity(
+    withAndroidOpenssl(withAndroidFilter(configured, { logs: name === 'development' })),
   );
   // The development build keeps flust-dev, which the dev client is opened with, and the dev client.
   // Only production builds are signed for Google Play

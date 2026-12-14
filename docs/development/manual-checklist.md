@@ -245,6 +245,20 @@ With the development build, on the emulator or a phone, after an onboarding a fe
 5. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
 6. Largest font size: the dates and lengths of the streaks wrap instead of clipping, the calendar keeps seven columns.
 
+### Discreet mode
+
+With the development build, on the emulator or a phone, with a reminder on and the filter on:
+
+1. Settings, "Mode discret": the two icons as on the home screen, "flust" checked; "Appliquer" disabled until "Carnet" is chosen.
+2. "Appliquer" with "Carnet": flust closes. `adb shell cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER` lists only `DiscreetIdentity`. The app list shows "Carnet" with the notebook; recent apps no longer show flust.
+3. Open "Carnet": the lock, if on, then the app, unchanged inside. Recent apps show "Carnet" and the notebook.
+4. A reminder: the small icon in the status bar is the grey notebook, and a tap opens the app. The filter's notification, if notifications are allowed, has the notebook too.
+5. Erase everything, then go through the onboarding: the home screen still shows "Carnet", and "Mode discret" reads "Activé".
+6. Back to "flust": flust closes, the launcher lists only `DefaultIdentity`, and the app list shows flust again.
+7. A reminder shown in flust mode, then the switch to "Carnet": the reminder is gone from the shade, and the filter's notification has the notebook.
+8. Update: install the APK of the previous release, put its icon on the home screen, then install this one over it. Note whether the launcher keeps the shortcut; the app list must show flust.
+9. TalkBack: the two choices read as radio buttons with their name and subtitle.
+
 ### Video recorder
 
 For the recorder of the video journal, kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)). Run these on a real phone, with the development build and test videos only: the emulator's camera is not real. The release APK cannot be searched, since `run-as` needs a debuggable build. Write down the phone and its Android version.
@@ -294,3 +308,4 @@ After the first iOS build:
 5. The relock after a sleep with the date moved back, as on Android ([Lock](#lock), items 3 and 4), which also checks that the clock of `modules/flust-privacy` counts sleep on iOS.
 6. A reinstall with a stale key, and the keychain before the first unlock: [Testing](testing.md#storage), items 4 and 9.
 7. VoiceOver and Dynamic Type at the largest sizes: the checks of [Testing](testing.md#accessibility).
+8. Discreet mode: "Carnet" changes the icon to the notebook, with the system's alert, and the name stays flust; the app stays open. "flust" brings the icon back. Erasing everything keeps the notebook ([0060](../decisions/0060-discreet-mode.md)).

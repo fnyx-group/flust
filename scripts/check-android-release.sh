@@ -7,7 +7,9 @@
 # a VPN service other than the content filter's, or lacks the filter's service or one of the
 # permissions it needs (docs/decisions/0041-filter-network-permissions.md), or runs that service
 # without the systemExempted foreground type or lacks its restart job bound with BIND_JOB_SERVICE
-# (docs/decisions/0047-filter-foreground-service.md), or when it holds classes
+# (docs/decisions/0047-filter-foreground-service.md), or when the launcher entries are not the two
+# aliases of the discreet mode, the default one enabled (docs/decisions/0060-discreet-mode.md), or
+# when it holds classes
 # of the development modules that production leaves out (docs/decisions/0044-production-modules.md),
 # or when the libcrypto.so of an ABI is not the OpenSSL that scripts/openssl.sh pins, by its version
 # and its build ID (docs/decisions/0058-openssl-build.md).
@@ -90,6 +92,12 @@ filter_service_type=systemExempted
 filter_service_type_flag=0x00000400
 filter_restart_job=org.fnyxgroup.flust.filter.FilterRestartJob
 filter_restart_job_permission=android.permission.BIND_JOB_SERVICE
+
+# What the launcher shows: the two aliases of MainActivity that plugins/with-discreet-identity.ts
+# adds, the flust one enabled and the notebook one disabled until the person chooses it
+# (docs/decisions/0060-discreet-mode.md).
+launcher_entries="org.fnyxgroup.flust.DefaultIdentity true
+org.fnyxgroup.flust.DiscreetIdentity false"
 
 # The Java packages of the modules that plugins/with-production-modules.ts leaves out of
 # production: the development client, its launcher and menu, the modules only they use, and the
@@ -310,6 +318,22 @@ service_attribute() {
     manifest_xpath "//service[@android:name='$1']/@android:$2"
   fi
 }
+
+# Each activity or alias the launcher shows, as "<name> <enabled>", parsed by
+# launcher-entries.awk for an APK.
+launchers() {
+  local launcher="intent-filter[action/@android:name='android.intent.action.MAIN' and category/@android:name='android.intent.category.LAUNCHER']"
+  if [[ $build == *.apk ]]; then
+    "$aapt2" dump xmltree --file AndroidManifest.xml "$build" | awk -f "$script_dir/launcher-entries.awk"
+  else
+    manifest_xpath "//*[(self::activity or self::activity-alias) and $launcher and not(@android:enabled='false')]/@android:name" |
+      awk 'NF { print $0, "true" }'
+    manifest_xpath "//*[(self::activity or self::activity-alias) and $launcher and @android:enabled='false']/@android:name" |
+      awk 'NF { print $0, "false" }'
+  fi
+}
+
+found_launchers=$(launchers | sort -u) || cannot_check "Cannot read the launcher entries of $build"
 
 filter_type=$(service_attribute "$filter_service" foregroundServiceType) ||
   cannot_check "Cannot read the services of $build"
@@ -566,6 +590,11 @@ if [[ $has_filter -eq 1 && $filter_type != "$filter_service_type" && $filter_typ
   echo "  $filter_service foregroundServiceType=${filter_type:-(missing)}" >&2
   failed=1
 fi
+if [[ $found_launchers != "$launcher_entries" ]]; then
+  echo "$build does not show the two launcher entries of the discreet mode, the default one enabled:" >&2
+  indent '  found ' <<<"${found_launchers:-(none)}" >&2
+  failed=1
+fi
 if [[ $job_permission != "$filter_restart_job_permission" ]]; then
   echo "$build does not declare the content filter's restart job, bound with $filter_restart_job_permission:" >&2
   echo "  $filter_restart_job permission=${job_permission:-(missing)}" >&2
@@ -630,7 +659,7 @@ if [[ $build == *.aab ]]; then
 fi
 [[ $failed -eq 0 ]] || exit 1
 
-echo "$build: no Firebase, Google Play services or Install Referrer code or manifest entries, no development module, only expected permissions, no URL scheme, the content filter's VPN service with its permissions, its foreground type and its restart job, and no other VPN service, the production package and the version of app.json, target API level $target_sdk, 64-bit native libraries aligned for 16 KB pages, and OpenSSL $OPENSSL_VERSION."
+echo "$build: no Firebase, Google Play services or Install Referrer code or manifest entries, no development module, only expected permissions, no URL scheme, the content filter's VPN service with its permissions, its foreground type and its restart job, and no other VPN service, the launcher entries of the discreet mode, the production package and the version of app.json, target API level $target_sdk, 64-bit native libraries aligned for 16 KB pages, and OpenSSL $OPENSSL_VERSION."
 if [[ $build == *.aab ]]; then
   echo "$build: its universal APK passes the same checks, the Licenses screen matches it, and it carries the native libraries of ${bundle_abis[*]}, its R8 mapping and native symbols."
 fi

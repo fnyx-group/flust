@@ -11,6 +11,7 @@ const script = path.join(__dirname, 'check-android-release.sh');
 const scriptFiles = [
   'url-schemes.awk',
   'vpn-services.awk',
+  'launcher-entries.awk',
   'service-attribute.awk',
   'bundletool.sh',
   'openssl.sh',
@@ -34,6 +35,10 @@ const wrongType =
 const missingJob =
   "does not declare the content filter's restart job, bound with android.permission.BIND_JOB_SERVICE";
 const notForPlay = 'is not a production build Google Play accepts:';
+const defaultAlias = 'org.fnyxgroup.flust.DefaultIdentity';
+const discreetAlias = 'org.fnyxgroup.flust.DiscreetIdentity';
+const wrongLaunchers =
+  'does not show the two launcher entries of the discreet mode, the default one enabled:';
 const versionName = appJson.expo.version;
 const versionCode = String(appJson.expo.android.versionCode);
 const mapping = 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map';
@@ -95,6 +100,8 @@ case "$1 \${2:-}" in
     case $xpath in
       *uses-permission*) cat "$FAKE_PERMISSION_NAMES" ;;
       *intent-filter*VIEW*) ;;
+      *"not(@android:enabled='false')"*) [[ -z $FAKE_ENABLED_LAUNCHERS ]] || printf '%s\\n' "$FAKE_ENABLED_LAUNCHERS" ;;
+      *"@android:enabled='false'"*) [[ -z $FAKE_DISABLED_LAUNCHERS ]] || printf '%s\\n' "$FAKE_DISABLED_LAUNCHERS" ;;
       *FilterVpnService*foregroundServiceType) echo "$FAKE_FILTER_TYPE" ;;
       *FilterRestartJob*permission) echo "$FAKE_JOB_PERMISSION" ;;
       //service*) echo ${filterService} ;;
@@ -365,6 +372,8 @@ function check({
       FAKE_LICENSES_STATUS: '0',
       FAKE_FILTER_TYPE: '0x00000400',
       FAKE_JOB_PERMISSION: 'android.permission.BIND_JOB_SERVICE',
+      FAKE_ENABLED_LAUNCHERS: defaultAlias,
+      FAKE_DISABLED_LAUNCHERS: discreetAlias,
       ...env,
     },
   });
@@ -686,6 +695,40 @@ describe('the release check, for OpenSSL', () => {
 
     expect(status).toBe(1);
     expect(errors).toContain(`lib/x86/libcrypto.so is OpenSSL 3.3.2, not ${opensslVersion}`);
+  });
+});
+
+describe('the release check, for the launcher entries', () => {
+  it('fails on an APK that opens from MainActivity, without the discreet mode', () => {
+    const { status, errors } = failure({ manifest: 'clean' });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(`${wrongLaunchers}\n  found .Main true\n`);
+  });
+
+  it('fails on a bundle with both entries enabled', () => {
+    const { status, errors } = failure({
+      build: bundle(),
+      env: {
+        FAKE_ENABLED_LAUNCHERS: `${defaultAlias}\n${discreetAlias}`,
+        FAKE_DISABLED_LAUNCHERS: '',
+      },
+    });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(
+      `${wrongLaunchers}\n  found ${defaultAlias} true\n  found ${discreetAlias} true\n`,
+    );
+  });
+
+  it('fails on a bundle without a launcher entry', () => {
+    const { status, errors } = failure({
+      build: bundle(),
+      env: { FAKE_ENABLED_LAUNCHERS: '', FAKE_DISABLED_LAUNCHERS: '' },
+    });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(`${wrongLaunchers}\n  found (none)\n`);
   });
 });
 

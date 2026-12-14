@@ -32,6 +32,11 @@ export const colors = {
   // the ranks.
   danger: '#FF7A7A',
   onAccent: '#111116',
+  // The discreet mode's notebook icon (assets/discreet), drawn on its own grey, never in the
+  // brand's colors.
+  notebookBackground: '#26282E',
+  notebookPage: '#E9DFC9',
+  notebookSpine: '#CFC2A6',
 } as const;
 
 // Shapes take the circle's color; text takes its readable shade, which differs only for the
@@ -230,6 +235,8 @@ export const sizes = {
   scaleOption: 52,
   emblem: 48,
   rankCardEmblem: 44,
+  // The app icons of the discreet mode screen, as the home screen shows them.
+  identityIcon: 44,
   rankLineEmblem: 24,
   currentRankEmblem: 64,
   gridEmblem: 36,
