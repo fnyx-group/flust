@@ -23,9 +23,10 @@ object FilterNotification {
   fun build(context: Context, text: NotificationText?): Notification {
     val words = text ?: NotificationText.DEFAULT
     ensureChannel(context, words.channelName)
+    val discreet = DiscreetIdentity.on(context)
     return NotificationCompat.Builder(context, CHANNEL_ID)
-      .setSmallIcon(R.drawable.flust_filter_icon)
-      .setColor(ACCENT)
+      .setSmallIcon(if (discreet) R.drawable.flust_filter_discreet_icon else R.drawable.flust_filter_icon)
+      .setColor(if (discreet) DiscreetIdentity.COLOR else ACCENT)
       .setContentText(words.text)
       .setVisibility(NotificationCompat.VISIBILITY_SECRET)
       .setPriority(NotificationCompat.PRIORITY_LOW)

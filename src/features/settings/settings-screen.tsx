@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { backupNative } from '@/data/native/backup-native';
 import { filterView } from '@/domain/filter-state';
 import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/domain/reminders';
+import { readIdentity, type Identity } from '@/features/discreet/identity';
+import { identityValue } from '@/features/discreet/labels';
 import { filterValue } from '@/features/filter/labels';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { lockValue } from '@/features/lock/labels';
@@ -31,6 +33,7 @@ import { DocumentIcon } from '@/ui/icons/document-icon';
 import { HeartIcon } from '@/ui/icons/heart-icon';
 import { InfoIcon } from '@/ui/icons/info-icon';
 import { LockIcon } from '@/ui/icons/lock-icon';
+import { NotebookIcon } from '@/ui/icons/notebook-icon';
 import { SparkleIcon } from '@/ui/icons/sparkle-icon';
 import { TrashIcon } from '@/ui/icons/trash-icon';
 import { NavRow } from '@/ui/nav-row';
@@ -53,6 +56,7 @@ export function SettingsScreen() {
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [{ hour12 }] = useState(deviceCalendar);
   const [planCount, setPlanCount] = useState<number | null>(null);
+  const [identity, setIdentity] = useState<Identity | null>(null);
   const [preference, setPreference] = useState<LanguagePreference | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   // Bumped on each choice, so a read or a save started before a newer choice never lands.
@@ -78,6 +82,9 @@ export function SettingsScreen() {
           );
         },
       );
+      void readIdentity().then((read) => {
+        if (active) setIdentity(read);
+      });
       void storage.settings.loadLanguage().then((result) => {
         if (active && started === choice.current) {
           setPreference(toPreference(result.ok ? result.value : null));
@@ -138,6 +145,14 @@ export function SettingsScreen() {
             value={lockValue(t, lock.settings, lock.security, Platform.OS)}
             onPress={() => router.push('/lock-settings')}
           />
+          {identity !== null && (
+            <NavRow
+              label={t('settings.discreet')}
+              icon={{ icon: NotebookIcon, color: colors.teal }}
+              value={identityValue(t, identity)}
+              onPress={() => router.push('/discreet')}
+            />
+          )}
           <LanguageRow preference={preference} onChoose={(next) => void choose(next)} />
           {filter.state !== 'unavailable' && (
             <NavRow

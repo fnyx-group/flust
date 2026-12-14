@@ -220,7 +220,8 @@
     "filter": "Filtre",
     "backup": "Sauvegarde",
     "restore": "Restaurer une sauvegarde",
-    "export": "Exporter mes données"
+    "export": "Exporter mes données",
+    "discreet": "Mode discret"
   },
   "backup": {
     "back": "Retour",
@@ -782,7 +783,7 @@
       "thought": "Ton mot du jour est là.",
       "risk-hours": "Un moment pour toi, si tu en as besoin.",
       "rank": "Un nouveau palier t'attend.",
-      "return": "flust est là quand tu veux.",
+      "return": "Ton espace est là quand tu veux.",
       "channelName": "Rappels",
       "channelDescription": "Tes rappels",
       "previewPlaceholder": "Rappel"
@@ -1123,5 +1124,42 @@
     "showText": "Affiche le texte de la licence.",
     "hideText": "Masque le texte de la licence.",
     "rowLabel": "{{name}}, {{details}}"
+  },
+  "discreet": {
+    "title": "Mode discret",
+    "back": "Retour",
+    "choices": "Icône de l'app",
+    "intro": {
+      "android": "Change l'icône et le nom de flust sur l'écran d'accueil du téléphone.",
+      "ios": "Change l'icône de flust sur l'écran d'accueil du téléphone."
+    },
+    "default": {
+      "name": "flust",
+      "android": "Icône et nom d'origine",
+      "ios": "Icône d'origine"
+    },
+    "discreet": {
+      "name": "Carnet",
+      "android": "Icône et nom neutres",
+      "ios": "Icône neutre, le nom reste flust"
+    },
+    "changes": "Ce qui change",
+    "changesText": {
+      "android": "L'icône et le nom sur l'écran d'accueil et dans les apps récentes, et la petite icône des notifications dans la barre d'état.",
+      "ios": "L'icône sur l'écran d'accueil."
+    },
+    "stays": "Ce qui reste visible",
+    "staysText": {
+      "android": "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des applications des réglages du téléphone et sur le store.",
+      "ios": "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
+    },
+    "previews": "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone.",
+    "closes": "flust se ferme pendant le changement. Rouvre-le ensuite depuis la nouvelle icône, qui peut mettre quelques secondes à apparaître. Si elle n'est pas sur l'écran d'accueil, cherche-la dans la liste des applications.",
+    "apply": "Appliquer",
+    "failed": "L'icône n'a pas pu être changée.",
+    "value": {
+      "on": "Activé",
+      "off": "Désactivé"
+    }
   }
 }

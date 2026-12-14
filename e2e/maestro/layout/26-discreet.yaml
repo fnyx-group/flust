@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- back
+- scrollUntilVisible:
+    element: Mode discret.*
+    direction: DOWN
+- tapOn: Mode discret.*
+- assertVisible: Mode discret

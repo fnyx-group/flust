@@ -305,7 +305,7 @@ A note that cannot be opened shows the close button and a calm centered message 
 
 A tab screen, scrolling, with 16 points between blocks: the "Réglages" screen title, then three cards (surface color, radius 22) of rows separated by lines. Each row holds an icon tile, its label (row style), its value in secondary body text on the right when it has one, and a chevron:
 
-1. "Raisons et plans" (violet sparkle), with the number of plans ("2 plans"); "Rappels" (gold bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (teal lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Langue" (violet globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself.
+1. "Raisons et plans" (violet sparkle), with the number of plans ("2 plans"); "Rappels" (gold bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (teal lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (teal notebook), with "Activé" or "Désactivé"; "Langue" (violet globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself.
    On Android, "Filtre" (violet shield) follows, with "Activé", "Désactivé" or "Inactif", which opens the filter screen.
 2. "Besoin d'aide" (teal heart), which opens the help screen, and "À propos" (grey info).
 3. On Android, "Sauvegarde" (violet document), which opens the backup screen, "Restaurer une sauvegarde" (violet document), which opens the restore screen, "Exporter mes données" (violet document), which opens the export screen, then "Tout effacer", in red with a red trash tile, which opens the erase screen.
@@ -447,9 +447,26 @@ When the app leaves the foreground, a cover with the same lockup, at the same pl
 
 The "Verrouillage" settings screen: the back button and title, a card with the "Verrouiller avec Face ID" switch row and its teal lock tile (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Demander à nouveau" (section label, accent text) over a radio card of delays. Under it, notices in body text.
 
+## Discreet mode
+
+A screen pushed over the tabs: the back button and "Mode discret" title, then, scrolling, with 32 points between blocks:
+
+1. A line in body text: "Change l'icône et le nom de flust sur l'écran d'accueil du téléphone." On iOS, where only the icon can change: "Change l'icône de flust sur l'écran d'accueil du téléphone."
+2. A radio card of two rows, each with its radio mark, the 44 point icon as the home screen shows it and its name in row style, with a subtitle in secondary body text: "flust", "Icône et nom d'origine", then "Carnet", "Icône et nom neutres". On iOS the subtitles read "Icône d'origine" and "Icône neutre, le nom reste flust". The current identity is checked when the screen opens.
+3. "Ce qui change" (section label, accent text) over a line in body text: "L'icône et le nom sur l'écran d'accueil et dans les apps récentes, et la petite icône des notifications dans la barre d'état." On iOS: "L'icône sur l'écran d'accueil."
+4. "Ce qui reste visible" (section label, accent text) over lines in body text, 16 points apart: "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des applications des réglages du téléphone et sur le store." and "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone." On iOS the first reads "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
+5. On Android, a line in secondary body text: "flust se ferme pendant le changement. Rouvre-le ensuite depuis la nouvelle icône, qui peut mettre quelques secondes à apparaître. Si elle n'est pas sur l'écran d'accueil, cherche-la dans la liste des applications."
+6. "Appliquer" (primary), disabled while the checked row is the current identity or a change runs.
+
+On Android the app closes as the change applies, so nothing follows it on the screen. When the change fails, a line in body text under the button, announced: "L'icône n'a pas pu être changée."
+
+Inside the app, nothing changes: the lock screen, the About page and every screen keep the flust brand.
+
+The notebook icon is drawn for flust, from simple shapes, and looks like no existing app: a cream notebook with a darker spine, an elastic band and a label, on a neutral dark grey (#26282E), without the accent color. Its settings row has a teal notebook in line style.
+
 ## Notifications
 
-Notifications are always neutral and never reveal what the app is about. They have no title: the app name and the text only. On Android, they use the symbol as their small icon, in the accent color, and the lock screen shows only that flust sent something. On iOS, a hidden preview reads "Rappel".
+Notifications are always neutral and never reveal what the app is about. They have no title: the app name and the text only. On Android, they use the symbol as their small icon, in the accent color, and the lock screen shows only that flust sent something. In discreet mode, the small icon is the notebook's outline, in muted grey. On iOS, a hidden preview reads "Rappel".
 
 ## Daily quotes
 
@@ -552,6 +569,10 @@ On Android, a filter step comes before the start, with the progress out of five:
 ![Lock](screens/lock.png)
 
 ![Lock settings](screens/lock-settings.png)
+
+### Discreet mode
+
+![Discreet mode](screens/discreet.png)
 
 ### About
 

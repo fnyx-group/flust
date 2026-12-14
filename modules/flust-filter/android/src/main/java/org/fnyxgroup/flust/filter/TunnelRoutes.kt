@@ -4,7 +4,6 @@ package org.fnyxgroup.flust.filter
 // inside the tunnel. The public resolvers' addresses are routed into it as well, so that an app
 // that queries one directly is filtered too; all other traffic stays outside flust.
 object TunnelRoutes {
-  const val SESSION = "flust"
   const val MTU = 1500
 
   const val INTERFACE_V4 = "10.111.222.1"

@@ -1,6 +1,9 @@
 package org.fnyxgroup.flust.privacy
 
 import android.app.Activity
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
@@ -39,6 +42,25 @@ class FlustPrivacyModule : Module() {
       apply(activity, on)
     }.runOnQueue(Queues.MAIN)
 
+    // The identity the launcher shows, "default" or "discreet" (docs/decisions/0060-discreet-mode.md).
+    AsyncFunction("identity") {
+      val context = appContext.reactContext ?: return@AsyncFunction LauncherIdentity.DEFAULT.wire
+      LauncherIdentity.current { state(context, it) }.wire
+    }
+
+    // DONT_KILL_APP keeps the app running. The launcher can take a few seconds to show the change.
+    AsyncFunction("setIdentity") { wire: String ->
+      val context = appContext.reactContext ?: throw NoContextException()
+      val target = LauncherIdentity.of(wire) ?: throw UnknownIdentityException(wire)
+      for ((identity, on) in LauncherIdentity.steps(target)) {
+        context.packageManager.setComponentEnabledSetting(
+          component(context, identity),
+          if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+          PackageManager.DONT_KILL_APP,
+        )
+      }
+    }
+
     // OnActivityEntersForeground can fire on the JS thread, and only the UI thread may touch the
     // window.
     OnActivityEntersForeground {
@@ -55,6 +77,23 @@ class FlustPrivacyModule : Module() {
       activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
   }
+
+  private fun component(context: Context, identity: LauncherIdentity) =
+    ComponentName(context.packageName, "${context.packageName}.${identity.alias}")
+
+  // A build without the aliases, which the config plugin always adds, reads as the default.
+  private fun state(context: Context, identity: LauncherIdentity): Int =
+    try {
+      context.packageManager.getComponentEnabledSetting(component(context, identity))
+    } catch (missing: IllegalArgumentException) {
+      LauncherIdentity.STATE_DEFAULT
+    }
+
+  private class NoContextException :
+    CodedException("No context to change the launcher entry")
+
+  private class UnknownIdentityException(wire: String) :
+    CodedException("Unknown identity: $wire")
 
   private class NoActivityException :
     CodedException("No activity to protect from screenshots")

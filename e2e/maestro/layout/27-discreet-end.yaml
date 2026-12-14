@@ -1,0 +1,7 @@
+appId: org.fnyxgroup.flust
+---
+# "Appliquer" and the line above it end the screen.
+- scrollUntilVisible:
+    element: Appliquer
+    direction: DOWN
+- scroll

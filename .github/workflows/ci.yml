@@ -97,6 +97,8 @@ jobs:
 
       - run: gradle --project-dir modules/flust-backup/jvm-test test
 
+      - run: gradle --project-dir modules/flust-privacy/jvm-test test
+
       - run: gradle --project-dir plugins/jvm-test test
 
   secrets:

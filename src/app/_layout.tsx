@@ -122,6 +122,7 @@ function RootStack() {
         <Stack.Screen name="erase" />
         <Stack.Screen name="reminders" />
         <Stack.Screen name="lock-settings" />
+        <Stack.Screen name="discreet" />
         <Stack.Screen name="filter" />
         <Stack.Screen name="licenses" />
         <Stack.Screen name="statistics" />

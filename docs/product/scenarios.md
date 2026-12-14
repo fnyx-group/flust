@@ -41,14 +41,14 @@ A clock set forwards can unlock ranks early. This is accepted: the app is person
 
 ## Unresponsive user
 
-| Case                               | Expected behavior                                                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Several reminders ignored in a row | Reminders space out automatically, then one a day at most from the third day without opening the app.            |
-| App not opened for 7 days          | One kind message is sent, "flust is here whenever you like", then the app stays silent until it is opened again. |
-| Missed check-ins                   | Never shown as failures, in the check-in, the journal or the statistics.                                         |
-| Notification permission refused    | Everything works without it. The reminder stays off, and the reminders screen offers the system settings.        |
-| Onboarding interrupted             | The onboarding resumes at the same step on next launch.                                                          |
-| Onboarding steps skipped           | Skipped steps get default values, which can be changed later in the settings.                                    |
+| Case                               | Expected behavior                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Several reminders ignored in a row | Reminders space out automatically, then one a day at most from the third day without opening the app.                 |
+| App not opened for 7 days          | One kind message is sent, "Your space is here whenever you like", then the app stays silent until it is opened again. |
+| Missed check-ins                   | Never shown as failures, in the check-in, the journal or the statistics.                                              |
+| Notification permission refused    | Everything works without it. The reminder stays off, and the reminders screen offers the system settings.             |
+| Onboarding interrupted             | The onboarding resumes at the same step on next launch.                                                               |
+| Onboarding steps skipped           | Skipped steps get default values, which can be changed later in the settings.                                         |
 
 ## Journal
 
@@ -163,6 +163,19 @@ Notification text is always neutral and never reveals what the app is about.
 | A move to another time zone         | Past lapses and visits are read in the new zone, as the week strip reads them.                                                          |
 | A journey of several years          | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                          |
 | Reading fails                       | The calendar and the streaks stay. Contexts and hours say they could not be read, with "Réessayer".                                     |
+
+## Discreet mode
+
+| Case                                        | Expected behavior                                                                                                                      |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| The notebook chosen on Android              | flust closes, as the screen said before. The home screen and the app list show "Carnet", and recent apps no longer show flust.         |
+| The notebook chosen on iOS                  | The system says the icon changed. The icon is the notebook, the name under it stays flust, and the app stays open.                     |
+| A reminder in discreet mode                 | Its small icon is the notebook in grey. The name flust stays at the top, with its icon on recent Android versions, as the screen said. |
+| The filter on in discreet mode              | Its notification has the notebook too. The system's VPN screens name the session "Service en arrière-plan", and the app flust.         |
+| Everything erased                           | The notebook stays on the home screen. The onboarding starts again, and the settings show "Mode discret" as "Activé".                  |
+| A backup restored on another phone          | The other phone keeps its own icon: a backup does not carry the choice.                                                                |
+| The launcher drops the shortcut             | The app stays in the app list under its new name. The screen said to look for it there.                                                |
+| The phone's language differs from the app's | The launcher names the notebook in the phone's language, the app in its own.                                                           |
 
 ## Emergency screen
 

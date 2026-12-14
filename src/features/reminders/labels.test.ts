@@ -18,9 +18,12 @@ describe('notificationText', () => {
     for (const kind of REMINDER_KINDS) {
       expect(notificationText(english, kind)).not.toMatch(/porn|relapse|lapse|urge|addict/i);
       expect(notificationText(french, kind)).not.toMatch(/porno|rechute|craquage|envie|addict/i);
+      // Not even the app's name, which the discreet mode hides from the home screen.
+      expect(notificationText(english, kind)).not.toMatch(/flust/i);
+      expect(notificationText(french, kind)).not.toMatch(/flust/i);
     }
     expect(notificationText(french, 'check-in')).toBe("Comment s'est passée ta journée\u202f?");
-    expect(notificationText(english, 'return')).toBe('flust is here whenever you like.');
+    expect(notificationText(english, 'return')).toBe('Your space is here whenever you like.');
   });
 
   it('names the channel and the hidden preview in each language', () => {

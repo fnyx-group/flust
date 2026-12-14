@@ -6,6 +6,8 @@ type FlustPrivacy = {
   elapsedMs(): number;
   bootCount?(): number;
   setSecure?(on: boolean): Promise<void>;
+  identity?(): Promise<unknown>;
+  setIdentity?(identity: string): Promise<unknown>;
 };
 
 export const flustPrivacy = requireOptionalNativeModule<FlustPrivacy>('FlustPrivacy');
