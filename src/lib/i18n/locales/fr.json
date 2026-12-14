@@ -858,6 +858,16 @@
       "US": "États-Unis",
       "GB": "Royaume-Uni",
       "IE": "Irlande",
+      "LU": "Luxembourg",
+      "MC": "Monaco",
+      "DE": "Allemagne",
+      "ES": "Espagne",
+      "IT": "Italie",
+      "NL": "Pays-Bas",
+      "PT": "Portugal",
+      "MX": "Mexique",
+      "BR": "Brésil",
+      "CO": "Colombie",
       "other": "Autre pays"
     },
     "listen": "Écoute",
@@ -950,6 +960,86 @@
       "ie999": {
         "name": "Urgences",
         "detail": "Comme le 112"
+      },
+      "luSosDetresse": {
+        "name": "SOS Détresse",
+        "detail": "Anonyme, de 11 h à 23 h, jusqu'à 3 h le vendredi et le samedi"
+      },
+      "lu112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "mc112": {
+        "name": "Pompiers",
+        "detail": "Comme le 18"
+      },
+      "mc18": {
+        "name": "Pompiers",
+        "detail": "Comme le 112"
+      },
+      "mc17": {
+        "name": "Police",
+        "detail": "Urgence policière"
+      },
+      "deTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Gratuit, anonyme, jour et nuit. Aussi au 0800 111 0 222 et au 116 123."
+      },
+      "de112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "es024": {
+        "name": "Línea 024",
+        "detail": "Gratuit, confidentiel, 24 h/24 et 7 j/7"
+      },
+      "es112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "itTelefonoAmico": {
+        "name": "Telefono Amico Italia",
+        "detail": "Tous les jours, 24 h/24"
+      },
+      "it112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "nl113": {
+        "name": "113 Zelfmoordpreventie",
+        "detail": "Gratuit, anonyme, 24 h/24, souvent aussi en anglais. Joignable seulement depuis les Pays-Bas."
+      },
+      "nl112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "pt112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "mxLineaDeLaVida": {
+        "name": "Línea de la Vida",
+        "detail": "Gratuit, 24 h/24, 365 jours par an"
+      },
+      "mx911": {
+        "name": "Urgences",
+        "detail": "Numéro unique d'urgence"
+      },
+      "brCvv": {
+        "name": "CVV",
+        "detail": "Gratuit, 24 h/24"
+      },
+      "br192": {
+        "name": "SAMU",
+        "detail": "Urgence médicale, gratuit, 24 h/24"
+      },
+      "co106": {
+        "name": "Línea 106",
+        "detail": "Gratuit, confidentiel, 24 h/24 et 7 j/7"
+      },
+      "co123": {
+        "name": "Urgences",
+        "detail": "Police et secours"
       },
       "eu112": {
         "name": "Numéro d'urgence européen",

@@ -108,7 +108,7 @@ In production builds, screenshots are blocked and the app switcher preview is hi
 
 ### Help resources
 
-A small list of help numbers, bundled with the app, chosen by the device region, with a row to see another country:
+A list of help numbers, bundled with the app, chosen by the device region, with a row to see another country. The country row lists the countries by name in the app's language, with "Another country" last:
 
 - France: 3114 (suicide prevention, free, 24/7), 15 (SAMU), 112, and 114, a free text message line, 24/7, for deaf or hard of hearing people, or if you cannot speak safely. The same in Guadeloupe, Martinique, Guyane and La Réunion; Mayotte shows 3114 and 112 only, since no official page confirms 15 and 114 there.
 - Belgium: the Centre de Prévention du Suicide (0800 32 123), the Zelfmoordlijn (1813), 112 and 101.
@@ -117,6 +117,16 @@ A small list of help numbers, bundled with the app, chosen by the device region,
 - United States: 988 (call or text) and 911.
 - United Kingdom: Samaritans (116 123), 999 and 112.
 - Ireland: Samaritans (116 123), 112 and 999.
+- Luxembourg: SOS Détresse (45 45 45, 11 am to 11 pm, until 3 am on Fridays and Saturdays) and 112.
+- Monaco: 18 and 112 for the fire service, and 17 for the police.
+- Germany: TelefonSeelsorge (0800 111 0 111, also 0800 111 0 222 and 116 123, free, day and night) and 112.
+- Spain: Línea 024 (free, 24/7) and 112.
+- Italy: Telefono Amico Italia (02 2327 2327, every day, 24 hours a day) and 112.
+- Netherlands: 113 Zelfmoordpreventie (free, 24 hours a day, often in English too, from the Netherlands only) and 112.
+- Portugal: 112.
+- Mexico: Línea de la Vida (800 911 2000, free, 24 hours a day) and 911.
+- Brazil: CVV (188, free, 24 hours a day) and SAMU (192).
+- Colombia: Línea 106 (free, 24/7) and 123.
 - Any other region: 112, named as the official number when the device is set to an unlisted member of the European Union, otherwise with the advice to dial the local number.
 
 Every region also shows a link to findahelpline.com, for helplines in other countries, which opens outside flust.
@@ -187,7 +197,7 @@ The export is a readable copy, not encrypted, that the person asks for: one JSON
 
 ### Help resources
 
-The full list of help resources by country, available offline. V0.1 has a minimal list.
+Ten more countries in the help resources: Luxembourg, Monaco, Germany, Spain, Italy, the Netherlands, Portugal, Mexico, Brazil and Colombia ([Help resources](#help-resources)). Countries whose numbers no official page of their own confirms stay under "Another country" ([0027](../decisions/0027-offline-help-resources.md#update-2026-12-14-more-countries)).
 
 ### About page
 

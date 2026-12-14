@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 
 import {
   checkedOnTime,
+  HELP_REGIONS,
   type HelpAction,
   type HelpEntry,
   type HelpRegion,
@@ -9,6 +10,18 @@ import {
 
 export function regionLabel(t: TFunction, region: HelpRegion): string {
   return t(`help.regions.${region}`);
+}
+
+// The country picker lists the countries by their name in the app's language, "another country"
+// last.
+export function regionOptions(
+  t: TFunction,
+  language: string,
+): { key: HelpRegion; label: string }[] {
+  const countries = HELP_REGIONS.filter((region) => region !== 'other')
+    .map((key) => ({ key, label: regionLabel(t, key) }))
+    .sort((a, b) => a.label.localeCompare(b.label, language));
+  return [...countries, { key: 'other', label: regionLabel(t, 'other') }];
 }
 
 export function entryName(t: TFunction, entry: HelpEntry): string {

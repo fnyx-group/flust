@@ -858,6 +858,16 @@
       "US": "United States",
       "GB": "United Kingdom",
       "IE": "Ireland",
+      "LU": "Luxembourg",
+      "MC": "Monaco",
+      "DE": "Germany",
+      "ES": "Spain",
+      "IT": "Italy",
+      "NL": "Netherlands",
+      "PT": "Portugal",
+      "MX": "Mexico",
+      "BR": "Brazil",
+      "CO": "Colombia",
       "other": "Another country"
     },
     "listen": "Someone to talk to",
@@ -950,6 +960,86 @@
       "ie999": {
         "name": "Emergency services",
         "detail": "Same as 112"
+      },
+      "luSosDetresse": {
+        "name": "SOS Détresse",
+        "detail": "Anonymous, 11 am to 11 pm, until 3 am on Fridays and Saturdays"
+      },
+      "lu112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "mc112": {
+        "name": "Fire service",
+        "detail": "Same as 18"
+      },
+      "mc18": {
+        "name": "Fire service",
+        "detail": "Same as 112"
+      },
+      "mc17": {
+        "name": "Police",
+        "detail": "Police emergency"
+      },
+      "deTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Free, anonymous, day and night. Also on 0800 111 0 222 and 116 123."
+      },
+      "de112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "es024": {
+        "name": "Línea 024",
+        "detail": "Free, confidential, 24/7"
+      },
+      "es112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "itTelefonoAmico": {
+        "name": "Telefono Amico Italia",
+        "detail": "Every day, 24 hours a day"
+      },
+      "it112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "nl113": {
+        "name": "113 Zelfmoordpreventie",
+        "detail": "Free, anonymous, 24 hours a day, often in English too. Only reachable from the Netherlands."
+      },
+      "nl112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "pt112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "mxLineaDeLaVida": {
+        "name": "Línea de la Vida",
+        "detail": "Free, 24 hours a day, 365 days a year"
+      },
+      "mx911": {
+        "name": "Emergency services",
+        "detail": "Single emergency number"
+      },
+      "brCvv": {
+        "name": "CVV",
+        "detail": "Free, 24 hours a day"
+      },
+      "br192": {
+        "name": "SAMU",
+        "detail": "Medical emergency, free, 24/7"
+      },
+      "co106": {
+        "name": "Línea 106",
+        "detail": "Free, confidential, 24/7"
+      },
+      "co123": {
+        "name": "Emergency services",
+        "detail": "Police and emergency services"
       },
       "eu112": {
         "name": "European emergency number",

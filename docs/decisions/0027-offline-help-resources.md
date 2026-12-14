@@ -24,3 +24,23 @@ The emergency screen helps with urges, not with dark thoughts, and the low mood 
 - The device region can be missing or differ from where the person is. The fallback and the country row cover both.
 - The last consequence of [0018](0018-daily-check-in.md), a card without country-specific numbers, no longer holds: the card opens the help screen.
 - The full list by country stays planned for V0.3.
+
+## Update, 2026-12-14: more countries
+
+- Ten countries are added, each from the page of the service itself or of a state or the European Union:
+  - Luxembourg: SOS Détresse 45 45 45 and 112.
+  - Monaco: 18 and 112 for the fire service, 17 for the police, from MonacoSanté. No official page was found for a listening line.
+  - Germany: TelefonSeelsorge 0800 111 0 111, which also names 0800 111 0 222 and 116 123, and 112.
+  - Spain: Línea 024 and 112.
+  - Italy: Telefono Amico Italia 02 2327 2327 and 112. Its page gives the hours, not the cost of the call.
+  - Netherlands: 113 Zelfmoordpreventie, reachable from the Netherlands only, and 112.
+  - Portugal: 112 only. The page of the national suicide prevention line, 1411, gives neither its hours nor its cost.
+  - Mexico: Línea de la Vida 800 911 2000 and 911.
+  - Brazil: CVV 188 and SAMU 192.
+  - Colombia: Línea 106 and 123.
+- Several countries were looked at and left to "Another country", with 112 and findahelpline.com, because no official page of the country itself could be read for their numbers:
+  - Morocco, Algeria, Tunisia, Senegal, Côte d'Ivoire and Haiti. Their numbers are only given by foreign governments' travel advice, which do not all agree.
+  - Chile, Peru and Argentina. Their health ministries' pages could not be read, or give no national number.
+- A listening line is listed only when its own page gives its number and its hours. The text says only what that page states: the hours, and the cost, anonymity or language when the page says so.
+- The country picker sorts the countries by their name in the app's language, with "Another country" last.
+- Each entry keeps its own check date, so later additions do not reset the review of the older ones.

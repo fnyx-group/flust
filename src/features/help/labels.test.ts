@@ -6,6 +6,7 @@ import {
   entryName,
   openFailedMessage,
   regionLabel,
+  regionOptions,
   spokenAction,
   spokenNumber,
   textRowLabel,
@@ -23,6 +24,42 @@ function entryOf(region: Parameters<typeof helpEntries>[0], index: number) {
   if (entry === undefined) throw new Error('missing entry');
   return entry;
 }
+
+describe('regionOptions', () => {
+  it('sorts the countries by their French name, with another country last', () => {
+    expect(regionOptions(french, 'fr').map((option) => option.label)).toEqual([
+      'Allemagne',
+      'Belgique',
+      'Brésil',
+      'Canada',
+      'Colombie',
+      'Espagne',
+      'États-Unis',
+      'France',
+      'Irlande',
+      'Italie',
+      'Luxembourg',
+      'Mexique',
+      'Monaco',
+      'Pays-Bas',
+      'Portugal',
+      'Royaume-Uni',
+      'Suisse',
+      'Autre pays',
+    ]);
+  });
+
+  it('sorts them again by their English name', () => {
+    const keys = regionOptions(english, 'en').map((option) => option.key);
+    expect(keys.slice(0, 4)).toEqual(['BE', 'BR', 'CA', 'CO']);
+    expect(keys.at(-1)).toBe('other');
+  });
+
+  it('offers every region once', () => {
+    const keys = regionOptions(french, 'fr').map((option) => option.key);
+    expect([...keys].sort()).toEqual([...HELP_REGIONS].sort());
+  });
+});
 
 describe('entry labels', () => {
   it('name and describe every entry in both languages', () => {

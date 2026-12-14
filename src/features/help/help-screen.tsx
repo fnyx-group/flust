@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   dialUrl,
   HELP_DIRECTORY,
-  HELP_REGIONS,
   helpEntries,
   helpRegionFor,
   oldestCheck,
@@ -15,7 +14,12 @@ import {
 } from '@/domain/help-resources';
 import { deviceRegion } from '@/features/help/device-region';
 import { HelpRows } from '@/features/help/help-row';
-import { checkedMonth, openFailedMessage, regionLabel } from '@/features/help/labels';
+import {
+  checkedMonth,
+  openFailedMessage,
+  regionLabel,
+  regionOptions,
+} from '@/features/help/labels';
 import { openHelp } from '@/features/help/open-help';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { displayUrl } from '@/features/shared/display-url';
@@ -151,7 +155,7 @@ export function HelpScreen() {
         visible={picking}
         title={t('help.country')}
         closeLabel={t('onboarding.close')}
-        options={HELP_REGIONS.map((key) => ({ key, label: regionLabel(t, key) }))}
+        options={regionOptions(t, i18n.language)}
         selected={chosen}
         onSelect={choose}
         onClose={() => setPicking(false)}
