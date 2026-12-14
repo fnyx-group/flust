@@ -1,9 +1,26 @@
 import { MS_PER_DAY, type Timestamp } from '@/domain/time';
 
-export type HelpCountry = 'FR' | 'BE' | 'CH' | 'CA' | 'US' | 'GB' | 'IE';
+export type HelpCountry =
+  | 'FR'
+  | 'BE'
+  | 'CH'
+  | 'CA'
+  | 'US'
+  | 'GB'
+  | 'IE'
+  | 'LU'
+  | 'MC'
+  | 'DE'
+  | 'ES'
+  | 'IT'
+  | 'NL'
+  | 'PT'
+  | 'MX'
+  | 'BR'
+  | 'CO';
 export type HelpRegion = HelpCountry | 'other';
 
-// The order of the country picker.
+// Every region of the country picker, which sorts the countries by name and puts "other" last.
 export const HELP_REGIONS: readonly HelpRegion[] = [
   'FR',
   'BE',
@@ -12,6 +29,16 @@ export const HELP_REGIONS: readonly HelpRegion[] = [
   'US',
   'GB',
   'IE',
+  'LU',
+  'MC',
+  'DE',
+  'ES',
+  'IT',
+  'NL',
+  'PT',
+  'MX',
+  'BR',
+  'CO',
   'other',
 ];
 
@@ -40,6 +67,26 @@ export type HelpEntryId =
   | 'ieSamaritans'
   | 'ie112'
   | 'ie999'
+  | 'luSosDetresse'
+  | 'lu112'
+  | 'mc17'
+  | 'mc18'
+  | 'mc112'
+  | 'deTelefonSeelsorge'
+  | 'de112'
+  | 'es024'
+  | 'es112'
+  | 'itTelefonoAmico'
+  | 'it112'
+  | 'nl113'
+  | 'nl112'
+  | 'pt112'
+  | 'mxLineaDeLaVida'
+  | 'mx911'
+  | 'brCvv'
+  | 'br192'
+  | 'co106'
+  | 'co123'
   | 'eu112'
   | 'fallback112';
 
@@ -75,16 +122,34 @@ const SANTE_OVERSEAS = [
   'https://www.sante.fr/urgences-les-numeros-utiles-la-reunion',
 ];
 
-type EntryOptions = { actions?: readonly HelpAction[]; unconfirmedIn?: readonly string[] };
+// The countries added in V0.3 were checked on this day.
+const CHECKED_ON_V03 = '2026-12-14';
+const MONACO_SANTE =
+  'https://www.monacosante.mc/en/emergency-contact-numbers/emergency-contact-numbers';
+
+type EntryOptions = {
+  actions?: readonly HelpAction[];
+  unconfirmedIn?: readonly string[];
+  checkedOn?: string;
+};
 
 function entry(
   id: HelpEntryId,
   kind: HelpEntry['kind'],
   display: string,
   sources: readonly string[],
-  { actions = ['call'], unconfirmedIn = [] }: EntryOptions = {},
+  { actions = ['call'], unconfirmedIn = [], checkedOn = CHECKED_ON }: EntryOptions = {},
 ): HelpEntry {
-  return { id, kind, display, actions, sources, checkedOn: CHECKED_ON, unconfirmedIn };
+  return { id, kind, display, actions, sources, checkedOn, unconfirmedIn };
+}
+
+function entryV03(
+  id: HelpEntryId,
+  kind: HelpEntry['kind'],
+  display: string,
+  sources: readonly string[],
+): HelpEntry {
+  return entry(id, kind, display, sources, { checkedOn: CHECKED_ON_V03 });
 }
 
 const COUNTRY_ENTRIES: Record<HelpCountry, readonly HelpEntry[]> = {
@@ -150,7 +215,71 @@ const COUNTRY_ENTRIES: Record<HelpCountry, readonly HelpEntry[]> = {
     entry('ie112', 'emergency', '112', [GARDA]),
     entry('ie999', 'emergency', '999', [GARDA]),
   ],
+  // The service's page gives the hours and that the call is anonymous, not its cost.
+  LU: [
+    entryV03('luSosDetresse', 'listen', '45 45 45', ['https://454545.lu/notre-offre/telephone/']),
+    entryV03('lu112', 'emergency', '112', [EU_112]),
+  ],
+  // MonacoSanté, the principality's health site, lists 17 for the police, and 18 or 112 for the
+  // fire brigade. No official page of Monaco was found for a listening line.
+  MC: [
+    entryV03('mc18', 'emergency', '18', [MONACO_SANTE]),
+    entryV03('mc112', 'emergency', '112', [MONACO_SANTE]),
+    entryV03('mc17', 'emergency', '17', [MONACO_SANTE]),
+  ],
+  DE: [
+    entryV03('deTelefonSeelsorge', 'listen', '0800 111 0 111', [
+      'https://www.telefonseelsorge.de/',
+    ]),
+    entryV03('de112', 'emergency', '112', [EU_112]),
+  ],
+  ES: [
+    entryV03('es024', 'listen', '024', ['https://www.sanidad.gob.es/linea024/home.htm']),
+    entryV03('es112', 'emergency', '112', [EU_112, 'https://www.sanidad.gob.es/linea024/home.htm']),
+  ],
+  // The service's page gives the hours, not the cost of the call.
+  IT: [
+    entryV03('itTelefonoAmico', 'listen', '02 2327 2327', ['https://www.telefonoamico.it/']),
+    entryV03('it112', 'emergency', '112', [EU_112]),
+  ],
+  // 113 answers calls from within the Netherlands only, as its English section says.
+  NL: [
+    entryV03('nl113', 'listen', '113', [
+      'https://www.113.nl/',
+      'https://www.113.nl/heb-je-nu-hulp-nodig/hulplijn',
+    ]),
+    entryV03('nl112', 'emergency', '112', [EU_112]),
+  ],
+  // The national suicide prevention line, 1411, has an official page that gives neither its hours
+  // nor its cost, so only 112 is listed.
+  PT: [entryV03('pt112', 'emergency', '112', [EU_112])],
+  // The 9-1-1 site of the government calls it the single emergency number, and a draft standard in
+  // the Official Journal of the Federation the single number harmonized at the national level.
+  MX: [
+    entryV03('mxLineaDeLaVida', 'listen', '800 911 2000', [
+      'https://www.gob.mx/conasama/articulos/linea-de-la-vida-800-911-2000',
+    ]),
+    entryV03('mx911', 'emergency', '911', [
+      'https://www.gob.mx/911/articulos/primera-etapa-de-implementacion-del-numero-unico-de-emergencias-9-1-1',
+      'https://dof.gob.mx/normasOficiales/8396/seeco11_C/seeco11_C.html',
+    ]),
+  ],
+  BR: [
+    entryV03('brCvv', 'listen', '188', ['https://cvv.org.br/']),
+    entryV03('br192', 'emergency', '192', [
+      'https://www.gov.br/saude/pt-br/composicao/saes/samu-192',
+    ]),
+  ],
+  // The national police lists 123 as its line for help and emergencies.
+  CO: [
+    entryV03('co106', 'listen', '106', [
+      'https://minsalud.gov.co/salud/publica/salud-mental/Paginas/linea-106.aspx',
+    ]),
+    entryV03('co123', 'emergency', '123', ['https://www.policia.gov.co/']),
+  ],
 };
+
+const LISTED_COUNTRIES: ReadonlySet<string> = new Set(Object.keys(COUNTRY_ENTRIES));
 
 const EU_EMERGENCY = entry('eu112', 'emergency', '112', [EU_112]);
 const FALLBACK_EMERGENCY = entry('fallback112', 'emergency', '112', [EU_112]);
@@ -208,20 +337,14 @@ function normalize(regionCode: string | null | undefined): string {
   return (regionCode ?? '').trim().toUpperCase();
 }
 
+function isListedCountry(code: string): code is HelpCountry {
+  return LISTED_COUNTRIES.has(code);
+}
+
 export function helpRegionFor(regionCode: string | null | undefined): HelpRegion {
   const code = normalize(regionCode);
   if (FRENCH_REGIONS.has(code)) return 'FR';
-  if (
-    code === 'BE' ||
-    code === 'CH' ||
-    code === 'CA' ||
-    code === 'US' ||
-    code === 'GB' ||
-    code === 'IE'
-  ) {
-    return code;
-  }
-  return 'other';
+  return isListedCountry(code) ? code : 'other';
 }
 
 // The device region still matters. A listed country leaves out the numbers no official page

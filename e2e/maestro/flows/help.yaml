@@ -9,6 +9,13 @@ appId: org.fnyxgroup.flust
 - tapOn: France
 - assertVisible: Call 3 1 1 4, Suicide prevention.*
 - tapOn: Country.*
+- scrollUntilVisible:
+    element: Mexico
+- tapOn: Mexico
+- assertVisible: Call 8 0 0 9 1 1 2 0 0 0, Línea de la Vida.*
+- tapOn: Country.*
+- scrollUntilVisible:
+    element: Another country
 - tapOn: Another country
 - scrollUntilVisible:
     element: Find a helpline.*
