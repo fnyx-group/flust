@@ -31,6 +31,7 @@ export const TABLES_LEFT_OUT = [
 // The attempts of the lock and a request to stop the filter belong to this phone.
 export const BACKUP_SETTINGS = [
   SETTING_KEYS.language,
+  SETTING_KEYS.announcedSeal,
   SETTING_KEYS.lowMoodDismissedDay,
   SETTING_KEYS.reminders,
   SETTING_KEYS.lock,

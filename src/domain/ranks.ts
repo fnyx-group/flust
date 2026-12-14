@@ -37,8 +37,23 @@ export type RankProgress = {
   readonly next: { readonly rank: Rank; readonly daysLeft: number } | null;
 };
 
+// After Free soul, every 365 more total clean days add a yearly seal: Free soul is year 1, and the
+// first seal is year 2, at 730 days (docs/decisions/0061-yearly-seals.md).
+export const DAYS_PER_SEAL = 365;
+export const FIRST_SEAL_YEAR = 2;
+
+export type SealStanding = {
+  // 1 before the first seal.
+  readonly year: number;
+  readonly nextYear: number;
+  readonly daysLeft: number;
+  // The days of the current year, so that the bar starts again each year.
+  readonly fraction: number;
+};
+
 // Before the first rank, progress is measured in time toward the first clean day. Afterwards it
-// is total clean days over the next threshold, and full once every rank is unlocked.
+// is total clean days over the next threshold, and, from Free soul on, the days of the current
+// year toward the next seal.
 export type RankStanding =
   | {
       readonly status: 'pending';
@@ -46,13 +61,19 @@ export type RankStanding =
       readonly fraction: number;
       readonly msLeft: number;
     }
-  | {
-      readonly status: 'ranked';
-      readonly current: Rank;
-      readonly next: Rank | null;
-      readonly totalCleanDays: number;
-      readonly fraction: number;
-    };
+  | (RankedStanding &
+      // Toward the next rank, or, once every rank is unlocked, toward the next yearly seal.
+      (
+        | { readonly next: Rank; readonly seal: null }
+        | { readonly next: null; readonly seal: SealStanding }
+      ));
+
+type RankedStanding = {
+  readonly status: 'ranked';
+  readonly current: Rank;
+  readonly totalCleanDays: number;
+  readonly fraction: number;
+};
 
 const ALL_RANKS: readonly Rank[] = RANKS;
 const FIRST_RANK: Rank = RANKS[0];
@@ -94,10 +115,12 @@ function toUnlock(newlyUnlocked: readonly Rank[]): RankUnlock | null {
 // Without a rank, total clean days are 0, so every segment is shorter than a day and the first
 // day completes when the current streak reaches 24 hours. The streak is clamped to that day, so a
 // clock set before the streak start never shows more than 24 hours left.
+// A seal announced once is kept, like a rank, even when a backdated lapse lowers the total.
 export function rankStanding(
   journey: Journey,
   unlockedRanks: readonly RankId[],
   now: Timestamp,
+  announcedSeal = 0,
 ): RankStanding {
   const total = totalCleanDays(journey, now);
   const progress = rankProgress(unlockedRanks, total);
@@ -110,15 +133,52 @@ export function rankStanding(
       msLeft: MS_PER_DAY - elapsed,
     };
   }
+  const ranked = { status: 'ranked', current: progress.current, totalCleanDays: total } as const;
+  const next = progress.next?.rank;
+  if (next === undefined) {
+    const seal = sealStanding(total, announcedSeal);
+    return { ...ranked, next: null, seal, fraction: seal.fraction };
+  }
   // The next rank is above every unlocked one, so its threshold is above the total.
-  const next = progress.next?.rank ?? null;
+  return { ...ranked, next, seal: null, fraction: total / next.threshold };
+}
+
+// Standings are rebuilt on each clock tick: comparing their fields, the seal's included, lets a
+// screen re-render only when what it shows changes.
+export function sameStanding(a: RankStanding, b: RankStanding): boolean {
+  const sealA = 'seal' in a ? a.seal : null;
+  const sealB = 'seal' in b ? b.seal : null;
+  const sameSeal = sealA === null || sealB === null ? sealA === sealB : sameFlat(sealA, sealB);
+  return sameSeal && sameFlat({ ...a, seal: null }, { ...b, seal: null });
+}
+
+function sameFlat(a: object, b: object): boolean {
+  const entries = Object.entries(a);
+  return (
+    entries.length === Object.keys(b).length &&
+    entries.every(([key, value]) => Object.is(value, (b as Record<string, unknown>)[key]))
+  );
+}
+
+// The year of Free soul that a total reaches: 1 from 365 days, 2 from 730, and so on.
+export function sealYear(totalCleanDays: number): number {
+  return Math.floor(totalCleanDays / DAYS_PER_SEAL);
+}
+
+export function sealStanding(totalCleanDays: number, announcedSeal = 0): SealStanding {
+  const year = Math.max(1, sealYear(totalCleanDays), announcedSeal);
+  const nextYear = year + 1;
+  const yearStart = year * DAYS_PER_SEAL;
   return {
-    status: 'ranked',
-    current: progress.current,
-    next,
-    totalCleanDays: total,
-    fraction: next ? total / next.threshold : 1,
+    year,
+    nextYear,
+    daysLeft: nextYear * DAYS_PER_SEAL - totalCleanDays,
+    fraction: Math.min(1, Math.max(0, (totalCleanDays - yearStart) / DAYS_PER_SEAL)),
   };
+}
+
+function hasEveryRank(progress: RankProgress): boolean {
+  return progress.current !== null && progress.next === null;
 }
 
 export type RankCellState = 'unlocked' | 'current' | 'next' | 'locked';
@@ -157,6 +217,27 @@ export function pendingUnlock(
   return unlock ? { unlock, totalCleanDays: total } : null;
 }
 
+// The year of a seal reached and not announced yet, once Free soul is unlocked. A Free soul
+// unlocked at the same time is announced by the rank's screen, which records the seal with it.
+export type PendingSeal = { readonly year: number; readonly totalCleanDays: number };
+
+export function pendingSeal(
+  journey: Journey,
+  unlockedRanks: readonly RankId[],
+  announcedSeal: number,
+  now: Timestamp,
+): PendingSeal | null {
+  const total = totalCleanDays(journey, now);
+  if (!hasEveryRank(rankProgress(unlockedRanks, total))) return null;
+  return sealToAnnounce(total, announcedSeal);
+}
+
+// The seal a total reaches beyond the one announced, or null.
+export function sealToAnnounce(totalCleanDays: number, announcedSeal: number): PendingSeal | null {
+  const year = sealYear(totalCleanDays);
+  return year >= FIRST_SEAL_YEAR && year > announcedSeal ? { year, totalCleanDays } : null;
+}
+
 // The instant the next rank is reached if the current streak goes on, or null once every rank is
 // unlocked. Days of earlier streaks are already counted, so the rest comes from the current one.
 export function nextRankAt(
@@ -167,8 +248,25 @@ export function nextRankAt(
   const total = totalCleanDays(journey, now);
   const next = rankProgress(unlockedRanks, total).next;
   if (next === null) return null;
+  return reachedAt(journey, total, next.rank.threshold, now);
+}
+
+// The instant the next yearly seal is reached, once every rank is unlocked, or null before.
+export function nextSealAt(
+  journey: Journey,
+  unlockedRanks: readonly RankId[],
+  announcedSeal: number,
+  now: Timestamp,
+): Timestamp | null {
+  const total = totalCleanDays(journey, now);
+  if (!hasEveryRank(rankProgress(unlockedRanks, total))) return null;
+  const { nextYear } = sealStanding(total, announcedSeal);
+  return reachedAt(journey, total, nextYear * DAYS_PER_SEAL, now);
+}
+
+function reachedAt(journey: Journey, total: number, days: number, now: Timestamp): Timestamp {
   const earlierDays = total - wholeDays(currentStreakMs(journey, now));
-  return streakStart(journey) + (next.rank.threshold - earlierDays) * MS_PER_DAY;
+  return streakStart(journey) + (days - earlierDays) * MS_PER_DAY;
 }
 
 // Rebuilds an unlock from ids that crossed a boundary as text, such as route parameters, so

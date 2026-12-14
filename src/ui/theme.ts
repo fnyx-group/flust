@@ -241,6 +241,10 @@ export const sizes = {
   currentRankEmblem: 64,
   gridEmblem: 36,
   unlockEmblem: 120,
+  // The seal mark after a rank name, beside the 28 point name, and on the unlock emblem.
+  sealMark: 16,
+  sealMarkLarge: 24,
+  sealMarkUnlock: 32,
   unlockRing: 196,
   currentRankOutline: 2,
   rankProgressHeight: 8,

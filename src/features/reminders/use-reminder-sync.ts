@@ -33,10 +33,11 @@ function createSync(storage: Storage) {
 }
 
 // Plans reminders again whenever what they depend on changes: on launch and on each return to
-// the app, since the spacing counts from today, and after a check-in, a lapse or a new rank.
+// the app, since the spacing counts from today, and after a check-in, a lapse, a new rank or a
+// new yearly seal.
 export function useReminderSync(): void {
   const storage = useStorage();
-  const { journey, latestLapse, checkIns, unlockedRanks } = useSession();
+  const { journey, latestLapse, checkIns, unlockedRanks, announcedSeal } = useSession();
   const runner = useMemo(() => createSync(storage), [storage]);
   const sync = runner.run;
 
@@ -55,5 +56,5 @@ export function useReminderSync(): void {
 
   useEffect(() => {
     if (journey !== null) void sync();
-  }, [sync, journey, latestLapse, checkIns, unlockedRanks]);
+  }, [sync, journey, latestLapse, checkIns, unlockedRanks, announcedSeal]);
 }

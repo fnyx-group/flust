@@ -22,20 +22,21 @@ import { ScrollView } from '@/ui/scroll-view';
 import { colors, spacing, typography } from '@/ui/theme';
 
 export function RanksScreen() {
-  const { journey, unlockedRanks } = useSession();
+  const { journey, unlockedRanks, announcedSeal } = useSession();
   // The tabs are only reachable once a journey exists.
   if (journey === null) return null;
-  return <Ranks journey={journey} unlockedRanks={unlockedRanks} />;
+  return <Ranks journey={journey} unlockedRanks={unlockedRanks} announcedSeal={announcedSeal} />;
 }
 
 type RanksProps = {
   journey: Journey;
   unlockedRanks: readonly RankId[];
+  announcedSeal: number;
 };
 
 // The tab has its own clock, so that the time left to the first rank, the week strip and the grid
 // stay current.
-function Ranks({ journey, unlockedRanks }: RanksProps) {
+function Ranks({ journey, unlockedRanks, announcedSeal }: RanksProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const anchor = streakStart(journey);
@@ -45,7 +46,11 @@ function Ranks({ journey, unlockedRanks }: RanksProps) {
       <ClockContext value={clock}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <ScreenTitle>{t('tabs.ranks')}</ScreenTitle>
-          <CurrentRankCard journey={journey} unlockedRanks={unlockedRanks} />
+          <CurrentRankCard
+            journey={journey}
+            unlockedRanks={unlockedRanks}
+            announcedSeal={announcedSeal}
+          />
           <WeekStrip journey={journey} />
           <RowGroup>
             <NavRow
@@ -55,7 +60,7 @@ function Ranks({ journey, unlockedRanks }: RanksProps) {
             />
           </RowGroup>
           <Text style={styles.rule}>{t('ranks.screen.rule')}</Text>
-          <RankGrid journey={journey} unlockedRanks={unlockedRanks} />
+          <RankGrid journey={journey} unlockedRanks={unlockedRanks} announcedSeal={announcedSeal} />
         </ScrollView>
       </ClockContext>
     </Screen>

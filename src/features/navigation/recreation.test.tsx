@@ -122,7 +122,7 @@ describe('after the activity is recreated', () => {
     const lock = { locked: false } as LockApi;
 
     function Home() {
-      useRankUnlockTrigger(journey, [], null);
+      useRankUnlockTrigger(journey, [], 0, null);
       return <Text>Home</Text>;
     }
 

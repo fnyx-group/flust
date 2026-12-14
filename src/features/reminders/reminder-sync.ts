@@ -64,14 +64,24 @@ async function plan(deps: ReminderSyncDeps): Promise<ReminderSyncOutcome> {
     return saved.ok ? 'not-allowed' : 'storage-failed';
   }
   const today = localDayNumber(now, offsetAt);
-  const [journey, unlockedRanks, latestLapse, profile, checkIns] = await Promise.all([
-    storage.journey.load(),
-    storage.ranks.loadUnlocked(),
-    storage.lapses.latest(),
-    storage.profile.load(),
-    storage.checkIns.since(today - CHECK_IN_DAYS),
-  ]);
-  if (!journey.ok || !unlockedRanks.ok || !latestLapse.ok || !profile.ok || !checkIns.ok) {
+  const [journey, unlockedRanks, announcedSeal, latestLapse, profile, checkIns] = await Promise.all(
+    [
+      storage.journey.load(),
+      storage.ranks.loadUnlocked(),
+      storage.ranks.loadAnnouncedSeal(),
+      storage.lapses.latest(),
+      storage.profile.load(),
+      storage.checkIns.since(today - CHECK_IN_DAYS),
+    ],
+  );
+  if (
+    !journey.ok ||
+    !unlockedRanks.ok ||
+    !announcedSeal.ok ||
+    !latestLapse.ok ||
+    !profile.ok ||
+    !checkIns.ok
+  ) {
     return 'storage-failed';
   }
   const planned = planReminders(
@@ -81,6 +91,7 @@ async function plan(deps: ReminderSyncDeps): Promise<ReminderSyncOutcome> {
       checkInDays: checkIns.value.map((checkIn) => checkIn.day),
       journey: journey.value,
       unlockedRanks: unlockedRanks.value,
+      announcedSeal: announcedSeal.value,
       latestLapse: latestLapse.value,
     },
     now,

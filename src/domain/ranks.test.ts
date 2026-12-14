@@ -1,13 +1,20 @@
 import * as fc from 'fast-check';
 
 import {
+  DAYS_PER_SEAL,
   isRankId,
   nextRankAt,
+  nextSealAt,
+  pendingSeal,
   pendingUnlock,
   rankGrid,
   rankProgress,
   RANKS,
   rankStanding,
+  sameStanding,
+  sealStanding,
+  sealToAnnounce,
+  sealYear,
   unlockFromIds,
   withUnlocked,
   type RankId,
@@ -223,6 +230,7 @@ describe('rankStanding', () => {
       next: expect.objectContaining({ id: 'white-mage' }),
       totalCleanDays: 47,
       fraction: 47 / 60,
+      seal: null,
     });
   });
 
@@ -239,11 +247,30 @@ describe('rankStanding', () => {
     });
   });
 
-  it('is full once every rank is unlocked', () => {
+  it('counts the days of the year toward the next seal once every rank is unlocked', () => {
     expect(rankStanding(journeyOf(start), [], start + 400 * MS_PER_DAY)).toMatchObject({
       current: { id: 'free-soul' },
       next: null,
-      fraction: 1,
+      seal: { year: 1, nextYear: 2, daysLeft: 330 },
+      fraction: 35 / 365,
+    });
+    expect(rankStanding(journeyOf(start), [], start + 800 * MS_PER_DAY)).toMatchObject({
+      seal: { year: 2, nextYear: 3, daysLeft: 295 },
+      fraction: 70 / 365,
+    });
+  });
+
+  // Half a day lost to a lapse backdated to the first day takes 730 days back to 729.
+  it('keeps a seal announced when a backdated lapse lowers the total', () => {
+    const journey = journeyOf(start, [start + 0.5 * MS_PER_DAY]);
+    const standing = rankStanding(journey, [], start + 730.2 * MS_PER_DAY, 2);
+    expect(standing).toMatchObject({
+      totalCleanDays: 729,
+      seal: { year: 2, nextYear: 3, daysLeft: 366 },
+      fraction: 0,
+    });
+    expect(rankStanding(journey, [], start + 730.2 * MS_PER_DAY, 0)).toMatchObject({
+      seal: { year: 1, nextYear: 2, daysLeft: 1 },
     });
   });
 
@@ -442,5 +469,97 @@ describe('nextRankAt', () => {
         expect(totalCleanDays(journey, reached - 1)).toBeLessThan(next.threshold);
       }),
     );
+  });
+});
+
+describe('yearly seals', () => {
+  const start = Date.UTC(2026, 0, 1, 20);
+  const everyRank = RANKS.map((rank) => rank.id);
+  const totals = fc.integer({ min: 0, max: 20 * DAYS_PER_SEAL });
+
+  it('give year 1 to Free soul and the first seal at 730 days', () => {
+    expect([364, 365, 729, 730, 1094, 1095].map(sealYear)).toEqual([0, 1, 1, 2, 2, 3]);
+  });
+
+  it('never go back as the total grows', () => {
+    fc.assert(
+      fc.property(totals, fc.nat(1000), (total, more) => {
+        expect(sealYear(total + more)).toBeGreaterThanOrEqual(sealYear(total));
+      }),
+    );
+  });
+
+  it('count each year from its start, between 0 and 1', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 365, max: 20 * DAYS_PER_SEAL }), fc.nat(30), (total, seal) => {
+        const standing = sealStanding(total, seal);
+        expect(standing.fraction).toBeGreaterThanOrEqual(0);
+        expect(standing.fraction).toBeLessThan(1);
+        expect(standing.nextYear).toBe(standing.year + 1);
+        expect(standing.daysLeft).toBeGreaterThan(0);
+        if (seal <= sealYear(total)) expect(standing.daysLeft).toBeLessThanOrEqual(DAYS_PER_SEAL);
+      }),
+    );
+  });
+
+  it('are announced from year 2 on, above the one already announced', () => {
+    expect(sealToAnnounce(729, 0)).toBeNull();
+    expect(sealToAnnounce(730, 0)).toEqual({ year: 2, totalCleanDays: 730 });
+    expect(sealToAnnounce(1100, 2)).toEqual({ year: 3, totalCleanDays: 1100 });
+    expect(sealToAnnounce(1100, 3)).toBeNull();
+    fc.assert(
+      fc.property(totals, fc.nat(30), (total, announced) => {
+        const pending = sealToAnnounce(total, announced);
+        if (pending === null) return;
+        expect(pending.year).toBeGreaterThan(announced);
+        expect(pending.year).toBeGreaterThanOrEqual(2);
+        expect(total).toBeGreaterThanOrEqual(pending.year * DAYS_PER_SEAL);
+      }),
+    );
+  });
+
+  it('are pending from year 2 on, until announced', () => {
+    const now = start + 800 * MS_PER_DAY;
+    expect(pendingSeal(journeyOf(start), [], 0, start + 500 * MS_PER_DAY)).toBeNull();
+    expect(pendingSeal(journeyOf(start), ['novice'], 0, start + 20 * MS_PER_DAY)).toBeNull();
+    expect(pendingSeal(journeyOf(start), everyRank, 0, now)).toEqual({
+      year: 2,
+      totalCleanDays: 800,
+    });
+    expect(pendingSeal(journeyOf(start), everyRank, 2, now)).toBeNull();
+  });
+
+  it('are reached at the first instant of their year if the streak goes on', () => {
+    expect(nextSealAt(journeyOf(start), [], 0, start + MS_PER_DAY)).toBeNull();
+    expect(nextSealAt(journeyOf(start), everyRank, 0, start + 400 * MS_PER_DAY)).toBe(
+      start + 730 * MS_PER_DAY,
+    );
+    fc.assert(
+      fc.property(journeyInput, fc.integer({ min: 365, max: 3000 }), (input, extra) => {
+        const journey = journeyFrom(input);
+        const now = input.now + extra * MS_PER_DAY;
+        const total = totalCleanDays(journey, now);
+        if (total < 365) return;
+        const at = nextSealAt(journey, everyRank, 0, now) ?? 0;
+        const days = sealStanding(total).nextYear * DAYS_PER_SEAL;
+        expect(at).toBeGreaterThan(now);
+        expect(totalCleanDays(journey, at)).toBeGreaterThanOrEqual(days);
+        expect(totalCleanDays(journey, at - 1)).toBeLessThan(days);
+      }),
+    );
+  });
+});
+
+describe('sameStanding', () => {
+  const start = Date.UTC(2026, 0, 1, 8);
+  const at = (days: number, seal = 0) =>
+    rankStanding(journeyOf(start), [], start + days * MS_PER_DAY, seal);
+
+  it('compares the fields, the seal included', () => {
+    expect(sameStanding(at(47.2), at(47.6))).toBe(true);
+    expect(sameStanding(at(47.2), at(48.2))).toBe(false);
+    expect(sameStanding(at(800.2), at(800.6))).toBe(true);
+    expect(sameStanding(at(800.2), at(800.2, 3))).toBe(false);
+    expect(sameStanding(at(0.2), at(800.2))).toBe(false);
   });
 });

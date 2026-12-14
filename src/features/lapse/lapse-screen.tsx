@@ -67,7 +67,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   const storage = useStorage();
   const navigation = useNavigation();
   const { visit: visitKey } = useLocalSearchParams<{ visit?: string }>();
-  const { unlockedRanks, setLapses } = useSession();
+  const { unlockedRanks, announcedSeal, setLapses } = useSession();
   const [journey] = useState(initialJourney);
   const [exit] = useState(() => createLapseExit(handedOffVisit(visitKey)));
   const [clock] = useState(() => createMinuteClock(streakStart(journey), nativeClockDeps));
@@ -219,7 +219,12 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
         }
       >
         <ScreenTitle>{t('lapse.title')}</ScreenTitle>
-        <LapseSummaryCards journey={journey} at={earlier} unlockedRanks={unlockedRanks} />
+        <LapseSummaryCards
+          journey={journey}
+          at={earlier}
+          unlockedRanks={unlockedRanks}
+          announcedSeal={announcedSeal}
+        />
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('lapse.whatHappened')}</SectionLabel>
           <RowGroup>

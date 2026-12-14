@@ -33,6 +33,7 @@ describe('loadSession', () => {
         journey: journeyOf(START),
         draft: EMPTY_DRAFT,
         unlockedRanks: [],
+        announcedSeal: 0,
         latestLapse: null,
         ...NO_CHECK_INS,
       }),
@@ -40,16 +41,18 @@ describe('loadSession', () => {
     expect(i18n.language).toBe('fr');
   });
 
-  it('loads the ranks stored as unlocked with the journey', async () => {
+  it('loads the ranks stored as unlocked and the seal announced with the journey', async () => {
     const { storage, rawDatabase } = await setUp();
     await seedJourney({ rawDatabase }, journeyOf(START));
     unwrap(await storage.ranks.unlock(['novice', 'apprentice']));
+    unwrap(await storage.ranks.announceSeal(2));
 
     expect(await loadSession(storage, TODAY)).toEqual(
       ok({
         journey: journeyOf(START),
         draft: EMPTY_DRAFT,
         unlockedRanks: ['novice', 'apprentice'],
+        announcedSeal: 2,
         latestLapse: null,
         ...NO_CHECK_INS,
       }),
@@ -73,6 +76,7 @@ describe('loadSession', () => {
         journey: journeyOf(START, [START + 1000]),
         draft: EMPTY_DRAFT,
         unlockedRanks: [],
+        announcedSeal: 0,
         latestLapse: recorded,
         ...NO_CHECK_INS,
       }),
@@ -103,6 +107,7 @@ describe('loadSession', () => {
         journey: journeyOf(START),
         draft: EMPTY_DRAFT,
         unlockedRanks: [],
+        announcedSeal: 0,
         latestLapse: null,
         checkIns: [latest, first],
         lowMoodDismissedDay: TODAY - 1,
@@ -172,6 +177,7 @@ describe('loadSession', () => {
         journey: null,
         draft: EMPTY_DRAFT,
         unlockedRanks: [],
+        announcedSeal: 0,
         latestLapse: null,
         ...NO_CHECK_INS,
       }),
@@ -187,7 +193,14 @@ describe('loadSession', () => {
     unwrap(await storage.onboarding.saveDraft(draft));
 
     expect(await loadSession(storage, TODAY)).toEqual(
-      ok({ journey: null, draft, unlockedRanks: [], latestLapse: null, ...NO_CHECK_INS }),
+      ok({
+        journey: null,
+        draft,
+        unlockedRanks: [],
+        announcedSeal: 0,
+        latestLapse: null,
+        ...NO_CHECK_INS,
+      }),
     );
   });
 

@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next';
 import type { RankCell as Cell } from '@/domain/ranks';
 import { rankCellText } from '@/features/ranks/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { SealMark } from '@/ui/seal-mark';
 import { circleColors, colors, radii, sizes, spacing, typography } from '@/ui/theme';
 
-export function RankCell({ cell }: { cell: Cell }) {
+// The name stays short in the cell, with the seal mark after it; screen readers hear the year.
+export function RankCell({ cell, seal }: { cell: Cell; seal: number | null }) {
   const { t } = useTranslation();
-  const text = rankCellText(t, cell);
+  const text = rankCellText(t, cell, seal);
   const unlocked = cell.state === 'unlocked' || cell.state === 'current';
   return (
     <View
@@ -25,7 +27,10 @@ export function RankCell({ cell }: { cell: Cell }) {
         unlocked={unlocked}
         size={sizes.gridEmblem}
       />
-      <Text style={[styles.name, NAME_COLORS[cell.state]]}>{text.name}</Text>
+      <View style={styles.title}>
+        <Text style={[styles.name, NAME_COLORS[cell.state]]}>{text.name}</Text>
+        {text.sealed && <SealMark />}
+      </View>
       <Text style={styles.days}>{t('units.day', { count: cell.rank.threshold })}</Text>
     </View>
   );
@@ -43,6 +48,13 @@ const styles = StyleSheet.create({
     borderWidth: sizes.currentRankOutline,
     borderColor: colors.surface,
     backgroundColor: colors.surface,
+  },
+  title: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: spacing.xs,
   },
   name: {
     ...typography.badgeName,

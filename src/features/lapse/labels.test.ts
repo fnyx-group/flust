@@ -13,6 +13,7 @@ describe('summary cards', () => {
     totalCleanDays: 47,
     endedStreak: { unit: 'days', days: 12 },
     rank: sorcerer,
+    seal: null,
   } as const;
 
   it('show the total kept and the streak that ended', () => {
@@ -39,7 +40,20 @@ describe('summary cards', () => {
   });
 
   it('name the rank kept, when there is one', () => {
-    expect(keptRank(fr, summary)).toBe('Ton rang reste Sorcier.');
+    expect(keptRank(fr, summary)).toEqual({
+      text: 'Ton rang reste Sorcier.',
+      spoken: 'Ton rang reste Sorcier.',
+    });
     expect(keptRank(en, { ...summary, rank: null })).toBeNull();
+  });
+
+  it('name the yearly seal kept with Free soul, spoken as a number', () => {
+    expect(keptRank(fr, { ...summary, rank: RANKS[11], seal: 2 })).toEqual({
+      text: 'Ton rang reste Âme libre, an II.',
+      spoken: 'Ton rang reste Âme libre, an 2.',
+    });
+    expect(keptRank(en, { ...summary, rank: RANKS[11], seal: 1 })?.text).toBe(
+      'Your rank stays Free soul.',
+    );
   });
 });

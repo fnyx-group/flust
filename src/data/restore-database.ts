@@ -117,6 +117,7 @@ async function checkReadable(db: Database): Promise<void> {
   const settings = createSettingsRepository(db);
   const reads = [
     createRankRepository(db).loadUnlocked(),
+    createRankRepository(db).loadAnnouncedSeal(),
     createLapseRepository(db).latest(),
     createCheckInRepository(db).since(0),
     createJournalRepository(db).list(),

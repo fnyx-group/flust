@@ -139,12 +139,24 @@ describe('rankLineText', () => {
     });
   });
 
-  it('says when every rank is unlocked', () => {
+  it('counts toward the next yearly seal at Free soul', () => {
     expect(rankLineText(french, freeSoul)).toMatchObject({
       name: 'Âme libre',
-      detail: 'Tous les rangs débloqués',
-      spokenLabel: 'Âme libre, Tous les rangs débloqués',
+      sealed: false,
+      detail: 'An II dans 330 jours',
+      spokenLabel: 'Âme libre, An 2 dans 330 jours',
     });
+  });
+
+  it('names the yearly seal in Roman numerals, spoken as a number', () => {
+    const sealed = rankStanding(journey, [], start + 1094.5 * MS_PER_DAY);
+    expect(rankLineText(french, sealed)).toMatchObject({
+      name: 'Âme libre, an II',
+      sealed: true,
+      detail: 'An III dans 1 jour',
+      spokenLabel: 'Âme libre, an 2, An 3 dans 1 jour',
+    });
+    expect(rankLineText(english, sealed).name).toBe('Free soul, year II');
   });
 });
 

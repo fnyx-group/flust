@@ -12,7 +12,7 @@ import {
   type Weekday,
 } from '@/domain/local-time';
 import type { RiskMomentId } from '@/domain/presets';
-import { nextRankAt, type RankId } from '@/domain/ranks';
+import { nextRankAt, nextSealAt, type RankId } from '@/domain/ranks';
 import { MS_PER_HOUR, type Timestamp } from '@/domain/time';
 
 export const REMINDER_KINDS = ['check-in', 'thought', 'risk-hours', 'rank', 'return'] as const;
@@ -105,6 +105,8 @@ export type ReminderPlanInput = {
   readonly checkInDays: readonly number[];
   readonly journey: Journey | null;
   readonly unlockedRanks: readonly RankId[];
+  // The highest yearly seal announced: once every rank is unlocked, the reminder is for the next.
+  readonly announcedSeal: number;
   readonly latestLapse: LapseRecord | null;
 };
 
@@ -213,14 +215,16 @@ function nextWeekday(today: number, weekday: Weekday): number[] {
 }
 
 // No rank reminder in the hours after a lapse, when home holds the unlock screen too, nor at
-// night: it waits for the morning.
+// night: it waits for the morning. Once every rank is unlocked, it is for the next yearly seal.
 function rankReminder(
-  { settings, journey, unlockedRanks, latestLapse }: ReminderPlanInput,
+  { settings, journey, unlockedRanks, announcedSeal, latestLapse }: ReminderPlanInput,
   now: Timestamp,
   offsetAt: UtcOffsetAt,
 ): PlannedReminder | null {
   if (!settings.ranks || journey === null) return null;
-  const reached = nextRankAt(journey, unlockedRanks, now);
+  const reached =
+    nextRankAt(journey, unlockedRanks, now) ??
+    nextSealAt(journey, unlockedRanks, announcedSeal, now);
   if (reached === null) return null;
   const held =
     latestLapse === null || latestLapse.recordedAt === null

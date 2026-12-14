@@ -26,7 +26,6 @@
       "shortTime": "{{hours}} h {{minutes}}",
       "nextIn_one": "{{name}} in {{count}} day",
       "nextIn_other": "{{name}} in {{count}} days",
-      "allUnlocked": "All ranks unlocked",
       "spoken": "{{name}}, {{detail}}",
       "hint": "Opens the ranks"
     },
@@ -612,7 +611,6 @@
       "circleSpoken": "circle {{number}}, {{name}}",
       "nextIn_one": "Next rank in {{count}} day",
       "nextIn_other": "Next rank in {{count}} days",
-      "allUnlocked": "All ranks unlocked",
       "spoken": "{{name}}, {{circle}}, {{detail}}",
       "lockedName": "Locked rank",
       "cellCircle": "circle {{number}}",
@@ -659,6 +657,13 @@
       "3": "Circle of Light",
       "4": "Circle of the Crown",
       "5": "Circle of the Absolute"
+    },
+    "seal": {
+      "title": "{{name}}, year {{year}}",
+      "year": "Year {{year}}",
+      "label": "New seal",
+      "line": "{{days}} One more year.",
+      "spoken": "New seal, {{name}}"
     }
   },
   "statistics": {

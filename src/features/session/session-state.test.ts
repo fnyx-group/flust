@@ -24,6 +24,7 @@ function setUp() {
       journey: journeyOf(START),
       draft: EMPTY_DRAFT,
       unlockedRanks: [],
+      announcedSeal: 0,
       latestLapse: null,
       checkIns: [],
       lowMoodDismissedDay: null,
@@ -61,6 +62,14 @@ describe('session setters', () => {
     expect(data.lowMoodDismissedDay).toBe(10);
     expect(data.unlockedRanks).toEqual(['novice']);
     expect(data.latestLapse).toEqual(lapse);
+  });
+
+  it('keep the highest seal announced', () => {
+    const { setters, render } = setUp();
+    setters.addSeal(3);
+    setters.addSeal(2);
+
+    expect(render().announcedSeal).toBe(3);
   });
 
   it('change nothing while the session is loading', () => {

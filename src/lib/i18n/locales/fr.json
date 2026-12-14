@@ -26,7 +26,6 @@
       "shortTime": "{{hours}} h {{minutes}}",
       "nextIn_one": "{{name}} dans {{count}} jour",
       "nextIn_other": "{{name}} dans {{count}} jours",
-      "allUnlocked": "Tous les rangs débloqués",
       "spoken": "{{name}}, {{detail}}",
       "hint": "Ouvre les rangs"
     },
@@ -612,7 +611,6 @@
       "circleSpoken": "cercle {{number}}, {{name}}",
       "nextIn_one": "Prochain rang dans {{count}} jour",
       "nextIn_other": "Prochain rang dans {{count}} jours",
-      "allUnlocked": "Tous les rangs débloqués",
       "spoken": "{{name}}, {{circle}}, {{detail}}",
       "lockedName": "Rang verrouillé",
       "cellCircle": "cercle {{number}}",
@@ -659,6 +657,13 @@
       "3": "Cercle de la Lumière",
       "4": "Cercle de la Couronne",
       "5": "Cercle de l'Absolu"
+    },
+    "seal": {
+      "title": "{{name}}, an {{year}}",
+      "year": "An {{year}}",
+      "label": "Nouveau sceau",
+      "line": "{{days}} Une année de plus.",
+      "spoken": "Nouveau sceau, {{name}}"
     }
   },
   "statistics": {

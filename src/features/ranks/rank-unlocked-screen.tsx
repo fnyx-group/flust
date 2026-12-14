@@ -11,18 +11,21 @@ import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { circleTextColors, colors, spacing, typography } from '@/ui/theme';
 
-// The ranks were stored when this screen was opened (see useRankUnlockTrigger), so it only shows.
+// The ranks or the seal were stored when this screen was opened (see useRankUnlockTrigger), so it
+// only shows.
 export function RankUnlockedScreen() {
-  const params = useLocalSearchParams<{ ranks?: string; days?: string }>();
+  const params = useLocalSearchParams<{ ranks?: string; days?: string; seal?: string }>();
   const data = fromUnlockParams(params);
   if (data === null) return <Redirect href="/" />;
-  return <RankUnlocked {...data} />;
+  return <RankUnlocked data={data} />;
 }
 
-function RankUnlocked({ unlock, totalCleanDays }: UnlockScreenData) {
+// A yearly seal shows a lighter screen: the Free soul emblem with the seal mark, without sparks.
+function RankUnlocked({ data }: { data: UnlockScreenData }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const text = unlockText(t, unlock, totalCleanDays);
+  const text = unlockText(t, data);
+  const rank = data.kind === 'rank' ? data.unlock.highest : data.rank;
   const progress = useRevealProgress();
 
   // Queued so that iOS does not drop it while VoiceOver reads the screen change.
@@ -34,10 +37,10 @@ function RankUnlocked({ unlock, totalCleanDays }: UnlockScreenData) {
     <Screen bottomInset>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.middle}>
-          <UnlockReveal rank={unlock.highest} progress={progress} />
+          <UnlockReveal rank={rank} seal={data.kind === 'seal'} progress={progress} />
           <Animated.View style={[styles.texts, revealTextStyle(progress)]}>
-            <Text style={[styles.label, { color: circleTextColors[unlock.highest.circle] }]}>
-              {t('ranks.unlocked.label')}
+            <Text style={[styles.label, { color: circleTextColors[rank.circle] }]}>
+              {text.label}
             </Text>
             <Text accessibilityRole="header" style={styles.name}>
               {text.name}

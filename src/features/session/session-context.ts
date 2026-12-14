@@ -13,6 +13,8 @@ export type Session = {
   readonly draft: OnboardingDraft;
   // Ranks stored as unlocked, which the rank shown can never fall below.
   readonly unlockedRanks: readonly RankId[];
+  // The highest yearly seal announced, 0 before the first one.
+  readonly announcedSeal: number;
   // The last lapse logged, for undo and the hours that follow it.
   readonly latestLapse: LapseRecord | null;
   // Check-ins of the low mood window at launch and those saved since, the latest day first.
@@ -25,6 +27,8 @@ export type Session = {
   // Stores newly unlocked ranks and adds them to the session. Returns false when they were
   // already announced in this run, so the unlock screen is never shown twice for a rank.
   announceUnlock(ids: readonly RankId[]): boolean;
+  // The same for a yearly seal.
+  announceSeal(year: number): boolean;
   // Called once a check-in is stored, with the check-in as stored.
   setCheckIn(checkIn: CheckIn): void;
   dismissLowMood(day: number): void;
