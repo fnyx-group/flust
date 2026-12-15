@@ -58,32 +58,41 @@ public class FlustBackupModule: Module {
       return
     }
     let call = start(promise)
-    call.dialog = DocumentDialog { [weak self] urls in
-      // The system has made its copy by now, or made none: the temporary one goes at once, before
-      // the read back.
-      SaveCopy.remove(copy)
-      guard let destination = urls?.first else {
-        file.clear()
-        Self.end(self, call) { $0.resolve(["saved": false, "name": NSNull()]) }
-        return
-      }
-      // A provider that holds the read for good still lets the call end, the file unchecked.
-      Self.end(self, call, after: VerifiedCopy.waitSeconds + 5) {
-        $0.reject("left-unchecked", "The saved file could not be checked, and may be there")
-      }
-      DispatchQueue.global(qos: .userInitiated).async {
-        let checked = Result { try VerifiedCopy.check(destination, holds: file.data) }
-        file.clear()
-        Self.end(self, call) {
-          switch checked {
-          case .success:
-            $0.resolve(["saved": true, "name": destination.lastPathComponent])
-          case .failure:
-            $0.reject("left-unchecked", "The saved file could not be checked, and may be there")
+    call.dialog = DocumentDialog(
+      done: { [weak self] urls in
+        // The system has made its copy by now, or made none: the temporary one goes at once, before
+        // the read back.
+        SaveCopy.remove(copy)
+        guard let destination = urls?.first else {
+          file.clear()
+          Self.end(self, call) { $0.resolve(["saved": false, "name": NSNull()]) }
+          return
+        }
+        // A provider that holds the read for good still lets the call end, the file unchecked.
+        Self.end(self, call, after: VerifiedCopy.waitSeconds + 5) {
+          $0.reject("left-unchecked", "The saved file could not be checked, and may be there")
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+          let checked = Result { try VerifiedCopy.check(destination, holds: file.data) }
+          file.clear()
+          Self.end(self, call) {
+            switch checked {
+            case .success:
+              $0.resolve(["saved": true, "name": destination.lastPathComponent])
+            case .failure:
+              $0.reject("left-unchecked", "The saved file could not be checked, and may be there")
+            }
           }
         }
-      }
-    }
+      },
+      vanished: { [weak self] in
+        // Whether the person saved before the dialog left is not known: the file may be there.
+        SaveCopy.remove(copy)
+        file.clear()
+        Self.end(self, call) {
+          $0.reject("left-unchecked", "The dialog left without a word, and the file may be there")
+        }
+      })
     show(call, make: { DocumentPicker(forExporting: [copy], asCopy: true) }) { [weak self] in
       file.clear()
       SaveCopy.remove(copy)
@@ -94,30 +103,34 @@ public class FlustBackupModule: Module {
   private func pickBackup(promise: Promise) {
     guard notBusy(promise) else { return }
     let call = start(promise)
-    call.dialog = DocumentDialog { [weak self] urls in
-      guard let chosen = urls?.first else {
-        Self.end(self, call) { $0.resolve(NSNull()) }
-        return
-      }
-      Self.end(self, call, after: Self.openSeconds + 5) {
-        $0.reject("unreadable", "The file could not be read in time")
-      }
-      DispatchQueue.global(qos: .userInitiated).async {
-        let read = Result {
-          try BoundedRead.read(chosen, limit: Self.maxBackupBytes, waitingAtMost: Self.openSeconds)
+    call.dialog = DocumentDialog(
+      done: { [weak self] urls in
+        guard let chosen = urls?.first else {
+          Self.end(self, call) { $0.resolve(NSNull()) }
+          return
         }
-        Self.end(self, call) {
-          switch read {
-          case .success(let data):
-            $0.resolve(data)
-          case .failure(let error as BoundedRead.Failure) where error == .tooLarge:
-            $0.reject("too-large", "The file is larger than any backup")
-          case .failure:
-            $0.reject("unreadable", "The file could not be read")
+        Self.end(self, call, after: Self.openSeconds + 5) {
+          $0.reject("unreadable", "The file could not be read in time")
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+          let read = Result {
+            try BoundedRead.read(chosen, limit: Self.maxBackupBytes, waitingAtMost: Self.openSeconds)
+          }
+          Self.end(self, call) {
+            switch read {
+            case .success(let data):
+              $0.resolve(data)
+            case .failure(let error as BoundedRead.Failure) where error == .tooLarge:
+              $0.reject("too-large", "The file is larger than any backup")
+            case .failure:
+              $0.reject("unreadable", "The file could not be read")
+            }
           }
         }
-      }
-    }
+      },
+      vanished: { [weak self] in
+        Self.end(self, call) { $0.resolve(NSNull()) }
+      })
     // Backups have no type of their own, so every file shows, as on Android.
     let make: () -> DocumentPicker = {
       let picker = DocumentPicker(forOpeningContentTypes: [.item], asCopy: false)
