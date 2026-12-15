@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { fileDialogs } from '@/data/native/file-dialogs';
@@ -42,6 +42,7 @@ export function ExportScreen() {
   const storage = useStorage();
   const lock = useLock();
   const [confirming, setConfirming] = useState(false);
+  const saveOnDismiss = useRef(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -144,6 +145,13 @@ export function ExportScreen() {
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false);
+          // iOS shows its dialog only once the sheet is gone, so the save starts then.
+          if (Platform.OS === 'ios') saveOnDismiss.current = true;
+          else void save();
+        }}
+        onDismissed={() => {
+          if (!saveOnDismiss.current) return;
+          saveOnDismiss.current = false;
           void save();
         }}
       />

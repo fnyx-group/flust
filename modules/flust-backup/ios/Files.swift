@@ -41,7 +41,7 @@ enum VerifiedCopy {
     var back: Data
     do {
       // Longer than what was written is as different as any other change.
-      back = try BoundedRead.read(destination, limit: file.count)
+      back = try BoundedRead.read(destination, limit: file.count, clearing: true)
     } catch BoundedRead.Failure.tooLarge {
       try deleteDiffering(destination)
       throw Differs()
@@ -80,17 +80,25 @@ enum VerifiedCopy {
 
 // Reads a whole file the person chose, up to `limit` bytes, through the access the dialog grants to
 // that file only, given back once read. A longer file is refused before it fills the memory.
+// `clearing` is for a file in clear: the buffer is made at its full size at once, so that it never
+// moves and leaves a copy behind, and each chunk is cleared once copied.
 enum BoundedRead {
   enum Failure: Error { case tooLarge }
 
-  static func read(_ chosen: URL, limit: Int) throws -> Data {
+  static func read(_ chosen: URL, limit: Int, clearing: Bool = false) throws -> Data {
     try coordinated(chosen) { url in
       let handle = try FileHandle(forReadingFrom: url)
       defer { try? handle.close() }
-      var data = Data()
-      while let chunk = try handle.read(upToCount: 64 * 1024), !chunk.isEmpty {
-        if data.count + chunk.count > limit { throw Failure.tooLarge }
-        data.append(chunk)
+      var data = clearing ? Data(capacity: limit) : Data()
+      do {
+        while var chunk = try handle.read(upToCount: 64 * 1024), !chunk.isEmpty {
+          defer { if clearing { chunk.resetBytes(in: chunk.indices) } }
+          if data.count + chunk.count > limit { throw Failure.tooLarge }
+          data.append(chunk)
+        }
+      } catch {
+        if clearing { data.resetBytes(in: data.indices) }
+        throw error
       }
       return data
     }

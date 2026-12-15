@@ -41,7 +41,7 @@ public class FlustBackupModule: Module {
       promise.reject("ERR_KIND", "Unknown kind of file \(kind)")
       return
     }
-    guard let presenter = presenter(promise) else { return }
+    guard notBusy(promise) else { return }
     let copy: URL
     do {
       copy = try SaveCopy.write(file, named: name)
@@ -49,7 +49,7 @@ public class FlustBackupModule: Module {
       promise.reject("ERR_SAVE", "The temporary copy could not be written")
       return
     }
-    let picker = UIDocumentPickerViewController(forExporting: [copy], asCopy: true)
+    let picker = DocumentPicker(forExporting: [copy], asCopy: true)
     dialog = DocumentDialog(picker) { [weak self] urls in
       self?.dialog = nil
       guard let destination = urls?.first else {
@@ -69,7 +69,7 @@ public class FlustBackupModule: Module {
         }
       }
     }
-    show(picker, on: presenter) { [weak self] in
+    show(picker) { [weak self] in
       self?.dialog = nil
       SaveCopy.remove(copy)
       promise.reject("ERR_NO_SCREEN", "The dialog could not be shown")
@@ -77,9 +77,9 @@ public class FlustBackupModule: Module {
   }
 
   private func pickBackup(promise: Promise) {
-    guard let presenter = presenter(promise) else { return }
+    guard notBusy(promise) else { return }
     // Backups have no type of their own, so every file shows, as on Android.
-    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
+    let picker = DocumentPicker(forOpeningContentTypes: [.item], asCopy: false)
     picker.allowsMultipleSelection = false
     dialog = DocumentDialog(picker) { [weak self] urls in
       self?.dialog = nil
@@ -97,41 +97,46 @@ public class FlustBackupModule: Module {
         }
       }
     }
-    show(picker, on: presenter) { [weak self] in
+    show(picker) { [weak self] in
       self?.dialog = nil
       promise.reject("ERR_NO_SCREEN", "The dialog could not be shown")
     }
   }
 
-  // A sheet of the app may still be closing when the dialog is asked for, such as the last
-  // confirmation of the export: UIKit then refuses to present, without a word. The dialog waits for
-  // that sheet to be gone, and a presentation still refused ends the call rather than leave it
-  // waiting for a dialog that never shows.
-  private func show(
-    _ picker: UIViewController, on presenter: UIViewController, refused: @escaping () -> Void
-  ) {
-    if let leaving = presenter.presentedViewController, leaving.isBeingDismissed,
-      let transition = leaving.transitionCoordinator
-    {
-      transition.animate(alongsideTransition: nil) { [weak self] _ in
-        self?.show(picker, on: presenter, refused: refused)
-      }
+  // A sheet of the app may still be closing when the dialog is asked for, such as the export's last
+  // confirmation: UIKit then refuses to present, without a word. The screen waits for its sheet to
+  // be gone first, and here a refused presentation is tried again for a few seconds, then ends the
+  // call rather than leave it waiting for a dialog that never shows.
+  private static let showAttempts = 30
+  private static let showRetryDelay = 0.1
+
+  private func show(_ picker: UIViewController, attempt: Int = 1, refused: @escaping () -> Void) {
+    guard let presenter = appContext?.utilities?.currentViewController() else {
+      refused()
       return
     }
-    presenter.present(picker, animated: true)
-    if picker.presentingViewController == nil { refused() }
+    let leaving = presenter.isBeingDismissed || presenter.presentedViewController != nil
+    if !leaving {
+      presenter.present(picker, animated: true)
+      if picker.presentingViewController != nil { return }
+    }
+    guard attempt < Self.showAttempts else {
+      refused()
+      return
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.showRetryDelay) { [weak self] in
+      guard let self else { return refused() }
+      self.show(picker, attempt: attempt + 1, refused: refused)
+    }
   }
 
-  // A second dialog while one shows is refused, like a missing screen to show it on.
-  private func presenter(_ promise: Promise) -> UIViewController? {
+  // A second dialog while one shows is refused.
+  private func notBusy(_ promise: Promise) -> Bool {
     guard dialog == nil else {
       promise.reject("ERR_BUSY", "A dialog is already showing")
-      return nil
+      return false
     }
-    guard let presenter = appContext?.utilities?.currentViewController() else {
-      promise.reject("ERR_NO_SCREEN", "No screen to show the dialog on")
-      return nil
-    }
-    return presenter
+    return true
   }
+
 }
