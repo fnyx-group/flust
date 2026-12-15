@@ -90,7 +90,10 @@ public class FlustBackupModule: Module {
         return
       }
       DispatchQueue.global(qos: .userInitiated).async {
-        let read = Result { try BoundedRead.read(chosen, limit: Self.maxBackupBytes) }
+        // Time for a provider such as iCloud Drive to download the file first.
+        let read = Result {
+          try BoundedRead.read(chosen, limit: Self.maxBackupBytes, waitingAtMost: 120)
+        }
         Self.ended(self) {
           switch read {
           case .success(let data):
@@ -130,12 +133,12 @@ public class FlustBackupModule: Module {
     if let presenter = appContext?.utilities?.currentViewController(),
       !presenter.isBeingDismissed && presenter.presentedViewController == nil
     {
-      presenter.present(picker, animated: true)
+      presenter.present(picker, animated: true) { picker.shown = true }
     }
     // Checked after a pause every time, the last included: UIKit may put a presentation off rather
     // than refuse it, and presenting the same dialog twice would crash.
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.showRetryDelay) { [weak self] in
-      if picker.presentingViewController != nil || picker.isBeingPresented { return }
+      if picker.shown || picker.presentingViewController != nil || picker.isBeingPresented { return }
       guard let self, attempt < Self.showAttempts else {
         // Should UIKit still show it later, it closes at once: the call has ended.
         picker.abandoned = true

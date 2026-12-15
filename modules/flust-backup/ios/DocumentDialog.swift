@@ -4,6 +4,8 @@ import UIKit
 // for want of showing it in time.
 final class DocumentPicker: UIDocumentPickerViewController {
   var abandoned = false
+  // Set once UIKit has shown it, so that it is never presented again.
+  var shown = false
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)

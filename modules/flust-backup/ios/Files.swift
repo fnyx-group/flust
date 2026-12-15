@@ -45,7 +45,8 @@ enum VerifiedCopy {
     var back: Data
     do {
       // Longer than what was written is as different as any other change.
-      back = try BoundedRead.read(destination, limit: file.count, clearing: true)
+      // The system has just written it: a provider that takes longer is not answering.
+      back = try BoundedRead.read(destination, limit: file.count, waitingAtMost: 30, clearing: true)
     } catch {
       throw LeftUnchecked()
     }
@@ -62,8 +63,10 @@ enum VerifiedCopy {
 enum BoundedRead {
   enum Failure: Error { case tooLarge }
 
-  static func read(_ chosen: URL, limit: Int, clearing: Bool = false) throws -> Data {
-    try coordinated(chosen) { url in
+  static func read(
+    _ chosen: URL, limit: Int, waitingAtMost wait: TimeInterval, clearing: Bool = false
+  ) throws -> Data {
+    try coordinated(chosen, waitingAtMost: wait) { url in
       let handle = try FileHandle(forReadingFrom: url)
       defer { try? handle.close() }
       var data = clearing ? Data(capacity: limit) : Data()
@@ -83,13 +86,21 @@ enum BoundedRead {
 }
 
 // A read of a file outside the app: with the access the dialog granted, and coordinated, so that a
-// provider such as iCloud Drive has the file in place before it is read.
-private func coordinated<T>(_ url: URL, _ read: (URL) throws -> T) throws -> T {
+// provider such as iCloud Drive has the file in place before it is read. A provider that does not
+// answer is waited for `wait` seconds at most, then the coordination is cancelled and the read
+// fails, so that the screen never waits for good.
+private func coordinated<T>(
+  _ url: URL, waitingAtMost wait: TimeInterval, _ read: (URL) throws -> T
+) throws -> T {
   let accessing = url.startAccessingSecurityScopedResource()
   defer { if accessing { url.stopAccessingSecurityScopedResource() } }
   var result: Result<T, Error>?
   var coordination: NSError?
-  NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordination) { url in
+  let coordinator = NSFileCoordinator()
+  let giveUp = DispatchWorkItem { coordinator.cancel() }
+  DispatchQueue.global().asyncAfter(deadline: .now() + wait, execute: giveUp)
+  defer { giveUp.cancel() }
+  coordinator.coordinate(readingItemAt: url, options: [], error: &coordination) { url in
     result = Result { try read(url) }
   }
   if let error = coordination { throw error }
