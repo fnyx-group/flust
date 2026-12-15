@@ -1,0 +1,70 @@
+import Foundation
+
+// An empty file that says an erase of everything has begun and is not finished, as on Android.
+// Writing and removing it both wait for the storage itself, so that a power loss neither forgets an
+// erase nor brings a finished one back. On Apple's systems fsync leaves the data in the drive's
+// cache: only F_FULLFSYNC asks the drive to write it.
+struct EraseMarker {
+  static let name = "erase-marker"
+
+  let directory: URL
+
+  // Application Support stays across launches and updates. The marker is left out of the phone's
+  // backups, like noBackupFilesDir on Android: restored to another phone, it would erase data
+  // recorded there.
+  static func inApplicationSupport() throws -> EraseMarker {
+    let directory = try FileManager.default.url(
+      for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    return EraseMarker(directory: directory)
+  }
+
+  private var file: URL {
+    directory.appendingPathComponent(Self.name)
+  }
+
+  func write() throws {
+    let descriptor = open(file.path, O_WRONLY | O_CREAT, 0o600)
+    guard descriptor >= 0 else { throw Self.failure("open") }
+    defer { close(descriptor) }
+    try Self.sync(descriptor)
+    var marker = file
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try marker.setResourceValues(values)
+    try syncDirectory()
+  }
+
+  // Throws when the folder cannot be read. Taking that for no marker would open data that should be
+  // gone, and taking it for a marker would erase data that should stay. Only the names are read,
+  // which the data protection of the files does not hide.
+  func exists() throws -> Bool {
+    try FileManager.default.contentsOfDirectory(atPath: directory.path).contains(Self.name)
+  }
+
+  // Removing a marker that is already gone succeeds.
+  func remove() throws {
+    if unlink(file.path) != 0 && errno != ENOENT { throw Self.failure("unlink") }
+    try syncDirectory()
+  }
+
+  // Forces the folder's list of files to the storage.
+  private func syncDirectory() throws {
+    let descriptor = open(directory.path, O_RDONLY)
+    guard descriptor >= 0 else { throw Self.failure("open") }
+    defer { close(descriptor) }
+    try Self.sync(descriptor)
+  }
+
+  // A file system without F_FULLFSYNC falls back to fsync.
+  private static func sync(_ descriptor: Int32) throws {
+    if fcntl(descriptor, F_FULLFSYNC) == -1 && fsync(descriptor) == -1 {
+      throw failure("fsync")
+    }
+  }
+
+  private static func failure(_ call: String) -> NSError {
+    NSError(
+      domain: NSPOSIXErrorDomain, code: Int(errno),
+      userInfo: [NSLocalizedDescriptionKey: "\(call) failed on the erase marker"])
+  }
+}

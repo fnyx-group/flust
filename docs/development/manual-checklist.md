@@ -322,3 +322,4 @@ After the first iOS build:
 6. A reinstall with a stale key, and the keychain before the first unlock: [Testing](testing.md#storage), items 4 and 9.
 7. VoiceOver and Dynamic Type at the largest sizes: the checks of [Testing](testing.md#accessibility).
 8. Discreet mode: "Carnet" changes the icon to the notebook, with the system's alert, and the name stays flust; the app stays open. "flust" brings the icon back. Erasing everything keeps the notebook ([0060](../decisions/0060-discreet-mode.md)).
+9. Erase cut short, with the development build: put the marker in place with some data in flust, by stopping the app from Xcode while an erase runs, or by creating an empty `erase-marker` in the app's `Library/Application Support` through Xcode's container download and upload. At the next launch, the onboarding starts and the marker is gone ([0053](../decisions/0053-video-journal-encryption.md#update-2026-12-15-the-erase-marker-on-ios)).

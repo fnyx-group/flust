@@ -1,9 +1,20 @@
+import { requireNativeModule } from 'expo';
+
 import type { EraseMarker } from '@/data/erase-marker';
 
-// Android has its own erase-marker.android.ts. Elsewhere there is no marker yet: an erase cut short
-// is not finished by the next launch.
+// modules/flust-video, on Android and iOS.
+type FlustVideo = {
+  writeEraseMarker(): Promise<void>;
+  eraseMarkerExists(): Promise<boolean>;
+  removeEraseMarker(): Promise<void>;
+};
+
+function native(): FlustVideo {
+  return requireNativeModule<FlustVideo>('FlustVideo');
+}
+
 export const eraseMarker: EraseMarker = {
-  write: async () => undefined,
-  exists: async () => false,
-  remove: async () => undefined,
+  write: async () => native().writeEraseMarker(),
+  exists: async () => native().eraseMarkerExists(),
+  remove: async () => native().removeEraseMarker(),
 };
