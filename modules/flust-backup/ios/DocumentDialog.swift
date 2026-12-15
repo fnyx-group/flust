@@ -1,15 +1,26 @@
 import UIKit
 
+// The system's document dialog, which closes as soon as it shows when its call has already ended
+// for want of showing it in time.
+final class DocumentPicker: UIDocumentPickerViewController {
+  var abandoned = false
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    if abandoned { dismiss(animated: false) }
+  }
+}
+
 // Ends once, with the chosen files or nil, whether the person picks, cancels or swipes the dialog
 // away. A dialog closed by the app rather than by the person tells nothing, so flust never closes
 // a sheet under it: the export starts once its confirmation is gone.
 final class DocumentDialog: NSObject, UIDocumentPickerDelegate,
   UIAdaptivePresentationControllerDelegate
 {
-  private let done: ([URL]?) -> Void
-  private var ended = false
+  // Let go once called, with what it holds, such as the export to compare.
+  private var done: (([URL]?) -> Void)?
 
-  init(_ picker: UIDocumentPickerViewController, done: @escaping ([URL]?) -> Void) {
+  init(_ picker: DocumentPicker, done: @escaping ([URL]?) -> Void) {
     self.done = done
     super.init()
     picker.delegate = self
@@ -29,8 +40,8 @@ final class DocumentDialog: NSObject, UIDocumentPickerDelegate,
   }
 
   private func end(_ urls: [URL]?) {
-    guard !ended else { return }
-    ended = true
+    guard let done else { return }
+    self.done = nil
     done(urls)
   }
 }

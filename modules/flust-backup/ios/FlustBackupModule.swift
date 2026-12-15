@@ -49,7 +49,7 @@ public class FlustBackupModule: Module {
       promise.reject("ERR_SAVE", "The temporary copy could not be written")
       return
     }
-    let picker = UIDocumentPickerViewController(forExporting: [copy], asCopy: true)
+    let picker = DocumentPicker(forExporting: [copy], asCopy: true)
     dialog = DocumentDialog(picker) { [weak self] urls in
       guard let destination = urls?.first else {
         SaveCopy.remove(copy)
@@ -81,7 +81,7 @@ public class FlustBackupModule: Module {
   private func pickBackup(promise: Promise) {
     guard notBusy(promise) else { return }
     // Backups have no type of their own, so every file shows, as on Android.
-    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
+    let picker = DocumentPicker(forOpeningContentTypes: [.item], asCopy: false)
     picker.allowsMultipleSelection = false
     dialog = DocumentDialog(picker) { [weak self] urls in
       guard let chosen = urls?.first else {
@@ -125,7 +125,7 @@ public class FlustBackupModule: Module {
   private static let showAttempts = 30
   private static let showRetryDelay = 0.1
 
-  private func show(_ picker: UIViewController, attempt: Int = 1, refused: @escaping () -> Void) {
+  private func show(_ picker: DocumentPicker, attempt: Int = 1, refused: @escaping () -> Void) {
     guard let presenter = appContext?.utilities?.currentViewController() else {
       refused()
       return
@@ -137,8 +137,21 @@ public class FlustBackupModule: Module {
     // than refuse it, and presenting the same dialog twice would crash.
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.showRetryDelay) { [weak self] in
       if picker.presentingViewController != nil || picker.isBeingPresented { return }
-      guard let self, attempt < Self.showAttempts else { return refused() }
+      guard let self, attempt < Self.showAttempts else {
+        // Should UIKit still show it later, it closes at once: the call has ended.
+        picker.abandoned = true
+        return refused()
+      }
       self.show(picker, attempt: attempt + 1, refused: refused)
     }
+  }
+
+  // A second dialog while one shows, or while the file it chose is read, is refused.
+  private func notBusy(_ promise: Promise) -> Bool {
+    guard dialog == nil else {
+      promise.reject("ERR_BUSY", "A dialog is already showing")
+      return false
+    }
+    return true
   }
 }
