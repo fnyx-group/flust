@@ -49,7 +49,7 @@ The storage came before the recorder and the player. Their pull requests must co
 ## Consequences
 
 - The declaration of flust's cryptology gets a new use of AES-256-GCM, and no new algorithm or library ([Release](../development/release.md#encryption-export)).
-- iOS has no erase marker yet. An erase cut short there is not finished by the next launch. The iOS work adds it.
+- iOS has the erase marker too, from the [update of 2026-12-15](#update-2026-12-15-the-erase-marker-on-ios).
 - A lost database key makes the videos unreadable, like the rest of the data.
 - A migration backup of the database can hold the key of a video deleted later, encrypted like the rest, until the backup is deleted.
 - flust maintains a recorder and a player in Swift and Kotlin, and the build gets the camera and microphone permissions, which the release check must expect.
@@ -65,3 +65,12 @@ Until then, a reset that started after the database had begun to open ran beside
 - A reset, the preparation of a restore and its commit wait for the attempt of an open under way, then run in the chain of resets as before. An open still waiting for earlier resets does not count: a reset asked for then runs first, as before.
 - An attempt that a reset or a restore waited for closes what it opened, since the reset deletes it and the restore replaces it, waits for them, then opens again: on no data after a reset, on the restored data after a restore. The person sees no failure screen. An erase step that is not finished still keeps the database closed.
 - `src/data/storage-service.test.ts` holds an open midway, after a first launch stored its key and on a second mount, and checks each case.
+
+## Update, 2026-12-15: the erase marker on iOS
+
+Until then, iOS had no erase marker, so an erase cut short there was not finished by the next launch.
+
+- `modules/flust-video` gets an iOS part that holds only the erase marker, under the same three functions as on Android, so that both platforms share one adapter. The video journal itself stays on Android, and stays an idea.
+- The marker is the empty file `erase-marker` in Application Support. Unlike `no_backup` on Android, it goes into the phone's backups, since the database does too ([threat model](../security/threat-model.md#known-limitations)): a restore replaces the whole container of the app, so a backup taken while an erase was cut short brings the marker back with the data, and the next launch finishes the erase. Left out, it would let that restore bring back data the person asked to erase. Writing it and removing it wait for the file and its folder to reach the storage with `F_FULLFSYNC`, since `fsync` alone leaves them in the drive's cache on Apple's systems. A write also syncs `Library`, since it may have created Application Support. A file system that cannot sync a folder is accepted, as on Android, or no erase could ever end. Only writing the marker creates its folder. A folder that is not there holds no marker, a folder that cannot be read fails the check rather than guess, and removing a marker already gone succeeds.
+- The launch and the erase flow do not change: they already used the marker on every platform.
+- The Swift code is compiled by the `ios-build` job of the native builds. No iPhone has run it yet: the [manual checklist](../development/manual-checklist.md#ios) has the step.
