@@ -72,11 +72,13 @@ export function ExportScreen() {
     void save();
   }
 
+  // Nothing was written: the screen says the export failed, and the person can try again.
   function giveUpOnSheet() {
     sheetTimer.current = null;
     if (!saveOnDismiss.current || !mounted.current) return;
     saveOnDismiss.current = false;
     setSaving(false);
+    say('failed');
   }
 
   // Each confirmation has its own wait for its sheet: an older one never ends a newer one.
@@ -182,7 +184,7 @@ export function ExportScreen() {
           if (Platform.OS === 'ios') {
             saveOnDismiss.current = true;
             setSaving(true);
-            // Should the sheet never say it is gone, the screen comes back as it was rather than
+            // Should the sheet never say it is gone, the screen says the export failed rather than
             // show the dialog over a sheet still there: the person can try again.
             stopSheetTimer();
             sheetTimer.current = setTimeout(giveUpOnSheet, SHEET_GONE_MS);

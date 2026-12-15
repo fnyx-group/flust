@@ -157,8 +157,10 @@ public class FlustBackupModule: Module {
     // twice, which would crash.
     let picker = make()
     call.dialog?.attach(picker)
-    // No screen to show it on yet, such as just after Face ID, is tried again like a refusal.
+    // No screen to show it on yet, such as just after Face ID, is tried again like a refusal, and so
+    // is a dialog given up that UIKit shows late: it closes by itself, and nothing goes over it.
     if let presenter = appContext?.utilities?.currentViewController(),
+      !(presenter is DocumentPicker),
       !presenter.isBeingDismissed && presenter.presentedViewController == nil
     {
       presenter.present(picker, animated: true) { picker.shown = true }
