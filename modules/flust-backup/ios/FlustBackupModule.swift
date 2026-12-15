@@ -51,19 +51,23 @@ public class FlustBackupModule: Module {
     }
     let picker = UIDocumentPickerViewController(forExporting: [copy], asCopy: true)
     dialog = DocumentDialog(picker) { [weak self] urls in
-      self?.dialog = nil
       guard let destination = urls?.first else {
         SaveCopy.remove(copy)
+        self?.dialog = nil
         promise.resolve(["saved": false, "name": NSNull()])
         return
       }
       DispatchQueue.global(qos: .userInitiated).async {
-        defer { SaveCopy.remove(copy) }
-        do {
-          try VerifiedCopy.check(destination, holds: file)
-          promise.resolve(["saved": true, "name": destination.lastPathComponent])
-        } catch {
-          promise.reject("left-unchecked", "The saved file could not be checked, and may be there")
+        let checked = Result { try VerifiedCopy.check(destination, holds: file) }
+        SaveCopy.remove(copy)
+        Self.ended(self) {
+          switch checked {
+          case .success:
+            promise.resolve(["saved": true, "name": destination.lastPathComponent])
+          case .failure:
+            promise.reject(
+              "left-unchecked", "The saved file could not be checked, and may be there")
+          }
         }
       }
     }
@@ -80,24 +84,37 @@ public class FlustBackupModule: Module {
     let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
     picker.allowsMultipleSelection = false
     dialog = DocumentDialog(picker) { [weak self] urls in
-      self?.dialog = nil
       guard let chosen = urls?.first else {
+        self?.dialog = nil
         promise.resolve(NSNull())
         return
       }
       DispatchQueue.global(qos: .userInitiated).async {
-        do {
-          promise.resolve(try BoundedRead.read(chosen, limit: Self.maxBackupBytes))
-        } catch BoundedRead.Failure.tooLarge {
-          promise.reject("too-large", "The file is larger than any backup")
-        } catch {
-          promise.reject("unreadable", "The file could not be read")
+        let read = Result { try BoundedRead.read(chosen, limit: Self.maxBackupBytes) }
+        Self.ended(self) {
+          switch read {
+          case .success(let data):
+            promise.resolve(data)
+          case .failure(let error as BoundedRead.Failure) where error == .tooLarge:
+            promise.reject("too-large", "The file is larger than any backup")
+          case .failure:
+            promise.reject("unreadable", "The file could not be read")
+          }
         }
       }
     }
     show(picker) { [weak self] in
       self?.dialog = nil
       promise.reject("ERR_NO_SCREEN", "The dialog could not be shown")
+    }
+  }
+
+  // The call is done only once the file is read: until then another dialog is refused, so that two
+  // saves never share the temporary folder. It settles even if the module is gone meanwhile.
+  private static func ended(_ module: FlustBackupModule?, _ settle: @escaping () -> Void) {
+    DispatchQueue.main.async { [weak module] in
+      module?.dialog = nil
+      settle()
     }
   }
 
@@ -113,31 +130,15 @@ public class FlustBackupModule: Module {
       refused()
       return
     }
-    let leaving = presenter.isBeingDismissed || presenter.presentedViewController != nil
-    if !leaving {
+    if !presenter.isBeingDismissed && presenter.presentedViewController == nil {
       presenter.present(picker, animated: true)
-      if picker.presentingViewController != nil { return }
     }
-    guard attempt < Self.showAttempts else {
-      refused()
-      return
-    }
+    // Checked after a pause every time, the last included: UIKit may put a presentation off rather
+    // than refuse it, and presenting the same dialog twice would crash.
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.showRetryDelay) { [weak self] in
-      // A presentation UIKit put off rather than refused shows by now: presenting the same dialog
-      // twice would crash.
       if picker.presentingViewController != nil || picker.isBeingPresented { return }
-      guard let self else { return refused() }
+      guard let self, attempt < Self.showAttempts else { return refused() }
       self.show(picker, attempt: attempt + 1, refused: refused)
     }
   }
-
-  // A second dialog while one shows is refused.
-  private func notBusy(_ promise: Promise) -> Bool {
-    guard dialog == nil else {
-      promise.reject("ERR_BUSY", "A dialog is already showing")
-      return false
-    }
-    return true
-  }
-
 }
