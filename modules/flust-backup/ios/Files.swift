@@ -132,4 +132,9 @@ final class ClearedBytes {
   func clear() {
     data.resetBytes(in: data.indices)
   }
+
+  // Once the call that received them has returned, so that its argument no longer shares them.
+  func clearLater() {
+    DispatchQueue.main.async { self.clear() }
+  }
 }

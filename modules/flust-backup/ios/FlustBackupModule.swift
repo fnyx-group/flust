@@ -41,19 +41,19 @@ public class FlustBackupModule: Module {
     // The export is in clear: the module's copy is cleared however the call ends, as on Android.
     let file = ClearedBytes(received)
     guard kind == "backup" || kind == "export" else {
-      file.clear()
+      file.clearLater()
       promise.reject("ERR_KIND", "Unknown kind of file \(kind)")
       return
     }
     guard notBusy(promise) else {
-      file.clear()
+      file.clearLater()
       return
     }
     let copy: URL
     do {
       copy = try SaveCopy.write(file.data, named: name)
     } catch {
-      file.clear()
+      file.clearLater()
       promise.reject("ERR_SAVE", "The temporary copy could not be written")
       return
     }
@@ -139,8 +139,9 @@ public class FlustBackupModule: Module {
   }
 
   // Ends the call once, on the main queue, now or after `delay` seconds, whichever of its endings
-  // comes first: the others do nothing. Only then is another dialog allowed, so that a read still
-  // running never meets the next one. It ends even if the module is gone meanwhile.
+  // comes first: the others do nothing. Only then is another dialog allowed. A read back that runs
+  // past its limit goes on alone, in a temporary folder of its own, and clears its copy of the
+  // export only once it returns. It ends even if the module is gone meanwhile.
   private static func end(
     _ module: FlustBackupModule?, _ call: Call, after delay: TimeInterval = 0,
     _ settle: @escaping (Promise) -> Void
