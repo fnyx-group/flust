@@ -110,4 +110,13 @@ describe('makeExport', () => {
 
     expect(await makeExport(deps)).toEqual({ kind: 'failed' });
   });
+
+  it('says the file may be left when it could not be checked or deleted', async () => {
+    const { deps } = setUp({
+      saveAs: () =>
+        Promise.reject(Object.assign(new Error('unchecked'), { code: 'left-unchecked' })),
+    });
+
+    expect(await makeExport(deps)).toEqual({ kind: 'left-unchecked' });
+  });
 });

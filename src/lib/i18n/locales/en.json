@@ -290,6 +290,7 @@
     "notConfirmed": "Not confirmed. Nothing was exported.",
     "readFailed": "Your data could not be read. Nothing was written. Try again.",
     "failed": "The export could not be saved, and no file was kept. Try again, or choose another folder.",
+    "leftUnchecked": "The export could not be checked. The file may still be in the chosen folder, in clear. Look for it, and delete it if it does not open. Try again, or choose another folder.",
     "confirm": {
       "title": "Export without encryption?",
       "message": "Anyone who can open the file will be able to read your journey and your journal.",

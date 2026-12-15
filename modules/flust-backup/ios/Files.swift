@@ -1,7 +1,7 @@
 import Foundation
 
-// The temporary copy the export dialog copies from. It is readable only while the phone is
-// unlocked, and lives in its own folder of the app's temporary directory, so that a launch can
+// The temporary copy the export dialog copies from. On a phone with a passcode, it is readable only
+// while the phone is unlocked. It lives in its own folder of the app's temporary directory, so that a launch can
 // remove whatever a save cut short left (docs/decisions/0055-readable-export.md).
 enum SaveCopy {
   private static var folder: URL {
@@ -26,18 +26,41 @@ enum SaveCopy {
 }
 
 // Reads back the file the dialog saved and compares it, so a copy the provider cut or changed is
-// known at once. A failure deletes the saved file, since it would not open, as on Android.
+// known at once. A file that reads back different is deleted, since it would not open, as on
+// Android.
 enum VerifiedCopy {
   struct Differs: Error {}
 
+  // The saved file could not be read back, or read back different and could not be deleted: it may
+  // still be where the person saved it, unchecked. The access the export dialog grants to the file
+  // it saved is not known to hold on every provider, so a file that cannot be read is left there and
+  // said to be, rather than deleted though it may be right.
+  struct LeftUnchecked: Error {}
+
   static func check(_ destination: URL, holds file: Data) throws {
+    var back: Data
     do {
       // Longer than what was written is as different as any other change.
-      let back = try BoundedRead.read(destination, limit: file.count)
-      if back != file { throw Differs() }
+      back = try BoundedRead.read(destination, limit: file.count)
+    } catch BoundedRead.Failure.tooLarge {
+      try deleteDiffering(destination)
+      throw Differs()
     } catch {
-      try? coordinatedDelete(destination)
-      throw error
+      throw LeftUnchecked()
+    }
+    // The export is in clear: the copy read back is this function's own, and cleared once compared.
+    defer { back.resetBytes(in: back.indices) }
+    if back != file {
+      try deleteDiffering(destination)
+      throw Differs()
+    }
+  }
+
+  private static func deleteDiffering(_ destination: URL) throws {
+    do {
+      try coordinatedDelete(destination)
+    } catch {
+      throw LeftUnchecked()
     }
   }
 

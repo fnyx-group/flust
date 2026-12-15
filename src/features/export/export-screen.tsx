@@ -28,6 +28,7 @@ const NOTICES = {
   'not-confirmed': 'export.notConfirmed',
   'read-failed': 'export.readFailed',
   failed: 'export.failed',
+  'left-unchecked': 'export.leftUnchecked',
 } as const;
 
 type Saved = { readonly fileName: string | null };

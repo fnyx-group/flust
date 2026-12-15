@@ -290,6 +290,7 @@
     "notConfirmed": "Non confirmé. Rien n'a été exporté.",
     "readFailed": "Tes données n'ont pas pu être lues. Rien n'a été écrit. Réessaie.",
     "failed": "L'export n'a pas pu être enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier.",
+    "leftUnchecked": "L'export n'a pas pu être vérifié. Le fichier est peut-être resté dans le dossier choisi, en clair. Regarde s'il y est, et supprime-le s'il ne s'ouvre pas. Réessaie, ou choisis un autre dossier.",
     "confirm": {
       "title": "Exporter sans chiffrement ?",
       "message": "Toute personne qui peut ouvrir le fichier pourra lire ton parcours et ton journal.",

@@ -62,12 +62,18 @@ public class FlustBackupModule: Module {
         do {
           try VerifiedCopy.check(destination, holds: file)
           promise.resolve(["saved": true, "name": destination.lastPathComponent])
+        } catch is VerifiedCopy.LeftUnchecked {
+          promise.reject("left-unchecked", "The saved file could not be checked, and may be there")
         } catch {
-          promise.reject("ERR_SAVE", "The saved file could not be read back as written")
+          promise.reject("ERR_SAVE", "The saved file read back different, and was deleted")
         }
       }
     }
-    presenter.present(picker, animated: true)
+    show(picker, on: presenter) { [weak self] in
+      self?.dialog = nil
+      SaveCopy.remove(copy)
+      promise.reject("ERR_NO_SCREEN", "The dialog could not be shown")
+    }
   }
 
   private func pickBackup(promise: Promise) {
@@ -91,7 +97,29 @@ public class FlustBackupModule: Module {
         }
       }
     }
+    show(picker, on: presenter) { [weak self] in
+      self?.dialog = nil
+      promise.reject("ERR_NO_SCREEN", "The dialog could not be shown")
+    }
+  }
+
+  // A sheet of the app may still be closing when the dialog is asked for, such as the last
+  // confirmation of the export: UIKit then refuses to present, without a word. The dialog waits for
+  // that sheet to be gone, and a presentation still refused ends the call rather than leave it
+  // waiting for a dialog that never shows.
+  private func show(
+    _ picker: UIViewController, on presenter: UIViewController, refused: @escaping () -> Void
+  ) {
+    if let leaving = presenter.presentedViewController, leaving.isBeingDismissed,
+      let transition = leaving.transitionCoordinator
+    {
+      transition.animate(alongsideTransition: nil) { [weak self] _ in
+        self?.show(picker, on: presenter, refused: refused)
+      }
+      return
+    }
     presenter.present(picker, animated: true)
+    if picker.presentingViewController == nil { refused() }
   }
 
   // A second dialog while one shows is refused, like a missing screen to show it on.
