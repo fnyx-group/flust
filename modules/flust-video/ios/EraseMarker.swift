@@ -43,12 +43,17 @@ struct EraseMarker {
     try syncDirectory()
   }
 
-  // Forces the folder's list of files to the storage.
+  // Forces the folder's list of files to the storage. A file system that cannot sync a folder
+  // answers EINVAL or ENOTSUP: failing then would never let an erase end, as on Android.
   private func syncDirectory() throws {
     let descriptor = open(directory.path, O_RDONLY)
     guard descriptor >= 0 else { throw Self.failure("open") }
     defer { close(descriptor) }
-    try Self.sync(descriptor)
+    if fcntl(descriptor, F_FULLFSYNC) == -1 && fsync(descriptor) == -1 && errno != EINVAL
+      && errno != ENOTSUP
+    {
+      throw Self.failure("fsync")
+    }
   }
 
   // A file system without F_FULLFSYNC falls back to fsync.
