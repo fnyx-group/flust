@@ -126,11 +126,10 @@ public class FlustBackupModule: Module {
   private static let showRetryDelay = 0.1
 
   private func show(_ picker: DocumentPicker, attempt: Int = 1, refused: @escaping () -> Void) {
-    guard let presenter = appContext?.utilities?.currentViewController() else {
-      refused()
-      return
-    }
-    if !presenter.isBeingDismissed && presenter.presentedViewController == nil {
+    // No screen to show it on yet, such as just after Face ID, is tried again like a refusal.
+    if let presenter = appContext?.utilities?.currentViewController(),
+      !presenter.isBeingDismissed && presenter.presentedViewController == nil
+    {
       presenter.present(picker, animated: true)
     }
     // Checked after a pause every time, the last included: UIKit may put a presentation off rather
