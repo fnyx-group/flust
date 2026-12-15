@@ -41,8 +41,11 @@ struct EraseMarker {
   func exists() throws -> Bool {
     do {
       return try FileManager.default.contentsOfDirectory(atPath: directory.path).contains(Self.name)
-    } catch CocoaError.fileReadNoSuchFile {
-      return false
+    } catch {
+      // Asked of the file system itself, whatever error Foundation gave for the listing.
+      var info = stat()
+      if lstat(directory.path, &info) != 0 && errno == ENOENT { return false }
+      throw error
     }
   }
 
