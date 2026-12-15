@@ -52,8 +52,10 @@ public class FlustBackupModule: Module {
     }
     let call = start(promise)
     call.dialog = DocumentDialog { [weak self] urls in
+      // The system has made its copy by now, or made none: the temporary one goes at once, before
+      // the read back.
+      SaveCopy.remove(copy)
       guard let destination = urls?.first else {
-        SaveCopy.remove(copy)
         Self.end(self, call) { $0.resolve(["saved": false, "name": NSNull()]) }
         return
       }
@@ -63,7 +65,6 @@ public class FlustBackupModule: Module {
       }
       DispatchQueue.global(qos: .userInitiated).async {
         let checked = Result { try VerifiedCopy.check(destination, holds: file) }
-        SaveCopy.remove(copy)
         Self.end(self, call) {
           switch checked {
           case .success:

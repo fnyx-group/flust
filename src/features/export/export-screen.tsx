@@ -46,6 +46,7 @@ export function ExportScreen() {
   const lock = useLock();
   const [confirming, setConfirming] = useState(false);
   const saveOnDismiss = useRef(false);
+  const sheetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -59,20 +60,29 @@ export function ExportScreen() {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      if (sheetTimer.current !== null) clearTimeout(sheetTimer.current);
     };
   }, []);
 
   // Started once only, by the sheet's dismissal, unless the time it takes at most ran out first.
   function saveAfterSheet() {
+    stopSheetTimer();
     if (!saveOnDismiss.current || !mounted.current) return;
     saveOnDismiss.current = false;
     void save();
   }
 
   function giveUpOnSheet() {
+    sheetTimer.current = null;
     if (!saveOnDismiss.current || !mounted.current) return;
     saveOnDismiss.current = false;
     setSaving(false);
+  }
+
+  // Each confirmation has its own wait for its sheet: an older one never ends a newer one.
+  function stopSheetTimer() {
+    if (sheetTimer.current !== null) clearTimeout(sheetTimer.current);
+    sheetTimer.current = null;
   }
 
   // The live region reads the notice on Android only: iOS announces it.
@@ -174,7 +184,8 @@ export function ExportScreen() {
             setSaving(true);
             // Should the sheet never say it is gone, the screen comes back as it was rather than
             // show the dialog over a sheet still there: the person can try again.
-            setTimeout(giveUpOnSheet, SHEET_GONE_MS);
+            stopSheetTimer();
+            sheetTimer.current = setTimeout(giveUpOnSheet, SHEET_GONE_MS);
           } else void save();
         }}
         onDismissed={saveAfterSheet}

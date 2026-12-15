@@ -66,12 +66,16 @@ enum VerifiedCopy {
 // `clearing` is for a file in clear: the buffer is made at its full size at once, so that it never
 // moves and leaves a copy behind, and each chunk is cleared once copied.
 enum BoundedRead {
-  enum Failure: Error { case tooLarge }
+  enum Failure: Error { case tooLarge, tooSlow }
 
   static func read(
     _ chosen: URL, limit: Int, waitingAtMost wait: TimeInterval, clearing: Bool = false
   ) throws -> Data {
-    try coordinated(chosen, waitingAtMost: wait) { url in
+    // The wait covers the read too: a provider that stops giving bytes fails it at the next chunk.
+    // A single read the system itself holds cannot be cut short; the call ends anyway, by its own
+    // limit in the module.
+    let deadline = ProcessInfo.processInfo.systemUptime + wait
+    return try coordinated(chosen, waitingAtMost: wait) { url in
       let handle = try FileHandle(forReadingFrom: url)
       defer { try? handle.close() }
       var data = clearing ? Data(capacity: limit) : Data()
@@ -80,6 +84,7 @@ enum BoundedRead {
           defer { if clearing { chunk.resetBytes(in: chunk.indices) } }
           if data.count + chunk.count > limit { throw Failure.tooLarge }
           data.append(chunk)
+          if ProcessInfo.processInfo.systemUptime > deadline { throw Failure.tooSlow }
         }
       } catch {
         if clearing { data.resetBytes(in: data.indices) }
