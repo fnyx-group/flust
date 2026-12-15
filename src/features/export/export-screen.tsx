@@ -62,11 +62,17 @@ export function ExportScreen() {
     };
   }, []);
 
-  // Started once only, by the sheet's dismissal or the time it takes at most.
+  // Started once only, by the sheet's dismissal, unless the time it takes at most ran out first.
   function saveAfterSheet() {
     if (!saveOnDismiss.current || !mounted.current) return;
     saveOnDismiss.current = false;
     void save();
+  }
+
+  function giveUpOnSheet() {
+    if (!saveOnDismiss.current || !mounted.current) return;
+    saveOnDismiss.current = false;
+    setSaving(false);
   }
 
   // The live region reads the notice on Android only: iOS announces it.
@@ -166,9 +172,9 @@ export function ExportScreen() {
           if (Platform.OS === 'ios') {
             saveOnDismiss.current = true;
             setSaving(true);
-            // Should the sheet never say it is gone, the save starts anyway: the module waits for
-            // a sheet still closing.
-            setTimeout(saveAfterSheet, SHEET_GONE_MS);
+            // Should the sheet never say it is gone, the screen comes back as it was rather than
+            // show the dialog over a sheet still there: the person can try again.
+            setTimeout(giveUpOnSheet, SHEET_GONE_MS);
           } else void save();
         }}
         onDismissed={saveAfterSheet}

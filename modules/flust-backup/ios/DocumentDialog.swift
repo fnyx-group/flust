@@ -1,11 +1,17 @@
+import ExpoModulesCore
 import UIKit
 
-// The system's document dialog, which closes as soon as it shows when its call has already ended
-// for want of showing it in time.
+// The system's document dialog. One given up for want of showing in time closes as soon as it
+// shows, and tells nothing.
 final class DocumentPicker: UIDocumentPickerViewController {
-  var abandoned = false
-  // Set once UIKit has shown it, so that it is never presented again.
+  // Set once UIKit has shown it.
   var shown = false
+  private var abandoned = false
+
+  func abandon() {
+    abandoned = true
+    delegate = nil
+  }
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
@@ -22,9 +28,13 @@ final class DocumentDialog: NSObject, UIDocumentPickerDelegate,
   // Let go once called, with what it holds, such as the export to compare.
   private var done: (([URL]?) -> Void)?
 
-  init(_ picker: DocumentPicker, done: @escaping ([URL]?) -> Void) {
+  init(done: @escaping ([URL]?) -> Void) {
     self.done = done
     super.init()
+  }
+
+  // The dialog of the current try.
+  func attach(_ picker: DocumentPicker) {
     picker.delegate = self
     picker.presentationController?.delegate = self
   }
@@ -45,5 +55,26 @@ final class DocumentDialog: NSObject, UIDocumentPickerDelegate,
     guard let done else { return }
     self.done = nil
     done(urls)
+  }
+}
+
+// One call of saveAs or pickBackup, settled once whichever of its endings comes first. Used on the
+// main queue only. It keeps its dialog's delegate until then.
+final class Call {
+  var dialog: DocumentDialog?
+  private var promise: Promise?
+
+  init(_ promise: Promise) {
+    self.promise = promise
+  }
+
+  var isOpen: Bool { promise != nil }
+
+  func settle(_ body: (Promise) -> Void) -> Bool {
+    guard let promise else { return false }
+    self.promise = nil
+    dialog = nil
+    body(promise)
+    return true
   }
 }

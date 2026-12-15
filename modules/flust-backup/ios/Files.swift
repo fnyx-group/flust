@@ -1,30 +1,32 @@
 import Foundation
 
 // The temporary copy the export dialog copies from. On a phone with a passcode, it is readable only
-// while the phone is unlocked. It lives in its own folder of the app's temporary directory, so that a launch can
-// remove whatever a save cut short left (docs/decisions/0055-readable-export.md).
+// while the phone is unlocked. Each save has a folder of its own in the app's temporary directory,
+// so that a read still running never meets the next save, and a launch can remove whatever a save
+// cut short left (docs/decisions/0055-readable-export.md).
 enum SaveCopy {
   private static var folder: URL {
     FileManager.default.temporaryDirectory.appendingPathComponent("flust-save", isDirectory: true)
   }
 
   static func write(_ file: Data, named name: String) throws -> URL {
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let own = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
     // The name is flust's own; only its last part is kept, so it never leaves the folder.
-    let copy = folder.appendingPathComponent((name as NSString).lastPathComponent)
-    // A write cut short, such as on a full phone, leaves part of the export: it is removed at once,
-    // with the folder, which holds only this copy since one dialog shows at a time.
+    let copy = own.appendingPathComponent((name as NSString).lastPathComponent)
+    // A write cut short, such as on a full phone, leaves part of the export: it is removed at once.
     do {
       try file.write(to: copy, options: [.completeFileProtection])
     } catch {
-      removeAll()
+      try? FileManager.default.removeItem(at: own)
       throw error
     }
     return copy
   }
 
+  // With the save's own folder.
   static func remove(_ copy: URL) {
-    try? FileManager.default.removeItem(at: copy)
+    try? FileManager.default.removeItem(at: copy.deletingLastPathComponent())
   }
 
   static func removeAll() {
@@ -41,12 +43,15 @@ enum VerifiedCopy {
   // person saved it, unchecked.
   struct LeftUnchecked: Error {}
 
+  // The system has just written the file: a provider that takes longer is not answering.
+  static let waitSeconds: TimeInterval = 30
+
   static func check(_ destination: URL, holds file: Data) throws {
     var back: Data
     do {
       // Longer than what was written is as different as any other change.
-      // The system has just written it: a provider that takes longer is not answering.
-      back = try BoundedRead.read(destination, limit: file.count, waitingAtMost: 30, clearing: true)
+      back = try BoundedRead.read(
+        destination, limit: file.count, waitingAtMost: waitSeconds, clearing: true)
     } catch {
       throw LeftUnchecked()
     }
