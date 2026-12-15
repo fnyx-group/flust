@@ -117,3 +117,19 @@ private func coordinated<T>(
   guard let result else { throw CocoaError(.fileReadUnknown) }
   return try result.get()
 }
+
+// Bytes in clear that the module clears once used. They are this box's own, so clearing them in
+// place reaches the one buffer; should anything else still share it, Swift copies first and the
+// copy is cleared instead. Cleared from one thread at a time: the read back, or the main queue
+// when no read back runs.
+final class ClearedBytes {
+  private(set) var data: Data
+
+  init(_ data: Data) {
+    self.data = data
+  }
+
+  func clear() {
+    data.resetBytes(in: data.indices)
+  }
+}

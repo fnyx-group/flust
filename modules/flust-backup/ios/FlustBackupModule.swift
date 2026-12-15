@@ -37,16 +37,23 @@ public class FlustBackupModule: Module {
     }.runOnQueue(.main)
   }
 
-  private func saveAs(name: String, file: Data, kind: String, promise: Promise) {
+  private func saveAs(name: String, file received: Data, kind: String, promise: Promise) {
+    // The export is in clear: the module's copy is cleared however the call ends, as on Android.
+    let file = ClearedBytes(received)
     guard kind == "backup" || kind == "export" else {
+      file.clear()
       promise.reject("ERR_KIND", "Unknown kind of file \(kind)")
       return
     }
-    guard notBusy(promise) else { return }
+    guard notBusy(promise) else {
+      file.clear()
+      return
+    }
     let copy: URL
     do {
-      copy = try SaveCopy.write(file, named: name)
+      copy = try SaveCopy.write(file.data, named: name)
     } catch {
+      file.clear()
       promise.reject("ERR_SAVE", "The temporary copy could not be written")
       return
     }
@@ -56,6 +63,7 @@ public class FlustBackupModule: Module {
       // the read back.
       SaveCopy.remove(copy)
       guard let destination = urls?.first else {
+        file.clear()
         Self.end(self, call) { $0.resolve(["saved": false, "name": NSNull()]) }
         return
       }
@@ -64,7 +72,8 @@ public class FlustBackupModule: Module {
         $0.reject("left-unchecked", "The saved file could not be checked, and may be there")
       }
       DispatchQueue.global(qos: .userInitiated).async {
-        let checked = Result { try VerifiedCopy.check(destination, holds: file) }
+        let checked = Result { try VerifiedCopy.check(destination, holds: file.data) }
+        file.clear()
         Self.end(self, call) {
           switch checked {
           case .success:
@@ -76,6 +85,7 @@ public class FlustBackupModule: Module {
       }
     }
     show(call, make: { DocumentPicker(forExporting: [copy], asCopy: true) }) { [weak self] in
+      file.clear()
       SaveCopy.remove(copy)
       Self.end(self, call) { $0.reject("ERR_NO_SCREEN", "The dialog could not be shown") }
     }
