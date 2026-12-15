@@ -20,3 +20,15 @@ V0.3 adds an export. People should be able to read their data and take it elsewh
 - flust sends nothing itself. A folder that syncs is synced by the app or the system that owns it, which flust cannot detect reliably, so the warning always shows.
 - `Share` stays reserved for the error report ([0029](0029-local-error-log.md)).
 - A write that fails, or that does not read back as written, deletes the file, and flust says so.
+
+## Update, 2026-12-15: the export on iOS
+
+Until then, iOS had no "save as" dialog, so the export showed on Android only.
+
+- `modules/flust-backup` gets an iOS part with the two dialogs of the backup and the export, `saveAs` and `pickBackup`, under the same names as on Android. Sealing and opening a backup still wait for an Argon2id for iOS ([0054](0054-encrypted-backup.md)), so only the export comes to iOS now. In JavaScript, `file-dialogs.ts` holds the dialogs on both platforms, and the backup of Android adds its cryptography to them.
+- iOS has no dialog that hands an app the one new file the person names, as `ACTION_CREATE_DOCUMENT` does. Its export dialog copies a file the app already has. flust writes the export to a temporary copy, in a folder of its own in the app's temporary directory, readable only while the phone is unlocked (`completeFileProtection`). The dialog copies it where the person chooses, then flust reads that file back with the access the dialog grants to it, compares, and deletes the temporary copy, whether the save succeeds, fails or is cancelled. A copy left by a save cut short is deleted at the next start of the app. A saved file that reads back different is deleted, as on Android.
+- The temporary copy is the price of a dialog that grants flust no folder. The alternative, a folder picked by the person where flust writes the file itself, would make no copy but grant flust the whole folder, more than Android does. Decided on 15 December 2026.
+- The temporary copy exists for the seconds the dialog shows. Once deleted, its pages may stay on the flash memory until they are reused, like a database a restore replaced ([threat model](../security/threat-model.md)).
+- The "open" dialog of the restore reads the chosen file in place, through the access granted to that file only, and makes no copy.
+- The bytes of the export are not cleared in the iOS module: Swift gives no way to clear a buffer that may be shared. They are freed once the save ends.
+- The Swift code is compiled by the `ios-build` job of the native builds. No iPhone has run it yet: the [manual checklist](../development/manual-checklist.md#ios) has the steps.

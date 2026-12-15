@@ -420,7 +420,7 @@ At the bottom, "Choisir le fichier" (primary), which opens the system's "open" d
 
 ## Export
 
-A screen pushed over the tabs, Android only until iOS has its "save as" dialog: the back button and "Exporter mes données" title, then, scrolling:
+A screen pushed over the tabs, on Android and iOS: the back button and "Exporter mes données" title, then, scrolling:
 
 1. "Ton parcours, ton journal et tes choix sont écrits dans un fichier lisible sans flust, dans n'importe quel éditeur de texte. Il ne se restaure pas. Pour passer sur un autre téléphone, fais une sauvegarde." (16/400, text color).
 2. A card with a gold border at half opacity, a gold external tile and "Ce fichier n'est pas chiffré. Toute personne qui peut l'ouvrir peut le lire, le dossier choisi peut se synchroniser dans un cloud, et flust ne peut ensuite ni le protéger ni l'effacer." (16/700). Gold, as for the backup's warning: the export loses nothing, but leaves flust's protection.

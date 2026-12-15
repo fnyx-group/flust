@@ -1,9 +1,9 @@
-import { Redirect, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { backupNative } from '@/data/native/backup-native';
+import { fileDialogs } from '@/data/native/file-dialogs';
 import { exportFileName } from '@/domain/backup';
 import { confirmOwner } from '@/features/backup/backup-flow';
 import { makeExport, type ExportOutcome } from '@/features/export/export-flow';
@@ -58,8 +58,7 @@ export function ExportScreen() {
   }, []);
 
   async function save() {
-    const native = backupNative;
-    if (native === null || started.current) return;
+    if (started.current) return;
     started.current = true;
     setSaving(true);
     setNotice(null);
@@ -78,7 +77,8 @@ export function ExportScreen() {
           }),
         read: () => storage.backup.read(Date.now()),
         document: { t, language: i18n.resolvedLanguage ?? i18n.language, offsetAt: deviceOffsetAt },
-        saveAs: (name, file) => lock.withSystemScreen(() => native.saveAs(name, file, 'export')),
+        saveAs: (name, file) =>
+          lock.withSystemScreen(() => fileDialogs.saveAs(name, file, 'export')),
         fileName: () => exportFileName(new Date()),
       });
       if (!mounted.current) return;
@@ -91,9 +91,6 @@ export function ExportScreen() {
       if (mounted.current) setSaving(false);
     }
   }
-
-  // Where there is no save dialog yet, iOS for now, no link opens a screen that cannot save.
-  if (backupNative === null) return <Redirect href="/settings" />;
 
   if (saved !== null) {
     const where =

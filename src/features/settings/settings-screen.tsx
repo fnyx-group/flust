@@ -46,7 +46,7 @@ import { ScrollView } from '@/ui/scroll-view';
 import { colors, spacing, typography } from '@/ui/theme';
 
 // Only what works in this version: the filter and the backup show only where they exist, on
-// Android until the iPhone filter of lot 3 and an Argon2id for iOS. The values are read again each
+// Android until the iPhone filter of lot 3 and an Argon2id for iOS. The export is on both. The values are read again each
 // time the tab comes into focus, since the screens behind the rows change them.
 export function SettingsScreen() {
   const router = useRouter();
@@ -195,13 +195,11 @@ export function SettingsScreen() {
               onPress={() => router.push('/restore')}
             />
           )}
-          {backupNative !== null && (
-            <NavRow
-              label={t('settings.export')}
-              icon={{ icon: DocumentIcon, color: colors.accent }}
-              onPress={() => router.push('/export')}
-            />
-          )}
+          <NavRow
+            label={t('settings.export')}
+            icon={{ icon: DocumentIcon, color: colors.accent }}
+            onPress={() => router.push('/export')}
+          />
           <NavRow
             label={t('settings.erase')}
             icon={{ icon: TrashIcon, color: colors.danger }}

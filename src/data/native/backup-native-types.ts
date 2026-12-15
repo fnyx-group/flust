@@ -6,17 +6,22 @@ export type SaveOutcome =
 // An encrypted backup, or the readable export: the kind gives the type of the file.
 export type SavedKind = 'backup' | 'export';
 
-export type BackupNative = {
-  // The backup file: the header, then the content in encrypted chunks. Clears its own copy of
-  // the content. Rejects with the code 'derivation-failed' when Argon2id cannot run, such as for
-  // want of memory.
-  seal(passphrase: string, plain: Uint8Array): Promise<Uint8Array>;
-  // The system's "save as" dialog, which grants flust that one file and no folder, then the
-  // write, read back and compared. Rejects when either fails, once the file is deleted.
+// The system's dialogs, on Android and iOS (docs/decisions/0055-readable-export.md).
+export type FileDialogs = {
+  // The system's "save as" dialog, which grants flust no folder, then the write, read back and
+  // compared. Rejects when either fails, once the file is deleted.
   saveAs(name: string, file: Uint8Array, kind: SavedKind): Promise<SaveOutcome>;
   // The system's "open" dialog, which grants flust that one file, read whole. Null when the
   // person closed it. Rejects with the code 'too-large' for a file larger than any backup.
   pickBackup(): Promise<Uint8Array | null>;
+};
+
+// The dialogs and the backup's own cryptography, which needs an Argon2id.
+export type BackupNative = FileDialogs & {
+  // The backup file: the header, then the content in encrypted chunks. Clears its own copy of
+  // the content. Rejects with the code 'derivation-failed' when Argon2id cannot run, such as for
+  // want of memory.
+  seal(passphrase: string, plain: Uint8Array): Promise<Uint8Array>;
   // The decrypted content, once every chunk of the file checked out. Rejects with the code
   // 'unknown-version', 'not-a-backup', 'wrong-passphrase-or-damaged' or 'derivation-failed'.
   open(passphrase: string, file: Uint8Array): Promise<Uint8Array>;
