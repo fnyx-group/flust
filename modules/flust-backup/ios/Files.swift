@@ -12,7 +12,14 @@ enum SaveCopy {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     // The name is flust's own; only its last part is kept, so it never leaves the folder.
     let copy = folder.appendingPathComponent((name as NSString).lastPathComponent)
-    try file.write(to: copy, options: [.completeFileProtection])
+    // A write cut short, such as on a full phone, leaves part of the export: it is removed at once,
+    // with the folder, which holds only this copy since one dialog shows at a time.
+    do {
+      try file.write(to: copy, options: [.completeFileProtection])
+    } catch {
+      removeAll()
+      throw error
+    }
     return copy
   }
 
