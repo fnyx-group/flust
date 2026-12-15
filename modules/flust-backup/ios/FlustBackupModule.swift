@@ -62,10 +62,8 @@ public class FlustBackupModule: Module {
         do {
           try VerifiedCopy.check(destination, holds: file)
           promise.resolve(["saved": true, "name": destination.lastPathComponent])
-        } catch is VerifiedCopy.LeftUnchecked {
-          promise.reject("left-unchecked", "The saved file could not be checked, and may be there")
         } catch {
-          promise.reject("ERR_SAVE", "The saved file read back different, and was deleted")
+          promise.reject("left-unchecked", "The saved file could not be checked, and may be there")
         }
       }
     }
@@ -125,6 +123,9 @@ public class FlustBackupModule: Module {
       return
     }
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.showRetryDelay) { [weak self] in
+      // A presentation UIKit put off rather than refused shows by now: presenting the same dialog
+      // twice would crash.
+      if picker.presentingViewController != nil || picker.isBeingPresented { return }
       guard let self else { return refused() }
       self.show(picker, attempt: attempt + 1, refused: refused)
     }

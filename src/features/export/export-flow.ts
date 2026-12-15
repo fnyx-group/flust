@@ -15,7 +15,7 @@ export type ExportOutcome =
   | { readonly kind: 'read-failed' }
   // The file could not be written as it should: it has been deleted.
   | { readonly kind: 'failed' }
-  // The saved file could not be checked or deleted, on iOS: it may still be in the chosen folder,
+  // The saved file could not be read back as written, on iOS: it may still be in the chosen folder,
   // in clear.
   | { readonly kind: 'left-unchecked' };
 

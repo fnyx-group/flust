@@ -9,8 +9,8 @@ export type SavedKind = 'backup' | 'export';
 // The system's dialogs, on Android and iOS (docs/decisions/0055-readable-export.md).
 export type FileDialogs = {
   // The system's "save as" dialog, which grants flust no folder, then the write, read back and
-  // compared. Rejects when either fails, once the file is deleted, or with the code
-  // 'left-unchecked' when the file could not be read back or deleted, and may still be there.
+  // compared. Rejects when either fails, once the file is deleted, or on iOS with the code
+  // 'left-unchecked' when the file could not be checked, and may still be there.
   saveAs(name: string, file: Uint8Array, kind: SavedKind): Promise<SaveOutcome>;
   // The system's "open" dialog, which grants flust that one file, read whole. Null when the
   // person closed it. Rejects with the code 'too-large' for a file larger than any backup.

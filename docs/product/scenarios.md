@@ -153,7 +153,7 @@ Notification text is always neutral and never reveals what the app is about.
 | A value flust cannot read | Kept in the file as stored, never dropped.                                                                                                                                                                         |
 | Erase everything          | The exported file stays where it was saved: flust cannot reach it.                                                                                                                                                 |
 | iPhone                    | The system's export dialog copies a temporary copy of the file, readable only while the phone is unlocked when it has a passcode, and deleted however the save ends. The dialog shows once the last sheet is gone. |
-| Not checked, on iPhone    | When the saved file cannot be read back, or differs and cannot be deleted, it is left, and the screen says it may still be in the folder, in clear.                                                                |
+| Not checked, on iPhone    | When the saved file cannot be read back, or differs, flust leaves it, since it deletes nothing outside its own folders on iPhone, and the screen says it may still be in the folder, in clear.                     |
 
 ## Statistics
 

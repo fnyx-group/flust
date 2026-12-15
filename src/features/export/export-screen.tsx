@@ -33,6 +33,9 @@ const NOTICES = {
 
 type Saved = { readonly fileName: string | null };
 
+// Far longer than the sheet's fade.
+const SHEET_GONE_MS = 1500;
+
 // The export is the one copy flust makes in clear, so the screen says first what that means, a
 // sheet asks once more, then the app lock, when on, asks before the system's "save as" dialog
 // gives the place of the file (docs/decisions/0055-readable-export.md).
@@ -58,6 +61,13 @@ export function ExportScreen() {
       mounted.current = false;
     };
   }, []);
+
+  // Started once only, by the sheet's dismissal or the time it takes at most.
+  function saveAfterSheet() {
+    if (!saveOnDismiss.current || !mounted.current) return;
+    saveOnDismiss.current = false;
+    void save();
+  }
 
   // The live region reads the notice on Android only: iOS announces it.
   function say(next: Exclude<Notice, null>) {
@@ -156,13 +166,12 @@ export function ExportScreen() {
           if (Platform.OS === 'ios') {
             saveOnDismiss.current = true;
             setSaving(true);
+            // Should the sheet never say it is gone, the save starts anyway: the module waits for
+            // a sheet still closing.
+            setTimeout(saveAfterSheet, SHEET_GONE_MS);
           } else void save();
         }}
-        onDismissed={() => {
-          if (!saveOnDismiss.current || !mounted.current) return;
-          saveOnDismiss.current = false;
-          void save();
-        }}
+        onDismissed={saveAfterSheet}
       />
     </Screen>
   );

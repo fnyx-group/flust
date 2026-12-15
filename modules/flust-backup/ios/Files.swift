@@ -33,15 +33,12 @@ enum SaveCopy {
 }
 
 // Reads back the file the dialog saved and compares it, so a copy the provider cut or changed is
-// known at once. A file that reads back different is deleted, since it would not open, as on
-// Android.
+// known at once. On iOS the system writes that file, not flust, and flust deletes nothing outside
+// its own folders: whether the destination is the new file or one it replaced or kept beside is
+// not known for sure, so a file that differs is left, and said to be, like one that cannot be read.
 enum VerifiedCopy {
-  struct Differs: Error {}
-
-  // The saved file could not be read back, or read back different and could not be deleted: it may
-  // still be where the person saved it, unchecked. The access the export dialog grants to the file
-  // it saved is not known to hold on every provider, so a file that cannot be read is left there and
-  // said to be, rather than deleted though it may be right.
+  // The saved file could not be read back, or read back different: it may still be where the
+  // person saved it, unchecked.
   struct LeftUnchecked: Error {}
 
   static func check(_ destination: URL, holds file: Data) throws {
@@ -49,39 +46,12 @@ enum VerifiedCopy {
     do {
       // Longer than what was written is as different as any other change.
       back = try BoundedRead.read(destination, limit: file.count, clearing: true)
-    } catch BoundedRead.Failure.tooLarge {
-      try deleteDiffering(destination)
-      throw Differs()
     } catch {
       throw LeftUnchecked()
     }
     // The export is in clear: the copy read back is this function's own, and cleared once compared.
     defer { back.resetBytes(in: back.indices) }
-    if back != file {
-      try deleteDiffering(destination)
-      throw Differs()
-    }
-  }
-
-  private static func deleteDiffering(_ destination: URL) throws {
-    do {
-      try coordinatedDelete(destination)
-    } catch {
-      throw LeftUnchecked()
-    }
-  }
-
-  private static func coordinatedDelete(_ destination: URL) throws {
-    let accessing = destination.startAccessingSecurityScopedResource()
-    defer { if accessing { destination.stopAccessingSecurityScopedResource() } }
-    var failure: Error?
-    var coordination: NSError?
-    NSFileCoordinator().coordinate(
-      writingItemAt: destination, options: .forDeleting, error: &coordination
-    ) { url in
-      do { try FileManager.default.removeItem(at: url) } catch { failure = error }
-    }
-    if let error = coordination ?? failure { throw error }
+    if back != file { throw LeftUnchecked() }
   }
 }
 
