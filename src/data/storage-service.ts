@@ -29,6 +29,11 @@ export type StorageService = {
 // even one that deletes nothing here, such as writing the marker, keeps the database closed until it
 // settles.
 //
+// A reset or a restore asked for once an open has begun waits for that attempt to end: run beside
+// it, a reset could delete the key a first launch had just stored, and leave a database no key
+// opens. The attempt then closes what it opened, since the reset would delete it or the restore
+// replace it, and the open starts again after them.
+//
 // The videos are cleaned up once per process. Android can mount the app again while it runs, and
 // a recording being started then has its row before its file: it must not be marked as missing.
 export function createStorageService(
@@ -38,6 +43,9 @@ export function createStorageService(
 ): StorageService {
   let opening: Promise<Result<Storage, OpenStorageError>> | null = null;
   let resets: Promise<unknown> = Promise.resolve();
+  // The attempt of the open under way, if any. It never waits for the chain of resets, so a reset
+  // can wait for it.
+  let attempt: Promise<unknown> = Promise.resolve();
   let cleaned = false;
   // Storages opened and not closed yet. Android can mount the app a second time while the first
   // one is still there, each with its own storage.
@@ -50,14 +58,43 @@ export function createStorageService(
   };
 
   async function openAfterResets(): Promise<Result<Storage, OpenStorageError>> {
-    let waitedFor: Promise<unknown>;
-    do {
-      waitedFor = resets;
-      await waitedFor;
-    } while (waitedFor !== resets);
-    if (steps.unfinished()) return err('storage-unavailable');
+    for (;;) {
+      let waitedFor: Promise<unknown>;
+      do {
+        waitedFor = resets;
+        await waitedFor;
+      } while (waitedFor !== resets);
+      if (steps.unfinished()) return err('storage-unavailable');
+      const tried = tryOpen(waitedFor);
+      attempt = tried;
+      const result = await tried;
+      if (result !== 'again') return result;
+    }
+  }
+
+  async function tryOpen(
+    waitedFor: Promise<unknown>,
+  ): Promise<Result<Storage, OpenStorageError> | 'again'> {
     const opened = await openStorage(deps, migrations, cleanUpOnce);
-    return opened.ok ? ok(counted(opened.value)) : opened;
+    if (resets === waitedFor) return opened.ok ? ok(counted(opened.value)) : opened;
+    if (opened.ok) {
+      try {
+        await opened.value.close();
+      } catch {
+        // The reset or the restore that waits deletes or replaces the files all the same.
+      }
+    }
+    return 'again';
+  }
+
+  // Queues `run` in the chain of resets, after the attempt of an open under way.
+  function afterOpenAttempt<T>(run: () => Promise<T>): Promise<T> {
+    const next = resets.then(async () => {
+      await attempt;
+      return run();
+    });
+    resets = next;
+    return next;
   }
 
   function counted(storage: Storage): Storage {
@@ -84,21 +121,17 @@ export function createStorageService(
     },
     reset(storage) {
       // resetStorage turns every failure into a Result, so the chain never rejects.
-      const reset = resets.then(() => resetStorage(deps, storage, steps));
-      resets = reset;
-      return reset;
+      return afterOpenAttempt(() => resetStorage(deps, storage, steps));
     },
     // Both run in the chain of resets, so an open waits for them and a reset never deletes a
     // database they are writing.
     prepareRestore(plain) {
-      const prepared = resets.then(() => prepareRestore(deps, plain, migrations));
-      resets = prepared;
-      return prepared;
+      return afterOpenAttempt(() => prepareRestore(deps, plain, migrations));
     },
     // Another storage still open would go on writing to the database the restored one replaces at
     // the next launch: the restore is given up, and the data in use stays.
     commitRestore(storage) {
-      const committed = resets.then(async (): Promise<Result<void, 'storage-failed'>> => {
+      return afterOpenAttempt(async (): Promise<Result<void, 'storage-failed'>> => {
         try {
           await storage.close();
           if (openCount > 0) {
@@ -111,8 +144,6 @@ export function createStorageService(
           return err('storage-failed');
         }
       });
-      resets = committed;
-      return committed;
     },
   };
 }

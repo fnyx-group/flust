@@ -1,10 +1,48 @@
-import { BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-deps';
+import {
+  BACKUP_TEMP_NAME,
+  DATABASE_NAME,
+  type DatabaseDriver,
+  type StorageDeps,
+} from '@/data/storage-deps';
 import { createStorageService } from '@/data/storage-service';
 import { err, ok } from '@/domain/result';
 import { createEraseSteps, STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
+
+// Holds the next database open until released, as a slow disk could, so that a test can ask for a
+// reset or a restore while an open is under way.
+function holdingDeps(deps: StorageDeps) {
+  let hold: { reached: () => void; held: Promise<void> } | null = null;
+  const driver: DatabaseDriver = {
+    ...deps.driver,
+    async open(name, key) {
+      const current = hold;
+      hold = null;
+      if (current !== null) {
+        current.reached();
+        await current.held;
+      }
+      return deps.driver.open(name, key);
+    },
+  };
+  return {
+    deps: { ...deps, driver },
+    holdNextOpen() {
+      let release: () => void = () => undefined;
+      let reached: () => void = () => undefined;
+      const held = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const isReached = new Promise<void>((resolve) => {
+        reached = resolve;
+      });
+      hold = { reached, held };
+      return { reached: isReached, release };
+    },
+  };
+}
 
 describe('storage service', () => {
   it('shares one open between concurrent calls, so a first launch creates a single key', async () => {
@@ -78,6 +116,46 @@ describe('storage service', () => {
     unwrap(await opening);
     expect(fake.keyStore.value).not.toBeNull();
     expect(fake.disk.stored.get(DATABASE_NAME)?.key).toBe(fake.keyStore.value);
+  });
+
+  it('lets an open under way end before a reset, then opens a database of its own key', async () => {
+    const fake = createFakeStorage();
+    const holding = holdingDeps(fake.deps);
+    const service = createStorageService(holding.deps);
+    const hold = holding.holdNextOpen();
+
+    // A first launch has stored its key and is creating the database when the reset comes.
+    const opening = service.open();
+    await hold.reached;
+    const reset = service.reset(null);
+    hold.release();
+    expect(await reset).toEqual(ok(undefined));
+
+    const opened = unwrap(await opening);
+    unwrap(await opened.settings.saveLanguage('fr'));
+    expect(fake.keyStore.value).not.toBeNull();
+    expect(fake.disk.stored.get(DATABASE_NAME)?.key).toBe(fake.keyStore.value);
+    expect(fake.disk.openConnections()).toBe(1);
+  });
+
+  it('erases the data that an open under way was reading, and opens again on none', async () => {
+    const fake = createFakeStorage();
+    const holding = holdingDeps(fake.deps);
+    const service = createStorageService(holding.deps);
+    const first = unwrap(await service.open());
+    await seedJourney(fake, journeyOf(Date.UTC(2026, 10, 1)));
+
+    // A second mount of the app opens storage while the first one erases everything.
+    const hold = holding.holdNextOpen();
+    const opening = service.open();
+    await hold.reached;
+    const reset = service.reset(first);
+    hold.release();
+    expect(await reset).toEqual(ok(undefined));
+
+    const second = unwrap(await opening);
+    expect(unwrap(await second.journey.load())).toBeNull();
+    expect(fake.disk.openConnections()).toBe(1);
   });
 
   it('runs one reset at a time', async () => {
@@ -208,6 +286,28 @@ describe('storage service restore', () => {
     const reopened = unwrap(await service.open());
 
     expect(unwrap(await reopened.journey.load())?.start).toBe(Date.UTC(2026, 10, 1));
+  });
+
+  it('lets an open under way end before a restore, then opens the restored data', async () => {
+    const plain = await backupOf(createFakeStorage());
+    const fake = createFakeStorage();
+    const holding = holdingDeps(fake.deps);
+    const service = createStorageService(holding.deps);
+    const first = unwrap(await service.open());
+
+    const hold = holding.holdNextOpen();
+    const opening = service.open();
+    await hold.reached;
+    const prepared = service.prepareRestore(plain);
+    const committed = service.commitRestore(first);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(fake.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
+
+    hold.release();
+    expect(await prepared).toEqual(ok(undefined));
+    expect(await committed).toEqual(ok(undefined));
+    const second = unwrap(await opening);
+    expect(unwrap(await second.journey.load())?.start).toBe(Date.UTC(2026, 10, 1));
   });
 
   it('gives up while a second mount of the app still has storage open', async () => {
