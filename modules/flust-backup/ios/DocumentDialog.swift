@@ -2,14 +2,16 @@ import ExpoModulesCore
 import UIKit
 
 // The system's document dialog. One given up for want of showing in time closes as soon as it
-// shows, and tells nothing. One that leaves the screen without a word to its delegate, such as when
-// the system's dialog service ends, says so a second later, once a choice that comes as it closes
-// has had time to arrive.
+// shows, and tells nothing. One that is no longer presented without a word to its delegate, such
+// as when the system's dialog service ends, says so ten seconds later, once a choice that comes as
+// it closes, even from a slow provider, has had time to arrive. A screen that only covers it, such
+// as a provider's sign in, leaves it presented, so it says nothing then.
 final class DocumentPicker: UIDocumentPickerViewController {
   // Set once UIKit has shown it.
   var shown = false
   var onGone: (() -> Void)?
   private var abandoned = false
+  private static let goneAfter: TimeInterval = 10
 
   func abandon() {
     abandoned = true
@@ -25,8 +27,10 @@ final class DocumentPicker: UIDocumentPickerViewController {
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     let gone = onGone
-    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-      if let self, self.viewIfLoaded?.window != nil { return }
+    DispatchQueue.main.asyncAfter(deadline: .now() + Self.goneAfter) { [weak self] in
+      if let self, self.presentingViewController != nil || self.viewIfLoaded?.window != nil {
+        return
+      }
       gone?()
     }
   }
