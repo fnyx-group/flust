@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Fails when an iOS build registers a URL scheme: a CFBundleURLTypes entry in the Info.plist of the
 # built app (docs/decisions/0035-no-url-scheme-in-production.md), or does not declare its
-# encryption with ITSAppUsesNonExemptEncryption set to true (docs/development/release.md#encryption-export).
+# encryption with ITSAppUsesNonExemptEncryption set to true (docs/development/release.md#encryption-export),
+# or ships the resources of the development client (docs/decisions/0044-production-modules.md).
+# scripts/check-ios-pods.sh checks the rest of the development modules, which have no resources.
 # Runs on macOS, where plutil is. Exits with 1 when the build fails a check, 2 when it cannot be
 # checked.
 # Usage: scripts/check-ios-release.sh <flust.app>
@@ -30,4 +32,11 @@ if [[ $encryption != true ]]; then
   exit 1
 fi
 
-echo "$1: no URL scheme, encryption declared."
+for bundle in EXDevLauncher.bundle EXDevMenu.bundle; do
+  if [[ -e $1/$bundle ]]; then
+    echo "$1 ships $bundle, the resources of the development client." >&2
+    exit 1
+  fi
+done
+
+echo "$1: no URL scheme, encryption declared, no development client."

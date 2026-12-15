@@ -1,0 +1,18 @@
+PODS:
+  - EXConstants (18.0.9):
+    - ExpoModulesCore
+  - Expo (54.0.12):
+    - ExpoModulesCore
+  - ExpoModulesCore (3.0.21)
+  - FlustPrivacy (0.1.0):
+    - ExpoModulesCore
+  - FlustVideo (0.1.0):
+    - ExpoModulesCore
+
+DEPENDENCIES:
+  - EXConstants (from `../node_modules/expo-constants/ios`)
+  - Expo (from `../node_modules/expo`)
+  - FlustPrivacy (from `../modules/flust-privacy/ios`)
+  - FlustVideo (from `../modules/flust-video/ios`)
+
+COCOAPODS: 1.16.2
