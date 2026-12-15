@@ -1,0 +1,29 @@
+PODS:
+  - EXJSONUtils (0.15.0)
+  - EXManifests (0.16.6):
+    - ExpoModulesCore
+  - Expo (54.0.12):
+    - ExpoModulesCore
+  - expo-dev-client (6.0.13):
+    - EXManifests
+    - expo-dev-launcher
+    - expo-dev-menu
+    - expo-dev-menu-interface
+    - EXUpdatesInterface
+  - expo-dev-launcher (6.0.13):
+    - "expo-dev-launcher/Main (= 6.0.13)"
+  - "expo-dev-launcher/Main (6.0.13)":
+    - EXJSONUtils
+  - expo-dev-menu (7.0.13):
+    - expo-dev-menu/Main (= 7.0.13)
+  - expo-dev-menu-interface (2.0.0)
+  - ExpoDomWebView (0.2.7):
+    - ExpoModulesCore
+  - ExpoModulesCore (3.0.21)
+  - EXUpdatesInterface (2.0.0):
+    - ExpoModulesCore
+
+DEPENDENCIES:
+  - expo-dev-client (from `../node_modules/expo-dev-client/ios`)
+
+COCOAPODS: 1.16.2

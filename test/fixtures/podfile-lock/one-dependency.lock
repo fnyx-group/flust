@@ -1,0 +1,7 @@
+PODS:
+  - Expo (54.0.12):
+    - ExpoModulesCore
+    - EXManifests
+  - ExpoModulesCore (3.0.21)
+
+COCOAPODS: 1.16.2

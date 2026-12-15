@@ -1,7 +1,7 @@
 name: iOS release build
 description: >
   The production Release build for the simulator, without signing, through
-  scripts/check-ios-release.sh. Expects the repository checked out on macOS. Uploads nothing.
+  scripts/check-ios-pods.sh and scripts/check-ios-release.sh. Expects the repository checked out on macOS. Uploads nothing.
 
 runs:
   using: composite
@@ -24,6 +24,9 @@ runs:
       shell: bash
       working-directory: ios
       run: pod install
+
+    - shell: bash
+      run: scripts/check-ios-pods.sh ios/Podfile.lock
 
     # Release for the simulator needs no signing, and bundles the JavaScript as a store build
     # does. The runner's architecture only.
