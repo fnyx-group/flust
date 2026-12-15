@@ -12,9 +12,11 @@ struct EraseMarker {
   // Application Support stays across launches and updates, and goes into the phone's backups with
   // the database. A restore replaces the whole container, so a backup taken while an erase was cut
   // short brings the marker back with the data it concerns, and the next launch finishes the erase.
-  static func inApplicationSupport() throws -> EraseMarker {
+  // Only a write creates the folder: a check or a removal that tried to, on a full phone, would fail
+  // at every launch with no erase to finish.
+  static func inApplicationSupport(creating: Bool) throws -> EraseMarker {
     let directory = try FileManager.default.url(
-      for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+      for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: creating)
     return EraseMarker(directory: directory)
   }
 
@@ -32,9 +34,14 @@ struct EraseMarker {
 
   // Throws when the folder cannot be read. Taking that for no marker would open data that should be
   // gone, and taking it for a marker would erase data that should stay. Only the names are read,
-  // which the data protection of the files does not hide.
+  // which the data protection of the files does not hide. A folder that is not there holds no
+  // marker: that is known, not guessed.
   func exists() throws -> Bool {
-    try FileManager.default.contentsOfDirectory(atPath: directory.path).contains(Self.name)
+    do {
+      return try FileManager.default.contentsOfDirectory(atPath: directory.path).contains(Self.name)
+    } catch CocoaError.fileReadNoSuchFile {
+      return false
+    }
   }
 
   // Removing a marker that is already gone succeeds.
@@ -47,6 +54,8 @@ struct EraseMarker {
   // answers EINVAL or ENOTSUP: failing then would never let an erase end, as on Android.
   private func syncDirectory() throws {
     let descriptor = open(directory.path, O_RDONLY)
+    // Without the folder there is nothing to sync, which only a removal can meet.
+    if descriptor < 0 && errno == ENOENT { return }
     guard descriptor >= 0 else { throw Self.failure("open") }
     defer { close(descriptor) }
     if fcntl(descriptor, F_FULLFSYNC) == -1 && fsync(descriptor) == -1 && errno != EINVAL

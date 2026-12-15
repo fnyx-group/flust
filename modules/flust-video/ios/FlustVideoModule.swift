@@ -7,15 +7,15 @@ public class FlustVideoModule: Module {
     Name("FlustVideo")
 
     AsyncFunction("writeEraseMarker") {
-      try EraseMarker.inApplicationSupport().write()
+      try EraseMarker.inApplicationSupport(creating: true).write()
     }
 
     AsyncFunction("eraseMarkerExists") { () -> Bool in
-      try EraseMarker.inApplicationSupport().exists()
+      try EraseMarker.inApplicationSupport(creating: false).exists()
     }
 
     AsyncFunction("removeEraseMarker") {
-      try EraseMarker.inApplicationSupport().remove()
+      try EraseMarker.inApplicationSupport(creating: false).remove()
     }
   }
 }
