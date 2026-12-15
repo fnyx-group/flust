@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { fileDialogs } from '@/data/native/file-dialogs';
@@ -59,6 +59,12 @@ export function ExportScreen() {
     };
   }, []);
 
+  // The live region reads the notice on Android only: iOS announces it.
+  function say(next: Exclude<Notice, null>) {
+    setNotice(next);
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
+  }
+
   async function save() {
     if (started.current) return;
     started.current = true;
@@ -85,9 +91,9 @@ export function ExportScreen() {
       });
       if (!mounted.current) return;
       if (outcome.kind === 'saved') setSaved({ fileName: outcome.fileName });
-      else if (outcome.kind !== 'cancelled') setNotice(outcome.kind);
+      else if (outcome.kind !== 'cancelled') say(outcome.kind);
     } catch {
-      if (mounted.current) setNotice('failed');
+      if (mounted.current) say('failed');
     } finally {
       started.current = false;
       if (mounted.current) setSaving(false);
@@ -145,12 +151,15 @@ export function ExportScreen() {
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false);
-          // iOS shows its dialog only once the sheet is gone, so the save starts then.
-          if (Platform.OS === 'ios') saveOnDismiss.current = true;
-          else void save();
+          // iOS shows its dialog only once the sheet is gone, so the save starts then. Until it
+          // does, the screen already counts as saving: its buttons and going back wait.
+          if (Platform.OS === 'ios') {
+            saveOnDismiss.current = true;
+            setSaving(true);
+          } else void save();
         }}
         onDismissed={() => {
-          if (!saveOnDismiss.current) return;
+          if (!saveOnDismiss.current || !mounted.current) return;
           saveOnDismiss.current = false;
           void save();
         }}

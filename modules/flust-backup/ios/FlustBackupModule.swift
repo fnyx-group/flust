@@ -49,7 +49,7 @@ public class FlustBackupModule: Module {
       promise.reject("ERR_SAVE", "The temporary copy could not be written")
       return
     }
-    let picker = DocumentPicker(forExporting: [copy], asCopy: true)
+    let picker = UIDocumentPickerViewController(forExporting: [copy], asCopy: true)
     dialog = DocumentDialog(picker) { [weak self] urls in
       self?.dialog = nil
       guard let destination = urls?.first else {
@@ -79,7 +79,7 @@ public class FlustBackupModule: Module {
   private func pickBackup(promise: Promise) {
     guard notBusy(promise) else { return }
     // Backups have no type of their own, so every file shows, as on Android.
-    let picker = DocumentPicker(forOpeningContentTypes: [.item], asCopy: false)
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
     picker.allowsMultipleSelection = false
     dialog = DocumentDialog(picker) { [weak self] urls in
       self?.dialog = nil
