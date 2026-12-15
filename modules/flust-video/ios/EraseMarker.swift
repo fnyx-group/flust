@@ -29,7 +29,9 @@ struct EraseMarker {
     guard descriptor >= 0 else { throw Self.failure("open") }
     defer { close(descriptor) }
     try Self.sync(descriptor)
-    try syncDirectory()
+    try Self.syncFolder(directory)
+    // The write may have created the folder itself: its entry in Library must reach the storage too.
+    try Self.syncFolder(directory.deletingLastPathComponent())
   }
 
   // Throws when the folder cannot be read. Taking that for no marker would open data that should be
@@ -47,21 +49,21 @@ struct EraseMarker {
   // Removing a marker that is already gone succeeds.
   func remove() throws {
     if unlink(file.path) != 0 && errno != ENOENT { throw Self.failure("unlink") }
-    try syncDirectory()
+    try Self.syncFolder(directory)
   }
 
-  // Forces the folder's list of files to the storage. A file system that cannot sync a folder
-  // answers EINVAL or ENOTSUP: failing then would never let an erase end, as on Android.
-  private func syncDirectory() throws {
-    let descriptor = open(directory.path, O_RDONLY)
+  // Forces a folder's list of files to the storage. A file system that cannot sync a folder answers
+  // EINVAL or ENOTSUP: failing then would never let an erase end, as on Android.
+  private static func syncFolder(_ folder: URL) throws {
+    let descriptor = open(folder.path, O_RDONLY)
     // Without the folder there is nothing to sync, which only a removal can meet.
     if descriptor < 0 && errno == ENOENT { return }
-    guard descriptor >= 0 else { throw Self.failure("open") }
+    guard descriptor >= 0 else { throw failure("open") }
     defer { close(descriptor) }
     if fcntl(descriptor, F_FULLFSYNC) == -1 && fsync(descriptor) == -1 && errno != EINVAL
       && errno != ENOTSUP
     {
-      throw Self.failure("fsync")
+      throw failure("fsync")
     }
   }
 
