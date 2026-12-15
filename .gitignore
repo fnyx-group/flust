@@ -64,3 +64,6 @@ plugins/jvm-test/build/
 
 # OpenSSL source and package, written by scripts/build-openssl.sh
 /.openssl/
+
+# The handoff between work sessions stays on the machine that wrote it
+/docs/etat-avancement.md
