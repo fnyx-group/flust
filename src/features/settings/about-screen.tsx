@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { appVersion } from '@/features/settings/app-version';
-import { SOURCE_URL, WEBSITE_URL } from '@/features/settings/labels';
+import { ASSOCIATION_URL, SOURCE_URL, SUPPORT_URL, WEBSITE_URL } from '@/features/settings/labels';
 import { displayUrl } from '@/features/shared/display-url';
 import { BackHeader } from '@/ui/back-header';
 import { AppIcon } from '@/ui/brand/app-icon';
@@ -13,12 +13,15 @@ import { IconTile } from '@/ui/icon-tile';
 import { CodeIcon } from '@/ui/icons/code-icon';
 import { DocumentIcon } from '@/ui/icons/document-icon';
 import { GlobeIcon } from '@/ui/icons/globe-icon';
+import { HeartIcon } from '@/ui/icons/heart-icon';
 import type { IconProps } from '@/ui/icons/line-icon';
 import { LockIcon } from '@/ui/icons/lock-icon';
+import { MessageIcon } from '@/ui/icons/message-icon';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
+import { SectionLabel } from '@/ui/section-label';
 import { colors, radii, spacing, typography } from '@/ui/theme';
 
 // Links open outside flust, in the browser or the app that handles the address: flust itself
@@ -51,6 +54,24 @@ export function AboutScreen() {
           <Fact icon={LockIcon} color={colors.teal} text={t('about.privacy')} />
           <Fact icon={CodeIcon} color={colors.gold} text={t('about.license')} />
         </View>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('app.name')}</SectionLabel>
+          <Text style={styles.body}>{t('about.intro')}</Text>
+        </View>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('about.doesNotTitle')}</SectionLabel>
+          <View style={styles.lines}>
+            <Text style={styles.body}>{t('about.doesNot')}</Text>
+            {/* Only the Android filter uses the network (docs/decisions/0033-android-filter-network-access.md). */}
+            {Platform.OS === 'android' && (
+              <Text style={styles.body}>{t('about.filterNetwork')}</Text>
+            )}
+          </View>
+        </View>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('about.associationTitle')}</SectionLabel>
+          <Text style={styles.body}>{t('about.association')}</Text>
+        </View>
         <RowGroup>
           <NavRow
             label={t('about.website')}
@@ -65,6 +86,20 @@ export function AboutScreen() {
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(SOURCE_URL) })}
             onPress={() => open(SOURCE_URL)}
+          />
+          <NavRow
+            label={t('about.associationLink')}
+            icon={{ icon: HeartIcon, color: colors.teal }}
+            accessibilityRole="link"
+            accessibilityHint={t('about.linkHint', { address: displayUrl(ASSOCIATION_URL) })}
+            onPress={() => open(ASSOCIATION_URL)}
+          />
+          <NavRow
+            label={t('about.support')}
+            icon={{ icon: MessageIcon, color: colors.gold }}
+            accessibilityRole="link"
+            accessibilityHint={t('about.linkHint', { address: displayUrl(SUPPORT_URL) })}
+            onPress={() => open(SUPPORT_URL)}
           />
           {/* The notices list what the Android build ships; the iPhone's come with lot 3. */}
           {Platform.OS === 'android' && (
@@ -131,6 +166,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.l,
+  },
+  section: {
+    gap: spacing.m,
+  },
+  lines: {
+    gap: spacing.l,
+  },
+  body: {
+    ...typography.body,
+    color: colors.text,
   },
   factText: {
     ...typography.paragraph,
