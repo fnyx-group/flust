@@ -9,9 +9,9 @@ struct EraseMarker {
 
   let directory: URL
 
-  // Application Support stays across launches and updates. The marker is left out of the phone's
-  // backups, like noBackupFilesDir on Android: restored to another phone, it would erase data
-  // recorded there.
+  // Application Support stays across launches and updates, and goes into the phone's backups with
+  // the database. A restore replaces the whole container, so a backup taken while an erase was cut
+  // short brings the marker back with the data it concerns, and the next launch finishes the erase.
   static func inApplicationSupport() throws -> EraseMarker {
     let directory = try FileManager.default.url(
       for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -27,10 +27,6 @@ struct EraseMarker {
     guard descriptor >= 0 else { throw Self.failure("open") }
     defer { close(descriptor) }
     try Self.sync(descriptor)
-    var marker = file
-    var values = URLResourceValues()
-    values.isExcludedFromBackup = true
-    try marker.setResourceValues(values)
     try syncDirectory()
   }
 
