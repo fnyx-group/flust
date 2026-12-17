@@ -16,6 +16,7 @@ describe('the allowed licenses', () => {
     'CC-BY-4.0',
     'CC-BY-SA-4.0',
     'UNKNOWN',
+    'LicenseRef-Other',
   ])('refuse %s', (license) => {
     expect(licenseAllowed(license, 'some-package')).toBe(false);
   });
@@ -27,6 +28,9 @@ describe('the allowed licenses', () => {
 
   it('allows a combination only when every part is allowed', () => {
     expect(licenseAllowed('MIT AND Apache-2.0', 'a')).toBe(true);
+    expect(
+      licenseAllowed('Unicode-3.0 AND LicenseRef-Unicode-ConvertUTF', 'a', 'hermes-engine 1.0.0'),
+    ).toBe(true);
     expect(licenseAllowed('MIT AND GPL-2.0', 'a')).toBe(false);
   });
 
@@ -39,6 +43,32 @@ describe('the allowed licenses', () => {
   it('keeps OFL-1.1 for the font packages', () => {
     expect(licenseAllowed('MIT AND OFL-1.1', '@expo-google-fonts/manrope')).toBe(true);
     expect(licenseAllowed('MIT AND OFL-1.1', 'some-package')).toBe(false);
+  });
+
+  describe.each(['dtoa', 'Unicode-3.0', 'LicenseRef-Unicode-ConvertUTF', 'NCSA', 'PSF-2.0'])(
+    'keeps %s for the code compiled into Hermes',
+    (license) => {
+      it('allows it in the Hermes module and pod', () => {
+        expect(
+          licenseAllowed(license, 'dtoa', 'com.facebook.hermes:hermes-android 260318099.0.5'),
+        ).toBe(true);
+        expect(licenseAllowed(license, 'dtoa', 'hermes-engine 260318099.0.5')).toBe(true);
+      });
+
+      it('refuses it anywhere else', () => {
+        expect(licenseAllowed(license, 'some-package', '1.0.0')).toBe(false);
+        expect(licenseAllowed(license, 'some-package')).toBe(false);
+        expect(licenseAllowed(license, 'GIFLIB', 'com.facebook.fresco:animated-gif 3.7.0')).toBe(
+          false,
+        );
+        expect(licenseAllowed(license, 'a', 'hermes-engine-fork 1.0.0')).toBe(false);
+      });
+    },
+  );
+
+  it('allows a choice with a Hermes license elsewhere only through its other side', () => {
+    expect(licenseAllowed('NCSA OR MIT', 'a', '1.0.0')).toBe(true);
+    expect(licenseAllowed('NCSA AND MIT', 'a', '1.0.0')).toBe(false);
   });
 
   it('allows the LLVM exception only', () => {

@@ -26,8 +26,14 @@ export const FORBIDDEN: ReadonlyMap<number, string> = new Map([
   [0xfeff, 'zero width no-break space'],
 ]);
 
-// Folders whose files come from elsewhere and are kept as published.
-export const UNSCANNED = ['lists/sources/', 'licenses/'];
+// Folders whose files come from elsewhere and are kept as published, and the notices generated
+// from the license texts, which copy them.
+export const UNSCANNED = [
+  'lists/sources/',
+  'licenses/',
+  'src/features/settings/third-party-licenses.android.json',
+  'src/features/settings/third-party-licenses.ios.json',
+];
 
 export type Problem = { readonly line: number; readonly message: string };
 

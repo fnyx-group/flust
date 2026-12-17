@@ -410,12 +410,18 @@ describe('the iOS app', () => {
           text: 'a.txt',
           version: { pod: 'hermes-engine' },
         },
+        dtoa: {
+          name: 'dtoa',
+          license: 'dtoa',
+          text: 'a.txt',
+          version: { of: 'pod:hermes-engine' },
+        },
       },
       pods: {
         'React-Core': ['native:sqlite'],
         'RCT-Folly': ['native:folly'],
         ReactNativeDependencies: ['npm:react-native', 'native:folly'],
-        'hermes-engine': ['native:hermes'],
+        'hermes-engine': ['native:hermes', 'native:dtoa'],
       },
     };
     const results = collector(
@@ -453,6 +459,7 @@ describe('the iOS app', () => {
     expect(results.problems).toEqual([]);
     expect(found.map((entry) => [entry.key, entry.version])).toEqual([
       ['npm:react-native', '0.88.2'],
+      ['native:dtoa', 'hermes-engine 250829098.0.10'],
       ['native:folly', '2024.11.18.00'],
       ['native:hermes', '250829098.0.10'],
       ['native:sqlite', '3.50.4'],
@@ -464,8 +471,12 @@ describe('the iOS app', () => {
       components: {
         unused: { name: 'U', license: 'MIT', text: 'a.txt', version: { pod: 'Gone' } },
         held: { name: 'H', license: 'MIT', text: 'a.txt', version: { pod: 'Missing' } },
+        inside: { name: 'I', license: 'MIT', text: 'a.txt', version: { of: 'pod:Missing' } },
       },
-      pods: { Gone: ['native:unused'], Downloaded: ['npm:not-shipped', 'native:held'] },
+      pods: {
+        Gone: ['native:unused'],
+        Downloaded: ['npm:not-shipped', 'native:held', 'native:inside'],
+      },
     };
     const results = collector({});
     results.ios(
@@ -485,6 +496,7 @@ describe('the iOS app', () => {
       'Gone: pod listed but not in the iOS app',
       'native:unused: nothing in the iOS app holds it',
       'native:held: the pod Missing is not in the Podfile.lock',
+      'native:inside: pod:Missing is not shipped',
     ]);
   });
 });

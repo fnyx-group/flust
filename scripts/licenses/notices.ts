@@ -27,7 +27,8 @@ export type Notices = {
 
 // A notice license asks for its copyright line to ship: a text without one is a template, not
 // the dependency's own notice.
-const NOTICE_LICENSES = /\b(MIT|ISC|BSD-[23]-Clause|0BSD|Zlib|BSL-1\.0)\b/;
+const NOTICE_LICENSES =
+  /\b(MIT|ISC|BSD-[23]-Clause|0BSD|Zlib|BSL-1\.0|dtoa|Unicode-3\.0|LicenseRef-Unicode-ConvertUTF|NCSA|PSF-2\.0)\b/;
 const COPYRIGHT = /copyright|\(c\)|©/i;
 
 function textId(text: string): string {
@@ -38,7 +39,7 @@ export function problemsOf(entry: Shipped): string[] {
   const problems: string[] = [];
   let allowed = false;
   try {
-    allowed = licenseAllowed(entry.license, entry.name);
+    allowed = licenseAllowed(entry.license, entry.name, entry.version);
   } catch (error) {
     problems.push(`${entry.key}: ${(error as Error).message}`);
   }

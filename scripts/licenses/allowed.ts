@@ -1,3 +1,22 @@
+// Approved for the code compiled into Hermes only, permissive and asking for its notice: netlib's
+// dtoa, the tables generated from the Unicode Character Database, the older Unicode, Inc. notice
+// of llvh's ConvertUTF, which has no SPDX identifier, llvh itself, the LLVM copy of before the
+// relicensing, and the portions of Python's math.fsum in Hermes' Math.sumPrecise. PSF-2.0 also
+// asks whoever changes Python's code for a summary of the changes, which falls on Hermes, not on
+// flust, which ships it unchanged.
+const HERMES_LICENSES: readonly string[] = [
+  'dtoa',
+  'Unicode-3.0',
+  'LicenseRef-Unicode-ConvertUTF',
+  'NCSA',
+  'PSF-2.0',
+];
+
+// The code compiled into Hermes is listed in licenses/native.json and licenses/ios.json with the
+// version of the Hermes module or pod that bundles it, `<module or pod> <version>`. No npm package
+// or Maven module has a version of that form.
+const IN_HERMES = /^(com\.facebook\.hermes:hermes-android|hermes-engine) \S+$/;
+
 // The licenses flust may ship a dependency under (docs/decisions/0043-third-party-licenses.md).
 // Permissive licenses, MPL-2.0 like flust itself, and the public domain. Copyleft that would bind
 // the app, GPL, LGPL and AGPL, and attribution-only content licenses such as CC-BY stay out.
@@ -16,6 +35,8 @@ export const ALLOWED_LICENSES: readonly string[] = [
   'blessing',
   // libjpeg-turbo, in Fresco's image transcoder: permissive, asks for an acknowledgement.
   'IJG',
+  // For the code compiled into Hermes only.
+  ...HERMES_LICENSES,
   'OFL-1.1',
 ];
 
@@ -36,8 +57,8 @@ function tokenize(expression: string): Token[] {
 
 // SPDX expressions: identifiers joined by AND and OR, with WITH for an exception and parentheses.
 // AND binds tighter than OR. A choice passes when one side passes; a combination when every part
-// does.
-export function licenseAllowed(expression: string, packageName: string): boolean {
+// does. Without a version, the licenses of the code compiled into Hermes do not pass.
+export function licenseAllowed(expression: string, packageName: string, version = ''): boolean {
   const tokens = tokenize(expression);
   let position = 0;
 
@@ -55,7 +76,8 @@ export function licenseAllowed(expression: string, packageName: string): boolean
     }
     let allowed =
       ALLOWED_LICENSES.includes(token) &&
-      (token !== FONT_LICENSE || FONT_PACKAGE.test(packageName));
+      (token !== FONT_LICENSE || FONT_PACKAGE.test(packageName)) &&
+      (!HERMES_LICENSES.includes(token) || IN_HERMES.test(version));
     if (tokens[position] === 'WITH') {
       const exception = tokens[position + 1] ?? '';
       position += 2;

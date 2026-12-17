@@ -33,7 +33,8 @@ export type Overrides = Record<string, { license?: string; text: string }>;
 // Code compiled or copied into the app without a module or a pod of its own. Its text is a file of
 // licenses/texts, or a file of the repository, such as the LICENSE of code copied into a flust pod.
 // Its version is read from a file of the repository, is the version of the dependency that bundles
-// it, or, on iOS, the version of a pod in the Podfile.lock.
+// it, or, on iOS, the version of a pod in the Podfile.lock, alone or, with `of: 'pod:<name>'`, after
+// the pod's name, as for code that a downloaded pod bundles.
 type Components = Record<
   string,
   {
@@ -382,6 +383,12 @@ export class Collector {
     podVersions: ReadonlyMap<string, string>,
   ): string {
     if ('of' in version) {
+      const pod = /^pod:(.+)$/.exec(version.of)?.[1];
+      if (pod !== undefined) {
+        const found = podVersions.get(pod);
+        if (found === undefined) this.problems.push(`native:${name}: ${version.of} is not shipped`);
+        return found === undefined ? '' : `${pod} ${found}`;
+      }
       const host = known.get(version.of);
       if (host === undefined) this.problems.push(`native:${name}: ${version.of} is not shipped`);
       return host === undefined ? '' : `${host.name} ${host.version}`;

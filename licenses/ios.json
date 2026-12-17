@@ -6,11 +6,77 @@
       "text": "boost.txt",
       "version": { "pod": "boost" }
     },
+    "boost-context": {
+      "name": "Boost.Context",
+      "license": "BSL-1.0",
+      "text": "boost.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "call-bind-apply-helpers": {
+      "name": "ljharb/call-bind-apply-helpers",
+      "license": "MIT",
+      "text": "call-bind-apply-helpers.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "call-bound": {
+      "name": "ljharb/call-bound",
+      "license": "MIT",
+      "text": "call-bound.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "define-data-property": {
+      "name": "ljharb/define-data-property",
+      "license": "MIT",
+      "text": "define-data-property.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "define-properties": {
+      "name": "ljharb/define-properties",
+      "license": "MIT",
+      "text": "define-properties.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
     "double-conversion": {
       "name": "double-conversion",
       "license": "BSD-3-Clause",
       "text": "double-conversion.txt",
       "version": { "pod": "DoubleConversion" }
+    },
+    "dragonbox": {
+      "name": "Dragonbox",
+      "license": "Apache-2.0 WITH LLVM-exception OR BSL-1.0",
+      "text": "dragonbox.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "dtoa": {
+      "name": "dtoa",
+      "license": "dtoa",
+      "text": "dtoa.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "dunder-proto": {
+      "name": "es-shims/dunder-proto",
+      "license": "MIT",
+      "text": "dunder-proto.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "es-abstract": {
+      "name": "ljharb/es-abstract",
+      "license": "MIT",
+      "text": "es-abstract.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "es-iterator-helpers": {
+      "name": "es-shims/iterator-helpers",
+      "license": "MIT",
+      "text": "es-iterator-helpers.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "es-object-atoms": {
+      "name": "ljharb/es-object-atoms",
+      "license": "MIT",
+      "text": "es-object-atoms.txt",
+      "version": { "of": "pod:hermes-engine" }
     },
     "fast-float": {
       "name": "fast_float",
@@ -30,11 +96,47 @@
       "text": "folly.txt",
       "version": { "pod": "RCT-Folly" }
     },
+    "function-bind": {
+      "name": "Raynos/function-bind",
+      "license": "MIT",
+      "text": "function-bind.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "functions-have-names": {
+      "name": "inspect-js/functions-have-names",
+      "license": "MIT",
+      "text": "functions-have-names.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "get-intrinsic": {
+      "name": "ljharb/get-intrinsic",
+      "license": "MIT",
+      "text": "get-intrinsic.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "get-proto": {
+      "name": "ljharb/get-proto",
+      "license": "MIT",
+      "text": "get-proto.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
     "glog": {
       "name": "glog",
       "license": "BSD-3-Clause",
       "text": "glog.txt",
       "version": { "pod": "glog" }
+    },
+    "has-property-descriptors": {
+      "name": "inspect-js/has-property-descriptors",
+      "license": "MIT",
+      "text": "has-property-descriptors.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "hasown": {
+      "name": "inspect-js/hasOwn",
+      "license": "MIT",
+      "text": "hasown.txt",
+      "version": { "of": "pod:hermes-engine" }
     },
     "hermes": {
       "name": "Hermes",
@@ -42,11 +144,107 @@
       "text": "hermes.txt",
       "version": { "pod": "hermes-engine" }
     },
+    "hermes-fast-float": {
+      "name": "fast_float",
+      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "text": "fast-float.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "internal-slot": {
+      "name": "ljharb/internal-slot",
+      "license": "MIT",
+      "text": "internal-slot.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "is-callable": {
+      "name": "inspect-js/is-callable",
+      "license": "MIT",
+      "text": "is-callable.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "is-string": {
+      "name": "inspect-js/is-string",
+      "license": "MIT",
+      "text": "is-string.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "isarray": {
+      "name": "juliangruber/isarray",
+      "license": "MIT",
+      "text": "isarray.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "libcxx-regex": {
+      "name": "libc++ regex",
+      "license": "NCSA OR MIT",
+      "text": "libcxx-regex.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "llvh": {
+      "name": "LLVM Support library (llvh)",
+      "license": "NCSA",
+      "text": "llvh.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "math-intrinsics": {
+      "name": "es-shims/math-intrinsics",
+      "license": "MIT",
+      "text": "math-intrinsics.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "math-sum": {
+      "name": "tc39/proposal-math-sum",
+      "license": "BSD-3-Clause",
+      "text": "math-sum.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
     "phc-winner-argon2": {
       "name": "phc-winner-argon2",
       "license": "CC0-1.0 OR Apache-2.0",
       "text": { "file": "modules/flust-backup/ios/argon2/LICENSE" },
       "version": { "file": "scripts/argon2.sh", "pattern": "^ARGON2_COMMIT=([0-9a-f]{40})$" }
+    },
+    "promise": {
+      "name": "then/promise",
+      "license": "MIT",
+      "text": "promise.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "python-fsum": {
+      "name": "Python math.fsum (portions)",
+      "license": "PSF-2.0",
+      "text": "python-psf.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "set-function-name": {
+      "name": "ljharb/set-function-name",
+      "license": "MIT",
+      "text": "set-function-name.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "side-channel": {
+      "name": "ljharb/side-channel",
+      "license": "MIT",
+      "text": "side-channel.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "side-channel-list": {
+      "name": "ljharb/side-channel-list",
+      "license": "MIT",
+      "text": "side-channel-list.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "side-channel-map": {
+      "name": "ljharb/side-channel-map",
+      "license": "MIT",
+      "text": "side-channel-map.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "side-channel-weakmap": {
+      "name": "ljharb/side-channel-weakmap",
+      "license": "MIT",
+      "text": "side-channel-weakmap.txt",
+      "version": { "of": "pod:hermes-engine" }
     },
     "socketrocket": {
       "name": "SocketRocket",
@@ -71,6 +269,18 @@
         "file": "node_modules/expo-sqlite/vendor/sqlcipher/sqlite3.c",
         "pattern": "^#define SQLITE_VERSION\\s+\"([0-9.]+)\""
       }
+    },
+    "unicode-convertutf": {
+      "name": "ConvertUTF",
+      "license": "LicenseRef-Unicode-ConvertUTF",
+      "text": "unicode-convertutf.txt",
+      "version": { "of": "pod:hermes-engine" }
+    },
+    "unicode-data": {
+      "name": "Unicode Character Database",
+      "license": "Unicode-3.0",
+      "text": "unicode.txt",
+      "version": { "of": "pod:hermes-engine" }
     }
   },
   "pods": {
@@ -90,7 +300,44 @@
       "native:glog",
       "native:socketrocket"
     ],
-    "hermes-engine": ["native:hermes"],
+    "hermes-engine": [
+      "native:hermes",
+      "native:llvh",
+      "native:unicode-convertutf",
+      "native:dtoa",
+      "native:unicode-data",
+      "native:boost-context",
+      "native:dragonbox",
+      "native:hermes-fast-float",
+      "native:libcxx-regex",
+      "native:promise",
+      "native:es-iterator-helpers",
+      "native:call-bind-apply-helpers",
+      "native:call-bound",
+      "native:define-data-property",
+      "native:define-properties",
+      "native:dunder-proto",
+      "native:es-abstract",
+      "native:es-object-atoms",
+      "native:function-bind",
+      "native:functions-have-names",
+      "native:get-intrinsic",
+      "native:get-proto",
+      "native:has-property-descriptors",
+      "native:hasown",
+      "native:internal-slot",
+      "native:is-callable",
+      "native:is-string",
+      "native:isarray",
+      "native:math-intrinsics",
+      "native:set-function-name",
+      "native:side-channel",
+      "native:side-channel-list",
+      "native:side-channel-map",
+      "native:side-channel-weakmap",
+      "native:math-sum",
+      "native:python-fsum"
+    ],
     "boost": ["native:boost"],
     "DoubleConversion": ["native:double-conversion"],
     "fast_float": ["native:fast-float"],

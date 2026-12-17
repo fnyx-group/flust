@@ -29,6 +29,21 @@ describe('a shipped dependency', () => {
     ]);
   });
 
+  it.each(['dtoa', 'Unicode-3.0', 'LicenseRef-Unicode-ConvertUTF', 'NCSA', 'PSF-2.0'])(
+    'asks the %s notice for its copyright line',
+    (license) => {
+      const hermes = { key: 'native:a', license, version: 'hermes-engine 260318099.0.5' };
+
+      expect(problemsOf(shipped({ ...hermes, text: 'Permission is hereby granted...' }))).toEqual([
+        `native:a: the ${license} text has no copyright line`,
+      ]);
+      expect(problemsOf(shipped(hermes))).toEqual([]);
+      expect(problemsOf(shipped({ license }))).toEqual([
+        `npm:a: license ${license} is not allowed`,
+      ]);
+    },
+  );
+
   it('fails on an expression it cannot read, or without a version', () => {
     expect(problemsOf(shipped({ license: '(MIT' }))).toEqual([
       'npm:a: Unbalanced license expression: (MIT',
