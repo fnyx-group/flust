@@ -2,8 +2,10 @@ name: Native builds
 
 # Production builds of both apps, checked like a release. The Android one runs on every pull request
 # that touches native code, the lists, the notices, the dependencies or the build itself; both run
-# by hand on the release commit. Nothing is uploaded: the APK is signed with the template's debug
-# key. See docs/decisions/0037-ci-native-builds.md and 0052-android-build-on-pull-requests.md.
+# by hand on the release commit. No build is uploaded: the APK is signed with the template's debug
+# key. The iOS job uploads the third-party notices it generates, a text file. See
+# docs/decisions/0037-ci-native-builds.md, 0043-third-party-licenses.md and
+# 0052-android-build-on-pull-requests.md.
 on:
   pull_request:
     paths:
@@ -18,7 +20,7 @@ on:
       - 'scripts/licenses/**'
       - scripts/build-licenses.ts
       - scripts/update-licenses.sh
-      - src/features/settings/third-party-licenses.json
+      - src/features/settings/third-party-licenses.android.json
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml

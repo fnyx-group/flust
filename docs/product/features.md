@@ -82,7 +82,7 @@ The settings show only what works in this version:
 - "Verrouillage": the method, "Désactivé" or "En pause".
 - "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
 - "Langue": the device language, French or English, applied at once and stored.
-- "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, and the error report ([About page](#about-page)).
+- "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, the licenses and the error report ([About page](#about-page)).
 - "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
 On Android, the filter has its row in the settings, with its state.
@@ -163,7 +163,7 @@ The filter has two controls only, Filter and Strict YouTube. While it is on, it 
 - a strict mode that blocks the usual bypasses on Android,
 - enforced SafeSearch on Google, Bing, DuckDuckGo and YouTube through DNS, on Android only, with YouTube moderate, or strict with the switch.
 
-Turning the filter or Strict YouTube on is immediate. Turning either off waits 20 minutes, then asks once more, and the request expires after 10 minutes without an answer ([0040](../decisions/0040-filter-delay.md)). flust says when the filter is inactive and why, on the filter screen and with a chip on home. A Licenses screen in About shows the license texts of the lists and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)).
+Turning the filter or Strict YouTube on is immediate. Turning either off waits 20 minutes, then asks once more, and the request expires after 10 minutes without an answer ([0040](../decisions/0040-filter-delay.md)). flust says when the filter is inactive and why, on the filter screen and with a chip on home. A Licenses screen in About shows the license texts of the lists and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)). On the iPhone, which ships none of the lists, it shows the libraries of the iPhone app only.
 
 The onboarding gets a filter step on Android, with Google Play's disclosure before the VPN consent and a "Plus tard" choice ([0042](../decisions/0042-filter-onboarding-and-disclosure.md)).
 

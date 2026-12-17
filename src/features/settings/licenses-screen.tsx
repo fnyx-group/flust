@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -37,10 +37,10 @@ const LIBRARIES: readonly Entry[] = THIRD_PARTY_LIBRARIES.map((library) => ({
 }));
 
 // The licenses of what flust ships: the sources of the filter's lists, which MIT asks to ship
-// with them (docs/decisions/0039-filter-lists-and-licenses.md), and the libraries of the app
-// (docs/decisions/0043-third-party-licenses.md). Each row opens its text, since a few hundred
-// texts in full would make a list nobody can scroll. Shown on Android for now: the iPhone ships
-// other native code, listed with lot 3.
+// with them (docs/decisions/0039-filter-lists-and-licenses.md), and the libraries of the app,
+// each platform's own (docs/decisions/0043-third-party-licenses.md). Only the Android filter
+// carries the lists. Each row opens its text, since a few hundred texts in full would make a list
+// nobody can scroll.
 export function LicensesScreen() {
   const goBack = useGoBack('/about');
   const { t } = useTranslation();
@@ -54,7 +54,9 @@ export function LicensesScreen() {
   }, []);
 
   const sections: readonly Section[] = [
-    { key: 'lists', title: t('licenses.lists'), data: LISTS },
+    ...(Platform.OS === 'android'
+      ? [{ key: 'lists', title: t('licenses.lists'), data: LISTS }]
+      : []),
     { key: 'libraries', title: t('licenses.libraries'), data: LIBRARIES },
   ];
 

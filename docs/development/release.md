@@ -2,7 +2,7 @@
 
 The checks before each store release, in order. A release that fails one is not submitted.
 
-1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, and the iOS URL type check on a production build of that commit.
+1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, and the iOS checks on a production build of that commit, its URL types and its third-party notices among them.
 2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`.
 3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)), under the rule of [iPhone entitlement](#iphone-entitlement).
 4. The Android bundle passes the release check, which `scripts/build-android-bundle.sh` runs:
@@ -38,7 +38,7 @@ To start one:
 
       gh workflow run native.yml --ref <branch> -f platform=android
 
-The jobs are `android-release` and `ios-build`. Neither is a required check: check the run before merging. Nothing is uploaded: the builds are checked, then dropped.
+The jobs are `android-release` and `ios-build`. Neither is a required check: check the run before merging. No build is uploaded: the builds are checked, then dropped. `ios-build` uploads only the iOS third-party notices it generates, as the `ios-licenses` artifact ([Local iOS build](#local-ios-build)).
 
 ## iPhone entitlement
 
@@ -196,7 +196,7 @@ To check a production build after a dependency change, build a release APK in th
 
        "$ANDROID_HOME"/build-tools/<version>/aapt2 dump permissions android/app/build/outputs/apk/release/app-release.apk
 
-5. After a dependency change, regenerate the notices of the Licenses screen from this APK and commit `src/features/settings/third-party-licenses.json`. The script fails and says why when a dependency has no license text or a license not allowed, when a native library of the APK is not in `licenses/native.json`, or when an override is no longer used. `--check` compares instead of writing:
+5. After a dependency change, regenerate the notices of the Licenses screen from this APK and commit `src/features/settings/third-party-licenses.android.json`. The script fails and says why when a dependency has no license text or a license not allowed, when a native library of the APK is not in `licenses/native.json`, or when a Maven override is no longer used (an npm override that neither committed file uses fails `pnpm test`). `--check` compares instead of writing:
 
        scripts/update-licenses.sh
 
@@ -253,7 +253,17 @@ On a Mac with Xcode and CocoaPods, the same build as the `ios-build` job:
     (cd ios && pod install)
     (cd ios && xcodebuild build -workspace flust.xcworkspace -scheme flust -configuration Release \
       -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-      -derivedDataPath build CODE_SIGNING_ALLOWED=NO)
+      -derivedDataPath build CODE_SIGNING_ALLOWED=NO SOURCEMAP_FILE="$PWD/build/main.jsbundle.map")
     scripts/check-ios-release.sh ios/build/Build/Products/Release-iphonesimulator/flust.app
 
 The script exits with 1 when the app registers a URL scheme, and with 2 when it cannot read the build.
+
+After a dependency change, regenerate the iOS notices of the Licenses screen from this build and commit `src/features/settings/third-party-licenses.ios.json`. The script reads `ios/Podfile.lock` and the source map that `SOURCEMAP_FILE` writes. It fails and says why when a dependency has no license text or a license not allowed, or when a pod that comes from no npm package is not in `licenses/ios.json`. `--check` compares instead of writing:
+
+    scripts/update-ios-licenses.sh
+
+Without a Mac, take the file from the last `ios` run of the branch. It uploads what its build ships when the build succeeds and the dependencies follow the rules, even when the committed file is out of date. It uploads nothing when the build fails, or when a dependency breaks the rules, such as a pod missing from `licenses/ios.json`, an entry of the map that the build does not hold, a license not allowed or a missing text, since `scripts/build-licenses.ts` stops before writing the file: the log of the run then lists the problems.
+
+    gh run download <run-id> -n ios-licenses -D "$(mktemp -d)"
+
+then copy its `third-party-licenses.ios.json` to `src/features/settings/` and review the change ([0043](../decisions/0043-third-party-licenses.md#update-2026-12-17-the-iphone)).

@@ -44,7 +44,7 @@ DNS has no equivalent of Strict YouTube for X, TikTok, Reddit or Instagram: none
 - Turning the filter on from the filter screen shows the same disclosure in a sheet whenever Android's VPN dialog will follow.
 - Home shows an inactive filter with a neutral chip, a shield and "Filtre inactif", in place of the circle name in the header row. It takes no height, so home keeps its fit at 667 points, and it opens the filter screen.
 - About has a Licenses row with the license texts of the list sources and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)).
-- The iPhone shows none of this until lot 3.
+- The iPhone shows none of this until lot 3, except the Licenses row, which lists the libraries of the iPhone app only, since it ships none of the lists.
 
 ### Inactive states
 

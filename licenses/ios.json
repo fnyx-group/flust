@@ -1,0 +1,104 @@
+{
+  "components": {
+    "boost": {
+      "name": "Boost",
+      "license": "BSL-1.0",
+      "text": "boost.txt",
+      "version": { "pod": "boost" }
+    },
+    "double-conversion": {
+      "name": "double-conversion",
+      "license": "BSD-3-Clause",
+      "text": "double-conversion.txt",
+      "version": { "pod": "DoubleConversion" }
+    },
+    "fast-float": {
+      "name": "fast_float",
+      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "text": "fast-float.txt",
+      "version": { "pod": "fast_float" }
+    },
+    "fmt": {
+      "name": "{fmt}",
+      "license": "MIT",
+      "text": "fmt.txt",
+      "version": { "pod": "fmt" }
+    },
+    "folly": {
+      "name": "Folly",
+      "license": "Apache-2.0",
+      "text": "folly.txt",
+      "version": { "pod": "RCT-Folly" }
+    },
+    "glog": {
+      "name": "glog",
+      "license": "BSD-3-Clause",
+      "text": "glog.txt",
+      "version": { "pod": "glog" }
+    },
+    "hermes": {
+      "name": "Hermes",
+      "license": "MIT",
+      "text": "hermes.txt",
+      "version": { "pod": "hermes-engine" }
+    },
+    "socketrocket": {
+      "name": "SocketRocket",
+      "license": "BSD-3-Clause",
+      "text": "socketrocket.txt",
+      "version": { "pod": "SocketRocket" }
+    },
+    "sqlcipher": {
+      "name": "SQLCipher",
+      "license": "BSD-3-Clause",
+      "text": "sqlcipher.txt",
+      "version": {
+        "file": "node_modules/expo-sqlite/vendor/sqlcipher/sqlite3.c",
+        "pattern": "^#define CIPHER_VERSION_NUMBER ([0-9.]+)"
+      }
+    },
+    "sqlite": {
+      "name": "SQLite",
+      "license": "blessing",
+      "text": "sqlite.txt",
+      "version": {
+        "file": "node_modules/expo-sqlite/vendor/sqlcipher/sqlite3.c",
+        "pattern": "^#define SQLITE_VERSION\\s+\"([0-9.]+)\""
+      }
+    }
+  },
+  "pods": {
+    "ExpoFileSystem": [],
+    "ExpoFont": [],
+    "ExpoModulesCore": [],
+    "ExpoModulesWorklets": [],
+    "ExpoSQLite": ["native:sqlcipher", "native:sqlite"],
+    "React-Core-prebuilt": [],
+    "ReactNativeDependencies": [
+      "native:boost",
+      "native:double-conversion",
+      "native:fast-float",
+      "native:fmt",
+      "native:folly",
+      "native:glog",
+      "native:socketrocket"
+    ],
+    "hermes-engine": ["native:hermes"],
+    "boost": ["native:boost"],
+    "DoubleConversion": ["native:double-conversion"],
+    "fast_float": ["native:fast-float"],
+    "fmt": ["native:fmt"],
+    "glog": ["native:glog"],
+    "RCT-Folly": ["native:folly"],
+    "SocketRocket": ["native:socketrocket"],
+    "FBLazyVector": ["npm:react-native"],
+    "RCTDeprecation": ["npm:react-native"],
+    "RCTRequired": ["npm:react-native"],
+    "React-Core": ["npm:react-native"],
+    "React-RCTFabric": ["npm:react-native"],
+    "React-RCTRuntime": ["npm:react-native"],
+    "Yoga": ["npm:react-native"],
+    "ReactAppDependencyProvider": ["npm:react-native"],
+    "ReactCodegen": ["npm:react-native"]
+  }
+}

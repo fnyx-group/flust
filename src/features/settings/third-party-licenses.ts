@@ -1,18 +1,5 @@
-import notices from '@/features/settings/third-party-licenses.json';
+import type { ThirdPartyLibrary } from '@/features/settings/third-party-library';
 
-// The JavaScript packages in the bundle and the native code in the Android APK, with their
-// license texts. Generated from the release build by scripts/build-licenses.ts and committed, so
-// every change of a dependency shows in review (docs/decisions/0043-third-party-licenses.md).
-
-export type ThirdPartyLibrary = {
-  readonly name: string;
-  readonly version: string;
-  readonly license: string;
-  readonly text: string;
-};
-
-const texts: Readonly<Record<string, string>> = notices.texts;
-
-export const THIRD_PARTY_LIBRARIES: readonly ThirdPartyLibrary[] = notices.libraries.map(
-  (library) => ({ ...library, text: texts[library.text] ?? '' }),
-);
+// Platforms flust does not release, such as the web build, have no notices. iOS and Android have
+// their own third-party-licenses.ios.ts and third-party-licenses.android.ts.
+export const THIRD_PARTY_LIBRARIES: readonly ThirdPartyLibrary[] = [];

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { Shipped } from './notices.ts';
+import type { LockedPod } from './podfile-lock.ts';
 import { spdxOfPom, type PomLicense } from './spdx.ts';
 
 // What `pnpm licenses list --prod --json` prints: packages grouped by license, each with the
@@ -29,22 +30,33 @@ export type AndroidReport = {
 // that module's own license.
 export type Overrides = Record<string, { license?: string; text: string }>;
 
-// licenses/native.json: code compiled or copied into the APK without a Gradle module of its
-// own, which dependencies each native library holds, and which ones each notice file of the APK
-// belongs to. A component's version is read from a file of the repository, or is the version of
-// the dependency that bundles it.
+// Code compiled or copied into the app without a module or a pod of its own. Its version is read
+// from a file of the repository, is the version of the dependency that bundles it, or, on iOS,
+// the version of a pod in the Podfile.lock.
+type Components = Record<
+  string,
+  {
+    name: string;
+    license: string;
+    text: string;
+    version: { file: string; pattern: string } | { of: string } | { pod: string };
+  }
+>;
+
+// licenses/native.json: the components of the APK, which dependencies each native library holds,
+// and which ones each notice file of the APK belongs to.
 export type NativeConfig = {
-  components: Record<
-    string,
-    {
-      name: string;
-      license: string;
-      text: string;
-      version: { file: string; pattern: string } | { of: string };
-    }
-  >;
+  components: Components;
   libraries: Record<string, readonly string[]>;
   notices: Record<string, readonly string[]>;
+};
+
+// licenses/ios.json: the components of the iOS app, and what each pod holds when it does not come
+// from an npm package, or holds more than its package: a pod that CocoaPods downloads or that
+// pod install generates, and the code compiled into a pod of a package, such as SQLCipher.
+export type IosConfig = {
+  components: Components;
+  pods: Record<string, readonly string[]>;
 };
 
 // What the APK holds that the Gradle report cannot show: native libraries by file name, and
@@ -58,6 +70,19 @@ type Package = { name: string; version: string; license: string; dir: string };
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)([._-][a-z0-9]+)?(\.(md|txt|markdown))?$/i;
 
 const OVERRIDE_KEY = /^(npm:[^:]+|maven:[^:]+:[^:]+)$/;
+
+// How a platform says what its native code holds: the map, the name of the build in the problems,
+// and each kind of holder the build has, such as native libraries or pods, with what the map lists
+// for them.
+type Holdings = {
+  readonly config: string;
+  readonly build: string;
+  readonly kinds: readonly {
+    kind: string;
+    found: readonly string[];
+    listed: Record<string, readonly string[]>;
+  }[];
+};
 
 // A module of a package: the folder after the last node_modules of its path.
 const PACKAGE_SOURCE = /^((?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/@][^/]*)\//;
@@ -122,11 +147,62 @@ export class Collector {
       this.ownModule(project.dir) ? [] : this.packageAround(project.dir),
     );
     const known = new Map([...maven, ...projects].map((entry) => [entry.key, entry]));
-    return [...maven, ...projects, ...this.native(native, apk, known)];
+    const holdings: Holdings = {
+      config: 'licenses/native.json',
+      build: 'APK',
+      kinds: [
+        { kind: 'native library', found: apk.libraries, listed: native.libraries },
+        { kind: 'notice', found: apk.notices, listed: native.notices },
+      ],
+    };
+    return [
+      ...maven,
+      ...projects,
+      ...this.components(native.components, holdings, known, new Map()),
+    ];
   }
 
-  unusedOverrides(): string[] {
-    return Object.keys(this.overrides).filter((key) => !this.usedOverrides.has(key));
+  // The pods of the iOS app, from its Podfile.lock, whose paths are relative to the ios folder.
+  // A pod used in place from an npm package is that package, and flust's own pods are not
+  // third-party code. Every other pod must be in licenses/ios.json, which says what it holds: one
+  // that pod install writes, and one that CocoaPods downloads, even from a podspec of a package,
+  // since what it downloads can be another project's code. Such a pod still counts as its package.
+  ios(pods: readonly LockedPod[], config: IosConfig, iosDir: string): Shipped[] {
+    const packages: Shipped[] = [];
+    // The pods the map must cover, and those of packages that it lists for what else they hold.
+    const mapped: string[] = [];
+    for (const pod of pods) {
+      const location =
+        'path' in pod.source
+          ? pod.source.path
+          : 'podspec' in pod.source
+            ? pod.source.podspec
+            : null;
+      const dir = location === null ? null : path.resolve(iosDir, location);
+      if (dir !== null && this.ownModule(dir)) continue;
+      if (dir !== null && this.inNodeModules(dir)) {
+        packages.push(...this.packageAround(dir, 'iOS app'));
+        if ('path' in pod.source && !(pod.name in config.pods)) continue;
+      }
+      mapped.push(pod.name);
+    }
+    // Most React Native pods are the one react-native package.
+    const known = new Map(packages.map((entry) => [entry.key, entry]));
+    const holdings: Holdings = {
+      config: 'licenses/ios.json',
+      build: 'iOS app',
+      kinds: [{ kind: 'pod', found: mapped, listed: config.pods }],
+    };
+    const versions = new Map(pods.map((pod) => [pod.name, pod.version]));
+    return [...known.values(), ...this.components(config.components, holdings, known, versions)];
+  }
+
+  // The overrides of the given kinds, such as maven, that nothing used. An npm override may serve
+  // the other platform only: the test of the committed notices checks those.
+  unusedOverrides(kinds: readonly string[]): string[] {
+    return Object.keys(this.overrides).filter(
+      (key) => kinds.includes(key.split(':')[0] ?? '') && !this.usedOverrides.has(key),
+    );
   }
 
   private override(key: string) {
@@ -208,9 +284,9 @@ export class Collector {
     return file.split(path.sep).includes('node_modules');
   }
 
-  // Library projects, and the Maven modules Expo publishes inside its packages, come from the
-  // npm package around them.
-  private packageAround(start: string): Shipped[] {
+  // Library projects, the Maven modules Expo publishes inside its packages and the pods of its
+  // packages come from the npm package around them.
+  private packageAround(start: string, origin = 'APK'): Shipped[] {
     let current = fs.realpathSync(start);
     while (!fs.existsSync(path.join(current, 'package.json'))) {
       const parent = path.dirname(current);
@@ -220,46 +296,51 @@ export class Collector {
       }
       current = parent;
     }
-    return this.npm(current, 'APK');
+    return this.npm(current, origin);
   }
 
-  private native(native: NativeConfig, apk: ApkContents, known: Map<string, Shipped>): Shipped[] {
+  // The components that the native libraries, notice files or pods of the build hold. Each one the
+  // build holds must be listed, each one listed must be in the build, and each component must be
+  // held by one of them.
+  private components(
+    components: Components,
+    { config, build, kinds }: Holdings,
+    known: Map<string, Shipped>,
+    podVersions: ReadonlyMap<string, string>,
+  ): Shipped[] {
     const used = new Set<string>();
-    const holdings = [
-      { kind: 'native library', found: apk.libraries, listed: native.libraries },
-      { kind: 'notice', found: apk.notices, listed: native.notices },
-    ];
-    for (const { kind, found, listed } of holdings) {
+    for (const { kind, found, listed } of kinds) {
       for (const file of found) {
         const holds = listed[file];
         if (holds === undefined) {
-          this.problems.push(`${file}: ${kind} missing from licenses/native.json`);
+          this.problems.push(`${file}: ${kind} missing from ${config}`);
           continue;
         }
         for (const key of holds) {
           if (key.startsWith('native:')) used.add(key.slice('native:'.length));
           else if (!known.has(key))
-            this.problems.push(`${file}: holds ${key}, which the APK does not ship`);
+            this.problems.push(`${file}: holds ${key}, which the ${build} does not ship`);
         }
       }
       for (const file of Object.keys(listed)) {
-        if (!found.includes(file)) this.problems.push(`${file}: ${kind} listed but not in the APK`);
+        if (!found.includes(file))
+          this.problems.push(`${file}: ${kind} listed but not in the ${build}`);
       }
     }
-    for (const name of Object.keys(native.components)) {
-      if (!used.has(name)) this.problems.push(`native:${name}: nothing in the APK holds it`);
+    for (const name of Object.keys(components)) {
+      if (!used.has(name)) this.problems.push(`native:${name}: nothing in the ${build} holds it`);
     }
     return [...used].sort().flatMap((name) => {
-      const component = native.components[name];
+      const component = components[name];
       if (component === undefined) {
-        this.problems.push(`native:${name}: missing from the components of licenses/native.json`);
+        this.problems.push(`native:${name}: missing from the components of ${config}`);
         return [];
       }
       return [
         {
           key: `native:${name}`,
           name: component.name,
-          version: this.componentVersion(name, component.version, known),
+          version: this.componentVersion(name, component.version, known, podVersions),
           license: component.license,
           text: this.readText(component.text),
         },
@@ -269,13 +350,21 @@ export class Collector {
 
   private componentVersion(
     name: string,
-    version: NativeConfig['components'][string]['version'],
+    version: Components[string]['version'],
     known: Map<string, Shipped>,
+    podVersions: ReadonlyMap<string, string>,
   ): string {
     if ('of' in version) {
       const host = known.get(version.of);
       if (host === undefined) this.problems.push(`native:${name}: ${version.of} is not shipped`);
       return host === undefined ? '' : `${host.name} ${host.version}`;
+    }
+    if ('pod' in version) {
+      const found = podVersions.get(version.pod);
+      if (found === undefined) {
+        this.problems.push(`native:${name}: the pod ${version.pod} is not in the Podfile.lock`);
+      }
+      return found ?? '';
     }
     const source = fs.readFileSync(path.join(this.root, version.file), 'utf8');
     const found = new RegExp(version.pattern, 'm').exec(source)?.[1];

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regenerates src/features/settings/third-party-licenses.json from the release APK of the
+# Regenerates src/features/settings/third-party-licenses.android.json from the release APK of the
 # production prebuild: the Gradle release runtime classpath, the bundle's source map and the
 # APK's native libraries (docs/decisions/0043-third-party-licenses.md). With --check, fails when
 # the committed file differs instead of writing it. Build the APK first, as CI does:

@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { Collector, type AndroidReport, type NativeConfig, type PnpmLicenses } from './collect';
+import {
+  Collector,
+  type AndroidReport,
+  type IosConfig,
+  type NativeConfig,
+  type PnpmLicenses,
+} from './collect';
+import type { LockedPod } from './podfile-lock';
 
 const MIT = 'MIT License\n\nCopyright (c) 2024 A\n';
 
@@ -114,7 +121,7 @@ describe('the bundled packages', () => {
     expect(
       results.bundled(['/node_modules/.pnpm/bare@2.0.0/node_modules/bare/a.js'])[0]?.text,
     ).toBe(MIT);
-    expect(results.unusedOverrides()).toEqual(['npm:gone']);
+    expect(results.unusedOverrides(['npm'])).toEqual(['npm:gone']);
   });
 });
 
@@ -186,7 +193,7 @@ describe('the Android build', () => {
     expect(results.problems).toEqual([
       'maven:com.example: an override names one npm package or one Maven module',
     ]);
-    expect(results.unusedOverrides()).toEqual(['maven:com.example']);
+    expect(results.unusedOverrides(['maven'])).toEqual(['maven:com.example']);
   });
 
   it('read library projects and modules published inside a package from that package', () => {
@@ -274,5 +281,175 @@ describe('the Android build', () => {
       'x/NOTICE: notice missing from licenses/native.json',
       'native:unused: nothing in the APK holds it',
     ]);
+  });
+});
+
+describe('the iOS app', () => {
+  const NO_PODS: IosConfig = { components: {}, pods: {} };
+
+  function pod(name: string, source: LockedPod['source'], version = '1.0.0'): LockedPod {
+    return { name, version, source };
+  }
+
+  it('reads the pods of a package from that package, and leaves out flust own pods', () => {
+    const dir = install('expo-thing', '3.0.0', { LICENSE: MIT });
+    write('node_modules/.pnpm/expo-thing@3.0.0/node_modules/expo-thing/ios/Thing.podspec', '');
+    write('modules/flust-privacy/ios/FlustPrivacy.podspec', '');
+    const results = collector(
+      pnpm([{ name: 'expo-thing', version: '3.0.0', dir, license: 'MIT' }]),
+    );
+    const found = results.ios(
+      [
+        pod('Thing', {
+          path: '../node_modules/.pnpm/expo-thing@3.0.0/node_modules/expo-thing/ios',
+        }),
+        pod('FlustPrivacy', { path: '../modules/flust-privacy/ios' }),
+      ],
+      NO_PODS,
+      path.join(root, 'ios'),
+    );
+
+    expect(results.problems).toEqual([]);
+    expect(found).toEqual([
+      {
+        key: 'npm:expo-thing',
+        name: 'expo-thing',
+        version: '3.0.0',
+        license: 'MIT',
+        text: MIT.trim(),
+      },
+    ]);
+  });
+
+  it('report a pod of a package that is not a production dependency', () => {
+    install('dev-only', '1.0.0', { LICENSE: MIT });
+    const results = collector({});
+    results.ios(
+      [pod('DevOnly', { path: '../node_modules/.pnpm/dev-only@1.0.0/node_modules/dev-only' })],
+      NO_PODS,
+      path.join(root, 'ios'),
+    );
+
+    expect(results.problems).toEqual([
+      expect.stringContaining('shipped in the iOS app but not a production dependency'),
+    ]);
+  });
+
+  it('add what the map says the other pods hold, with versions from the Podfile.lock', () => {
+    const dir = install('react-native', '0.88.2', { LICENSE: MIT });
+    write('node_modules/.pnpm/react-native@0.88.2/node_modules/react-native/deps.podspec', '');
+    write('node_modules/.pnpm/react-native@0.88.2/node_modules/react-native/hermes.podspec', '');
+    write('vendor/sqlite3.c', '#define SQLITE_VERSION        "3.50.4"\n');
+    const config: IosConfig = {
+      components: {
+        folly: {
+          name: 'Folly',
+          license: 'Apache-2.0',
+          text: 'Apache-2.0.txt',
+          version: { pod: 'RCT-Folly' },
+        },
+        sqlite: {
+          name: 'SQLite',
+          license: 'blessing',
+          text: 'a.txt',
+          version: { file: 'vendor/sqlite3.c', pattern: '^#define SQLITE_VERSION\\s+"([0-9.]+)"' },
+        },
+        hermes: {
+          name: 'Hermes',
+          license: 'MIT',
+          text: 'a.txt',
+          version: { pod: 'hermes-engine' },
+        },
+      },
+      pods: {
+        'React-Core': ['native:sqlite'],
+        'RCT-Folly': ['native:folly'],
+        ReactNativeDependencies: ['npm:react-native', 'native:folly'],
+        'hermes-engine': ['native:hermes'],
+      },
+    };
+    const results = collector(
+      pnpm([{ name: 'react-native', version: '0.88.2', dir, license: 'MIT' }]),
+    );
+    const found = results.ios(
+      [
+        pod(
+          'React-Core',
+          { path: '../node_modules/.pnpm/react-native@0.88.2/node_modules/react-native/' },
+          '0.88.2',
+        ),
+        pod('RCT-Folly', { path: 'build/facades/RCT-Folly' }, '2024.11.18.00'),
+        pod(
+          'ReactNativeDependencies',
+          {
+            podspec:
+              '../node_modules/.pnpm/react-native@0.88.2/node_modules/react-native/deps.podspec',
+          },
+          '0.88.2',
+        ),
+        pod(
+          'hermes-engine',
+          {
+            podspec:
+              '../node_modules/.pnpm/react-native@0.88.2/node_modules/react-native/hermes.podspec',
+          },
+          '250829098.0.10',
+        ),
+      ],
+      config,
+      path.join(root, 'ios'),
+    );
+
+    expect(results.problems).toEqual([]);
+    expect(found.map((entry) => [entry.key, entry.version])).toEqual([
+      ['npm:react-native', '0.88.2'],
+      ['native:folly', '2024.11.18.00'],
+      ['native:hermes', '250829098.0.10'],
+      ['native:sqlite', '3.50.4'],
+    ]);
+  });
+
+  it('report pods the map does not cover, or covers without the app holding them', () => {
+    const config: IosConfig = {
+      components: {
+        unused: { name: 'U', license: 'MIT', text: 'a.txt', version: { pod: 'Gone' } },
+        held: { name: 'H', license: 'MIT', text: 'a.txt', version: { pod: 'Missing' } },
+      },
+      pods: { Gone: ['native:unused'], Downloaded: ['npm:not-shipped', 'native:held'] },
+    };
+    const results = collector({});
+    results.ios(
+      [
+        pod('Downloaded', { podspec: 'x.podspec' }),
+        pod('Trunk', { repository: true }),
+        pod('Generated', { path: 'build/generated/ios' }),
+      ],
+      config,
+      path.join(root, 'ios'),
+    );
+
+    expect(results.problems).toEqual([
+      'Downloaded: holds npm:not-shipped, which the iOS app does not ship',
+      'Trunk: pod missing from licenses/ios.json',
+      'Generated: pod missing from licenses/ios.json',
+      'Gone: pod listed but not in the iOS app',
+      'native:unused: nothing in the iOS app holds it',
+      'native:held: the pod Missing is not in the Podfile.lock',
+    ]);
+  });
+});
+
+describe('the overrides nothing used', () => {
+  it('are reported for the kinds the build reads', () => {
+    const results = collector(
+      {},
+      {
+        'npm:other-platform': { text: 'a.txt' },
+        'maven:g:gone': { text: 'a.txt' },
+      },
+    );
+
+    expect(results.unusedOverrides(['maven'])).toEqual(['maven:g:gone']);
+    expect(results.unusedOverrides([])).toEqual([]);
   });
 });
