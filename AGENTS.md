@@ -12,7 +12,7 @@ All user data stays on the device, encrypted. No accounts, no ads, no analytics,
 - Expo SDK 58, React Native, TypeScript (strict), Expo Router
 - pnpm
 - Native modules in Swift and Kotlin: local reminders on Android, screen privacy and the lock wait clock, the Android content filter, a local VPN that filters DNS (`modules/flust-filter`, [Content filter](docs/product/content-filter.md)), the encrypted video format on Android and the erase marker on both platforms (`modules/flust-video`, [0053](docs/decisions/0053-video-journal-encryption.md)), and the encrypted backup format on Android, with Argon2id from OpenSSL through a small C library, and the system's "save as" and "open" dialogs of the backup and the readable export, on Android and iOS (`modules/flust-backup`, [0054](docs/decisions/0054-encrypted-backup.md), [0055](docs/decisions/0055-readable-export.md))
-- Planned: the iOS content filter, with Screen Time in Swift
+- Planned: the iOS content filter, with Screen Time in Swift, and the encrypted backup on iOS, with Argon2id from the reference C code of the Password Hashing Competition, copied into `modules/flust-backup/ios` ([0062](docs/decisions/0062-ios-argon2id.md))
 
 ## Layout
 
