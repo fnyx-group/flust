@@ -351,9 +351,9 @@ A screen pushed over the tabs: the back button and "À propos" title, then, scro
 
 1. A card on the accent surface: the 64 point app icon, then "flust" (36/800), "Version 0.1.0" (row style, accent text) and "Par fnyx-group" (body, secondary text).
 2. Two lines, each with an icon tile: a teal lock with "Sans compte, sans pub, sans pistage.", and a gold code tile with the license (16/400, line height 24).
-3. A card with "Site web" (violet globe) and "Code source" (violet code), each with an external link icon instead of a chevron, then, on Android, "Licences" (grey document), which opens the licenses of the filter's lists, and "Rapport d'erreurs" (grey document), which opens the error report.
+3. A card with "Site web" (violet globe) and "Code source" (violet code), each with an external link icon instead of a chevron, then "Licences" (grey document), which opens the licenses of the filter's lists and of the app's libraries, and "Rapport d'erreurs" (grey document), which opens the error report.
 
-The Licenses screen shows the back button and "Licences" title, a line saying where the lists come from, then for each source a section label with its name and license, such as "ShadowWhisperer, Unlicense" (accent text), over a card (surface color, radius 22, padding 20) holding the license text (12/400, secondary text), selectable.
+The Licenses screen shows the back button and "Licences" title, a line saying these are the projects flust is built on, then its groups under section labels (accent text): on Android, "Listes du filtre", the sources of the filter's lists, and on both platforms "Bibliothèques de l'app", the libraries that platform's app ships. Each row is a card (surface color, radius 22) with the name (row style), its version and license or the license alone, such as "ShadowWhisperer" over "Unlicense" (caption, secondary text), and a plus that shows the license text under it (caption, secondary text), selectable, and becomes a minus that hides it.
 
 The links open outside flust, in the browser or the app that handles the address, and screen readers announce them as links, with the address in their hint.
 

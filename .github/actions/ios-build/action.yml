@@ -1,7 +1,9 @@
 name: iOS release build
 description: >
   The production Release build for the simulator, without signing, through
-  scripts/check-ios-pods.sh and scripts/check-ios-release.sh. Expects the repository checked out on macOS. Uploads nothing.
+  scripts/check-ios-pods.sh and scripts/check-ios-release.sh, and the third-party notices checked
+  against it with scripts/update-ios-licenses.sh. Expects the repository checked out on macOS.
+  Uploads only the notices the build ships, as the ios-licenses artifact.
 
 runs:
   using: composite
@@ -29,7 +31,8 @@ runs:
       run: scripts/check-ios-pods.sh ios/Podfile.lock
 
     # Release for the simulator needs no signing, and bundles the JavaScript as a store build
-    # does. The runner's architecture only.
+    # does. The runner's architecture only. The bundling step writes the source map that the
+    # notices are read from, outside the app.
     - name: xcodebuild
       shell: bash
       working-directory: ios
@@ -42,7 +45,23 @@ runs:
           -destination 'generic/platform=iOS Simulator' \
           -derivedDataPath "$RUNNER_TEMP/derived-data" \
           ARCHS=arm64 \
-          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_ALLOWED=NO \
+          SOURCEMAP_FILE="$PWD/build/main.jsbundle.map"
 
     - shell: bash
       run: scripts/check-ios-release.sh "$RUNNER_TEMP/derived-data/Build/Products/Release-iphonesimulator/flust.app"
+
+    # The notices of the Licenses screen must match what this build ships, every dependency under
+    # an allowed license with its text (docs/decisions/0043-third-party-licenses.md). What it ships
+    # is kept, a text file and not the build, so that the iOS file can be committed without a Mac.
+    - name: Licenses
+      shell: bash
+      run: scripts/update-ios-licenses.sh --check --output "$RUNNER_TEMP/ios-licenses/third-party-licenses.ios.json"
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: ios-licenses
+        path: ${{ runner.temp }}/ios-licenses/third-party-licenses.ios.json
+        if-no-files-found: ignore
+        retention-days: 7

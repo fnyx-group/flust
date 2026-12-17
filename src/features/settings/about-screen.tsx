@@ -101,14 +101,12 @@ export function AboutScreen() {
             accessibilityHint={t('about.linkHint', { address: displayUrl(SUPPORT_URL) })}
             onPress={() => open(SUPPORT_URL)}
           />
-          {/* The notices list what the Android build ships; the iPhone's come with lot 3. */}
-          {Platform.OS === 'android' && (
-            <NavRow
-              label={t('about.licenses')}
-              icon={{ icon: DocumentIcon, color: colors.textSecondary }}
-              onPress={() => router.push('/licenses')}
-            />
-          )}
+          {/* Each platform lists what its own release build ships (docs/decisions/0043-third-party-licenses.md). */}
+          <NavRow
+            label={t('about.licenses')}
+            icon={{ icon: DocumentIcon, color: colors.textSecondary }}
+            onPress={() => router.push('/licenses')}
+          />
           <NavRow
             label={t('about.errorReport')}
             icon={{ icon: DocumentIcon, color: colors.textSecondary }}

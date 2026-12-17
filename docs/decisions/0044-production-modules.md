@@ -26,4 +26,4 @@ Until then, the production iPhone build linked the same eight modules, 35 Expo m
 - The same plugin, in the production variant only, gives the Podfile's `use_expo_modules!` the list as `exclude`, which expo-modules-autolinking reads like the Gradle one. It fails the prebuild when the Podfile does not call `use_expo_modules!` exactly once without options.
 - `scripts/check-ios-pods.sh` fails on a `Podfile.lock` that holds any of their pods, by the names their podspecs give: `expo-dev-client`, `expo-dev-launcher`, `expo-dev-menu`, `expo-dev-menu-interface`, `EXManifests`, `EXJSONUtils`, `EXUpdatesInterface` and `ExpoDomWebView`. The `ios-build` job runs it after `pod install`. A Jest test keeps its list in step with the plugin's, read from the podspecs.
 - `scripts/check-ios-release.sh` also fails on a built app that ships `EXDevLauncher.bundle` or `EXDevMenu.bundle`, the resources of the development client.
-- The Licenses screen of the iPhone, still to come, will list what the production pods hold.
+- The Licenses screen of the iPhone lists what the production pods hold ([0043](0043-third-party-licenses.md#update-2026-12-17-the-iphone)).

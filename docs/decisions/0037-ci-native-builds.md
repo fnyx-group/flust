@@ -14,7 +14,7 @@ CI checked the JavaScript and the Kotlin JVM tests only. The production APK was 
   - Job names are static: a skipped job shows its `name` expression unevaluated.
   - The concurrency group holds the platform and the ref: a new run cancels the previous one of the same platform on the same branch only.
   - The build steps live in the composite actions `.github/actions/android-release` and `.github/actions/ios-build`, which share `.github/actions/setup-js`. The jobs keep their runner, timeout and permissions, and check out the repository, which the local actions need. Dependabot updates the actions pinned in them too.
-  - No build is uploaded as an artifact: the repository is public, and a debug-signed APK must not circulate.
+  - No build is uploaded as an artifact: the repository is public, and a debug-signed APK must not circulate. The one artifact is a text file, the iOS third-party notices that `ios-build` generates ([0043](0043-third-party-licenses.md#update-2026-12-17-the-iphone)).
 - `ci.yml` adds:
   - `secrets`: gitleaks on the commits of a pull request, and on the full history on `main`. The gitleaks action needs a paid license for organizations, so the release binary is downloaded and checked against a SHA-256 written in the workflow.
   - `shellcheck` on `scripts/*.sh`.

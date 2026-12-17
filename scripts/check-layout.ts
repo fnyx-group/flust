@@ -49,7 +49,7 @@ const screen: Screen = {
 // The names on the licenses screen: one long project name has nowhere else to wrap.
 const libraries = JSON.parse(
   fs.readFileSync(
-    path.join(import.meta.dirname, '../src/features/settings/third-party-licenses.json'),
+    path.join(import.meta.dirname, '../src/features/settings/third-party-licenses.android.json'),
     'utf8',
   ),
 ) as { libraries: { name: string }[] };
