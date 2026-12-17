@@ -16,6 +16,9 @@ type ConfirmSheetProps = {
   onCancel: () => void;
   // The confirmation deletes something, so it reads in the danger color.
   destructive?: boolean;
+  // Once the sheet is gone from the screen, on iOS only, where a system dialog cannot show over a
+  // sheet still closing.
+  onDismissed?: () => void;
 };
 
 // Built like OptionSheet: a fade, a backdrop that cancels, and the escape gesture. Cancelling is
@@ -32,11 +35,18 @@ export function ConfirmSheet({
   onConfirm,
   onCancel,
   destructive = false,
+  onDismissed,
 }: ConfirmSheetProps) {
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
   return (
-    <Modal visible={visible && !hidden} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal
+      visible={visible && !hidden}
+      transparent
+      animationType="fade"
+      onRequestClose={onCancel}
+      onDismiss={onDismissed}
+    >
       <View style={[styles.container, { paddingTop: insets.top + spacing.screen }]}>
         <Pressable
           accessible={false}

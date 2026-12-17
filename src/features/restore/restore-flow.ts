@@ -1,5 +1,6 @@
 import type { RestoreError } from '@/data/restore-database';
 import type { Result } from '@/domain/result';
+import { codeOf } from '@/data/native/native-error';
 
 export type PickOutcome =
   | { readonly kind: 'picked'; readonly file: Uint8Array }
@@ -82,9 +83,4 @@ export async function restoreFromFile(
   } finally {
     plain.fill(0);
   }
-}
-
-function codeOf(error: unknown): string | null {
-  if (typeof error !== 'object' || error === null || !('code' in error)) return null;
-  return typeof error.code === 'string' ? error.code : null;
 }

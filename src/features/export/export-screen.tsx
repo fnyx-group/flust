@@ -1,9 +1,9 @@
-import { Redirect, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { backupNative } from '@/data/native/backup-native';
+import { fileDialogs } from '@/data/native/file-dialogs';
 import { exportFileName } from '@/domain/backup';
 import { confirmOwner } from '@/features/backup/backup-flow';
 import { makeExport, type ExportOutcome } from '@/features/export/export-flow';
@@ -28,9 +28,13 @@ const NOTICES = {
   'not-confirmed': 'export.notConfirmed',
   'read-failed': 'export.readFailed',
   failed: 'export.failed',
+  'left-unchecked': 'export.leftUnchecked',
 } as const;
 
 type Saved = { readonly fileName: string | null };
+
+// Far longer than the sheet's fade.
+const SHEET_GONE_MS = 1500;
 
 // The export is the one copy flust makes in clear, so the screen says first what that means, a
 // sheet asks once more, then the app lock, when on, asks before the system's "save as" dialog
@@ -41,6 +45,8 @@ export function ExportScreen() {
   const storage = useStorage();
   const lock = useLock();
   const [confirming, setConfirming] = useState(false);
+  const saveOnDismiss = useRef(false);
+  const sheetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [saved, setSaved] = useState<Saved | null>(null);
@@ -54,12 +60,41 @@ export function ExportScreen() {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      if (sheetTimer.current !== null) clearTimeout(sheetTimer.current);
     };
   }, []);
 
+  // Started once only, by the sheet's dismissal, unless the time it takes at most ran out first.
+  function saveAfterSheet() {
+    stopSheetTimer();
+    if (!saveOnDismiss.current || !mounted.current) return;
+    saveOnDismiss.current = false;
+    void save();
+  }
+
+  // Nothing was written: the screen says the export failed, and the person can try again.
+  function giveUpOnSheet() {
+    sheetTimer.current = null;
+    if (!saveOnDismiss.current || !mounted.current) return;
+    saveOnDismiss.current = false;
+    setSaving(false);
+    say('failed');
+  }
+
+  // Each confirmation has its own wait for its sheet: an older one never ends a newer one.
+  function stopSheetTimer() {
+    if (sheetTimer.current !== null) clearTimeout(sheetTimer.current);
+    sheetTimer.current = null;
+  }
+
+  // The live region reads the notice on Android only: iOS announces it.
+  function say(next: Exclude<Notice, null>) {
+    setNotice(next);
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
+  }
+
   async function save() {
-    const native = backupNative;
-    if (native === null || started.current) return;
+    if (started.current) return;
     started.current = true;
     setSaving(true);
     setNotice(null);
@@ -78,22 +113,20 @@ export function ExportScreen() {
           }),
         read: () => storage.backup.read(Date.now()),
         document: { t, language: i18n.resolvedLanguage ?? i18n.language, offsetAt: deviceOffsetAt },
-        saveAs: (name, file) => lock.withSystemScreen(() => native.saveAs(name, file, 'export')),
+        saveAs: (name, file) =>
+          lock.withSystemScreen(() => fileDialogs.saveAs(name, file, 'export')),
         fileName: () => exportFileName(new Date()),
       });
       if (!mounted.current) return;
       if (outcome.kind === 'saved') setSaved({ fileName: outcome.fileName });
-      else if (outcome.kind !== 'cancelled') setNotice(outcome.kind);
+      else if (outcome.kind !== 'cancelled') say(outcome.kind);
     } catch {
-      if (mounted.current) setNotice('failed');
+      if (mounted.current) say('failed');
     } finally {
       started.current = false;
       if (mounted.current) setSaving(false);
     }
   }
-
-  // Where there is no save dialog yet, iOS for now, no link opens a screen that cannot save.
-  if (backupNative === null) return <Redirect href="/settings" />;
 
   if (saved !== null) {
     const where =
@@ -146,8 +179,18 @@ export function ExportScreen() {
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false);
-          void save();
+          // iOS shows its dialog only once the sheet is gone, so the save starts then. Until it
+          // does, the screen already counts as saving: its buttons and going back wait.
+          if (Platform.OS === 'ios') {
+            saveOnDismiss.current = true;
+            setSaving(true);
+            // Should the sheet never say it is gone, the screen says the export failed rather than
+            // show the dialog over a sheet still there: the person can try again.
+            stopSheetTimer();
+            sheetTimer.current = setTimeout(giveUpOnSheet, SHEET_GONE_MS);
+          } else void save();
         }}
+        onDismissed={saveAfterSheet}
       />
     </Screen>
   );

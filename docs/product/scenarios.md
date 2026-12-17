@@ -142,17 +142,18 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Export
 
-| Case                      | Expected behavior                                                                                                                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Before anything is read   | The screen says the file is not encrypted, that the chosen folder may sync to a cloud and that flust can neither protect nor delete it. A sheet asks once more.  |
-| App lock on               | The phone asks to unlock before anything is read. Cancelled or failed, nothing is read or written, and the screen says nothing was exported.                     |
-| Save dialog closed        | The screen comes back as it was. No file was created.                                                                                                            |
-| A file has the same name  | The system numbers the new file, and the screen gives the name it got.                                                                                           |
-| Data cannot be read       | No dialog opens and nothing is written. The screen says the data could not be read.                                                                              |
-| Writing fails             | The file is read back after the write. When the write fails or the file differs, it is deleted, and the screen suggests trying again or choosing another folder. |
-| A value flust cannot read | Kept in the file as stored, never dropped.                                                                                                                       |
-| Erase everything          | The exported file stays where it was saved: flust cannot reach it.                                                                                               |
-| iPhone                    | No export yet, so the settings show no row for it.                                                                                                               |
+| Case                      | Expected behavior                                                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Before anything is read   | The screen says the file is not encrypted, that the chosen folder may sync to a cloud and that flust can neither protect nor delete it. A sheet asks once more.                                                    |
+| App lock on               | The phone asks to unlock before anything is read. Cancelled or failed, nothing is read or written, and the screen says nothing was exported.                                                                       |
+| Save dialog closed        | The screen comes back as it was. No file was created.                                                                                                                                                              |
+| A file has the same name  | The system numbers the new file, and the screen gives the name it got.                                                                                                                                             |
+| Data cannot be read       | No dialog opens and nothing is written. The screen says the data could not be read.                                                                                                                                |
+| Writing fails             | The file is read back after the write. When the write fails or the file differs, it is deleted, and the screen suggests trying again or choosing another folder.                                                   |
+| A value flust cannot read | Kept in the file as stored, never dropped.                                                                                                                                                                         |
+| Erase everything          | The exported file stays where it was saved: flust cannot reach it.                                                                                                                                                 |
+| iPhone                    | The system's export dialog copies a temporary copy of the file, readable only while the phone is unlocked when it has a passcode, and deleted however the save ends. The dialog shows once the last sheet is gone. |
+| Not checked, on iPhone    | When the saved file cannot be read back, or differs, flust leaves it, since it deletes nothing outside its own folders on iPhone, and the screen says it may still be in the folder, in clear.                     |
 
 ## Statistics
 

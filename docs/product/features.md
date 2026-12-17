@@ -193,7 +193,7 @@ After Free soul, every additional 365 total clean days adds a seal to the rank: 
 
 On Android, the backup is in the settings. It saves the encrypted file where the person chooses, with the system's "save as" dialog. The restore opens a backup with the system's "open" dialog, from the welcome screen or the settings, and replaces all the data once the file and its content are checked. iOS waits for its own Argon2id.
 
-The export is a readable copy, not encrypted, that the person asks for: one JSON file with the journey, lapses, urges, check-ins, journal, ranks, reasons, risk moments and plans, its dates in local time and the choices written out in the app's language. A warning comes first: anyone who can open the file can read it, and the chosen folder may sync to a cloud. A sheet asks once more, then the app lock when it is on. On Android, it is in the settings and saves with the system's "save as" dialog, like the backup ([0055](../decisions/0055-readable-export.md)).
+The export is a readable copy, not encrypted, that the person asks for: one JSON file with the journey, lapses, urges, check-ins, journal, ranks, reasons, risk moments and plans, its dates in local time and the choices written out in the app's language. A warning comes first: anyone who can open the file can read it, and the chosen folder may sync to a cloud. A sheet asks once more, then the app lock when it is on. It is in the settings and saves with the system's "save as" dialog, like the backup on Android. On iOS, the system's export dialog copies a temporary copy of the file, deleted once saved ([0055](../decisions/0055-readable-export.md#update-2026-12-15-the-export-on-ios)).
 
 ### Help resources
 

@@ -1,5 +1,8 @@
 {
-  "platforms": ["android"],
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["FlustBackupModule"]
+  },
   "android": {
     "modules": ["org.fnyxgroup.flust.backup.FlustBackupModule"]
   }

@@ -1,5 +1,6 @@
 import type { BackupSnapshot } from '@/data/backup-repository';
 import type { SaveOutcome } from '@/data/native/backup-native-types';
+import { codeOf } from '@/data/native/native-error';
 import type { Result } from '@/domain/result';
 import { buildExport, encodeExport, type ExportDeps } from '@/features/export/export-document';
 
@@ -13,7 +14,10 @@ export type ExportOutcome =
   // The data could not be read: no dialog opened, and nothing was written.
   | { readonly kind: 'read-failed' }
   // The file could not be written as it should: it has been deleted.
-  | { readonly kind: 'failed' };
+  | { readonly kind: 'failed' }
+  // The saved file could not be read back as written, on iOS: it may still be in the chosen folder,
+  // in clear.
+  | { readonly kind: 'left-unchecked' };
 
 export type ExportFlowDeps = {
   confirmOwner(): Promise<boolean>;
@@ -40,8 +44,8 @@ export async function makeExport(deps: ExportFlowDeps): Promise<ExportOutcome> {
   try {
     const saved = await deps.saveAs(deps.fileName(), file);
     return saved.saved ? { kind: 'saved', fileName: saved.name } : { kind: 'cancelled' };
-  } catch {
-    return { kind: 'failed' };
+  } catch (error) {
+    return codeOf(error) === 'left-unchecked' ? { kind: 'left-unchecked' } : { kind: 'failed' };
   } finally {
     file.fill(0);
   }
