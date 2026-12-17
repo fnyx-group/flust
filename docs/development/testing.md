@@ -11,10 +11,10 @@ CI runs it with coverage right after the typecheck. Network access fails any tes
 
 ## CI
 
-Three workflows run on pull requests and on `main`, and a fourth every week. Each job has a timeout and only the permissions it needs.
+Three workflows run on pull requests and on `main`, and two more every week. Each job has a timeout and only the permissions it needs.
 
 - `ci.yml`:
-  - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)) and commitlint.
+  - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)), the Argon2id vectors of the iPhone backup, built with the runner's C compiler (`scripts/argon2-ios-check.sh`, see [Network](#network)), and commitlint.
   - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle scripts that pick the release signing key and replace OpenSSL.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
   - `shellcheck`: `scripts/*.sh`.
@@ -25,6 +25,7 @@ Three workflows run on pull requests and on `main`, and a fourth every week. Eac
   - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. It builds OpenSSL first, without a cache. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
   - `ios-build`, for `ios` or `both`: a production Release build for the simulator, without signing. `scripts/check-ios-pods.sh` checks its `Podfile.lock` for the development modules ([0044](../decisions/0044-production-modules.md)), `scripts/check-ios-release.sh` checks the built app, and `scripts/update-ios-licenses.sh --check` checks the iOS third-party notices against its pods and the source map of its bundle, then the job uploads what the build ships as the `ios-licenses` artifact ([0043](../decisions/0043-third-party-licenses.md#update-2026-12-17-the-iphone)). It is the only place the Swift code of `modules/` compiles before an EAS build.
 - `openssl.yml`, every week: fails when OpenSSL 3.5 has a newer release than the pinned one, or when its replacement must be chosen ([0058](../decisions/0058-openssl-build.md)).
+- `argon2.yml`, every week: fails when the reference Argon2 code copied for iOS has moved upstream, or has a security advisory on GitHub or a vulnerability on OSV not read yet ([0062](../decisions/0062-ios-argon2id.md), [Release](release.md#argon2id-on-ios)).
 
 ## Network
 
@@ -55,7 +56,13 @@ The backup tests cover the same changes to a backup file, a wrong passphrase, a 
 
     scripts/argon2-check.sh
 
-It builds a small program with the NDK, against the `libcrypto.so` of `.openssl/`, pushes it to `/data/local/tmp` and runs it, then removes it. It checks the Argon2id vectors of RFC 9106 and the first key of the backup vectors, then times five derivations of a backup key. With more than one device, `ANDROID_SERIAL` names the one to use.
+It builds a small program with the NDK, against the `libcrypto.so` of `.openssl/`, pushes it to `/data/local/tmp` and runs it, then removes it. It checks the Argon2id vectors of RFC 9106, the one without a password, and both keys of the backup vectors, the second from the NFC bytes of its passphrase, then times five derivations of a backup key. With more than one device, `ANDROID_SERIAL` names the one to use.
+
+On iOS, the same program is built against the reference Argon2 code copied into `modules/flust-backup/ios/argon2/` and flust's function around it, with the C compiler of the machine, and run there. The `checks` job runs it on Linux; it runs on macOS too ([0062](../decisions/0062-ios-argon2id.md)):
+
+    scripts/argon2-ios-check.sh
+
+`scripts/argon2.test.ts` fails when a file of the copy differs from its pinned SHA-256, is missing or is not on the list, and when the declaration of `flust_argon2id` differs between the iOS and Android headers. Running the vectors on an iOS simulator waits for an XCTest job.
 
 ## What to test
 

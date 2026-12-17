@@ -17,12 +17,13 @@ The checks before each store release, in order. A release that fails one is not 
 
    The weekly `openssl.yml` job must also be green, or run by hand: the check compares the build with the pinned OpenSSL, not with the newest one.
 
-5. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
-6. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
-7. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
-8. If the video journal is built, the privacy policy covers it ([Privacy policy](#privacy-policy)).
-9. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
-10. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
+5. The reference Argon2 code that the iPhone build compiles in has no known flaw: the weekly `argon2.yml` job is green, or run by hand, and the CVE list has no record for it that 0062 does not already answer. Search [cve.org](https://www.cve.org/CVERecord/SearchResults?query=phc-winner-argon2) for `phc-winner-argon2`, then for `argon2`, and read each record that names the reference code ([Argon2id on iOS](#argon2id-on-ios)).
+6. Every help number was checked against its official sources within the last 400 days, which the review test enforces. Check them again every year ([0027](../decisions/0027-offline-help-resources.md)).
+7. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
+8. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
+9. If the video journal is built, the privacy policy covers it ([Privacy policy](#privacy-policy)).
+10. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
+11. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
 
 ## Native builds
 
@@ -64,9 +65,9 @@ flust encrypts what it keeps, with standard algorithms only, none of its own:
 - The error log, on both platforms: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under its own random 256-bit key, kept like the database key. The cipher is Android's, or Apple's CryptoKit ([0029](../decisions/0029-local-error-log.md)).
 - On Android, the filter's settings: AES-256-GCM with a 96-bit nonce and a 128-bit tag, under a key of their own in the Android Keystore (`FilterConfigStore.kt`).
 - On Android, the lookups sent to the resolvers: DNS over TLS through Android's TLS, version 1.2 or 1.3 only, with Android's default cipher suites. Only the certificate authorities that ship with Android are trusted, never those added by the user. The certificate must name the resolver. No certificate is pinned (`ResolverTransport.kt`, `SystemTrust.kt`).
-- From V0.3, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), which uses BLAKE2b, by OpenSSL's `libcrypto.so` on Android and on iOS by the reference C code of the Password Hashing Competition (`P-H-C/phc-winner-argon2`, at a pinned commit), compiled into the app; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md), [0062](../decisions/0062-ios-argon2id.md)).
+- From V0.3, the backup: a 256-bit key derived from a passphrase with Argon2id (version 1.3, 64 MiB, 3 passes, 4 lanes, 16-byte salt), which uses BLAKE2b, by OpenSSL's `libcrypto.so` on Android and on iOS by the reference C code of the Password Hashing Competition (`P-H-C/phc-winner-argon2`, at the commit of `scripts/argon2.sh`), copied unchanged into `modules/flust-backup/ios/argon2/` and compiled into the app; then AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, by Android's cipher or CryptoKit's ([0054](../decisions/0054-encrypted-backup.md), [0062](../decisions/0062-ios-argon2id.md)).
 - Random numbers come from the system, with one exception: on Android, SQLCipher's IVs and salt come from OpenSSL's random generator.
-- On iOS, everything above is Apple's until V0.3: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. From V0.3, the Argon2id code is not: it is the reference code of 0062, which flust copies and maintains.
+- On iOS, everything above is Apple's until V0.3: CommonCrypto, CryptoKit, the Keychain and `SecRandomCopyBytes`. From V0.3, the Argon2id code is not: it is the reference code of 0062, which flust copies and maintains. The copy is in the repository since 17 December 2026, built into the `FlustBackup` pod, though no screen of the iPhone app calls it yet ([Argon2id on iOS](#argon2id-on-ios)).
 - The iOS filter adds no cryptography of our own. [0057](../decisions/0057-ios-content-filter.md#storage-and-cryptography) lists what would change that.
 
 Also in the app, but protecting no data:
@@ -227,6 +228,31 @@ To move to a new 3.5 release:
 6. CI builds it again and must find the same hash.
 
 When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION` and start at step 3.
+
+## Argon2id on iOS
+
+The iPhone backup derives its key with the reference Argon2 code, copied unchanged into `modules/flust-backup/ios/argon2/` ([0062](../decisions/0062-ios-argon2id.md)). `scripts/argon2.sh` holds the repository, the commit and the list of files copied, and `modules/flust-backup/ios/argon2.sha256` the SHA-256 of each one: `pnpm test` fails when a file differs, is missing or is not on the list. flust's function, `modules/flust-backup/ios/argon2id.c`, calls it, and the `FlustBackup` pod builds both, on one thread.
+
+To check the copy and the function against the vectors, with the C compiler of the machine, on Linux or macOS, as the `checks` job of CI does:
+
+    scripts/argon2-ios-check.sh
+
+`CC` names another compiler. It exits with 1 when a vector fails, and with 2 when the copy differs from its hashes or does not build.
+
+The weekly `argon2.yml` job, through `scripts/check-argon2-upstream.sh`, fails when the default branch of `P-H-C/phc-winner-argon2` moves past the copied commit, when GitHub lists a security advisory for the repository, or when OSV lists a vulnerability for the commit. To run it locally, with gh, curl and jq:
+
+    scripts/check-argon2-upstream.sh
+
+When it fails, or when the CVE list names the reference code (step 5 of the release):
+
+1. Read the change, the advisory or the record. A flaw rated high or critical: the work starts the same day, and the fix ships in the next few days. A lower one: read within a week, shipped in the next release, or sooner if it touches the derivation that the backup uses.
+2. To take a new commit, copy it, which writes the files, their hashes and the commit. The script needs gh and curl, and refuses a commit that is not on the default branch of the repository, since GitHub also serves the commits of its forks at the repository's URLs:
+
+       scripts/update-argon2.sh <commit>
+
+   Review every line of the diff of `modules/flust-backup/ios/argon2/`, run `scripts/argon2-ios-check.sh`, then an `ios` run of the native builds, whose notices name the new commit ([Local iOS build](#local-ios-build)). The backup's keys must not change.
+
+3. An advisory or a vulnerability that needs no new commit, or that is already answered, is recorded in 0062 with what was decided, and its id added to `ARGON2_READ_ADVISORIES` in `scripts/argon2.sh`, so that the job fails only on new ones.
 
 ## Privacy policy
 

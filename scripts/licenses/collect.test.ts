@@ -321,6 +321,56 @@ describe('the iOS app', () => {
     ]);
   });
 
+  it('add the code of others copied into a flust pod, with its own license file', () => {
+    write('modules/flust-backup/ios/FlustBackup.podspec', '');
+    write('modules/flust-backup/ios/argon2/LICENSE', 'Argon2 reference source code package\n');
+    write('scripts/argon2.sh', 'ARGON2_COMMIT=f57e61e19229e23c4445b85494dbf7c07de721cb\n');
+    const config: IosConfig = {
+      components: {
+        argon2: {
+          name: 'phc-winner-argon2',
+          license: 'CC0-1.0 OR Apache-2.0',
+          text: { file: 'modules/flust-backup/ios/argon2/LICENSE' },
+          version: { file: 'scripts/argon2.sh', pattern: '^ARGON2_COMMIT=([0-9a-f]{40})$' },
+        },
+      },
+      pods: { FlustBackup: ['native:argon2'] },
+    };
+    const results = collector({});
+    const found = results.ios(
+      [pod('FlustBackup', { path: '../modules/flust-backup/ios' })],
+      config,
+      path.join(root, 'ios'),
+    );
+
+    expect(results.problems).toEqual([]);
+    expect(found).toEqual([
+      {
+        key: 'native:argon2',
+        name: 'phc-winner-argon2',
+        version: 'f57e61e19229e23c4445b85494dbf7c07de721cb',
+        license: 'CC0-1.0 OR Apache-2.0',
+        text: 'Argon2 reference source code package\n',
+      },
+    ]);
+  });
+
+  it('report a flust pod that holds the code of others without an entry', () => {
+    write('modules/flust-backup/ios/FlustBackup.podspec', '');
+    write('modules/flust-backup/ios/argon2/LICENSE', 'Argon2 reference source code package\n');
+    const results = collector({});
+    const found = results.ios(
+      [pod('FlustBackup', { path: '../modules/flust-backup/ios' })],
+      NO_PODS,
+      path.join(root, 'ios'),
+    );
+
+    expect(found).toEqual([]);
+    expect(results.problems).toEqual([
+      `FlustBackup: flust pod with ${path.join('argon2', 'LICENSE')}, code of others missing from licenses/ios.json`,
+    ]);
+  });
+
   it('report a pod of a package that is not a production dependency', () => {
     install('dev-only', '1.0.0', { LICENSE: MIT });
     const results = collector({});

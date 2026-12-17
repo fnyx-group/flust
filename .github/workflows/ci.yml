@@ -46,6 +46,10 @@ jobs:
 
       - run: pnpm check:docs
 
+      # The reference Argon2id that the iOS backup compiles in, built with the runner's C compiler
+      # and checked against the test vectors (docs/decisions/0062-ios-argon2id.md).
+      - run: scripts/argon2-ios-check.sh
+
       - name: commitlint
         if: github.event_name == 'pull_request'
         env:

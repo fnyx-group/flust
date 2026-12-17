@@ -36,6 +36,6 @@ Neither platform has such a function that suits flust. Android offers PBKDF2 wit
 
 ## Update, 2026-12-17: Argon2id on iOS
 
-- On iOS, Argon2id will be the reference code of the Password Hashing Competition, `P-H-C/phc-winner-argon2`, at a pinned commit, copied into `modules/flust-backup/ios` and built on one thread with the parameters above ([0062](0062-ios-argon2id.md)). It is the code first chosen for both platforms and set aside above: Android keeps OpenSSL's, and iOS, which has no OpenSSL, needs a copy all the same.
+- On iOS, Argon2id is the reference code of the Password Hashing Competition, `P-H-C/phc-winner-argon2`, at a pinned commit, copied into `modules/flust-backup/ios/argon2` and built on one thread with the parameters above ([0062](0062-ios-argon2id.md)). It is the code first chosen for both platforms and set aside above: Android keeps OpenSSL's, and iOS, which has no OpenSSL, needs a copy all the same.
 - libsodium stays rejected on iOS too, for a further reason: its `crypto_pwhash` fixes the parallelism to 1 lane, so it cannot give the keys of version 1.
-- The copy, the backup on iOS and its vectors come in a later change.
+- The copy and its vectors came on 17 December 2026 ([0062](0062-ios-argon2id.md#update-2026-12-17-the-copy)). The backup on iOS comes in a later change.

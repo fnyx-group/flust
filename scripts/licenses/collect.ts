@@ -30,15 +30,16 @@ export type AndroidReport = {
 // that module's own license.
 export type Overrides = Record<string, { license?: string; text: string }>;
 
-// Code compiled or copied into the app without a module or a pod of its own. Its version is read
-// from a file of the repository, is the version of the dependency that bundles it, or, on iOS,
-// the version of a pod in the Podfile.lock.
+// Code compiled or copied into the app without a module or a pod of its own. Its text is a file of
+// licenses/texts, or a file of the repository, such as the LICENSE of code copied into a flust pod.
+// Its version is read from a file of the repository, is the version of the dependency that bundles
+// it, or, on iOS, the version of a pod in the Podfile.lock.
 type Components = Record<
   string,
   {
     name: string;
     license: string;
-    text: string;
+    text: string | { file: string };
     version: { file: string; pattern: string } | { of: string } | { pod: string };
   }
 >;
@@ -53,7 +54,8 @@ export type NativeConfig = {
 
 // licenses/ios.json: the components of the iOS app, and what each pod holds when it does not come
 // from an npm package, or holds more than its package: a pod that CocoaPods downloads or that
-// pod install generates, and the code compiled into a pod of a package, such as SQLCipher.
+// pod install generates, the code compiled into a pod of a package, such as SQLCipher, and the
+// code of others copied into a flust pod, such as the reference Argon2 code in FlustBackup.
 export type IosConfig = {
   components: Components;
   pods: Record<string, readonly string[]>;
@@ -164,9 +166,11 @@ export class Collector {
 
   // The pods of the iOS app, from its Podfile.lock, whose paths are relative to the ios folder.
   // A pod used in place from an npm package is that package, and flust's own pods are not
-  // third-party code. Every other pod must be in licenses/ios.json, which says what it holds: one
-  // that pod install writes, and one that CocoaPods downloads, even from a podspec of a package,
-  // since what it downloads can be another project's code. Such a pod still counts as its package.
+  // third-party code, unless code of others is copied into one, which a license file in its folder
+  // shows: such a pod must be in licenses/ios.json with what it holds. Every other pod must be in
+  // licenses/ios.json, which says what it holds: one that pod install writes, and one that
+  // CocoaPods downloads, even from a podspec of a package, since what it downloads can be another
+  // project's code. Such a pod still counts as its package.
   ios(pods: readonly LockedPod[], config: IosConfig, iosDir: string): Shipped[] {
     const packages: Shipped[] = [];
     // The pods the map must cover, and those of packages that it lists for what else they hold.
@@ -179,7 +183,11 @@ export class Collector {
             ? pod.source.podspec
             : null;
       const dir = location === null ? null : path.resolve(iosDir, location);
-      if (dir !== null && this.ownModule(dir)) continue;
+      if (dir !== null && this.ownModule(dir)) {
+        if (pod.name in config.pods) mapped.push(pod.name);
+        else this.reportCopiedCode(pod.name, dir);
+        continue;
+      }
       if (dir !== null && this.inNodeModules(dir)) {
         packages.push(...this.packageAround(dir, 'iOS app'));
         if ('path' in pod.source && !(pod.name in config.pods)) continue;
@@ -213,6 +221,25 @@ export class Collector {
 
   private readText(file: string): string {
     return fs.readFileSync(path.join(this.texts, file), 'utf8');
+  }
+
+  private componentText(text: Components[string]['text']): string {
+    return typeof text === 'string'
+      ? this.readText(text)
+      : fs.readFileSync(path.join(this.root, text.file), 'utf8');
+  }
+
+  // A flust pod that licenses/ios.json does not list must hold flust's code only.
+  private reportCopiedCode(pod: string, dir: string) {
+    if (!fs.existsSync(dir)) return;
+    const licenses = (fs.readdirSync(dir, { recursive: true }) as string[])
+      .filter((file) => LICENSE_FILE.test(path.basename(file)))
+      .sort();
+    for (const file of licenses) {
+      this.problems.push(
+        `${pod}: flust pod with ${file}, code of others missing from licenses/ios.json`,
+      );
+    }
   }
 
   private npm(dir: string, origin: string): Shipped[] {
@@ -342,7 +369,7 @@ export class Collector {
           name: component.name,
           version: this.componentVersion(name, component.version, known, podVersions),
           license: component.license,
-          text: this.readText(component.text),
+          text: this.componentText(component.text),
         },
       ];
     });
