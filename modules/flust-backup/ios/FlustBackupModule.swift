@@ -2,12 +2,21 @@ import ExpoModulesCore
 import UIKit
 import UniformTypeIdentifiers
 
-// The system's dialogs of the backup and the readable export on iOS: "save as" and "open"
-// (docs/decisions/0055-readable-export.md). Sealing and opening a backup come with an Argon2id for
-// iOS (docs/decisions/0054-encrypted-backup.md).
+// Seals and opens backup files for JavaScript, which reads the data, as on Android, and shows the
+// system's dialogs of the backup and the readable export: "save as" and "open"
+// (docs/decisions/0054-encrypted-backup.md, docs/decisions/0055-readable-export.md). The format
+// and the cipher are in BackupFormat.swift and BackupCipher.swift, which know nothing of Expo.
 public class FlustBackupModule: Module {
   // Far above a backup without videos, as on Android.
   private static let maxBackupBytes = 16 * 1024 * 1024
+
+  private let cipher = BackupCipher(argon2id: Argon2id(native: Argon2idNative.derive))
+
+  // A derivation takes 64 MiB and a noticeable time: it runs off the main queue, on a queue of its
+  // own rather than the one Expo shares between the modules, and one at a time, so that two calls
+  // never ask for twice the memory.
+  private static let derivationQueue = DispatchQueue(
+    label: "org.fnyxgroup.flust.backup.derivation", qos: .userInitiated)
 
   // The call under way, which keeps its dialog's delegate, since the picker holds it weakly. One at
   // a time.
@@ -35,6 +44,44 @@ public class FlustBackupModule: Module {
     AsyncFunction("pickBackup") { (promise: Promise) in
       self.pickBackup(promise: promise)
     }.runOnQueue(.main)
+
+    // The clear content is cleared here too once sealed: this copy is the module's own. Cleared on
+    // the queue of the call, once Expo's block, which still holds the argument, has ended.
+    AsyncFunction("seal") { (passphrase: String, received: Data) throws -> Data in
+      let plain = ClearedBytes(received)
+      defer { plain.clearLater(on: Self.derivationQueue) }
+      return try Self.derived { try self.cipher.seal(passphrase: passphrase, plain: plain.data) }
+    }.runOnQueue(Self.derivationQueue)
+
+    // The code of the error tells JavaScript why a file is refused, with the codes of Android.
+    AsyncFunction("open") { (passphrase: String, file: Data) throws -> Data in
+      do {
+        return try Self.derived { try self.cipher.open(passphrase: passphrase, file: file) }
+      } catch let refused as UnknownVersionError {
+        throw Exception(
+          name: "UnknownVersion", description: refused.message, code: "unknown-version")
+      } catch let refused as NotABackupError {
+        throw Exception(name: "NotABackup", description: refused.message, code: "not-a-backup")
+      } catch let refused as WrongPassphraseOrDamagedError {
+        throw Exception(
+          name: "WrongPassphraseOrDamaged", description: refused.message,
+          code: "wrong-passphrase-or-damaged")
+      }
+    }.runOnQueue(Self.derivationQueue)
+  }
+
+  // The reference code refused to derive, for example for want of 64 MiB on a phone short of
+  // memory. A call that breaks a rule of the format, such as an empty passphrase, keeps its
+  // message.
+  private static func derived<T>(_ work: () throws -> T) throws -> T {
+    do {
+      return try work()
+    } catch let failed as Argon2idError {
+      throw Exception(
+        name: "DerivationFailed", description: failed.message, code: "derivation-failed")
+    } catch let invalid as InvalidBackupArgumentError {
+      throw Exception(name: "InvalidArgument", description: invalid.message, code: "ERR_ARGUMENT")
+    }
   }
 
   private func saveAs(name: String, file received: Data, kind: String, promise: Promise) {

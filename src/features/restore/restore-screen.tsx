@@ -1,6 +1,6 @@
-import { Redirect, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { backupNative } from '@/data/native/backup-native';
@@ -70,6 +70,12 @@ export function RestoreScreen() {
     };
   }, []);
 
+  // The live region reads the notice on Android only: iOS announces it.
+  function say(next: Notice) {
+    setNotice(next);
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
+  }
+
   async function run<T>(task: () => Promise<T>): Promise<T | null> {
     if (started.current) return null;
     started.current = true;
@@ -84,8 +90,6 @@ export function RestoreScreen() {
   }
 
   async function choose() {
-    const native = backupNative;
-    if (native === null) return;
     const outcome = await run(() =>
       pickBackupFile({
         confirmOwner: () =>
@@ -97,31 +101,27 @@ export function RestoreScreen() {
                 authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
               ),
           }),
-        pick: () => lock.withSystemScreen(() => native.pickBackup()),
+        pick: () => lock.withSystemScreen(() => backupNative.pickBackup()),
       }),
     );
     if (outcome === null || !mounted.current) return;
     if (outcome.kind === 'picked') setFile(outcome.file);
-    else if (outcome.kind !== 'cancelled') setNotice(outcome.kind);
+    else if (outcome.kind !== 'cancelled') say(outcome.kind);
   }
 
   async function restoreFile() {
-    const native = backupNative;
-    if (native === null || file === null || passphrase.length === 0) return;
+    if (file === null || passphrase.length === 0) return;
     const outcome = await run(() =>
       restoreFromFile(
-        { open: (text, bytes) => native.open(text, bytes), restore },
+        { open: (text, bytes) => backupNative.open(text, bytes), restore },
         passphrase,
         file,
       ),
     );
     // Once restored, StorageGate has taken every screen away and opens the restored data.
     if (outcome === null || outcome.kind === 'restored' || !mounted.current) return;
-    setNotice(outcome.kind);
+    say(outcome.kind);
   }
-
-  // Where there is no Argon2id yet, iOS for now, no link opens a screen that cannot restore.
-  if (backupNative === null) return <Redirect href={replacing ? '/settings' : '/onboarding'} />;
 
   return (
     <KeyboardScreen

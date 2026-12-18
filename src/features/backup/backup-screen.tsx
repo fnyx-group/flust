@@ -1,6 +1,13 @@
-import { Redirect, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+  type TextInputInstance,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { backupNative } from '@/data/native/backup-native';
@@ -30,7 +37,8 @@ const NOTICES = {
   'not-confirmed': 'backup.notConfirmed',
   'encryption-failed': 'backup.encryptionFailed',
   failed: 'backup.failed',
-} as const;
+  'left-unchecked': 'backup.leftUnchecked',
+} as const satisfies Record<Exclude<Notice, null>, string>;
 
 type Saved = { readonly fileName: string | null };
 
@@ -67,10 +75,23 @@ export function BackupScreen() {
   const missing = MIN_PASSPHRASE_LENGTH - passphraseLength(passphrase);
   const showDifferent =
     check === 'different' && passphraseLength(confirmation) >= passphraseLength(passphrase);
+  const different = t('backup.different');
+
+  // Android reads the line through its live region; iOS has no live regions.
+  useEffect(() => {
+    if (showDifferent && Platform.OS === 'ios') {
+      AccessibilityInfo.announceForAccessibility(different);
+    }
+  }, [showDifferent, different]);
+
+  // The live region reads the notice on Android only: iOS announces it.
+  function say(next: Exclude<Notice, null>) {
+    setNotice(next);
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
+  }
 
   async function save() {
-    const native = backupNative;
-    if (native === null || check !== 'ok' || started.current) return;
+    if (check !== 'ok' || started.current) return;
     started.current = true;
     setSaving(true);
     setNotice(null);
@@ -86,8 +107,9 @@ export function BackupScreen() {
               ),
           }),
         snapshot: () => storage.backup.snapshot(Date.now()),
-        seal: (text, plain) => native.seal(text, plain),
-        saveAs: (name, file) => lock.withSystemScreen(() => native.saveAs(name, file, 'backup')),
+        seal: (text, plain) => backupNative.seal(text, plain),
+        saveAs: (name, file) =>
+          lock.withSystemScreen(() => backupNative.saveAs(name, file, 'backup')),
         fileName: () => backupFileName(new Date()),
       },
       passphrase,
@@ -100,12 +122,9 @@ export function BackupScreen() {
       setConfirmation('');
       setSaved({ fileName: outcome.fileName });
     } else if (outcome.kind !== 'cancelled') {
-      setNotice(outcome.kind);
+      say(outcome.kind);
     }
   }
-
-  // Where there is no cipher yet, iOS for now, no link opens a screen that cannot save.
-  if (backupNative === null) return <Redirect href="/settings" />;
 
   if (saved !== null) {
     const where =
@@ -176,7 +195,7 @@ export function BackupScreen() {
         </Text>
         {showDifferent && (
           <Text accessibilityLiveRegion="polite" style={styles.rule}>
-            {t('backup.different')}
+            {different}
           </Text>
         )}
         <Button

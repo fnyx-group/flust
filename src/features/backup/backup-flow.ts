@@ -1,4 +1,5 @@
 import type { SaveOutcome } from '@/data/native/backup-native-types';
+import { codeOf } from '@/data/native/native-error';
 import type { Result } from '@/domain/result';
 import { canOpenReport } from '@/features/errors/report-access';
 
@@ -12,7 +13,10 @@ export type BackupOutcome =
   // Argon2id or the encryption failed, such as for want of memory: nothing was created.
   | { readonly kind: 'encryption-failed' }
   // The data could not be read, or the file not written as it should: it has been deleted.
-  | { readonly kind: 'failed' };
+  | { readonly kind: 'failed' }
+  // The saved file could not be read back as written, on iOS: it may still be in the chosen folder,
+  // encrypted, and may not open.
+  | { readonly kind: 'left-unchecked' };
 
 export type BackupDeps = {
   confirmOwner(): Promise<boolean>;
@@ -42,8 +46,8 @@ export async function makeBackup(deps: BackupDeps, passphrase: string): Promise<
   let saved: SaveOutcome;
   try {
     saved = await deps.saveAs(deps.fileName(), file);
-  } catch {
-    return { kind: 'failed' };
+  } catch (error) {
+    return codeOf(error) === 'left-unchecked' ? { kind: 'left-unchecked' } : { kind: 'failed' };
   }
   return saved.saved ? { kind: 'saved', fileName: saved.name } : { kind: 'cancelled' };
 }

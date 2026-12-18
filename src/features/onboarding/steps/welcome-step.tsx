@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { backupNative } from '@/data/native/backup-native';
 import { useErasedNotice, useStorage } from '@/features/storage/storage-context';
 import {
   fallbackLanguage,
@@ -52,13 +51,11 @@ export function WelcomeStep({ onStart }: WelcomeStepProps) {
         </View>
         <View style={styles.footer}>
           <Button label={t('onboarding.welcome.start')} onPress={onStart} />
-          {backupNative !== null && (
-            <Button
-              variant="plain"
-              label={t('onboarding.welcome.restore')}
-              onPress={() => router.push('/restore')}
-            />
-          )}
+          <Button
+            variant="plain"
+            label={t('onboarding.welcome.restore')}
+            onPress={() => router.push('/restore')}
+          />
           <Text style={styles.caption}>{t('onboarding.welcome.footer')}</Text>
         </View>
       </ScrollView>
