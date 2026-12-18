@@ -32,8 +32,10 @@ const scannedSource = /\.(tsx?|jsx?|mjs|cjs|kt|swift|c|h)$/;
 const nativeSource = /\.(kt|swift|c|h)$/;
 const unscannedNativeSource = /\.(java|m|mm|cc|cpp|hpp)$/;
 
-// The C of flust calls OpenSSL for Argon2id only (docs/decisions/0054-encrypted-backup.md): no
-// socket, name lookup, TLS or HTTP, from libc or from OpenSSL.
+// The C of the app derives Argon2id only, with OpenSSL on Android and with the reference code
+// copied into the iOS pod (docs/decisions/0054-encrypted-backup.md,
+// docs/decisions/0062-ios-argon2id.md): no socket, name lookup, TLS or HTTP, from libc or from
+// OpenSSL. The copy is scanned like flust's own code.
 const cNetworkApis: readonly RegExp[] = [
   /\bsys\/socket\.h\b/,
   /\bnetinet\//,
@@ -274,6 +276,8 @@ describe('source files', () => {
     expect(files.some((file) => file.endsWith('.kt'))).toBe(true);
     expect(files.some((file) => file.endsWith('.swift'))).toBe(true);
     expect(files).toContain('modules/flust-backup/android/src/main/cpp/argon2id.c');
+    expect(files).toContain('modules/flust-backup/ios/argon2id.c');
+    expect(files).toContain('modules/flust-backup/ios/argon2/src/core.c');
   });
 
   it('include no native language the scan cannot read', () => {

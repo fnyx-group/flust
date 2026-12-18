@@ -1,0 +1,27 @@
+name: Argon2
+
+# Fails when the reference Argon2 code that the iOS backup copies has moved upstream, or has an
+# advisory or a vulnerability listed: nothing else tracks it, since it is copied into the
+# repository. See docs/decisions/0062-ios-argon2id.md.
+on:
+  schedule:
+    - cron: '17 5 * * 3'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  argon2:
+    name: argon2
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-argon2-upstream.sh

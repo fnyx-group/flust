@@ -1,13 +1,21 @@
 // Checks flust_argon2id against the Argon2id test vectors that OpenSSL's own tests use, those of
-// RFC 9106 among them, and against a key of the backup format's vectors, then times the derivation
-// of a backup key on the device. Built and run by scripts/argon2-check.sh, never shipped. Exits with
-// 1 when a vector fails.
-#include <openssl/thread.h>
+// RFC 9106 among them, and against the two keys of the backup format's vectors, then times the
+// derivation of a backup key. Never shipped. Exits with 1 when a vector fails.
+//
+// Built by scripts/argon2-check.sh against the OpenSSL of Android, and run on a device, or with
+// FLUST_ARGON2_REFERENCE by scripts/argon2-ios-check.sh against the reference code of iOS, and
+// run on the machine that builds it (docs/decisions/0062-ios-argon2id.md).
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
 
+#ifdef FLUST_ARGON2_REFERENCE
+#include "../ios/argon2id.h"
+#else
+#include <openssl/thread.h>
+
 #include "../android/src/main/cpp/argon2id.h"
+#endif
 
 // The parameters of a backup (docs/decisions/0054-encrypted-backup.md).
 enum { BACKUP_MEMORY_KIB = 64 * 1024, BACKUP_PASSES = 3, BACKUP_LANES = 4, KEY_BYTES = 32 };
@@ -28,19 +36,39 @@ static int check(const char *name, const uint8_t *password, size_t password_leng
   return passed;
 }
 
-// The first key of test/fixtures/backup-format.tsv, with the parameters of a backup.
-static int check_backup_key(void) {
-  static const uint8_t expected[KEY_BYTES] = {
+// A key of test/fixtures/backup-format.tsv, with the parameters of a backup. The passphrase is
+// given as the native code derives it, normalized to NFC and encoded in UTF-8.
+static int check_backup_key(const char *name, const char *passphrase, const uint8_t salt[16],
+                            const uint8_t expected[KEY_BYTES]) {
+  uint8_t key[KEY_BYTES];
+  int derived = flust_argon2id((const uint8_t *)passphrase, strlen(passphrase), salt, 16, NULL, 0,
+                               NULL, 0, BACKUP_MEMORY_KIB, BACKUP_PASSES, BACKUP_LANES, 1, key,
+                               sizeof key);
+  int passed = derived && memcmp(key, expected, sizeof key) == 0;
+  printf("%s: %s\n", name, passed ? "ok" : "FAILED");
+  return passed;
+}
+
+static int check_backup_keys(void) {
+  static const uint8_t first[KEY_BYTES] = {
       0x85, 0x3b, 0x27, 0x2a, 0x44, 0xdb, 0x14, 0x21, 0xc0, 0x29, 0x62, 0x66, 0x9a, 0x55, 0xeb, 0x09,
       0x94, 0xf3, 0xca, 0xb3, 0x85, 0xed, 0x1c, 0x4c, 0x79, 0x25, 0x3e, 0xee, 0x19, 0xba, 0xb4, 0x9e};
-  static const uint8_t password[] = "correct horse battery staple";
-  uint8_t salt[16];
-  uint8_t key[KEY_BYTES];
-  for (size_t i = 0; i < sizeof salt; i++) salt[i] = (uint8_t)i;
-  int derived = flust_argon2id(password, sizeof password - 1, salt, sizeof salt, NULL, 0, NULL, 0,
-                               BACKUP_MEMORY_KIB, BACKUP_PASSES, BACKUP_LANES, 1, key, sizeof key);
-  int passed = derived && memcmp(key, expected, sizeof key) == 0;
-  printf("Backup key of the format vectors: %s\n", passed ? "ok" : "FAILED");
+  static const uint8_t second[KEY_BYTES] = {
+      0x58, 0x54, 0x50, 0x3c, 0xd7, 0xe5, 0x2f, 0x76, 0x12, 0xbf, 0xed, 0x34, 0xa9, 0x00, 0xde, 0xfa,
+      0xcf, 0x41, 0x0f, 0xce, 0xf6, 0x1e, 0x4b, 0x98, 0xce, 0x3b, 0x80, 0x1d, 0x21, 0x74, 0x31, 0x8e};
+  uint8_t first_salt[16];
+  uint8_t second_salt[16];
+  for (size_t i = 0; i < sizeof first_salt; i++) {
+    first_salt[i] = (uint8_t)i;
+    second_salt[i] = (uint8_t)(0xff - i);
+  }
+  int passed = check_backup_key("Backup key of the format vectors",
+                                "correct horse battery staple", first_salt, first);
+  // "un éléphant rose à vélo", typed with combining accents in the vectors: its NFC bytes.
+  passed = check_backup_key("Backup key of the format vectors, accents in NFC",
+                            "un \xc3\xa9l\xc3\xa9phant rose \xc3\xa0 v\xc3\xa9lo", second_salt,
+                            second) &&
+           passed;
   return passed;
 }
 
@@ -92,15 +120,19 @@ int main(void) {
   int passed = check("RFC 9106, Argon2id", password, sizeof password, secret, sizeof secret,
                      associated, sizeof associated, rfc);
   passed = check("Argon2id without a password", NULL, 0, NULL, 0, NULL, 0, no_password) && passed;
-  passed = check_backup_key() && passed;
+  passed = check_backup_keys() && passed;
   if (!passed) return 1;
 
   if (!time_backup_key(1, 5)) return 1;
+#ifdef FLUST_ARGON2_REFERENCE
+  printf("Threads: the reference code is built without them\n");
+#else
   // Only to compare: the app derives with one thread unless this measure says otherwise.
   if (OSSL_set_max_threads(NULL, BACKUP_LANES) == 1) {
     if (!time_backup_key(BACKUP_LANES, 5)) return 1;
   } else {
     printf("Threads: not available in this OpenSSL\n");
   }
+#endif
   return 0;
 }

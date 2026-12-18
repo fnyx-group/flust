@@ -42,6 +42,12 @@
       "text": "hermes.txt",
       "version": { "pod": "hermes-engine" }
     },
+    "phc-winner-argon2": {
+      "name": "phc-winner-argon2",
+      "license": "CC0-1.0 OR Apache-2.0",
+      "text": { "file": "modules/flust-backup/ios/argon2/LICENSE" },
+      "version": { "file": "scripts/argon2.sh", "pattern": "^ARGON2_COMMIT=([0-9a-f]{40})$" }
+    },
     "socketrocket": {
       "name": "SocketRocket",
       "license": "BSD-3-Clause",
@@ -73,6 +79,7 @@
     "ExpoModulesCore": [],
     "ExpoModulesWorklets": [],
     "ExpoSQLite": ["native:sqlcipher", "native:sqlite"],
+    "FlustBackup": ["native:phc-winner-argon2"],
     "React-Core-prebuilt": [],
     "ReactNativeDependencies": [
       "native:boost",

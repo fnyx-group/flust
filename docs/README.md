@@ -85,7 +85,7 @@
 - [0059 Statistics](decisions/0059-statistics.md): computed on the device from lapses, visits to the emergency screen and check-ins, never from the journal, the week strip's rule for the calendar, and nothing shown below three events.
 - [0060 Discreet mode](decisions/0060-discreet-mode.md): two launcher aliases on Android and an alternate icon on iOS, the phone as the only record of the choice, kept by erasing, and what stays visible said on the screen.
 - [0061 Yearly seals](decisions/0061-yearly-seals.md): one more year of Free soul for every 365 total clean days, a bar of the current year, the highest year announced kept like a rank, and a lighter unlock screen.
-- [0062 Argon2id on iOS](decisions/0062-ios-argon2id.md): the reference C code of the Password Hashing Competition, copied at a pinned commit with the hash of each file, built on one thread, and checked in CI against the three vectors that Android checks on a device.
+- [0062 Argon2id on iOS](decisions/0062-ios-argon2id.md): the reference C code of the Password Hashing Competition, copied at a pinned commit with the hash of each file, built on one thread, and checked in CI against the four vectors that Android checks on a device.
 
 ## Development
 

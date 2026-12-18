@@ -48,3 +48,10 @@ Consequences:
 - About 80 libraries and 70 KB of text ship in the iOS bundle.
 - The two files repeat the texts they share, such as the MIT and Apache texts. Each app carries only its own.
 - When the iPhone filter comes with lot 3, its up to 45 domains come from the AI nudify category of `lists/` ([0057](0057-ios-content-filter.md)): the licenses of their sources then join the iPhone screen.
+
+## Update, 2026-12-17: code copied into a flust pod
+
+flust's own pods were left out of the iOS notices, as flust's code. The reference Argon2 code copied into the `FlustBackup` pod is not flust's ([0062](0062-ios-argon2id.md)):
+
+- A flust pod listed in `licenses/ios.json` counts like the other pods of the map, with what it holds. A component's text can be a file of the repository, such as the copy's own `LICENSE`, in place of a file of `licenses/texts/`.
+- The iOS notices fail on a flust pod that is not in the map and whose folder holds a license file. `pnpm test` fails when such a file is not the text of a component that its pod holds, and when the iOS notices do not name the copied commit.

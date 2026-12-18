@@ -194,7 +194,7 @@ These run on the production APK of [Release](release.md#local-production-build),
 
 On an ARM phone, with USB debugging on, and on every release that changes OpenSSL or the NDK:
 
-1. `scripts/argon2-check.sh` passes its three vectors and prints the time of five derivations of a backup key, on one thread then on four. Write down the phone, its Android version and the times ([0054](../decisions/0054-encrypted-backup.md)).
+1. `scripts/argon2-check.sh` passes its four vectors and prints the time of five derivations of a backup key, on one thread then on four. Write down the phone, its Android version and the times ([0054](../decisions/0054-encrypted-backup.md)).
 
 ### Backup
 
