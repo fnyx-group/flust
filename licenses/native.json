@@ -9,6 +9,36 @@
         "pattern": "^boost\\s*=\\s*\"([^\"]+)\""
       }
     },
+    "boost-context": {
+      "name": "Boost.Context",
+      "license": "BSL-1.0",
+      "text": "boost.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "call-bind-apply-helpers": {
+      "name": "ljharb/call-bind-apply-helpers",
+      "license": "MIT",
+      "text": "call-bind-apply-helpers.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "call-bound": {
+      "name": "ljharb/call-bound",
+      "license": "MIT",
+      "text": "call-bound.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "define-data-property": {
+      "name": "ljharb/define-data-property",
+      "license": "MIT",
+      "text": "define-data-property.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "define-properties": {
+      "name": "ljharb/define-properties",
+      "license": "MIT",
+      "text": "define-properties.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
     "double-conversion": {
       "name": "double-conversion",
       "license": "BSD-3-Clause",
@@ -17,6 +47,42 @@
         "file": "node_modules/react-native/gradle/libs.versions.toml",
         "pattern": "^doubleconversion\\s*=\\s*\"([^\"]+)\""
       }
+    },
+    "dragonbox": {
+      "name": "Dragonbox",
+      "license": "Apache-2.0 WITH LLVM-exception OR BSL-1.0",
+      "text": "dragonbox.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "dtoa": {
+      "name": "dtoa",
+      "license": "dtoa",
+      "text": "dtoa.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "dunder-proto": {
+      "name": "es-shims/dunder-proto",
+      "license": "MIT",
+      "text": "dunder-proto.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "es-abstract": {
+      "name": "ljharb/es-abstract",
+      "license": "MIT",
+      "text": "es-abstract.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "es-iterator-helpers": {
+      "name": "es-shims/iterator-helpers",
+      "license": "MIT",
+      "text": "es-iterator-helpers.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "es-object-atoms": {
+      "name": "ljharb/es-object-atoms",
+      "license": "MIT",
+      "text": "es-object-atoms.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
     },
     "fast-float": {
       "name": "fast_float",
@@ -45,6 +111,30 @@
         "pattern": "^folly\\s*=\\s*\"([^\"]+)\""
       }
     },
+    "function-bind": {
+      "name": "Raynos/function-bind",
+      "license": "MIT",
+      "text": "function-bind.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "functions-have-names": {
+      "name": "inspect-js/functions-have-names",
+      "license": "MIT",
+      "text": "functions-have-names.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "get-intrinsic": {
+      "name": "ljharb/get-intrinsic",
+      "license": "MIT",
+      "text": "get-intrinsic.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "get-proto": {
+      "name": "ljharb/get-proto",
+      "license": "MIT",
+      "text": "get-proto.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
     "giflib": {
       "name": "GIFLIB",
       "license": "MIT",
@@ -60,6 +150,48 @@
         "pattern": "^glog\\s*=\\s*\"([^\"]+)\""
       }
     },
+    "has-property-descriptors": {
+      "name": "inspect-js/has-property-descriptors",
+      "license": "MIT",
+      "text": "has-property-descriptors.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "hasown": {
+      "name": "inspect-js/hasOwn",
+      "license": "MIT",
+      "text": "hasown.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "hermes-fast-float": {
+      "name": "fast_float",
+      "license": "Apache-2.0 OR BSL-1.0 OR MIT",
+      "text": "fast-float.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "internal-slot": {
+      "name": "ljharb/internal-slot",
+      "license": "MIT",
+      "text": "internal-slot.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "is-callable": {
+      "name": "inspect-js/is-callable",
+      "license": "MIT",
+      "text": "is-callable.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "is-string": {
+      "name": "inspect-js/is-string",
+      "license": "MIT",
+      "text": "is-string.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "isarray": {
+      "name": "juliangruber/isarray",
+      "license": "MIT",
+      "text": "isarray.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
     "libcxx": {
       "name": "libc++",
       "license": "Apache-2.0 WITH LLVM-exception",
@@ -68,6 +200,12 @@
         "file": "node_modules/react-native/gradle/libs.versions.toml",
         "pattern": "^ndkVersion\\s*=\\s*\"([^\"]+)\""
       }
+    },
+    "libcxx-regex": {
+      "name": "libc++ regex",
+      "license": "NCSA OR MIT",
+      "text": "libcxx-regex.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
     },
     "libjpeg-turbo": {
       "name": "libjpeg-turbo",
@@ -81,6 +219,24 @@
       "text": "libwebp.txt",
       "version": { "of": "maven:com.facebook.fresco:webpsupport" }
     },
+    "llvh": {
+      "name": "LLVM Support library (llvh)",
+      "license": "NCSA",
+      "text": "llvh.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "math-intrinsics": {
+      "name": "es-shims/math-intrinsics",
+      "license": "MIT",
+      "text": "math-intrinsics.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "math-sum": {
+      "name": "tc39/proposal-math-sum",
+      "license": "BSD-3-Clause",
+      "text": "math-sum.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
     "openssl": {
       "name": "OpenSSL",
       "license": "Apache-2.0",
@@ -90,11 +246,53 @@
         "pattern": "^OPENSSL_VERSION=([0-9.]+)$"
       }
     },
+    "promise": {
+      "name": "then/promise",
+      "license": "MIT",
+      "text": "promise.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
     "public-suffix-list": {
       "name": "Public Suffix List",
       "license": "MPL-2.0",
       "text": "public-suffix-list.txt",
       "version": { "of": "maven:com.squareup.okhttp3:okhttp" }
+    },
+    "python-fsum": {
+      "name": "Python math.fsum (portions)",
+      "license": "PSF-2.0",
+      "text": "python-psf.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "set-function-name": {
+      "name": "ljharb/set-function-name",
+      "license": "MIT",
+      "text": "set-function-name.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "side-channel": {
+      "name": "ljharb/side-channel",
+      "license": "MIT",
+      "text": "side-channel.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "side-channel-list": {
+      "name": "ljharb/side-channel-list",
+      "license": "MIT",
+      "text": "side-channel-list.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "side-channel-map": {
+      "name": "ljharb/side-channel-map",
+      "license": "MIT",
+      "text": "side-channel-map.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "side-channel-weakmap": {
+      "name": "ljharb/side-channel-weakmap",
+      "license": "MIT",
+      "text": "side-channel-weakmap.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
     },
     "sqlcipher": {
       "name": "SQLCipher",
@@ -113,6 +311,18 @@
         "file": "node_modules/expo-sqlite/vendor/sqlcipher/sqlite3.c",
         "pattern": "^#define SQLITE_VERSION\\s+\"([0-9.]+)\""
       }
+    },
+    "unicode-convertutf": {
+      "name": "ConvertUTF",
+      "license": "LicenseRef-Unicode-ConvertUTF",
+      "text": "unicode-convertutf.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
+    },
+    "unicode-data": {
+      "name": "Unicode Character Database",
+      "license": "Unicode-3.0",
+      "text": "unicode.txt",
+      "version": { "of": "maven:com.facebook.hermes:hermes-android" }
     },
     "zstd": {
       "name": "Zstandard",
@@ -139,8 +349,45 @@
     "libflustargon2id.so": [],
     "libgesturehandler.so": ["npm:react-native-gesture-handler"],
     "libgifimage.so": ["maven:com.facebook.fresco:animated-gif", "native:giflib"],
-    "libhermestooling.so": ["maven:com.facebook.hermes:hermes-android"],
-    "libhermesvm.so": ["maven:com.facebook.hermes:hermes-android"],
+    "libhermestooling.so": ["maven:com.facebook.react:react-android"],
+    "libhermesvm.so": [
+      "maven:com.facebook.hermes:hermes-android",
+      "native:llvh",
+      "native:unicode-convertutf",
+      "native:dtoa",
+      "native:unicode-data",
+      "native:boost-context",
+      "native:dragonbox",
+      "native:hermes-fast-float",
+      "native:libcxx-regex",
+      "native:promise",
+      "native:es-iterator-helpers",
+      "native:call-bind-apply-helpers",
+      "native:call-bound",
+      "native:define-data-property",
+      "native:define-properties",
+      "native:dunder-proto",
+      "native:es-abstract",
+      "native:es-object-atoms",
+      "native:function-bind",
+      "native:functions-have-names",
+      "native:get-intrinsic",
+      "native:get-proto",
+      "native:has-property-descriptors",
+      "native:hasown",
+      "native:internal-slot",
+      "native:is-callable",
+      "native:is-string",
+      "native:isarray",
+      "native:math-intrinsics",
+      "native:set-function-name",
+      "native:side-channel",
+      "native:side-channel-list",
+      "native:side-channel-map",
+      "native:side-channel-weakmap",
+      "native:math-sum",
+      "native:python-fsum"
+    ],
     "libimagepipeline.so": ["maven:com.facebook.fresco:imagepipeline-native"],
     "libjsi.so": [
       "maven:com.facebook.react:react-android",
