@@ -65,3 +65,10 @@ The copy and what comes with it are in the repository. The backup on iOS, which 
 - The weekly job is `argon2.yml`, through `scripts/check-argon2-upstream.sh`. An advisory or a vulnerability already read is recorded here with what was decided, and its id added to `ARGON2_READ_ADVISORIES` in `scripts/argon2.sh`, so that the job fails only on new ones. On 17 December 2026, `master` was at the pinned commit, GitHub listed no advisory, and OSV no vulnerability for the commit.
 - The Licenses screen of the iPhone lists the copy as `phc-winner-argon2`, at the pinned commit, under CC0-1.0 or Apache-2.0, with its `LICENSE`, through the entry of the `FlustBackup` pod in `licenses/ios.json` ([0043](0043-third-party-licenses.md#update-2026-12-17-code-copied-into-a-flust-pod)).
 - Step 5 of the release checks the CVE list for the reference code ([Release](../development/release.md#argon2id-on-ios)).
+
+## Update, 2026-12-18: the backup calls it
+
+The backup on iOS calls `flust_argon2id` from Swift, through `Argon2idNative.swift`, on one thread, with the parameters of version 1 ([0054](0054-encrypted-backup.md#update-2026-12-18-the-backup-on-ios)). Swift sees the function through the pod's one public header.
+
+- The C check of the `checks` job stays as it is, on Linux.
+- The vectors now also run through the Swift of the backup, on the macOS runner of the `ios-build` job, with `scripts/backup-ios-check.sh`: both keys of the format vectors are derived by the cipher from the passphrase as typed, the second in NFD, as the app derives them. It runs on the Mac itself, not on a simulator, and the XCTest job is still not decided.

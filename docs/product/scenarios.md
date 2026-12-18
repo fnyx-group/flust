@@ -118,7 +118,8 @@ Notification text is always neutral and never reveals what the app is about.
 | Data cannot be read                   | No dialog opens and nothing is written. The screen says the data could not be read.                                                                                                     |
 | Writing fails                         | The file is read back after the write. When the write fails or the file differs, it is deleted, and the screen suggests trying again or choosing another folder.                        |
 | Argon2id cannot run                   | Such as for want of memory on an old phone. Nothing is written, and the screen suggests closing other apps.                                                                             |
-| iPhone                                | No backup yet, so the settings show no row for it.                                                                                                                                      |
+| iPhone                                | The same screen. The encrypted file goes through a temporary copy that the system's export dialog copies, deleted however the save ends, as for the export.                             |
+| Not checked, on iPhone                | When the saved file cannot be read back, or differs, flust leaves it, and the screen says a file may still be in the folder and may not open.                                           |
 
 ## Restore
 
@@ -138,7 +139,7 @@ Notification text is always neutral and never reveals what the app is about.
 | Storage cannot close or the move fails     | The data in use is still there, and the retry screen opens it.                                                                                                                  |
 | flust mounted twice by Android             | The restore is given up while another storage is open, and the data in use stays. Trying again works once only one is left.                                                     |
 | After the restore                          | The language and the reminders follow the restored settings. The attempts of the lock and a request to stop the filter start again. The filter's state stays the phone's own.   |
-| iPhone                                     | No restore yet, so neither the welcome screen nor the settings offer it.                                                                                                        |
+| iPhone                                     | The same screens and checks. A backup made on Android opens on an iPhone, and the reverse, with the same passphrase.                                                            |
 
 ## Export
 

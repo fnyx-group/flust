@@ -241,6 +241,7 @@
     "notConfirmed": "Not confirmed. No backup was made.",
     "encryptionFailed": "The encryption did not finish. Close other apps to free some memory, then try again.",
     "failed": "The backup could not be saved. Try again, or choose another folder.",
+    "leftUnchecked": "The backup could not be checked. A file may still be in the chosen folder, but it may not open. Try again, or choose another folder.",
     "saved": {
       "title": "Backup saved",
       "file": "The file {{name}} is in the chosen folder.",

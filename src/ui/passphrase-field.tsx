@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { Platform, StyleSheet, TextInput, type TextInputInstance } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { colors, radii, sizes, spacing, typography } from '@/ui/theme';
 
@@ -17,6 +17,13 @@ type PassphraseFieldProps = {
 
 // A passphrase stays out of the keyboard's suggestions and of autofill: it is the only way into a
 // backup, and a keyboard keeps what it learns. Pasting stays possible.
+//
+// On Android, a shown field is a visible password, which keyboards do not learn from. On iOS the
+// field stays secure even when shown: iOS gives a secure field the system keyboard only, never a
+// keyboard of another app, and the system keyboard does not learn from it. The passphrase then
+// shows under the field, as text that cannot be selected or copied. A secure field of iOS also
+// replaces its whole content with the first key typed after it lost the focus, shown or not
+// (docs/decisions/0054-encrypted-backup.md).
 export function PassphraseField({
   label,
   value,
@@ -26,7 +33,8 @@ export function PassphraseField({
   onNext,
   ref,
 }: PassphraseFieldProps) {
-  return (
+  const ios = Platform.OS === 'ios';
+  const input = (
     <TextInput
       ref={ref}
       accessibilityLabel={label}
@@ -35,7 +43,7 @@ export function PassphraseField({
       placeholderTextColor={colors.textSecondary}
       value={value}
       onChangeText={onChangeText}
-      secureTextEntry={!visible}
+      secureTextEntry={ios || !visible}
       // Android keyboards learn from a shown field unless it is a visible password.
       keyboardType={visible && Platform.OS === 'android' ? 'visible-password' : 'default'}
       autoCapitalize="none"
@@ -51,6 +59,18 @@ export function PassphraseField({
       style={styles.input}
     />
   );
+  if (!ios) return input;
+  // The same tree whether shown or not, so that showing never takes the focus from the field.
+  return (
+    <View style={styles.group}>
+      {input}
+      {visible && value.length > 0 && (
+        <Text selectable={false} style={styles.shown}>
+          {value}
+        </Text>
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -61,6 +81,14 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s,
     borderRadius: radii.card,
     backgroundColor: colors.surface,
+    color: colors.text,
+  },
+  group: {
+    gap: spacing.xs,
+  },
+  shown: {
+    ...typography.bodyLarge,
+    paddingHorizontal: spacing.rowHorizontal,
     color: colors.text,
   },
 });

@@ -241,6 +241,7 @@
     "notConfirmed": "Non confirmé. Aucune sauvegarde n'a été faite.",
     "encryptionFailed": "Le chiffrement n'a pas abouti. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
     "failed": "La sauvegarde n'a pas pu être enregistrée. Réessaie, ou choisis un autre dossier.",
+    "leftUnchecked": "La sauvegarde n'a pas pu être vérifiée. Un fichier est peut-être resté dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier.",
     "saved": {
       "title": "Sauvegarde enregistrée",
       "file": "Le fichier {{name}} est dans le dossier choisi.",

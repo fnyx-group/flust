@@ -1,6 +1,7 @@
 name: iOS release build
 description: >
-  The production Release build for the simulator, without signing, through
+  The Swift of the backup format checked against its vectors with scripts/backup-ios-check.sh,
+  then the production Release build for the simulator, without signing, through
   scripts/check-ios-pods.sh and scripts/check-ios-release.sh, and the third-party notices checked
   against it with scripts/update-ios-licenses.sh. Expects the repository checked out on macOS.
   Uploads only the notices the build ships, as the ios-licenses artifact.
@@ -10,6 +11,12 @@ runs:
   steps:
     - shell: bash
       run: echo "APP_VARIANT=production" >> "$GITHUB_ENV"
+
+    # The Swift of the backup format against its vectors, with CryptoKit and the reference
+    # Argon2id, on the Mac itself: no simulator (docs/decisions/0054-encrypted-backup.md).
+    - name: Backup format
+      shell: bash
+      run: scripts/backup-ios-check.sh
 
     - uses: ./.github/actions/setup-js
 

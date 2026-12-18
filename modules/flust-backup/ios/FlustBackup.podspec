@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'FlustBackup'
   s.version        = '0.1.0'
-  s.summary        = 'The save and open dialogs of the backup and the readable export, and the Argon2id of the backup, on iOS.'
-  s.description    = 'Saves a file where the person chooses with the system dialog, reads it back and compares it, and reads a file the person chooses to restore. Also derives the backup key with Argon2id, from the reference code copied into argon2/.'
+  s.summary        = 'The encrypted backup, and the save and open dialogs of the backup and the readable export, on iOS.'
+  s.description    = 'Seals and opens backup files with AES-256-GCM from CryptoKit, under a key derived with Argon2id from the reference code copied into argon2/. Saves a file where the person chooses with the system dialog, reads it back and compares it, and reads a file the person chooses to restore.'
   s.license        = 'MPL-2.0'
   s.author         = 'flust'
   s.homepage       = 'https://docs.expo.dev/modules/'

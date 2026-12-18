@@ -120,8 +120,8 @@ private func coordinated<T>(
 
 // Bytes in clear that the module clears once used. They are this box's own, so clearing them in
 // place reaches the one buffer; should anything else still share it, Swift copies first and the
-// copy is cleared instead. Cleared from one thread at a time: the read back, or the main queue
-// when no read back runs.
+// copy is cleared instead. Cleared from one thread at a time: the read back, the main queue when
+// no read back runs, or the serial queue of the call that received them.
 final class ClearedBytes {
   private(set) var data: Data
 
@@ -134,7 +134,9 @@ final class ClearedBytes {
   }
 
   // Once the call that received them has returned, so that its argument no longer shares them.
-  func clearLater() {
-    DispatchQueue.main.async { self.clear() }
+  // A call that runs on a serial queue passes that queue: Expo holds the arguments until the block
+  // that called it ends, and the next block of the queue runs only then.
+  func clearLater(on queue: DispatchQueue = .main) {
+    queue.async { self.clear() }
   }
 }

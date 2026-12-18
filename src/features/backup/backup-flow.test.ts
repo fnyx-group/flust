@@ -93,6 +93,15 @@ describe('makeBackup', () => {
 
     expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'failed' });
   });
+
+  it('says when the saved file could not be checked, on iOS', async () => {
+    const { deps } = setUp({
+      saveAs: () =>
+        Promise.reject(Object.assign(new Error('unchecked'), { code: 'left-unchecked' })),
+    });
+
+    expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'left-unchecked' });
+  });
 });
 
 describe('confirmOwner', () => {
