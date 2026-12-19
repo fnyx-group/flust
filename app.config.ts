@@ -5,6 +5,7 @@ import { withAndroidNoBackup } from './plugins/with-android-no-backup.ts';
 import { withAndroidOpenssl } from './plugins/with-android-openssl.ts';
 import { withAndroidUploadSigning } from './plugins/with-android-upload-signing.ts';
 import { withDiscreetIdentity } from './plugins/with-discreet-identity.ts';
+import { withIosUnitTests } from './plugins/with-ios-unit-tests.ts';
 import { withNoUrlScheme } from './plugins/with-no-url-scheme.ts';
 import { withProductionModules } from './plugins/with-production-modules.ts';
 import { withScreenPrivacy } from './plugins/with-screen-privacy.ts';
@@ -101,7 +102,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // The development build keeps flust-dev, which the dev client is opened with, and the dev client.
   // Only production builds are signed for Google Play
   // (docs/decisions/0046-android-bundle-and-upload-key.md).
-  return production
+  const built = production
     ? withAndroidUploadSigning(withProductionModules(withNoUrlScheme(withFilter)))
     : withFilter;
+  // The test specs of flust's pods, for scripts/ios-unit-tests.sh only: no build that ships has
+  // them (docs/decisions/0063-ios-unit-tests.md).
+  return process.env.FLUST_IOS_TESTS === '1' ? withIosUnitTests(built) : built;
 };

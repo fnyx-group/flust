@@ -86,6 +86,7 @@
 - [0060 Discreet mode](decisions/0060-discreet-mode.md): two launcher aliases on Android and an alternate icon on iOS, the phone as the only record of the choice, kept by erasing, and what stays visible said on the screen.
 - [0061 Yearly seals](decisions/0061-yearly-seals.md): one more year of Free soul for every 365 total clean days, a bar of the current year, the highest year announced kept like a rank, and a lighter unlock screen.
 - [0062 Argon2id on iOS](decisions/0062-ios-argon2id.md): the reference C code of the Password Hashing Competition, copied at a pinned commit with the hash of each file, built on one thread, and checked in CI against the four vectors that Android checks on a device.
+- [0063 Swift unit tests on an iOS simulator](decisions/0063-ios-unit-tests.md): XCTest tests in a CocoaPods test spec of each pod, declared only for their run, on a simulator in a job next to the iOS build on the same manual dispatch, and checked out of the app that ships.
 
 ## Development
 

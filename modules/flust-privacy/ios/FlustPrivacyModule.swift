@@ -1,8 +1,7 @@
 import ExpoModulesCore
 import UIKit
 
-// CLOCK_MONOTONIC_RAW keeps counting while the phone sleeps, unlike the uptime clock behind
-// performance.now(), and changing the date and time does not move it.
+// The clock of the lock's wait (ElapsedClock.swift), and the icon the home screen shows.
 public class FlustPrivacyModule: Module {
   // The alternate icon that plugins/with-discreet-identity.ts adds to the asset catalog.
   private static let discreetIcon = "NotebookIcon"
@@ -11,7 +10,7 @@ public class FlustPrivacyModule: Module {
     Name("FlustPrivacy")
 
     Function("elapsedMs") { () -> Double in
-      Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000
+      ElapsedClock.milliseconds()
     }
 
     // The icon the home screen shows, "default" or "discreet". Only the icon changes on iOS: the
