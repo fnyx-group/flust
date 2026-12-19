@@ -110,6 +110,12 @@ describe('checkLists', () => {
     expect(checkLists(root)).toEqual(['flust/bypass.txt: names an excluded list']);
   });
 
+  it('fails on an iPhone candidate whose note names an excluded list', () => {
+    edit('ios/candidates.txt', (text) => `${text}# also in the oisd nsfw list\n`);
+
+    expect(checkLists(root)).toEqual(['ios/candidates.txt: names an excluded list']);
+  });
+
   it('fails on a list whose checksum does not match its provenance', () => {
     write('sources/sinfonietta/list', '0.0.0.0 other.example\n');
 
@@ -140,12 +146,14 @@ describe('checkLists', () => {
     write('sources/aegis/porn', 'adult.example\n');
     fs.mkdirSync(path.join(root, 'sources/oisd'));
     write('flust/extra.txt', '');
+    write('ios/extra.txt', '');
     write('notes.txt', '');
 
     expect(checkLists(root)).toEqual([
       'lists/notes.txt: not part of the lists layout',
       'lists/sources/oisd: not part of the lists layout',
       'lists/flust/extra.txt: not part of the lists layout',
+      'lists/ios/extra.txt: not part of the lists layout',
       'sources/aegis/porn: not part of the lists layout',
     ]);
   });

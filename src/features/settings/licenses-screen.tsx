@@ -23,7 +23,10 @@ type Entry = {
 
 type Section = { readonly key: string; readonly title: string; readonly data: readonly Entry[] };
 
-const LISTS: readonly Entry[] = LIST_LICENSES.map((entry) => ({
+// Android ships every list, the iPhone only the names its filter adds, from the sources marked so.
+const LISTS: readonly Entry[] = LIST_LICENSES.filter((entry) =>
+  Platform.OS === 'ios' ? entry.iphone : Platform.OS === 'android',
+).map((entry) => ({
   key: `list:${entry.source}`,
   name: entry.name,
   version: null,
@@ -38,9 +41,9 @@ const LIBRARIES: readonly Entry[] = THIRD_PARTY_LIBRARIES.map((library) => ({
 
 // The licenses of what flust ships: the sources of the filter's lists, which MIT asks to ship
 // with them (docs/decisions/0039-filter-lists-and-licenses.md), and the libraries of the app,
-// each platform's own (docs/decisions/0043-third-party-licenses.md). Only the Android filter
-// carries the lists. Each row opens its text, since a few hundred texts in full would make a list
-// nobody can scroll.
+// each platform's own (docs/decisions/0043-third-party-licenses.md). The Android filter carries
+// the lists, the iPhone filter the names it adds (docs/decisions/0057-ios-content-filter.md).
+// Each row opens its text, since a few hundred texts in full would make a list nobody can scroll.
 export function LicensesScreen() {
   const goBack = useGoBack('/about');
   const { t } = useTranslation();
@@ -54,9 +57,7 @@ export function LicensesScreen() {
   }, []);
 
   const sections: readonly Section[] = [
-    ...(Platform.OS === 'android'
-      ? [{ key: 'lists', title: t('licenses.lists'), data: LISTS }]
-      : []),
+    ...(LISTS.length > 0 ? [{ key: 'lists', title: t('licenses.lists'), data: LISTS }] : []),
     { key: 'libraries', title: t('licenses.libraries'), data: LIBRARIES },
   ];
 

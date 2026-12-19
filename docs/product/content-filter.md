@@ -44,7 +44,7 @@ DNS has no equivalent of Strict YouTube for X, TikTok, Reddit or Instagram: none
 - Turning the filter on from the filter screen shows the same disclosure in a sheet whenever Android's VPN dialog will follow.
 - Home shows an inactive filter with a neutral chip, a shield and "Filtre inactif", in place of the circle name in the header row. It takes no height, so home keeps its fit at 667 points, and it opens the filter screen.
 - About has a Licenses row with the license texts of the list sources and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)).
-- The iPhone shows none of this until lot 3, except the Licenses row, which lists the libraries of the iPhone app only, since it ships none of the lists.
+- The iPhone shows none of this until lot 3, except the Licenses row, which lists the libraries of the iPhone app and the sources of the 45 names its filter adds, aegis today, since it ships none of the other lists.
 
 ### Inactive states
 
@@ -173,7 +173,7 @@ Screen Time with individual authorization, available since iOS 16. There is no V
 
 1. flust asks for the Screen Time authorization, confirmed with Face ID or the passcode.
 2. flust turns on Apple's automatic adult filter and adds our domains. This disables private browsing in Safari, which the activation screen says before the person turns the filter on.
-3. Our domains are capped at 45 in code, with a test. Apple documents a limit of 50, and a developer saw Screen Time stop blocking without any error above 49. The rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains) chooses them among the AI list.
+3. Our domains are capped at 45 in code, with a test. Apple documents a limit of 50, and a developer saw Screen Time stop blocking without any error above 49. The rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains) chooses them among the AI list, from `lists/ios/candidates.txt`, and the build step writes them into `modules/flust-filter/ios/FilterDomains.swift`, compiled into the iPhone app alone. Of the 53 candidates of 19 December 2026, none tested yet on an iPhone, the 8 left out are the last names of group 5, whose names do not say what the sites do.
 4. Nothing blocks the removal of flust in 1.0. Apple's setting covers every app, and individual authorization does not guarantee it.
 5. Turning the filter off in flust waits 20 minutes, as on Android.
 6. At each launch, flust checks that the authorization is still granted and that the store holds the filter, and shows filter inactive otherwise.
@@ -252,6 +252,8 @@ lists/
     bypass.txt
     exceptions.txt
     google-domains.txt
+  ios/
+    candidates.txt
 ```
 
 `PROVENANCE` holds the source URL, the commit, the date, the license and, for each file, its path upstream and its SHA-256. Our own lists hold one domain per line, with its source and the date it was checked in a comment.
@@ -261,6 +263,13 @@ cloth-off.io    # aegis ai-adult, checked 2026-11-19
 ```
 
 An exception removes a domain and every name under it from the blocking categories. Since the filter also matches a name's parents, the build fails on an exception under a name that stays blocked: it would unblock nothing.
+
+`ios/candidates.txt` holds one line per candidate of the iPhone filter: the name, its group, the files that bring it, the day it was classified, and what Apple's filter does with it by itself, with the iOS version of the test. A line at the top records whether blocking a name blocks its subdomains.
+
+```
+subdomains          untested  -
+cloth-off.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+```
 
 ### Categories
 
@@ -278,15 +287,17 @@ An exception removes a domain and every name under it from the blocking categori
 2. Read every list, lowercase it, convert it to Punycode, drop invalid entries and duplicates, and remove the exceptions.
 3. Sort each domain into its category.
 4. Write one compact file into the APK: the first 8 bytes of each domain's SHA-256, with a byte of categories, sorted for a binary search. The domains themselves are not readable in the app.
-5. Select the 45 iPhone domains, with lot 3, by the rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains).
+5. With `--ios`, select the 45 iPhone domains by the rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains), in `scripts/lists/ios.ts`, and write them as readable names into `modules/flust-filter/ios/FilterDomains.swift`, a Swift array of the filter's pod that the iPhone app alone compiles. The file is committed, so a change of the 45 shows in review. The step fails on a candidate of the AI nudify category without a line or a group in `lists/ios/candidates.txt`, on a line that is no longer a candidate, on sources that are not the files bringing the name, and on more than 45 names. Free places go only to the adult and AI nudify sites of the test set that Apple's filter lets through, never to its most visited sites, which are there to catch false positives and are never blocked. The selection itself leaves those out, from the category each site of the test set carries. The repository has no file of the test set yet, so no free place is filled.
 
-`pnpm test` runs the same check on every pull request.
+`pnpm test` runs the same check on every pull request, builds the 45 names from the committed lists and fails when the committed Swift file differs.
 
-Every build compiles the lists from lot 2, so `lists/`, `scripts/lists/` and `scripts/build-lists.ts` trigger the native builds of [0037](../decisions/0037-ci-native-builds.md).
+Every build compiles the lists from lot 2, so `lists/`, `scripts/lists/` and `scripts/build-lists.ts` trigger the native builds of [0037](../decisions/0037-ci-native-builds.md), and so does the Swift file, under `modules/`.
 
 ### Updating
 
-`scripts/update-list-source.sh` fetches the latest version of a source and updates its `PROVENANCE`. The change is reviewed in a pull request like code. Our own lists change by adding a line with its source. A Licenses screen in About shows the license text of every source, and a test fails when a source's `LICENSE` changes until the app's copy follows.
+`scripts/update-list-source.sh` fetches the latest version of a source and updates its `PROVENANCE`. The change is reviewed in a pull request like code. Our own lists change by adding a line with its source. A Licenses screen in About shows the license text of every source, and a test fails when a source's `LICENSE` changes until the app's copy follows. On the iPhone it shows the sources of the 45 names only, and a test fails when they differ from the sources marked for the iPhone.
+
+A change to the AI nudify category also changes `lists/ios/candidates.txt`: a new candidate gets its line and its group, and a name that is no longer one loses its line. A test on a real iPhone is recorded on the candidate's line, `blocked` or `allowed` with the iOS version, in place of `untested  -`, and the subdomains test on the `subdomains` line. Reclassifying changes the group, the day and the comment. The 45 names are then written again with `scripts/build-lists.ts --ios`. The steps are in [lists/README.md](../../lists/README.md#the-iphone-candidates).
 
 ## Delivery
 
@@ -327,8 +338,8 @@ Real phones, with a fixed set of domains. It holds about a hundred common adult 
 2. The filter keeps blocking at 45 domains.
 3. Removing the authorization in the Settings, with and without Face ID, then detection when flust opens.
 4. The activation screen tells about Safari private browsing before the filter can be turned on, and private browsing is back once it is off.
-5. Whether blocking a name blocks its subdomains.
-6. Which candidates Apple's filter blocks by itself.
+5. Whether blocking a name blocks its subdomains, recorded on the `subdomains` line of `lists/ios/candidates.txt`.
+6. Which candidates Apple's filter blocks by itself, recorded on their lines of `lists/ios/candidates.txt`.
 7. What the store holds after flust is removed and installed again, and after everything is erased.
 
 ## References

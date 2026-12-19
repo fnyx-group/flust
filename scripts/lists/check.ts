@@ -6,6 +6,7 @@ import { commentsOf, normalizeDomain, ownLine } from './domains.ts';
 import {
   COPYLEFT_LICENSE,
   EXCLUDED_SOURCES,
+  IOS_CANDIDATES,
   OWN_LISTS,
   PERMISSIVE_LICENSES,
   ROOT_ENTRIES,
@@ -139,6 +140,16 @@ function checkOwnList(root: string, file: string): string[] {
   return problems;
 }
 
+// The candidates file is read by the iPhone selection (ios.ts), which checks its entries. Here only
+// what applies to every list: no excluded list named in a comment.
+function checkIosCandidates(root: string): string[] {
+  const full = path.join(root, 'ios', IOS_CANDIDATES);
+  if (!fs.existsSync(full)) return [];
+  return commentsOf(fs.readFileSync(full, 'utf8')).some((comment) => EXCLUDED_SOURCES.test(comment))
+    ? [`ios/${IOS_CANDIDATES}: names an excluded list`]
+    : [];
+}
+
 // Every problem that must stop the build: a file outside the layout, a source without a
 // permissive license or a matching provenance, an excluded list named anywhere, or an entry of
 // flust's own lists without its source and date. A domain copied by hand from an excluded list
@@ -149,7 +160,9 @@ export function checkLists(root: string): string[] {
     ...unexpected(root, ROOT_ENTRIES, 'lists'),
     ...unexpected(path.join(root, 'sources'), knownSources, 'lists/sources'),
     ...unexpected(path.join(root, 'flust'), Object.values(OWN_LISTS), 'lists/flust'),
+    ...unexpected(path.join(root, 'ios'), [IOS_CANDIDATES], 'lists/ios'),
     ...SOURCES.flatMap((source) => checkSource(root, source)),
     ...Object.values(OWN_LISTS).flatMap((file) => checkOwnList(root, file)),
+    ...checkIosCandidates(root),
   ];
 }

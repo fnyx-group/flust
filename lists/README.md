@@ -1,6 +1,6 @@
 # Filter lists
 
-The domain lists of the Android content filter, compiled into the app at build. The design is in [Content filter](../docs/product/content-filter.md#lists), the rules in [0039](../docs/decisions/0039-filter-lists-and-licenses.md).
+The domain lists of the content filter. Android compiles them all into the app at build. The iPhone takes 45 names of the AI nudify category, chosen by the rule of [0057](../docs/decisions/0057-ios-content-filter.md#choosing-the-45-domains). The design is in [Content filter](../docs/product/content-filter.md#lists), the rules in [0039](../docs/decisions/0039-filter-lists-and-licenses.md).
 
 ## Layout
 
@@ -9,6 +9,11 @@ The domain lists of the Android content filter, compiled into the app at build. 
 
       cloth-off.io    # aegis ai-adult, checked 2026-11-19
 
+- `ios/candidates.txt`: the candidates of the iPhone filter, every name of the AI nudify category without the exceptions, each with its group, the files that bring it, the day it was classified, and what Apple's filter does with it by itself, with the iOS version of that test. A comment says what the group rests on. A line at the top records whether blocking a name also blocks its subdomains:
+
+      subdomains          untested  -
+      cloth-off.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+
 | File                                                                                      | Category                                                         |
 | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | `sources/shadowwhisperer/list`, `sources/sinfonietta/list`, `sources/4skinskywalker/list` | Adult                                                            |
@@ -16,6 +21,7 @@ The domain lists of the Android content filter, compiled into the app at build. 
 | `sources/aegis/vpn`, `flust/bypass.txt`                                                   | Bypass, blocked in strict mode                                   |
 | `flust/google-domains.txt`                                                                | Google's search domains, for SafeSearch                          |
 | `flust/exceptions.txt`                                                                    | Removed from every blocking category, with every name under them |
+| `ios/candidates.txt`                                                                      | Not a category: the groups and tests of the iPhone candidates    |
 
 Nothing else may sit in this folder: the check fails on any other file.
 
@@ -37,10 +43,25 @@ oisd, HaGeZi, Bon-Appetit, StevenBlack and UT1 are never committed, compiled or 
 
   The script rewrites the files, `LICENSE` and `PROVENANCE`. Read the diff of the license before opening the pull request.
 
+## The iPhone candidates
+
+`pnpm test` and `scripts/build-lists.ts --ios` fail on a candidate without a line or without a group, on a line that is no longer a candidate, and on sources that are not the files bringing the name. The Android build does not read this file. A change to the AI nudify category, from a source or from `flust/ai-nudify.txt`, an exception included, therefore comes with its change to `ios/candidates.txt`:
+
+- A new candidate gets a line with its group, from 1 to 5 as the file's header says, the files that bring it, the day, and `untested  -`. The group comes from what a source says of the site, from flust's own review, or from the name when the name says what the site does. Otherwise it is 5, with that reason in the comment. The site is not visited to classify it.
+- A name that is no longer a candidate loses its line.
+- To reclassify, change the group, the day and the comment.
+- To record a test on a real iPhone, replace `untested  -` with `blocked` or `allowed` and the iOS version, such as `blocked  26.2`. `blocked` means Apple's filter blocks the name by itself, which leaves it out. The tests are done again for each major version of iOS. The `subdomains` line takes the result of the test of [0057](../docs/decisions/0057-ios-content-filter.md#choosing-the-45-domains): `blocked` once blocking a name has blocked its subdomains, which then leaves out a candidate under another one. The parent then takes its subdomain's place: it sorts at the first place, by group then by name, of its own and of the subdomains it covers.
+
+Then write the 45 names again, and commit the file with the change:
+
+    node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-lists.ts --ios modules/flust-filter/ios/FilterDomains.swift
+
+It prints the names left out. A test fails when the committed file differs from what the lists give.
+
 ## Checking and building
 
 `pnpm test` checks the layout, the licenses, the provenance and the checksums, and builds the committed lists. To see the sizes and what each source brings:
 
     node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-lists.ts --out /tmp/filter-lists.bin
 
-The filter module's Gradle build runs the same script in every Android build, so the compiled file is never committed.
+The filter module's Gradle build runs the same script in every Android build, so the compiled file is never committed. The 45 iPhone names are committed, in `modules/flust-filter/ios/FilterDomains.swift`, so that a change of them shows in review.
