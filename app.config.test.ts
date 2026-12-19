@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import type { ExpoConfig } from 'expo/config';
-import type { ModConfig } from 'expo/config-plugins';
+import type { Mod, ModConfig } from 'expo/config-plugins';
 
 import createConfig, {
   PRODUCTION_ANDROID_PERMISSIONS,
@@ -15,6 +15,7 @@ import {
   FILTER_PERMISSIONS,
   FILTER_VPN_SERVICE,
 } from './plugins/with-android-filter';
+import { TESTED_PODS } from './plugins/with-ios-unit-tests';
 
 const staticConfig = appJson.expo as ExpoConfig;
 const blockedInEveryVariant = staticConfig.android?.blockedPermissions ?? [];
@@ -209,6 +210,62 @@ describe('the Android filter', () => {
     expect(configFor('development').extra?.filterMeasure).toBe(true);
     expect(configFor('production').extra?.filterMeasure).toBe(false);
   });
+});
+
+// withPodfile registers its mod under ios.podfile, which ModConfig does not list.
+type PodfileMod = Mod<{ path: string; contents: string; language: string }>;
+function podfileModOf(config: ExpoConfig): PodfileMod | undefined {
+  return (modsOf(config)?.ios as { podfile?: PodfileMod } | undefined)?.podfile;
+}
+
+// The test specs of flust's pods, for the simulator tests only (docs/decisions/0063-ios-unit-tests.md).
+describe('the iOS unit tests', () => {
+  const PODFILE = "target 'flust' do\n  use_expo_modules!\nend\n";
+
+  async function podfileFor(variant: string, tests: boolean) {
+    const previous = process.env.FLUST_IOS_TESTS;
+    if (tests) process.env.FLUST_IOS_TESTS = '1';
+    else delete process.env.FLUST_IOS_TESTS;
+    try {
+      const config = configFor(variant);
+      const podfileMod = podfileModOf(config);
+      if (podfileMod === undefined) return PODFILE;
+      const result = await podfileMod({
+        ...config,
+        modRawConfig: config,
+        modResults: { path: 'ios/Podfile', contents: PODFILE, language: 'rb' },
+        modRequest: {
+          platform: 'ios',
+          modName: 'podfile',
+          projectRoot: __dirname,
+          platformProjectRoot: path.join(__dirname, 'ios'),
+          introspect: true,
+        },
+      });
+      return result.modResults.contents;
+    } finally {
+      if (previous === undefined) delete process.env.FLUST_IOS_TESTS;
+      else process.env.FLUST_IOS_TESTS = previous;
+    }
+  }
+
+  it.each(['production', 'development'])(
+    'are left out of the %s variant that ships',
+    async (variant) => {
+      expect(await podfileFor(variant, false)).not.toContain(':testspecs');
+    },
+  );
+
+  it.each(['production', 'development'])(
+    'are declared in the %s variant when FLUST_IOS_TESTS is 1',
+    async (variant) => {
+      const podfile = await podfileFor(variant, true);
+      for (const { pod } of TESTED_PODS) {
+        expect(podfile).toContain(`pod '${pod}', :path => `);
+      }
+      expect(podfile.match(/:testspecs => \['Tests'\]/g)).toHaveLength(TESTED_PODS.length);
+    },
+  );
 });
 
 // The database is encrypted with SQLCipher: App Store Connect asks its export questions for every

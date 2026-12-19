@@ -72,3 +72,7 @@ The backup on iOS calls `flust_argon2id` from Swift, through `Argon2idNative.swi
 
 - The C check of the `checks` job stays as it is, on Linux.
 - The vectors now also run through the Swift of the backup, on the macOS runner of the `ios-build` job, with `scripts/backup-ios-check.sh`: both keys of the format vectors are derived by the cipher from the passphrase as typed, the second in NFD, as the app derives them. It runs on the Mac itself, not on a simulator, and the XCTest job is still not decided.
+
+## Update, 2026-12-19: the vectors on a simulator
+
+The XCTest job is decided ([0063](0063-ios-unit-tests.md)). On an iOS simulator, the `ios-test` job runs the RFC 9106 vector and the vector without a password through `flust_argon2id`, and both backup keys through the Swift of the backup, with the copy built by the `FlustBackup` pod as in the app. The time of a derivation on an iPhone is still a manual check.

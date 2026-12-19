@@ -19,10 +19,22 @@ Pod::Spec.new do |s|
   # headers stay inside the pod. The library runs on one thread, and blake2.h includes <argon2.h>
   # from include/.
   s.source_files = '**/*.swift', 'argon2id.{c,h}', 'argon2/include/argon2.h', 'argon2/src/**/*.{c,h}'
+  # Tests/ holds the XCTest unit tests, built only by the test spec, which the Podfile asks for when
+  # FLUST_IOS_TESTS is set (plugins/with-ios-unit-tests.ts, docs/decisions/0063-ios-unit-tests.md).
+  s.exclude_files = 'Tests/**/*'
   s.public_header_files = 'argon2id.h'
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) ARGON2_NO_THREADS=1',
     'HEADER_SEARCH_PATHS' => '$(inherited) "${PODS_TARGET_SRCROOT}/argon2/include"'
   }
+
+  # The vectors of test/fixtures/backup-format.tsv are read where the repository is: the simulator
+  # sees the Mac's files.
+  s.test_spec 'Tests' do |test_spec|
+    test_spec.source_files = 'Tests/**/*.swift'
+    # The bundle links ExpoModulesCore, in C++, whose -lc++ is given to apps only, not to a test
+    # spec's target, as ExpoModulesCore.podspec says of its own tests.
+    test_spec.pod_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -lc++' }
+  end
 end

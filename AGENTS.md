@@ -22,7 +22,7 @@ All user data stays on the device, encrypted. No accounts, no ads, no analytics,
     src/data/       storage and crypto
     src/ui/         shared components and theme
     src/lib/        shared infrastructure such as i18n
-    modules/        native code, with JVM tests in modules/*/jvm-test
+    modules/        native code, with JVM tests in modules/*/jvm-test and XCTest tests in modules/*/ios/Tests
     plugins/        Expo config plugins
     scripts/        build, release and check scripts
     lists/          the filter's block lists and their sources
