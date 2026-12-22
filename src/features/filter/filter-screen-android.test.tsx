@@ -1,0 +1,222 @@
+import { render } from '@testing-library/react-native';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import type { PropsWithChildren } from 'react';
+import { AccessibilityInfo } from 'react-native';
+import { I18nextProvider } from 'react-i18next';
+
+import { openStorage } from '@/data/open-storage';
+import { filterStatusChanged } from '@/features/filter/filter-changes';
+import { FilterScreen } from '@/features/filter/filter-screen';
+import { FilterStatusBlock } from '@/features/filter/filter-status-block';
+import type { NativeFilter } from '@/features/filter/filter-bridge';
+import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { FilterStep } from '@/features/onboarding/steps/filter-step';
+import { StorageContext } from '@/features/storage/storage-context';
+import { createI18n } from '@/lib/i18n';
+import { unwrap } from '@test/arbitraries';
+import { createFakeStorage } from '@test/fakes/fake-storage';
+
+// The same screens on Android, whose filter must not change with the iPhone's.
+
+const mockPhone = {
+  consent: false,
+  running: false,
+  youtubeStrict: false,
+  calls: [] as string[],
+  startedStrict: [] as boolean[],
+  statusReads: 0,
+};
+
+jest.mock('expo', () => {
+  const { Platform } = jest.requireActual<typeof import('react-native')>('react-native');
+  // Before the module that chooses the filter is loaded.
+  Platform.OS = 'android';
+  const actual = jest.requireActual<typeof import('expo')>('expo');
+  const mockFilter: NativeFilter = {
+    getStatus: () => {
+      mockPhone.statusReads += 1;
+      return {
+        available: true,
+        consent: mockPhone.consent,
+        running: mockPhone.running,
+        enabled: mockPhone.running,
+        stopReason: null,
+        youtubeStrict: mockPhone.youtubeStrict,
+        strictPrivateDns: false,
+        otherVpn: false,
+        alwaysOn: null,
+        pausedIfUnused: null,
+      };
+    },
+    requestConsent: async () => {
+      mockPhone.calls.push('consent');
+      mockPhone.consent = true;
+      return true;
+    },
+    start: async ({ youtubeStrict }) => {
+      mockPhone.calls.push('start');
+      mockPhone.startedStrict.push(youtubeStrict);
+      mockPhone.running = true;
+      return true;
+    },
+    stop: async () => undefined,
+    resume: async () => true,
+    describe: async () => undefined,
+    measure: async () => null,
+    openUnusedAppSettings: async () => true,
+  };
+  return {
+    ...actual,
+    requireOptionalNativeModule: (name: string) =>
+      name === 'FlustFilter' ? mockFilter : actual.requireOptionalNativeModule(name),
+  };
+});
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{}],
+}));
+
+const i18n = createI18n('en');
+const lock: LockApi = {
+  settings: { enabled: false, delay: 0 },
+  security: { kind: 'none' },
+  paused: false,
+  locked: false,
+  applySettings: () => undefined,
+  refreshSecurity: async () => ({ kind: 'none' }),
+  withSystemScreen: (task) => task(),
+};
+
+async function open(where: 'filter' | 'onboarding', youtubeStrict = false) {
+  Object.assign(mockPhone, {
+    consent: false,
+    running: false,
+    youtubeStrict,
+    calls: [],
+    startedStrict: [],
+    statusReads: 0,
+  });
+  const storage = unwrap(await openStorage(createFakeStorage().deps));
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <I18nextProvider i18n={i18n}>
+      <LockContext value={lock}>
+        <StorageContext value={storage}>{children}</StorageContext>
+      </LockContext>
+    </I18nextProvider>
+  );
+  await renderRouter(
+    {
+      filter: FilterScreen,
+      onboarding: () => (
+        <FilterStep progress={{ current: 5, total: 6 }} onBack={jest.fn()} onContinue={jest.fn()} />
+      ),
+    },
+    { initialUrl: `/${where}`, wrapper },
+  );
+  await settle();
+}
+
+const settle = () => act(async () => jest.advanceTimersByTimeAsync(0));
+
+beforeEach(() => jest.useFakeTimers());
+afterEach(() => jest.useRealTimers());
+
+it('shows both switches and what only Android has, and nothing of the iPhone', async () => {
+  await open('filter');
+  expect(screen.getAllByRole('switch')).toHaveLength(2);
+  for (const text of [
+    'The filter is off.',
+    'Strict YouTube',
+    'Blocks adult sites, AI porn and bypasses. Enforces SafeSearch.',
+    'Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.',
+    'Chrome not loading? In its settings, set secure DNS to Automatic.',
+    'Always-on VPN',
+    "Tap flust's gear, then turn on Always-on VPN.",
+    'List licenses',
+  ]) {
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  }
+  expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
+});
+
+it("shows Google Play's disclosure, then Android's dialog, then turns on", async () => {
+  await open('filter');
+  await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+  await settle();
+  expect(screen.getByText(i18n.t('filter.disclosure.text'))).toBeOnTheScreen();
+  expect(mockPhone.calls).toEqual([]);
+
+  await fireEvent.press(screen.getByText('Accept and turn on'));
+  await settle();
+  expect(mockPhone.calls).toEqual(['consent', 'start']);
+  expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+});
+
+it.each([true, false])('keeps Strict YouTube as it was, %s, in the start', async (strict) => {
+  await open('filter', strict);
+  await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+  await settle();
+  await fireEvent.press(screen.getByText('Accept and turn on'));
+  await settle();
+  expect(mockPhone.startedStrict).toEqual([strict]);
+});
+
+// Each one is a native call: as many as before the iPhone had a filter.
+it('reads the status once at each change, and once every two seconds', async () => {
+  await open('filter');
+  const reads = async (task: () => unknown) => {
+    mockPhone.statusReads = 0;
+    await act(async () => {
+      await task();
+    });
+    return mockPhone.statusReads;
+  };
+  expect(mockPhone.statusReads).toBe(2);
+  expect(await reads(filterStatusChanged)).toBe(1);
+  expect(await reads(() => jest.advanceTimersByTimeAsync(10_000))).toBe(5);
+});
+
+it('lets a request be cancelled while it is applied, as before', async () => {
+  await render(
+    <I18nextProvider i18n={i18n}>
+      <FilterStatusBlock
+        view={{ state: 'on' }}
+        pending={{ kind: 'filter', phase: 'confirm', confirmMs: 60_000 }}
+        busy
+        onEnable={jest.fn()}
+        onCheck={jest.fn()}
+        onFinishTurningOff={jest.fn()}
+        onNetworkSettings={jest.fn()}
+        onCancelRequest={jest.fn()}
+        onConfirmRequest={jest.fn()}
+      />
+    </I18nextProvider>,
+  );
+  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Cancel the request' })).toBeEnabled();
+});
+
+it('leaves the announcements to the live regions of Android', async () => {
+  const announced = [
+    jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockClear(),
+    jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear(),
+  ];
+  await open('filter');
+  await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+  await settle();
+  await fireEvent.press(screen.getByText('Accept and turn on'));
+  await settle();
+  expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+  for (const announce of announced) expect(announce).not.toHaveBeenCalled();
+});
+
+it('shows the disclosure in full in the onboarding', async () => {
+  await open('onboarding');
+  expect(screen.getByText('A filter for the whole phone')).toBeOnTheScreen();
+  expect(screen.getByText(i18n.t('filter.disclosure.text'))).toBeOnTheScreen();
+  expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
+  await fireEvent.press(screen.getByText('Accept and turn on'));
+  await settle();
+  expect(mockPhone.calls).toEqual(['consent', 'start']);
+  expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+});

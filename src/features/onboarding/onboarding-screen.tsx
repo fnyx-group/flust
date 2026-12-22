@@ -5,7 +5,7 @@ import {
   stepProgress,
   type OnboardingStep,
 } from '@/domain/onboarding';
-import { filterOffered } from '@/features/filter/filter-native';
+import { useAppFilter } from '@/features/filter/use-app-filter';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
 import { PlanStep } from '@/features/onboarding/steps/plan-step';
@@ -20,7 +20,7 @@ import { useOnboardingDraft } from '@/features/onboarding/use-onboarding-draft';
 export function OnboardingScreen() {
   const { draft, change, type, flush } = useOnboardingDraft();
   const { answers } = draft;
-  const hasFilter = filterOffered();
+  const hasFilter = useAppFilter().status().available;
   const step = shownStep(draft.step, hasFilter);
 
   function goTo(target: OnboardingStep | null) {

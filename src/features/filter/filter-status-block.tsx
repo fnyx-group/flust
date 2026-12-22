@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterView } from '@/domain/filter-state';
@@ -20,6 +20,8 @@ type FilterStatusBlockProps = {
   pending: PendingRequest | null;
   busy: boolean;
   onEnable: () => void;
+  onCheck: () => void;
+  onFinishTurningOff: () => void;
   onNetworkSettings: () => void;
   onCancelRequest: () => void;
   onConfirmRequest: () => void;
@@ -33,6 +35,8 @@ export function FilterStatusBlock({
   pending,
   busy,
   onEnable,
+  onCheck,
+  onFinishTurningOff,
   onNetworkSettings,
   onCancelRequest,
   onConfirmRequest,
@@ -61,6 +65,35 @@ export function FilterStatusBlock({
           onPress={action === 'enable' ? onEnable : onNetworkSettings}
         />
       )}
+      {view.state === 'off' && view.held === true && (
+        <Text accessibilityLiveRegion="polite" style={styles.text}>
+          {t('filter.screenTime.mayReturn')}
+        </Text>
+      )}
+      {view.state === 'unconfirmed-off' && (
+        <Button
+          variant="secondary"
+          label={t('filter.screenTime.unconfirmed.action')}
+          disabled={busy}
+          onPress={onFinishTurningOff}
+        />
+      )}
+      {view.state === 'unconfirmed' && (
+        <>
+          <Text accessibilityLiveRegion="polite" style={styles.text}>
+            {t(`filter.screenTime.unconfirmed.${view.held ? 'held' : 'missing'}`)}
+          </Text>
+          <Button
+            variant="secondary"
+            label={t('filter.screenTime.unconfirmed.action')}
+            disabled={busy}
+            onPress={onEnable}
+          />
+        </>
+      )}
+      {view.state === 'unknown' && (
+        <Button variant="secondary" label={t('filter.check')} disabled={busy} onPress={onCheck} />
+      )}
       {pending !== null && line !== null && (
         <View style={styles.request}>
           <Text accessibilityLiveRegion="polite" style={styles.requestLine}>
@@ -77,7 +110,13 @@ export function FilterStatusBlock({
               onPress={onConfirmRequest}
             />
           )}
-          <Button label={t('filter.request.cancel')} variant="plain" onPress={onCancelRequest} />
+          <Button
+            label={t('filter.request.cancel')}
+            variant="plain"
+            // Confirmed, the request can no longer be taken back.
+            disabled={busy && Platform.OS === 'ios'}
+            onPress={onCancelRequest}
+          />
         </View>
       )}
     </View>

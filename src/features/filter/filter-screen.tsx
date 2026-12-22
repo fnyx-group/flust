@@ -6,15 +6,26 @@ import { useTranslation } from 'react-i18next';
 import {
   alwaysOnValue,
   filterView,
+  isFilterWanted,
   showsAlwaysOnGear,
   showsUnusedAppsRow,
+  vpnStatus,
 } from '@/domain/filter-state';
 import { turnYoutubeStrictOn } from '@/features/filter/filter-actions';
 import { FilterDisclosureSheet } from '@/features/filter/filter-disclosure-sheet';
 import { FilterMeasure } from '@/features/filter/filter-measure';
 import { filterBridge, filterMeasureOn } from '@/features/filter/filter-native';
+import { filterOffer } from '@/features/filter/filter-offer';
 import { FilterStatusBlock } from '@/features/filter/filter-status-block';
-import { confirmTitle } from '@/features/filter/labels';
+import {
+  confirmTitle,
+  enableProblemText,
+  filterStatusLine,
+  requestFailureText,
+  requestLine,
+  shownFailure,
+} from '@/features/filter/labels';
+import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
@@ -37,30 +48,61 @@ import { colors, spacing, typography } from '@/ui/theme';
 const VPN_SETTINGS = 'android.settings.VPN_SETTINGS';
 const NETWORK_SETTINGS = 'android.settings.WIRELESS_SETTINGS';
 
-// Two switches only: anything more would be a way to weaken the filter in a weak moment
-// (docs/decisions/0038-content-filter.md). Turning either on is immediate; turning either off
-// waits 20 minutes, then asks once more (docs/decisions/0040-filter-delay.md).
+// Two switches at most: anything more would be a way to weaken the filter in a weak moment
+// (docs/decisions/0038-content-filter.md). The iPhone's filter has the first one only. Turning
+// either on is immediate; turning either off waits 20 minutes, then asks once more
+// (docs/decisions/0040-filter-delay.md).
 export function FilterScreen() {
   const router = useRouter();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
-  const { status, refresh } = useFilterStatus({ poll: true });
+  const { status, refresh, checkAgain } = useFilterStatus({ poll: true });
   const request = useFilterRequest(refresh);
   const { pending, ask, cancel } = request;
   const enabling = useEnableFilter(refresh);
   const [busy, setBusy] = useState(false);
-  const enabled = status.available && status.enabled;
-  const youtubeStrict = status.available && status.youtubeStrict;
-
-  // A request about something that is already off has nothing left to wait for.
-  useEffect(() => {
-    if (pending === null || !status.available) return;
-    if (!status.enabled || (pending.kind === 'youtube' && !status.youtubeStrict)) cancel();
-  }, [pending, status, cancel]);
-
-  if (!status.available) return null;
+  const [retries, setRetries] = useState(0);
   const view = filterView(status);
+  const vpn = vpnStatus(status);
+  const enabled = isFilterWanted(view);
+  const youtubeStrict = vpn?.youtubeStrict === true;
+
+  // A request about something that is already off has nothing left to wait for, nor has one that
+  // was applied and that flust cannot confirm: the state offers to check it.
+  useEffect(() => {
+    if (pending === null) return;
+    const youtubeOff = vpn !== null && !vpn.youtubeStrict;
+    const off = view.state === 'off' || view.state === 'unconfirmed-off';
+    if (off || (pending.kind === 'youtube' && youtubeOff)) cancel();
+  }, [pending, view.state, vpn, cancel]);
+
+  const known = view.state === 'unavailable' || view.state === 'checking' ? null : view;
+  const failure = shownFailure(request.failure, status);
+  // The end of each "Try again" is worth hearing, even when it is the same. When the screen opens,
+  // on and off come almost at once, and bad news only after a wait.
+  useAnnounceChange(
+    known === null ? null : `${known.state} ${retries}`,
+    known === null ? '' : filterStatusLine(t, known),
+    known !== null && known.state !== 'on' && known.state !== 'off',
+  );
+  const phase = pending === null ? 'none' : `${pending.kind} ${pending.phase}`;
+  useAnnounceChange(
+    request.loaded ? phase : null,
+    pending === null ? '' : (requestLine(t, pending) ?? ''),
+  );
+  useAnnounceChange(failure ?? 'none', failure === null ? '' : requestFailureText(t, failure));
+
   if (view.state === 'unavailable') return null;
+
+  function tryAgain() {
+    setRetries((count) => count + 1);
+    checkAgain();
+  }
+
+  function finishTurningOff() {
+    setRetries((count) => count + 1);
+    void enabling.finishTurningOff();
+  }
 
   async function strengthenYoutube() {
     setBusy(true);
@@ -89,8 +131,10 @@ export function FilterScreen() {
     Linking.sendIntent(action).catch(() => undefined);
   }
 
+  // Neither on nor off until the filter has answered: nothing to switch.
+  const answers = view.state !== 'checking' && view.state !== 'unknown';
   const working = busy || enabling.busy || request.busy;
-  const alwaysOn = alwaysOnValue(status);
+  const alwaysOn = vpn === null ? null : alwaysOnValue(vpn);
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('filter.back')} title={t('filter.title')} onBack={goBack} />
@@ -100,56 +144,66 @@ export function FilterScreen() {
           pending={pending}
           busy={working}
           onEnable={() => void enabling.enable(youtubeStrict)}
+          onCheck={tryAgain}
+          onFinishTurningOff={finishTurningOff}
           onNetworkSettings={() => open(NETWORK_SETTINGS)}
           onCancelRequest={cancel}
           onConfirmRequest={request.openConfirm}
         />
         {enabling.notice !== null && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-            {t(`filter.${enabling.notice}`)}
+            {enableProblemText(t, enabling.notice)}
           </Text>
         )}
-        {request.failure !== null && (
+        {failure !== null && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-            {t(`filter.request.${request.failure}`)}
+            {requestFailureText(t, failure)}
           </Text>
         )}
         <RowGroup>
           <SwitchRow
             title={t('filter.filter')}
             value={enabled}
-            disabled={working || pending?.kind === 'filter'}
+            disabled={working || pending?.kind === 'filter' || !answers}
             icon={{ icon: ShieldIcon, color: colors.accent }}
             onChange={changeFilter}
           />
-          <SwitchRow
-            title={t('filter.youtubeStrict')}
-            subtitle={t('filter.youtubeStrictHint')}
-            value={youtubeStrict}
-            disabled={working || !enabled || pending !== null}
-            onChange={changeYoutube}
-          />
+          {vpn !== null && (
+            <SwitchRow
+              title={t('filter.youtubeStrict')}
+              subtitle={t('filter.youtubeStrictHint')}
+              value={youtubeStrict}
+              disabled={working || !enabled || pending !== null}
+              onChange={changeYoutube}
+            />
+          )}
         </RowGroup>
         <View style={styles.notes}>
-          <Text style={styles.note}>{t('filter.blocks')}</Text>
-          <Text style={styles.note}>{t('filter.resolvers')}</Text>
-          <Text style={styles.note}>{t('filter.chrome')}</Text>
+          {filterOffer().notes.map((note) => (
+            <Text key={note} style={styles.note}>
+              {t(note)}
+            </Text>
+          ))}
         </View>
         <RowGroup>
-          <NavRow
-            label={t('filter.alwaysOn')}
-            value={alwaysOn === null ? undefined : t(`filter.value.${alwaysOn}`)}
-            icon={{ icon: SettingsIcon, color: colors.textSecondary }}
-            onPress={() => open(VPN_SETTINGS)}
-          />
+          {vpn !== null && (
+            <NavRow
+              label={t('filter.alwaysOn')}
+              value={alwaysOn === null ? undefined : t(`filter.value.${alwaysOn}`)}
+              icon={{ icon: SettingsIcon, color: colors.textSecondary }}
+              onPress={() => open(VPN_SETTINGS)}
+            />
+          )}
           <NavRow
             label={t('filter.licenses')}
             icon={{ icon: DocumentIcon, color: colors.textSecondary }}
             onPress={() => router.push('/licenses')}
           />
         </RowGroup>
-        {showsAlwaysOnGear(status) && <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>}
-        {showsUnusedAppsRow(status) && (
+        {vpn !== null && showsAlwaysOnGear(vpn) && (
+          <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
+        )}
+        {vpn !== null && showsUnusedAppsRow(vpn) && (
           <>
             <RowGroup>
               <NavRow
@@ -161,12 +215,13 @@ export function FilterScreen() {
             <Text style={styles.note}>{t('filter.unusedApps.hint')}</Text>
           </>
         )}
-        {filterMeasureOn() && <FilterMeasure />}
+        {vpn !== null && filterMeasureOn() && <FilterMeasure />}
       </ScrollView>
       <FilterDisclosureSheet
         visible={enabling.disclosing}
-        onAccept={() => void enabling.accept(youtubeStrict)}
+        onAccept={() => void enabling.acceptInSheet(youtubeStrict)}
         onDecline={enabling.decline}
+        onDismissed={enabling.sheetGone}
       />
       {pending !== null && (
         <ConfirmSheet

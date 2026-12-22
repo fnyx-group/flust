@@ -8,15 +8,15 @@ import {
   type FilterRequestPhase,
 } from '@/domain/filter-request';
 import { useCountdown } from '@/features/clock/use-countdown';
-import { applyWeakening } from '@/features/filter/filter-actions';
 import { readFilterClock } from '@/features/filter/filter-clock';
-import { filterBridge } from '@/features/filter/filter-native';
+import { useAppFilter } from '@/features/filter/use-app-filter';
 import { useStorage } from '@/features/storage/storage-context';
 
 export type PendingRequest = { readonly kind: FilterRequestKind } & FilterRequestPhase;
 
 // What the screen says when a request did not go through: the filter, or YouTube strict, stays on.
-export type RequestFailure = 'saveFailed' | 'failed.filter' | 'failed.youtube';
+// 'unconfirmed': flust cannot confirm that the filter is off.
+export type RequestFailure = 'saveFailed' | 'unconfirmed' | 'failed.filter' | 'failed.youtube';
 
 // The request to weaken the filter, stored so it survives a restart, counted on the continuous
 // clock, cleared when it is cancelled, applied or expired (docs/decisions/0040-filter-delay.md).
@@ -29,9 +29,12 @@ export type RequestFailure = 'saveFailed' | 'failed.filter' | 'failed.youtube';
 // other change meanwhile, and a second tap does nothing.
 export function useFilterRequest(onApplied: () => void) {
   const storage = useStorage();
+  const filter = useAppFilter();
   const [request, setRequest] = useState<FilterRequest | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [failure, setFailure] = useState<RequestFailure | null>(null);
+  // Whether a request made before this screen opened would be known by now.
+  const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
   // Read and set in the same tap, before React renders again.
   const working = useRef(false);
@@ -56,6 +59,7 @@ export function useFilterRequest(onApplied: () => void) {
   useEffect(() => {
     const started = change.current;
     void storage.filter.loadRequest(readFilterClock).then((result) => {
+      setLoaded(true);
       if (started !== change.current || !result.ok || result.value === null) return;
       if (requestPhase(result.value).phase === 'expired') clear();
       else setRequest(result.value);
@@ -112,17 +116,18 @@ export function useFilterRequest(onApplied: () => void) {
     const { kind } = pending;
     const asked = start();
     if (asked === null) return;
-    const applied = await applyWeakening(filterBridge, kind);
+    const outcome = await filter.weaken(kind);
     end();
     // Cancelled or expired meanwhile: the screen already shows what is left.
     if (asked === change.current) {
-      if (applied) clear();
-      else setFailure(`failed.${kind}`);
+      if (outcome === 'off') clear();
+      else setFailure(outcome === 'kept' ? `failed.${kind}` : 'unconfirmed');
     }
     onApplied();
   }
 
   return {
+    loaded,
     pending,
     failure,
     busy,

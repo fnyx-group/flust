@@ -24,6 +24,7 @@ This document records the design for both platforms. Android ships first. iPhone
 | SafeSearch on Google, Bing, DuckDuckGo, YouTube | Forced through DNS                              | Not available                                                                        |
 | Browsers covered                                | Every app that uses the system DNS              | Every app that uses WebKit, to be checked one by one                                 |
 | Turning the filter off in flust                 | Waits 20 minutes                                | Waits 20 minutes                                                                     |
+| Erasing everything                              | The filter stays on                             | The filter is turned off, with no wait                                               |
 | One-step bypass                                 | Strict Private DNS, another VPN                 | Removing the Screen Time authorization with Face ID                                  |
 | Bypass detected                                 | At once, the app shows filter inactive          | When flust is opened again                                                           |
 | Blocking the removal of flust                   | Not possible without Device Owner               | Not in 1.0                                                                           |
@@ -44,7 +45,8 @@ DNS has no equivalent of Strict YouTube for X, TikTok, Reddit or Instagram: none
 - Turning the filter on from the filter screen shows the same disclosure in a sheet whenever Android's VPN dialog will follow.
 - Home shows an inactive filter with a neutral chip, a shield and "Filtre inactif", in place of the circle name in the header row. It takes no height, so home keeps its fit at 667 points, and it opens the filter screen.
 - About has a Licenses row with the license texts of the list sources and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)).
-- The iPhone shows none of this until lot 3, except the Licenses row, which lists the libraries of the iPhone app and the sources of the 45 names its filter adds, aegis today, since it ships none of the other lists.
+- The iPhone has the same row, screen, chip and step. Its screen has one switch, and says what the filter does, that flust sends nothing, what is not covered, and that the filter can be removed in Settings with no wait. The notice about private browsing shows in a sheet before each turning on, and in full in the onboarding step. Strict YouTube, SafeSearch, the resolvers, Chrome's secure DNS, the always-on VPN and the pause of unused apps are Android's alone. The Licenses screen lists the libraries of the iPhone app and the sources of the 45 names its filter adds, aegis today, since it ships none of the other lists.
+- `filter-offer.ts` in `src/features/filter` holds what each platform's filter says, and the state of the Android filter decides its own controls.
 
 ### Inactive states
 
@@ -176,18 +178,31 @@ Screen Time with individual authorization, available since iOS 16. There is no V
 3. Our domains are capped at 45 in code, with a test. Apple documents a limit of 50, and a developer saw Screen Time stop blocking without any error above 49. The rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains) chooses them among the AI list, from `lists/ios/candidates.txt`, and the build step writes them into `modules/flust-filter/ios/FilterDomains.swift`, compiled into the iPhone app alone. Of the 53 candidates of 19 December 2026, none tested yet on an iPhone, the 8 left out are the last names of group 5, whose names do not say what the sites do.
 4. Nothing blocks the removal of flust in 1.0. Apple's setting covers every app, and individual authorization does not guarantee it.
 5. Turning the filter off in flust waits 20 minutes, as on Android. iOS gives no boot count, so the wait counts only the time that has certainly passed on the phone's elapsed clock, and moving the date never shortens it ([0040](../decisions/0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)).
-6. At each launch, flust checks that the authorization is still granted and that the store holds the filter, and shows filter inactive otherwise.
+6. At each launch, and each time it comes back, flust reads whether the authorization is still granted and whether the store holds the filter. It says so otherwise, after four readings over three seconds: that the filter is inactive when the access is denied or the store holds nothing, and that it cannot confirm the filter when the authorization reads as neither approved nor denied, as Apple documents for each launch. While one of these shows, flust reads again every 5 seconds. It never asks for the authorization by itself.
+7. A filter that the store holds and that the database says nothing of, as after a restore, counts as wanted, and turning it off takes the 20 minutes. If the access reads as denied, it counts only once the access is back, and shows as off until then. A filter turned off after the wait counts again only if the store still holds it and the access reads as approved.
+8. Erasing everything turns the filter off. If only that fails, flust opens as new, says that the filter may still be on and how to remove it.
 
-The Swift of `modules/flust-filter` does steps 1, 2 and 3, clears the store, and reads the state that step 6 needs ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screen-time-module)). No screen uses it yet: the screens and the launch check come later in lot 3. The wait is ready for them. Only erasing everything calls it, to clear the store.
+The Swift of `modules/flust-filter` makes the calls to Apple ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screen-time-module)), and the screens decide when ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screens)). None of it has run on an iPhone yet.
+
+| State                    | How flust knows                                                                                                                                   | What flust says and offers                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| No access to Screen Time | The authorization reads as denied                                                                                                                 | The filter is not protecting, and flust no longer has access. Turn the filter back on, after the notice                   |
+| Not confirmed            | The authorization reads as neither approved nor denied                                                                                            | flust can't confirm that the filter is protecting, and whether its setting is still there. Check access, after the notice |
+| Not confirmed as off     | Turned off after the wait, and the authorization reads as neither approved nor denied while the store still holds the filter, or was just cleared | flust can't confirm that the filter is off. Check access, which never turns it on                                         |
+| Off, may come back       | Turned off after the wait, the authorization reads as denied and the store still holds the filter                                                 | The filter is off, and can come back if flust is given access again                                                       |
+| Removed                  | The access is approved, the store holds nothing, and the filter should be on                                                                      | The filter is not protecting, it is no longer in Screen Time. Turn the filter back on, after the notice                   |
+| Not known                | Screen Time does not answer, or the database cannot be read                                                                                       | flust can't tell whether the filter is on. Try again                                                                      |
 
 The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings."
 
 ### Known limits
 
-1. An adult can remove the authorization in the Settings with Face ID, without any delay. flust can only detect it when opened again, and suggest requiring the passcode instead of Face ID.
+1. An adult can remove the authorization in the Settings with Face ID, without any delay. flust cannot see it before it is opened again. The filter screen says this in advance.
 2. No forced SafeSearch, since there is no DNS to rewrite. What Apple's filter blocks in image results is measured during testing.
 3. The coverage of Apple's automatic filter is unknown, AI sites included. It is measured on our test set.
-4. Apps that do not use WebKit are not covered.
+4. Apps that do not use WebKit may not be covered. No iPhone has shown it yet.
+5. The authorization may read as missing right after a launch, even when it still holds. flust then says that it can't confirm the filter, even if it is active ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screens)). To check on a real iPhone.
+6. After an update of flust that changes the 45 names, the filter keeps the earlier ones until it is turned off and on again.
 
 ### Requirements
 

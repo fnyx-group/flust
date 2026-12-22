@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { Journey } from '@/domain/journey';
 import type { LapseRecord } from '@/domain/lapse';
 import type { RankId } from '@/domain/ranks';
-import { filterView, isFilterInactive } from '@/domain/filter-state';
+import { filterView, filterWarning } from '@/domain/filter-state';
 import { streakStart } from '@/domain/streak';
 import { ClockContext } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
@@ -72,7 +72,7 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
     record(part, event.nativeEvent.layout.height);
   // Stable, since the undo line reports its height from an effect.
   const measureUndo = useCallback((height: number) => record('undo', height), [record]);
-  const filterInactive = isFilterInactive(filterView(useFilterStatus().status));
+  const warning = filterWarning(filterView(useFilterStatus().status));
   const fit = fitOf(measured, fontScale, ringMax);
   const pinsAll = pinsAllOf(measured, windowHeight);
   const contentMeasuring = measuring(fit === null);
@@ -105,8 +105,8 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
         />
         <View style={styles.header}>
           <BrandHeader />
-          {filterInactive ? (
-            <FilterChip />
+          {warning !== null ? (
+            <FilterChip warning={warning} />
           ) : (
             <CircleName journey={journey} unlockedRanks={unlockedRanks} />
           )}

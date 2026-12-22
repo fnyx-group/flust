@@ -2,33 +2,36 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import type { FilterStatus } from '@/domain/filter-state';
-import { filterBridge } from '@/features/filter/filter-native';
+import { mayBeLate, type AppFilterStatus } from '@/domain/filter-state';
+import { watchFilterStatus } from '@/features/filter/filter-changes';
+import { useAppFilter } from '@/features/filter/use-app-filter';
 
 const POLL_MS = 2000;
+const LATE_MS = 5000;
 
-const listeners = new Set<() => void>();
-
-// Tells every screen that shows the filter to read its status again, for a change that happens
-// without a focus or a return to the foreground, such as the resume at launch.
-export function filterStatusChanged() {
-  listeners.forEach((listener) => listener());
-}
+const isAway = (state: string | null | undefined) => state === 'background' || state === 'inactive';
 
 // The filter's status, read again when the screen comes into focus, when flust comes back to the
 // foreground, since it changes from the system settings, and on filterStatusChanged. `poll` also
-// reads it every two seconds, for the screen that shows it in full: the native side answers from
-// memory, without decrypting the settings (modules/flust-filter, FilterConfigStore).
+// takes it every two seconds, for the screen that shows it in full: the native side of Android
+// answers from memory, without decrypting the settings (modules/flust-filter, FilterConfigStore).
+// On iOS that is what the last check found, and a new check says so once it ends.
+//
+// What the iPhone shows may only be late, such as an access that settles long after a launch, so it
+// is read again every five seconds while it shows. The checks of the filter wait for one another.
 export function useFilterStatus({ poll = false }: { poll?: boolean } = {}) {
-  const [status, setStatus] = useState<FilterStatus>(() => filterBridge.status());
-  const refresh = useCallback(() => setStatus(filterBridge.status()), []);
+  const filter = useAppFilter();
+  const [status, setStatus] = useState<AppFilterStatus>(() => filter.status());
+  const read = useCallback(() => setStatus(filter.status()), [filter]);
+  const refresh = useCallback(() => {
+    read();
+    filter.check();
+  }, [filter, read]);
 
-  useEffect(() => {
-    listeners.add(refresh);
-    return () => {
-      listeners.delete(refresh);
-    };
-  }, [refresh]);
+  // For a button: the status says that the check is under way.
+  const checkAgain = useCallback(() => filter.checkAgain(), [filter]);
+
+  useEffect(() => watchFilterStatus(read), [read]);
 
   useFocusEffect(
     useCallback(() => {
@@ -36,13 +39,31 @@ export function useFilterStatus({ poll = false }: { poll?: boolean } = {}) {
       const subscription = AppState.addEventListener('change', (state) => {
         if (state === 'active') refresh();
       });
-      const timer = poll ? setInterval(refresh, POLL_MS) : null;
+      const timer = poll ? setInterval(read, POLL_MS) : null;
       return () => {
         subscription.remove();
         if (timer !== null) clearInterval(timer);
       };
-    }, [poll, refresh]),
+    }, [poll, read, refresh]),
   );
 
-  return { status, refresh };
+  const late = mayBeLate(status);
+  useFocusEffect(
+    useCallback(() => {
+      if (!late) return;
+      let away = isAway(AppState.currentState);
+      const subscription = AppState.addEventListener('change', (state) => {
+        away = isAway(state);
+      });
+      const timer = setInterval(() => {
+        if (!away) filter.check();
+      }, LATE_MS);
+      return () => {
+        subscription.remove();
+        clearInterval(timer);
+      };
+    }, [late, filter]),
+  );
+
+  return { status, refresh, checkAgain };
 }

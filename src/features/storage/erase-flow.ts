@@ -3,7 +3,11 @@ import type { Storage } from '@/data/open-storage';
 import type { StorageService } from '@/data/storage-service';
 import { succeedsInTime, type EraseSteps } from '@/lib/erase-steps';
 
-export type EraseStep = 'erasing' | 'erase-failed' | 'erased';
+// How an erase ends when nothing of the data is left. 'filter-left': all of it is gone, but Apple's
+// store could not be cleared. That locks nobody out: the app opens as new, and says so first.
+export type Erased = 'erased' | 'filter-left';
+
+export type EraseStep = 'erasing' | 'erase-failed' | Erased;
 
 type EraseFlowDeps = Pick<StorageService, 'reset'> & {
   // The stored language is erased with the rest, so the app goes back to the device language,
@@ -28,10 +32,12 @@ type EraseFlowDeps = Pick<StorageService, 'reset'> & {
   show: (step: EraseStep) => void;
 };
 
+type EraseEnd = Exclude<EraseStep, 'erasing'>;
+
 // The erase that runs in this process, if any. Every flow shares it: Android can mount the app again
 // while an erase runs, and two erases at once would let the older one delete new data.
 export type EraseRuns = {
-  current: Promise<boolean> | null;
+  current: Promise<EraseEnd> | null;
   readonly steps: EraseSteps;
 };
 
@@ -66,14 +72,14 @@ export function createEraseFlow(deps: EraseFlowDeps) {
       // The erase that runs closes its own storage only. It may end during this wait, and the app
       // may open again: only that erase is awaited, so that none begins over the new data.
       await succeedsInTime(() => storage?.close());
-      deps.show((await joined) ? 'erased' : 'erase-failed');
+      deps.show(await joined);
     } finally {
       running = false;
     }
   }
 
   // Shows the end before anything resumes. Never rejects: every step turns a failure into false.
-  async function erase(storage: Pick<Storage, 'close'> | null): Promise<boolean> {
+  async function erase(storage: Pick<Storage, 'close'> | null): Promise<EraseEnd> {
     let over = false;
     let resumeReminders: () => void = () => undefined;
     const resumeDiagnostics = deps.pauseDiagnostics();
@@ -85,14 +91,14 @@ export function createEraseFlow(deps: EraseFlowDeps) {
       else resumeReminders = resume;
     });
     try {
-      const erased = await eraseSteps(storage, pausing);
-      if (erased) {
+      const end = await eraseSteps(storage, pausing);
+      if (end !== 'erase-failed') {
         // Everything is gone by now: a language that cannot be applied stays until the next launch,
         // which reads the device language anyway.
         await succeedsInTime(deps.applyDeviceLanguage);
       }
-      deps.show(erased ? 'erased' : 'erase-failed');
-      return erased;
+      deps.show(end);
+      return end;
     } finally {
       over = true;
       resumeReminders();
@@ -104,24 +110,31 @@ export function createEraseFlow(deps: EraseFlowDeps) {
   async function eraseSteps(
     storage: Pick<Storage, 'close'> | null,
     pausing: Promise<boolean>,
-  ): Promise<boolean> {
+  ): Promise<EraseEnd> {
     const marked = await steps.run(deps.marker.write);
     const paused = await pausing;
     await steps.run(deps.clearReminders);
     const reset = await resets(storage);
     const remindersGone = await steps.run(deps.clearReminders);
-    // Only once the data is gone: an erase that fails must not be a way to turn the filter off.
-    const filterGone = reset && (await steps.run(deps.eraseFilter));
+    // Only once the data is gone: an erase that fails must not be a way to turn the filter off. It
+    // is not one of `steps`, which keep the app closed: it deletes no data, and one that is late
+    // ends before any other call to Apple's store (data/screen-time-bridge.ts), so it cannot turn
+    // off a filter turned on since.
+    const filterGone = reset && (await succeedsInTime(deps.eraseFilter));
     const diagnosticsGone = reset && (await steps.run(eraseDiagnostics));
     // A late step could still act on the data of a new start, so the app opens only once none is
     // left. A marker written late would erase that data at the next launch.
-    const gone = paused && remindersGone && filterGone && diagnosticsGone && !steps.unfinished();
+    const gone = reset && paused && remindersGone && diagnosticsGone && !steps.unfinished();
     // A marker that stays would erase again at the next launch, over new data, so the app does
     // not open until it is gone. One that could not be written gets a second try, since erasing
-    // may have made room for it.
-    if (gone) return steps.run(deps.marker.remove);
+    // may have made room for it. It goes even when the filter is left: it stands for data to erase,
+    // and there is none.
+    if (gone) {
+      if (!(await steps.run(deps.marker.remove))) return 'erase-failed';
+      return filterGone ? 'erased' : 'filter-left';
+    }
     if (!marked) await steps.run(deps.marker.write);
-    return false;
+    return 'erase-failed';
   }
 
   async function resets(storage: Pick<Storage, 'close'> | null): Promise<boolean> {
@@ -143,12 +156,21 @@ export function createEraseFlow(deps: EraseFlowDeps) {
 }
 
 // Set when an erase finishes, read once by the welcome screen that follows, so the confirmation
-// is announced after that screen has mounted and never again.
-export function createErasedNotice(erased = false) {
-  let pending = erased;
+// is announced after that screen has mounted and never again. `filterLeft` stays until the screen
+// that says it is closed.
+export function createErasedNotice(end: Erased | null = null) {
+  let pending = end !== null;
+  let filterLeft = end === 'filter-left';
   return {
-    mark: () => {
+    mark: (next: Erased) => {
       pending = true;
+      filterLeft = next === 'filter-left';
+    },
+    filterLeft: () => filterLeft,
+    // Its title says that the data is gone, so the welcome screen has nothing left to announce.
+    filterLeftRead: () => {
+      filterLeft = false;
+      pending = false;
     },
     take: (): boolean => {
       const value = pending;

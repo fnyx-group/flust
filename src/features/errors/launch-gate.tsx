@@ -6,11 +6,11 @@ import type { LaunchMode } from '@/data/launch-guard';
 import { LaunchContext } from '@/features/errors/launch-context';
 import { createLaunchSession } from '@/features/errors/launch-session';
 import { SafeModeScreen } from '@/features/errors/safe-mode-screen';
-import { createErasedNotice } from '@/features/storage/erase-flow';
+import { createErasedNotice, type Erased } from '@/features/storage/erase-flow';
 
 type LaunchGateProps = {
-  // This launch has just finished an erase, which the welcome screen then announces.
-  erased: boolean;
+  // How the erase that this launch has just finished ended, which the next screen then says.
+  erased: Erased | null;
   // An erase asked for in safe mode failed: EraseGate takes over, since the app must not open on what
   // is left.
   onEraseFailed: () => void;
@@ -53,7 +53,7 @@ export function LaunchGate({ erased, onEraseFailed, children }: LaunchGateProps)
       <SafeModeScreen
         reason="launch"
         onRetry={() => setState({ status: 'normal' })}
-        onErased={() => setState({ status: launch.erasedFromSafeMode() })}
+        onErased={(end) => setState({ status: launch.erasedFromSafeMode(end) })}
         onEraseFailed={onEraseFailed}
       />
     );

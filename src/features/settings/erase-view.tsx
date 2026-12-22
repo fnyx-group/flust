@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { filterOffer } from '@/features/filter/filter-offer';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
@@ -19,12 +20,14 @@ import { colors, radii, spacing, tint, tintAlpha, typography } from '@/ui/theme'
 export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: () => void }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  const { erase } = filterOffer();
 
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('erase.back')} title={t('erase.title')} onBack={onBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.what}>{t('erase.what')}</Text>
+        {erase !== null && <Text style={styles.what}>{t(erase.what)}</Text>}
         <View style={[styles.card, styles.danger]}>
           <IconTile icon={TrashIcon} color={colors.danger} />
           <Text style={styles.warning}>{t('erase.noRecovery')}</Text>
@@ -41,7 +44,7 @@ export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: ()
       <ConfirmSheet
         visible={confirming}
         title={t('erase.confirm.title')}
-        message={t('erase.confirm.message')}
+        message={t(erase?.confirm ?? 'erase.confirm.message')}
         cancelLabel={t('erase.confirm.cancel')}
         confirmLabel={t('erase.confirm.erase')}
         destructive

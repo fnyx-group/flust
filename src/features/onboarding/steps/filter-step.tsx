@@ -1,6 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { filterView, isTurnedOn } from '@/domain/filter-state';
+import { filterOffer } from '@/features/filter/filter-offer';
+import { enableProblemText } from '@/features/filter/labels';
+import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import type { StepProps } from '@/features/onboarding/step-props';
@@ -9,30 +13,46 @@ import { Button } from '@/ui/button';
 import { SectionLabel } from '@/ui/section-label';
 import { colors, radii, spacing, typography } from '@/ui/theme';
 
+const CAPTIONS = {
+  on: 'onboarding.filter.on',
+  later: 'onboarding.filter.later',
+  // Turned on or not, flust could not confirm it.
+  unknown: 'filter.status.unknown',
+  unconfirmed: 'filter.status.unconfirmed',
+} as const;
+
 type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
 
-// Presents the filter with Google Play's disclosure in full, before Android's VPN dialog, and
-// lets it wait (docs/decisions/0042-filter-onboarding-and-disclosure.md). Accepting is the
-// affirmative action the policy asks for; "Later" moves on with the filter off. The filter lives
+// Presents the filter with what the platform asks to say in full, before the system's dialog, and
+// lets it wait: Google Play's disclosure on Android
+// (docs/decisions/0042-filter-onboarding-and-disclosure.md), and the notice about private browsing
+// in Safari on iOS (docs/decisions/0057-ios-content-filter.md). Accepting is the
+// affirmative action Google Play asks for; "Later" moves on with the filter off. The filter lives
 // in its own module, apart from the onboarding answers, so it is not part of the draft.
 export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const { t } = useTranslation();
   const { status, refresh } = useFilterStatus();
   const enabling = useEnableFilter(refresh);
-  const on = status.available && status.enabled;
+  const on = isTurnedOn(status);
+  const { disclosure, onboarding } = filterOffer();
+  const { state } = filterView(status);
+  const unsure = state === 'unknown' || state === 'unconfirmed';
+  const captionKey = on ? 'on' : unsure ? state : 'later';
+  const caption = t(CAPTIONS[captionKey]);
+  useAnnounceChange(state === 'checking' ? null : captionKey, caption);
 
   return (
     <StepLayout
       progress={progress}
-      title={t('onboarding.filter.title')}
-      subtitle={t('onboarding.filter.subtitle')}
+      title={t(onboarding.title)}
+      subtitle={t(onboarding.subtitle)}
       onBack={onBack}
       backDisabled={enabling.busy}
       action={
         on
           ? { label: t('onboarding.continue'), onPress: onContinue }
           : {
-              label: t('filter.disclosure.accept'),
+              label: t(disclosure.accept),
               onPress: () => void enabling.accept(false),
               disabled: enabling.busy,
             }
@@ -41,7 +61,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
         <>
           {enabling.notice !== null && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-              {t(`filter.${enabling.notice}`)}
+              {enableProblemText(t, enabling.notice)}
             </Text>
           )}
           {!on && (
@@ -58,11 +78,14 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
       <View style={styles.section}>
         <SectionLabel color={colors.accentText}>{t('onboarding.filter.label')}</SectionLabel>
         <View style={styles.card}>
-          <Text style={styles.text}>{t('filter.blocks')}</Text>
-          <Text style={styles.text}>{t('filter.disclosure.text')}</Text>
+          {onboarding.text.map((key) => (
+            <Text key={key} style={styles.text}>
+              {t(key)}
+            </Text>
+          ))}
         </View>
         <Text accessibilityLiveRegion="polite" style={styles.caption}>
-          {on ? t('onboarding.filter.on') : t('onboarding.filter.later')}
+          {caption}
         </Text>
       </View>
     </StepLayout>

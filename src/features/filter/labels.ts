@@ -1,9 +1,17 @@
 import type { TFunction } from 'i18next';
 
-import type { FilterInactiveReason, FilterView } from '@/domain/filter-state';
+import {
+  filterView,
+  vpnStatus,
+  type AppFilterStatus,
+  type FilterInactiveReason,
+  type FilterView,
+} from '@/domain/filter-state';
 import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
+import type { EnableProblem } from '@/features/filter/app-filter';
 import type { FilterNotificationWords } from '@/features/filter/filter-bridge';
-import type { PendingRequest } from '@/features/filter/use-filter-request';
+import { filterOffer } from '@/features/filter/filter-offer';
+import type { PendingRequest, RequestFailure } from '@/features/filter/use-filter-request';
 
 type ShownView = Exclude<FilterView, { state: 'unavailable' }>;
 
@@ -15,12 +23,22 @@ export function filterNotificationWords(t: TFunction): FilterNotificationWords {
   };
 }
 
-export function filterValue(t: TFunction, view: ShownView): string {
+// Nothing while the state is not known: a value that may be wrong is worse than none.
+export function filterValue(t: TFunction, view: ShownView): string | undefined {
+  if (view.state === 'checking' || view.state === 'unknown') return undefined;
+  if (view.state === 'unconfirmed-off') return t('filter.value.unconfirmed');
   return t(`filter.value.${view.state}`);
 }
 
 export function filterStatusLine(t: TFunction, view: ShownView): string {
-  return t(`filter.status.${view.state}`);
+  return t(view.state === 'on' ? filterOffer().on : `filter.status.${view.state}`);
+}
+
+// Why the filter did not turn on, and what the person can do.
+export function enableProblemText(t: TFunction, problem: EnableProblem): string {
+  return problem === 'refused' || problem === 'failed'
+    ? t(`filter.${problem}`)
+    : t(`filter.screenTime.problem.${problem}`);
 }
 
 // What to do next: nothing for lists that cannot be read, which only an update or a new install
@@ -58,6 +76,26 @@ export function requestLine(t: TFunction, pending: PendingRequest): string | nul
     return t('filter.request.ready', { time: remainingLabel(t, pending.confirmMs) });
   }
   return null;
+}
+
+// Why a request did not go through. The iPhone's filter is said to be still on only while it reads
+// as on, which it may do, or no longer do, after the request ended. Nothing to add to a state that
+// says that the filter is off, or that flust cannot confirm it.
+export function shownFailure(
+  failure: RequestFailure | null,
+  status: AppFilterStatus,
+): RequestFailure | null {
+  if (vpnStatus(status) !== null) return failure;
+  if (failure !== 'failed.filter' && failure !== 'unconfirmed') return failure;
+  const { state } = filterView(status);
+  if (state === 'off' || state === 'unconfirmed-off') return null;
+  return state === 'on' ? 'failed.filter' : 'unconfirmed';
+}
+
+export function requestFailureText(t: TFunction, failure: RequestFailure): string {
+  return failure === 'unconfirmed'
+    ? t('filter.status.unconfirmed-off')
+    : t(`filter.request.${failure}`);
 }
 
 export function confirmTitle(t: TFunction, pending: PendingRequest): string {

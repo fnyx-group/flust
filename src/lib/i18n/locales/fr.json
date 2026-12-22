@@ -54,6 +54,7 @@
     },
     "firstDay": "Premier jour",
     "filterInactive": "Filtre inactif",
+    "filterUnconfirmed": "Filtre à vérifier",
     "filterInactiveHint": "Ouvre le filtre"
   },
   "emergency": {
@@ -336,12 +337,14 @@
     "back": "Retour",
     "title": "Tout effacer",
     "what": "Ton parcours, tes rangs, ton journal, tes réglages et tout le reste seront supprimés de ce téléphone.",
+    "filter": "Si le filtre est actif, il est désactivé aussi.",
     "noRecovery": "Aucune copie n'existe ailleurs.",
     "lapseHint": "Après un écart, pas besoin de tout effacer. Note-le, tes jours propres restent acquis.",
     "continue": "Effacer mes données",
     "confirm": {
       "title": "Effacer définitivement ?",
       "message": "C'est définitif.",
+      "messageFilter": "C'est définitif. Si le filtre est actif, il est désactivé aussi.",
       "cancel": "Annuler",
       "erase": "Tout effacer"
     },
@@ -351,6 +354,15 @@
       "title": "L'effacement n'a pas abouti",
       "body": "Des données sont peut-être encore là. Réessaie.",
       "retry": "Réessayer"
+    },
+    "filterLeft": {
+      "title": "Tes données ont été effacées",
+      "body": "flust n'a pas pu désactiver le filtre d'Apple. Il est peut-être encore actif.",
+      "settings": "Pour le retirer, ouvre Réglages, cherche Temps d'écran, puis retire l'accès de flust.",
+      "later": "Tu peux aussi continuer. Si le filtre est encore actif, tu pourras le désactiver dans flust, après l'attente de 20 minutes.",
+      "failed": "flust n'a toujours pas pu le désactiver.",
+      "retry": "Réessayer",
+      "continue": "Continuer"
     },
     "cancel": "Annuler"
   },
@@ -1134,12 +1146,17 @@
     "status": {
       "on": "Le filtre protège ce téléphone.",
       "off": "Le filtre est désactivé.",
-      "inactive": "Le filtre ne protège pas."
+      "inactive": "Le filtre ne protège pas.",
+      "unconfirmed": "flust ne peut pas confirmer que le filtre protège.",
+      "unconfirmed-off": "flust ne peut pas confirmer que le filtre est désactivé.",
+      "checking": "Vérification du filtre.",
+      "unknown": "flust ne sait pas si le filtre est actif."
     },
     "value": {
       "on": "Activé",
       "off": "Désactivé",
-      "inactive": "Inactif"
+      "inactive": "Inactif",
+      "unconfirmed": "À vérifier"
     },
     "filter": "Filtre",
     "youtubeStrict": "YouTube strict",
@@ -1181,8 +1198,17 @@
       "stopped": {
         "text": "Le filtre s'est arrêté.",
         "action": "Réactiver le filtre"
+      },
+      "screen-time": {
+        "text": "flust n'a plus accès à Temps d'écran.",
+        "action": "Réactiver le filtre"
+      },
+      "removed": {
+        "text": "Le filtre n'est plus dans Temps d'écran.",
+        "action": "Réactiver le filtre"
       }
     },
+    "check": "Réessayer",
     "request": {
       "filter": "Le filtre se désactive dans {{time}}.",
       "youtube": "YouTube strict se désactive dans {{time}}.",
@@ -1211,6 +1237,32 @@
     },
     "refused": "Sans ton accord, le filtre ne peut pas démarrer.",
     "failed": "Le filtre n'a pas pu démarrer. Réessaie.",
+    "screenTime": {
+      "onboardingTitle": "Le filtre pour adultes d'Apple",
+      "onboardingSubtitle": "Bloque des sites pour adultes et certains sites de porno IA, sans compte flust à créer.",
+      "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Tant qu'il est actif, la navigation privée est désactivée dans Safari. Il freine l'impulsion, et tu peux le retirer dans Réglages.",
+      "privacy": "flust n'envoie rien. Le filtre pour adultes est celui d'Apple et fonctionne selon les conditions d'Apple.",
+      "dialog": "L'iPhone peut ensuite te demander de donner à flust l'accès à Temps d'écran.",
+      "accept": "Activer",
+      "limits": "Il n'impose pas SafeSearch. Les apps qui n'utilisent pas le moteur de Safari ne sont peut-être pas couvertes, et certains sites peuvent encore passer.",
+      "removal": "Le retirer dans Réglages ne demande aucune attente, et flust ne peut pas le voir avant sa prochaine ouverture.",
+      "on": "Le filtre est activé.",
+      "unconfirmed": {
+        "held": "Le réglage du filtre est toujours là, mais flust ne peut pas confirmer son accès à Temps d'écran.",
+        "missing": "flust ne peut pas confirmer son accès à Temps d'écran.",
+        "action": "Vérifier l'accès"
+      },
+      "mayReturn": "Il peut revenir si tu redonnes à flust l'accès à Temps d'écran.",
+      "problem": {
+        "no-passcode": "Cet iPhone n'a pas de code. Ajoute-en un dans Réglages, puis réessaie.",
+        "no-account": "Il faut un compte Apple valide sur cet iPhone. Vérifie-le dans Réglages, puis réessaie.",
+        "offline": "L'iPhone doit être connecté à Internet. Vérifie la connexion, puis réessaie.",
+        "restricted": "Cet iPhone ne l'autorise pas. Il est peut-être géré par une famille ou une organisation.",
+        "conflict": "Une autre app de contrôle parental utilise Temps d'écran. Retire son accès dans Réglages, puis réessaie.",
+        "not-authorized": "Sans accès à Temps d'écran, le filtre ne peut pas s'activer.",
+        "unavailable": "flust n'a pas pu activer le filtre. Réessaie."
+      }
+    },
     "measure": "Mesurer les listes",
     "measured": "{{entries}} domaines, {{kilobytes}} Ko, chargés en {{load}} ms, {{decide}} µs par nom.",
     "measuredStart": "Le dernier démarrage a pris {{total}} ms en tout, listes {{lists}} ms, certificats {{trust}} ms, tunnel {{establish}} ms.",

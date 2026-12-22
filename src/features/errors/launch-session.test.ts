@@ -59,10 +59,14 @@ describe('createLaunchSession', () => {
     expect(await launch(file).session.begin()).toBe('normal');
   });
 
-  it('announces the erase on the welcome screen after erasing from safe mode', () => {
+  it.each([
+    ['erased', false],
+    ['filter-left', true],
+  ] as const)('announces an erase from safe mode that ends with %s', (end, left) => {
     const { session } = launch(createMemoryFile());
 
-    expect(session.erasedFromSafeMode()).toBe('normal');
+    expect(session.erasedFromSafeMode(end)).toBe('normal');
+    expect(session.erasedNotice.filterLeft()).toBe(left);
     expect(session.erasedNotice.take()).toBe(true);
     expect(session.erasedNotice.take()).toBe(false);
   });

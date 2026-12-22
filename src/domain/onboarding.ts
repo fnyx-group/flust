@@ -20,7 +20,7 @@ import { err, ok, type Result } from '@/domain/result';
 import type { Timestamp } from '@/domain/time';
 
 // The welcome step has no progress bar: it is the door, not a question. The filter step shows only
-// where the filter exists, on Android until lot 3 (docs/decisions/0042-filter-onboarding-and-disclosure.md).
+// where the filter exists (docs/decisions/0042-filter-onboarding-and-disclosure.md).
 export const QUESTION_STEPS = ['reasons', 'risk-moments', 'plan', 'filter', 'start'] as const;
 
 export const ONBOARDING_STEPS = ['welcome', ...QUESTION_STEPS] as const;

@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { requireNativeModule } from 'expo';
+import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import { eraseFilter } from '@/data/native/screen-time-filter';
+import { eraseFilter, screenTimeBridge } from '@/data/native/screen-time-filter';
 
-jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
+jest.mock('expo', () => ({ requireOptionalNativeModule: jest.fn() }));
 
-const lookUp = jest.mocked(requireNativeModule);
+const lookUp = jest.mocked(requireOptionalNativeModule);
 const swift = fs.readFileSync(
   path.join(__dirname, '../../../modules/flust-filter/ios/FlustFilterModule.swift'),
   'utf8',
@@ -30,6 +30,23 @@ afterEach(() => {
   lookUp.mockReset();
 });
 
+describe('screenTimeBridge', () => {
+  // Two would not wait for each other's calls.
+  it('is one for the module', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    setUp();
+    expect(screenTimeBridge()).not.toBeNull();
+    expect(screenTimeBridge()).toBe(screenTimeBridge());
+  });
+
+  it('is null on Android, whose module has the same name', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    setUp();
+    expect(screenTimeBridge()).toBeNull();
+    expect(lookUp).not.toHaveBeenCalled();
+  });
+});
+
 describe('eraseFilter', () => {
   it("clears Apple's store on iOS, and asks for nothing", async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
@@ -49,16 +66,14 @@ describe('eraseFilter', () => {
       throw Object.assign(new Error('The Screen Time filter failed'), { code: 'not-cleared' });
     });
 
-    await expect(eraseFilter()).rejects.toMatchObject({ code: 'not-cleared' });
+    await expect(eraseFilter()).rejects.toThrow('could not be cleared');
   });
 
   it('fails in an iOS build without the module, rather than leave the filter unseen', async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    lookUp.mockImplementation(() => {
-      throw new Error('Cannot find native module');
-    });
+    lookUp.mockReturnValue(null);
 
-    await expect(eraseFilter()).rejects.toThrow('Cannot find native module');
+    await expect(eraseFilter()).rejects.toThrow('could not be cleared');
   });
 
   it('leaves the Android filter on', async () => {

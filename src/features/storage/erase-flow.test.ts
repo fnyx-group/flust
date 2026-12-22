@@ -95,7 +95,7 @@ describe('createEraseFlow', () => {
     expect(events.slice(-4)).toEqual(['device language', 'erased', 'resume', 'resume log']);
   });
 
-  it.each(['pause', 'filter', 'diagnostics'] as const)(
+  it.each(['pause', 'diagnostics'] as const)(
     'shows the failure, never "erasing" for good, when a step throws (%s)',
     async (step) => {
       const { events, flow, storage } = setUp(['ok'], 'ok', [], [step]);
@@ -127,21 +127,33 @@ describe('createEraseFlow', () => {
     expect(events.at(-3)).toBe('erase-failed');
   });
 
-  it('erases the rest when the filter cannot be cleared, and clears it on retry', async () => {
-    const throws: 'filter'[] = ['filter'];
-    const { events, flow, storage } = setUp(['ok', 'ok'], 'ok', [], throws);
+  // The data is gone, so the marker goes too: left, it would erase the next journey.
+  it('ends the erase when only the filter cannot be cleared, and says that it is left', async () => {
+    const { events, flow, storage } = setUp(['ok'], 'ok', [], ['filter']);
 
     await flow.eraseAll(storage);
-    expect(events).toContain('reset');
-    expect(events).toContain('diagnostics');
-    expect(events).not.toContain('unmark');
-    expect(events).toContain('erase-failed');
+    expect(events.slice(events.indexOf('filter'))).toEqual([
+      'filter',
+      'diagnostics',
+      'unmark',
+      'device language',
+      'filter-left',
+      'resume',
+      'resume log',
+    ]);
+  });
 
-    throws.length = 0;
-    events.length = 0;
-    await flow.eraseWithoutStorage();
-    expect(events.indexOf('filter')).toBeLessThan(events.indexOf('unmark'));
-    expect(events).toContain('erased');
+  it.each([
+    ['reminders cannot be cancelled', 'fail', ['filter']],
+    ['reminders cannot be paused', 'ok', ['filter', 'pause']],
+    ['the error log stays', 'ok', ['filter', 'diagnostics']],
+    ['the marker stays', 'ok', ['filter', 'unmark']],
+  ] as const)('fails as before when the filter is left and %s', async (_, reminders, throws) => {
+    const { events, flow, storage } = setUp(['ok'], reminders, [], [...throws]);
+
+    await flow.eraseAll(storage);
+    expect(events).toContain('erase-failed');
+    expect(events).not.toContain('filter-left');
   });
 
   // Otherwise an erase that fails would turn the filter off without its wait.
@@ -327,6 +339,13 @@ describe('two erases in one process', () => {
     expect(second.steps.slice(2)).toEqual(['erasing', 'erased']);
   });
 
+  it('says in both that the filter is left', async () => {
+    const { first, second } = twoFlows({ eraseFilter: () => Promise.reject(new Error('kept')) });
+    await Promise.all([first.eraseWithoutStorage(), second.eraseWithoutStorage()]);
+    expect(first.steps).toEqual(['erasing', 'filter-left']);
+    expect(second.steps).toEqual(['erasing', 'filter-left']);
+  });
+
   it('closes the storage of the flow that waits', async () => {
     const { first, second } = twoFlows();
     const close = jest.fn(async () => undefined);
@@ -390,7 +409,6 @@ describe('a step that never answers', () => {
     ['writing the marker', { marker: { ...marker, write: never } }],
     ['pausing reminders', { pauseReminders: never }],
     ['cancelling reminders', { clearReminders: never }],
-    ['clearing the filter', { eraseFilter: never }],
     ['erasing the log', { eraseDiagnostics: never }],
     ['removing the marker', { marker: { ...marker, remove: never } }],
   ])('still erases the data, then shows the failure (%s)', async (_, changes) => {
@@ -401,6 +419,17 @@ describe('a step that never answers', () => {
 
     expect(resets()).toBe(1);
     expect(first.steps).toEqual(['erasing', 'erase-failed']);
+  });
+
+  // It deletes no data, and the calls to Apple's store wait for each other.
+  it('ends the erase when only clearing the filter never answers, and says that it is left', async () => {
+    const { first, runs } = twoFlows({ eraseFilter: never });
+    const done = first.eraseWithoutStorage();
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    await done;
+
+    expect(first.steps).toEqual(['erasing', 'filter-left']);
+    expect(runs.steps.unfinished()).toBe(false);
   });
 
   it('opens once the late step has settled, after another try', async () => {
@@ -443,7 +472,7 @@ describe('a step that never answers', () => {
 
 describe('createErasedNotice', () => {
   it('is waiting at once after a launch that finished an erase', () => {
-    const notice = createErasedNotice(true);
+    const notice = createErasedNotice('erased');
     expect(notice.take()).toBe(true);
     expect(notice.take()).toBe(false);
   });
@@ -451,8 +480,22 @@ describe('createErasedNotice', () => {
   it('is taken once after each erase', () => {
     const notice = createErasedNotice();
     expect(notice.take()).toBe(false);
-    notice.mark();
+    notice.mark('erased');
     expect(notice.take()).toBe(true);
     expect(notice.take()).toBe(false);
+  });
+
+  it('keeps that the filter is left until the person has read it', () => {
+    const notice = createErasedNotice('filter-left');
+    expect(notice.filterLeft()).toBe(true);
+    notice.filterLeftRead();
+    expect(notice.filterLeft()).toBe(false);
+    // The screen just read has said that the data is gone.
+    expect(notice.take()).toBe(false);
+
+    notice.mark('filter-left');
+    expect(notice.filterLeft()).toBe(true);
+    notice.mark('erased');
+    expect(notice.filterLeft()).toBe(false);
   });
 });

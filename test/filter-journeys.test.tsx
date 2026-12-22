@@ -1,0 +1,623 @@
+import { router, type Href } from 'expo-router';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { AppState, Platform } from 'react-native';
+
+import { openStorage } from '@/data/open-storage';
+import type { NativeScreenTime } from '@/data/screen-time-bridge';
+import type { StorageService } from '@/data/storage-service';
+import { FILTER_WAIT_MS } from '@/domain/filter-request';
+import type { ScreenTimeState } from '@/domain/screen-time';
+import { MS_PER_MINUTE } from '@/domain/time';
+import { DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
+import { createEraseSteps, STEP_LIMIT_MS, type EraseSteps } from '@/lib/erase-steps';
+
+import { journeyOf, unwrap } from './arbitraries';
+import { createFakeScreenTime, hold, type FakePhone } from './fakes/fake-screen-time';
+import { createFakeStorage } from './fakes/fake-storage';
+import { seedJourney } from './seed';
+
+// Whole journeys with the iPhone filter, through the real app: every route, every gate and the real
+// database, over a stand-in for the phone that follows what Apple documents
+// (test/fakes/fake-screen-time.ts). A test that names a possibility covers a behavior Apple does
+// not document, which docs/development/manual-checklist.md checks on a real iPhone.
+
+const mockApp: {
+  module: NativeScreenTime | null;
+  elapsed: number;
+  marker: boolean;
+  steps: EraseSteps;
+  service: StorageService | null;
+  backup: Uint8Array | null;
+} = {
+  module: null,
+  elapsed: 3_600_000,
+  marker: false,
+  steps: createEraseSteps(),
+  service: null,
+  backup: null,
+};
+type MockStorageArgument = Parameters<StorageService['commitRestore']>[0];
+
+jest.mock('@/data/native', () => ({
+  storageService: {
+    open: () => mockApp.service?.open(),
+    reset: (storage: MockStorageArgument | null) => mockApp.service?.reset(storage),
+    prepareRestore: (plain: Uint8Array) => mockApp.service?.prepareRestore(plain),
+    commitRestore: (storage: MockStorageArgument) => mockApp.service?.commitRestore(storage),
+  },
+  eraseMarker: {
+    exists: async () => mockApp.marker,
+    write: async () => void (mockApp.marker = true),
+    remove: async () => void (mockApp.marker = false),
+  },
+  eraseFilter: () =>
+    jest
+      .requireActual<typeof import('@/data/native/screen-time-filter')>(
+        '@/data/native/screen-time-filter',
+      )
+      .eraseFilter(),
+  eraseSteps: {
+    run: (step: () => Promise<unknown>) => mockApp.steps.run(step),
+    unfinished: () => mockApp.steps.unfinished(),
+  },
+  errorLog: {
+    record: async () => undefined,
+    entries: async () => [],
+    clear: async () => ({ ok: true, value: undefined }),
+    pause: () => () => undefined,
+  },
+  launchGuard: { begin: async () => 'normal', finish: async () => true },
+  cipherLibrary: () => null,
+}));
+jest.mock('expo', () => {
+  const actual = jest.requireActual<typeof import('expo')>('expo');
+  return {
+    ...actual,
+    requireOptionalNativeModule: (name: string) =>
+      name === 'FlustFilter' ? mockApp.module : actual.requireOptionalNativeModule(name),
+  };
+});
+jest.mock('@/features/reminders/notifier', () => ({
+  notifier: {
+    getPermission: async () => ({ granted: false, canAskAgain: false }),
+    describe: async () => undefined,
+    replace: async () => undefined,
+    clearDelivered: async () => undefined,
+    takeLaunchTap: async () => null,
+    onTap: () => () => undefined,
+  },
+}));
+jest.mock('@/data/native/backup-native', () => ({
+  // The phone's file and its encryption are not what these journeys are about.
+  backupNative: { pickBackup: async () => mockApp.backup, open: async () => mockApp.backup },
+}));
+jest.mock('@/features/shared/flust-privacy', () => ({
+  flustPrivacy: { elapsedMs: () => mockApp.elapsed },
+}));
+jest.mock('@/features/lock/local-auth', () => ({
+  authenticate: jest.fn(),
+  deviceSecurity: async () => ({ kind: 'none' }),
+}));
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{}],
+}));
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: async () => true,
+  hideAsync: async () => undefined,
+}));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
+jest.mock('@expo-google-fonts/barlow-condensed/500Medium', () => ({}));
+jest.mock('@expo-google-fonts/barlow-condensed/600SemiBold', () => ({}));
+jest.mock('@expo-google-fonts/manrope/400Regular', () => ({}));
+jest.mock('@expo-google-fonts/manrope/500Medium', () => ({}));
+jest.mock('@expo-google-fonts/manrope/600SemiBold', () => ({}));
+jest.mock('@expo-google-fonts/manrope/700Bold', () => ({}));
+jest.mock('@expo-google-fonts/manrope/800ExtraBold', () => ({}));
+// The usual stand-in for a modal never says that it is gone, which the filter waits for.
+jest.mock('react-native/Libraries/Modal/Modal', () => {
+  const { useEffect } = jest.requireActual<typeof import('react')>('react');
+  function MockModal({ visible, onDismiss, children }: MockModalProps) {
+    useEffect(() => {
+      if (!visible) return;
+      return () => void Promise.resolve().then(() => onDismiss?.());
+    }, [visible, onDismiss]);
+    return visible ? children : null;
+  }
+  return { __esModule: true, default: MockModal };
+});
+
+type MockModalProps = {
+  visible: boolean;
+  onDismiss?: () => void;
+  children: React.ReactNode;
+};
+
+const { createStorageService } =
+  jest.requireActual<typeof import('@/data/storage-service')>('@/data/storage-service');
+
+// The first test of the file loads every route.
+jest.setTimeout(30_000);
+
+const CERTAIN_MS = DOUBT_READS * DOUBT_STEP_MS;
+const HELD = { authorization: 'approved', policy: 'current' } as const;
+const CANNOT_CONFIRM_OFF = "flust can't confirm that the filter is off.";
+const MAY_RETURN = 'It can come back if you give flust access to Screen Time again.';
+const CANNOT_CONFIRM = "flust can't confirm that the filter is protecting.";
+const FILTER_LEFT = "flust could not turn off Apple's filter. It may still be on.";
+const NOW = Date.UTC(2026, 11, 22, 12);
+
+const pass = (ms: number) =>
+  act(async () => {
+    mockApp.elapsed += ms;
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+
+let listeners: ((state: string) => void)[] = [];
+
+type Phone = FakePhone & { storage: ReturnType<typeof createFakeStorage> };
+type OpenStorage = Extract<Awaited<ReturnType<StorageService['open']>>, { ok: true }>['value'];
+
+// Another connection to the phone's data, while flust runs or not.
+async function withStorage<T>(phone: Phone, task: (open: OpenStorage) => Promise<T>) {
+  const open = unwrap(await openStorage(phone.storage.deps));
+  try {
+    return await task(open);
+  } finally {
+    await open.close();
+  }
+}
+
+// A phone with a journey, and a filter that the person wants when the store holds it.
+async function newPhone(state: Partial<ScreenTimeState> = {}): Promise<Phone> {
+  const { phone, native } = createFakeScreenTime(state);
+  const own = Object.assign(phone, { storage: createFakeStorage() });
+  mockApp.module = native;
+  mockApp.marker = false;
+  // A phone that never had the filter on keeps no choice.
+  await withStorage(own, async (open) => {
+    if (state.policy === 'current') unwrap(await open.filter.saveWanted(true));
+  });
+  await seedJourney(own.storage, journeyOf(NOW));
+  return own;
+}
+
+const savedChoice = async (phone: Phone) =>
+  unwrap(await withStorage(phone, (open) => open.filter.loadWanted()));
+const backupOf = async (phone: Phone) =>
+  unwrap(await withStorage(phone, (open) => open.backup.snapshot(NOW)));
+
+let running = false;
+
+// One run of flust. Each one is another process, with its own storage service.
+async function launch(phone: Phone, url: Href) {
+  if (running) await screen.unmount();
+  running = true;
+  listeners = [];
+  mockApp.steps = createEraseSteps();
+  mockApp.service = createStorageService(phone.storage.deps, undefined, mockApp.steps);
+  await renderRouter('./src/app');
+  await pass(0);
+  // From home, as a link opens no screen (src/app/+native-intent.tsx).
+  if (url !== '/') await act(async () => router.push(url));
+  await pass(0);
+}
+
+async function relaunch(phone: Phone, settlesAfter: number | 'never', url: Href) {
+  mockApp.module = phone.relaunch({ settlesAfter });
+  await launch(phone, url);
+}
+
+const comeBack = () => act(async () => listeners.forEach((listener) => listener('active')));
+const theSwitch = () => screen.getByRole('switch', { name: 'Filter' });
+const filterRow = () => screen.getByRole('button', { name: /^Filter, / });
+const chip = () => screen.queryByRole('button', { name: /^Filter (inactive|to check)$/ });
+
+async function press(name: string) {
+  const found = screen.getAllByText(name);
+  await fireEvent.press(found[found.length - 1] as NonNullable<(typeof found)[0]>);
+  await pass(0);
+}
+
+async function turnOnFromTheSwitch() {
+  await fireEvent.press(theSwitch());
+  await pass(0);
+  await press('Turn on');
+}
+
+async function waitThenTurnOff() {
+  await fireEvent.press(theSwitch());
+  await pass(0);
+  expect(screen.getByText('The filter turns off in 20 min.')).toBeOnTheScreen();
+  await pass(FILTER_WAIT_MS - MS_PER_MINUTE);
+  expect(screen.queryByText('Confirm')).toBeNull();
+  await pass(MS_PER_MINUTE);
+  await press('Confirm');
+  await press('Turn off');
+}
+
+// Turns the filter off from its screen, as anyone has to.
+async function expectTheWait(phone: Phone) {
+  await waitThenTurnOff();
+  expect(phone.policy).toBe('none');
+  expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+}
+
+beforeEach(() => {
+  running = false;
+  jest.useFakeTimers({ now: NOW });
+  jest.replaceProperty(Platform, 'OS', 'ios');
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+    listeners.push(listener as (state: string) => void);
+    return { remove: () => void (listeners = listeners.filter((one) => one !== listener)) };
+  });
+});
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+it('turns on after one dialog, and the settings and home follow', async () => {
+  const phone = await newPhone();
+  await launch(phone, '/filter');
+  await turnOnFromTheSwitch();
+  expect(phone.dialogs).toBe(1);
+  expect(phone.policy).toBe('current');
+  expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+
+  await relaunch(phone, 0, '/settings');
+  await pass(CERTAIN_MS);
+  expect(filterRow()).toHaveTextContent('FilterOn');
+  expect(phone.dialogs).toBe(1);
+});
+
+// Apple says that the status starts at not determined in each run. Whether it then settles without
+// a request is not documented: both cases follow.
+describe('after a relaunch', () => {
+  it('says nothing wrong when the access is confirmed late', async () => {
+    const phone = await newPhone(HELD);
+    await relaunch(phone, CERTAIN_MS - DOUBT_STEP_MS / 2, '/');
+    for (let step = 0; step < CERTAIN_MS; step += DOUBT_STEP_MS / 2) {
+      expect(chip()).toBeNull();
+      await pass(DOUBT_STEP_MS / 2);
+    }
+    expect(chip()).toBeNull();
+    await relaunch(phone, DOUBT_STEP_MS, '/filter');
+    expect(screen.getByText('Checking the filter.')).toBeOnTheScreen();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    expect(phone.calls).not.toContain('requestAuthorization');
+  });
+
+  it('says that it cannot confirm the filter when the status never settles, then asks after a tap', async () => {
+    const phone = await newPhone(HELD);
+    await relaunch(phone, 'never', '/');
+    await pass(CERTAIN_MS);
+    expect(chip()).toHaveTextContent('Filter to check');
+    await relaunch(phone, 'never', '/settings');
+    await pass(CERTAIN_MS);
+    expect(filterRow()).toHaveTextContent('FilterTo check');
+
+    await relaunch(phone, 'never', '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText(CANNOT_CONFIRM)).toBeOnTheScreen();
+    expect(screen.getByText(/^The filter's setting is still there/)).toBeOnTheScreen();
+    expect(theSwitch()).toBeChecked();
+    expect(phone.calls).not.toContain('requestAuthorization');
+
+    await press('Check access');
+    expect(screen.getAllByText(/private browsing is disabled in Safari/)).toHaveLength(2);
+    expect(phone.calls).not.toContain('requestAuthorization');
+    await press('Turn on');
+    // Apple says that it does not ask again a person who gave the access.
+    expect(phone.dialogs).toBe(0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+  });
+
+  it('does not take the filter for removed when the store cannot be read before the status settles', async () => {
+    const phone = await newPhone(HELD);
+    Object.assign(phone.withoutAccess, { reads: false, clears: false });
+    await relaunch(phone, 'never', '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText(CANNOT_CONFIRM)).toBeOnTheScreen();
+    expect(screen.getByText("flust can't confirm its access to Screen Time.")).toBeOnTheScreen();
+  });
+
+  it('says that it cannot tell while Screen Time takes longer than its limit', async () => {
+    const phone = await newPhone(HELD);
+    phone.late = { getState: STEP_LIMIT_MS + 500 };
+    await relaunch(phone, 0, '/filter');
+    await pass(STEP_LIMIT_MS);
+    expect(screen.getByText("flust can't tell whether the filter is on.")).toBeOnTheScreen();
+    phone.late = {};
+    await press('Try again');
+    await pass(STEP_LIMIT_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+  });
+});
+
+describe("the system's dialog", () => {
+  it('has all the time it needs', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/filter');
+    const answer = hold(phone, 'requestAuthorization');
+    await turnOnFromTheSwitch();
+    await pass(5 * MS_PER_MINUTE);
+    expect(theSwitch()).toBeDisabled();
+    answer();
+    await pass(0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+  });
+
+  it('changes nothing when it is closed', async () => {
+    const phone = await newPhone();
+    phone.answers = 'close';
+    await launch(phone, '/filter');
+    await turnOnFromTheSwitch();
+    expect(phone.dialogs).toBe(1);
+    expect(phone.policy).toBe('none');
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+// Not documented: when flust sees it, and what it can still read of the store.
+describe('the access removed in the Settings', () => {
+  it.each([
+    ['still read', true],
+    ['no longer read', false],
+  ])('shows, with the store %s, and the filter is back with the access', async (_, reads) => {
+    const phone = await newPhone(HELD);
+    Object.assign(phone.withoutAccess, { reads, clears: true });
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    phone.removeAccess({ seen: 'at-once' });
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText('flust no longer has access to Screen Time.')).toBeOnTheScreen();
+
+    await relaunch(phone, 0, '/');
+    await pass(CERTAIN_MS);
+    expect(chip()).toHaveTextContent('Filter inactive');
+
+    phone.giveAccess({ seen: 'at-once' });
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(chip()).toBeNull();
+    // Still wanted all along: turning it off takes the wait.
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    await expectTheWait(phone);
+  });
+
+  // It used to be taken back as wanted at each reading, then at each launch.
+  it('lets the filter be turned off for good, even when the store keeps it', async () => {
+    const phone = await newPhone(HELD);
+    phone.withoutAccess.clears = false;
+    phone.removeAccess({ seen: 'next-launch' });
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    await waitThenTurnOff();
+    expect(phone.policy).toBe('current');
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+    expect(screen.getByText(MAY_RETURN)).toBeOnTheScreen();
+
+    await relaunch(phone, DOUBT_STEP_MS, '/filter');
+    await pass(2 * CERTAIN_MS);
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+    expect(screen.getByText(MAY_RETURN)).toBeOnTheScreen();
+    expect(screen.queryByText(/^The filter turns off in/)).toBeNull();
+
+    // The status never settles: flust says that it cannot confirm it, and takes nothing back.
+    for (let time = 0; time < 2; time += 1) {
+      await relaunch(phone, 'never', '/filter');
+      await pass(2 * CERTAIN_MS);
+      expect(screen.getByText(CANNOT_CONFIRM_OFF)).toBeOnTheScreen();
+      expect(theSwitch()).not.toBeChecked();
+      expect(await savedChoice(phone)).toBe('off');
+    }
+    await relaunch(phone, 'never', '/');
+    await pass(2 * CERTAIN_MS);
+    expect(chip()).toBeNull();
+  });
+
+  it('brings back a filter turned off without it once the access is given again', async () => {
+    const phone = await newPhone(HELD);
+    phone.withoutAccess.clears = false;
+    phone.removeAccess({ seen: 'next-launch' });
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    await waitThenTurnOff();
+
+    phone.giveAccess({ seen: 'at-once' });
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    await expectTheWait(phone);
+  });
+
+  it('is not seen while it still reads as approved and the store takes the filter', async () => {
+    const phone = await newPhone();
+    phone.withoutAccess.writes = true;
+    await launch(phone, '/filter');
+    const turnOn = hold(phone, 'turnOn');
+    await turnOnFromTheSwitch();
+    phone.removeAccess({ seen: 'next-launch' });
+    turnOn();
+    await pass(0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+  });
+
+  it('shows at the next launch when the status does not follow until then', async () => {
+    const phone = await newPhone(HELD);
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    phone.removeAccess({ seen: 'next-launch' });
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+  });
+});
+
+// A status that never settles without a request, with a store that then neither reads nor clears.
+describe('a turning off that flust cannot confirm', () => {
+  async function turnOffInDoubt() {
+    const phone = await newPhone(HELD);
+    Object.assign(phone.withoutAccess, { reads: false, clears: false });
+    await relaunch(phone, 'never', '/filter');
+    await pass(CERTAIN_MS);
+    await waitThenTurnOff();
+    expect(phone.policy).toBe('current');
+    expect(screen.getByText(CANNOT_CONFIRM_OFF)).toBeOnTheScreen();
+    return phone;
+  }
+
+  it('is finished after a tap, with no dialog for a person who gave the access', async () => {
+    const phone = await turnOffInDoubt();
+    await press('Check access');
+    expect(phone.dialogs).toBe(0);
+    expect(phone.calls).not.toContain('turnOn');
+    expect(phone.policy).toBe('none');
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+  });
+
+  // flust reads an empty store then, and says nothing at each launch to those who turned it off.
+  it('shows as off at the next launch, then as on if the access is confirmed', async () => {
+    const phone = await turnOffInDoubt();
+    await relaunch(phone, 'never', '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    await expectTheWait(phone);
+  });
+});
+
+describe('erasing everything', () => {
+  async function erase() {
+    await press('Erase my data');
+    await press('Erase everything');
+    await pass(STEP_LIMIT_MS);
+  }
+
+  // The onboarding is not what these journeys are about: a new journey is there at the next launch.
+  async function startANewJourney(phone: Phone, settlesAfter: number | 'never') {
+    await seedJourney(phone.storage, journeyOf(NOW));
+    await relaunch(phone, settlesAfter, '/filter');
+    await pass(CERTAIN_MS);
+  }
+
+  it('turns the filter off with no wait, and the new journey finds none', async () => {
+    const phone = await newPhone(HELD);
+    await relaunch(phone, 0, '/erase');
+    await erase();
+    expect(phone.policy).toBe('none');
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+    await startANewJourney(phone, 0);
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+  });
+
+  // Not documented: whether flust can clear the store before its access reads as given.
+  it('says that the filter may still be on, and the new journey takes the wait', async () => {
+    const phone = await newPhone(HELD);
+    Object.assign(phone.withoutAccess, { reads: true, clears: false });
+    await relaunch(phone, 'never', '/erase');
+    await erase();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    await press('Try again');
+    expect(screen.getByText('flust still could not turn it off.')).toBeOnTheScreen();
+    await press('Continue');
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+
+    await startANewJourney(phone, 'never');
+    expect(screen.getByText(CANNOT_CONFIRM)).toBeOnTheScreen();
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    await expectTheWait(phone);
+  });
+
+  // A limit: Apple's store says that it is empty, and flust cannot tell that it is not.
+  it('does not see a filter that the store neither shows nor clears, which then takes the wait', async () => {
+    const phone = await newPhone(HELD);
+    Object.assign(phone.withoutAccess, { reads: false, clears: false });
+    await relaunch(phone, 'never', '/erase');
+    await erase();
+    expect(phone.policy).toBe('current');
+    expect(screen.queryByText(FILTER_LEFT)).toBeNull();
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+
+    await startANewJourney(phone, 0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    await expectTheWait(phone);
+  });
+
+  it('starts with the filter off when the access is gone, and finds it again if the access comes back', async () => {
+    const phone = await newPhone({ authorization: 'denied', policy: 'current' });
+    Object.assign(phone.withoutAccess, { reads: true, clears: false });
+    await relaunch(phone, 0, '/erase');
+    await pass(CERTAIN_MS);
+    await erase();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    await press('Continue');
+    await startANewJourney(phone, 0);
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+
+    phone.giveAccess({ seen: 'at-once' });
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    await expectTheWait(phone);
+  });
+});
+
+describe('restoring a backup', () => {
+  async function restore() {
+    await press('Choose the file');
+    await fireEvent.changeText(screen.getByLabelText('Passphrase'), 'correct horse battery');
+    await press('Restore');
+    await press('Replace');
+    await pass(CERTAIN_MS);
+  }
+
+  it.each([0, 'never'] as const)(
+    'keeps the filter, which still takes the wait (status settled after %s)',
+    async (settlesAfter) => {
+      const phone = await newPhone(HELD);
+      mockApp.backup = await backupOf(phone);
+      await relaunch(phone, settlesAfter, '/restore');
+      await restore();
+      expect(phone.policy).toBe('current');
+      expect(await savedChoice(phone)).toBe('on');
+
+      await relaunch(phone, 0, '/filter');
+      await pass(CERTAIN_MS);
+      await expectTheWait(phone);
+    },
+  );
+
+  it('is no way around the wait with the access removed, then given back', async () => {
+    const phone = await newPhone({ authorization: 'denied', policy: 'current' });
+    mockApp.backup = await backupOf(phone);
+    await relaunch(phone, 0, '/restore');
+    await restore();
+    expect(await savedChoice(phone)).toBeNull();
+
+    phone.giveAccess({ seen: 'next-launch' });
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    expect(await savedChoice(phone)).toBe('on');
+    await expectTheWait(phone);
+  });
+});

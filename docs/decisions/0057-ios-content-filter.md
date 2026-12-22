@@ -24,7 +24,7 @@ Our lists hold about 304,000 domains, so the iPhone cannot take them. The AI lis
 - At launch, flust reads the authorization and the store. When the filter should be on and either says otherwise, it shows the filter as inactive.
 - flust never asks for the Family Controls App and Website Usage capability, which can reveal the domains visited.
 - Nothing blocks the removal of flust in 1.0. Apple's setting covers every app on the phone, and individual authorization does not guarantee it.
-- Turning the filter off in flust follows the delay of [0040](0040-filter-delay.md). On iOS that delay still trusts the date after a restart of flust. Lot 3 fixes it before the filter ships, with no new identifier.
+- Turning the filter off in flust follows the delay of [0040](0040-filter-delay.md). On iOS it does not trust the date either ([update of 0040](0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)).
 
 ### Identifiers
 
@@ -121,7 +121,7 @@ The Swift module of lot 3 is in place, before the wait and the screens that use 
 - `ios.entitlements` in `app.json` has `com.apple.developer.family-controls` for both identifiers. What it means for EAS before Apple grants it is in [Release](../development/release.md#iphone-entitlement).
 - `scripts/check-ios-release.sh` also reads the prebuilt project. It fails when a configuration of the app is not signed with exactly this entitlement, on a target other than the app, and on a built app that holds an extension.
 
-Two points of Apple's documentation, read on 22 December 2026, do not fit this record. They are open until the screens are built:
+Two points of Apple's documentation, read on 22 December 2026, do not fit this record. The [update on the screens](#update-2026-12-22-the-screens) decides what flust does about them:
 
 - The launch check reads the authorization. Apple says that "the initial value is always `notDetermined`", and that "the system sets this property only after a call to `requestAuthorization(for:)` succeeds", until the app exits ([authorizationStatus](https://developer.apple.com/documentation/familycontrols/authorizationcenter/authorizationstatus)). Read as written, a launch cannot tell an authorization that still holds from one that was removed without calling it again. On Apple's forums, two developers report that a removal in Settings does not change the status while the app runs, and one of them that it reads `notDetermined` after a relaunch ([747915](https://developer.apple.com/forums/thread/747915)). Another says that it changes only after a wait or a restart ([746701](https://developer.apple.com/forums/thread/746701)). flust has not checked these reports.
 - flust asks only after a tap. Apple says to call `requestAuthorization(for:)` "when your app first launches", and that it no longer asks an individual who has already authorized the app ([requestAuthorization](<https://developer.apple.com/documentation/familycontrols/authorizationcenter/requestauthorization(for:)>)).
@@ -138,4 +138,105 @@ The last point has a cost that the owner weighs before the screens are built. If
 
 ## Update, 2026-12-22: the wait without the date
 
-The delay of [0040](0040-filter-delay.md) no longer trusts the date on iOS after a restart of flust, which lot 3 had to fix before the filter ships. It counts on the phone's elapsed clock alone, with no new identifier and no new native code. The date can only end a request sooner, never the wait ([update of 0040](0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)). The iPhone still offers no filter.
+The delay of [0040](0040-filter-delay.md) no longer trusts the date on iOS after a restart of flust, which lot 3 had to fix before the filter ships. It counts on the phone's elapsed clock alone, with no new identifier and no new native code. The date can only end a request sooner, never the wait ([update of 0040](0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)).
+
+## Update, 2026-12-22: the screens
+
+The iPhone has the filter: the row in the settings, the filter screen, the chip on home and the step of the onboarding. It is built as if Apple had granted the entitlement, and no iPhone has run it yet.
+
+The owner decided three points on 22 December 2026.
+
+1. **At launch, flust only reads the state, and never asks for the authorization.** The request comes only after a tap. This closes the second point above. If `authorizationStatus` always starts at `notDetermined`, as Apple's text reads, flust cannot confirm an active filter after each launch, and says that. Only a real iPhone can tell, so that point stays open.
+2. **Erasing everything keeps clearing the filter with no wait on iOS.** Android keeps its filter on. The erase screen, its last confirmation and the one for data that cannot be read say on iOS that the filter, if it is on, is turned off too.
+3. **An erase whose only failure is Apple's store keeps nobody out.** The data is gone, so flust opens as new. This closes the cost described above. It replaces what the module's update says of a store that still holds a policy.
+
+### What flust can confirm
+
+On 22 December 2026 the owner added a rule: everything is as realistic as possible, so flust states only what it knows. When the filter should be on, it shows one of these:
+
+| The authorization reads as | The store holds | What flust says                                                                                                                                | Button                    | Settings | Home            |
+| -------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | -------- | --------------- |
+| Approved                   | A filter        | "The filter is on."                                                                                                                            | None                      | On       | Nothing         |
+| Approved                   | Nothing         | "The filter is not protecting." It is no longer in Screen Time                                                                                 | "Turn the filter back on" | Inactive | Filter inactive |
+| Denied                     | Anything        | "The filter is not protecting." "flust no longer has access to Screen Time."                                                                   | "Turn the filter back on" | Inactive | Filter inactive |
+| Anything else              | A filter        | "flust can't confirm that the filter is protecting." "The filter's setting is still there, but flust can't confirm its access to Screen Time." | "Check access"            | To check | Filter to check |
+| Anything else              | Nothing         | "flust can't confirm that the filter is protecting." "flust can't confirm its access to Screen Time."                                          | "Check access"            | To check | Filter to check |
+
+- "Check access" there shows the notice about private browsing, makes the request, then turns the filter on again. Apple says that once an individual has authorized the app, another call to the request "will not prompt with an alert again, but instead silently succeed" ([WWDC22, What's new in Screen Time API](https://developer.apple.com/videos/play/wwdc2022/110336/)). The sheet therefore says that the iPhone may ask, not that it does.
+- The iPhone says "The filter is on." where Android says that the filter protects the phone. flust knows its access and what the store holds. Apple says: "The system doesn't guarantee that the settings you specify govern the device's behavior" ([ManagedSettingsStore](https://developer.apple.com/documentation/managedsettings/managedsettingsstore)).
+- After an erase that could not clear the store, flust says that it could not turn Apple's filter off and that it may still be on. It does not say that it is on.
+- "Denied" counts as the access being gone. Apple documents it as a request that was denied, and says that after a revocation by the app "the system no longer enforces restrictions" ([revokeAuthorization](<https://developer.apple.com/documentation/familycontrols/authorizationcenter/revokeauthorization(completionhandler:)>)). That a removal in Settings does the same, and reads as denied, is still to be checked on an iPhone.
+
+The same rule applies to a filter that should be off. "The filter is off." shows only when nothing says otherwise:
+
+| The authorization reads as | The store holds                                         | What flust says                                                                                                                                         | Button         | Settings | Home    |
+| -------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | -------- | ------- |
+| Approved                   | Nothing                                                 | "The filter is off."                                                                                                                                    | None           | Off      | Nothing |
+| Denied                     | Nothing                                                 | "The filter is off."                                                                                                                                    | None           | Off      | Nothing |
+| Denied                     | A filter                                                | "The filter is off." After a confirmed turning off, also "It can come back if you give flust access to Screen Time again."                              | None           | Off      | Nothing |
+| Anything else              | A filter                                                | After a confirmed turning off, "flust can't confirm that the filter is off." With no choice in the database, the filter counts as wanted (next section) | "Check access" | To check | Nothing |
+| Anything else              | Nothing                                                 | "The filter is off."                                                                                                                                    | None           | Off      | Nothing |
+| Anything else              | Nothing, in the run where the turning off was confirmed | "flust can't confirm that the filter is off.", until the access reads as approved or as denied                                                          | "Check access" | To check | Nothing |
+
+- Without its access, flust may read as empty a store that is not. An empty store is therefore no proof just after a turning off. At the next launch it shows as off: somebody who never turned the filter on, or who turned it off earlier, must not meet a doubt at each launch. This is a limit: if the store can be neither read nor cleared until the access is confirmed, a filter that is still there shows as off after a relaunch, and as on once the access reads as approved.
+- "Check access" after a turning off is not the same button. The filter is not wanted, so it never turns it on. After the tap, it makes the request, reads the access, and clears the store again if the access reads as approved, since the person has already waited and confirmed. No sheet shows, as nothing is turned on. If a reading has found the filter on in between, it clears nothing, and turning it off takes a new request.
+- "It can come back" says only what flust knows: the filter is still in the store, and counts again if the access reads as approved. Whether Apple then applies it again is to be checked on an iPhone.
+- An erase keeps its own rule. It believes the module when the store reads as empty, so with a store that can be neither read nor cleared it ends as if the filter were gone. Which screen it should show there waits for a real iPhone. If the access is confirmed later, the filter shows as on and takes the wait.
+
+What Settings calls the list is known in English from Apple: "One in Screen Time, under the Apps with Screen Time Access List and one in per app settings, labeled as Screen Time Restrictions", and people "can choose to deauthorize the app from Family Controls via either of these switches" ([WWDC22](https://developer.apple.com/videos/play/wwdc2022/110336/), for iOS 16). The English text names Settings, Screen Time and Apps with Screen Time Access. No page of Apple was found with the French name, nor with either name on the iOS of today, so the French text only says to look for Screen Time and to remove flust's access.
+
+### What flust wants
+
+- The encrypted database holds whether the filter should be on, under the setting `filter-wanted`. A backup leaves it out, like the waiting request.
+- Only flust writes to its store, and only after a tap. A filter found there and of which the database says nothing therefore counts as wanted, and turning it off takes the request, the 20 minutes and the confirmation. This covers the restore of a backup and an erase that left the filter. flust never clears it by itself.
+- The database tells a filter that was turned off from one it says nothing of, as on a new install, after an erase or after a restore. Once the person has waited and confirmed, a filter still in the store counts as wanted again only if the access reads as approved. Until then flust says that it cannot confirm that the filter is off. Otherwise a status that never settles would bring the filter back at each launch, without end.
+- The exception decided by the owner on 22 December 2026 is a filter found while the authorization reads as denied: it does not count as wanted, and the filter shows as off. Otherwise a store that flust cannot clear without its access would bring the filter back after each turning off, for good. It counts as wanted once the access is back with the filter still in the store. This opens no way around the wait: a filter that the database already wants stays wanted while the access is denied, and removing the access in Settings already takes no wait.
+- Turning on first forgets a saved turning off, then saves that the filter is wanted as soon as the store has it, before reading it again. Apple may apply the filter after flust has given up on it or was closed: it then counts like one that the database says nothing of, and takes the wait. If flust cannot forget the turning off, it does not turn the filter on, and says so.
+- flust saves that a filter found in the store counts as wanted only when it shows it, after the repeated readings below. The first reading of a launch says not determined even when the access was removed. If the status settles as denied later than that, the filter has already counted as wanted: it shows as inactive, and turning it off works.
+- Turning off saves first that the filter is not wanted, then clears the store. If flust is killed in between, or if the store keeps the policy, the next reading that finds the filter with an approved access takes it as wanted again. The filter stays, and its request with it. After the confirmation, flust says that the filter is off only if the access reads as approved or as denied, and that it stays on only if it then reads as on. If the access reads as anything else, the state says that flust can't confirm that the filter is off, and the request ends, since it was applied as far as flust can. If Screen Time does not answer at all, the same sentence shows under the state, and the request stays.
+- Calls to Apple wait for one another, and each is given up after 3 seconds, except the request, which the person answers. A call given up before it began never begins, so a late clear cannot turn off a filter turned on since.
+- An erase stops the filter first. A turning on that still waits for the person's answer to the system's dialog then goes no further: whatever the answer, it applies nothing, reads nothing and shows nothing, so the new journey does not find a filter it did not ask for.
+- The policy of an earlier version shows as on too, under the same condition. Its names stay those of that version until the filter is turned off and on again.
+
+### A status that settles late
+
+flust reads the state when it opens, when it comes back to the foreground and when a screen that shows the filter comes into focus. A reading that would show the filter as inactive, or as one that flust cannot confirm, is not shown at once: flust reads again three times, one second apart, and shows it only if the last one still says so. Until then it keeps what it showed, or "Checking the filter." after a launch, with no chip on home and no value in the settings. A reading that shows the filter as on is taken at once. A reading that fails among those three is one more doubt: it neither ends them nor changes what shows, unless it is the last. When Screen Time does not answer, or when the database cannot say whether the filter was wanted, flust says that it cannot tell, with a button that reads again. While it does, the screen says "Checking the filter.", then what it found, even when it still cannot tell.
+
+The status may also settle long after a launch. While flust shows the filter as inactive, not confirmed or not known, it reads again every 5 seconds, in the foreground and as long as a screen shows the filter. The readings wait for one another, and VoiceOver reads the state again only when it changes. After an accepted request too, flust reads the status up to three more times, one second apart, before it says that the filter could not be turned on. Apple says only that a request that succeeds sets the status.
+
+### Turning on
+
+- The filter screen always shows the notice in a sheet first, for the switch, "Turn the filter back on" and "Check access" alike. The one exception never turns the filter on: "Check access" after a turning off, above. The onboarding step shows it above its button. The function that turns the filter on refuses without it, so no other path exists.
+- The system's dialog opens once the sheet is gone, since iOS cannot show it over a closing sheet. If the sheet has not said so after 1.5 seconds, nothing is asked and the screen offers to try again.
+- flust makes the request even when the status reads as approved, since the status can be late. Apple says that it does not ask again a person who has authorized the app.
+- After any failure, flust reads the state before it says anything. If the filter is on, it says so. Otherwise it says what to do, from what Apple documents for each error: set a passcode, check that the iPhone has a valid Apple Account, connect it to the internet, remove the access of the other parental control app, or try again. That message goes once the filter reads as on. If the filter was turned on, or may have been because the answer came too late, and flust cannot confirm it, the state says so and no failure shows. A request that ends with a status that is neither approved nor denied is not said to be a missing access. A dialog that the person closed is not an error. `unavailable`, `bad-domains`, `not-applied`, `not-cleared`, `not-restored` and `interrupted` share one message, since the person can only try again.
+
+### Every end of an erase
+
+The order is that of [0053](0053-video-journal-encryption.md): the marker, the reminders, the data and its key, the filter, the error log, then the marker goes. "Left" means that clearing the store failed or took more than 3 seconds.
+
+| What happens                                                                | What the person sees                                                                                                     | Marker               | Next launch                                                                                    |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------- | ---------------------------------------------------------------------------------------------- |
+| Everything goes                                                             | flust as new                                                                                                             | Removed              | Opens as new                                                                                   |
+| Only the filter is left                                                     | A screen says that it may still be on, how to remove it in Settings, and offers to try again or to continue, then as new | Removed              | Opens as new, then what the access allows (below)                                              |
+| The filter is left, and the reminders, the error log or the marker too      | The erase failed, as before                                                                                              | Stays                | Erases again                                                                                   |
+| The data could not be erased                                                | The erase failed, as before. The filter was not touched                                                                  | Stays                | Erases again                                                                                   |
+| Killed before the marker is written                                         | Nothing was erased                                                                                                       | None                 | Opens as before                                                                                |
+| Killed at any step from there until the marker is gone, the filter included | Nothing                                                                                                                  | Stays                | Erases again before anything opens, so nothing new is lost, then ends as one of the rows above |
+| Killed on the screen that says the filter is left                           | Nothing                                                                                                                  | Already removed      | Opens as new, then what the access allows (below)                                              |
+| Data that cannot be read, and only the filter is left                       | The same screen, then as new                                                                                             | None is ever written | Opens as new, then what the access allows (below)                                              |
+| Data that cannot be read, killed before the store is cleared                | Nothing                                                                                                                  | None is ever written | Opens as new, then what the access allows (below)                                              |
+
+"Try again" on that screen clears the store at once, since it finishes the erase just asked for. The database is still closed there, so flust has not taken the filter as wanted. Once flust has opened, a filter still in the store shows as on if its access reads as approved, as one to check if flust cannot tell, and takes the 20 minutes in both cases. If the access reads as denied, it shows as off, and so does one that flust cannot read.
+
+Still open, for a real iPhone: the points of the update on the module, and
+
+- whether the authorization reads as approved after a relaunch without a request, and how long it takes to settle,
+- what the authorization reads after a removal in Settings, while flust runs and at the next launch,
+- whether flust can read and clear the store while its access is removed, or does not read as approved yet,
+- whether the store takes a filter while the access was removed and still reads as approved. Apple does not document it. flust would then say that the filter is on until the status follows,
+- whether the status of an accepted request can settle after the answer,
+- whether Apple's filter stops at once when the access is removed, and starts again when it is given back,
+- the names of the list and of the switches in Settings, in French and in English, on the iOS of the day,
+- which apps the filter covers besides Safari,
+- whether the system's dialog shows after the sheet, and what each error of Apple looks like.

@@ -86,4 +86,34 @@ describe('filter repository', () => {
 
     expect(await storage.filter.loadRequest(() => NOW)).toEqual(ok(null));
   });
+
+  it('has no choice until it is told one, then keeps the last', async () => {
+    const { storage } = await setUp();
+    expect(await storage.filter.loadWanted()).toEqual(ok(null));
+
+    unwrap(await storage.filter.saveWanted(true));
+    expect(await storage.filter.loadWanted()).toEqual(ok('on'));
+
+    unwrap(await storage.filter.saveWanted(false));
+    expect(await storage.filter.loadWanted()).toEqual(ok('off'));
+
+    unwrap(await storage.filter.clearWanted());
+    expect(await storage.filter.loadWanted()).toEqual(ok(null));
+  });
+
+  it('takes a choice it does not know for none', async () => {
+    const { storage, rawDatabase } = await setUp();
+    const raw = await rawDatabase();
+    await raw.run("INSERT INTO setting (key, value) VALUES ('filter-wanted', 'maybe')");
+    await raw.close();
+    expect(await storage.filter.loadWanted()).toEqual(ok(null));
+  });
+
+  it('says so when the choice cannot be read or saved', async () => {
+    const { storage } = await setUp();
+    await storage.close();
+    expect((await storage.filter.loadWanted()).ok).toBe(false);
+    expect((await storage.filter.saveWanted(true)).ok).toBe(false);
+    expect((await storage.filter.clearWanted()).ok).toBe(false);
+  });
 });

@@ -1,5 +1,5 @@
 import type { LaunchGuard, LaunchMode } from '@/data/launch-guard';
-import type { ErasedNotice } from '@/features/storage/erase-flow';
+import type { Erased, ErasedNotice } from '@/features/storage/erase-flow';
 
 type LaunchSessionDeps = {
   guard: Pick<LaunchGuard, 'begin' | 'finish'>;
@@ -23,8 +23,8 @@ export function createLaunchSession({ guard, hideSplash, erasedNotice }: LaunchS
       void guard.finish();
     },
     // Erasing removed the counter too; the welcome screen then announces the erase.
-    erasedFromSafeMode(): LaunchMode {
-      erasedNotice.mark();
+    erasedFromSafeMode(end: Erased): LaunchMode {
+      erasedNotice.mark(end);
       return 'normal';
     },
   };

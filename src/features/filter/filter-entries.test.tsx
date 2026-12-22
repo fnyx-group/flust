@@ -1,0 +1,116 @@
+import { act, renderRouter, screen } from 'expo-router/testing-library';
+import type { PropsWithChildren } from 'react';
+import { I18nextProvider } from 'react-i18next';
+
+import { openStorage } from '@/data/open-storage';
+import type { AppFilterStatus } from '@/domain/filter-state';
+import { EMPTY_DRAFT } from '@/domain/onboarding';
+import { HomeScreen } from '@/features/home/home-screen';
+import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { SessionContext, type Session } from '@/features/session/session-context';
+import { SettingsScreen } from '@/features/settings/settings-screen';
+import { StorageContext } from '@/features/storage/storage-context';
+import { createI18n } from '@/lib/i18n';
+import { journeyOf, unwrap } from '@test/arbitraries';
+import { createFakeStorage } from '@test/fakes/fake-storage';
+
+// The two ways to the filter screen: the row of the settings and the chip of home.
+
+const mockFilter: { status: AppFilterStatus } = { status: { available: false } };
+jest.mock('@/features/filter/use-app-filter', () => ({
+  useAppFilter: () => ({ status: () => mockFilter.status, check: () => undefined }),
+}));
+jest.mock('@/features/reminders/notifier', () => ({
+  notifier: { getPermission: async () => ({ granted: false, canAskAgain: false }) },
+}));
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{}],
+}));
+
+const i18n = createI18n('en');
+const lock: LockApi = {
+  settings: { enabled: false, delay: 0 },
+  security: { kind: 'none' },
+  paused: false,
+  locked: false,
+  applySettings: () => undefined,
+  refreshSecurity: async () => ({ kind: 'none' }),
+  withSystemScreen: (task) => task(),
+};
+const NOW = Date.UTC(2026, 11, 22, 12);
+const session: Session = {
+  journey: journeyOf(NOW - 5 * 86_400_000),
+  draft: EMPTY_DRAFT,
+  unlockedRanks: [],
+  announcedSeal: 0,
+  latestLapse: null,
+  checkIns: [],
+  lowMoodDismissedDay: null,
+  setJourney: () => undefined,
+  setLapses: () => undefined,
+  announceUnlock: () => false,
+  announceSeal: () => false,
+  setCheckIn: () => undefined,
+  dismissLowMood: () => undefined,
+};
+
+async function open(where: 'home' | 'settings', status: AppFilterStatus) {
+  mockFilter.status = status;
+  const storage = unwrap(await openStorage(createFakeStorage().deps));
+  const wrapper = ({ children }: PropsWithChildren) => (
+    <I18nextProvider i18n={i18n}>
+      <LockContext value={lock}>
+        <StorageContext value={storage}>
+          <SessionContext value={session}>{children}</SessionContext>
+        </StorageContext>
+      </LockContext>
+    </I18nextProvider>
+  );
+  await renderRouter(
+    { home: HomeScreen, settings: SettingsScreen },
+    { initialUrl: `/${where}`, wrapper },
+  );
+  await act(async () => jest.advanceTimersByTimeAsync(0));
+}
+
+beforeEach(() => jest.useFakeTimers({ now: NOW }));
+afterEach(() => jest.useRealTimers());
+
+const iphone = (screenTime: Extract<AppFilterStatus, { screenTime: unknown }>['screenTime']) =>
+  ({ available: true, screenTime }) as const;
+
+const CASES = [
+  ['checking', iphone({ state: 'checking' }), null, null],
+  ['unknown', iphone({ state: 'unknown' }), null, null],
+  ['off', iphone({ state: 'off' }), 'Off', null],
+  ['on', iphone({ state: 'on' }), 'On', null],
+  ['inactive', iphone({ state: 'inactive', reason: 'removed' }), 'Inactive', 'Filter inactive'],
+  ['unconfirmed', iphone({ state: 'unconfirmed', held: true }), 'To check', 'Filter to check'],
+  ['not confirmed as off', iphone({ state: 'unconfirmed-off' }), 'To check', null],
+] as const;
+
+it.each(CASES)(
+  'gives the filter that is %s its value in the settings',
+  async (_, status, value) => {
+    await open('settings', status);
+    const row = screen.getByRole('button', { name: /^Filter/ });
+    expect(row).toHaveTextContent(value === null ? 'Filter' : `Filter${value}`);
+  },
+);
+
+it('has no row in the settings where there is no filter', async () => {
+  await open('settings', { available: false });
+  expect(screen.getByText('Reminders')).toBeOnTheScreen();
+  expect(screen.queryByText('Filter')).toBeNull();
+});
+
+it.each([...CASES, ['unavailable', { available: false }, null, null] as const])(
+  'shows the chip on home only when the filter is inactive or not confirmed: %s',
+  async (_, status, _value, chip) => {
+    await open('home', status);
+    const shown = screen.queryAllByText(/^Filter (inactive|to check)$/);
+    expect(shown).toHaveLength(chip === null ? 0 : 1);
+    if (chip !== null) expect(shown[0]).toHaveTextContent(chip);
+  },
+);

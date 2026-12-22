@@ -1,5 +1,7 @@
-// What the Android filter reports, and the one state the app shows from it
+// What the filter of each platform reports, and the one state the app shows from it
 // (docs/product/content-filter.md, Known limits).
+
+import type { ScreenTimeInactiveReason, ScreenTimeView } from '@/domain/screen-time';
 
 export const FILTER_STOP_REASONS = [
   'stopped',
@@ -11,6 +13,7 @@ export const FILTER_STOP_REASONS = [
 ] as const;
 export type FilterStopReason = (typeof FILTER_STOP_REASONS)[number];
 
+// The Android filter.
 export type FilterStatus =
   | { readonly available: false }
   | {
@@ -31,6 +34,23 @@ export type FilterStatus =
       readonly pausedIfUnused: boolean | null;
     };
 
+export type VpnFilterStatus = Extract<FilterStatus, { available: true }>;
+
+// The iPhone filter, already judged: Screen Time answers later, and its first answers may be wrong.
+export type ScreenTimeStatus = { readonly available: true; readonly screenTime: ScreenTimeView };
+
+export type AppFilterStatus = FilterStatus | ScreenTimeStatus;
+
+// What only the Android filter has, or null where there is another filter or none.
+export function vpnStatus(status: AppFilterStatus): VpnFilterStatus | null {
+  return status.available && !('screenTime' in status) ? status : null;
+}
+
+const SCREEN_TIME_REASONS = [
+  'screen-time',
+  'removed',
+] as const satisfies readonly ScreenTimeInactiveReason[];
+
 export const FILTER_INACTIVE_REASONS = [
   'private-dns',
   'other-vpn',
@@ -39,20 +59,23 @@ export const FILTER_INACTIVE_REASONS = [
   'lists',
   'boot-deferred',
   'stopped',
+  ...SCREEN_TIME_REASONS,
 ] as const;
 export type FilterInactiveReason = (typeof FILTER_INACTIVE_REASONS)[number];
 
 export type FilterView =
   | { readonly state: 'unavailable' }
-  | { readonly state: 'off' }
+  | Extract<ScreenTimeView, { state: 'off' }>
   | { readonly state: 'on' }
-  | { readonly state: 'inactive'; readonly reason: FilterInactiveReason };
+  | { readonly state: 'inactive'; readonly reason: FilterInactiveReason }
+  | Extract<ScreenTimeView, { state: 'checking' | 'unknown' | 'unconfirmed' | 'unconfirmed-off' }>;
 
-// The filter is inactive whenever it is wanted and does not protect: stopped, or running while
-// strict Private DNS sends the lookups around it. The reasons follow what the person can do, most
-// specific first.
-export function filterView(status: FilterStatus): FilterView {
+// The Android filter is inactive whenever it is wanted and does not protect: stopped, or running
+// while strict Private DNS sends the lookups around it. The reasons follow what the person can do,
+// most specific first.
+export function filterView(status: AppFilterStatus): FilterView {
   if (!status.available) return { state: 'unavailable' };
+  if ('screenTime' in status) return status.screenTime;
   if (!status.enabled) return { state: 'off' };
   if (status.running) {
     return status.strictPrivateDns ? { state: 'inactive', reason: 'private-dns' } : { state: 'on' };
@@ -60,7 +83,7 @@ export function filterView(status: FilterStatus): FilterView {
   return { state: 'inactive', reason: stoppedReason(status) };
 }
 
-function stoppedReason(status: Extract<FilterStatus, { available: true }>): FilterInactiveReason {
+function stoppedReason(status: VpnFilterStatus): FilterInactiveReason {
   if (status.stopReason === 'lists') return 'lists';
   if (status.otherVpn) return 'other-vpn';
   if (!status.consent) return 'consent';
@@ -69,8 +92,36 @@ function stoppedReason(status: Extract<FilterStatus, { available: true }>): Filt
   return 'stopped';
 }
 
-export function isFilterInactive(view: FilterView): boolean {
-  return view.state === 'inactive';
+// Whether the onboarding can say that the filter is on. On Android its tunnel may still be
+// starting, so what the person asked for counts. Apple's store answers at once.
+export function isTurnedOn(status: AppFilterStatus): boolean {
+  const vpn = vpnStatus(status);
+  return vpn === null ? filterView(status).state === 'on' : vpn.enabled;
+}
+
+// Whether the person asked for the filter and it is still so, whether it protects or not.
+export function isFilterWanted(view: FilterView): boolean {
+  return view.state === 'on' || filterWarning(view) !== null;
+}
+
+// What home says of a filter that is wanted: that it does not protect, or that flust cannot tell.
+export type FilterWarning = 'inactive' | 'unconfirmed';
+
+export function filterWarning(view: FilterView): FilterWarning | null {
+  return view.state === 'inactive' || view.state === 'unconfirmed' ? view.state : null;
+}
+
+// Whether what an iPhone shows may only be late, and is worth reading again while it shows. Never
+// on Android, which answers at once.
+export function mayBeLate(status: AppFilterStatus): boolean {
+  if (!status.available || !('screenTime' in status)) return false;
+  const { state } = status.screenTime;
+  return (
+    state === 'unknown' ||
+    state === 'inactive' ||
+    state === 'unconfirmed' ||
+    state === 'unconfirmed-off'
+  );
 }
 
 // What the always-on row shows next to its label: Android tells only a running filter whether

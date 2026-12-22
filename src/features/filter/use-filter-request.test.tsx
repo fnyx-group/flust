@@ -6,33 +6,35 @@ import type { Storage } from '@/data/open-storage';
 import { FILTER_CONFIRM_MS, FILTER_WAIT_MS, type FilterRequest } from '@/domain/filter-request';
 import { err, ok, type Result } from '@/domain/result';
 import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
+import type { WeakenOutcome } from '@/features/filter/app-filter';
 import * as filterClock from '@/features/filter/filter-clock';
-import { filterBridge } from '@/features/filter/filter-native';
+import { appFilter } from '@/features/filter/filter-native';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
 import { flustPrivacy } from '@/features/shared/flust-privacy';
 import { StorageContext } from '@/features/storage/storage-context';
 
-jest.mock('@/features/filter/filter-native', () => ({
-  filterBridge: {
-    status: () => ({ available: true, enabled: true }),
-    stop: jest.fn(async () => true),
-    start: jest.fn(async () => true),
-  },
-}));
+jest.mock('@/features/filter/filter-native', () => {
+  const filter = { weaken: jest.fn(async () => 'off') };
+  return { appFilter: () => filter };
+});
 
 jest.mock('@/features/shared/flust-privacy', () => ({
   flustPrivacy: { elapsedMs: jest.fn(() => performance.now()) },
 }));
 
 const elapsedMs = flustPrivacy?.elapsedMs as jest.Mock;
-const stop = filterBridge.stop as jest.Mock;
 const READY: FilterRequest = { kind: 'filter', leftMs: FILTER_CONFIRM_MS / 2 };
+
+const stop = appFilter({} as FilterRepository).weaken as jest.Mock;
 
 function repository(overrides: Partial<FilterRepository> = {}): FilterRepository {
   return {
     loadRequest: jest.fn(async () => ok(null)),
     saveRequest: jest.fn(async () => ok(undefined)),
     clearRequest: jest.fn(async () => ok(undefined)),
+    loadWanted: jest.fn(async () => ok('on' as const)),
+    clearWanted: jest.fn(async () => ok(undefined)),
+    saveWanted: jest.fn(async () => ok(undefined)),
     ...overrides,
   };
 }
@@ -162,14 +164,14 @@ describe('useFilterRequest', () => {
 
     await act(() => result.current.confirm());
 
-    expect(stop).toHaveBeenCalled();
+    expect(stop).toHaveBeenCalledWith('filter');
     expect(result.current.pending).toBeNull();
     expect(clearRequest).toHaveBeenCalled();
   });
 
   // The screen showed the request as applied while the filter stayed on.
   it('keeps the request and says so when the filter could not be turned off', async () => {
-    stop.mockResolvedValueOnce(false);
+    stop.mockResolvedValueOnce('kept');
     const clearRequest = jest.fn(async () => ok(undefined));
     const loadRequest = jest.fn(async () => ok(READY));
     const { result } = await render(repository({ loadRequest, clearRequest }));
@@ -182,8 +184,20 @@ describe('useFilterRequest', () => {
     expect(clearRequest).not.toHaveBeenCalled();
   });
 
+  it('keeps the request and does not say that the filter stays on when nothing tells', async () => {
+    stop.mockResolvedValueOnce('unknown');
+    const loadRequest = jest.fn(async () => ok(READY));
+    const { result } = await render(repository({ loadRequest }));
+    await waitFor(() => expect(result.current.pending?.phase).toBe('confirm'));
+
+    await act(() => result.current.confirm());
+
+    expect(result.current.pending).toMatchObject({ kind: 'filter', phase: 'confirm' });
+    expect(result.current.failure).toBe('unconfirmed');
+  });
+
   it('applies a request once when it is confirmed twice', async () => {
-    const stopped = deferred<boolean>();
+    const stopped = deferred<WeakenOutcome>();
     stop.mockReturnValueOnce(stopped.promise);
     const loadRequest = jest.fn(async () => ok(READY));
     const { result } = await render(repository({ loadRequest }));
@@ -196,7 +210,7 @@ describe('useFilterRequest', () => {
     expect(result.current.busy).toBe(true);
     await act(() => result.current.confirm());
     await act(async () => {
-      stopped.resolve(true);
+      stopped.resolve('off');
       await first;
     });
 
@@ -205,7 +219,7 @@ describe('useFilterRequest', () => {
   });
 
   it('ignores the result of a stop for a request cancelled meanwhile', async () => {
-    const stopped = deferred<boolean>();
+    const stopped = deferred<WeakenOutcome>();
     stop.mockReturnValueOnce(stopped.promise);
     const loadRequest = jest.fn(async () => ok(READY));
     const { result } = await render(repository({ loadRequest }));
@@ -217,7 +231,7 @@ describe('useFilterRequest', () => {
     });
     await act(async () => result.current.cancel());
     await act(async () => {
-      stopped.resolve(false);
+      stopped.resolve('kept');
       await confirming;
     });
 
