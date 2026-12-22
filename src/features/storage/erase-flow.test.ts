@@ -11,7 +11,7 @@ function setUp(
   resets: ('ok' | 'fail')[],
   clearReminders: 'ok' | 'fail' = 'ok',
   diagnostics: ('ok' | 'fail')[] = [],
-  throws: ('language' | 'pause' | 'diagnostics' | 'mark' | 'unmark')[] = [],
+  throws: ('language' | 'pause' | 'filter' | 'diagnostics' | 'mark' | 'unmark')[] = [],
 ) {
   const events: string[] = [];
   const flow = createEraseFlow({
@@ -32,6 +32,10 @@ function setUp(
     clearReminders: async () => {
       events.push('reminders');
       if (clearReminders === 'fail') throw new Error('notifications unavailable');
+    },
+    eraseFilter: async () => {
+      events.push('filter');
+      if (throws.includes('filter')) throw new Error('not-cleared');
     },
     eraseDiagnostics: async () => {
       events.push('diagnostics');
@@ -61,7 +65,7 @@ function setUp(
 }
 
 describe('createEraseFlow', () => {
-  it('hides every screen, pauses and cancels reminders, erases, cancels them again, then reopens', async () => {
+  it('hides every screen, pauses and cancels reminders, erases, cancels them again, clears the filter, then reopens', async () => {
     const { events, flow, storage } = setUp(['ok']);
 
     await flow.eraseAll(storage);
@@ -74,6 +78,7 @@ describe('createEraseFlow', () => {
       'close',
       'reset',
       'reminders',
+      'filter',
       'diagnostics',
       'unmark',
       'device language',
@@ -90,7 +95,7 @@ describe('createEraseFlow', () => {
     expect(events.slice(-4)).toEqual(['device language', 'erased', 'resume', 'resume log']);
   });
 
-  it.each(['pause', 'diagnostics'] as const)(
+  it.each(['pause', 'filter', 'diagnostics'] as const)(
     'shows the failure, never "erasing" for good, when a step throws (%s)',
     async (step) => {
       const { events, flow, storage } = setUp(['ok'], 'ok', [], [step]);
@@ -120,6 +125,31 @@ describe('createEraseFlow', () => {
     expect(events).toContain('diagnostics');
     expect(events).not.toContain('unmark');
     expect(events.at(-3)).toBe('erase-failed');
+  });
+
+  it('erases the rest when the filter cannot be cleared, and clears it on retry', async () => {
+    const throws: 'filter'[] = ['filter'];
+    const { events, flow, storage } = setUp(['ok', 'ok'], 'ok', [], throws);
+
+    await flow.eraseAll(storage);
+    expect(events).toContain('reset');
+    expect(events).toContain('diagnostics');
+    expect(events).not.toContain('unmark');
+    expect(events).toContain('erase-failed');
+
+    throws.length = 0;
+    events.length = 0;
+    await flow.eraseWithoutStorage();
+    expect(events.indexOf('filter')).toBeLessThan(events.indexOf('unmark'));
+    expect(events).toContain('erased');
+  });
+
+  // Otherwise an erase that fails would turn the filter off without its wait.
+  it('leaves the filter on when the data could not be erased', async () => {
+    const { events, flow, storage } = setUp(['fail']);
+
+    await flow.eraseAll(storage);
+    expect(events).not.toContain('filter');
   });
 
   it('still erases when the marker cannot be written', async () => {
@@ -180,6 +210,7 @@ describe('createEraseFlow', () => {
       'reminders',
       'reset',
       'reminders',
+      'filter',
       'diagnostics',
       'unmark',
       'device language',
@@ -206,6 +237,7 @@ describe('createEraseFlow', () => {
       'reminders',
       'reset',
       'reminders',
+      'filter',
       'diagnostics',
       'unmark',
       'device language',
@@ -252,6 +284,7 @@ function twoFlows(changes: Partial<Deps> = {}) {
     applyDeviceLanguage: async () => undefined,
     pauseReminders: async () => () => undefined,
     clearReminders: async () => undefined,
+    eraseFilter: async () => undefined,
     eraseDiagnostics: async () => true,
     pauseDiagnostics: () => () => undefined,
     marker: {
@@ -357,6 +390,7 @@ describe('a step that never answers', () => {
     ['writing the marker', { marker: { ...marker, write: never } }],
     ['pausing reminders', { pauseReminders: never }],
     ['cancelling reminders', { clearReminders: never }],
+    ['clearing the filter', { eraseFilter: never }],
     ['erasing the log', { eraseDiagnostics: never }],
     ['removing the marker', { marker: { ...marker, remove: never } }],
   ])('still erases the data, then shows the failure (%s)', async (_, changes) => {

@@ -6,8 +6,9 @@ import { createFilterBridge, type NativeFilter } from '@/features/filter/filter-
 import { filterNotificationWords } from '@/features/filter/labels';
 import { i18n } from '@/lib/i18n';
 
-// modules/flust-filter, on Android only. Null elsewhere, which the bridge reads as unavailable:
-// the iPhone filter comes with lot 3 (docs/product/content-filter.md, Delivery).
+// The Android filter of modules/flust-filter. Null elsewhere, which the bridge reads as unavailable:
+// the module of the same name on iOS has other functions, and its screens come later in lot 3
+// (docs/product/content-filter.md, Delivery).
 export const filterBridge = createFilterBridge(
   Platform.OS === 'android' ? requireOptionalNativeModule<NativeFilter>('FlustFilter') : null,
   () => filterNotificationWords(i18n.t),

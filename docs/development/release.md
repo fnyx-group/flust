@@ -45,11 +45,15 @@ The jobs are `android-release`, `ios-build` and `ios-test`, the Swift unit tests
 
 The iPhone filter needs Apple's Family Controls (Distribution) entitlement, for `org.fnyxgroup.flust` and `org.fnyxgroup.flust.dev` ([0057](../decisions/0057-ios-content-filter.md)).
 
-**Once Apple enables Family Controls on an identifier, no iOS EAS build may run, with any profile, until `ios.entitlements` in `app.json` has `com.apple.developer.family-controls`.** On each build, EAS turns off at Apple every capability it handles that the project does not declare ([iOS capabilities](https://docs.expo.dev/build-reference/ios-capabilities/)). Whether that also loses Apple's approval is not known.
+`ios.entitlements` in `app.json` has `com.apple.developer.family-controls` since 22 December 2026, for both identifiers. On each build, EAS turns on at Apple every capability it handles that the project declares, Family Controls included, and turns off those it does not declare ([iOS capabilities](https://docs.expo.dev/build-reference/ios-capabilities/)).
+
+**Once Apple enables Family Controls on an identifier, no iOS EAS build may run, with any profile, from a commit whose `app.json` does not have the entitlement**, such as an older branch or tag: it would turn the capability off. Whether that also loses Apple's approval is not known.
+
+**Until Apple grants Distribution, expect every iOS EAS build to fail.** The `development` and `preview` profiles sign ad hoc and `production` signs for the App Store. A provisioning profile of either kind cannot hold the entitlement without the approval, and the app is signed with it. This follows from Apple's documentation: no such build has been tried. Do not take the entitlement out to get a build. The `ios` run of `native.yml` builds without signing, so it still passes, and proves nothing about the approval.
 
 1. After the enrollment, register both App IDs. The Account Holder then submits a request from the Capability Requests tab of each one.
 2. When Apple approves, check that each App ID lists Family Controls for ad hoc and App Store distribution.
-3. Add the entitlement to `app.json`, merge it, then build.
+3. Build from a commit that has the entitlement, `main` included. The first build shows whether EAS makes a provisioning profile with it.
 
 ## Encryption export
 
@@ -286,9 +290,9 @@ On a Mac with Xcode and CocoaPods, the same build as the `ios-build` job, which 
     (cd ios && xcodebuild build -workspace flust.xcworkspace -scheme flust -configuration Release \
       -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
       -derivedDataPath build CODE_SIGNING_ALLOWED=NO SOURCEMAP_FILE="$PWD/build/main.jsbundle.map")
-    scripts/check-ios-release.sh ios/build/Build/Products/Release-iphonesimulator/flust.app
+    scripts/check-ios-release.sh ios/build/Build/Products/Release-iphonesimulator/flust.app ios
 
-The script exits with 1 when the app registers a URL scheme, and with 2 when it cannot read the build.
+The script exits with 1 when the app registers a URL scheme, holds an extension or fails another of its checks, or when the project in `ios/` does not sign it with exactly the entitlement of `app.json`, and with 2 when it cannot read the build or the project.
 
 After a dependency change, regenerate the iOS notices of the Licenses screen from this build and commit `src/features/settings/third-party-licenses.ios.json`. The script reads `ios/Podfile.lock` and the source map that `SOURCEMAP_FILE` writes. It fails and says why when a dependency has no license text or a license not allowed, or when a pod that comes from no npm package is not in `licenses/ios.json`. `--check` compares instead of writing:
 

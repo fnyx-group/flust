@@ -1,4 +1,11 @@
-import { eraseMarker, eraseSteps, errorLog, launchGuard, storageService } from '@/data/native';
+import {
+  eraseFilter,
+  eraseMarker,
+  eraseSteps,
+  errorLog,
+  launchGuard,
+  storageService,
+} from '@/data/native';
 import { notifier } from '@/features/reminders/notifier';
 import { pauseReminderSync } from '@/features/reminders/sync-requests';
 import { createEraseFlow, createEraseRuns, type EraseStep } from '@/features/storage/erase-flow';
@@ -17,8 +24,8 @@ export function eraseUnfinished(): boolean {
   return eraseSteps.unfinished();
 }
 
-// The erase flow wired to the app's storage, reminders, error log and launch counter, for the
-// settings, for safe mode and for a launch that finishes an erase.
+// The erase flow wired to the app's storage, reminders, iPhone filter, error log and launch
+// counter, for the settings, for safe mode and for a launch that finishes an erase.
 export function createAppEraseFlow(show: (step: EraseStep) => void) {
   return createEraseFlow({
     reset: (storage) => storageService.reset(storage),
@@ -30,6 +37,7 @@ export function createAppEraseFlow(show: (step: EraseStep) => void) {
       await notifier.replace([]);
       await notifier.clearDelivered();
     },
+    eraseFilter,
     eraseDiagnostics: async () => {
       const cleared = await errorLog.clear();
       const counterGone = await launchGuard.finish();

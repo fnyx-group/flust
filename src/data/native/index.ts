@@ -42,3 +42,4 @@ export const storageService = createStorageService(
 
 export { eraseMarker } from '@/data/native/erase-marker';
 export { errorLog, launchGuard } from '@/data/native/expo-diagnostics';
+export { eraseFilter } from '@/data/native/screen-time-filter';

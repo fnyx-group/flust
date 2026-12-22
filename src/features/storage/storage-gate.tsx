@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { storageService } from '@/data/native';
+import { eraseFilter, eraseSteps, storageService } from '@/data/native';
 import type { Storage } from '@/data/open-storage';
 import { useFirstScreenShown, useLaunchErasedNotice } from '@/features/errors/launch-context';
 import { recordError } from '@/features/errors/report-error';
@@ -105,8 +105,15 @@ export function StorageGate({ children }: { children: ReactNode }) {
   async function reset() {
     setState({ status: 'opening' });
     const result = await storageService.reset(null);
-    if (result.ok) setAttempt((count) => count + 1);
-    else setState({ status: 'failed', failure: result.error });
+    if (!result.ok) {
+      setState({ status: 'failed', failure: result.error });
+      return;
+    }
+    // Not the whole erase flow: the error log stays, since it may say why the data could not be read
+    // (docs/decisions/0029-local-error-log.md). Apple's store goes, as with any erase
+    // (docs/decisions/0057-ios-content-filter.md), and nothing opens while a late clear still runs.
+    if (await eraseSteps.run(eraseFilter)) setAttempt((count) => count + 1);
+    else setState({ status: 'failed', failure: 'storage-unavailable' });
   }
 
   if (state.status === 'opening') return null;

@@ -31,6 +31,7 @@ const STEPS = [
   'remove key',
   'list videos',
   'remove video',
+  'clear filter',
   'remove log',
   'remove log key',
   'remove launch counter',
@@ -48,6 +49,8 @@ function createPhone() {
   const phone = {
     marker: false,
     reminders: 1,
+    // What Apple's store holds on an iPhone.
+    filter: true,
     log: null as Uint8Array | null,
     counter: null as string | null,
     events: [] as string[],
@@ -59,6 +62,7 @@ function createPhone() {
       ...(phone.log === null ? [] : ['log']),
       ...(logKeyStore.value === null ? [] : ['log key']),
       ...(phone.reminders === 0 ? [] : ['reminders']),
+      ...(phone.filter ? ['filter'] : []),
       ...(phone.marker ? ['marker'] : []),
     ],
   };
@@ -144,6 +148,7 @@ function createPhone() {
       applyDeviceLanguage: async () => undefined,
       pauseReminders: step('pause reminders', async () => () => undefined),
       clearReminders: step('clear reminders', async () => void (phone.reminders = 0)),
+      eraseFilter: step('clear filter', async () => void (phone.filter = false)),
       eraseDiagnostics: async () => {
         const cleared = await errorLog.clear();
         const counterGone = await launchGuard.finish();
@@ -234,6 +239,7 @@ async function expectNew(
   expect(fake.keyStore.value).not.toBe(oldKey);
   expect(phone.marker).toBe(false);
   expect(phone.reminders).toBe(0);
+  expect(phone.filter).toBe(false);
   expect([...fake.disk.videos]).toEqual([]);
   expect([...fake.disk.stored.keys()]).toEqual([DATABASE_NAME]);
 }

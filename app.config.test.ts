@@ -276,6 +276,18 @@ describe('encryption export', () => {
   });
 });
 
+// Apple's Screen Time filter, for the app and the dev app (docs/decisions/0057-ios-content-filter.md).
+describe('the iPhone entitlements', () => {
+  it.each(['production', 'development'])(
+    'are Family Controls alone in the %s variant',
+    (variant) => {
+      const config = configFor(variant);
+      expect(config.ios?.entitlements).toEqual({ 'com.apple.developer.family-controls': true });
+      expect(modsOf(config)?.ios).not.toHaveProperty('entitlements');
+    },
+  );
+});
+
 describe('the release check', () => {
   it('knows the VPN service of the filter', () => {
     const script = fs.readFileSync(

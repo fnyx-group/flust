@@ -13,6 +13,9 @@ type EraseFlowDeps = Pick<StorageService, 'reset'> & {
   // Planning is paused first and waits for a plan being made, so none lands after the erase.
   pauseReminders: () => Promise<() => void>;
   clearReminders: () => Promise<void>;
+  // The iPhone filter lives in Apple's store, outside storage (docs/decisions/0057-ios-content-filter.md).
+  // Does nothing on Android, where the filter stays on.
+  eraseFilter: () => Promise<void>;
   // The error log and the launch counter live outside storage too. They hold no personal data,
   // but erasing everything leaves nothing behind. Resolves to false when they could not go.
   eraseDiagnostics: () => Promise<boolean>;
@@ -107,10 +110,12 @@ export function createEraseFlow(deps: EraseFlowDeps) {
     await steps.run(deps.clearReminders);
     const reset = await resets(storage);
     const remindersGone = await steps.run(deps.clearReminders);
+    // Only once the data is gone: an erase that fails must not be a way to turn the filter off.
+    const filterGone = reset && (await steps.run(deps.eraseFilter));
     const diagnosticsGone = reset && (await steps.run(eraseDiagnostics));
     // A late step could still act on the data of a new start, so the app opens only once none is
     // left. A marker written late would erase that data at the next launch.
-    const gone = paused && remindersGone && diagnosticsGone && !steps.unfinished();
+    const gone = paused && remindersGone && filterGone && diagnosticsGone && !steps.unfinished();
     // A marker that stays would erase again at the next launch, over new data, so the app does
     // not open until it is gone. One that could not be written gets a second try, since erasing
     // may have made room for it.
