@@ -15,6 +15,9 @@
       },
       "config": {
         "usesNonExemptEncryption": true
+      },
+      "entitlements": {
+        "com.apple.developer.family-controls": true
       }
     },
     "android": {

@@ -3,12 +3,18 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import appJson from '../app.json';
+
 const script = path.join(__dirname, 'check-ios-release.sh');
 
-// The Info.plist of these apps is written as JSON, which the fake plutil reads: -lint, and
-// -extract with the json or raw format, failing on a key that is not there, as plutil does.
+// The property lists of these apps are written as JSON, which the fake plutil reads: -lint, -convert
+// json, and -extract with the json or raw format, failing on a key that is not there, as plutil does.
 const fakePlutil = `#!/usr/bin/env bash
 [[ $1 == -lint ]] && exec "${process.execPath}" -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$2"
+if [[ $1 == -convert ]]; then
+  exec "${process.execPath}" -e '
+    console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))))' "\${@: -1}"
+fi
 exec "${process.execPath}" -e '
   const [key, format, file] = process.argv.slice(1);
   const plist = JSON.parse(require("fs").readFileSync(file, "utf8"));
@@ -27,6 +33,25 @@ const CLEAN_PLIST = { CFBundleExecutable: 'flust', ITSAppUsesNonExemptEncryption
 const SYSTEM = '\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)\n';
 const XCTEST = '\t@rpath/XCTest.framework/XCTest (compatibility version 1.0.0)\n';
 
+const ENTITLEMENTS = { 'com.apple.developer.family-controls': true };
+
+// The parts of the project file that the script reads, as Expo's prebuild writes them.
+function pbxproj({
+  signed = ['flust/flust.entitlements', 'flust/flust.entitlements'] as (string | null)[],
+  targets = ['com.apple.product-type.application'],
+} = {}) {
+  return [
+    ...targets.map((type) => `\t\t\tproductType = "${type}";`),
+    ...signed.flatMap((file) => [
+      '\t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = "org.fnyxgroup.flust";',
+      ...(file === null ? [] : [`\t\t\t\tCODE_SIGN_ENTITLEMENTS = ${file};`]),
+    ]),
+    '',
+  ].join('\n');
+}
+
+const PROJECT = 'ios/flust.xcodeproj/project.pbxproj';
+
 const bash = execFileSync('bash', ['-c', 'command -v bash'], { encoding: 'utf8' }).trim();
 
 let folder: string;
@@ -43,7 +68,7 @@ function write(file: string, content: string, mode = 0o644) {
 function tools(without: string[] = []) {
   const bin = path.join(folder, `bin-${without.join('-') || 'all'}`);
   fs.mkdirSync(bin);
-  for (const tool of ['bash', 'find', 'grep', 'basename', 'cat']) {
+  for (const tool of ['bash', 'find', 'grep', 'basename', 'cat', 'sed']) {
     const found = execFileSync('bash', ['-c', `command -v ${tool}`], { encoding: 'utf8' }).trim();
     fs.symlinkSync(found, path.join(bin, tool));
   }
@@ -65,14 +90,16 @@ beforeEach(() => {
   write('flust.app/flust', SYSTEM, 0o755);
   write('flust.app/Frameworks/hermes.framework/hermes', SYSTEM, 0o755);
   write('flust.app/Frameworks/libswift_Concurrency.dylib', SYSTEM, 0o755);
+  write(PROJECT, pbxproj());
+  write('ios/flust/flust.entitlements', JSON.stringify(ENTITLEMENTS));
 });
 
 afterEach(() => {
   fs.rmSync(folder, { recursive: true, force: true });
 });
 
-function check(without: string[] = []) {
-  const result = spawnSync(bash, [script, app], {
+function check(without: string[] = [], args = [app, path.join(folder, 'ios')]) {
+  const result = spawnSync(bash, [script, ...args], {
     encoding: 'utf8',
     env: { ...process.env, PATH: tools(without) },
   });
@@ -85,8 +112,9 @@ describe('check-ios-release.sh', () => {
 
     expect(status).toBe(0);
     expect(output).toContain(
-      'no URL scheme, encryption declared, no development client, no test code',
+      'no URL scheme, encryption declared, no development client, no test code, no extension',
     );
+    expect(output).toContain('the expected entitlements');
   });
 
   it('fails on a URL scheme', () => {
@@ -166,5 +194,101 @@ describe('check-ios-release.sh', () => {
 
     expect(status).toBe(2);
     expect(errors).toContain('No CFBundleExecutable');
+  });
+
+  it.each(['PlugIns/Shield.appex', 'Extensions/Monitor.appex'])(
+    'fails on an extension: %s',
+    (at) => {
+      write(`flust.app/${at}/Info.plist`, '{}');
+
+      const { status, errors } = check();
+
+      expect(status).toBe(1);
+      expect(errors).toContain('ships an extension');
+      expect(errors).toContain(at);
+    },
+  );
+
+  it('expects the entitlements of app.json', () => {
+    const expected = /^expected_entitlements='(.*)'$/m.exec(fs.readFileSync(script, 'utf8'))?.[1];
+    expect(JSON.parse(expected ?? 'null')).toEqual(appJson.expo.ios.entitlements);
+  });
+
+  it.each([
+    ['none', {}],
+    ['Family Controls turned off', { 'com.apple.developer.family-controls': false }],
+    ['one more', { ...ENTITLEMENTS, 'aps-environment': 'production' }],
+    [
+      'the usage data of Screen Time',
+      { ...ENTITLEMENTS, 'com.apple.developer.family-controls.app-and-website-usage': true },
+    ],
+  ])('fails on other entitlements: %s', (_name, entitlements) => {
+    write('ios/flust/flust.entitlements', JSON.stringify(entitlements));
+
+    const { status, errors } = check();
+
+    expect(status).toBe(1);
+    expect(errors).toContain('does not hold exactly the expected entitlements');
+  });
+
+  it.each([
+    ['no configuration', [null, null]],
+    ['one configuration only', ['flust/flust.entitlements', null]],
+  ])('fails when the project signs %s with the entitlements', (_name, signed) => {
+    write(PROJECT, pbxproj({ signed }));
+
+    const { status, errors } = check();
+
+    expect(status).toBe(1);
+    expect(errors).toContain('does not sign every configuration');
+  });
+
+  it('reads the entitlements of each configuration', () => {
+    write(PROJECT, pbxproj({ signed: ['flust/flust.entitlements', 'flust/release.entitlements'] }));
+    write('ios/flust/release.entitlements', '{}');
+
+    const { status, errors } = check();
+
+    expect(status).toBe(1);
+    expect(errors).toContain('flust/release.entitlements does not hold');
+  });
+
+  it('fails on a project with an extension target', () => {
+    write(
+      PROJECT,
+      pbxproj({
+        targets: ['com.apple.product-type.application', 'com.apple.product-type.app-extension'],
+      }),
+    );
+
+    const { status, errors } = check();
+
+    expect(status).toBe(1);
+    expect(errors).toContain('com.apple.product-type.app-extension');
+  });
+
+  it.each([
+    ['the prebuilt project', () => fs.rmSync(path.join(folder, PROJECT))],
+    ['its targets', () => write(PROJECT, '')],
+    [
+      'the entitlements it signs with',
+      () => fs.rmSync(path.join(folder, 'ios/flust/flust.entitlements')),
+    ],
+    [
+      'entitlements it can read',
+      () => write('ios/flust/flust.entitlements', 'not a property list'),
+    ],
+    ['the ios folder', () => fs.rmSync(path.join(folder, 'ios'), { recursive: true })],
+  ])('cannot check without %s', (_name, breakIt) => {
+    breakIt();
+
+    expect(check().status).toBe(2);
+  });
+
+  it('cannot check the app alone', () => {
+    const { status, errors } = check([], [app]);
+
+    expect(status).toBe(2);
+    expect(errors).toContain('Usage:');
   });
 });

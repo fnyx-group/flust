@@ -17,6 +17,7 @@ const PODFILE = [
 
 const POD_LINES = [
   "  pod 'FlustBackup', :path => '../modules/flust-backup/ios', :testspecs => ['Tests']",
+  "  pod 'FlustFilter', :path => '../modules/flust-filter/ios', :testspecs => ['Tests']",
   "  pod 'FlustPrivacy', :path => '../modules/flust-privacy/ios', :testspecs => ['Tests']",
   "  pod 'FlustVideo', :path => '../modules/flust-video/ios', :testspecs => ['Tests']",
 ].join('\n');

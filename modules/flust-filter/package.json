@@ -2,5 +2,5 @@
   "name": "flust-filter",
   "version": "0.1.0",
   "private": true,
-  "description": "The Android content filter: a local VPN that carries DNS only, with the compiled lists and DNS over TLS to the resolver."
+  "description": "The content filter. On Android, a local VPN that carries DNS only, with the compiled lists and DNS over TLS to the resolver. On iOS, Apple's adult filter of Screen Time with 45 names added."
 }

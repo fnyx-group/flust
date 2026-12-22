@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the XCTest unit tests of flust's pods on an iOS simulator: the backup format, its cipher,
-# Argon2id and the file helpers of modules/flust-backup, the erase marker of modules/flust-video and
-# the clock of modules/flust-privacy (docs/decisions/0063-ios-unit-tests.md). Regenerates ios/ with
+# Argon2id and the file helpers of modules/flust-backup, the rules of the Screen Time filter of
+# modules/flust-filter, the erase marker of modules/flust-video and the clock of
+# modules/flust-privacy (docs/decisions/0063-ios-unit-tests.md). Regenerates ios/ with
 # the test specs that plugins/with-ios-unit-tests.ts adds when FLUST_IOS_TESTS is 1, installs the
 # pods, runs the tests of each pod with xcodebuild, then prints each test and a summary. Needs a Mac
 # with Xcode, CocoaPods, Node and the JavaScript dependencies. The ios-test job of the native builds
@@ -20,6 +21,7 @@ root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # The pods of TESTED_PODS in plugins/with-ios-unit-tests.ts, which a Jest test keeps the same.
 pods=(
   FlustBackup
+  FlustFilter
   FlustPrivacy
   FlustVideo
 )

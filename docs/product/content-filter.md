@@ -178,6 +178,8 @@ Screen Time with individual authorization, available since iOS 16. There is no V
 5. Turning the filter off in flust waits 20 minutes, as on Android.
 6. At each launch, flust checks that the authorization is still granted and that the store holds the filter, and shows filter inactive otherwise.
 
+The Swift of `modules/flust-filter` does steps 1, 2 and 3, clears the store, and reads the state that step 6 needs ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screen-time-module)). No screen uses it yet: the wait, the screens and the launch check come later in lot 3. Only erasing everything calls it, to clear the store.
+
 The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings."
 
 ### Known limits
@@ -341,6 +343,8 @@ Real phones, with a fixed set of domains. It holds about a hundred common adult 
 5. Whether blocking a name blocks its subdomains, recorded on the `subdomains` line of `lists/ios/candidates.txt`.
 6. Which candidates Apple's filter blocks by itself, recorded on their lines of `lists/ios/candidates.txt`.
 7. What the store holds after flust is removed and installed again, and after everything is erased.
+8. The 45 names, read back by the app right after the filter is turned on: the state is `current`, and not `other` with names that read as nothing.
+9. With the filter on, the authorization removed in the Settings, then everything erased: the erase finishes and the onboarding starts.
 
 ## References
 

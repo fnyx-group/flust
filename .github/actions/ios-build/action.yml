@@ -56,7 +56,7 @@ runs:
           SOURCEMAP_FILE="$PWD/build/main.jsbundle.map"
 
     - shell: bash
-      run: scripts/check-ios-release.sh "$RUNNER_TEMP/derived-data/Build/Products/Release-iphonesimulator/flust.app"
+      run: scripts/check-ios-release.sh "$RUNNER_TEMP/derived-data/Build/Products/Release-iphonesimulator/flust.app" ios
 
     # The notices of the Licenses screen must match what this build ships, every dependency under
     # an allowed license with its text (docs/decisions/0043-third-party-licenses.md). What it ships

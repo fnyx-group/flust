@@ -4,6 +4,7 @@ import { withPodfile, type ConfigPlugin } from 'expo/config-plugins';
 // folder of each podspec from ios/. scripts/ios-unit-tests.sh runs them on a simulator.
 export const TESTED_PODS = [
   { pod: 'FlustBackup', path: '../modules/flust-backup/ios' },
+  { pod: 'FlustFilter', path: '../modules/flust-filter/ios' },
   { pod: 'FlustPrivacy', path: '../modules/flust-privacy/ios' },
   { pod: 'FlustVideo', path: '../modules/flust-video/ios' },
 ] as const;
