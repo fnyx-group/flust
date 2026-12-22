@@ -58,6 +58,16 @@ describe('lock attempts codec', () => {
     );
   });
 
+  // The iOS clock counts fractions of a millisecond: saved as they were, a restart lifted the wait.
+  it('rounds the wait up to a whole millisecond', () => {
+    const attempts = { failures: 4, waitMs: 49_999.25 };
+
+    expect(decodeAttempts(encodeAttempts({ attempts, savedAt: 1_000 }))).toEqual({
+      attempts: { failures: 4, waitMs: 50_000 },
+      savedAt: 1_000,
+    });
+  });
+
   it.each([
     null,
     'not json',

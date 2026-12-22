@@ -27,8 +27,11 @@ function lockedDefault(): LockSettings {
   return { ...DEFAULT_LOCK_SETTINGS, enabled: true };
 }
 
+// The iOS clock counts fractions of a millisecond, which the wait is rounded up from: only whole
+// numbers read back.
 export function encodeAttempts(saved: SavedAttempts): string {
-  return JSON.stringify({ ...saved.attempts, savedAt: saved.savedAt });
+  const { failures, waitMs } = saved.attempts;
+  return JSON.stringify({ failures, waitMs: Math.ceil(waitMs), savedAt: saved.savedAt });
 }
 
 // The value lives in the encrypted database and cannot be edited from outside, so damage is a
