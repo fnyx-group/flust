@@ -63,7 +63,7 @@
 - [0037 Native builds and supply chain checks in CI](decisions/0037-ci-native-builds.md): production Android and iOS builds checked in CI, run by hand, secret scanning, dependency audit and review, CodeQL.
 - [0038 Content filter](decisions/0038-content-filter.md): a DNS-only local VPN on Android, Screen Time on iOS, two controls only, a fixed decision order, strict mode and SafeSearch, a 20 minute delay to weaken it.
 - [0039 Filter lists and licenses](decisions/0039-filter-lists-and-licenses.md): MIT, Unlicense and CC0 sources with their provenance, excluded lists checked, hashed lists compiled at build.
-- [0040 Filter delay](decisions/0040-filter-delay.md): 20 minutes to weaken the filter, then a confirmation that expires after 10, on the elapsed clock and the boot count.
+- [0040 Filter delay](decisions/0040-filter-delay.md): 20 minutes to weaken the filter, then a confirmation that expires after 10, on the elapsed clock, with the boot count on Android.
 - [0041 Network permissions of the filter in production](decisions/0041-filter-network-permissions.md): `INTERNET` and `ACCESS_NETWORK_STATE` for the filter only, a release check that requires the filter.
 - [0042 Filter onboarding step and disclosure](decisions/0042-filter-onboarding-and-disclosure.md): an Android-only step before the start point, Google Play's disclosure before every VPN consent.
 - [0043 Third-party licenses](decisions/0043-third-party-licenses.md): notices generated from what the release build ships, committed, with an allowlist checked in CI.

@@ -332,3 +332,10 @@ After the first iOS build:
 16. VoiceOver on: on the backup screen, a confirmation that differs is announced; on the restore screen, a wrong passphrase is announced.
 17. Passphrase fields, with a keyboard of another app installed and chosen, such as SwiftKey or Gboard: on the backup and restore screens, the fields show the Apple keyboard, also after "Afficher la phrase". Once shown, each passphrase appears under its field, and a long press on it selects nothing and offers no copy.
 18. Screen Time, before the filter has screens: at launch and through the whole app, no Screen Time dialog shows, and the settings of flust and the onboarding show no filter. Tout effacer ends on the welcome screen, with no Screen Time dialog, and never on "L'effacement n'a pas abouti" ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screen-time-module)).
+19. Filter delay, once the filter has screens ([0040](../decisions/0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)). Close flust from the app switcher before each change, and turn automatic time back on after:
+    - Ask to turn the filter off, wait 2 minutes with the phone asleep, and open flust: about 18 minutes are left.
+    - Move the date 5 minutes forward: the wait left has not moved. Move it back a day: it has not moved either.
+    - Move the date forward a day, on a phone up for more than 30 minutes: the request is gone and the filter is on.
+    - Ask again, keep the filter screen open and the phone awake for 2 minutes, restart the iPhone, wait 5 minutes and open flust: the wait left is about 18 minutes minus the time since boot, never less. This also checks that the clock of `modules/flust-privacy` starts again at boot.
+    - On an iPhone restarted less than 5 minutes ago, ask again, restart it, and open flust 10 minutes later: the wait left is more than 10 minutes and less than 20, and no confirmation shows.
+    - Keep the filter screen open until "Confirmer" shows and for at least 10 seconds more, so that this state is saved, restart the iPhone, and open flust more than 10 minutes later: the request is gone and the filter is on.

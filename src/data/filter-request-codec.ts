@@ -7,11 +7,13 @@ import {
 } from '@/domain/filter-request';
 import { isTimestamp } from '@/domain/time';
 
+// The iOS clock counts fractions of a millisecond, which the time left is rounded up from: only
+// whole numbers read back.
 export function encodeFilterRequest(saved: SavedFilterRequest): string {
   const { request, at } = saved;
   return JSON.stringify({
     kind: request.kind,
-    leftMs: request.leftMs,
+    leftMs: Math.ceil(request.leftMs),
     wall: at.wall,
     elapsed: at.elapsed,
     boot: at.boot,

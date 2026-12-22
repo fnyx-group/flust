@@ -3,10 +3,13 @@ import type { PropsWithChildren } from 'react';
 
 import type { FilterRepository } from '@/data/filter-repository';
 import type { Storage } from '@/data/open-storage';
-import { FILTER_CONFIRM_MS, type FilterRequest } from '@/domain/filter-request';
+import { FILTER_CONFIRM_MS, FILTER_WAIT_MS, type FilterRequest } from '@/domain/filter-request';
 import { err, ok, type Result } from '@/domain/result';
+import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
+import * as filterClock from '@/features/filter/filter-clock';
 import { filterBridge } from '@/features/filter/filter-native';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
+import { flustPrivacy } from '@/features/shared/flust-privacy';
 import { StorageContext } from '@/features/storage/storage-context';
 
 jest.mock('@/features/filter/filter-native', () => ({
@@ -17,6 +20,11 @@ jest.mock('@/features/filter/filter-native', () => ({
   },
 }));
 
+jest.mock('@/features/shared/flust-privacy', () => ({
+  flustPrivacy: { elapsedMs: jest.fn(() => performance.now()) },
+}));
+
+const elapsedMs = flustPrivacy?.elapsedMs as jest.Mock;
 const stop = filterBridge.stop as jest.Mock;
 const READY: FilterRequest = { kind: 'filter', leftMs: FILTER_CONFIRM_MS / 2 };
 
@@ -78,6 +86,21 @@ describe('useFilterRequest', () => {
     await act(() => result.current.ask('filter'));
 
     expect(result.current.pending).toBeNull();
+    expect(result.current.failure).toBe('saveFailed');
+  });
+
+  // Saved with a wrong time, the wait could end at the next start.
+  it('makes no request while the clock cannot be read', async () => {
+    const readClock = jest.spyOn(filterClock, 'readFilterClock').mockReturnValue(null);
+    const saveRequest = jest.fn(async () => ok(undefined));
+    const { result } = await render(repository({ saveRequest }));
+
+    await act(() => result.current.ask('filter'));
+    readClock.mockRestore();
+
+    expect(saveRequest).not.toHaveBeenCalled();
+    expect(result.current.pending).toBeNull();
+    expect(result.current.busy).toBe(false);
     expect(result.current.failure).toBe('saveFailed');
   });
 
@@ -200,5 +223,71 @@ describe('useFilterRequest', () => {
 
     expect(result.current.pending).toBeNull();
     expect(result.current.failure).toBeNull();
+  });
+});
+
+describe('the countdown of a request, on a phone up for 24 minutes', () => {
+  const FULL = FILTER_WAIT_MS + FILTER_CONFIRM_MS;
+  let uptime = 0;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    uptime = 24 * MS_PER_MINUTE;
+    elapsedMs.mockImplementation(() => uptime);
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+    elapsedMs.mockImplementation(() => performance.now());
+  });
+
+  async function pass(seconds: number) {
+    for (let i = 0; i < seconds; i += 1) {
+      await act(async () => {
+        uptime += MS_PER_SECOND;
+        await jest.advanceTimersByTimeAsync(MS_PER_SECOND);
+      });
+    }
+  }
+
+  async function ask() {
+    const saveRequest = jest.fn(async (_request: FilterRequest) => ok(undefined));
+    const { result } = await render(repository({ saveRequest }));
+    await act(() => result.current.ask('filter'));
+    return { result, saved: () => saveRequest.mock.calls.map(([request]) => request.leftMs) };
+  }
+
+  // One second at 0 used to count the 24 minutes, open the confirmation and save it.
+  it('does not move while the clock answers 0, nor jump afterwards', async () => {
+    const { result, saved } = await ask();
+    await pass(2);
+
+    elapsedMs.mockImplementation(() => 0);
+    await pass(1);
+    expect(result.current.pending).toMatchObject({ waitMs: FILTER_WAIT_MS - 2 * MS_PER_SECOND });
+
+    elapsedMs.mockImplementation(() => uptime);
+    await pass(12);
+    expect(result.current.pending).toEqual({
+      kind: 'filter',
+      phase: 'waiting',
+      waitMs: FILTER_WAIT_MS - 15 * MS_PER_SECOND,
+    });
+    expect(Math.min(...saved())).toBeGreaterThan(FULL - 16 * MS_PER_SECOND);
+  });
+
+  it('saves nothing while the clock of the save cannot be read, then saves again', async () => {
+    const { saved } = await ask();
+    await pass(1);
+    const before = saved().length;
+
+    const readClock = jest.spyOn(filterClock, 'readFilterClock').mockReturnValue(null);
+    await pass(15);
+    expect(saved()).toHaveLength(before);
+
+    readClock.mockRestore();
+    await pass(10);
+    expect(saved()).toHaveLength(before + 1);
   });
 });

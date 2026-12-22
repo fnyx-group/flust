@@ -55,7 +55,7 @@ export function useFilterRequest(onApplied: () => void) {
 
   useEffect(() => {
     const started = change.current;
-    void storage.filter.loadRequest(readFilterClock()).then((result) => {
+    void storage.filter.loadRequest(readFilterClock).then((result) => {
       if (started !== change.current || !result.ok || result.value === null) return;
       if (requestPhase(result.value).phase === 'expired') clear();
       else setRequest(result.value);
@@ -67,6 +67,8 @@ export function useFilterRequest(onApplied: () => void) {
       // A request being replaced is not saved again over the new one.
       if (request === null || working.current) return;
       const at = readFilterClock();
+      // The last save stays, and the time since then still counts from it.
+      if (at === null) return;
       void write(() => storage.filter.saveRequest({ kind: request.kind, leftMs }, at));
     },
     [storage, request, write],
@@ -98,10 +100,10 @@ export function useFilterRequest(onApplied: () => void) {
     const asked = start();
     if (asked === null) return;
     const at = readFilterClock();
-    const saved = await write(() => storage.filter.saveRequest(next, at));
+    const saved = at === null ? null : await write(() => storage.filter.saveRequest(next, at));
     end();
     if (asked !== change.current) return;
-    if (saved.ok) setRequest(next);
+    if (saved?.ok === true) setRequest(next);
     else setFailure('saveFailed');
   }
 

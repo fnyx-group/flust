@@ -17,7 +17,7 @@ async function setUp() {
 describe('filter repository', () => {
   it('has no request before one is made', async () => {
     const { storage } = await setUp();
-    expect(await storage.filter.loadRequest(NOW)).toEqual(ok(null));
+    expect(await storage.filter.loadRequest(() => NOW)).toEqual(ok(null));
   });
 
   it('resumes a request with the elapsed time since it was saved, not the date', async () => {
@@ -31,8 +31,42 @@ describe('filter repository', () => {
       elapsed: NOW.elapsed + 4 * MS_PER_MINUTE,
       boot: 3,
     };
-    expect(await storage.filter.loadRequest(later)).toEqual(
+    expect(await storage.filter.loadRequest(() => later)).toEqual(
       ok({ kind: 'filter', leftMs: FULL - 4 * MS_PER_MINUTE }),
+    );
+  });
+
+  it('resumes a request without a boot count, whatever the date says', async () => {
+    const { storage } = await setUp();
+    const saved = { ...NOW, boot: null };
+    await storage.filter.saveRequest(requestWeakening('filter'), saved);
+
+    const rebooted = { ...saved, wall: NOW.wall + 600 * MS_PER_MINUTE, elapsed: MS_PER_MINUTE };
+    expect(await storage.filter.loadRequest(() => rebooted)).toEqual(
+      ok({ kind: 'filter', leftMs: FULL - MS_PER_MINUTE }),
+    );
+  });
+
+  // Read before the stored value, the clock could be behind a save that landed in between, which
+  // reads as a reboot without a boot count, and would count the phone's whole uptime.
+  it('reads the clock after the stored value', async () => {
+    const { storage } = await setUp();
+    let elapsed = NOW.elapsed;
+    const readClock = () => ({ ...NOW, elapsed, boot: null });
+    await storage.filter.saveRequest(requestWeakening('filter'), readClock());
+
+    const loading = storage.filter.loadRequest(readClock);
+    elapsed += MS_PER_MINUTE;
+    expect(await loading).toEqual(ok({ kind: 'filter', leftMs: FULL - MS_PER_MINUTE }));
+  });
+
+  it('shows no request while the clock cannot be read, and keeps it', async () => {
+    const { storage } = await setUp();
+    await storage.filter.saveRequest(requestWeakening('filter'), NOW);
+
+    expect(await storage.filter.loadRequest(() => null)).toEqual(ok(null));
+    expect(await storage.filter.loadRequest(() => NOW)).toEqual(
+      ok({ kind: 'filter', leftMs: FULL }),
     );
   });
 
@@ -41,7 +75,7 @@ describe('filter repository', () => {
     await storage.filter.saveRequest(requestWeakening('youtube'), NOW);
 
     expect(await storage.filter.clearRequest()).toEqual(ok(undefined));
-    expect(await storage.filter.loadRequest(NOW)).toEqual(ok(null));
+    expect(await storage.filter.loadRequest(() => NOW)).toEqual(ok(null));
   });
 
   it('reads a damaged value as no request', async () => {
@@ -50,6 +84,6 @@ describe('filter repository', () => {
     await raw.run("INSERT INTO setting (key, value) VALUES ('filter-request', 'garbage')");
     await raw.close();
 
-    expect(await storage.filter.loadRequest(NOW)).toEqual(ok(null));
+    expect(await storage.filter.loadRequest(() => NOW)).toEqual(ok(null));
   });
 });

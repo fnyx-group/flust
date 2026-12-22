@@ -11,12 +11,13 @@ type FakeTimer = { at: number; callback: () => void };
 function fakeDeps() {
   let wall = WALL;
   let monotonic = 5_000;
+  let broken: (() => number) | null = null;
   const timers = new Set<FakeTimer>();
   const listeners = new Set<(activity: AppActivity) => void>();
 
   const deps: ElapsedClockDeps = {
     now: () => wall,
-    monotonicNow: () => monotonic,
+    monotonicNow: () => (broken === null ? monotonic : broken()),
     setTimer(callback, ms) {
       const timer = { at: monotonic + ms, callback };
       timers.add(timer);
@@ -46,6 +47,10 @@ function fakeDeps() {
       }
       wall += target - monotonic;
       monotonic = target;
+    },
+    // What the monotonic clock answers instead, until it is given null.
+    breakMonotonic(answer: (() => number) | null) {
+      broken = answer;
     },
     moveWall(ms: number) {
       wall += ms;
@@ -125,6 +130,63 @@ describe('createElapsedClock', () => {
     fake.sleep(MS_PER_HOUR, 2 * MS_PER_MINUTE);
     fake.activity('foreground');
     expect(clock.now()).toBe(3 * MS_PER_MINUTE);
+  });
+
+  const unreadable: [string, () => number][] = [
+    ['0', () => 0],
+    ['a negative number', () => -1],
+    ['NaN', () => Number.NaN],
+    [
+      'an exception',
+      () => {
+        throw new Error('No clock');
+      },
+    ],
+  ];
+
+  // One 0 used to make the phone's whole uptime pass at the next reading.
+  it.each(unreadable)('stands still on %s, then counts from the last reading', (_name, answer) => {
+    const { fake, clock } = setUp(true);
+    fake.advance(10 * MS_PER_SECOND);
+
+    fake.breakMonotonic(answer);
+    fake.advance(3 * MS_PER_SECOND);
+    expect(clock.now()).toBe(10 * MS_PER_SECOND);
+
+    fake.breakMonotonic(null);
+    fake.advance(2 * MS_PER_SECOND);
+    expect(clock.now()).toBe(15 * MS_PER_SECOND);
+  });
+
+  it.each(unreadable)('starts at the first reading when it is created on %s', (_name, answer) => {
+    const fake = fakeDeps();
+    fake.breakMonotonic(answer);
+    const clock = createElapsedClock({ ...fake.deps, monotonicCountsSleep: true });
+    clock.subscribe(() => undefined);
+    fake.advance(3 * MS_PER_SECOND);
+    expect(clock.now()).toBe(0);
+
+    fake.breakMonotonic(null);
+    fake.advance(MS_PER_SECOND);
+    expect(clock.now()).toBe(0);
+    fake.advance(2 * MS_PER_SECOND);
+    expect(clock.now()).toBe(2 * MS_PER_SECOND);
+  });
+
+  // The return is still to be counted on the wall clock once the monotonic one reads again.
+  it('counts the time asleep when the clock cannot be read on the return', () => {
+    const { fake, clock } = setUp();
+    fake.advance(MS_PER_MINUTE);
+    fake.activity('background');
+    fake.sleep(5 * MS_PER_MINUTE, 0);
+
+    fake.breakMonotonic(() => 0);
+    fake.activity('foreground');
+    expect(clock.now()).toBe(MS_PER_MINUTE);
+
+    fake.breakMonotonic(null);
+    fake.advance(MS_PER_SECOND);
+    expect(clock.now()).toBe(6 * MS_PER_MINUTE + MS_PER_SECOND);
   });
 
   // On iOS, the app switcher passes through 'inactive' and comes back to 'active' without a
