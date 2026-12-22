@@ -135,3 +135,7 @@ Also open, for a real iPhone:
 - What the store still holds, and whether flust can still clear it, once the authorization is removed in Settings.
 
 The last point has a cost that the owner weighs before the screens are built. If the store kept a policy that flust can no longer clear, erasing everything would never finish. flust would then open nothing but the failure screen and safe mode, at every launch, until it is removed and installed again.
+
+## Update, 2026-12-22: the wait without the date
+
+The delay of [0040](0040-filter-delay.md) no longer trusts the date on iOS after a restart of flust, which lot 3 had to fix before the filter ships. It counts on the phone's elapsed clock alone, with no new identifier and no new native code. The date can only end a request sooner, never the wait ([update of 0040](0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)). The iPhone still offers no filter.

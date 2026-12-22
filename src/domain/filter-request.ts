@@ -37,7 +37,7 @@ export function elapseRequest(request: FilterRequest, ms: number): FilterRequest
 
 // Where the clocks stood when a request was read or saved. `elapsed` is the phone's elapsed time
 // since boot, which sleep does not stop and the date settings do not move; `boot` counts the
-// phone's boots, null where the platform does not say.
+// phone's boots, null where the platform does not say, as on iOS.
 export type ClockReading = {
   readonly wall: Timestamp;
   readonly elapsed: number;
@@ -49,20 +49,39 @@ export type SavedFilterRequest = {
   readonly at: ClockReading;
 };
 
-// The time that passed since the request was saved. Within the same boot, the elapsed clock alone
-// counts, so changing the date or restarting the app changes nothing. After a reboot, the time
-// since boot counts, never more than the wall clock moved: the time the phone was off is never
-// credited, and a userspace reboot, which counts a boot but keeps the elapsed clock running, does
-// not credit the whole uptime. Without a boot count, the wall clock counts, and a clock set back
-// gives nothing (docs/decisions/0024-lock-wait.md).
-export function timeSinceSaved(saved: ClockReading, now: ClockReading): number {
-  const wallGap = Math.max(0, now.wall - saved.wall);
-  if (saved.boot !== null && now.boot !== null) {
-    return saved.boot === now.boot ? now.elapsed - saved.elapsed : Math.min(now.elapsed, wallGap);
-  }
-  return wallGap;
+// The time that passed since a request was saved: `least` is certain and shortens the wait,
+// `most` may have passed and can only end the request sooner.
+export type TimeSinceSaved = { readonly least: number; readonly most: number };
+
+// Within the same boot, the elapsed clock alone counts, so changing the date or restarting the app
+// changes nothing. After a reboot, the time since boot counts, never more than the wall clock
+// moved: the time the phone was off is never credited, and a userspace reboot, which counts a boot
+// but keeps the elapsed clock running, does not credit the whole uptime.
+export function timeSinceSaved(saved: ClockReading, now: ClockReading): TimeSinceSaved {
+  if (saved.boot === null || now.boot === null) return timeWithoutBootCount(saved, now);
+  const passed = saved.boot === now.boot ? now.elapsed - saved.elapsed : timeSinceBoot(saved, now);
+  return { least: passed, most: passed };
 }
 
+// An elapsed clock behind the saved one started again after the save, so all it shows has passed
+// since. Otherwise the phone may have rebooted or not, and the difference has passed either way.
+// If it did reboot, more has passed, which only the date can tell: `most` counts it as after a
+// known reboot (docs/decisions/0040-filter-delay.md, update of 2026-12-22).
+function timeWithoutBootCount(saved: ClockReading, now: ClockReading): TimeSinceSaved {
+  const least = now.elapsed < saved.elapsed ? now.elapsed : now.elapsed - saved.elapsed;
+  return { least, most: Math.max(least, timeSinceBoot(saved, now)) };
+}
+
+function timeSinceBoot(saved: ClockReading, now: ClockReading): number {
+  return Math.min(now.elapsed, Math.max(0, now.wall - saved.wall));
+}
+
+// The wait ends on the time that certainly passed. The request expires, and its window runs, on
+// the time that may have passed, so an old request never stays open to confirmation.
 export function resumeRequest(saved: SavedFilterRequest, now: ClockReading): FilterRequest {
-  return elapseRequest(saved.request, timeSinceSaved(saved.at, now));
+  const { least, most } = timeSinceSaved(saved.at, now);
+  const certain = elapseRequest(saved.request, least);
+  const latest = elapseRequest(saved.request, most);
+  const stillWaiting = requestPhase(certain).phase === 'waiting';
+  return stillWaiting && requestPhase(latest).phase !== 'expired' ? certain : latest;
 }

@@ -33,7 +33,7 @@ This document records the design for both platforms. Android ships first. iPhone
 
 The app has two switches and nothing more: Filter, and Strict YouTube on Android. While the filter is on, everything else is fixed: adult sites, AI porn (nudify, deepfakes, sexual AI chat), strict mode against bypasses, and SafeSearch on Google, Bing, DuckDuckGo and YouTube, moderate on YouTube and strict with the switch. Each extra switch would be a way to weaken the filter in a weak moment. The engine keeps its categories internally, for its tests and a later version.
 
-Turning either switch on is immediate. Turning either off starts a 20-minute wait on the continuous clock, shown as a countdown that can be cancelled at any time. When it ends, flust asks for one last confirmation, and the request expires if it is not confirmed within 10 minutes. The wait survives a restart of the app, a change of the date and time, and a reboot, which never credits the time the phone was off ([0040](../decisions/0040-filter-delay.md)). A request shows only once it is saved, and stays until it is applied: when it cannot be saved, or the filter cannot be turned off, the screen says so and the filter stays on.
+Turning either switch on is immediate. Turning either off starts a 20-minute wait on the continuous clock, shown as a countdown that can be cancelled at any time. When it ends, flust asks for one last confirmation, and the request expires if it is not confirmed within 10 minutes. The wait survives a restart of the app, a change of the date and time, and a reboot, which never credits the time the phone was off ([0040](../decisions/0040-filter-delay.md)). On iPhone, a date moved forward past the end of the request can end it, and the filter then stays on. A request shows only once it is saved, and stays until it is applied: when it cannot be saved, or the filter cannot be turned off, the screen says so and the filter stays on.
 
 DNS has no equivalent of Strict YouTube for X, TikTok, Reddit or Instagram: none of them offers a restricted name to rewrite to. Blocking a whole network is a possible later feature, not part of V0.2.
 
@@ -175,10 +175,10 @@ Screen Time with individual authorization, available since iOS 16. There is no V
 2. flust turns on Apple's automatic adult filter and adds our domains. This disables private browsing in Safari, which the activation screen says before the person turns the filter on.
 3. Our domains are capped at 45 in code, with a test. Apple documents a limit of 50, and a developer saw Screen Time stop blocking without any error above 49. The rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains) chooses them among the AI list, from `lists/ios/candidates.txt`, and the build step writes them into `modules/flust-filter/ios/FilterDomains.swift`, compiled into the iPhone app alone. Of the 53 candidates of 19 December 2026, none tested yet on an iPhone, the 8 left out are the last names of group 5, whose names do not say what the sites do.
 4. Nothing blocks the removal of flust in 1.0. Apple's setting covers every app, and individual authorization does not guarantee it.
-5. Turning the filter off in flust waits 20 minutes, as on Android.
+5. Turning the filter off in flust waits 20 minutes, as on Android. iOS gives no boot count, so the wait counts only the time that has certainly passed on the phone's elapsed clock, and moving the date never shortens it ([0040](../decisions/0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)).
 6. At each launch, flust checks that the authorization is still granted and that the store holds the filter, and shows filter inactive otherwise.
 
-The Swift of `modules/flust-filter` does steps 1, 2 and 3, clears the store, and reads the state that step 6 needs ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screen-time-module)). No screen uses it yet: the wait, the screens and the launch check come later in lot 3. Only erasing everything calls it, to clear the store.
+The Swift of `modules/flust-filter` does steps 1, 2 and 3, clears the store, and reads the state that step 6 needs ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screen-time-module)). No screen uses it yet: the screens and the launch check come later in lot 3. The wait is ready for them. Only erasing everything calls it, to clear the store.
 
 The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings."
 
@@ -345,6 +345,7 @@ Real phones, with a fixed set of domains. It holds about a hundred common adult 
 7. What the store holds after flust is removed and installed again, and after everything is erased.
 8. The 45 names, read back by the app right after the filter is turned on: the state is `current`, and not `other` with names that read as nothing.
 9. With the filter on, the authorization removed in the Settings, then everything erased: the erase finishes and the onboarding starts.
+10. The date moved during the delay, and a reboot during the delay, with a short and a long time since boot.
 
 ## References
 

@@ -10,18 +10,23 @@ export type FilterStorageError = StorageError;
 // The pending request to weaken the filter (docs/decisions/0040-filter-delay.md). The filter's own
 // settings live outside the database, in the module, so it can start at boot.
 export type FilterRepository = {
-  // The request as it stands `now`, with the time since it was saved taken off.
-  loadRequest(now: ClockReading): Promise<Result<FilterRequest | null, FilterStorageError>>;
+  // The request as it stands now, with the time since it was saved taken off. The clock is read
+  // after the stored value: a save landing in between would put the saved clock ahead, which reads
+  // as a reboot where there is no boot count. Null too when the clock cannot be read.
+  loadRequest(
+    readClock: () => ClockReading | null,
+  ): Promise<Result<FilterRequest | null, FilterStorageError>>;
   saveRequest(request: FilterRequest, now: ClockReading): Promise<Result<void, FilterStorageError>>;
   clearRequest(): Promise<Result<void, FilterStorageError>>;
 };
 
 export function createFilterRepository(db: Database): FilterRepository {
   return {
-    loadRequest: (now) =>
+    loadRequest: (readClock) =>
       attempt(async () => {
         const saved = decodeFilterRequest(await readSetting(db, SETTING_KEYS.filterRequest));
-        return ok(saved === null ? null : resumeRequest(saved, now));
+        const now = readClock();
+        return ok(saved === null || now === null ? null : resumeRequest(saved, now));
       }),
     saveRequest: (request, now) =>
       attempt(async () => {

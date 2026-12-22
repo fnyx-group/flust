@@ -21,3 +21,36 @@ The content filter must be hard to weaken in a weak moment and easy to strengthe
 - Clear data in the Android settings removes the request together with everything else, and turning the VPN off in the system settings stops the filter at once. Both are known limits of the design, and flust shows the filter as inactive.
 - Someone who leaves during the wait comes back to an expired request when more than 10 minutes passed after its end, and has to ask again.
 - The lock wait keeps its rule. It could move to the boot count later.
+
+## Update, 2026-12-22: the wait on iOS without the date
+
+This replaces the rule for a phone without a boot count, which followed the date. It is in place before the iPhone filter has screens. With a boot count, nothing changes. An Android phone that does not give its boot count follows this rule too.
+
+iOS gives apps no public boot count, and flust adds no identifier of the boot. The time since the last save comes from the two readings of the elapsed clock alone:
+
+- The clock is at or past the saved one: the difference counts. Without a reboot, it is the real time. After a reboot, it is less than the real time, since the clock started again after the save.
+- The clock is behind the saved one: the phone rebooted after the save, so the time since boot counts, all of it after the save. The time the phone was off is not credited, as on Android.
+
+Neither counts more than the real time, after any number of reboots, so moving the date never ends the wait early.
+
+The first case cannot tell a reboot followed by a longer uptime from no reboot. Counting too little is safe for the wait, but not for the 10 minute window: a request saved in its window could have been confirmed days later. The window and the expiry therefore also look at the date, which can only end a request sooner:
+
+- The longer time is the time since boot, never more than the date moved since the save, which is what Android credits after a reboot. It is used only when it is longer than the certain time.
+- A request that has run out on the longer time is expired, even if the wait is not certain to be over.
+- Once the wait is over on the certain time, the window runs on the longer one. Until then, the longer time changes nothing else.
+
+From the same save, an iPhone therefore never leaves more time to confirm than Android would. In exchange, a date moved forward past the end of a request, at most 30 minutes ahead, ends it when the filter screen opens again, if the phone has been up that long. The filter stays on, and a new request waits 20 minutes. A smaller move can shorten the window, never the wait. A date set back changes nothing without a reboot. After one, it can hide the longer time, as it does on Android.
+
+What the rule asks of the clock, `CLOCK_MONOTONIC_RAW` in `modules/flust-privacy`, checked on 22 December 2026:
+
+- It counts sleep. Apple's `clock_gettime` manual page says that `CLOCK_UPTIME_RAW` works in the same manner, "but that does not increment while the system is asleep", and Apple gives `CLOCK_MONOTONIC_RAW` as the equivalent of [mach_continuous_time](https://developer.apple.com/documentation/kernel/1646199-mach_continuous_time), which increments "including while the system is asleep".
+- The date does not move it. The manual page says that it is "unaffected by frequency or time adjustments".
+- It starts again at boot. Apple does not promise this: both pages say "an arbitrary point". In [Apple's published kernel](https://github.com/apple-oss-distributions/xnu), it is the processor's own counter, or the uptime plus the time asleep, and nothing found there keeps it across a reboot. A counter that kept running through a reboot would still be right, since the difference would be the real time. Only a clock that started again far ahead of the time since boot would count too much. The [manual checklist](../development/manual-checklist.md#ios) checks it on an iPhone.
+
+Three details go with the rule:
+
+- The clock is read after the stored request. Read before, it could be behind a save that landed in between, which would look like a reboot.
+- When the clock cannot be read, nothing is saved or counted: a new request is refused as one that could not be saved, and a stored one stays as it is and is not shown until the clock can be read. The countdown on the screen stands still meanwhile, then counts from the last good reading, since that time did pass. When there was none, it starts at the first one. Apple's function answers 0 on an error, which counts as unreadable.
+- The time left is saved as a whole number of milliseconds, rounded up. The iOS clock has fractions, which made the saved request unreadable and lost it.
+
+The stored value keeps its format, which has had the elapsed time since its first version. A value without it reads as no request, so the filter stays on. The lock wait keeps the rule of [0024](0024-lock-wait.md).
