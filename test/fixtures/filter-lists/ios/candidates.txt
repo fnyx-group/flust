@@ -1,0 +1,5 @@
+# The candidates of the iPhone filter in the fixture.
+subdomains  untested  -
+
+deepfake.example  2  flust/ai-nudify.txt  2026-12-19  untested  -   # fixture
+nudify.example    1  aegis/ai-adult       2026-12-19  untested  -   # fixture

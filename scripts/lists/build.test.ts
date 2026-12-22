@@ -10,7 +10,7 @@ const fixtures = path.join(__dirname, '..', '..', 'test', 'fixtures');
 const fixture = path.join(fixtures, 'filter-lists');
 
 describe('buildLists', () => {
-  const { entries, stats } = buildLists(fixture);
+  const { entries, aiNudifyOrigins, stats } = buildLists(fixture);
 
   it('normalizes the names of every source', () => {
     expect(entries.get('video.adult-two.example')).toBe(Category.adult);
@@ -26,6 +26,16 @@ describe('buildLists', () => {
   it('blocks the AI source and the own AI list under AI nudify', () => {
     expect(entries.get('nudify.example')).toBe(Category.aiNudify);
     expect(entries.get('deepfake.example')).toBe(Category.aiNudify);
+  });
+
+  it('records the files that bring each AI nudify name, before the exceptions', () => {
+    expect(aiNudifyOrigins).toEqual(
+      new Map([
+        ['nudify.example', ['aegis/ai-adult']],
+        ['companion.example', ['aegis/ai-adult']],
+        ['deepfake.example', ['flust/ai-nudify.txt']],
+      ]),
+    );
   });
 
   it('removes an exception and every name under it', () => {

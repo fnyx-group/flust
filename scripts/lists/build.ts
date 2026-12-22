@@ -23,7 +23,15 @@ export type ListStats = {
   total: number;
 };
 
-export type BuiltLists = { entries: Map<string, number>; stats: ListStats };
+// For each name of the AI nudify category, the files that bring it, such as `aegis/ai-adult` or
+// `flust/ai-nudify.txt`. Exceptions are not removed here: entries says what stays.
+export type AiNudifyOrigins = Map<string, string[]>;
+
+export type BuiltLists = {
+  entries: Map<string, number>;
+  aiNudifyOrigins: AiNudifyOrigins;
+  stats: ListStats;
+};
 
 function readNames(file: string, nameOf: (line: string) => string | null) {
   const names = new Set<string>();
@@ -49,6 +57,10 @@ function add(entries: Map<string, number>, names: Iterable<string>, bits: number
   for (const name of names) entries.set(name, (entries.get(name) ?? 0) | bits);
 }
 
+function addOrigin(origins: AiNudifyOrigins, names: Iterable<string>, file: string) {
+  for (const name of names) origins.set(name, [...(origins.get(name) ?? []), file]);
+}
+
 function countOnlyIn(adultSources: Map<string, Set<string>>): Record<string, number> {
   const seen = new Map<string, number>();
   for (const names of adultSources.values()) {
@@ -71,6 +83,7 @@ export function buildLists(root: string): BuiltLists {
   const entries = new Map<string, number>();
   const sources: SourceStats[] = [];
   const adultSources = new Map<string, Set<string>>();
+  const aiNudifyOrigins: AiNudifyOrigins = new Map();
   for (const source of SOURCES) {
     for (const file of source.files) {
       const { names, invalid } = readNames(
@@ -85,10 +98,15 @@ export function buildLists(root: string): BuiltLists {
         invalid,
       });
       if (file.category === 'adult') adultSources.set(source.name, names);
+      if (file.category === 'aiNudify') {
+        addOrigin(aiNudifyOrigins, names, `${source.name}/${file.name}`);
+      }
     }
   }
 
-  add(entries, ownNames(root, OWN_LISTS.aiNudify), Category.aiNudify);
+  const ownAiNudify = ownNames(root, OWN_LISTS.aiNudify);
+  add(entries, ownAiNudify, Category.aiNudify);
+  addOrigin(aiNudifyOrigins, ownAiNudify, `flust/${OWN_LISTS.aiNudify}`);
   add(entries, ownNames(root, OWN_LISTS.bypass), Category.bypass);
   add(entries, ownNames(root, OWN_LISTS.google), Category.google);
 
@@ -122,6 +140,7 @@ export function buildLists(root: string): BuiltLists {
 
   return {
     entries,
+    aiNudifyOrigins,
     stats: {
       sources,
       onlyIn: countOnlyIn(adultSources),

@@ -55,3 +55,11 @@ flust's own pods were left out of the iOS notices, as flust's code. The referenc
 
 - A flust pod listed in `licenses/ios.json` counts like the other pods of the map, with what it holds. A component's text can be a file of the repository, such as the copy's own `LICENSE`, in place of a file of `licenses/texts/`.
 - The iOS notices fail on a flust pod that is not in the map and whose folder holds a license file. `pnpm test` fails when such a file is not the text of a component that its pod holds, and when the iOS notices do not name the copied commit.
+
+## Update, 2026-12-19: the iPhone filter lists
+
+The iPhone app will ship the 45 names of its filter, chosen from the AI nudify category of `lists/` ([0057](0057-ios-content-filter.md#update-2026-12-19-the-45-domains)). They come from aegis today, under CC0, which asks for no notice, and would come from flust's own list otherwise. The Licenses screen credits them anyway, as Android credits every list:
+
+- Each entry of `src/features/settings/list-licenses.ts` says whether the iPhone ships names of its source. On the iPhone, the screen shows those entries in the lists group, and the libraries as before.
+- A test fails when the sources marked for the iPhone differ from the sources of the 45 names.
+- The list licenses are not part of the generated notices files, on either platform, so `third-party-licenses.ios.json` and the `ios-licenses` artifact do not change.

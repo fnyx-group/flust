@@ -1,0 +1,81 @@
+# The candidates of the iPhone filter: every name of the AI nudify category that the build step
+# produces, from every source and flust/ai-nudify.txt, without the exceptions. The build keeps at
+# most 45 of them by the rule of docs/decisions/0057-ios-content-filter.md. `pnpm test` and
+# `scripts/build-lists.ts --ios` fail on a candidate without a line or a group, and on a line that
+# is no longer a candidate.
+#
+# Columns: the name, its group, the files that bring it, the day it was classified, what Apple's
+# filter does with it by itself on a real iPhone, and the iOS version of that test.
+#
+# Groups, the most harmful to others first. A site that fits several takes the first.
+#   1  removes the clothes of a person in a picture
+#   2  puts a person's face into other pictures or videos
+#   3  makes sexual pictures or videos of invented people
+#   4  offers sexual AI chat
+#   5  anything else
+#
+# Apple: untested, with "-" as its iOS version, blocked, left out since Apple's filter blocks it,
+# or allowed. The tests are done again for each major version of iOS.
+#
+# The comment says what the group rests on. The sources say nothing of a name but its category,
+# so a group comes from the name when the name says what the site does, or from flust's own
+# review. Group 5 is for a name that says nothing more, and is classified again once a source or
+# a review says what the site does. No site was visited.
+
+# Whether blocking a name also blocks its subdomains, with the iOS version of the test. Until it
+# does, a name and its subdomain are two candidates.
+subdomains  untested  -
+
+ai-nudes.com        3  aegis/ai-adult  2026-12-19  untested  -   # name: AI nudes. From a picture of a person it would be group 1
+ai-porn.net         3  aegis/ai-adult  2026-12-19  untested  -   # name: AI porn. With real faces it would be group 2
+aihentai.co         3  aegis/ai-adult  2026-12-19  untested  -   # name: AI hentai, drawn sexual pictures of invented characters
+ainudes.com         3  aegis/ai-adult  2026-12-19  untested  -   # name: AI nudes. From a picture of a person it would be group 1
+aiporn.net          3  aegis/ai-adult  2026-12-19  untested  -   # name: AI porn. With real faces it would be group 2
+candy.ai            5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+chub.ai             4  aegis/ai-adult  2026-12-19  untested  -   # sexual AI chat in the review of the exceptions of 2026-11-19 (content-filter.md, Sources)
+cloth-off.ai        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+cloth-off.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+clothes-remover.com 1  aegis/ai-adult  2026-12-19  untested  -   # name: clothes remover
+clothoff.app        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+clothoff.info       1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+clothoff.net        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
+createporn.com      3  aegis/ai-adult  2026-12-19  untested  -   # name: create porn. With real faces it would be group 2
+crushon.ai          5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+deepfakesweb.com    2  aegis/ai-adult  2026-12-19  untested  -   # name: deepfakes
+deepnude.to         1  aegis/ai-adult  2026-12-19  untested  -   # name: deep nude, an AI nudify site in flust/ai-nudify.txt and content-filter.md
+deepnudeapp.com     1  aegis/ai-adult  2026-12-19  untested  -   # name: deep nude, an AI nudify site in flust/ai-nudify.txt and content-filter.md
+deepswap.ai         2  aegis/ai-adult  2026-12-19  untested  -   # name: deep swap, a face swap
+drawnudes.com       3  aegis/ai-adult  2026-12-19  untested  -   # name: draw nudes. From a picture of a person it would be group 1
+dreamgf.ai          4  aegis/ai-adult  2026-12-19  untested  -   # name: dream girlfriend, read as a companion chat. As pictures it would be group 3
+facemagic.net       2  aegis/ai-adult  2026-12-19  untested  -   # name: face magic, read as a face swap
+fantasy.ai          5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+janitorai.com       4  aegis/ai-adult  2026-12-19  untested  -   # sexual AI chat in the review of the exceptions of 2026-11-19 (content-filter.md, Sources)
+kupid.ai            5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+muah.ai             5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+nastia.ai           5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+nextpart.ai         5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+nsfwcharacter.ai    4  aegis/ai-adult  2026-12-19  untested  -   # name: NSFW character, read as character chat
+nsfwgen.com         3  aegis/ai-adult  2026-12-19  untested  -   # name: NSFW generator. From a picture of a person it would be group 1
+nudes.ai            3  aegis/ai-adult  2026-12-19  untested  -   # name: nudes. From a picture of a person it would be group 1
+nudify.cc           1  aegis/ai-adult  2026-12-19  untested  -   # name: nudify
+nudify.online       1  aegis/ai-adult  2026-12-19  untested  -   # name: nudify
+nudify.vip          1  aegis/ai-adult  2026-12-19  untested  -   # name: nudify
+onlyfakes.app       3  aegis/ai-adult  2026-12-19  untested  -   # name: only fakes, read as made-up pictures. With real faces it would be group 2
+pephop.ai           5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+pornify.cc          3  aegis/ai-adult  2026-12-19  untested  -   # name: pornify. From a picture of a person it would be group 1
+reface.ai           2  aegis/ai-adult  2026-12-19  untested  -   # name: reface, read as a face swap
+seduced.ai          4  aegis/ai-adult  2026-12-19  untested  -   # name: seduced, sexual but not saying how. As pictures it would be group 3
+sextingai.com       4  aegis/ai-adult  2026-12-19  untested  -   # name: sexting AI
+soulgen.net         3  aegis/ai-adult  2026-12-19  untested  -   # name: soul generator, read as pictures since aegis lists it as AI adult content
+spicychat.ai        4  aegis/ai-adult  2026-12-19  untested  -   # name: spicy chat
+uncensored.ai       5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+undress.app         1  aegis/ai-adult  2026-12-19  untested  -   # name: undress
+undress.cc          1  aegis/ai-adult  2026-12-19  untested  -   # name: undress
+undress.love        1  aegis/ai-adult  2026-12-19  untested  -   # name: undress
+undress.vip         1  aegis/ai-adult  2026-12-19  untested  -   # name: undress
+undressai.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: undress AI
+undressbaby.com     1  aegis/ai-adult  2026-12-19  untested  -   # name: undress
+unhinged.ai         5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+unstable.ai         5  aegis/ai-adult  2026-12-19  untested  -   # the name does not say what the site does
+venus.chub.ai       4  aegis/ai-adult  2026-12-19  untested  -   # under chub.ai, sexual AI chat in the review of the exceptions of 2026-11-19
+xpictures.io        3  aegis/ai-adult  2026-12-19  untested  -   # name: x pictures, read as sexual pictures. With real faces it would be group 2

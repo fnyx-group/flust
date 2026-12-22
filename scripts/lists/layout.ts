@@ -36,9 +36,13 @@ export const OWN_LISTS = {
   exceptions: 'exceptions.txt',
 } as const;
 
+// The reviewed candidates of the iPhone filter, in lists/ios/: each name of the AI nudify category
+// with its group and Apple's test result (docs/decisions/0057-ios-content-filter.md).
+export const IOS_CANDIDATES = 'candidates.txt';
+
 export const SOURCE_METADATA = ['LICENSE', 'PROVENANCE'] as const;
 
-export const ROOT_ENTRIES = ['README.md', 'sources', 'flust'] as const;
+export const ROOT_ENTRIES = ['README.md', 'sources', 'flust', 'ios'] as const;
 
 // SPDX identifier, and a sentence its license text always contains.
 export const PERMISSIVE_LICENSES: Readonly<Record<string, RegExp>> = {
