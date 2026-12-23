@@ -10,13 +10,15 @@ import {
 } from '@/features/storage/app-erase-flow';
 import { EraseFailedScreen } from '@/features/storage/erase-failed-screen';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
+import type { Erased } from '@/features/storage/erase-flow';
 import { createLaunchCheck, type LaunchEraseStep } from '@/features/storage/launch-erase';
 import { RetryScreen } from '@/features/storage/retry-screen';
 
 type EraseGateProps = {
-  // Told whether this launch has just finished an erase. `onEraseFailed` gives the failure of an erase
-  // back to this gate, the one that looks for an unfinished erase before anything opens.
-  children: (erased: boolean, onEraseFailed: () => void) => ReactNode;
+  // Told how the erase that this launch has just finished ended, or null when there was none.
+  // `onEraseFailed` gives the failure of an erase back to this gate, the one that looks for an
+  // unfinished erase before anything opens.
+  children: (erased: Erased | null, onEraseFailed: () => void) => ReactNode;
 };
 
 type GateStep = LaunchEraseStep | 'checking' | 'safe-mode-unfinished' | 'safe-mode-unchecked';
@@ -64,7 +66,7 @@ export function EraseGate({ children }: EraseGateProps) {
       reason={reason}
       onRetry={() => void launch.check()}
       onNavigate={launch.cancel}
-      onErased={() => setStep('erased')}
+      onErased={setStep}
       onEraseFailed={onEraseFailed}
     />
   );
@@ -94,8 +96,9 @@ export function EraseGate({ children }: EraseGateProps) {
     case 'safe-mode-unchecked':
       return safeMode('unchecked');
     case 'clear':
-      return children(false, onEraseFailed);
+      return children(null, onEraseFailed);
     case 'erased':
-      return children(true, onEraseFailed);
+    case 'filter-left':
+      return children(step, onEraseFailed);
   }
 }

@@ -1,0 +1,58 @@
+import type { FilterRequestKind } from '@/domain/filter-request';
+import type { AppFilterStatus } from '@/domain/filter-state';
+import type { ScreenTimeProblem } from '@/domain/screen-time';
+import { applyWeakening, enableFilter } from '@/features/filter/filter-actions';
+import type { FilterBridge } from '@/features/filter/filter-bridge';
+
+export type EnableProblem = 'refused' | 'failed' | ScreenTimeProblem;
+
+// 'unknown': the filter was turned on, but could not be read again. Its state then says so.
+export type AppEnableOutcome =
+  'started' | 'needs-disclosure' | 'canceled' | 'unknown' | EnableProblem;
+
+// 'kept': the filter is still on. 'unknown': nothing says that it is off.
+export type WeakenOutcome = 'off' | 'kept' | 'unknown';
+
+export type EnableOptions = {
+  // Kept from the Android status, and ignored on iOS.
+  readonly youtubeStrict: boolean;
+  // Whether the person has just read what turning the filter on does. Nothing starts without it
+  // where the platform needs it said.
+  readonly disclosed: boolean;
+  // Runs a dialog of the system that hides flust, so that the app lock does not take it for a
+  // departure.
+  readonly systemScreen: <T>(task: () => Promise<T>) => Promise<T>;
+};
+
+// The filter of the platform, for the screens that both share.
+export type AppFilter = {
+  // What is known now, without waiting.
+  status(): AppFilterStatus;
+  // Reads the filter again where the system answers later. The screens hear of a change through
+  // filterStatusChanged.
+  check(): void;
+  // The same, asked by the person, who sees that it is under way.
+  checkAgain(): void;
+  // Watches the filter until the function returned is called.
+  start(): () => void;
+  enable(options: EnableOptions): Promise<AppEnableOutcome>;
+  // Applies a confirmed request.
+  weaken(kind: FilterRequestKind): Promise<WeakenOutcome>;
+  // For a request that was confirmed and that flust could not confirm it applied: asks for the
+  // access, then turns the filter off. It never turns it on. Gives what the person can do about a
+  // request that failed, or null.
+  finishTurningOff(systemScreen: EnableOptions['systemScreen']): Promise<ScreenTimeProblem | null>;
+};
+
+// Android answers at once and resumes on its own (use-filter-resume.ts).
+export function createVpnFilter(bridge: FilterBridge): AppFilter {
+  return {
+    status: () => bridge.status(),
+    check: () => undefined,
+    checkAgain: () => undefined,
+    start: () => () => undefined,
+    enable: ({ youtubeStrict, disclosed }) => enableFilter(bridge, youtubeStrict, disclosed),
+    weaken: async (kind) => ((await applyWeakening(bridge, kind)) ? 'off' : 'kept'),
+    finishTurningOff: async () => null,
+  };
+}

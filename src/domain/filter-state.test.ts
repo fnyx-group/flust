@@ -1,9 +1,14 @@
+import type { ScreenTimeView } from '@/domain/screen-time';
 import {
   alwaysOnValue,
   filterView,
-  isFilterInactive,
+  filterWarning,
+  isFilterWanted,
+  isTurnedOn,
+  mayBeLate,
   showsAlwaysOnGear,
   showsUnusedAppsRow,
+  vpnStatus,
   type FilterStatus,
 } from '@/domain/filter-state';
 
@@ -23,7 +28,7 @@ const RUNNING: FilterStatus = {
 const STOPPED: FilterStatus = { ...RUNNING, running: false };
 
 describe('the filter state', () => {
-  it('is unavailable where there is no filter, as on iOS until lot 3', () => {
+  it('is unavailable where there is no filter', () => {
     expect(filterView({ available: false })).toEqual({ state: 'unavailable' });
   });
 
@@ -58,12 +63,12 @@ describe('the filter state', () => {
     const view = filterView({ ...STOPPED, ...change });
 
     expect(view).toEqual({ state: 'inactive', reason });
-    expect(isFilterInactive(view)).toBe(true);
+    expect(filterWarning(view)).toBe('inactive');
   });
 
-  it('counts only an inactive filter as inactive', () => {
-    expect(isFilterInactive(filterView(RUNNING))).toBe(false);
-    expect(isFilterInactive(filterView({ available: false }))).toBe(false);
+  it('gives no warning of a filter that runs or that is not there', () => {
+    expect(filterWarning(filterView(RUNNING))).toBeNull();
+    expect(filterWarning(filterView({ available: false }))).toBeNull();
   });
 });
 
@@ -97,5 +102,59 @@ describe('the unused apps row', () => {
     expect(showsUnusedAppsRow({ ...RUNNING, pausedIfUnused: null })).toBe(false);
     expect(showsUnusedAppsRow({ ...STOPPED, enabled: false, pausedIfUnused: true })).toBe(false);
     expect(showsUnusedAppsRow({ available: false })).toBe(false);
+  });
+});
+
+describe('the filter of either platform', () => {
+  const iphone = (screenTime: ScreenTimeView) => ({ available: true, screenTime }) as const;
+
+  it('takes the state of the iPhone as it was judged', () => {
+    expect(filterView(iphone({ state: 'checking' }))).toEqual({ state: 'checking' });
+    expect(filterView(iphone({ state: 'inactive', reason: 'removed' }))).toEqual({
+      state: 'inactive',
+      reason: 'removed',
+    });
+  });
+
+  it('has the Android controls on Android only', () => {
+    expect(vpnStatus(RUNNING)).toBe(RUNNING);
+    expect(vpnStatus({ available: false })).toBeNull();
+    expect(vpnStatus(iphone({ state: 'on' }))).toBeNull();
+  });
+
+  it('is turned on as soon as it is asked for on Android, and once it protects on the iPhone', () => {
+    expect(isTurnedOn(STOPPED)).toBe(true);
+    expect(isTurnedOn({ ...STOPPED, enabled: false })).toBe(false);
+    expect(isTurnedOn({ available: false })).toBe(false);
+    expect(isTurnedOn(iphone({ state: 'on' }))).toBe(true);
+    expect(isTurnedOn(iphone({ state: 'inactive', reason: 'screen-time' }))).toBe(false);
+    expect(isTurnedOn(iphone({ state: 'unconfirmed', held: true }))).toBe(false);
+  });
+
+  it('may only be late on the iPhone, while it is neither on, off nor being checked', () => {
+    for (const late of [
+      { state: 'unknown' },
+      { state: 'inactive', reason: 'screen-time' },
+      { state: 'unconfirmed', held: false },
+      { state: 'unconfirmed-off' },
+    ] as const) {
+      expect(mayBeLate(iphone(late))).toBe(true);
+    }
+    for (const state of ['on', 'off', 'checking'] as const) {
+      expect(mayBeLate(iphone({ state }))).toBe(false);
+    }
+    expect(mayBeLate(STOPPED)).toBe(false);
+    expect(mayBeLate({ available: false })).toBe(false);
+  });
+
+  it('is wanted while it is on, inactive or not confirmed, and gives no alarm before it is known', () => {
+    expect(isFilterWanted({ state: 'on' })).toBe(true);
+    expect(isFilterWanted({ state: 'inactive', reason: 'removed' })).toBe(true);
+    expect(isFilterWanted({ state: 'unconfirmed', held: true })).toBe(true);
+    expect(filterWarning({ state: 'unconfirmed', held: true })).toBe('unconfirmed');
+    for (const state of ['off', 'checking', 'unknown', 'unconfirmed-off'] as const) {
+      expect(isFilterWanted({ state })).toBe(false);
+      expect(filterWarning({ state })).toBeNull();
+    }
   });
 });

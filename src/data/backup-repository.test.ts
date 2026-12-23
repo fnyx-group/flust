@@ -48,8 +48,14 @@ describe('backup repository', () => {
   it('keeps the settings of this phone alone out of a backup', () => {
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.lockAttempts);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.filterRequest);
+    expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.filterWanted);
     expect(
-      [...BACKUP_SETTINGS, SETTING_KEYS.lockAttempts, SETTING_KEYS.filterRequest].sort(),
+      [
+        ...BACKUP_SETTINGS,
+        SETTING_KEYS.lockAttempts,
+        SETTING_KEYS.filterRequest,
+        SETTING_KEYS.filterWanted,
+      ].sort(),
     ).toEqual(Object.values(SETTING_KEYS).sort());
   });
 
@@ -92,10 +98,11 @@ describe('backup repository', () => {
     expect(tables.check_in).toEqual([]);
   });
 
-  it('keeps the chosen settings and leaves out the lock attempts and the filter request', async () => {
+  it('keeps the chosen settings and leaves out the lock attempts and the state of the filter', async () => {
     const fake = await setUp();
     unwrap(await fake.storage.settings.saveLanguage('fr'));
     unwrap(await fake.storage.lock.saveSettings({ enabled: true, delay: 0 }));
+    unwrap(await fake.storage.filter.saveWanted(true));
     const raw = await fake.rawDatabase();
     await raw.run("INSERT INTO setting (key, value) VALUES ('lock-attempts', '{}')");
     await raw.run("INSERT INTO setting (key, value) VALUES ('filter-request', '{}')");

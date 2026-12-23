@@ -1,14 +1,18 @@
 import { FILTER_INACTIVE_REASONS } from '@/domain/filter-state';
+import { SCREEN_TIME_PROBLEMS, type ScreenTimeView } from '@/domain/screen-time';
 import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
 import {
   confirmTitle,
+  enableProblemText,
   filterStatusLine,
   filterValue,
   reasonAction,
   reasonActionLabel,
   reasonText,
   remainingLabel,
+  requestFailureText,
   requestLine,
+  shownFailure,
 } from '@/features/filter/labels';
 import { createI18n } from '@/lib/i18n';
 
@@ -22,6 +26,39 @@ describe('the filter labels', () => {
     expect(filterValue(french, { state: 'on' })).toBe('Activé');
     expect(filterValue(english, { state: 'inactive', reason: 'vpn-off' })).toBe('Inactive');
     expect(filterStatusLine(french, { state: 'off' })).toBe('Le filtre est désactivé.');
+    const unconfirmed = { state: 'unconfirmed', held: true } as const;
+    expect(filterValue(french, unconfirmed)).toBe('À vérifier');
+    expect(filterStatusLine(french, unconfirmed)).toBe(
+      'flust ne peut pas confirmer que le filtre protège.',
+    );
+    const turnedOff = { state: 'unconfirmed-off' } as const;
+    expect(filterValue(french, turnedOff)).toBe('À vérifier');
+    expect(filterStatusLine(french, turnedOff)).toBe(
+      'flust ne peut pas confirmer que le filtre est désactivé.',
+    );
+  });
+
+  it('say why the iPhone request did not go through only when the state does not say it', () => {
+    const shown = (screenTime: ScreenTimeView) =>
+      shownFailure('unconfirmed', { available: true, screenTime });
+    expect(shown({ state: 'on' })).toBe('failed.filter');
+    expect(shown({ state: 'unknown' })).toBe('unconfirmed');
+    expect(shown({ state: 'off' })).toBeNull();
+    expect(shown({ state: 'unconfirmed-off' })).toBeNull();
+    expect(requestFailureText(french, 'unconfirmed')).toBe(
+      'flust ne peut pas confirmer que le filtre est désactivé.',
+    );
+    expect(requestFailureText(english, 'failed.filter')).toMatch(/It stays on/);
+  });
+
+  it('show no value while the state is not known', () => {
+    expect(filterValue(english, { state: 'checking' })).toBeUndefined();
+    expect(filterValue(english, { state: 'unknown' })).toBeUndefined();
+  });
+
+  it.each(SCREEN_TIME_PROBLEMS)('say what to do after the problem %s', (problem) => {
+    expect(enableProblemText(french, problem)).not.toContain('filter.');
+    expect(enableProblemText(english, problem)).not.toBe(enableProblemText(english, 'failed'));
   });
 
   it.each(FILTER_INACTIVE_REASONS)('explain the reason %s and what to do', (reason) => {

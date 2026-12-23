@@ -6,7 +6,7 @@ import { canOpenReport } from '@/features/errors/report-access';
 import { authenticate, deviceSecurity } from '@/features/lock/local-auth';
 import { EraseView } from '@/features/settings/erase-view';
 import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
-import type { EraseStep } from '@/features/storage/erase-flow';
+import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { Button } from '@/ui/button';
 import { MessageScreen } from '@/ui/message-screen';
@@ -26,7 +26,7 @@ type SafeModeScreenProps = {
   onRetry: () => void;
   // Told before any other choice opens, so that a slow "Try again" does not close it.
   onNavigate?: () => void;
-  onErased: () => void;
+  onErased: (end: Erased) => void;
   // "Try again" opens the app only if no erase is unfinished, so a failed one leaves this screen.
   onEraseFailed: () => void;
 };
@@ -48,9 +48,9 @@ export function SafeModeScreen({
   const [reportRefused, setReportRefused] = useState(false);
   const [eraseFlow] = useState(() =>
     createAppEraseFlow((step: EraseStep) => {
-      if (step === 'erased') onErased();
-      else if (step === 'erase-failed') onEraseFailed();
-      else setView(step);
+      if (step === 'erase-failed') onEraseFailed();
+      else if (step === 'erasing') setView(step);
+      else onErased(step);
     }),
   );
 

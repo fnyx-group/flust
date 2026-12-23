@@ -6,7 +6,7 @@ Most people will only turn the filter on if the app presents it ([0038](0038-con
 
 ## Decision
 
-- A `filter` step sits between `plan` and `start`, only where the filter exists: Android for now. The step list and the progress depend on the platform (`src/domain/onboarding.ts`). A draft saved on `filter` where there is no filter resumes on `start`.
+- A `filter` step sits between `plan` and `start`, only where the filter exists: Android, and iOS since the [update of 2026-12-22](#update-2026-12-22-the-step-on-ios). The step list and the progress depend on the platform (`src/domain/onboarding.ts`). A draft saved on `filter` where there is no filter resumes on `start`.
 - The step shows what the filter blocks and the disclosure in full, then "Accepter et activer" and "Plus tard". Accepting opens Android's VPN dialog and starts the filter. "Plus tard" moves on with the filter off, and the filter stays in the settings.
 - The filter's state lives in the filter module, apart from the onboarding answers: the step is not part of the draft or of the transaction that finishes the onboarding. A filter turned on and then left by going back stays on.
 - The filter screen shows the same disclosure in a sheet before Android's dialog whenever consent is missing, including after another VPN took it. Declining is the first button, as in every sheet.
@@ -17,3 +17,7 @@ Most people will only turn the filter on if the app presents it ([0038](0038-con
 - People who finished the onboarding with V0.1 never see the step. The filter is in the settings for them.
 - The step has no switch to turn the filter off: once on, it shows that it is on and continues. Turning it off follows the delay of [0040](0040-filter-delay.md).
 - The text of the disclosure is also the text of the Play declaration and of its video.
+
+## Update, 2026-12-22: the step on iOS
+
+The iPhone has the step too, at the same place. It shows the wording of [0057](0057-ios-content-filter.md#what-the-person-is-told) instead of Google Play's disclosure, with "Activer" and "Plus tard". The Android step does not change.

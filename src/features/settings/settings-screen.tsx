@@ -44,9 +44,9 @@ import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { colors, spacing, typography } from '@/ui/theme';
 
-// Only what works in this version: the filter shows only where it exists, on Android until the
-// iPhone filter of lot 3. The backup, its restore and the export are on both. The values are read
-// again each time the tab comes into focus, since the screens behind the rows change them.
+// Only what works in this version: the filter shows only where it exists. The backup, its restore
+// and the export are on both. The values are read again each time the tab comes into focus, since
+// the screens behind the rows change them.
 export function SettingsScreen() {
   const router = useRouter();
   const { t, i18n: translation } = useTranslation();

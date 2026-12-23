@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { filterOffer } from '@/features/filter/filter-offer';
 import type { FailureScreen } from '@/features/storage/storage-failure';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
@@ -17,10 +18,12 @@ export function ResetScreen({ reason, onRetry, onReset }: ResetScreenProps) {
   const [confirming, setConfirming] = useState(false);
 
   if (confirming) {
+    const { erase } = filterOffer();
+    const body = t('storage.reset.confirm.body');
     return (
       <MessageScreen
         title={t('storage.reset.confirm.title')}
-        paragraphs={[t('storage.reset.confirm.body')]}
+        paragraphs={erase === null ? [body] : [body, t(erase.what)]}
         actions={
           <>
             <Button label={t('storage.reset.confirm.erase')} onPress={onReset} />

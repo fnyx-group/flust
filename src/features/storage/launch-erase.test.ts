@@ -83,7 +83,7 @@ function createPhone() {
   }
 
   // One run of the app: everything in memory is new.
-  function process() {
+  function process(clearFilter = async () => void (phone.filter = false)) {
     const { files, videoFiles } = fake.disk;
     const eraseSteps = createEraseSteps();
     const storageDeps: Parameters<typeof createStorageService>[0] = {
@@ -148,7 +148,7 @@ function createPhone() {
       applyDeviceLanguage: async () => undefined,
       pauseReminders: step('pause reminders', async () => () => undefined),
       clearReminders: step('clear reminders', async () => void (phone.reminders = 0)),
-      eraseFilter: step('clear filter', async () => void (phone.filter = false)),
+      eraseFilter: step('clear filter', clearFilter),
       eraseDiagnostics: async () => {
         const cleared = await errorLog.clear();
         const counterGone = await launchGuard.finish();
@@ -174,7 +174,7 @@ function createPhone() {
           unknown = shown === 'unknown';
         },
       }).check();
-      const opens = clear || steps.at(-1) === 'erased';
+      const opens = clear || steps.at(-1) === 'erased' || steps.at(-1) === 'filter-left';
       if (!opens) return { shown: unknown ? 'unknown' : steps.at(-1), storage: null };
       await launchGuard.begin();
       return { shown: steps.at(-1) ?? 'clear', storage: unwrap(await service.open()) };
@@ -232,6 +232,8 @@ async function erase(
 async function expectNew(
   { fake, phone, oldKey }: Awaited<ReturnType<typeof full>>,
   { storage, errorLog }: { storage: Storage | null; errorLog: ReturnType<typeof createErrorLog> },
+  // Left by an erase that took everything else.
+  filter = false,
 ) {
   expect(storage).not.toBeNull();
   expect(await storage?.journey.load()).toEqual(ok(null));
@@ -239,7 +241,7 @@ async function expectNew(
   expect(fake.keyStore.value).not.toBe(oldKey);
   expect(phone.marker).toBe(false);
   expect(phone.reminders).toBe(0);
-  expect(phone.filter).toBe(false);
+  expect(phone.filter).toBe(filter);
   expect([...fake.disk.videos]).toEqual([]);
   expect([...fake.disk.stored.keys()]).toEqual([DATABASE_NAME]);
 }
@@ -287,8 +289,10 @@ describe('a restart after an erase cut short', () => {
 
   // Failing to stop or to close leaves nothing behind, so that erase is already finished.
   const harmless: readonly Step[] = ['stop recorder', 'stop player', 'close'];
+  // The filter has its own tests below.
+  const ofTheData = afterMarker.filter((step) => step !== 'clear filter');
 
-  it.each(afterMarker)('never reopens old data when "%s" fails', async (step) => {
+  it.each(ofTheData)('never reopens old data when "%s" fails', async (step) => {
     const all = await full();
     await erase(all, step, 'fails');
     const finished = harmless.includes(step);
@@ -303,7 +307,7 @@ describe('a restart after an erase cut short', () => {
     await expectNew(all, { storage, errorLog: next.errorLog });
   });
 
-  it.each(afterMarker.filter((step) => !harmless.includes(step)))(
+  it.each(ofTheData.filter((step) => !harmless.includes(step)))(
     'opens nothing while "%s" still fails, then starts as new',
     async (step) => {
       const all = await full();
@@ -355,6 +359,81 @@ describe('a restart after an erase cut short', () => {
     const next = await all.process().launch();
     expect(next.shown).toBe('clear');
     expect(await next.storage?.settings.loadLanguage()).toEqual(ok('fr'));
+  });
+});
+
+// Apple's store holds none of the person's data: a filter left there keeps nobody out.
+describe('an erase that cannot clear the filter', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const record = async (storage: Storage | null) => {
+    if (storage === null) throw new Error('Expected open storage');
+    unwrap(await storage.settings.saveLanguage('fr'));
+    await storage.close();
+  };
+
+  it('ends, with no marker, and never erases what the person records next', async () => {
+    const all = await full();
+    await erase(all, 'clear filter', 'fails');
+    expect(all.app.steps.at(-1)).toBe('filter-left');
+    expect(all.phone.left()).toEqual(['filter']);
+
+    const next = all.process();
+    const first = await next.launch();
+    expect(first.shown).toBe('clear');
+    await expectNew(all, { storage: first.storage, errorLog: next.errorLog }, true);
+    await record(first.storage);
+
+    const later = await all.process().launch();
+    expect(later.shown).toBe('clear');
+    expect(await later.storage?.settings.loadLanguage()).toEqual(ok('fr'));
+    expect(all.phone.filter).toBe(true);
+  });
+
+  it('ends when the store never answers', async () => {
+    const all = await full();
+    all.phone.broken = { step: 'clear filter', how: 'hangs', reached: () => undefined };
+    const done = all.app.flow.eraseAll(all.app.closing(all.storage));
+    await jest.advanceTimersByTimeAsync(STEP_LIMIT_MS);
+    await done;
+    expect(all.app.steps.at(-1)).toBe('filter-left');
+    expect(all.phone.left()).toEqual(['filter']);
+    expect((await all.app.service.open()).ok).toBe(true);
+  });
+
+  // Killed at each step from there: until the marker is gone, the next launch erases again, and
+  // there is nothing new to lose.
+  it.each(['remove log', 'remove log key', 'remove launch counter', 'remove marker'] as const)(
+    'is finished by the next launch when flust is killed at "%s", the filter still there',
+    async (step) => {
+      const all = await full();
+      const refuse = () => Promise.reject(new Error('not-cleared'));
+      const app = all.process(refuse);
+      const killed = new Promise<void>((resolve) => {
+        all.phone.broken = { step, how: 'hangs', reached: resolve };
+      });
+      void app.flow.eraseAll(app.closing(all.storage));
+      await killed;
+      expect(all.phone.marker).toBe(true);
+      all.phone.broken = null;
+
+      const next = all.process(refuse);
+      const { shown, storage } = await next.launch();
+      expect(shown).toBe('filter-left');
+      await expectNew(all, { storage, errorLog: next.errorLog }, true);
+      await record(storage);
+      expect((await all.process(refuse).launch()).shown).toBe('clear');
+    },
+  );
+
+  it('fails as before, with its marker, when the data is not gone either', async () => {
+    const all = await full();
+    await erase(all, 'remove key', 'fails');
+    expect(all.app.steps.at(-1)).toBe('erase-failed');
+    expect(all.phone.events).not.toContain('clear filter');
+    expect(all.phone.left()).toContain('marker');
+    expect(all.phone.left()).toContain('filter');
   });
 });
 

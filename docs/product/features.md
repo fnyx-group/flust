@@ -83,9 +83,9 @@ The settings show only what works in this version:
 - "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
 - "Langue": the device language, French or English, applied at once and stored.
 - "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, the licenses and the error report ([About page](#about-page)).
-- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). On iOS, it also clears Apple's store, which holds the filter ([0057](../decisions/0057-ios-content-filter.md)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
+- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). On iOS, it also turns the filter off, with no wait, and says so before. If only that fails, flust opens as new and says how to remove the filter ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screens)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
-On Android, the filter has its row in the settings, with its state.
+The filter has its row in the settings, with its state.
 
 ### Reminders
 
@@ -154,9 +154,9 @@ French and English.
 The content filter blocks pornographic sites across the whole phone. The design is in [Content filter](content-filter.md).
 
 - Android uses a local `VpnService` for DNS filtering. Only DNS lookups go through it: blocked ones are answered on the device, allowed ones are sent over DNS over TLS to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer ([0051](../decisions/0051-resolver-chain-dns-sb.md)), and flust logs no query. The Android build requests `INTERNET` and `ACCESS_NETWORK_STATE` from this version, for the filter only ([0033](../decisions/0033-android-filter-network-access.md), [0041](../decisions/0041-filter-network-permissions.md)).
-- iOS uses the Screen Time APIs (`FamilyControls`, `ManagedSettings`) with Apple's automatic adult filter and up to 45 of our domains. They need an entitlement from Apple. While the filter is on, private browsing is disabled in Safari, which the activation screen says first. Nothing blocks the removal of flust in 1.0 ([0057](../decisions/0057-ios-content-filter.md)).
+- iOS uses the Screen Time APIs (`FamilyControls`, `ManagedSettings`) with Apple's automatic adult filter and up to 45 of our domains. They need an entitlement from Apple. While the filter is on, private browsing is disabled in Safari, which flust says before each turning on. flust never asks for the access to Screen Time by itself, and shows the filter as inactive when it is gone. Nothing blocks the removal of flust in 1.0 ([0057](../decisions/0057-ios-content-filter.md)).
 
-The filter has two controls only, Filter and Strict YouTube. While it is on, it always includes:
+The filter has two controls only, Filter and, on Android, Strict YouTube. While it is on, it always includes:
 
 - adult site lists under permissive licenses, bundled with the app ([0039](../decisions/0039-filter-lists-and-licenses.md)),
 - AI porn: nudify, deepfake and sexual AI chat sites,
@@ -165,7 +165,7 @@ The filter has two controls only, Filter and Strict YouTube. While it is on, it 
 
 Turning the filter or Strict YouTube on is immediate. Turning either off waits 20 minutes, then asks once more, and the request expires after 10 minutes without an answer ([0040](../decisions/0040-filter-delay.md)). Moving the phone's date does not shorten the wait, on Android or on iOS, apart from one rare kind of restart on Android ([threat model](../security/threat-model.md)). flust says when the filter is inactive and why, on the filter screen and with a chip on home. A Licenses screen in About shows the license texts of the lists and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)). On the iPhone, it shows the libraries of the iPhone app and the sources of the 45 names its filter adds.
 
-The onboarding gets a filter step on Android, with Google Play's disclosure before the VPN consent and a "Plus tard" choice ([0042](../decisions/0042-filter-onboarding-and-disclosure.md)).
+The onboarding gets a filter step, with a "Plus tard" choice. On Android it shows Google Play's disclosure before the VPN consent, and on iOS what the filter changes, before the access to Screen Time ([0042](../decisions/0042-filter-onboarding-and-disclosure.md)).
 
 ## V0.3
 

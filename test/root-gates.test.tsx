@@ -22,6 +22,8 @@ type MockPhone = {
   removeKey: () => Promise<void>;
   // What the iPhone's module does to Apple's store.
   turnFilterOff: () => Promise<void>;
+  // New for each phone: flust makes the calls to one module wait for each other.
+  module: { turnOff: () => Promise<void> } | null;
   closeStorage: (() => Promise<void>) | null;
   service: StorageService | null;
 };
@@ -35,6 +37,7 @@ const mockPhone: MockPhone = {
   steps: createEraseSteps(),
   removeKey: async () => undefined,
   turnFilterOff: async () => undefined,
+  module: null,
   closeStorage: null,
   service: null,
 };
@@ -96,15 +99,8 @@ jest.mock('expo', () => {
   const actual = jest.requireActual<typeof import('expo')>('expo');
   return {
     ...actual,
-    requireNativeModule: (name: string) =>
-      name === 'FlustFilter'
-        ? {
-            turnOff: () => {
-              mockPhone.events.push('filter');
-              return mockPhone.turnFilterOff();
-            },
-          }
-        : actual.requireNativeModule(name),
+    requireOptionalNativeModule: (name: string) =>
+      name === 'FlustFilter' ? mockPhone.module : actual.requireOptionalNativeModule(name),
   };
 });
 jest.mock('@/features/reminders/notifier', () => ({
@@ -161,6 +157,12 @@ function newPhone() {
     steps,
     removeKey: () => fake.keyStore.remove(),
     turnFilterOff: async () => undefined,
+    module: {
+      turnOff: () => {
+        mockPhone.events.push('filter');
+        return mockPhone.turnFilterOff();
+      },
+    },
     closeStorage: null,
     service: createStorageService(storageDeps, undefined, steps),
   });
@@ -207,24 +209,98 @@ it('finishes an erase before it counts the launch or opens the database', async 
   expect(mockPhone.marker).toBe(false);
 });
 
-it("opens nothing while Apple's store keeps the filter of an erase, then starts as new", async () => {
-  newPhone();
-  mockPhone.marker = true;
-  mockPhone.turnFilterOff = () => Promise.reject(new Error('not-cleared'));
-  await render(root);
-  await pass(0);
-  expect(screen.getByText('Erasing did not finish')).toBeOnTheScreen();
-  expect(mockPhone.events).not.toContain('open');
-  expect(mockPhone.marker).toBe(true);
+const FILTER_LEFT = "flust could not turn off Apple's filter. It may still be on.";
+const refuse = () => Promise.reject(new Error('not-cleared'));
 
-  mockPhone.turnFilterOff = async () => undefined;
-  await fireEvent.press(screen.getByText('Try again'));
-  await pass(0);
-  expect(screen.getByText('App open')).toBeOnTheScreen();
-  expect(mockPhone.marker).toBe(false);
+async function eraseEverything() {
+  const buttons = screen.getAllByText('Erase everything');
+  await fireEvent.press(buttons[buttons.length - 1] as NonNullable<(typeof buttons)[0]>);
+}
+
+describe("an erase that leaves only Apple's filter", () => {
+  async function launchThatFinishesIt() {
+    newPhone();
+    mockPhone.marker = true;
+    mockPhone.turnFilterOff = refuse;
+    await render(root);
+    await pass(0);
+  }
+
+  it('says so at the end of a launch that finishes it, then opens as new', async () => {
+    await launchThatFinishesIt();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    expect(screen.getByText(/open Settings, then Screen Time/)).toBeOnTheScreen();
+    expect(SplashScreen.hideAsync).toHaveBeenCalled();
+    expect(mockPhone.marker).toBe(false);
+    expect(mockPhone.events).not.toContain('open');
+
+    await fireEvent.press(screen.getByText('Continue'));
+    await pass(0);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+    expect(mockPhone.events.filter((event) => event === 'open')).toHaveLength(1);
+  });
+
+  it('tries again without erasing again, then opens', async () => {
+    await launchThatFinishesIt();
+    mockPhone.events.length = 0;
+    await fireEvent.press(screen.getByText('Try again'));
+    await pass(0);
+    expect(mockPhone.events).toEqual(['filter']);
+    expect(screen.getByText('flust still could not turn it off.')).toBeOnTheScreen();
+
+    mockPhone.turnFilterOff = async () => undefined;
+    await fireEvent.press(screen.getByText('Try again'));
+    await pass(0);
+    expect(mockPhone.events).toEqual(['filter', 'filter', 'open']);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it('opens as new at the next launch when flust is killed on that screen', async () => {
+    await launchThatFinishesIt();
+    await screen.unmount();
+    mockPhone.events.length = 0;
+    await render(root);
+    await pass(0);
+    expect(mockPhone.events).toEqual(['marker', 'count', 'open']);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it('says so after an erase from the app, and once only', async () => {
+    newPhone();
+    mockPhone.turnFilterOff = refuse;
+    await render(root);
+    await pass(0);
+    await fireEvent.press(screen.getByText('App open'));
+    await pass(0);
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    expect(mockPhone.marker).toBe(false);
+
+    await fireEvent.press(screen.getByText('Continue'));
+    await pass(0);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+    expect(screen.queryByText(FILTER_LEFT)).toBeNull();
+  });
+
+  it('says so after an erase from safe mode', async () => {
+    newPhone();
+    mockPhone.launchMode = 'safe-mode';
+    mockPhone.turnFilterOff = refuse;
+    await render(root);
+    await pass(0);
+    await fireEvent.press(screen.getByText('Erase everything'));
+    expect(screen.getByText('If the filter is on, it is turned off too.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Erase my data'));
+    expect(
+      screen.getByText('This is permanent. If the filter is on, it is turned off too.'),
+    ).toBeOnTheScreen();
+    await eraseEverything();
+    await pass(0);
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('Continue'));
+    await pass(0);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
 });
-
-const STORAGE_UNAVAILABLE = 'flust could not reach its storage. Try again.';
 
 // The key of the database is gone: its data can never be read again, and the person starts over.
 describe('erasing data that cannot be read', () => {
@@ -256,14 +332,50 @@ describe('erasing data that cannot be read', () => {
   it.each([
     ['fails', () => Promise.reject(new Error('not-cleared'))],
     ['never answers', () => new Promise<void>(() => undefined)],
-  ])('does not open the app when clearing the store %s', async (_how, turnFilterOff) => {
+  ])('says that the filter is left when clearing the store %s', async (_how, turnFilterOff) => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     await startOver(turnFilterOff);
     await pass(STEP_LIMIT_MS);
 
     expect(mockPhone.events).toEqual(['reset', 'filter']);
-    expect(screen.queryByText('App open')).toBeNull();
-    expect(screen.getByText(STORAGE_UNAVAILABLE)).toBeOnTheScreen();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByText('Continue'));
+    await pass(0);
+    expect(mockPhone.events).toEqual(['reset', 'filter', 'open']);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it('says that the filter goes too on an iPhone, and nothing of it on Android', async () => {
+    const LINE = 'If the filter is on, it is turned off too.';
+    for (const [os, shown] of [
+      ['ios', 1],
+      ['android', 0],
+    ] as const) {
+      jest.replaceProperty(Platform, 'OS', os);
+      const fake = newPhone();
+      const opened = await mockPhone.service?.open();
+      if (opened?.ok !== true) throw new Error('Expected open storage');
+      await opened.value.close();
+      await fake.keyStore.remove();
+      const { unmount } = await render(root);
+      await pass(0);
+      await fireEvent.press(screen.getByText('Erase and start over'));
+      expect(screen.queryAllByText(LINE)).toHaveLength(shown);
+      await unmount();
+    }
+  });
+
+  // No marker is written here: the next launch opens the new database and finds the filter.
+  it('opens as new when flust is killed before the store is cleared', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await startOver(() => new Promise<void>(() => undefined));
+    await screen.unmount();
+    mockPhone.events.length = 0;
+    await render(root);
+    await pass(0);
+    expect(mockPhone.events).toEqual(['marker', 'count', 'open']);
+    expect(screen.getByText('App open')).toBeOnTheScreen();
   });
 
   it('leaves the filter alone on Android', async () => {
@@ -440,8 +552,7 @@ describe('an erase that fails in safe mode', () => {
   async function eraseAndFail() {
     await fireEvent.press(screen.getByText('Erase everything'));
     await fireEvent.press(screen.getByText('Erase my data'));
-    const buttons = screen.getAllByText('Erase everything');
-    await fireEvent.press(buttons[buttons.length - 1] as NonNullable<(typeof buttons)[0]>);
+    await eraseEverything();
     await pass(0);
     expect(screen.getByText('Erasing did not finish')).toBeOnTheScreen();
   }

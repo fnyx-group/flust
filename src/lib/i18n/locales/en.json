@@ -54,6 +54,7 @@
     },
     "firstDay": "First day",
     "filterInactive": "Filter inactive",
+    "filterUnconfirmed": "Filter to check",
     "filterInactiveHint": "Opens the filter"
   },
   "emergency": {
@@ -336,12 +337,14 @@
     "back": "Back",
     "title": "Erase everything",
     "what": "Your journey, ranks, journal, settings and everything else will be deleted from this phone.",
+    "filter": "If the filter is on, it is turned off too.",
     "noRecovery": "No copy exists anywhere else.",
     "lapseHint": "After a lapse, no need to erase everything. Note it, your clean days stay yours.",
     "continue": "Erase my data",
     "confirm": {
       "title": "Erase for good?",
       "message": "This is permanent.",
+      "messageFilter": "This is permanent. If the filter is on, it is turned off too.",
       "cancel": "Cancel",
       "erase": "Erase everything"
     },
@@ -351,6 +354,15 @@
       "title": "Erasing did not finish",
       "body": "Some data may still be here. Try again.",
       "retry": "Try again"
+    },
+    "filterLeft": {
+      "title": "Your data has been erased",
+      "body": "flust could not turn off Apple's filter. It may still be on.",
+      "settings": "To remove it, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
+      "later": "You can also continue. If the filter is still on, you can turn it off in flust, after the 20 minute wait.",
+      "failed": "flust still could not turn it off.",
+      "retry": "Try again",
+      "continue": "Continue"
     },
     "cancel": "Cancel"
   },
@@ -1134,12 +1146,17 @@
     "status": {
       "on": "The filter protects this phone.",
       "off": "The filter is off.",
-      "inactive": "The filter is not protecting."
+      "inactive": "The filter is not protecting.",
+      "unconfirmed": "flust can't confirm that the filter is protecting.",
+      "unconfirmed-off": "flust can't confirm that the filter is off.",
+      "checking": "Checking the filter.",
+      "unknown": "flust can't tell whether the filter is on."
     },
     "value": {
       "on": "On",
       "off": "Off",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "unconfirmed": "To check"
     },
     "filter": "Filter",
     "youtubeStrict": "Strict YouTube",
@@ -1181,8 +1198,17 @@
       "stopped": {
         "text": "The filter stopped.",
         "action": "Turn the filter back on"
+      },
+      "screen-time": {
+        "text": "flust no longer has access to Screen Time.",
+        "action": "Turn the filter back on"
+      },
+      "removed": {
+        "text": "The filter is no longer in Screen Time.",
+        "action": "Turn the filter back on"
       }
     },
+    "check": "Try again",
     "request": {
       "filter": "The filter turns off in {{time}}.",
       "youtube": "Strict YouTube turns off in {{time}}.",
@@ -1211,6 +1237,32 @@
     },
     "refused": "Without your consent, the filter cannot start.",
     "failed": "The filter could not start. Try again.",
+    "screenTime": {
+      "onboardingTitle": "Apple's adult filter",
+      "onboardingSubtitle": "Blocks adult sites and some AI porn sites, with no flust account to create.",
+      "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings.",
+      "privacy": "flust sends nothing. The adult filter is Apple's, and works under Apple's own terms.",
+      "dialog": "The iPhone may then ask you to give flust access to Screen Time.",
+      "accept": "Turn on",
+      "limits": "It does not enforce SafeSearch. Apps that do not use Safari's engine may not be covered, and some sites can still get through.",
+      "removal": "Removing it in Settings takes no wait, and flust cannot see it before it next opens.",
+      "on": "The filter is on.",
+      "unconfirmed": {
+        "held": "The filter's setting is still there, but flust can't confirm its access to Screen Time.",
+        "missing": "flust can't confirm its access to Screen Time.",
+        "action": "Check access"
+      },
+      "mayReturn": "It can come back if you give flust access to Screen Time again.",
+      "problem": {
+        "no-passcode": "This iPhone has no passcode. Set one in Settings, then try again.",
+        "no-account": "This iPhone needs a valid Apple Account. Check it in Settings, then try again.",
+        "offline": "The iPhone must be connected to the internet. Check the connection, then try again.",
+        "restricted": "This iPhone does not allow it. A family or an organization may manage it.",
+        "conflict": "Another parental control app uses Screen Time. Remove its access in Settings, then try again.",
+        "not-authorized": "Without access to Screen Time, the filter cannot turn on.",
+        "unavailable": "flust could not turn on the filter. Try again."
+      }
+    },
     "measure": "Measure the lists",
     "measured": "{{entries}} domains, {{kilobytes}} KB, loaded in {{load}} ms, {{decide}} µs per name.",
     "measuredStart": "The last start took {{total}} ms in all, lists {{lists}} ms, certificates {{trust}} ms, tunnel {{establish}} ms.",
