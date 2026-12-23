@@ -21,6 +21,15 @@ auditConfig:
     - GHSA-4x64-245j-54h4
     - GHSA-2xp8-p559-r942
     - GHSA-9j36-46c5-8qff
+    # domutils, in the same css-select: neither the Android nor the iOS bundle holds a module of it.
+    # The fixed 4.1.0 is ESM only, and css-select 5 needs version 3. Remove once react-native-svg
+    # depends on domutils 4.1.0 or later.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
+    - GHSA-qx47-vpjg-465w
+    - GHSA-f3vc-4w2g-4762
+    - GHSA-5pwf-qwq7-cwxj
+    - GHSA-pvqx-4ghw-x6gp
     # plist's binary parser, which came after the 3.1.1 installed here: that version reads XML only.
     # It comes from xcode, which Expo runs at prebuild on the project's own files, and is not in the
     # app bundle. Version 5 is ESM only. Remove once simple-plist depends on plist 5.0.1 or later.

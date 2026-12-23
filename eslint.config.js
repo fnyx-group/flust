@@ -238,12 +238,12 @@ const routerSyntax = ["object.name='router'", "object.callee.name='useRouter'"].
 
 const networkImportPatterns = [{ regex: '^expo-file-system/legacy$', message: networkMessage }];
 
-// react-native-svg/css is the only path to css-select and css-what, whose advisories pnpm audit
-// ignores because no module of them reaches the app (pnpm-workspace.yaml).
+// react-native-svg/css is the only path to css-select, css-what and domutils, whose advisories pnpm
+// audit ignores because no module of them reaches the app (pnpm-workspace.yaml).
 const svgCssPattern = {
   regex: '^react-native-svg/css(/|$)',
   message:
-    'react-native-svg/css brings css-what, whose advisories are ignored only because flust never imports it. See pnpm-workspace.yaml.',
+    'react-native-svg/css brings css-what and domutils, whose advisories are ignored only because flust never imports it. See pnpm-workspace.yaml.',
 };
 
 const networkProperties = ['downloadFileAsync', 'upload'].map((property) => ({
