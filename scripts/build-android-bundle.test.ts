@@ -62,6 +62,7 @@ exit "\${FAKE_OPENSSL_STATUS:-0}"
 const fakeJava = `#!/usr/bin/env bash
 for argument; do [[ $argument == --output=* ]] && output=\${argument#--output=}; done
 folder=$(mktemp -d)
+trap 'rm -rf "$folder"' EXIT
 echo apk > "$folder/universal.apk"
 (cd "$folder" && zip -q "$output" universal.apk)
 `;
