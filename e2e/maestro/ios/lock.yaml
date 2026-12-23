@@ -1,0 +1,59 @@
+# Face ID is enrolled by scripts/e2e-ios.sh, which passes FACE for common/face.js. A simulator has no
+# passcode, so the fallback on it is not covered.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Settings
+- tapOn: App lock, Off
+- tapOn: Lock with Face ID
+# The system prompt that confirms the lock.
+- assertVisible: Face ID
+- runScript:
+    file: ../common/face.js
+    env:
+      ANSWER: match
+# One minute until then, so the lock right after leaving shows that this was taken.
+- tapOn: Immediately
+
+# Leave and come back: the lock screen asks first.
+- pressKey: Home
+- launchApp:
+    stopApp: false
+- assertVisible: Locked
+- assertNotVisible: Immediately
+
+# Another face opens nothing.
+- tapOn: Unlock
+- assertVisible: Face ID
+- runScript:
+    file: ../common/face.js
+    env:
+      ANSWER: nomatch
+# Apple's own words: the face was seen and refused.
+- assertVisible: Face Not Recognized.*
+- tapOn: Cancel
+- assertVisible: Locked
+- assertNotVisible: Immediately
+
+- tapOn: Unlock
+- assertVisible: Face ID
+- runScript:
+    file: ../common/face.js
+    env:
+      ANSWER: match
+- assertVisible: Immediately
+
+# A new process is locked too.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Locked
+    timeout: 30000
+- assertNotVisible: Current streak.*
+- tapOn: Unlock
+- assertVisible: Face ID
+- runScript:
+    file: ../common/face.js
+    env:
+      ANSWER: match
+- assertVisible: Current streak.*

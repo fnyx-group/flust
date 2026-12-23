@@ -240,3 +240,17 @@ Still open, for a real iPhone: the points of the update on the module, and
 - the names of the list and of the switches in Settings, in French and in English, on the iOS of the day,
 - which apps the filter covers besides Safari,
 - whether the system's dialog shows after the sheet, and what each error of Apple looks like.
+
+## Update, 2026-12-23: what a simulator shows
+
+The Maestro flows run the production Release build, signed to run locally with the Family Controls entitlement, on an iPhone 17 Pro simulator of iOS 26.5 ([0031](0031-end-to-end-tests.md#update-2026-12-23-the-flows-on-ios-in-ci)). The earlier try had neither the entitlement in an app nor a request. This time:
+
+- Apple's dialog shows after flust's sheet is gone. "Continue" opens a second one, "Allow Access to Screen Time", which asks for Face ID, then a third that says that flust is approved. No Apple Account was needed.
+- "Don't Allow" in either of the first two reads as a request that was closed: flust shows no message, and the filter is off.
+- Once approved, the store takes the policy and gives it back at once, equal to the one written, so turning on does not fail with `not-applied`.
+- After a relaunch, without a new request, the access reads as approved and the policy is still there: the settings say "On", not "To check". It was so when the settings were first opened, less than 30 seconds after the start.
+- Erasing everything clears the store, and it reads back as empty at once.
+- The first dialog of a new simulator took about 20 seconds to come. flust shows nothing meanwhile: the switch reads as off. Whether an iPhone can be that slow is to be seen.
+- After the access was given, a new install of flust in the same simulator turned the filter on with no dialog, once. In a later install the dialog came back.
+
+A simulator does not settle what is open for an iPhone. It keeps its own Screen Time, says nothing of an Apple Account or of a removal in Settings, and no site was opened. The list above stays to be checked on an iPhone.

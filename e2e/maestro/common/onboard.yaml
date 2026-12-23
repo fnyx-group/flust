@@ -22,7 +22,16 @@ appId: org.fnyxgroup.flust
 - tapOn: Continue
 - assertVisible: Your first plan
 - tapOn: Continue
-- assertVisible: A filter for the whole phone
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: A filter for the whole phone
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: Apple's adult filter
 - tapOn: Not now
 - assertVisible: Last step
 - tapOn: Let's go

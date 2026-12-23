@@ -31,4 +31,4 @@ CI checked the JavaScript and the Kotlin JVM tests only. The production APK was 
 - A runner image change that breaks a build shows only at the next manual run, at the latest before a release.
 - `audit` can fail on a day a new advisory is published, without any change in the repository. It is then triaged: an update, or an ignore with its reason.
 - Dependabot does not update the gitleaks binary: its version and hash are changed together by hand.
-- The Maestro flows, reproducible builds and an SBOM are not in CI yet.
+- The Maestro flows, reproducible builds and an SBOM are not in CI yet. Since 23 December 2026, the flows run on an iOS simulator in the `ios-e2e` job of `native.yml`, on the same manual dispatch, and the job uploads its logs and screenshots when it fails ([0031](0031-end-to-end-tests.md#update-2026-12-23-the-flows-on-ios-in-ci)); the Android ones still run locally.

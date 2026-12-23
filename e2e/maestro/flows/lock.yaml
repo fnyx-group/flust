@@ -1,5 +1,7 @@
 # Needs a screen lock PIN on the emulator, which scripts/e2e-android.sh sets and passes as PIN.
 appId: org.fnyxgroup.flust
+tags:
+  - android
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings

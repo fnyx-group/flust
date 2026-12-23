@@ -17,6 +17,8 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=scripts/ios-simulator.sh
+source "$root/scripts/ios-simulator.sh"
 
 # The pods of TESTED_PODS in plugins/with-ios-unit-tests.ts, which a Jest test keeps the same.
 pods=(
@@ -41,33 +43,9 @@ FLUST_IOS_TESTS=1 pnpm expo prebuild --platform ios --clean --no-install ||
   fail "Cannot generate ios/ with the test specs."
 (cd ios && pod install) || fail "Cannot install the pods with their test specs."
 
-# The newest iOS runtime first, and its first iPhone.
-pick_simulator() {
-  xcrun simctl list devices available --json | node -e '
-    const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"));
-    const version = (runtime) => (runtime.match(/iOS-([\d-]+)$/)?.[1] ?? "").split("-").map(Number);
-    const newer = (a, b) => {
-      const [x, y] = [version(a), version(b)];
-      for (let i = 0; i < Math.max(x.length, y.length); i++) {
-        if ((x[i] ?? 0) !== (y[i] ?? 0)) return (y[i] ?? 0) - (x[i] ?? 0);
-      }
-      return 0;
-    };
-    for (const runtime of Object.keys(devices).filter((key) => /\.iOS-/.test(key)).sort(newer)) {
-      const phone = devices[runtime].find((device) => device.isAvailable && device.name.startsWith("iPhone"));
-      if (phone) {
-        console.log(phone.udid);
-        console.error("Simulator: " + phone.name + ", " + runtime.replace(/^.*\.iOS-/, "iOS ").replace(/-/g, "."));
-        process.exit(0);
-      }
-    }
-    process.exit(1);
-  '
-}
-
 simulator=${IOS_SIMULATOR:-}
 if [[ -z $simulator ]]; then
-  simulator=$(pick_simulator) || fail "No available iPhone simulator: add one in Xcode, or set IOS_SIMULATOR."
+  read -r simulator _ < <(newest_iphone) || fail "No available iPhone simulator: add one in Xcode, or set IOS_SIMULATOR."
 fi
 
 out=$root/ios/build/unit-tests

@@ -9,13 +9,33 @@ appId: org.fnyxgroup.flust
 - tapOn: France
 - assertVisible: Call 3 1 1 4, Suicide prevention.*
 - tapOn: Country.*
+# On iOS a row behind the Close button counts as visible, so the list moves first.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 30%
 - scrollUntilVisible:
     element: Mexico
 - tapOn: Mexico
 - assertVisible: Call 8 0 0 9 1 1 2 0 0 0, Línea de la Vida.*
 - tapOn: Country.*
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # The end of the list.
+      - scroll
+      - scroll
 - scrollUntilVisible:
     element: Another country
 - tapOn: Another country
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: Country, Another country
 - scrollUntilVisible:
     element: Find a helpline.*

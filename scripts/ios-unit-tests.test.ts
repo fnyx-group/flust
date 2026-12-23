@@ -94,7 +94,9 @@ beforeEach(() => {
   write('bin/xcodebuild', fakeXcodebuild, 0o755);
   write('simulators.json', JSON.stringify(SIMULATORS));
   fs.mkdirSync(path.join(folder, 'scripts'));
-  fs.copyFileSync(script, path.join(folder, 'scripts', 'ios-unit-tests.sh'));
+  for (const file of ['ios-unit-tests.sh', 'ios-simulator.sh']) {
+    fs.copyFileSync(path.join(__dirname, file), path.join(folder, 'scripts', file));
+  }
 });
 
 afterEach(() => {

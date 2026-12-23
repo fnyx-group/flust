@@ -101,7 +101,7 @@ Needed for every Android build and for the release check ([Release](release.md))
 
 ## End-to-end tests
 
-The Maestro flows run locally against the production release APK, on an emulator ([0031](../decisions/0031-end-to-end-tests.md)). They need the [Android build tools](#android-build-tools) above, Maestro and an emulator.
+The Maestro flows run locally against the production release APK, on an emulator ([0031](../decisions/0031-end-to-end-tests.md)). On iOS they run in CI, which sets itself up ([Testing](testing.md#on-ios)). On Android they need the [Android build tools](#android-build-tools) above, Maestro and an emulator.
 
 1. Maestro needs Java 17 or later. The JBR of Android Studio, already in `JAVA_HOME`, is newer and works: check with `"$JAVA_HOME"/bin/java -version`.
 2. Turn off Maestro's analytics, update check and test analysis notice in the container shell profile, before Maestro runs for the first time. Any `maestro` command, even `maestro --version`, saves the analytics choice on its first run, and saves it as on without the variable. `scripts/e2e-android.sh` sets the same variables, and the profile also covers Maestro run by hand:
@@ -110,16 +110,17 @@ The Maestro flows run locally against the production release APK, on an emulator
        echo 'export MAESTRO_DISABLE_UPDATE_CHECK=true' >> ~/.bashrc
        echo 'export MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true' >> ~/.bashrc
 
-3. Install Maestro from its GitHub release, checked against the SHA-256 published with it, never through its `curl | bash` installer. The version is pinned: the environment variables above were checked against this version's source. The commands are chained, so nothing is unpacked after a failed check:
+3. Install Maestro from its GitHub release, the version and SHA-256 of `scripts/maestro.sh`, never through its `curl | bash` installer. The version is pinned: the environment variables above were checked against its source. From the root of the repository, with the commands chained so that nothing is unpacked after a failed check:
 
+       source scripts/maestro.sh
        mkdir -p ~/tools/downloads &&
-         curl -fL -o ~/tools/downloads/maestro-2.12.1.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip &&
-         echo "54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  $HOME/tools/downloads/maestro-2.12.1.zip" | sha256sum -c &&
-         mkdir ~/tools/maestro-2.12.1 &&
-         unzip -q ~/tools/downloads/maestro-2.12.1.zip -d ~/tools/maestro-2.12.1 &&
-         echo 'export PATH="$HOME/tools/maestro-2.12.1/maestro/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"' >> ~/.bashrc
+         curl -fL -o ~/tools/downloads/maestro-$MAESTRO_VERSION.zip "$MAESTRO_URL" &&
+         echo "$MAESTRO_SHA256  $HOME/tools/downloads/maestro-$MAESTRO_VERSION.zip" | sha256sum -c &&
+         mkdir ~/tools/maestro-$MAESTRO_VERSION &&
+         unzip -q ~/tools/downloads/maestro-$MAESTRO_VERSION.zip -d ~/tools/maestro-$MAESTRO_VERSION &&
+         echo "export PATH=\"\$HOME/tools/maestro-$MAESTRO_VERSION/maestro/bin:\$ANDROID_HOME/platform-tools:\$ANDROID_HOME/emulator:\$PATH\"" >> ~/.bashrc
 
-   The same SHA-256 is in the release's `checksums_sha256.txt` and next to `maestro.zip` on the release page. A mismatch means the file is not the one published: delete it. For a newer version, take its SHA-256 from its release page, and check the variable names above and in `scripts/e2e-android.sh` against its source before switching.
+   The same SHA-256 is in the release's `checksums_sha256.txt` and next to `maestro.zip` on the release page. A mismatch means the file is not the one published: delete it. The iOS job of CI downloads the same release. For a newer version, change both values in `scripts/maestro.sh`, the SHA-256 taken from its release page, and check the variable names above, in `scripts/e2e-android.sh` and in `scripts/e2e-ios.sh` against its source before switching.
 
 4. Block the servers Maestro reports to. Its crash reporter has no setting to turn it off, and the hosts below also serve its analytics and update check, already off through the variables above. In the 2.12.1 source:
 
