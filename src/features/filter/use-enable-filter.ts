@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView } from '@/domain/filter-state';
 import type { EnableProblem } from '@/features/filter/app-filter';
 import { watchFilterStatus } from '@/features/filter/filter-changes';
 import { enableProblemText } from '@/features/filter/labels';
+import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useAppFilter } from '@/features/filter/use-app-filter';
 import { useLock } from '@/features/lock/lock-context';
 
@@ -46,6 +47,9 @@ export function useEnableFilter(onChange: () => void) {
     });
   }, [filter]);
 
+  // Android reads the notice through its live region; iOS has none.
+  useAnnounceChange(notice ?? 'none', notice === null ? '' : enableProblemText(t, notice));
+
   function stopWaiting(): boolean {
     if (waiting.current === null) return false;
     clearTimeout(waiting.current);
@@ -69,7 +73,7 @@ export function useEnableFilter(onChange: () => void) {
     // The state of the filter, which every screen shows, already says that it is not known.
     if (outcome === 'started' || outcome === 'canceled' || outcome === 'unknown') return;
     if (outcome === 'needs-disclosure') setDisclosing(true);
-    else fail(outcome);
+    else setNotice(outcome);
   }
 
   async function finishTurningOff() {
@@ -80,17 +84,7 @@ export function useEnableFilter(onChange: () => void) {
     const problem = await filter.finishTurningOff((task) => lock.withSystemScreen(task));
     running.current = false;
     setBusy(false);
-    if (problem !== null) fail(problem);
-  }
-
-  function fail(problem: EnableProblem) {
-    setNotice(problem);
-    // Android reads the notice through its live region; iOS has none.
-    if (Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibilityWithOptions(enableProblemText(t, problem), {
-        queue: true,
-      });
-    }
+    if (problem !== null) setNotice(problem);
   }
 
   // Nothing was asked: the screen says so, and the person can try again.
@@ -98,7 +92,7 @@ export function useEnableFilter(onChange: () => void) {
     waiting.current = null;
     if (!mounted.current) return;
     setBusy(false);
-    fail('unavailable');
+    setNotice('unavailable');
   }
 
   return {

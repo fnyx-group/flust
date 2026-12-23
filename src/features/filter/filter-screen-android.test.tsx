@@ -1,13 +1,13 @@
-import { render } from '@testing-library/react-native';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { PropsWithChildren } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
-import { openStorage } from '@/data/open-storage';
+import { openStorage, type Storage } from '@/data/open-storage';
+import { FILTER_CONFIRM_MS } from '@/domain/filter-request';
+import { readFilterClock } from '@/features/filter/filter-clock';
 import { filterStatusChanged } from '@/features/filter/filter-changes';
 import { FilterScreen } from '@/features/filter/filter-screen';
-import { FilterStatusBlock } from '@/features/filter/filter-status-block';
 import type { NativeFilter } from '@/features/filter/filter-bridge';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
@@ -25,6 +25,7 @@ const mockPhone = {
   calls: [] as string[],
   startedStrict: [] as boolean[],
   statusReads: 0,
+  stop: async () => undefined as unknown,
 };
 
 jest.mock('expo', () => {
@@ -59,7 +60,7 @@ jest.mock('expo', () => {
       mockPhone.running = true;
       return true;
     },
-    stop: async () => undefined,
+    stop: () => mockPhone.stop(),
     resume: async () => true,
     describe: async () => undefined,
     measure: async () => null,
@@ -71,6 +72,9 @@ jest.mock('expo', () => {
       name === 'FlustFilter' ? mockFilter : actual.requireOptionalNativeModule(name),
   };
 });
+jest.mock('@/features/shared/flust-privacy', () => ({
+  flustPrivacy: { elapsedMs: () => 3_600_000 },
+}));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
   getCalendars: () => [{}],
@@ -87,7 +91,11 @@ const lock: LockApi = {
   withSystemScreen: (task) => task(),
 };
 
-async function open(where: 'filter' | 'onboarding', youtubeStrict = false) {
+async function open(
+  where: 'filter' | 'onboarding',
+  youtubeStrict = false,
+  prepare: (storage: Storage) => Promise<unknown> = async () => undefined,
+) {
   Object.assign(mockPhone, {
     consent: false,
     running: false,
@@ -97,6 +105,7 @@ async function open(where: 'filter' | 'onboarding', youtubeStrict = false) {
     statusReads: 0,
   });
   const storage = unwrap(await openStorage(createFakeStorage().deps));
+  await prepare(storage);
   const wrapper = ({ children }: PropsWithChildren) => (
     <I18nextProvider i18n={i18n}>
       <LockContext value={lock}>
@@ -176,25 +185,36 @@ it('reads the status once at each change, and once every two seconds', async () 
   expect(await reads(() => jest.advanceTimersByTimeAsync(10_000))).toBe(5);
 });
 
-it('lets a request be cancelled while it is applied, as before', async () => {
-  await render(
-    <I18nextProvider i18n={i18n}>
-      <FilterStatusBlock
-        view={{ state: 'on' }}
-        pending={{ kind: 'filter', phase: 'confirm', confirmMs: 60_000 }}
-        busy
-        onEnable={jest.fn()}
-        onCheck={jest.fn()}
-        onFinishTurningOff={jest.fn()}
-        onNetworkSettings={jest.fn()}
-        onCancelRequest={jest.fn()}
-        onConfirmRequest={jest.fn()}
-      />
-    </I18nextProvider>,
-  );
-  expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Cancel the request' })).toBeEnabled();
-});
+it.each([
+  ['works', async () => undefined, false],
+  ['fails', () => Promise.reject(new Error('unreadable settings')), true],
+])(
+  'cannot take back a confirmed request while it is applied, and can again if it is still there: the call %s',
+  async (_, end, stays) => {
+    await open('filter', false, async (storage) => {
+      mockPhone.running = true;
+      const now = readFilterClock();
+      if (now === null) throw new Error('Expected a clock');
+      await storage.filter.saveRequest({ kind: 'filter', leftMs: FILTER_CONFIRM_MS / 2 }, now);
+    });
+    let release: () => void = () => undefined;
+    mockPhone.stop = async () => {
+      await new Promise<void>((resolve) => (release = resolve));
+      await end();
+      mockPhone.running = false;
+    };
+    const cancel = () => screen.queryByRole('button', { name: 'Cancel the request' });
+    expect(cancel()).toBeEnabled();
+    await fireEvent.press(screen.getByText('Confirm'));
+    await fireEvent.press(screen.getByText('Turn off'));
+    await settle();
+    expect(cancel()).toBeDisabled();
+    await act(async () => release());
+    await settle();
+    if (stays) expect(cancel()).toBeEnabled();
+    else expect(cancel()).toBeNull();
+  },
+);
 
 it('leaves the announcements to the live regions of Android', async () => {
   const announced = [

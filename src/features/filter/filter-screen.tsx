@@ -143,6 +143,7 @@ export function FilterScreen() {
           view={view}
           pending={pending}
           busy={working}
+          applying={request.busy}
           onEnable={() => void enabling.enable(youtubeStrict)}
           onCheck={tryAgain}
           onFinishTurningOff={finishTurningOff}

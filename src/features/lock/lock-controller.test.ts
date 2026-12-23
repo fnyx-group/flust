@@ -9,10 +9,11 @@ import {
 function setUp(settings = { enabled: true, delay: MS_PER_MINUTE }, locked = false) {
   let wall = Date.UTC(2026, 2, 2, 9);
   let mono = 1_000;
+  let broken: (() => number) | null = null;
   let listener: ((activity: AppActivity) => void) | null = null;
   const deps: LockControllerDeps = {
     now: () => wall,
-    monotonicNow: () => mono,
+    monotonicNow: () => (broken === null ? mono : broken()),
     watchActivity: (next) => {
       listener = next;
       return () => {
@@ -25,6 +26,10 @@ function setUp(settings = { enabled: true, delay: MS_PER_MINUTE }, locked = fals
   return {
     controller,
     stop,
+    // The clock answers this until it is mended with null.
+    breakClock: (answer: (() => number) | null) => {
+      broken = answer;
+    },
     leave: () => listener?.('background'),
     back: () => listener?.('foreground'),
     pass: (ms: number, wallMs = ms) => {
@@ -165,6 +170,84 @@ describe('lock controller', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(controller.status()).toBe('unlocked');
+  });
+
+  describe('when the clock cannot be read', () => {
+    const HOUR = 60 * MS_PER_MINUTE;
+    const ZERO = () => 0;
+    const CASES = (['leaving', 'returning', 'both'] as const).flatMap((when) => [
+      [when, 'kept', 1_000] as const,
+      [when, 'moved back', -HOUR] as const,
+    ]);
+
+    it.each(CASES)('asks again: no reading when %s, with the date %s', (when, _, wallMs) => {
+      const { controller, leave, back, pass, breakClock } = setUp();
+      if (when !== 'returning') breakClock(ZERO);
+      leave();
+      expect(controller.status()).toBe('covered');
+      breakClock(when === 'leaving' ? null : ZERO);
+      pass(1_000, wallMs);
+      back();
+      expect(controller.status()).toBe('locked');
+    });
+
+    it.each([
+      [
+        'fails',
+        () => {
+          throw new Error('no clock');
+        },
+      ],
+      ['is not a number', () => NaN],
+    ] as [string, () => number][])('covers and asks again when it %s', (_, answer) => {
+      const { controller, leave, back, breakClock } = setUp();
+      breakClock(answer);
+      leave();
+      expect(controller.status()).toBe('covered');
+      back();
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('stays open with the lock off', () => {
+      const { controller, leave, back, breakClock } = setUp({ enabled: false, delay: 0 });
+      breakClock(ZERO);
+      leave();
+      back();
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    // The prompt sends flust to the background on Android: asking again after it would never end.
+    it('opens after the passcode prompt, on a phone whose clock never reads', async () => {
+      const { controller, leave, back, pass, breakClock } = setUp({ enabled: true, delay: 0 });
+      breakClock(ZERO);
+      leave();
+      back();
+      expect(controller.status()).toBe('locked');
+      await controller.withSystemScreen(async () => {
+        leave();
+        pass(5_000);
+      });
+      controller.unlock();
+      back();
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    it.each([
+      ['its grace is over', 'both', SYSTEM_SCREEN_GRACE_MS],
+      ['the date moved back', 'both', -HOUR],
+      ['only the leaving has no reading', 'leaving', 1_000],
+      ['only the return has no reading', 'returning', 1_000],
+    ] as const)('asks again after a system screen when %s', async (_, when, wallMs) => {
+      const { controller, leave, back, pass, breakClock } = setUp({ enabled: true, delay: 0 });
+      await controller.withSystemScreen(async () => {
+        if (when !== 'returning') breakClock(ZERO);
+        leave();
+        breakClock(when === 'leaving' ? null : ZERO);
+        pass(1_000, wallMs);
+        back();
+      });
+      expect(controller.status()).toBe('locked');
+    });
   });
 
   it('stops watching the app once stopped', () => {

@@ -466,6 +466,15 @@ describe('turning on', () => {
     expect(database.saved).toBeNull();
   });
 
+  it('stays wanted, and inactive, when the store refuses to take back a filter it lost', async () => {
+    const { phone, database, launch } = createPhone({ ...HELD, policy: 'none' }, 'on');
+    phone.broken = { turnOn: 'not-applied' };
+    const { enable, view } = launch();
+    expect(await enable()).toBe('unavailable');
+    expect(view()).toBe('inactive removed');
+    expect(database.saved).toBe('on');
+  });
+
   it('says that it does not know when it cannot read what it turned on', async () => {
     const { phone, launch } = createPhone();
     const release = hold(phone, 'turnOn');
@@ -723,6 +732,17 @@ describe('turning on', () => {
       release();
       expect(await outcome).toBe('unavailable');
       expect(view()).toBe('off');
+    });
+
+    it('keeps the doubt about it when it cannot forget it', async () => {
+      const { database, launch } = createPhone({ ...HELD, authorization: 'not-determined' }, 'on');
+      const { bridge, filter, enable, view } = launch();
+      await filter.weaken('filter');
+      database.keepsOff = true;
+      const empty = { authorization: 'unknown', policy: 'none' } as const;
+      jest.spyOn(bridge, 'read').mockResolvedValue(empty);
+      expect(await enable()).toBe('unavailable');
+      expect(view()).toBe('unconfirmed-off');
     });
 
     it('ends as off when the store really refuses it', async () => {
