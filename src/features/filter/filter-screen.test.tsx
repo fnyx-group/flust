@@ -638,6 +638,23 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.queryByRole('button', { name: 'Cancel the request' })).toBeNull();
   });
 
+  it('lets a request be cancelled while something else is under way', async () => {
+    const { phone } = await open(
+      'filter',
+      { authorization: 'not-determined', policy: 'current' },
+      requested(FILTER_CONFIRM_MS + FILTER_WAIT_MS),
+    );
+    await pass(CERTAIN_MS);
+    await fireEvent.press(screen.getByRole('button', { name: 'Check access' }));
+    await pass(0);
+    const release = hold(phone, 'requestAuthorization');
+    await accept();
+    expect(screen.getByRole('button', { name: 'Check access' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cancel the request' })).toBeEnabled();
+    release();
+    await pass(0);
+  });
+
   it('takes one tap on "Check access", and no other while it asks', async () => {
     const { phone } = await open('filter', { authorization: 'not-determined', policy: 'current' });
     await pass(CERTAIN_MS);

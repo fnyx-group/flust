@@ -35,6 +35,7 @@ export type LockController = {
 
 // `monotonic` is null when the clock could not be read.
 type Away = { monotonic: number | null; wall: Timestamp; fromSystemScreen: boolean };
+type Absence = { readonly gone: number; readonly fromSystemScreen: boolean };
 
 export function createLockController(
   initial: { settings: LockSettings; locked: boolean },
@@ -44,6 +45,10 @@ export function createLockController(
   let settings = initial.settings;
   let current: LockStatus = initial.locked && settings.enabled ? 'locked' : 'unlocked';
   let away: Away | null = null;
+  // The app may leave again before the task that runs on a return has ended. Each absence is still
+  // judged on its own: a long one locks even then, and the app opens only in front, once none is
+  // left to judge.
+  let undecided: Absence[] = [];
   let systemScreens = 0;
   let beforeDeciding: (() => Promise<unknown>) | null = null;
 
@@ -78,21 +83,37 @@ export function createLockController(
     return neither && left.fromSystemScreen && wallGap >= 0 ? wallGap : Infinity;
   }
 
+  function isTooLong({ gone, fromSystemScreen }: Absence): boolean {
+    const delay = fromSystemScreen
+      ? Math.max(settings.delay, SYSTEM_SCREEN_GRACE_MS)
+      : settings.delay;
+    return shouldRelock({ ...settings, delay }, gone);
+  }
+
   function comeBack() {
     if (away === null) return;
-    const gone = timeGone(away);
-    const fromSystemScreen = away.fromSystemScreen;
+    const absence = { gone: timeGone(away), fromSystemScreen: away.fromSystemScreen };
     away = null;
-    // Left again while the task ran: the next return decides.
+    undecided.push(absence);
+    // Behind a system screen of flust the content was not covered: it is not shown while the task
+    // runs either.
+    if (current === 'unlocked' && isTooLong(absence)) set('covered');
     const decide = () => {
-      if (away !== null || current === 'locked') return;
-      const threshold = fromSystemScreen
-        ? { ...settings, delay: Math.max(settings.delay, SYSTEM_SCREEN_GRACE_MS) }
-        : settings;
-      set(shouldRelock(threshold, gone) ? 'locked' : 'unlocked');
+      const judged = takeUpTo(absence);
+      if (current === 'locked') return;
+      if (judged.some(isTooLong)) set('locked');
+      else if (away === null && undecided.length === 0) set('unlocked');
     };
     if (beforeDeciding === null) decide();
     else void beforeDeciding().then(decide, decide);
+  }
+
+  // The absences a return decides on: its own and the ones before it, whose task may still run, or
+  // never end. None when a later return or an unlock has settled it already.
+  function takeUpTo(absence: Absence): Absence[] {
+    const at = undecided.indexOf(absence);
+    if (at === -1) return [];
+    return undecided.splice(0, at + 1);
   }
 
   return {
@@ -103,12 +124,10 @@ export function createLockController(
     },
     setSettings(next) {
       settings = next;
-      if (!next.enabled) {
-        away = null;
-        set('unlocked');
-      }
+      if (!next.enabled) set('unlocked');
     },
     unlock() {
+      undecided = [];
       set('unlocked');
     },
     beforeDeciding(task) {

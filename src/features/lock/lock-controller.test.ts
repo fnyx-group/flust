@@ -250,6 +250,240 @@ describe('lock controller', () => {
     });
   });
 
+  // The screen lock of the device is read on each return, which can take longer than the person does
+  // to leave again.
+  describe('when the app leaves again before the lock has decided', () => {
+    const HOUR = 60 * MS_PER_MINUTE;
+    const ON = { enabled: true, delay: MS_PER_MINUTE };
+    const OFF = { ...ON, enabled: false };
+
+    // `end(n)` ends the task of the nth return.
+    function setUpTasks(settings = ON) {
+      const made = setUp(settings);
+      const tasks: ((settings?: typeof ON, fails?: boolean) => void)[] = [];
+      made.controller.beforeDeciding(
+        () =>
+          new Promise<void>((done, reject) => {
+            tasks.push((next, fails = false) => {
+              if (next !== undefined) made.controller.setSettings(next);
+              if (fails) reject(new Error('unreadable'));
+              else done();
+            });
+          }),
+      );
+      const flush = async () => {
+        for (let i = 0; i < 4; i += 1) await Promise.resolve();
+      };
+      return {
+        ...made,
+        awayFor: (ms: number, wallMs = ms) => {
+          made.leave();
+          made.pass(ms, wallMs);
+          made.back();
+        },
+        end: async (nth: number, next?: typeof ON, fails?: boolean) => {
+          tasks[nth - 1]?.(next, fails);
+          await flush();
+        },
+      };
+    }
+
+    it.each([
+      ['while it is away', [1, 0, 2]],
+      ['after its return, in order', [0, 1, 2]],
+      ['after its return, the last first', [0, 2, 1]],
+      ['only for the last return', [0, 2]],
+    ])('locks after an hour away, with the answer %s', async (_, ends) => {
+      const { controller, awayFor, leave, pass, back, end } = setUpTasks();
+      awayFor(HOUR);
+      leave();
+      if (ends[0] === 1) {
+        await end(1);
+        expect(controller.status()).toBe('locked');
+      }
+      pass(2_000);
+      back();
+      expect(controller.status()).not.toBe('unlocked');
+      for (const nth of ends.slice(1)) {
+        await end(nth);
+        expect(controller.status()).not.toBe('unlocked');
+      }
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('locks when the clock could not be read at the first return', async () => {
+      const { controller, awayFor, leave, back, breakClock, end } = setUpTasks();
+      leave();
+      breakClock(() => 0);
+      back();
+      breakClock(null);
+      awayFor(2_000);
+      await end(1);
+      await end(2);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('opens when each absence is short, only in front and once all are judged', async () => {
+      const { controller, awayFor, leave, back, pass, end } = setUpTasks();
+      awayFor(40_000);
+      awayFor(40_000);
+      await end(1);
+      expect(controller.status()).toBe('covered');
+      await end(2);
+      expect(controller.status()).toBe('unlocked');
+
+      awayFor(40_000);
+      leave();
+      await end(3);
+      expect(controller.status()).toBe('covered');
+      pass(40_000);
+      back();
+      await end(4);
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    it('is not opened by the first answer while the last absence, a long one, is not judged', async () => {
+      const { controller, awayFor, end } = setUpTasks();
+      awayFor(2_000);
+      awayFor(HOUR);
+      await end(1);
+      expect(controller.status()).toBe('covered');
+      await end(2);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('locks when the reading fails, and stays covered while it never ends', async () => {
+      const { controller, awayFor, leave, back, end } = setUpTasks();
+      awayFor(HOUR);
+      expect(controller.status()).toBe('covered');
+      leave();
+      back();
+      expect(controller.status()).toBe('covered');
+      await end(1, undefined, true);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('does not ask again for an absence that an unlock came after', async () => {
+      const { controller, awayFor, leave, back, pass, end } = setUpTasks();
+      awayFor(HOUR);
+      await end(1);
+      awayFor(HOUR);
+      controller.unlock();
+      leave();
+      await end(2);
+      expect(controller.status()).toBe('covered');
+      pass(2_000);
+      back();
+      await end(3);
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    it('stays open when the first answer comes after a later one locked it and it was unlocked', async () => {
+      const { controller, awayFor, end } = setUpTasks();
+      awayFor(HOUR);
+      awayFor(2_000);
+      await end(2);
+      expect(controller.status()).toBe('locked');
+      controller.unlock();
+      await end(1);
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    it('stays open after a passcode prompt left open too long, once the passcode came', async () => {
+      const { controller, awayFor, end } = setUpTasks();
+      awayFor(HOUR);
+      await end(1);
+      await controller.withSystemScreen(async () => awayFor(70_000));
+      controller.unlock();
+      await end(2);
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    // The passcode can be known before flust is told that it is back in front. The return then ends
+    // the absence after the unlock, which does not settle it.
+    it('asks again after such a prompt when the return comes after the unlock', async () => {
+      const { controller, awayFor, leave, pass, back, end } = setUpTasks();
+      awayFor(HOUR);
+      await end(1);
+      await controller.withSystemScreen(async () => {
+        leave();
+        pass(70_000);
+      });
+      controller.unlock();
+      back();
+      await end(2);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('forgets the absences it judged while the lock was paused, and no later one', async () => {
+      const { controller, awayFor, end } = setUpTasks();
+      awayFor(HOUR);
+      awayFor(HOUR);
+      await end(2, OFF);
+      expect(controller.status()).toBe('unlocked');
+      awayFor(2_000);
+      await end(3, ON);
+      expect(controller.status()).toBe('unlocked');
+
+      awayFor(HOUR);
+      awayFor(HOUR);
+      await end(4, OFF);
+      await end(5, ON);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('opens when the lock is turned off or paused meanwhile', async () => {
+      const { controller, awayFor, leave, end } = setUpTasks();
+      awayFor(HOUR);
+      leave();
+      await end(1, OFF);
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    it('still turns a paused lock back on at the return after it was read as paused', async () => {
+      const { controller, awayFor, leave, back, pass, end } = setUpTasks(OFF);
+      awayFor(2_000);
+      leave();
+      await end(1, OFF);
+      pass(HOUR);
+      back();
+      await end(2, ON);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('uses the delay set meanwhile', async () => {
+      const { controller, awayFor, leave, end } = setUpTasks();
+      awayFor(5 * MS_PER_MINUTE);
+      leave();
+      await end(1, { ...ON, delay: HOUR });
+      expect(controller.status()).toBe('covered');
+    });
+
+    it('locks behind a system screen of flust that opens meanwhile', async () => {
+      const { controller, awayFor, leave, back, end } = setUpTasks();
+      awayFor(HOUR);
+      await controller.withSystemScreen(async () => {
+        leave();
+        await end(1);
+        expect(controller.status()).toBe('locked');
+        back();
+      });
+      await end(2);
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('covers the content after a system screen kept open too long, until it has decided', async () => {
+      const { controller, awayFor, end } = setUpTasks();
+      await controller.withSystemScreen(async () => awayFor(SYSTEM_SCREEN_GRACE_MS - 1));
+      expect(controller.status()).toBe('unlocked');
+      await end(1);
+      await controller.withSystemScreen(async () => awayFor(SYSTEM_SCREEN_GRACE_MS));
+      expect(controller.status()).toBe('covered');
+      await end(2);
+      expect(controller.status()).toBe('locked');
+    });
+  });
+
   it('stops watching the app once stopped', () => {
     const { controller, stop, leave } = setUp();
     stop();
