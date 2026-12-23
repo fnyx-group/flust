@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterView } from '@/domain/filter-state';
@@ -19,6 +19,8 @@ type FilterStatusBlockProps = {
   view: Exclude<FilterView, { state: 'unavailable' }>;
   pending: PendingRequest | null;
   busy: boolean;
+  // The request is being saved or applied.
+  applying: boolean;
   onEnable: () => void;
   onCheck: () => void;
   onFinishTurningOff: () => void;
@@ -34,6 +36,7 @@ export function FilterStatusBlock({
   view,
   pending,
   busy,
+  applying,
   onEnable,
   onCheck,
   onFinishTurningOff,
@@ -114,7 +117,7 @@ export function FilterStatusBlock({
             label={t('filter.request.cancel')}
             variant="plain"
             // Confirmed, the request can no longer be taken back.
-            disabled={busy && Platform.OS === 'ios'}
+            disabled={applying}
             onPress={onCancelRequest}
           />
         </View>

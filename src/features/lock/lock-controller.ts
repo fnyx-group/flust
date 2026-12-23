@@ -1,5 +1,6 @@
 import { shouldRelock, timeAway, type LockSettings } from '@/domain/lock';
 import { MS_PER_MINUTE, type Timestamp } from '@/domain/time';
+import { readMonotonic } from '@/features/clock/elapsed-clock';
 import type { AppActivity } from '@/features/clock/minute-clock';
 
 // 'covered' hides the app as soon as it leaves the foreground, so no frame of content can show
@@ -32,7 +33,8 @@ export type LockController = {
   start(): () => void;
 };
 
-type Away = { monotonic: number; wall: Timestamp; fromSystemScreen: boolean };
+// `monotonic` is null when the clock could not be read.
+type Away = { monotonic: number | null; wall: Timestamp; fromSystemScreen: boolean };
 
 export function createLockController(
   initial: { settings: LockSettings; locked: boolean },
@@ -55,16 +57,30 @@ export function createLockController(
   // turns it back on before the decision.
   function leave() {
     away = {
-      monotonic: deps.monotonicNow(),
+      monotonic: readMonotonic(deps),
       wall: deps.now(),
       fromSystemScreen: systemScreens > 0,
     };
     if (settings.enabled && current === 'unlocked' && systemScreens === 0) set('covered');
   }
 
+  // Without a reading at both ends, the wall clock alone would open the app to a date moved back, so
+  // the app was away too long. One case keeps the wall clock: a system screen flust opened, with no
+  // reading at either end. On a phone whose clock never reads, the passcode prompt itself would
+  // otherwise lock the app again after each unlock, for good.
+  function timeGone(left: Away): number {
+    const monotonic = readMonotonic(deps);
+    const wallGap = deps.now() - left.wall;
+    if (left.monotonic !== null && monotonic !== null) {
+      return timeAway(monotonic - left.monotonic, wallGap);
+    }
+    const neither = left.monotonic === null && monotonic === null;
+    return neither && left.fromSystemScreen && wallGap >= 0 ? wallGap : Infinity;
+  }
+
   function comeBack() {
     if (away === null) return;
-    const gone = timeAway(deps.monotonicNow() - away.monotonic, deps.now() - away.wall);
+    const gone = timeGone(away);
     const fromSystemScreen = away.fromSystemScreen;
     away = null;
     // Left again while the task ran: the next return decides.

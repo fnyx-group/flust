@@ -10,7 +10,7 @@ import { lockClockDeps } from '@/features/lock/lock-clock';
 import { createLockController } from '@/features/lock/lock-controller';
 
 // Named mock* so that jest.mock may read it.
-let mockContinuous = 0;
+let mockContinuous = 1_000;
 
 jest.mock('@/features/shared/flust-privacy', () => ({
   flustPrivacy: { elapsedMs: () => mockContinuous },

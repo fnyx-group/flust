@@ -272,6 +272,17 @@ describe('the filter screen on an iPhone', () => {
     expect(said()).toEqual([expect.stringMatching(text)]);
   });
 
+  it('reads out the same failure at each try, once', async () => {
+    const { phone } = await open('filter');
+    phone.broken = { requestAuthorization: 'offline' };
+    for (let time = 1; time <= 2; time += 1) {
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      await accept();
+      expect(said()).toHaveLength(time);
+    }
+  });
+
   it('asks for nothing by itself when the access is gone, and says it before turning it back on', async () => {
     const { phone } = await open(
       'filter',
@@ -581,31 +592,34 @@ describe('the filter screen on an iPhone', () => {
       expect(readings(phone)).toBe(2);
     });
 
-    it('is not read in the background, nor once the screen is gone', async () => {
-      const listeners: ((state: string) => void)[] = [];
-      jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
-        listeners.push(listener as (state: string) => void);
-        return { remove: () => void listeners.splice(listeners.indexOf(listener as never), 1) };
-      });
-      const { phone } = await open('filter', {
-        authorization: 'not-determined',
-        policy: 'current',
-      });
-      await pass(CERTAIN_MS);
-      await act(async () => [...listeners].forEach((listener) => listener('background')));
-      phone.calls.length = 0;
-      await pass(4 * LATE_MS);
-      expect(phone.calls).toEqual([]);
+    it.each(['background', 'inactive'])(
+      'is not read while flust is %s, nor once the screen is gone',
+      async (away) => {
+        const listeners: ((state: string) => void)[] = [];
+        jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+          listeners.push(listener as (state: string) => void);
+          return { remove: () => void listeners.splice(listeners.indexOf(listener as never), 1) };
+        });
+        const { phone } = await open('filter', {
+          authorization: 'not-determined',
+          policy: 'current',
+        });
+        await pass(CERTAIN_MS);
+        await act(async () => [...listeners].forEach((listener) => listener(away)));
+        phone.calls.length = 0;
+        await pass(4 * LATE_MS);
+        expect(phone.calls).toEqual([]);
 
-      await act(async () => [...listeners].forEach((listener) => listener('active')));
-      await pass(LATE_MS);
-      expect(readings(phone)).toBe(2);
-      await screen.unmount();
-      phone.calls.length = 0;
-      await pass(4 * LATE_MS);
-      expect(phone.calls).toEqual([]);
-      expect(listeners).toEqual([]);
-    });
+        await act(async () => [...listeners].forEach((listener) => listener('active')));
+        await pass(LATE_MS);
+        expect(readings(phone)).toBe(2);
+        await screen.unmount();
+        phone.calls.length = 0;
+        await pass(4 * LATE_MS);
+        expect(phone.calls).toEqual([]);
+        expect(listeners).toEqual([]);
+      },
+    );
   });
 
   it('cannot take back a request once it is confirmed', async () => {
@@ -656,6 +670,22 @@ describe('the filter screen on an iPhone', () => {
       await lockIt(true);
       await lockIt(false);
       expect(said()).toEqual([inactive]);
+    });
+
+    it('holds a failure to turn on, then reads it once', async () => {
+      const { phone } = await open('filter');
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      const release = hold(phone, 'requestAuthorization');
+      await accept();
+      await lockIt(true);
+      phone.broken = { requestAuthorization: 'offline' };
+      release();
+      await pass(0);
+      expect(screen.getByRole('alert')).toHaveTextContent(/Check the connection/);
+      expect(said()).toEqual([]);
+      await lockIt(false);
+      expect(said()).toEqual([expect.stringMatching(/Check the connection/)]);
     });
 
     it('reads nothing of a change that is over by the unlocking', async () => {
