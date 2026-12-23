@@ -117,6 +117,7 @@ case "$1 \${2:-}" in
   "build-apks "*)
     for argument; do [[ $argument == --output=* ]] && output=\${argument#--output=}; done
     folder=$(mktemp -d)
+    trap 'rm -rf "$folder"' EXIT
     cp "$FAKE_UNIVERSAL" "$folder/universal.apk"
     (cd "$folder" && zip -q "$output" universal.apk)
     ;;
