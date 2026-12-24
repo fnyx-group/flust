@@ -33,6 +33,7 @@ function sleepThenMoveDateBack(deps: ElapsedClockDeps) {
         return () => undefined;
       },
     },
+    () => () => undefined,
   );
   controller.start();
   for (const listener of listeners) listener('background');

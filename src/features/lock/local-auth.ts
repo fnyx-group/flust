@@ -1,12 +1,15 @@
 import {
   authenticateAsync,
   AuthenticationType,
+  cancelAuthenticate,
   getEnrolledLevelAsync,
   SecurityLevel,
   supportedAuthenticationTypesAsync,
 } from 'expo-local-authentication';
+import { Platform } from 'react-native';
 
 import { outcomeOf, type AuthOutcome } from '@/features/lock/auth-outcome';
+import { whenUnanswered } from '@/features/lock/unanswered';
 
 export type Biometric = 'face' | 'fingerprint' | 'iris';
 
@@ -40,8 +43,25 @@ export async function deviceSecurity(): Promise<DeviceSecurity> {
 
 export type AuthLabels = { readonly prompt: string; readonly cancel: string };
 
-// Biometrics with the device passcode as fallback, which the system offers itself.
-export async function authenticate(labels: AuthLabels): Promise<AuthOutcome> {
+// A prompt left unanswered reads as interrupted, and its late answer is lost: no backup, export or
+// setting goes on from a prompt already given up.
+export function authenticate(labels: AuthLabels): Promise<AuthOutcome> {
+  return new Promise((resolve) => {
+    const stopWaiting = whenUnanswered(() => resolve('interrupted'));
+    void authenticateHoweverLate(labels).then((outcome) => {
+      stopWaiting();
+      resolve(outcome);
+    });
+  });
+}
+
+// For the lock screen, which decides itself what a late answer may still do. Biometrics with the
+// device passcode as fallback, which the system offers itself.
+export async function authenticateHoweverLate(labels: AuthLabels): Promise<AuthOutcome> {
+  // On Android, a prompt that never answered makes the module refuse every later one until flust
+  // restarts. Each prompt follows a tap in flust, so none is in front that this could close. It is
+  // not waited for, since it may not answer either: the module runs it first. iOS has no such call.
+  if (Platform.OS === 'android') cancelAuthenticate().catch(() => undefined);
   try {
     const result = await authenticateAsync({
       promptMessage: labels.prompt,

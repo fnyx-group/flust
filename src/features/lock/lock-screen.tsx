@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, AppState, Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { NO_ATTEMPTS, recordFailure, type Attempts } from '@/domain/lock';
 import { useCountdown } from '@/features/clock/use-countdown';
 import { countsAsAttempt } from '@/features/lock/auth-outcome';
 import { waitLabel } from '@/features/lock/labels';
-import { authenticate, type DeviceSecurity } from '@/features/lock/local-auth';
+import { authenticateHoweverLate, type DeviceSecurity } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
+import { whenUnanswered } from '@/features/lock/unanswered';
 import { useStorage } from '@/features/storage/storage-context';
 import { BrandLockup } from '@/ui/brand/brand-lockup';
 import { LockIcon } from '@/ui/icons/lock-icon';
@@ -23,6 +24,8 @@ type LockScreenProps = {
   onUnlock: () => void;
 };
 
+type Attempt = { givenUp: boolean };
+
 // The system prompt offers the device passcode itself. With biometrics, "Enter passcode" opens
 // the same prompt; without them, the passcode is the only way, so it is the main button.
 export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScreenProps) {
@@ -31,6 +34,19 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
   const lock = useLock();
   const [busy, setBusy] = useState(false);
   const [lockout, setLockout] = useState(false);
+  // The only attempt whose answer counts. One given up keeps it, in case its prompt was only late,
+  // until a new attempt, or until flust leaves: whoever comes back is asked again.
+  const latest = useRef<Attempt | null>(null);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background' && latest.current?.givenUp === true) latest.current = null;
+    });
+    return () => {
+      subscription.remove();
+      latest.current = null;
+    };
+  }, []);
 
   function store(next: Attempts) {
     void storage.lock.saveAttempts(next, Date.now());
@@ -56,19 +72,41 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
   // never opens the app.
   async function unlock() {
     if (busy || waiting) return;
+    const attempt: Attempt = { givenUp: false };
+    latest.current = attempt;
+    // Frees the buttons when the system does not answer.
+    async function answered<T>(answer: Promise<T>): Promise<T> {
+      const stopWaiting = whenUnanswered(() => {
+        attempt.givenUp = true;
+        setBusy(false);
+      });
+      return answer.finally(stopWaiting);
+    }
     setBusy(true);
     setLockout(false);
-    if ((await lock.refreshSecurity()).kind === 'none') {
-      setBusy(false);
-      open();
+    const { kind } = await answered(lock.refreshSecurity());
+    if (kind === 'none') {
+      openPaused();
       return;
     }
-    const outcome = await lock.withSystemScreen(() =>
-      authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
+    if (latest.current !== attempt) return;
+    // No prompt opens by itself long after the tap.
+    if (attempt.givenUp) return;
+    const outcome = await answered(
+      lock.withSystemScreen(() =>
+        authenticateHoweverLate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
+      ),
     );
-    const removed = outcome === 'unavailable' && (await lock.refreshSecurity()).kind === 'none';
+    const removed =
+      outcome === 'unavailable' && (await answered(lock.refreshSecurity())).kind === 'none';
+    if (removed) {
+      openPaused();
+      return;
+    }
+    if (latest.current !== attempt) return;
+    latest.current = null;
     setBusy(false);
-    if (outcome === 'success' || removed) {
+    if (outcome === 'success') {
       open();
       return;
     }
@@ -85,9 +123,21 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
   }
 
   function open() {
+    clearAttempts();
+    onUnlock();
+  }
+
+  // The reading itself paused the lock, which opened flust and took this screen away: only the
+  // attempts are left to clear. onUnlock would also settle an absence that a newer reading, still
+  // running, has to judge.
+  function openPaused() {
+    setBusy(false);
+    clearAttempts();
+  }
+
+  function clearAttempts() {
     onAttempts(NO_ATTEMPTS);
     store(NO_ATTEMPTS);
-    onUnlock();
   }
 
   const biometric = security.kind === 'biometric';

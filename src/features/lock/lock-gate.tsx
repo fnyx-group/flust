@@ -16,6 +16,7 @@ import { createLockController, type LockController } from '@/features/lock/lock-
 import { lockClockDeps } from '@/features/lock/lock-clock';
 import { LockCover, LockScreen } from '@/features/lock/lock-screen';
 import { protectScreen } from '@/features/lock/privacy-screen';
+import { whenUnanswered } from '@/features/lock/unanswered';
 import { applyStoredLanguage } from '@/features/session/load-session';
 import { useStorage } from '@/features/storage/storage-context';
 import { OverlaysHiddenContext } from '@/ui/overlays';
@@ -71,6 +72,7 @@ async function load(storage: Storage): Promise<Loaded> {
     controller: createLockController(
       { settings: effective(stored, security), locked: true },
       lockClockDeps,
+      whenUnanswered,
     ),
   };
 }
@@ -92,6 +94,8 @@ function Gate({ loaded, children }: GateProps) {
   const [security, setSecurity] = useState(loaded.security);
   // The latest values for handlers that change one and then the other in a row.
   const latest = useRef({ settings: loaded.settings, security: loaded.security });
+  // Readings of the screen lock may overlap, and one may answer long after a newer one.
+  const readings = useRef({ started: 0, applied: 0 });
   const status = useSyncExternalStore(controller.subscribe, controller.status);
   const [everUnlocked, setEverUnlocked] = useState(status === 'unlocked');
   const firstScreenShown = useFirstScreenShown();
@@ -128,7 +132,11 @@ function Gate({ loaded, children }: GateProps) {
       setSettings(next);
     },
     async refreshSecurity() {
+      const reading = (readings.current.started += 1);
       const next = await deviceSecurity();
+      // An old 'none' would open the app although a screen lock was set since.
+      if (reading < readings.current.applied) return latest.current.security;
+      readings.current.applied = reading;
       latest.current = { ...latest.current, security: next };
       controller.setSettings(effective(latest.current.settings, next));
       setSecurity(next);

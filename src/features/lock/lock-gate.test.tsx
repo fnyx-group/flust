@@ -4,9 +4,16 @@ import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { openStorage } from '@/data/open-storage';
+import { NO_ATTEMPTS, type Attempts } from '@/domain/lock';
 import { MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
-import { authenticate, deviceSecurity, type DeviceSecurity } from '@/features/lock/local-auth';
+import type { AuthOutcome } from '@/features/lock/auth-outcome';
+import {
+  authenticateHoweverLate as authenticate,
+  deviceSecurity,
+  type DeviceSecurity,
+} from '@/features/lock/local-auth';
 import { LockGate } from '@/features/lock/lock-gate';
+import { UNANSWERED_MS } from '@/features/lock/unanswered';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
@@ -17,7 +24,7 @@ jest.mock('@/features/shared/flust-privacy', () => ({
   flustPrivacy: { elapsedMs: () => mockElapsed },
 }));
 jest.mock('@/features/lock/local-auth', () => ({
-  authenticate: jest.fn(async () => 'success'),
+  authenticateHoweverLate: jest.fn(async () => 'success'),
   deviceSecurity: jest.fn(async () => ({ kind: 'passcode' })),
 }));
 jest.mock('@/features/lock/privacy-screen', () => ({ protectScreen: () => undefined }));
@@ -28,16 +35,22 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 afterEach(() => jest.restoreAllMocks());
 
-// The lock can come while flust is in the background, where no prompt may open by itself.
-it('locks an app that left again at once, and asks only once it is tapped', async () => {
-  const listeners: ((state: string) => void)[] = [];
+let listeners: ((state: string) => void)[] = [];
+const go = (state: string) =>
+  act(async () => [...listeners].forEach((listener) => listener(state)));
+const unlock = () => screen.getByRole('button', { name: 'Enter passcode' });
+const isLocked = () => screen.queryByRole('button', { name: 'Enter passcode' }) !== null;
+
+async function launch(delay: number, attempts: Attempts = NO_ATTEMPTS) {
+  listeners = [];
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
-    listeners.push(listener as (state: string) => void);
-    return { remove: () => undefined };
+    const heard = listener as (state: string) => void;
+    listeners.push(heard);
+    return { remove: () => void (listeners = listeners.filter((other) => other !== heard)) };
   });
-  const go = (state: string) => act(async () => listeners.forEach((listener) => listener(state)));
   const storage = unwrap(await openStorage(createFakeStorage().deps));
-  unwrap(await storage.lock.saveSettings({ enabled: true, delay: MS_PER_MINUTE }));
+  unwrap(await storage.lock.saveSettings({ enabled: true, delay }));
+  unwrap(await storage.lock.saveAttempts(attempts, Date.now()));
   await render(
     <I18nextProvider i18n={createI18n('en')}>
       <StorageContext value={storage}>
@@ -54,8 +67,13 @@ it('locks an app that left again at once, and asks only once it is tapped', asyn
       </StorageContext>
     </I18nextProvider>,
   );
-  const unlock = () => screen.getByRole('button', { name: 'Enter passcode' });
   await act(async () => undefined);
+  return storage;
+}
+
+// The lock can come while flust is in the background, where no prompt may open by itself.
+it('locks an app that left again at once, and asks only once it is tapped', async () => {
+  await launch(MS_PER_MINUTE);
   await fireEvent.press(unlock());
   expect(screen.getByText('Private')).toBeOnTheScreen();
   expect(authenticate).toHaveBeenCalledTimes(1);
@@ -65,7 +83,7 @@ it('locks an app that left again at once, and asks only once it is tapped', asyn
   await go('background');
   mockElapsed += MS_PER_HOUR;
   await go('active');
-  expect(screen.queryByRole('button', { name: 'Enter passcode' })).toBeNull();
+  expect(isLocked()).toBe(false);
   await go('background');
   await act(async () => answer({ kind: 'passcode' }));
   expect(unlock()).toBeOnTheScreen();
@@ -76,5 +94,215 @@ it('locks an app that left again at once, and asks only once it is tapped', asyn
 
   await fireEvent.press(unlock());
   expect(authenticate).toHaveBeenCalledTimes(2);
-  expect(screen.queryByRole('button', { name: 'Enter passcode' })).toBeNull();
+  expect(isLocked()).toBe(false);
+});
+
+it.each([
+  ['before the prompt', [{ kind: 'none' }]],
+  ['once the prompt says so', [{ kind: 'passcode' }, { kind: 'none' }]],
+] as const)('opens without a screen lock and clears the attempts, %s', async (_, readings) => {
+  const storage = await launch(MS_PER_MINUTE, { failures: 1, waitMs: 0 });
+  for (const reading of readings) jest.mocked(deviceSecurity).mockResolvedValueOnce(reading);
+  jest.mocked(authenticate).mockClear();
+  if (readings.length > 1) jest.mocked(authenticate).mockResolvedValueOnce('unavailable');
+  await fireEvent.press(unlock());
+  expect(screen.getByText('Private')).toBeOnTheScreen();
+  expect(authenticate).toHaveBeenCalledTimes(readings.length - 1);
+  expect(unwrap(await storage.lock.loadAttempts(Date.now()))).toEqual(NO_ATTEMPTS);
+});
+
+describe('when the system does not answer', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.clearAllMocks();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
+
+  // The next prompt answers only when told to.
+  function holdPrompt() {
+    let answer: (outcome: AuthOutcome) => void = () => undefined;
+    jest.mocked(authenticate).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    return (outcome: AuthOutcome) => act(async () => answer(outcome));
+  }
+
+  function holdReading() {
+    let answer: (security: DeviceSecurity) => void = () => undefined;
+    jest.mocked(deviceSecurity).mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    return (security: DeviceSecurity) => act(async () => answer(security));
+  }
+
+  it('offers the button again, opens nothing and adds nothing to the wait', async () => {
+    const storage = await launch(MS_PER_MINUTE);
+    holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS - 1);
+    expect(unlock()).toBeDisabled();
+    await wait(1);
+    expect(unlock()).toBeEnabled();
+    expect(screen.queryByText('Private')).toBeNull();
+    expect(unwrap(await storage.lock.loadAttempts(Date.now()))).toEqual(NO_ATTEMPTS);
+  });
+
+  it('does not give up while the prompt keeps flust from being active', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await go('inactive');
+    await wait(MS_PER_HOUR);
+    expect(unlock()).toBeDisabled();
+    await go('active');
+    await answer('success');
+    expect(screen.getByText('Private')).toBeOnTheScreen();
+  });
+
+  it('opens on an answer that comes after a stay in the background, as the passcode does', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await go('background');
+    await go('active');
+    await answer('success');
+    expect(screen.getByText('Private')).toBeOnTheScreen();
+    expect(isLocked()).toBe(false);
+  });
+
+  it('ignores the success meant for a lock screen that has gone since', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await go('background');
+    jest.mocked(deviceSecurity).mockResolvedValueOnce({ kind: 'none' });
+    await go('active');
+    expect(isLocked()).toBe(false);
+    await go('background');
+    mockElapsed += MS_PER_HOUR;
+    await go('active');
+    expect(isLocked()).toBe(true);
+    await answer('success');
+    expect(isLocked()).toBe(true);
+  });
+
+  it('covers and locks at once as chosen, after an attempt that never answered', async () => {
+    await launch(0);
+    holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    await fireEvent.press(unlock());
+    expect(isLocked()).toBe(false);
+    await go('background');
+    expect(screen.getByLabelText('Hidden')).toBeOnTheScreen();
+    mockElapsed += 1;
+    await go('active');
+    expect(isLocked()).toBe(true);
+  });
+
+  it('opens on a late success while the same lock screen still waits', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    await answer('success');
+    expect(screen.getByText('Private')).toBeOnTheScreen();
+  });
+
+  it('ignores a late success once flust has left', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    await go('background');
+    await go('active');
+    await answer('success');
+    expect(isLocked()).toBe(true);
+    expect(screen.queryByText('Private')).toBeNull();
+  });
+
+  it('ignores a late success once flust was opened and locked again', async () => {
+    await launch(0);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    await fireEvent.press(unlock());
+    await go('background');
+    mockElapsed += 1;
+    await go('active');
+    expect(isLocked()).toBe(true);
+    await answer('success');
+    expect(isLocked()).toBe(true);
+  });
+
+  it('listens to the new attempt only, while it runs', async () => {
+    const storage = await launch(MS_PER_MINUTE);
+    const answerFirst = holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    const answerSecond = holdPrompt();
+    await fireEvent.press(unlock());
+    await answerFirst('cancelled');
+    expect(unlock()).toBeDisabled();
+    expect(unwrap(await storage.lock.loadAttempts(Date.now()))).toEqual(NO_ATTEMPTS);
+    await answerSecond('success');
+    expect(screen.getByText('Private')).toBeOnTheScreen();
+  });
+
+  it('does not open on the success of an attempt that another one replaced', async () => {
+    await launch(MS_PER_MINUTE);
+    const answerFirst = holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    holdPrompt();
+    await fireEvent.press(unlock());
+    await answerFirst('success');
+    expect(isLocked()).toBe(true);
+  });
+
+  it('counts a late failure while no other attempt was made', async () => {
+    const storage = await launch(MS_PER_MINUTE);
+    const answer = holdPrompt();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    await answer('failed');
+    expect(unwrap(await storage.lock.loadAttempts(Date.now())).failures).toBe(1);
+  });
+
+  it('offers the button again when the screen lock cannot be read, and opens no late prompt', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdReading();
+    await fireEvent.press(unlock());
+    expect(unlock()).toBeDisabled();
+    await wait(UNANSWERED_MS);
+    expect(unlock()).toBeEnabled();
+    await answer({ kind: 'passcode' });
+    expect(authenticate).not.toHaveBeenCalled();
+    await fireEvent.press(unlock());
+    expect(screen.getByText('Private')).toBeOnTheScreen();
+  });
+
+  it('still judges a long absence after an old reading without a screen lock', async () => {
+    await launch(MS_PER_MINUTE);
+    const answerOld = holdReading();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    await go('background');
+    mockElapsed += MS_PER_HOUR;
+    const answerNew = holdReading();
+    await go('active');
+    await answerOld({ kind: 'none' });
+    await answerNew({ kind: 'passcode' });
+    expect(isLocked()).toBe(true);
+  });
+
+  it('does not open on an old reading without a screen lock, after a newer one with it', async () => {
+    await launch(MS_PER_MINUTE);
+    const answer = holdReading();
+    await fireEvent.press(unlock());
+    await wait(UNANSWERED_MS);
+    holdPrompt();
+    await fireEvent.press(unlock());
+    await answer({ kind: 'none' });
+    expect(isLocked()).toBe(true);
+    expect(screen.queryByText('Private')).toBeNull();
+  });
 });
