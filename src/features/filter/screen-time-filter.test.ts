@@ -7,6 +7,7 @@ import { filterView } from '@/domain/filter-state';
 import type { SavedChoice, ScreenTimeState } from '@/domain/screen-time';
 import { err, ok } from '@/domain/result';
 import {
+  ASKING_SHOWN_MS,
   createScreenTimeFilter,
   DOUBT_READS,
   DOUBT_STEP_MS,
@@ -43,12 +44,14 @@ function createPhone(state: Partial<ScreenTimeState> = {}, saved: SavedChoice = 
   // One run of flust.
   function launch() {
     const shown: string[] = [];
+    const steps: string[] = [];
     // The one that an erase clears the store through as well.
     const bridge = createScreenTimeBridge(native);
     const filter = createScreenTimeFilter({
       bridge,
       repository,
       onChange: () => void shown.push(view()),
+      onProgress: () => void steps.push(filter.progress()),
     });
     const view = () => {
       const now = filterView(filter.status());
@@ -60,7 +63,7 @@ function createPhone(state: Partial<ScreenTimeState> = {}, saved: SavedChoice = 
     const enable = (disclosed = true) =>
       filter.enable({ youtubeStrict: false, disclosed, systemScreen: (task) => task() });
     const finish = () => filter.finishTurningOff((task) => task());
-    return { bridge, filter, view, shown, stop, enable, finish };
+    return { bridge, filter, view, shown, steps, stop, enable, finish };
   }
 
   return { phone, database, launch };
@@ -393,6 +396,7 @@ describe('the restore of a backup', () => {
       bridge: createScreenTimeBridge(native),
       repository: restored.filter,
       onChange: () => undefined,
+      onProgress: () => undefined,
     });
     filter.start();
     await pass(CERTAIN_MS);
@@ -420,6 +424,36 @@ describe('turning on', () => {
     expect(phone.calls).toEqual(['getState', 'requestAuthorization', 'turnOn', 'getState']);
     expect(view()).toBe('on');
     expect(database.saved).toBe('on');
+  });
+
+  it('says how far it is, and takes no other request meanwhile', async () => {
+    const { phone, launch } = createPhone();
+    const { enable, finish, steps } = launch();
+    await pass(0);
+    const release = hold(phone, 'requestAuthorization');
+    const outcome = enable();
+    expect(await enable()).toBe('canceled');
+    await pass(ASKING_SHOWN_MS - 1);
+    expect(steps).toEqual(['working']);
+    await pass(1);
+    expect(steps).toEqual(['working', 'waiting']);
+    expect(await enable()).toBe('canceled');
+    expect(await finish()).toBeNull();
+
+    release();
+    expect(await outcome).toBe('started');
+    expect(steps).toEqual(['working', 'waiting', 'working', 'idle']);
+    expect(phone.calls.filter((call) => call === 'requestAuthorization')).toHaveLength(1);
+  });
+
+  it('is not waiting for an answer that came at once', async () => {
+    const { phone, launch } = createPhone();
+    phone.requestSettlesAfter = 2 * ASKING_SHOWN_MS;
+    const { enable, steps } = launch();
+    const outcome = enable();
+    await pass(3 * ASKING_SHOWN_MS);
+    expect(await outcome).toBe('started');
+    expect(steps).toEqual(['working', 'idle']);
   });
 
   it('says nothing when the person closes the dialog', async () => {

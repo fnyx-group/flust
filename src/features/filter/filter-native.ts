@@ -29,7 +29,12 @@ export function appFilter(repository: FilterRepository): AppFilter {
   if (known !== undefined) return known;
   const bridge = screenTimeBridge();
   if (bridge === null) return vpnFilter;
-  const filter = createScreenTimeFilter({ bridge, repository, onChange: filterStatusChanged });
+  const filter = createScreenTimeFilter({
+    bridge,
+    repository,
+    onChange: filterStatusChanged,
+    onProgress: filterStatusChanged,
+  });
   screenTimeFilters.set(repository, filter);
   return filter;
 }

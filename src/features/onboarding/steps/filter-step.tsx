@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView, isTurnedOn } from '@/domain/filter-state';
@@ -31,6 +32,7 @@ type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
 // in its own module, apart from the onboarding answers, so it is not part of the draft.
 export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const { t } = useTranslation();
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { status, refresh } = useFilterStatus();
   const enabling = useEnableFilter(refresh);
   const on = isTurnedOn(status);
@@ -41,8 +43,16 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const caption = t(CAPTIONS[captionKey]);
   useAnnounceChange(state === 'checking' ? null : captionKey, caption);
 
+  // In the place of the caption, which ends the content, and not in the footer: the buttons stay
+  // where they are, at any text size. It may then be below what a small screen shows.
+  const { awaitingAnswer } = enabling;
+  useEffect(() => {
+    if (awaitingAnswer) scrollRef.current?.scrollToEnd({ animated: false });
+  }, [awaitingAnswer]);
+
   return (
     <StepLayout
+      scrollRef={scrollRef}
       progress={progress}
       title={t(onboarding.title)}
       subtitle={t(onboarding.subtitle)}
@@ -85,7 +95,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
           ))}
         </View>
         <Text accessibilityLiveRegion="polite" style={styles.caption}>
-          {caption}
+          {awaitingAnswer ? t('filter.screenTime.asked') : caption}
         </Text>
       </View>
     </StepLayout>

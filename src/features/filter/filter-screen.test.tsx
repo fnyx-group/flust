@@ -1,5 +1,6 @@
+import { Slot, useRouter, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { useEffect, useState, type PropsWithChildren } from 'react';
+import { useEffect, useState, type PropsWithChildren, type Ref } from 'react';
 import { AccessibilityInfo, AppState } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
@@ -9,7 +10,7 @@ import { FILTER_CONFIRM_MS, FILTER_WAIT_MS } from '@/domain/filter-request';
 import type { ScreenTimeState } from '@/domain/screen-time';
 import { readFilterClock } from '@/features/filter/filter-clock';
 import { FilterScreen } from '@/features/filter/filter-screen';
-import { DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
+import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
 import { useFilterResume } from '@/features/filter/use-filter-resume';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
@@ -51,6 +52,18 @@ jest.mock('react-native/Libraries/Modal/Modal', () => {
   }
   return { __esModule: true, default: MockModal };
 });
+// Tells when the screen scrolls by itself.
+const mockScrollToEnd = jest.fn();
+type MockScrollViewProps = PropsWithChildren<{ ref?: Ref<{ scrollToEnd: () => void }> }>;
+jest.mock('@/ui/scroll-view', () => {
+  const { useImperativeHandle } = jest.requireActual<typeof import('react')>('react');
+  return {
+    ScrollView: ({ ref, children }: MockScrollViewProps) => {
+      useImperativeHandle(ref, () => ({ scrollToEnd: mockScrollToEnd }));
+      return children;
+    },
+  };
+});
 jest.mock('@/features/shared/flust-privacy', () => ({
   flustPrivacy: { elapsedMs: () => mockPhone.elapsed },
 }));
@@ -61,6 +74,7 @@ jest.mock('expo-localization', () => ({
 
 const WHAT =
   "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings.";
+const ASKED = 'flust asked for access to Screen Time and is waiting for the answer.';
 const CERTAIN_MS = DOUBT_READS * DOUBT_STEP_MS;
 const i18n = createI18n('en');
 const systemScreens = jest.fn();
@@ -93,6 +107,16 @@ function Resume({ children }: PropsWithChildren) {
   return children;
 }
 
+let goTo: (href: Href) => void = () => undefined;
+
+function Layout() {
+  const { replace } = useRouter();
+  useEffect(() => {
+    goTo = replace;
+  }, [replace]);
+  return <Slot />;
+}
+
 const onContinue = jest.fn();
 
 async function open(
@@ -115,7 +139,9 @@ async function open(
   );
   await renderRouter(
     {
+      _layout: Layout,
       filter: FilterScreen,
+      elsewhere: () => null,
       onboarding: () => (
         <FilterStep
           progress={{ current: 5, total: 6 }}
@@ -135,6 +161,15 @@ const pass = (ms: number) =>
     mockPhone.elapsed += ms;
     await jest.advanceTimersByTimeAsync(ms);
   });
+
+// Leaves the screen and opens one, over the same filter.
+async function reopen(where: 'filter' | 'onboarding') {
+  await act(async () => goTo('/elsewhere'));
+  await pass(0);
+  expect(screen.queryByText(ASKED)).toBeNull();
+  await act(async () => goTo(`/${where}`));
+  await pass(0);
+}
 
 const theSwitch = () => screen.getByRole('switch', { name: 'Filter' });
 
@@ -434,6 +469,36 @@ describe('the filter screen on an iPhone', () => {
       expect(said()).toEqual([DOUBT, 'The filter is off.']);
     });
 
+    it('says that it waits for the answer when the access takes long', async () => {
+      const { phone } = await turnOffInDoubt();
+      const release = hold(phone, 'requestAuthorization');
+      await fireEvent.press(screen.getByRole('button', { name: 'Check access' }));
+      await pass(0);
+      expect(screen.queryByText(ASKED)).toBeNull();
+      await pass(ASKING_SHOWN_MS);
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+      release();
+      await pass(0);
+      expect(screen.queryByText(ASKED)).toBeNull();
+      expect(said()).toEqual([DOUBT, ASKED, 'The filter is off.']);
+    });
+
+    it('still waits for the answer when the screen is left and opened again', async () => {
+      const { phone } = await turnOffInDoubt();
+      const release = hold(phone, 'requestAuthorization');
+      await fireEvent.press(screen.getByRole('button', { name: 'Check access' }));
+      await pass(ASKING_SHOWN_MS);
+      await reopen('filter');
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+      expect(theSwitch()).toBeDisabled();
+      expect(screen.queryByRole('button', { name: 'Check access' })).toBeNull();
+      release();
+      await pass(0);
+      expect(screen.queryByText(ASKED)).toBeNull();
+      expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+      expect(theSwitch()).toBeEnabled();
+    });
+
     it('reads the doubt out again after another try that ends the same', async () => {
       const { phone } = await turnOffInDoubt();
       phone.access = 'removed';
@@ -482,6 +547,37 @@ describe('the filter screen on an iPhone', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(/Check the connection/);
       expect(screen.getByText(DOUBT)).toBeOnTheScreen();
     });
+  });
+
+  it('shows no older failure to turn off from the request for the access until its end', async () => {
+    const comeBack = foreground();
+    const { phone } = await open('filter', HELD, requested(FILTER_CONFIRM_MS / 2));
+    phone.broken = { turnOff: 'not-cleared' };
+    await fireEvent.press(screen.getByText('Confirm'));
+    await fireEvent.press(screen.getByText('Turn off'));
+    await pass(0);
+    phone.policy = 'none';
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByRole('alert')).toBeOnTheScreen();
+
+    await fireEvent.press(screen.getByText('Turn the filter back on'));
+    await pass(0);
+    const release = hold(phone, 'requestAuthorization');
+    const applied = hold(phone, 'turnOn');
+    await accept();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await pass(ASKING_SHOWN_MS);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    release();
+    await pass(0);
+    expect(phone.calls).toContain('turnOn');
+    expect(screen.queryByText(ASKED)).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    applied();
+    await pass(0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
   });
 
   it('says that a filter turned off without the access can come back only while it is there', async () => {
@@ -759,6 +855,118 @@ describe('the filter screen on an iPhone', () => {
   });
 });
 
+// Apple's first dialog may take long to come, and flust cannot tell when it does.
+describe.each(['filter', 'onboarding'] as const)('a request for the access from: %s', (where) => {
+  async function ask() {
+    const { phone } = await open(where);
+    const release = hold(phone, 'requestAuthorization');
+    if (where === 'filter') {
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      await accept();
+    } else {
+      await fireEvent.press(screen.getByText('Turn on'));
+      await pass(0);
+    }
+    expect(phone.calls).toContain('requestAuthorization');
+    return { phone, release };
+  }
+
+  it('says that it waits for the answer after a moment, once aloud, until the filter is on', async () => {
+    const { release } = await ask();
+    await pass(ASKING_SHOWN_MS - 1);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    await pass(1);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+    await pass(60_000);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+    expect(said()).toEqual([ASKED]);
+
+    release();
+    await pass(0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    expect(screen.queryByText(ASKED)).toBeNull();
+    expect(said()).toEqual([ASKED, 'The filter is on.']);
+  });
+
+  it('says nothing of it when the answer comes at once', async () => {
+    const { release } = await ask();
+    await pass(ASKING_SHOWN_MS - 1);
+    release();
+    await pass(2 * ASKING_SHOWN_MS);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    expect(said()).toEqual(['The filter is on.']);
+  });
+
+  it('no longer says it once answered, even before the access settles', async () => {
+    const { phone, release } = await ask();
+    phone.requestSettlesAfter = DOUBT_STEP_MS;
+    await pass(ASKING_SHOWN_MS);
+    release();
+    await pass(0);
+    expect(screen.queryByText('The filter is on.')).toBeNull();
+    expect(screen.queryByText(ASKED)).toBeNull();
+  });
+
+  it.each([
+    ['the person closes the dialog', { answers: 'close' }, null],
+    ['the person refuses', { answers: 'refuse' }, /^Without access to Screen Time/],
+    ['the request fails', { broken: { requestAuthorization: 'offline' } }, /Check the connection/],
+  ] as const)('no longer says it once %s', async (_, outcome, problem) => {
+    const { phone, release } = await ask();
+    await pass(ASKING_SHOWN_MS);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    Object.assign(phone, outcome);
+    release();
+    await pass(0);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    if (problem === null) expect(screen.queryByRole('alert')).toBeNull();
+    else expect(screen.getByRole('alert')).toHaveTextContent(problem);
+    expect(said()).toEqual(problem === null ? [ASKED] : [ASKED, expect.stringMatching(problem)]);
+    await pass(2 * ASKING_SHOWN_MS);
+    expect(screen.queryByText(ASKED)).toBeNull();
+  });
+
+  const control = (opened: 'filter' | 'onboarding') =>
+    opened === 'filter' ? theSwitch() : screen.getByRole('button', { name: 'Turn on' });
+
+  it.each(['filter', 'onboarding'] as const)(
+    'is still under way when the person leaves and opens: %s',
+    async (opened) => {
+      const { phone, release } = await ask();
+      await pass(ASKING_SHOWN_MS / 2);
+      await reopen(opened);
+      expect(control(opened)).toBeDisabled();
+      expect(screen.queryByText(ASKED)).toBeNull();
+      await pass(ASKING_SHOWN_MS / 2);
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+
+      // Shown at once, and not read out again.
+      await reopen(opened);
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+      expect(said()).toEqual([ASKED]);
+      expect(control(opened)).toBeDisabled();
+      await fireEvent.press(control(opened));
+      await pass(0);
+
+      phone.answers = 'close';
+      release();
+      await pass(0);
+      expect(screen.queryByText(ASKED)).toBeNull();
+      expect(control(opened)).toBeEnabled();
+      expect(phone.calls.filter((call) => call === 'requestAuthorization')).toHaveLength(1);
+    },
+  );
+
+  it('reads nothing out once the screen is gone', async () => {
+    await ask();
+    await screen.unmount();
+    await pass(2 * ASKING_SHOWN_MS);
+    expect(said()).toEqual([]);
+  });
+});
+
 describe('the filter step of the onboarding on an iPhone', () => {
   it('says that private browsing is disabled above the button, then turns on', async () => {
     const { phone } = await open('onboarding');
@@ -771,6 +979,20 @@ describe('the filter step of the onboarding on an iPhone', () => {
     expect(said()).toEqual(['The filter is on.']);
     await fireEvent.press(screen.getByText('Continue'));
     expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it('brings into view that it waits for the answer, which a small screen would hide', async () => {
+    mockScrollToEnd.mockClear();
+    const { phone } = await open('onboarding');
+    const release = hold(phone, 'requestAuthorization');
+    await fireEvent.press(screen.getByText('Turn on'));
+    await pass(0);
+    expect(mockScrollToEnd).not.toHaveBeenCalled();
+    await pass(ASKING_SHOWN_MS);
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1);
+    release();
+    await pass(0);
+    expect(mockScrollToEnd).toHaveBeenCalledTimes(1);
   });
 
   it('says that it does not know when it cannot read what it turned on', async () => {

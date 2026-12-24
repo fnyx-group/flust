@@ -1244,6 +1244,7 @@
       "privacy": "flust sends nothing. The adult filter is Apple's, and works under Apple's own terms.",
       "dialog": "The iPhone may then ask you to give flust access to Screen Time.",
       "accept": "Turn on",
+      "asked": "flust asked for access to Screen Time and is waiting for the answer.",
       "limits": "It does not enforce SafeSearch. Apps that do not use Safari's engine may not be covered, and some sites can still get through.",
       "removal": "Removing it in Settings takes no wait, and flust cannot see it before it next opens.",
       "on": "The filter is on.",

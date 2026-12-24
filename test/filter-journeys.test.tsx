@@ -8,7 +8,7 @@ import type { StorageService } from '@/data/storage-service';
 import { FILTER_WAIT_MS } from '@/domain/filter-request';
 import type { ScreenTimeState } from '@/domain/screen-time';
 import { MS_PER_MINUTE } from '@/domain/time';
-import { DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
+import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
 import { createEraseSteps, STEP_LIMIT_MS, type EraseSteps } from '@/lib/erase-steps';
 
 import { journeyOf, unwrap } from './arbitraries';
@@ -141,6 +141,7 @@ jest.setTimeout(30_000);
 
 const CERTAIN_MS = DOUBT_READS * DOUBT_STEP_MS;
 const HELD = { authorization: 'approved', policy: 'current' } as const;
+const ASKED = 'flust asked for access to Screen Time and is waiting for the answer.';
 const CANNOT_CONFIRM_OFF = "flust can't confirm that the filter is off.";
 const MAY_RETURN = 'It can come back if you give flust access to Screen Time again.';
 const CANNOT_CONFIRM = "flust can't confirm that the filter is protecting.";
@@ -344,9 +345,11 @@ describe("the system's dialog", () => {
     await turnOnFromTheSwitch();
     await pass(5 * MS_PER_MINUTE);
     expect(theSwitch()).toBeDisabled();
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
     answer();
     await pass(0);
     expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    expect(screen.queryByText(ASKED)).toBeNull();
   });
 
   it('changes nothing when it is closed', async () => {
@@ -510,6 +513,31 @@ describe('erasing everything', () => {
     await press('Erase everything');
     await pass(STEP_LIMIT_MS);
   }
+
+  it('leaves nothing of a request for the access still without an answer', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/filter');
+    const answer = hold(phone, 'requestAuthorization');
+    await turnOnFromTheSwitch();
+    await pass(ASKING_SHOWN_MS);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+
+    await act(async () => router.back());
+    await pass(0);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    await act(async () => router.push('/erase'));
+    await pass(0);
+    await erase();
+    // Clearing the store waits for the request, for as long as an erase step has.
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    expect(screen.queryByText(ASKED)).toBeNull();
+    await press('Continue');
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+    answer();
+    await pass(ASKING_SHOWN_MS);
+    expect(phone.policy).toBe('none');
+    expect(screen.queryByText(ASKED)).toBeNull();
+  });
 
   // The onboarding is not what these journeys are about: a new journey is there at the next launch.
   async function startANewJourney(phone: Phone, settlesAfter: number | 'never') {

@@ -173,7 +173,7 @@ Screen Time with individual authorization, available since iOS 16. There is no V
 
 ### How it works
 
-1. flust asks for the Screen Time authorization, confirmed with Face ID or the passcode.
+1. flust asks for the Screen Time authorization, confirmed with Face ID or the passcode. When the answer takes more than a second, flust says that it is waiting for it ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-24-a-request-that-takes-long)).
 2. flust turns on Apple's automatic adult filter and adds our domains. This disables private browsing in Safari, which the activation screen says before the person turns the filter on.
 3. Our domains are capped at 45 in code, with a test. Apple documents a limit of 50, and a developer saw Screen Time stop blocking without any error above 49. The rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains) chooses them among the AI list, from `lists/ios/candidates.txt`, and the build step writes them into `modules/flust-filter/ios/FilterDomains.swift`, compiled into the iPhone app alone. Of the 53 candidates of 19 December 2026, none tested yet on an iPhone, the 8 left out are the last names of group 5, whose names do not say what the sites do.
 4. Nothing blocks the removal of flust in 1.0. Apple's setting covers every app, and individual authorization does not guarantee it.

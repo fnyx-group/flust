@@ -156,7 +156,7 @@ export function FilterScreen() {
             {enableProblemText(t, enabling.notice)}
           </Text>
         )}
-        {failure !== null && (
+        {failure !== null && !enabling.underWay && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
             {requestFailureText(t, failure)}
           </Text>
@@ -179,6 +179,10 @@ export function FilterScreen() {
             />
           )}
         </RowGroup>
+        {/* Under the switch and the buttons, so that none of them moves when it comes or goes. */}
+        {enabling.awaitingAnswer && (
+          <Text style={styles.notice}>{t('filter.screenTime.asked')}</Text>
+        )}
         <View style={styles.notes}>
           {filterOffer().notes.map((note) => (
             <Text key={note} style={styles.note}>

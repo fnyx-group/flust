@@ -24,10 +24,17 @@ export type EnableOptions = {
   readonly systemScreen: <T>(task: () => Promise<T>) => Promise<T>;
 };
 
+// Where a turning on, or the end of a turning off, stands. 'waiting': the access was asked for a
+// moment ago, with no answer yet.
+export type FilterProgress = 'idle' | 'working' | 'waiting';
+
 // The filter of the platform, for the screens that both share.
 export type AppFilter = {
   // What is known now, without waiting.
   status(): AppFilterStatus;
+  // Held here and not in the screen that asked: it may be left and opened again before the answer.
+  // The screens hear of a change through filterStatusChanged. Android's is always 'idle'.
+  progress(): FilterProgress;
   // Reads the filter again where the system answers later. The screens hear of a change through
   // filterStatusChanged.
   check(): void;
@@ -35,6 +42,7 @@ export type AppFilter = {
   checkAgain(): void;
   // Watches the filter until the function returned is called.
   start(): () => void;
+  // 'canceled' while another one is under way.
   enable(options: EnableOptions): Promise<AppEnableOutcome>;
   // Applies a confirmed request.
   weaken(kind: FilterRequestKind): Promise<WeakenOutcome>;
@@ -48,6 +56,7 @@ export type AppFilter = {
 export function createVpnFilter(bridge: FilterBridge): AppFilter {
   return {
     status: () => bridge.status(),
+    progress: () => 'idle',
     check: () => undefined,
     checkAgain: () => undefined,
     start: () => () => undefined,
