@@ -312,7 +312,7 @@ For the player of the video journal, kept as an idea, on a real phone, with the 
 
 ## iOS
 
-The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, the emergency screen, a lapse and its undo, a note, the statistics, the help numbers, a reminder with the system's dialog, the app lock with Face ID, the filter refused, turned on and erased, erasing everything, and the data after a relaunch, on a simulator. A simulator has no passcode, keeps no protection of the files and never sleeps, and the flows open no site. There is no layout check on iOS either. After the first iOS build, on an iPhone:
+The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, the emergency screen, a lapse and its undo, a note, the statistics, the help numbers, a reminder with the system's dialog, the app lock with Face ID, the filter refused, turned on and erased, erasing everything, and the data after a relaunch, on a simulator. A simulator has no passcode, keeps no protection of the files and never sleeps, and the flows open no site. There is no layout check on iOS either. On an iPhone, with a signed build:
 
 1. Face ID: the system asks for permission with the flust text, and unlocking works; the passcode works as a fallback.
 2. Notification previews: hidden on the lock screen when Show Previews is set to When Unlocked.

@@ -30,8 +30,8 @@ Our lists hold about 304,000 domains, so the iPhone cannot take them. The AI lis
 
 | Target  | Identifier                | Entitlement                           | App Group | Minimum iOS | Family Controls (Distribution) |
 | ------- | ------------------------- | ------------------------------------- | --------- | ----------- | ------------------------------ |
-| App     | `org.fnyxgroup.flust`     | `com.apple.developer.family-controls` | None      | 16.4        | Requested                      |
-| Dev app | `org.fnyxgroup.flust.dev` | `com.apple.developer.family-controls` | None      | 16.4        | Requested                      |
+| App     | `org.fnyxgroup.flust`     | `com.apple.developer.family-controls` | None      | 16.4        | Approved, 24 December 2026     |
+| Dev app | `org.fnyxgroup.flust.dev` | `com.apple.developer.family-controls` | None      | 16.4        | Approved, 24 December 2026     |
 
 Individual authorization needs iOS 16.0. 16.4 is the minimum of Expo SDK 58. The dev app is on the list because the `development` profile of EAS signs ad hoc, which needs Distribution according to a reply on [Apple's forums](https://developer.apple.com/forums/thread/817511).
 
@@ -86,8 +86,8 @@ Erasing everything also clears the store. The filter adds no cryptography of our
 
 - The iPhone blocks what Apple's filter blocks, plus 45 names. It forces no SafeSearch, and at least 8 of today's AI names are left out unless Apple's filter already blocks them.
 - The filter can be removed in Settings with no wait, and flust only sees it when it opens.
-- An extension added later needs its own identifier and its own request to Apple.
-- EAS turns off a capability that the project does not declare. Once Apple enables Family Controls, no iOS EAS build may run until `app.json` has the entitlement ([Release](../development/release.md#iphone-entitlement)).
+- An extension added later needs its own identifier, and its own request to Apple if the team's approval does not cover it.
+- EAS turns off a capability that the project does not declare. Now that Family Controls is enabled, no iOS EAS build may run from a commit whose `app.json` does not have the entitlement ([Release](../development/release.md#iphone-entitlement)).
 - CI builds iOS without signing, so it cannot prove the entitlement. Lot 3 adds a check of the prebuilt entitlements and of the absence of extensions.
 - Still open, for a real iPhone: what Apple's filter covers, in which browsers, and whether it contacts Apple; whether the status is reliable after a removal in Settings; whether the store survives an uninstall or enters backups; whether the 50 domains count per store or per app.
 
@@ -105,7 +105,7 @@ The domain selection of lot 3 is in place, before the Swift module that applies 
 
 ## Update, 2026-12-22: the Screen Time module
 
-The Swift module of lot 3 is in place, before the wait and the screens that use it. Nothing in the app asks for the authorization or turns the filter on yet, and the iPhone shows nothing new. Apple has not granted the entitlement.
+The Swift module of lot 3 is in place, before the wait and the screens that use it. Nothing in the app asks for the authorization or turns the filter on yet, and the iPhone shows nothing new. Apple had not granted the entitlement then: it did on 24 December 2026.
 
 - `ScreenTimeFilter.swift` holds the rules and `SystemScreenTime.swift` the calls to Apple, behind two small protocols, so that the rules are tested on a simulator ([0063](0063-ios-unit-tests.md)). `FlustFilterModule.swift` gives JavaScript four functions: read the state, ask for the authorization, turn on, turn off. Creating the module reads nothing from Screen Time.
 - The state is the authorization (`not-determined`, `denied`, `approved` or `unknown`) and what the store holds: `none`, `current` for Apple's adult filter with exactly the names of this version, or `other`, such as the names of an earlier version.
@@ -118,7 +118,7 @@ The Swift module of lot 3 is in place, before the wait and the screens that use 
   - It also happens after the restore of a backup, which leaves the store as it is and does not hold the filter's state ([0054](0054-encrypted-backup.md)). The filter must not be cleared then without its wait, or a restore would be a way around it.
   - After any failure to turn on, a policy may still be active, such as one that flust put back and cannot read. The screens must read the state then, and never take the failure for a filter that is off.
   - Each call must be awaited before the next one.
-- `ios.entitlements` in `app.json` has `com.apple.developer.family-controls` for both identifiers. What it means for EAS before Apple grants it is in [Release](../development/release.md#iphone-entitlement).
+- `ios.entitlements` in `app.json` has `com.apple.developer.family-controls` for both identifiers. What it means for the builds on EAS is in [Release](../development/release.md#iphone-entitlement).
 - `scripts/check-ios-release.sh` also reads the prebuilt project. It fails when a configuration of the app is not signed with exactly this entitlement, on a target other than the app, and on a built app that holds an extension.
 
 Two points of Apple's documentation, read on 22 December 2026, do not fit this record. The [update on the screens](#update-2026-12-22-the-screens) decides what flust does about them:
@@ -142,7 +142,7 @@ The delay of [0040](0040-filter-delay.md) no longer trusts the date on iOS after
 
 ## Update, 2026-12-22: the screens
 
-The iPhone has the filter: the row in the settings, the filter screen, the chip on home and the step of the onboarding. It is built as if Apple had granted the entitlement, and no iPhone has run it yet.
+The iPhone has the filter: the row in the settings, the filter screen, the chip on home and the step of the onboarding. It was built before Apple granted the entitlement, on 24 December 2026, and before an iPhone ran it, on 25 December 2026.
 
 The owner decided three points on 22 December 2026.
 

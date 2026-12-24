@@ -49,11 +49,15 @@ The iPhone filter needs Apple's Family Controls (Distribution) entitlement, for 
 
 **Once Apple enables Family Controls on an identifier, no iOS EAS build may run, with any profile, from a commit whose `app.json` does not have the entitlement**, such as an older branch or tag: it would turn the capability off. Whether that also loses Apple's approval is not known.
 
-**Until Apple grants Distribution, expect every iOS EAS build to fail.** The `development` and `preview` profiles sign ad hoc and `production` signs for the App Store. A provisioning profile of either kind cannot hold the entitlement without the approval, and the app is signed with it. This follows from Apple's documentation: no such build has been tried. Do not take the entitlement out to get a build. The `ios` run of `native.yml` builds without signing, so it still passes, and proves nothing about the approval.
+Apple approved Family Controls (Distribution) on 24 December 2026, for the whole team, so for both identifiers, and it is enabled on both. The first signed build followed in the night, with the `preview` profile: EAS made an ad hoc provisioning profile with the entitlement, and the app opened on an iPhone. An App Store build, with the `production` profile, has not been tried.
 
-1. After the enrollment, register both App IDs. The Account Holder then submits a request from the Capability Requests tab of each one.
-2. When Apple approves, check that each App ID lists Family Controls for ad hoc and App Store distribution.
-3. Build from a commit that has the entitlement, `main` included. The first build shows whether EAS makes a provisioning profile with it.
+The `ios` run of `native.yml` builds without signing: it proves nothing about the entitlement of a signed build. Do not take the entitlement out to get a build.
+
+For a new identifier, such as an extension:
+
+1. Register its App ID, explicit, and open its Capability Requests tab. If Family Controls (Distribution) does not read "Assigned" there, the Account Holder requests it.
+2. Turn on Family Controls (Distribution) in its Capabilities tab, and nothing that flust does not use.
+3. Build from a commit that declares the entitlement for it.
 
 ## Encryption export
 
