@@ -173,6 +173,20 @@ describe('EAS', () => {
       expect(configFor(env.APP_VARIANT).ios?.bundleIdentifier).toContain('org.fnyxgroup.flust');
     });
   });
+
+  // Otherwise EAS uploads the whole folder, files that only the machine's own git ignores included.
+  it('uploads committed files only', () => {
+    expect(easJson.cli.requireCommit).toBe(true);
+  });
+
+  // EAS picks its own Node otherwise, and pnpm refuses one older than package.json asks for.
+  it.each(Object.entries(easJson.build))(
+    'installs the Node version of .node-version with the %s profile',
+    (_profile, { node }) => {
+      const major = fs.readFileSync(path.join(__dirname, '.node-version'), 'utf8').trim();
+      expect(node).toMatch(new RegExp(`^${major}\\.\\d+\\.\\d+$`));
+    },
+  );
 });
 
 describe('OpenSSL', () => {
