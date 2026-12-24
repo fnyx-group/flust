@@ -128,5 +128,6 @@ export function useEnableFilter(onChange: () => void) {
     // For a filter that flust cannot confirm it turned off. It is never turned on.
     finishTurningOff,
     decline: () => setDisclosing(false),
+    withdraw: () => filter.withdraw(),
   };
 }

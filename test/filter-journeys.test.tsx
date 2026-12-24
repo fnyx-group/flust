@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { AppState, Platform } from 'react-native';
+import { AccessibilityInfo, AppState, Platform } from 'react-native';
 
 import { openStorage } from '@/data/open-storage';
 import type { NativeScreenTime } from '@/data/screen-time-bridge';
@@ -528,10 +528,10 @@ describe('erasing everything', () => {
     await act(async () => router.push('/erase'));
     await pass(0);
     await erase();
-    // Clearing the store waits for the request, for as long as an erase step has.
-    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    // Clearing the store does not wait for the answer, so nothing says that the filter may be on.
+    expect(phone.calls).toContain('turnOff');
+    expect(screen.queryByText(FILTER_LEFT)).toBeNull();
     expect(screen.queryByText(ASKED)).toBeNull();
-    await press('Continue');
     expect(screen.getByText('Start')).toBeOnTheScreen();
     answer();
     await pass(ASKING_SHOWN_MS);
@@ -607,6 +607,132 @@ describe('erasing everything', () => {
     await pass(CERTAIN_MS);
     expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
     await expectTheWait(phone);
+  });
+});
+
+// Apple never answered the request of the journey erased, and the new one asks again.
+describe('the onboarding while a request waits for its answer', () => {
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  async function onTheFilterStep() {
+    const phone = await newPhone();
+    await launch(phone, '/filter');
+    const answer = hold(phone, 'requestAuthorization');
+    await turnOnFromTheSwitch();
+    await act(async () => router.push('/erase'));
+    await pass(0);
+    await press('Erase my data');
+    await press('Erase everything');
+    await pass(STEP_LIMIT_MS);
+    await press('Start');
+    for (let step = 0; step < 3; step += 1) await press('Continue');
+    await press('Turn on');
+    await pass(ASKING_SHOWN_MS);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+    expect(button('Turn on')).toBeDisabled();
+    const announced = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockImplementation(() => undefined)
+      .mockClear();
+    const said = () => announced.mock.calls.map(([text]) => text);
+    return { phone, answer, said };
+  }
+
+  it('goes back and says again that it waits', async () => {
+    const { phone, answer, said } = await onTheFilterStep();
+    await fireEvent.press(button('Back'));
+    await pass(0);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    expect(screen.queryByText('Turn on')).toBeNull();
+    await press('Continue');
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+    expect(button('Turn on')).toBeDisabled();
+    expect(said()).toEqual([]);
+
+    answer();
+    await pass(0);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    expect(said()).toEqual(['The filter is on.']);
+    expect(phone.dialogs).toBe(1);
+  });
+
+  // Apple shows no dialog to a person who gave the access before the erase.
+  it.each([
+    ['yes with no dialog', 'on the next step', { access: 'given' }, 0],
+    ['yes', 'on the next step', { answers: 'allow' }, 1],
+    ['no', 'on the next step', { answers: 'close' }, 1],
+    ['yes with no dialog', 'at home', { access: 'given' }, 0],
+    ['yes', 'at home', { answers: 'allow' }, 1],
+    ['no', 'at home', { answers: 'close' }, 1],
+  ] as const)(
+    'leaves the filter off after "Not now" and a late %s %s, and moves and says nothing',
+    async (_, where, set, dialogs) => {
+      const { phone, answer, said } = await onTheFilterStep();
+      Object.assign(phone, set);
+      await press('Not now');
+      if (where === 'at home') await press("Let's go");
+      const shown = where === 'at home' ? '/' : '/onboarding';
+      expect(screen).toHavePathname(shown);
+
+      answer();
+      await pass(CERTAIN_MS);
+      expect(screen).toHavePathname(shown);
+      if (where !== 'at home') await press("Let's go");
+      expect(screen).toHavePathname('/');
+      expect(chip()).toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(said()).toEqual([]);
+
+      expect(phone.policy).toBe('none');
+      expect(phone.dialogs).toBe(dialogs);
+      await act(async () => router.push('/filter'));
+      await pass(CERTAIN_MS);
+      expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+      expect(await savedChoice(phone)).toBeNull();
+    },
+  );
+
+  it.each(['the step', 'the filter screen'] as const)(
+    'turns on after "Not now" when the person asks again from %s before the answer',
+    async (where) => {
+      const { phone, answer } = await onTheFilterStep();
+      await press('Not now');
+      if (where === 'the step') {
+        await fireEvent.press(button('Back'));
+        await pass(0);
+      } else {
+        await press("Let's go");
+        await act(async () => router.push('/filter'));
+        await pass(0);
+        expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+        expect(theSwitch()).toBeEnabled();
+      }
+      expect(screen.queryByText(ASKED)).toBeNull();
+      if (where === 'the step') await press('Turn on');
+      else await turnOnFromTheSwitch();
+      await pass(ASKING_SHOWN_MS);
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+      expect(phone.policy).toBe('none');
+
+      answer();
+      await pass(0);
+      expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+      expect(phone.dialogs).toBe(1);
+      expect(phone.calls.filter((call) => call === 'turnOn')).toHaveLength(1);
+      expect(await savedChoice(phone)).toBe('on');
+    },
+  );
+
+  it('is over with flust: the next launch goes on where the person was, with the filter off', async () => {
+    const { phone } = await onTheFilterStep();
+    await press('Not now');
+    await relaunch(phone, 0, '/');
+    expect(screen.getByText("Let's go")).toBeOnTheScreen();
+    await press("Let's go");
+    await act(async () => router.push('/filter'));
+    await pass(CERTAIN_MS);
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+    expect(screen.queryByText(ASKED)).toBeNull();
   });
 });
 

@@ -2,7 +2,7 @@ import { createScreenTimeBridge, type NativeScreenTime } from '@/data/screen-tim
 import { SCREEN_TIME_FAILURES } from '@/domain/screen-time';
 import { err, ok } from '@/domain/result';
 import { STEP_LIMIT_MS } from '@/lib/erase-steps';
-import { createFakeScreenTime, screenTimeError } from '@test/fakes/fake-screen-time';
+import { createFakeScreenTime, hold, screenTimeError } from '@test/fakes/fake-screen-time';
 
 function setUp(changes: Partial<NativeScreenTime> = {}) {
   const { phone, native } = createFakeScreenTime({ authorization: 'approved' });
@@ -107,5 +107,50 @@ describe('the calls to Screen Time', () => {
     await jest.advanceTimersByTimeAsync(20 * STEP_LIMIT_MS);
     settle('approved');
     expect(await asked).toEqual(ok('approved'));
+  });
+
+  it('keep their order while a request waits for its answer, and do not wait for it', async () => {
+    const { bridge, phone } = setUp();
+    const answer = hold(phone, 'requestAuthorization');
+    const asked = bridge.request();
+    await jest.advanceTimersByTimeAsync(0);
+    const others = [bridge.turnOn(), bridge.read(), bridge.turnOff()];
+    await jest.advanceTimersByTimeAsync(0);
+    expect(await Promise.all(others)).toEqual([
+      ok(undefined),
+      { authorization: 'approved', policy: 'current' },
+      ok(undefined),
+    ]);
+    expect(phone.calls).toEqual(['requestAuthorization', 'turnOn', 'getState', 'turnOff']);
+
+    answer();
+    expect(await asked).toEqual(ok('approved'));
+  });
+
+  it('go before a request asked after them', async () => {
+    const { bridge, phone } = setUp();
+    const release = hold(phone, 'turnOff');
+    const off = bridge.turnOff();
+    const asked = bridge.request();
+    await jest.advanceTimersByTimeAsync(0);
+    expect(phone.calls).toEqual(['turnOff']);
+
+    release();
+    await Promise.all([off, asked]);
+    expect(phone.calls).toEqual(['turnOff', 'requestAuthorization']);
+  });
+
+  it('give one answer to the requests asked before it, then ask again', async () => {
+    const { bridge, phone } = setUp();
+    Object.assign(phone, { access: 'never', answers: 'close' });
+    const answer = hold(phone, 'requestAuthorization');
+    const asked = [bridge.request(), bridge.request()];
+    await jest.advanceTimersByTimeAsync(0);
+    answer();
+    expect(await Promise.all(asked)).toEqual([err('canceled'), err('canceled')]);
+    expect(phone.dialogs).toBe(1);
+
+    await bridge.request();
+    expect(phone.dialogs).toBe(2);
   });
 });

@@ -44,6 +44,11 @@ export type AppFilter = {
   start(): () => void;
   // 'canceled' while another one is under way.
   enable(options: EnableOptions): Promise<AppEnableOutcome>;
+  // The person no longer wants what they asked for, while it waits for the system's answer. Nothing
+  // is applied when that answer comes, whatever it is. False, and the wish stays, during the first
+  // second, before flust says that it waits, and once the answer has come and is being applied: the
+  // filter then says how it ended. Android has nothing to take back.
+  withdraw(): boolean;
   // Applies a confirmed request.
   weaken(kind: FilterRequestKind): Promise<WeakenOutcome>;
   // For a request that was confirmed and that flust could not confirm it applied: asks for the
@@ -61,6 +66,7 @@ export function createVpnFilter(bridge: FilterBridge): AppFilter {
     checkAgain: () => undefined,
     start: () => () => undefined,
     enable: ({ youtubeStrict, disclosed }) => enableFilter(bridge, youtubeStrict, disclosed),
+    withdraw: () => true,
     weaken: async (kind) => ((await applyWeakening(bridge, kind)) ? 'off' : 'kept'),
     finishTurningOff: async () => null,
   };

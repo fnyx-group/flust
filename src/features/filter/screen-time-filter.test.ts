@@ -12,6 +12,9 @@ import {
   DOUBT_READS,
   DOUBT_STEP_MS,
 } from '@/features/filter/screen-time-filter';
+import type { AppActivity } from '@/features/clock/minute-clock';
+import { createLockController } from '@/features/lock/lock-controller';
+import { UNANSWERED_MS, whenUnanswered } from '@/features/lock/unanswered';
 import { STEP_LIMIT_MS } from '@/lib/erase-steps';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeScreenTime, hold } from '@test/fakes/fake-screen-time';
@@ -41,12 +44,10 @@ function createPhone(state: Partial<ScreenTimeState> = {}, saved: SavedChoice = 
     },
   };
 
-  // One run of flust.
-  function launch() {
+  // One run of flust, or one journey of the same run when it is given the bridge.
+  function launch(bridge = createScreenTimeBridge(native)) {
     const shown: string[] = [];
     const steps: string[] = [];
-    // The one that an erase clears the store through as well.
-    const bridge = createScreenTimeBridge(native);
     const filter = createScreenTimeFilter({
       bridge,
       repository,
@@ -63,6 +64,7 @@ function createPhone(state: Partial<ScreenTimeState> = {}, saved: SavedChoice = 
     const enable = (disclosed = true) =>
       filter.enable({ youtubeStrict: false, disclosed, systemScreen: (task) => task() });
     const finish = () => filter.finishTurningOff((task) => task());
+    // An erase clears the store through the same bridge.
     return { bridge, filter, view, shown, steps, stop, enable, finish };
   }
 
@@ -829,40 +831,279 @@ describe('turning on', () => {
     expect(database.saved).toBe('on');
   });
 
-  // Everything is erased while the system's dialog is still open.
-  it.each([
-    ['before', 0, true],
-    ['after', STEP_LIMIT_MS + 1, false],
-  ])(
-    'turns nothing on, and reads nothing, when the answer comes %s the limit of the erase',
-    async (_, waited, cleared) => {
+  describe('when the person takes the wish back before the answer', () => {
+    async function waiting(state: Partial<ScreenTimeState> = {}) {
+      const { phone, database, launch } = createPhone(state);
+      const run = launch();
+      await pass(CERTAIN_MS);
+      const answer = hold(phone, 'requestAuthorization');
+      const outcome = run.enable();
+      await pass(ASKING_SHOWN_MS);
+      expect(run.filter.progress()).toBe('waiting');
+      const count = (name: string) => phone.calls.filter((call) => call === name).length;
+      return { ...run, phone, database, answer, outcome, count };
+    }
+
+    it.each([
+      ['given with no dialog', { access: 'given' }, 0],
+      ['given in a dialog that shows later', { answers: 'allow' }, 1],
+      ['refused', { answers: 'close' }, 1],
+    ] as const)('stays off when the access is %s', async (_, set, dialogs) => {
+      const { phone, database, filter, view, shown, answer, outcome } = await waiting();
+      Object.assign(phone, set);
+      expect(filter.withdraw()).toBe(true);
+      // At once: the switch can be used, although Apple's request still runs.
+      expect(await outcome).toBe('canceled');
+      expect(filter.progress()).toBe('idle');
+      shown.length = 0;
+
+      answer();
+      await pass(CERTAIN_MS);
+      expect(shown).toEqual([]);
+      filter.check();
+      await pass(CERTAIN_MS);
+      expect(view()).toBe('off');
+      expect(phone.dialogs).toBe(dialogs);
+      expect(phone.calls).not.toContain('turnOn');
+      expect(phone.policy).toBe('none');
+      expect(database.saved).toBeNull();
+    });
+
+    it('turns on once for a new wish, which shares the answer', async () => {
+      const { phone, database, filter, enable, answer, outcome, count } = await waiting();
+      filter.withdraw();
+      expect(await outcome).toBe('canceled');
+      const again = enable();
+      await pass(ASKING_SHOWN_MS);
+      expect(filter.progress()).toBe('waiting');
+
+      answer();
+      expect(await again).toBe('started');
+      expect(filter.progress()).toBe('idle');
+      await pass(CERTAIN_MS);
+      expect([count('requestAuthorization'), count('turnOn'), phone.dialogs]).toEqual([1, 1, 1]);
+      expect(database.saved).toBe('on');
+    });
+
+    it('stays off when the new wish is taken back too', async () => {
+      const { phone, filter, enable, answer } = await waiting();
+      filter.withdraw();
+      await pass(0);
+      const again = enable();
+      await pass(ASKING_SHOWN_MS);
+      expect(filter.withdraw()).toBe(true);
+      expect(await again).toBe('canceled');
+      answer();
+      await pass(CERTAIN_MS);
+      expect(phone.calls).not.toContain('turnOn');
+    });
+
+    it('stays off when the answer comes at the same instant', async () => {
+      const { phone, filter, answer, outcome } = await waiting();
+      answer();
+      expect(filter.withdraw()).toBe(true);
+      expect(await outcome).toBe('canceled');
+      await pass(CERTAIN_MS);
+      expect(phone.policy).toBe('none');
+    });
+
+    // A tap cannot come between these steps: only the promise is checked, whatever their order.
+    it('does what it said at every step after the answer', async () => {
+      const said = new Set<boolean>();
+      for (let steps = 0; steps < 40; steps += 1) {
+        const { phone, filter, answer, outcome } = await waiting();
+        const applied = hold(phone, 'turnOn');
+        answer();
+        for (let step = 0; step < steps; step += 1) await Promise.resolve();
+        const off = filter.withdraw();
+        said.add(off);
+        applied();
+        const ended = [steps, await outcome, phone.policy];
+        expect(ended).toEqual(off ? [steps, 'canceled', 'none'] : [steps, 'started', 'current']);
+      }
+      expect(said).toEqual(new Set([true, false]));
+    });
+
+    it('is refused during the first second, and the wish stays', async () => {
+      const { phone, launch } = createPhone();
+      const { filter, enable } = launch();
+      await pass(0);
+      const answer = hold(phone, 'requestAuthorization');
+      const outcome = enable();
+      await pass(ASKING_SHOWN_MS - 1);
+      expect(phone.calls).toContain('requestAuthorization');
+      expect(filter.withdraw()).toBe(false);
+      await pass(1);
+      expect(filter.progress()).toBe('waiting');
+      answer();
+      expect(await outcome).toBe('started');
+    });
+
+    describe('with the app lock on', () => {
+      // The dialog may still show: leaving flust for it is not a departure.
+      async function takenBack() {
+        const { phone, launch } = createPhone();
+        const { filter } = launch();
+        await pass(0);
+        let go: (activity: AppActivity) => void = () => undefined;
+        const lock = createLockController(
+          { settings: { enabled: true, delay: 0 }, locked: false },
+          {
+            now: Date.now,
+            monotonicNow: Date.now,
+            watchActivity: (listener) => {
+              go = listener;
+              return () => undefined;
+            },
+          },
+          whenUnanswered,
+        );
+        lock.start();
+        const answer = hold(phone, 'requestAuthorization');
+        const outcome = filter.enable({
+          youtubeStrict: false,
+          disclosed: true,
+          systemScreen: (task) => lock.withSystemScreen(task),
+        });
+        await pass(ASKING_SHOWN_MS);
+        expect(filter.withdraw()).toBe(true);
+        expect(await outcome).toBe('canceled');
+        // Whether flust is covered when it is left, then in front and open again.
+        const covers = () => {
+          go('background');
+          const covered = lock.status() === 'covered';
+          go('foreground');
+          lock.unlock();
+          return covered;
+        };
+        return { lock, answer, covers };
+      }
+
+      it('still counts as a system screen until Apple answers', async () => {
+        const { answer, covers } = await takenBack();
+        expect(covers()).toBe(false);
+        answer();
+        await pass(0);
+        expect(covers()).toBe(true);
+      });
+
+      it('stops counting after a while in front, and only once', async () => {
+        const { lock, answer, covers } = await takenBack();
+        await pass(UNANSWERED_MS - ASKING_SHOWN_MS - 1);
+        expect(covers()).toBe(false);
+        await pass(1);
+        expect(covers()).toBe(true);
+        answer();
+        await pass(0);
+        void lock.withSystemScreen(() => new Promise<never>(() => undefined));
+        expect(covers()).toBe(false);
+      });
+    });
+
+    it('says that it is too late once the answer is being applied, and turns on', async () => {
+      const { phone, database, filter, answer, outcome } = await waiting();
+      phone.requestSettlesAfter = DOUBT_STEP_MS;
+      const applied = hold(phone, 'turnOn');
+      answer();
+      await pass(0);
+      expect(filter.withdraw()).toBe(false);
+      await pass(DOUBT_STEP_MS);
+      expect(phone.calls).toContain('turnOn');
+      expect(filter.withdraw()).toBe(false);
+      applied();
+      expect(await outcome).toBe('started');
+      expect(filter.withdraw()).toBe(true);
+      expect(database.saved).toBe('on');
+    });
+
+    // It was there before the wish: turning it off takes the wait, as at any other time.
+    it('does not hide a filter that an erase left, once the access is given', async () => {
+      const { phone, filter, view, answer } = await waiting({
+        authorization: 'not-determined',
+        policy: 'current',
+      });
+      filter.withdraw();
+      answer();
+      await pass(0);
+      filter.check();
+      await pass(CERTAIN_MS);
+      expect(phone.calls).not.toContain('turnOn');
+      expect(view()).toBe('on');
+    });
+  });
+
+  describe('when everything is erased before the answer', () => {
+    // The same process, so the next journey has the same bridge.
+    async function eraseWhileAsking() {
       const { phone, database, launch } = createPhone();
       const { bridge, shown, stop, enable } = launch();
       await pass(0);
-      const release = hold(phone, 'requestAuthorization');
+      const answer = hold(phone, 'requestAuthorization');
       const outcome = enable();
       await pass(0);
       stop();
-      const erase = bridge.turnOff();
-      await pass(waited);
-      phone.calls.length = 0;
       shown.length = 0;
+      const erased = await bridge.turnOff();
+      return { phone, database, launch, bridge, shown, outcome, answer, erased };
+    }
 
-      release();
+    it('clears the store without waiting for it', async () => {
+      const { phone, erased } = await eraseWhileAsking();
+      expect(erased).toEqual(ok(undefined));
+      expect(phone.calls.slice(-2)).toEqual(['requestAuthorization', 'turnOff']);
+    });
+
+    it('turns nothing on in the next journey when the access is given late', async () => {
+      const { phone, database, launch, bridge, shown, outcome, answer } = await eraseWhileAsking();
+      const next = launch(bridge);
+      await pass(CERTAIN_MS);
+      expect(next.view()).toBe('off');
+      phone.calls.length = 0;
+
+      answer();
       expect(await outcome).toBe('canceled');
-      expect((await erase).ok).toBe(cleared);
       await pass(CERTAIN_MS);
       expect(phone.authorization).toBe('approved');
-      expect(phone.calls).toEqual(cleared ? ['turnOff'] : []);
+      expect(phone.calls).toEqual([]);
       expect(phone.policy).toBe('none');
       expect(shown).toEqual([]);
 
-      const next = launch();
+      next.filter.check();
       await pass(CERTAIN_MS);
       expect(next.view()).toBe('off');
       expect(database.saved).toBeNull();
-    },
-  );
+    });
+
+    it('turns on in the next journey, if asked there too, with the same answer', async () => {
+      const { phone, database, launch, bridge, outcome, answer } = await eraseWhileAsking();
+      const next = launch(bridge);
+      const again = next.enable();
+      await pass(CERTAIN_MS);
+      expect(next.filter.progress()).toBe('waiting');
+      expect(phone.policy).toBe('none');
+
+      answer();
+      expect(await outcome).toBe('canceled');
+      expect(await again).toBe('started');
+      expect(phone.dialogs).toBe(1);
+      expect(database.saved).toBe('on');
+    });
+
+    // No journey asks for the access without a tap.
+    it('shows no other dialog after a refusal, even when the next journey is erased too', async () => {
+      const { phone, launch, bridge, answer } = await eraseWhileAsking();
+      const next = launch(bridge);
+      const again = next.enable();
+      await pass(0);
+      next.stop();
+      phone.answers = 'close';
+
+      answer();
+      expect(await again).toBe('canceled');
+      await pass(CERTAIN_MS);
+      expect(phone.dialogs).toBe(1);
+    });
+  });
 
   it('asks for nothing when everything is erased before its turn', async () => {
     const { phone, launch } = createPhone();

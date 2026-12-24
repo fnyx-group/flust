@@ -46,6 +46,7 @@ describe('the Android filter behind the shared screens', () => {
     filter.check();
     filter.checkAgain();
     expect(await filter.finishTurningOff((task) => task())).toBeNull();
+    expect(filter.withdraw()).toBe(true);
     expect(filter.progress()).toBe('idle');
     for (const call of Object.values(bridge)) expect(call).not.toHaveBeenCalled();
   });

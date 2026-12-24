@@ -22,6 +22,7 @@ const mockPhone = {
   consent: false,
   running: false,
   youtubeStrict: false,
+  consenting: async () => undefined as unknown,
   calls: [] as string[],
   startedStrict: [] as boolean[],
   statusReads: 0,
@@ -51,6 +52,7 @@ jest.mock('expo', () => {
     },
     requestConsent: async () => {
       mockPhone.calls.push('consent');
+      await mockPhone.consenting();
       mockPhone.consent = true;
       return true;
     },
@@ -128,7 +130,10 @@ async function open(
 const settle = () => act(async () => jest.advanceTimersByTimeAsync(0));
 
 beforeEach(() => jest.useFakeTimers());
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  mockPhone.consenting = async () => undefined;
+  jest.useRealTimers();
+});
 
 it('shows both switches and what only Android has, and nothing of the iPhone', async () => {
   await open('filter');
@@ -168,6 +173,22 @@ it.each([true, false])('keeps Strict YouTube as it was, %s, in the start', async
   await fireEvent.press(screen.getByText('Accept and turn on'));
   await settle();
   expect(mockPhone.startedStrict).toEqual([strict]);
+});
+
+it("keeps the person on the onboarding step until Android's dialog is answered", async () => {
+  let answer: (value?: unknown) => void = () => undefined;
+  mockPhone.consenting = () => new Promise((resolve) => void (answer = resolve));
+  await open('onboarding');
+  await fireEvent.press(screen.getByText('Accept and turn on'));
+  await act(async () => jest.advanceTimersByTimeAsync(60_000));
+  for (const name of ['Accept and turn on', 'Not now', 'Back']) {
+    expect(screen.getByRole('button', { name })).toBeDisabled();
+  }
+
+  answer();
+  await settle();
+  expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Back' })).toBeEnabled();
 });
 
 // Each one is a native call: as many as before the iPhone had a filter.
