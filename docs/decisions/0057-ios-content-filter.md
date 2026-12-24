@@ -250,7 +250,20 @@ The Maestro flows run the production Release build, signed to run locally with t
 - Once approved, the store takes the policy and gives it back at once, equal to the one written, so turning on does not fail with `not-applied`.
 - After a relaunch, without a new request, the access reads as approved and the policy is still there: the settings say "On", not "To check". It was so when the settings were first opened, less than 30 seconds after the start.
 - Erasing everything clears the store, and it reads back as empty at once.
-- The first dialog of a new simulator took about 20 seconds to come. flust shows nothing meanwhile: the switch reads as off. Whether an iPhone can be that slow is to be seen.
+- The first dialog of a new simulator took about 20 seconds to come. flust now says that it waits for the answer ([update below](#update-2026-12-24-a-request-that-takes-long)). Whether an iPhone can be that slow is to be seen.
 - After the access was given, a new install of flust in the same simulator turned the filter on with no dialog, once. In a later install the dialog came back.
 
 A simulator does not settle what is open for an iPhone. It keeps its own Screen Time, says nothing of an Apple Account or of a removal in Settings, and no site was opened. The list above stays to be checked on an iPhone.
+
+## Update, 2026-12-24: a request that takes long
+
+Until now, flust showed nothing between the tap and Apple's dialog. The switch read as off and could not be used, which looked broken when the dialog took 20 seconds to come.
+
+- When the request has had no answer for one second, flust says "flust asked for access to Screen Time and is waiting for the answer." It goes with the answer, whatever it is. An answer within the second shows nothing more than before.
+- flust does not know whether Apple's dialog is on its way or already there. The sentence is true in both cases, gives no duration, and says nothing of the filter, whose state stays as it reads. The request still has no time limit.
+- It is the same for every request: the switch, "Turn the filter back on", "Check access", also after a turning off, and the step of the onboarding. A turning off that is confirmed asks for nothing, and each of its calls is given up after 3 seconds, so it does not have this wait.
+- The filter holds the request, not the screen that made it. A screen left and opened again before the answer, or another one, shows the sentence too, at once if the second has passed. Until the end, the switch and the buttons that turn the filter on or check the access cannot be used, and no second request waits behind the first. If it fails after the screen was left, the next screen shows the state of the filter, but not what to do about the failure: the person tries again to read it.
+- In the filter screen, it shows under the switch, so that neither the switch nor the buttons above it move. In the onboarding, it takes the place of the line under the card, and the content scrolls to it: the buttons do not move, and large text cannot push them off the screen. The filter screen does not scroll by itself, which would move the switch and the buttons: with very large text on a small iPhone, the sentence may be below what shows.
+- It never shows with a message about a failure. One left by an earlier try to turn the filter off is hidden for as long as the request is under way.
+- VoiceOver reads it once, after what it is already saying, and not again on a screen opened later. If the dialog is there by then, the sentence may be read over it. Whether that gets in the way is to be heard on an iPhone.
+- Android does not have it. flust first calls `VpnService.prepare`, which answers at once, then opens the VPN dialog itself. That comes from reading the code: the time it takes was not measured.

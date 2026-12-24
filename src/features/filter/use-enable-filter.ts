@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -24,6 +24,9 @@ export function useEnableFilter(onChange: () => void) {
   const [disclosing, setDisclosing] = useState(false);
   const [notice, setNotice] = useState<EnableProblem | null>(null);
   const [busy, setBusy] = useState(false);
+  // Also of a request that this screen did not make, or made before it was left.
+  const progress = useSyncExternalStore(watchFilterStatus, filter.progress);
+  const awaitingAnswer = progress === 'waiting';
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const running = useRef(false);
   const mounted = useRef(false);
@@ -48,7 +51,11 @@ export function useEnableFilter(onChange: () => void) {
   }, [filter]);
 
   // Android reads the notice through its live region; iOS has none.
-  useAnnounceChange(notice ?? 'none', notice === null ? '' : enableProblemText(t, notice));
+  const waitText = awaitingAnswer ? t('filter.screenTime.asked') : '';
+  useAnnounceChange(
+    notice ?? (awaitingAnswer ? 'asked' : 'none'),
+    notice === null ? waitText : enableProblemText(t, notice),
+  );
 
   function stopWaiting(): boolean {
     if (waiting.current === null) return false;
@@ -96,7 +103,11 @@ export function useEnableFilter(onChange: () => void) {
   }
 
   return {
-    busy,
+    busy: busy || progress !== 'idle',
+    // The access to Screen Time is being asked for, on iOS.
+    underWay: progress !== 'idle',
+    // It was asked for a moment ago, with no answer yet.
+    awaitingAnswer,
     notice,
     disclosing,
     enable: (youtubeStrict: boolean) => run(youtubeStrict, false),

@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { BackHandler, StyleSheet, Text, View } from 'react-native';
+import { useEffect, type ReactNode, type RefObject } from 'react';
+import { BackHandler, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { StepProgress } from '@/domain/onboarding';
@@ -23,6 +23,7 @@ type StepLayoutProps = {
   // Set while the answers are being saved, so that going back cannot race the final save.
   backDisabled?: boolean;
   footer?: ReactNode;
+  scrollRef?: RefObject<ScrollViewInstance | null>;
 };
 
 export function StepLayout({
@@ -34,6 +35,7 @@ export function StepLayout({
   onBack,
   backDisabled = false,
   footer,
+  scrollRef,
 }: StepLayoutProps) {
   const { t } = useTranslation();
 
@@ -46,6 +48,7 @@ export function StepLayout({
 
   return (
     <KeyboardScreen
+      scrollRef={scrollRef}
       contentContainerStyle={styles.content}
       header={
         <View style={styles.header}>

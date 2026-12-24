@@ -1244,6 +1244,7 @@
       "privacy": "flust n'envoie rien. Le filtre pour adultes est celui d'Apple et fonctionne selon les conditions d'Apple.",
       "dialog": "L'iPhone peut ensuite te demander de donner à flust l'accès à Temps d'écran.",
       "accept": "Activer",
+      "asked": "flust a demandé l'accès à Temps d'écran et attend la réponse.",
       "limits": "Il n'impose pas SafeSearch. Les apps qui n'utilisent pas le moteur de Safari ne sont peut-être pas couvertes, et certains sites peuvent encore passer.",
       "removal": "Le retirer dans Réglages ne demande aucune attente, et flust ne peut pas le voir avant sa prochaine ouverture.",
       "on": "Le filtre est activé.",

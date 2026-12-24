@@ -11,13 +11,20 @@ import {
   type ScreenTimeProblem,
   type ScreenTimeView,
 } from '@/domain/screen-time';
-import type { AppFilter, EnableOptions, WeakenOutcome } from '@/features/filter/app-filter';
+import type {
+  AppFilter,
+  EnableOptions,
+  FilterProgress,
+  WeakenOutcome,
+} from '@/features/filter/app-filter';
 
 type ScreenTimeFilterDeps = {
   bridge: ScreenTimeBridge;
   repository: Pick<FilterRepository, 'loadWanted' | 'saveWanted' | 'clearWanted'>;
   // Told each time the view may have changed.
   onChange: () => void;
+  // Told each time the progress has changed, even once stopped.
+  onProgress: () => void;
 };
 
 // What a reading found. `adopts`: a filter in the store that the database does not want yet.
@@ -27,6 +34,8 @@ type Found = { readonly view: ScreenTimeView; readonly adopts: boolean };
 // this far apart, before flust says so: the authorization may settle late after a launch.
 export const DOUBT_READS = 3;
 export const DOUBT_STEP_MS = 1000;
+// How long the access is asked for before flust says so: nothing flashes when Apple answers at once.
+export const ASKING_SHOWN_MS = 1000;
 
 // The iPhone filter (docs/decisions/0057-ios-content-filter.md). Apple's store says what it holds,
 // and the database whether the filter should be on, so that one removed in the Settings shows as
@@ -50,6 +59,7 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
   // Each task is whole before the next: a check between the two steps of turning off would take the
   // filter still there for one that is wanted.
   let last: Promise<unknown> = Promise.resolve();
+  let progress: FilterProgress = 'idle';
   let justTurnedOff = false;
   let nextCheck: Promise<void> | null = null;
   let doubt: { left: number; timer: ReturnType<typeof setTimeout> | null } | null = null;
@@ -58,6 +68,22 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
     const result = last.then(task);
     last = result.catch(() => undefined);
     return result;
+  }
+
+  function setProgress(next: FilterProgress) {
+    if (next === progress) return;
+    progress = next;
+    deps.onProgress();
+  }
+
+  // One request at a time: a second one would wait behind the dialog, then ask again.
+  async function alone<T>(task: () => Promise<T>): Promise<T> {
+    setProgress('working');
+    try {
+      return await inTurn(task);
+    } finally {
+      setProgress('idle');
+    }
   }
 
   // Null once stopped: the database is closed, or about to be.
@@ -95,7 +121,9 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
   async function ask(
     systemScreen: EnableOptions['systemScreen'],
   ): Promise<Result<ScreenTimeAuthorization, ScreenTimeFailure> | null> {
-    let answer = await systemScreen(() => bridge.request());
+    const long = setTimeout(() => setProgress('waiting'), ASKING_SHOWN_MS);
+    let answer = await systemScreen(() => bridge.request()).finally(() => clearTimeout(long));
+    setProgress('working');
     for (let left = DOUBT_READS; left > 0; left -= 1) {
       if (stopped || !answer.ok || isSettled(answer.value)) break;
       await new Promise((resolve) => setTimeout(resolve, DOUBT_STEP_MS));
@@ -155,6 +183,7 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
 
   return {
     status: () => ({ available: true, screenTime: view }),
+    progress: () => progress,
     check,
     checkAgain() {
       if (stopped) return;
@@ -171,7 +200,8 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
     },
     async enable({ disclosed, systemScreen }) {
       if (!disclosed) return 'needs-disclosure';
-      return inTurn(async () => {
+      if (progress !== 'idle') return 'canceled';
+      return alone(async () => {
         if (stopped) return 'canceled';
         // The request has no limit, so it is made only once Screen Time answers.
         const answers = (await bridge.read()) !== null;
@@ -233,9 +263,9 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
       });
     },
     async finishTurningOff(systemScreen) {
-      if (stopped || view.state !== 'unconfirmed-off') return null;
+      if (stopped || progress !== 'idle' || view.state !== 'unconfirmed-off') return null;
       show({ state: 'checking' });
-      return inTurn(async () => {
+      return alone(async () => {
         let problem: ScreenTimeProblem | null = null;
         // Read again: a check that ran meanwhile may have found the filter on, and it then takes
         // the wait.
