@@ -37,6 +37,10 @@ iOS builds run on EAS, with the profiles in `eas.json`. EAS refuses Android, whi
 | `preview`     | `production`  | `flust`     | `org.fnyxgroup.flust`     | internal     |
 | `production`  | `production`  | `flust`     | `org.fnyxgroup.flust`     | store        |
 
+Each profile names the exact Node version that EAS installs, of the major version in `.node-version`: without it, EAS uses its own, which `pnpm install` can refuse. Raise it with `.node-version`, and for the security releases of Node.
+
+`requireCommit` makes EAS upload the files of the last commit only, and ask to commit any change first. Without it, EAS uploads the whole folder except what `.gitignore` names, so also local files that are in no commit.
+
 `app.config.ts` reads `APP_VARIANT` on top of `app.json`. The development build has its own identifier, so it installs next to the store app. Without `APP_VARIANT`, the config is production.
 
 On iOS, the `development` and `preview` profiles sign ad hoc, so both identifiers need the Family Controls (Distribution) entitlement. Read [iPhone entitlement](release.md#iphone-entitlement) before any iOS build on EAS.
