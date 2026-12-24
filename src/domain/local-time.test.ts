@@ -178,8 +178,9 @@ describe('localToUtc', () => {
     it('moves every skipped wall time forward by the length of the gap', () => {
       const zonesWithGaps = { paris, newYork, sydney, lordHowe, santiago, havana };
       for (const offsetAt of Object.values(zonesWithGaps)) {
-        const gaps = forwardTransitions(offsetAt, Date.UTC(2024, 0, 1), Date.UTC(2029, 0, 1));
-        expect(gaps.length).toBeGreaterThanOrEqual(5);
+        // Past years only: a country can still change its next ones, as Cuba did for 2027.
+        const gaps = forwardTransitions(offsetAt, Date.UTC(2020, 0, 1), Date.UTC(2025, 0, 1));
+        expect(gaps).toHaveLength(5);
         for (const { at, before, after } of gaps) {
           const firstSkipped = at + before * MS_PER_MINUTE;
           const end = at + after * MS_PER_MINUTE;
