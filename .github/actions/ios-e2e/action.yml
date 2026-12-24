@@ -1,0 +1,91 @@
+name: iOS end-to-end flows
+description: >
+  The Maestro flows on an iPhone simulator, through scripts/e2e-ios.sh, against the production
+  Release build of the ios-build job, signed to run locally so that the simulator gives it a
+  keychain. Expects the repository checked out on macOS. Uploads the logs and screenshots of the run
+  when it fails or is cancelled, as the ios-e2e-logs artifact: they hold test data only.
+
+runs:
+  using: composite
+  steps:
+    # The runner has little memory and disk speed to spare for a simulator
+    # (docs/decisions/0031-end-to-end-tests.md): Spotlight does not index what is built.
+    - name: Turn Spotlight off
+      shell: bash
+      run: sudo mdutil -a -i off
+
+    - shell: bash
+      run: echo "APP_VARIANT=production" >> "$GITHUB_ENV"
+
+    - uses: ./.github/actions/setup-js
+
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '17'
+
+    # The release of scripts/maestro.sh, checked against its hash before anything of it runs. Its
+    # crash reports have no setting: the servers it reports to are blocked, as on the maintainer's
+    # machine (docs/development/setup.md#end-to-end-tests).
+    - name: Install Maestro
+      shell: bash
+      run: |
+        source scripts/maestro.sh
+        printf '%s\n' '0.0.0.0 api.copilot.mobile.dev us.i.posthog.com' ':: api.copilot.mobile.dev us.i.posthog.com' |
+          sudo tee -a /etc/hosts > /dev/null
+        zip="$RUNNER_TEMP/maestro-$MAESTRO_VERSION.zip"
+        curl -fsSL --proto '=https' --retry 3 -o "$zip" "$MAESTRO_URL"
+        echo "$MAESTRO_SHA256  $zip" | shasum -a 256 --check --strict
+        unzip -q "$zip" -d "$RUNNER_TEMP/maestro-$MAESTRO_VERSION"
+        echo "$RUNNER_TEMP/maestro-$MAESTRO_VERSION/maestro/bin" >> "$GITHUB_PATH"
+
+    - shell: bash
+      run: pnpm expo prebuild --platform ios --clean --no-install
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/Library/Caches/CocoaPods
+        key: cocoapods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'modules/**/*.podspec') }}
+        restore-keys: cocoapods-${{ runner.os }}-
+
+    - name: pod install
+      shell: bash
+      working-directory: ios
+      run: pod install
+
+    # As the ios-build job, but signed to run locally, which needs no account: a simulator gives an
+    # unsigned app no keychain, where flust keeps the key of its database.
+    - name: xcodebuild
+      shell: bash
+      working-directory: ios
+      run: |
+        xcodebuild build -quiet \
+          -workspace flust.xcworkspace \
+          -scheme flust \
+          -configuration Release \
+          -sdk iphonesimulator \
+          -destination 'generic/platform=iOS Simulator' \
+          -derivedDataPath "$RUNNER_TEMP/derived-data" \
+          ARCHS=arm64 \
+          CODE_SIGN_IDENTITY=-
+
+    # The Podfile.lock of the build that is tested, as in ios-build. scripts/e2e-ios.sh checks the app
+    # itself with scripts/check-ios-release.sh.
+    - shell: bash
+      run: scripts/check-ios-pods.sh ios/Podfile.lock
+
+    - name: Flows
+      shell: bash
+      run: |
+        scripts/e2e-ios.sh \
+          --app "$RUNNER_TEMP/derived-data/Build/Products/Release-iphonesimulator/flust.app" \
+          --output "$RUNNER_TEMP/ios-e2e"
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # A job that reaches its time limit is cancelled, not failed.
+      if: failure() || cancelled()
+      with:
+        name: ios-e2e-logs
+        path: ${{ runner.temp }}/ios-e2e
+        if-no-files-found: ignore
+        retention-days: 3

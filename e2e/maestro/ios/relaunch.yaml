@@ -1,0 +1,24 @@
+# What a person writes is read back from the encrypted database by a new process.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Today's check-in.*
+- tapOn: 4 out of 5
+- tapOn: Light
+- tapOn: Save
+- assertVisible: Check-in done
+- tapOn: Journal
+- tapOn: Write a note
+- tapOn: What helped you today\?
+- inputText: a walk
+- tapOn: Save
+- assertVisible: .*a walk.*
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 30000
+- assertVisible: Check-in done
+- tapOn: Journal
+- assertVisible: .*a walk.*

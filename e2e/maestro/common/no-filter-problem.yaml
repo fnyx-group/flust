@@ -1,0 +1,8 @@
+# Saying no to Screen Time is a choice, not a failure: none of the messages that flust shows when the
+# filter could not turn on is there (enableProblemText in src/features/filter/labels.ts). flust shows
+# one with the same update that enables its button again, and keeps it until the next try, so a flow
+# waits for the button first. scripts/e2e-messages.test.ts checks that this pattern matches each of
+# them.
+appId: org.fnyxgroup.flust
+---
+- assertNotVisible: .*(has no passcode|valid Apple Account|connected to the internet|does not allow it|parental control app|Without access to Screen Time|could not turn on the filter|Without your consent|filter could not start).*

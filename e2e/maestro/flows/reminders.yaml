@@ -5,12 +5,23 @@ appId: org.fnyxgroup.flust
 - tapOn: Reminders, Off
 - tapOn: Evening check-in
 # The Android 13 notification permission dialog, by id since its text follows the device language.
-- tapOn:
-    id: com.android.permissioncontroller:id/permission_allow_button
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: com.android.permissioncontroller:id/permission_allow_button
+# The iOS one, in English on the simulator of scripts/e2e-ios.sh.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: .*flust.* Would Like to Send You Notifications
+      - tapOn: Allow
 - assertVisible: Reminder time, (9:00.PM|21:00)
-- back
+- runFlow: ../common/back.yaml
 - assertVisible: Reminders, (9:00.PM|21:00)
 - tapOn: Reminders, .*
 - tapOn: Evening check-in
-- back
+- runFlow: ../common/back.yaml
 - assertVisible: Reminders, Off

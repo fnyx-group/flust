@@ -1,0 +1,74 @@
+# The filter screen when the person says no: to flust's own notice, then to each of the two dialogs
+# of Screen Time, which are Apple's. Each time, the filter reads as off, the switch can be used again
+# and no message says that something failed. filter-on.yaml says yes.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Settings
+- tapOn: Filter, Off
+- assertVisible: The filter is off.
+# The screen's title is also "Filter": the switch is the one below the status.
+- tapOn:
+    text: Filter
+    checked: false
+    below: The filter is off.
+
+# Private browsing is announced before the button.
+- assertVisible: Before turning the filter on
+- assertVisible:
+    text: .*While it is on, private browsing is disabled in Safari\..*
+    above: Turn on
+- tapOn: Not now
+- assertNotVisible: Before turning the filter on
+- assertVisible: The filter is off.
+
+- tapOn:
+    text: Filter
+    checked: false
+    below: The filter is off.
+- tapOn: Turn on
+# The first of these dialogs takes the simulator about 20 seconds.
+- extendedWaitUntil:
+    visible: .*flust.* Would Like to Access Screen Time
+    timeout: 60000
+- tapOn: Don.t Allow
+- assertVisible: The filter is off.
+- assertVisible:
+    text: Filter
+    checked: false
+    enabled: true
+    below: The filter is off.
+- runFlow: ../common/no-filter-problem.yaml
+
+- tapOn:
+    text: Filter
+    checked: false
+    below: The filter is off.
+- tapOn: Turn on
+- extendedWaitUntil:
+    visible: .*flust.* Would Like to Access Screen Time
+    timeout: 60000
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Allow Access to Screen Time
+    timeout: 60000
+- tapOn: Don.t Allow
+- assertVisible: The filter is off.
+- assertVisible:
+    text: Filter
+    checked: false
+    enabled: true
+    below: The filter is off.
+- runFlow: ../common/no-filter-problem.yaml
+- tapOn: Back
+- assertVisible: Filter, Off
+
+# A new process reads Screen Time again.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 30000
+- tapOn: Settings
+- tapOn: Filter, Off
+- assertVisible: The filter is off.

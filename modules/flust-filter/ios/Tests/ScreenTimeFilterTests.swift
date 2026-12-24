@@ -5,9 +5,9 @@ import XCTest
 @testable import FlustFilter
 
 // The rules of the iPhone filter, over a stand-in for Screen Time and with Apple's own types for the
-// policy, the statuses and the errors. A simulator cannot show that the system grants the
-// authorization, keeps the policy or blocks a site: that is checked on an iPhone
-// (docs/development/testing.md#swift-on-ios).
+// policy, the statuses and the errors. These tests cannot show that the system grants
+// the authorization, keeps the policy or blocks a site: the flows of e2e/maestro/ios/ show the first
+// two on a simulator, and an iPhone the rest (docs/development/testing.md#swift-on-ios).
 final class ScreenTimeFilterTests: XCTestCase {
   private final class FakeAuthorization: ScreenTimeAuthorization {
     var current: FilterAuthorization

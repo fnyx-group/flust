@@ -1,0 +1,86 @@
+# The filter turned on with Apple's agreement: a simulator gives the access to Screen Time after
+# Face ID, enrolled by scripts/e2e-ios.sh, which passes FACE for common/face.js. The filter is read
+# back by a new process, waits 20 minutes before turning off, and goes with everything else. What it
+# blocks, and the access removed in Settings, are checked on an iPhone.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Settings
+- tapOn: Filter, Off
+# The screen's title is also "Filter": the switch is the one below the status.
+- tapOn:
+    text: Filter
+    checked: false
+    below: The filter is off.
+- tapOn: Turn on
+# Apple's two dialogs. The first one of a run takes the simulator about 20 seconds.
+- extendedWaitUntil:
+    visible: .*flust.* Would Like to Access Screen Time
+    timeout: 60000
+- tapOn: Continue
+- extendedWaitUntil:
+    visible: Allow Access to Screen Time
+    timeout: 60000
+- tapOn: Allow with Face ID
+- assertVisible: Face ID
+- runScript:
+    file: ../common/face.js
+    env:
+      ANSWER: match
+- assertVisible: .*flust.* Approved to Access Screen Time
+- tapOn: Done
+- extendedWaitUntil:
+    visible: The filter is on.
+    timeout: 30000
+
+# Turning it off waits, and the filter stays on meanwhile.
+- tapOn:
+    text: Filter
+    checked: true
+- assertVisible: The filter turns off in (20|19) min.
+- assertVisible: The filter is on.
+
+# A new process reads the filter from Screen Time and the request from storage.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 30000
+- tapOn: Settings
+- extendedWaitUntil:
+    visible: Filter, On
+    timeout: 15000
+- tapOn: Filter, On
+- assertVisible: The filter is on.
+- assertVisible: The filter turns off in (20|19|18) min.
+- tapOn: Cancel the request
+- assertNotVisible: The filter turns off.*
+- assertVisible: The filter is on.
+
+# Erasing everything turns it off with no wait.
+- tapOn: Back
+- scrollUntilVisible:
+    element: Erase everything
+- tapOn: Erase everything
+- assertVisible: If the filter is on, it is turned off too.
+- tapOn: Erase my data
+- assertVisible: Erase for good\?
+# The screen title reads the same, so the button is the one in the sheet.
+- tapOn:
+    text: Erase everything
+    below: Erase for good\?
+- extendedWaitUntil:
+    visible: '(Language|Langue).*'
+    timeout: 15000
+- tapOn: Start
+- tapOn: Continue
+- tapOn: Continue
+- tapOn: Continue
+- tapOn: Not now
+- tapOn: Let's go
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 10000
+- tapOn: Settings
+- tapOn: Filter, Off
+- assertVisible: The filter is off.

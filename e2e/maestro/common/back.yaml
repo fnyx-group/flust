@@ -1,0 +1,14 @@
+# Leaves a screen as each system does: Android's back, and the button of the screen on iOS, which has
+# no other that Maestro can press.
+appId: org.fnyxgroup.flust
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: Back

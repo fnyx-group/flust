@@ -2,11 +2,12 @@ name: Native builds
 
 # Production builds of both apps, checked like a release. The Android one runs on every pull request
 # that touches native code, the lists, the notices, the dependencies or the build itself; both run
-# by hand on the release commit, the iOS one with the Swift unit tests on a simulator, in a job of
-# their own. No build is uploaded: the APK is signed with the template's debug key. The iOS build
-# uploads the third-party notices it generates, a text file. See
-# docs/decisions/0037-ci-native-builds.md, 0043-third-party-licenses.md,
-# 0052-android-build-on-pull-requests.md and 0063-ios-unit-tests.md.
+# by hand on the release commit, the iOS one with the Swift unit tests and the end-to-end flows on a
+# simulator, each in a job of its own. No build is uploaded: the APK is signed with the template's
+# debug key. The iOS build uploads the third-party notices it generates, a text file, and the two
+# test jobs their logs when they fail. See docs/decisions/0037-ci-native-builds.md,
+# 0031-end-to-end-tests.md, 0043-third-party-licenses.md, 0052-android-build-on-pull-requests.md and
+# 0063-ios-unit-tests.md.
 on:
   pull_request:
     paths:
@@ -94,3 +95,20 @@ jobs:
           persist-credentials: false
 
       - uses: ./.github/actions/ios-test
+
+  # The Maestro flows on an iOS simulator, on the same dispatch as ios-build and next to it: the app it
+  # runs is signed locally, which the release build must not need. Never on a pull request, as
+  # ios-build.
+  ios-e2e:
+    name: ios-e2e
+    if: github.event_name == 'workflow_dispatch' && inputs.platform != 'android'
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/ios-e2e

@@ -1,6 +1,8 @@
 # The onboarding presents the filter with its disclosure in full before Android's VPN dialog, and
 # turns it on from there.
 appId: org.fnyxgroup.flust
+tags:
+  - android
 ---
 - launchApp:
     clearState: true

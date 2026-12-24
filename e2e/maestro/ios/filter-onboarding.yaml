@@ -1,0 +1,42 @@
+# The onboarding presents the filter with its notice in full before Apple's dialog. Refused there,
+# the step stays, its button can be used again, no message says that something failed, and the
+# journey starts with the filter off.
+appId: org.fnyxgroup.flust
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible: Start
+    timeout: 30000
+- tapOn: '(Language|Langue).*'
+- tapOn: English
+- tapOn: Start
+- tapOn: Continue
+- tapOn: Continue
+- tapOn: Continue
+- assertVisible: Apple's adult filter
+- assertVisible:
+    text: .*While it is on, private browsing is disabled in Safari\..*
+    above: Turn on
+- assertVisible: The iPhone may then ask you to give flust access to Screen Time.
+- tapOn: Turn on
+- extendedWaitUntil:
+    visible: .*flust.* Would Like to Access Screen Time
+    timeout: 60000
+- tapOn: Don.t Allow
+- assertVisible:
+    text: Turn on
+    enabled: true
+- runFlow: ../common/no-filter-problem.yaml
+# Shown before the request too: here, it says that the filter still reads as off.
+- assertVisible: You can turn it on in the settings.
+- tapOn: Not now
+- assertVisible: Last step
+- tapOn: Let's go
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 10000
+- tapOn: Settings
+- assertVisible: Filter, Off

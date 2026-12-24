@@ -2,7 +2,7 @@
 
 The checks before each store release, in order. A release that fails one is not submitted.
 
-1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, the iOS checks on a production build of that commit, its URL types and its third-party notices among them, and the Swift unit tests on an iOS simulator.
+1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, the iOS checks on a production build of that commit, its URL types and its third-party notices among them, and, on an iOS simulator, the Swift unit tests and the Maestro flows.
 2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`.
 3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)), under the rule of [iPhone entitlement](#iphone-entitlement).
 4. The Android bundle passes the release check, which `scripts/build-android-bundle.sh` runs:
@@ -39,7 +39,7 @@ To start one:
 
       gh workflow run native.yml --ref <branch> -f platform=android
 
-The jobs are `android-release`, `ios-build` and `ios-test`, the Swift unit tests on a simulator, which runs next to `ios-build` on every `ios` or `both` run ([Testing](testing.md#swift-on-ios), [0063](../decisions/0063-ios-unit-tests.md)). None is a required check: check the run before merging. A job that fails with "The job was not acquired by Runner" never started: run the workflow again. No build is uploaded: the builds are checked, then dropped. `ios-build` uploads only the iOS third-party notices it generates, as the `ios-licenses` artifact ([Local iOS build](#local-ios-build)).
+The jobs are `android-release`, `ios-build`, `ios-test`, the Swift unit tests on a simulator ([Testing](testing.md#swift-on-ios), [0063](../decisions/0063-ios-unit-tests.md)), and `ios-e2e`, the Maestro flows on a simulator ([Testing](testing.md#on-ios)). The three iOS jobs run next to each other on every `ios` or `both` run. A change to the iOS app or to a screen the flows cross is worth an `ios` run before it is merged. None is a required check: check the run before merging. A job that fails with "The job was not acquired by Runner" never started: run the workflow again. No build is uploaded: the builds are checked, then dropped. `ios-build` uploads only the iOS third-party notices it generates, as the `ios-licenses` artifact ([Local iOS build](#local-ios-build)). `ios-test` and `ios-e2e` upload their logs when they fail.
 
 ## iPhone entitlement
 
@@ -292,7 +292,9 @@ On a Mac with Xcode and CocoaPods, the same build as the `ios-build` job, which 
       -derivedDataPath build CODE_SIGNING_ALLOWED=NO SOURCEMAP_FILE="$PWD/build/main.jsbundle.map")
     scripts/check-ios-release.sh ios/build/Build/Products/Release-iphonesimulator/flust.app ios
 
-The script exits with 1 when the app registers a URL scheme, holds an extension or fails another of its checks, or when the project in `ios/` does not sign it with exactly the entitlement of `app.json`, and with 2 when it cannot read the build or the project.
+For the [Maestro flows](testing.md#on-ios), replace `CODE_SIGNING_ALLOWED=NO` with `CODE_SIGN_IDENTITY=-`, which signs the app to run locally and needs no Apple account. Without a signature, the simulator gives the app no keychain, and flust cannot keep the key of its database.
+
+The release check exits with 1 when the app registers a URL scheme, holds an extension or fails another of its checks, or when the project in `ios/` does not sign it with exactly the entitlement of `app.json`, and with 2 when it cannot read the build or the project.
 
 After a dependency change, regenerate the iOS notices of the Licenses screen from this build and commit `src/features/settings/third-party-licenses.ios.json`. The script reads `ios/Podfile.lock` and the source map that `SOURCEMAP_FILE` writes. It fails and says why when a dependency has no license text or a license not allowed, or when a pod that comes from no npm package is not in `licenses/ios.json`. `--check` compares instead of writing:
 

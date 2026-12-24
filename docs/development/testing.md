@@ -25,6 +25,7 @@ Three workflows run on pull requests and on `main`, and two more every week. Eac
   - `android-release`, for `android` or `both`: a production release APK and bundle, for the four ABIs and signed with the template's debug key, both checked with `scripts/check-android-release.sh`. It builds OpenSSL first, without a cache. The bundle's check builds its universal APK, checks it the same way, and checks the third-party notices against it ([0043](../decisions/0043-third-party-licenses.md), [0046](../decisions/0046-android-bundle-and-upload-key.md)).
   - `ios-build`, for `ios` or `both`: first the Swift of the backup format against its vectors, built and run on the Mac itself (`scripts/backup-ios-check.sh`, see [Network](#network)), then a production Release build for the simulator, without signing. `scripts/check-ios-pods.sh` checks its `Podfile.lock` for the development modules ([0044](../decisions/0044-production-modules.md)), `scripts/check-ios-release.sh` checks the built app and the entitlements of the prebuilt project ([0057](../decisions/0057-ios-content-filter.md)), and `scripts/update-ios-licenses.sh --check` checks the iOS third-party notices against its pods and the source map of its bundle, then the job uploads what the build ships as the `ios-licenses` artifact ([0043](../decisions/0043-third-party-licenses.md#update-2026-12-17-the-iphone)). It is the only place the Swift code of `modules/` compiles for the app before an EAS build.
   - `ios-test`, for `ios` or `both`, next to `ios-build`: the Swift unit tests of flust's pods on an iOS simulator, with `scripts/ios-unit-tests.sh` (see [Swift on iOS](#swift-on-ios), [0063](../decisions/0063-ios-unit-tests.md)). It uploads the logs of `xcodebuild` as the `ios-test-logs` artifact when it fails.
+  - `ios-e2e`, for `ios` or `both`, next to them: the Maestro flows on an iPhone simulator, on a production Release build of its own, with `scripts/e2e-ios.sh` (see [On iOS](#on-ios), [0031](../decisions/0031-end-to-end-tests.md#update-2026-12-23-the-flows-on-ios-in-ci)). It uploads the logs, screenshots and screen hierarchies of a run that fails as the `ios-e2e-logs` artifact, kept 3 days: they hold the flows' test data only.
 - `openssl.yml`, every week: fails when OpenSSL 3.5 has a newer release than the pinned one, or when its replacement must be chosen ([0058](../decisions/0058-openssl-build.md)).
 - `argon2.yml`, every week: fails when the reference Argon2 code copied for iOS has moved upstream, or has a security advisory on GitHub or a vulnerability on OSV not read yet ([0062](../decisions/0062-ios-argon2id.md), [Release](release.md#argon2id-on-ios)).
 
@@ -90,7 +91,7 @@ No build that ships has the test specs: the variants leave them out without `FLU
 
 The two checks of the backup differ. `scripts/backup-ios-check.sh` builds four files with `swiftc` and runs them on macOS: it takes a minute, needs no pod, and runs first in `ios-build`. The simulator tests build the pods as the app does, run on iOS rather than macOS, and also cover the file helpers, the erase marker and the clock. A simulator is still not a phone: it runs on the Mac's processor and clock, keeps no data protection, so a file's protection class may be neither reported nor enforced, and never sleeps on its own. Those stay in the [manual checklist](manual-checklist.md#ios).
 
-The simulator tests do not call the real Screen Time service, so `SystemScreenTime.swift` is only compiled, apart from its reading of Apple's statuses and errors. Only an iPhone, with the entitlement granted, can show the system's dialog and its answers, the status after a relaunch or a removal in Settings, what the store keeps and reads back, and what is blocked.
+The simulator tests do not call the real Screen Time service, so `SystemScreenTime.swift` is only compiled, apart from its reading of Apple's statuses and errors. The [flows on iOS](#on-ios) call it on a simulator: the dialogs, a refusal, the access given, what the store keeps after a relaunch. Only an iPhone, with the entitlement granted, can confirm it, and show the status after a removal in Settings and what is blocked.
 
 ## What to test
 
@@ -155,7 +156,7 @@ The adapters in `src/data/native/` only forward to Expo modules and are excluded
 
 ## End-to-end
 
-Maestro flows in `e2e/maestro/` run the main journeys on the production release APK, on an Android emulator, before each release ([0031](../decisions/0031-end-to-end-tests.md)). They run locally only, not in CI. Set up Maestro and the emulator as in [Setup](setup.md#end-to-end-tests), build the APK as in [Release](release.md#local-production-build), then:
+Maestro flows in `e2e/maestro/` run the main journeys on the production release APK, on an Android emulator, before each release ([0031](../decisions/0031-end-to-end-tests.md)). On Android they run locally only, not in CI; the [iOS ones](#on-ios) run in both. Set up Maestro and the emulator as in [Setup](setup.md#end-to-end-tests), build the APK as in [Release](release.md#local-production-build), then:
 
     scripts/e2e-android.sh                       # every flow
     scripts/e2e-android.sh e2e/maestro/flows/journal.yaml
@@ -181,6 +182,29 @@ A full run ends with two layout passes, font scale 1.0 at the emulator's density
 The check reads bounds already clipped by the views around them, so a text cut inside its own frame, by a line limit for instance, is not seen, nor a control pushed entirely off screen: the flows assert the controls that must show, such as the urge button on home.
 
 What the flows cannot check, such as safe mode, time zone changes or TalkBack, is in the [manual checklist](manual-checklist.md).
+
+### On iOS
+
+The `ios-e2e` job of `native.yml` runs the flows on an iPhone simulator, on a production Release build with no development client and no Metro. On a Mac with Xcode and Maestro, build the app signed to run locally ([Release](release.md#local-ios-build)), then:
+
+    scripts/e2e-ios.sh                              # every flow
+    scripts/e2e-ios.sh e2e/maestro/ios/lock.yaml
+
+The flows of `e2e/maestro/flows/` are the ones of Android, with a platform condition where the systems differ: the way back, the dialog for notifications, how the breathing guide is read, the title of the filter step, and the country list of the help screen, where a row hidden behind a button counts as visible on iOS. The ones tagged `android` are left out by `e2e/maestro/config-ios.yaml`: the app lock with a PIN and the VPN filter. `e2e/maestro/ios/` has the ones of iOS:
+
+- `relaunch.yaml`: a check-in and a note are still there after the app is stopped and opened again.
+- `lock.yaml`: the app lock with Face ID: turned on, asked for again after leaving and after a restart, and still locked after a face that is not the right one.
+- `filter.yaml`: the filter screen when the person says no. Private browsing is announced above the button, "Not now" changes nothing, and a refusal in either of Apple's two dialogs leaves the filter off, with none of flust's messages for a failure. It is still off after a relaunch.
+- `filter-onboarding.yaml`: the same notice and refusal on the onboarding step.
+- `filter-on.yaml`: the access given with Face ID. The filter reads as on, after a relaunch too, its turning off waits 20 minutes and can be cancelled, and erasing everything turns it off.
+
+The dialogs, the access and the store are Apple's, on the simulator: flust has no stand-in for them. The two flows that refuse run before the one that accepts, since the access may outlive a new install of the app. What the filter blocks is not checked: the flows open no site.
+
+The script checks the app with `scripts/check-ios-release.sh`, refuses one with no signature, which would have no keychain, and creates a simulator of its own: the type of the first iPhone of the newest iOS installed, in English, with the keyboard's corrections off, Face ID enrolled, and the services of iOS for push and widgets off, which flust does not use and which slow a new simulator down. It waits for the machine to settle before the first flow, and says how long that took. It deletes that simulator at the end and touches no other. `scripts/simulator-face.ts` shows a face to the simulator when a flow asks, since Maestro has no command for it: it listens on the machine itself for the time of the run. Maestro runs with the same three settings as on Android. When a flow fails or the run is interrupted, the script prints the folder that keeps Maestro's logs, screenshots, screen hierarchies and the simulator's log of each flow; when every flow passes, it deletes what the run wrote. `--app`, `--ios` and `--output` change where the app, the prebuilt project and that folder are. It refuses an `--output` folder that already holds something.
+
+It exits with 0 when every flow passes, with 1 when a flow fails or the release check finds something the build must not ship, and with 2 when it cannot run, on a machine that stays too busy for 15 minutes among others. `scripts/e2e-ios.test.ts` runs it with `xcrun`, Maestro and the release check replaced by scripts.
+
+There is no layout check on iOS yet.
 
 ## Where
 

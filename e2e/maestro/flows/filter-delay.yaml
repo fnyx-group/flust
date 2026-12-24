@@ -2,6 +2,8 @@
 # be cancelled. The confirmation after the wait and the expiry are covered by unit tests and the
 # manual checklist: a flow cannot wait 20 minutes.
 appId: org.fnyxgroup.flust
+tags:
+  - android
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings

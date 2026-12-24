@@ -1,0 +1,15 @@
+# Run with scripts/e2e-ios.sh. The flows of Android that iOS shares, and those of ios/. The tag marks
+# the flows of what only Android has: its VPN and its screen lock PIN.
+flows:
+  - flows/*
+  - ios/*
+excludeTags:
+  - android
+# Screen Time may keep its access through a new install of the app, so the flow that gives it comes
+# after those that refuse it.
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - filter
+    - filter-onboarding
+    - filter-on
