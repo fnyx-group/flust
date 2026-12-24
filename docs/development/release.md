@@ -22,8 +22,9 @@ The checks before each store release, in order. A release that fails one is not 
 7. xTom has confirmed in writing that flust may use DNS.SB in its resolver chain, as a free, non-commercial app run by a non-profit association. The confirmation is kept with the association's records ([0051](../decisions/0051-resolver-chain-dns-sb.md)).
 8. The ANSSI declaration of flust's cryptology covers the version being released, and its receipt is kept with the association's records. On the App Store, the export questions are answered for the build ([Encryption export](#encryption-export)).
 9. If the video journal is built, the privacy policy covers it ([Privacy policy](#privacy-policy)).
-10. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
-11. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
+10. Before the first public release on Android, an independent security audit of the content filter has taken place, its TLS code included ([0033](../decisions/0033-android-filter-network-access.md)).
+11. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released.
+12. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
 
 ## Native builds
 
