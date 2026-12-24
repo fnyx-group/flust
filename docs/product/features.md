@@ -238,3 +238,10 @@ The person can mark a video as a good day, and take the mark off. flust never ma
 - With one marked video, the button opens it. With several, it opens their list, and the person chooses.
 - On the emergency screen, a video starts without sound, with a button to turn the sound on.
 - No video is shown before the app lock is passed. The emergency screen is behind the lock today, and the rule holds if that changes. When flust locks again, playback stops and the video is hidden.
+
+### Suggestions from patterns
+
+What the statistics show could also help in time. The journal would never be read, and everything would stay on the phone.
+
+- A plan or a reminder suggested for the hour or the context where urges and lapses come most often.
+- After frequent lapses over a long period, a gentle suggestion to talk to someone, with a link to the help page.
