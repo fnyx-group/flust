@@ -45,6 +45,8 @@ class FilterPolicyTest {
     assertEquals(Decision.Rewrite(SafeSearch.GOOGLE), decide("google.com"))
     assertEquals(Decision.Rewrite(SafeSearch.BING), decide("www.bing.com"))
     assertEquals(Decision.Rewrite(SafeSearch.DUCKDUCKGO), decide("duckduckgo.com"))
+    assertEquals(Decision.Rewrite("forcesafe.search.brave.com"), decide("search.brave.com"))
+    assertEquals(Decision.Rewrite("strict-safe-search.ecosia.org"), decide("www.ecosia.org"))
     assertEquals(Decision.Rewrite(SafeSearch.YOUTUBE_MODERATE), decide("m.youtube.com"))
     assertEquals(
       Decision.Rewrite(SafeSearch.YOUTUBE_STRICT),
@@ -60,7 +62,37 @@ class FilterPolicyTest {
   }
 
   @Test
+  fun blocksTheBraveSearchSiteThatCannotBeRestricted() {
+    assertEquals(Decision.Block, decide("noai.search.brave.com"))
+    assertEquals(Decision.Block, decide("NoAI.Search.Brave.com."))
+    assertEquals(Decision.Block, decide("noai.search.brave.com", FilterConfig(strict = false)))
+    for (excepted in listOf("noai.search.brave.com", "search.brave.com", "brave.com")) {
+      val config = FilterConfig(strict = false, exceptions = setOf(excepted))
+      assertEquals(excepted, Decision.Block, decide("noai.search.brave.com", config))
+      assertEquals(excepted, Decision.Rewrite(SafeSearch.BRAVE), decide("search.brave.com", config))
+    }
+  }
+
+  @Test
+  fun leavesOtherBraveAndEcosiaNamesAlone() {
+    val names = listOf(
+      "cdn.search.brave.com",
+      "imgs.search.brave.com",
+      "safe.search.brave.com",
+      "school.search.brave.com",
+      "brave.com",
+      "ecosia.org",
+      SafeSearch.BRAVE,
+      SafeSearch.ECOSIA,
+    )
+    for (name in names) assertEquals(name, Decision.Forward, decide(name))
+  }
+
+  @Test
   fun keepsSafeSearchForASearchDomainUnderAnException() {
     assertEquals(Decision.Rewrite(SafeSearch.GOOGLE), decide("www.google.com", FilterConfig(exceptions = setOf("google.com"))))
+    val excepted = FilterConfig(exceptions = setOf("search.brave.com", "ecosia.org"))
+    assertEquals(Decision.Rewrite(SafeSearch.BRAVE), decide("search.brave.com", excepted))
+    assertEquals(Decision.Rewrite(SafeSearch.ECOSIA), decide("www.ecosia.org", excepted))
   }
 }
