@@ -39,7 +39,7 @@ iOS builds run on EAS, with the profiles in `eas.json`. EAS refuses Android, whi
 
 Each profile names the exact Node version that EAS installs, of the major version in `.node-version`: without it, EAS uses its own, which `pnpm install` can refuse. Raise it with `.node-version`, and for the security releases of Node.
 
-`requireCommit` makes EAS upload the files of the last commit only, and ask to commit any change first. Without it, EAS uploads the whole folder except what `.gitignore` names, so also local files that are in no commit.
+`requireCommit` makes EAS upload the files of the last commit only, and ask to commit any change first. Answer no: it would commit everything, on the current branch. Without it, EAS uploads the whole folder except what `.gitignore` names, so also local files that are in no commit.
 
 `app.config.ts` reads `APP_VARIANT` on top of `app.json`. The development build has its own identifier, so it installs next to the store app. Without `APP_VARIANT`, the config is production.
 

@@ -2,7 +2,7 @@
 
 flust 0.2 adds a filter that blocks pornography and AI-generated pornography across the whole phone. It is built only from what Android and iOS provide. There is no server of ours, no subscription, and flust always says when the filter is not protecting.
 
-This document records the design for both platforms. Android ships first. iPhone follows once the association has a paid Apple developer account. The decisions are [0038](../decisions/0038-content-filter.md) for the filter on both platforms, [0057](../decisions/0057-ios-content-filter.md) for the iPhone, [0039](../decisions/0039-filter-lists-and-licenses.md) for the lists, [0033](../decisions/0033-android-filter-network-access.md) and [0041](../decisions/0041-filter-network-permissions.md) for the network access of the Android filter, [0040](../decisions/0040-filter-delay.md) for the delay, and [0042](../decisions/0042-filter-onboarding-and-disclosure.md) for the onboarding step and the disclosure.
+This document records the design for both platforms. Android comes first, then the iPhone. The decisions are [0038](../decisions/0038-content-filter.md) for the filter on both platforms, [0057](../decisions/0057-ios-content-filter.md) for the iPhone, [0039](../decisions/0039-filter-lists-and-licenses.md) for the lists, [0033](../decisions/0033-android-filter-network-access.md) and [0041](../decisions/0041-filter-network-permissions.md) for the network access of the Android filter, [0040](../decisions/0040-filter-delay.md) for the delay, and [0042](../decisions/0042-filter-onboarding-and-disclosure.md) for the onboarding step and the disclosure.
 
 ## Principles
 
@@ -206,7 +206,7 @@ The wording for people is: "flust turns on Apple's adult filter and adds up to 4
 
 ### Requirements
 
-The Family Controls capability is not available to free personal teams, even in development. The iPhone work starts once the association has a paid Apple developer account, and distribution needs the Family Controls (Distribution) entitlement, requested from Apple for `org.fnyxgroup.flust` and `org.fnyxgroup.flust.dev`. No extension ships.
+The Family Controls capability is not available to free personal teams, even in development. Distribution needs the Family Controls (Distribution) entitlement, which Apple approved on 24 December 2026 for the association's team, so for `org.fnyxgroup.flust` and `org.fnyxgroup.flust.dev`. No extension ships.
 
 ### Rejected
 
@@ -329,7 +329,7 @@ A change to the AI nudify category also changes `lists/ios/candidates.txt`: a ne
 
 Every app that uses VpnService fills a declaration in the Play Console, with an in-app disclosure shown before consent and two videos of 90 seconds or less, one of the VPN in use and one of the disclosure. The foreground service type of the VPN service is declared there too. [Google Play VpnService declaration](../release/google-play-vpn-declaration.md) holds the proposed category, the disclosure, the foreground service declaration, the Data safety answers and the video scripts. The category stays open until comparable apps are compared.
 
-On Apple's side, the association enrolls in the Apple Developer Program and asks for the fee waiver, then requests the Family Controls (Distribution) entitlement for both identifiers ([Release](../development/release.md#iphone-entitlement)). Both take weeks and start as soon as the association is registered.
+On Apple's side, the association is enrolled in the Apple Developer Program, with the annual fee waived, and has the Family Controls (Distribution) entitlement for both identifiers since 24 December 2026 ([Release](../development/release.md#iphone-entitlement)). The Account Holder confirms the waiver again at each yearly renewal, and it ends if the association signs the Paid Applications Agreement.
 
 ## Test plan
 
