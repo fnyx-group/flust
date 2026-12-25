@@ -21,7 +21,11 @@ function setUp(settings = { enabled: true, delay: MS_PER_MINUTE }, locked = fals
       };
     },
   };
-  const controller = createLockController({ settings, locked }, deps);
+  const waiting = new Set<() => void>();
+  const controller = createLockController({ settings, locked }, deps, (callback) => {
+    waiting.add(callback);
+    return () => waiting.delete(callback);
+  });
   const stop = controller.start();
   return {
     controller,
@@ -36,6 +40,12 @@ function setUp(settings = { enabled: true, delay: MS_PER_MINUTE }, locked = fals
       mono += ms;
       wall += wallMs;
     },
+    // Flust has been in front long enough for the system to have answered.
+    giveUp: () => {
+      for (const callback of waiting) callback();
+      waiting.clear();
+    },
+    waiting,
   };
 }
 
@@ -97,6 +107,58 @@ describe('lock controller', () => {
       back();
     });
     expect(controller.status()).toBe('locked');
+  });
+
+  describe('with a system screen that never answers', () => {
+    const never = () => new Promise<never>(() => undefined);
+
+    it('covers the app and keeps the chosen delay once it is given up', () => {
+      const { controller, leave, back, pass, giveUp } = setUp({ enabled: true, delay: 0 });
+      void controller.withSystemScreen(never);
+      giveUp();
+      leave();
+      expect(controller.status()).toBe('covered');
+      pass(1);
+      back();
+      expect(controller.status()).toBe('locked');
+    });
+
+    it('keeps the grace until then', () => {
+      const { controller, leave, back, pass } = setUp({ enabled: true, delay: 0 });
+      void controller.withSystemScreen(never);
+      leave();
+      pass(SYSTEM_SCREEN_GRACE_MS - 1);
+      back();
+      expect(controller.status()).toBe('unlocked');
+    });
+
+    it('does not take the grace from another one when the answer comes late', async () => {
+      const { controller, leave, giveUp } = setUp({ enabled: true, delay: 0 });
+      let answer: () => void = () => undefined;
+      const late = controller.withSystemScreen(
+        () => new Promise<void>((resolve) => (answer = resolve)),
+      );
+      giveUp();
+      void controller.withSystemScreen(never);
+      answer();
+      await late;
+      leave();
+      expect(controller.status()).toBe('unlocked');
+      giveUp();
+      leave();
+      expect(controller.status()).toBe('covered');
+    });
+
+    it('stops waiting once it answers or fails', async () => {
+      const { controller, leave, waiting } = setUp({ enabled: true, delay: 0 });
+      await controller.withSystemScreen(async () => undefined);
+      await expect(
+        controller.withSystemScreen(() => Promise.reject(new Error())),
+      ).rejects.toThrow();
+      expect(waiting.size).toBe(0);
+      leave();
+      expect(controller.status()).toBe('covered');
+    });
   });
 
   it('stays locked until unlocked, and tells its listeners', () => {

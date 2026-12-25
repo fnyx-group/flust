@@ -19,3 +19,9 @@ The system prompt limits biometric attempts, but cancelling it costs nothing, so
 - A restart can lose up to ten seconds of wait. Moving the clock forward can shorten a wait across a restart of the app or the phone, but needs the phone unlocked, which is already the passcode.
 - A second native module, small, for both platforms.
 - The wait is shown in seconds under a minute, then in whole minutes, rounded up.
+
+## Update, 2026-12-24: an attempt that never answers
+
+An attempt that the system leaves unanswered does not count. If its answer comes late, it counts only while the person is still in front of the same lock screen and has not tried again ([0023](0023-app-lock.md#update-2026-12-24-a-system-screen-that-never-answers)).
+
+Known limit, older than this update: on Android, a prompt that the system closes, such as when the person leaves flust, counts as an attempt. Android reports it as canceled (`ERROR_CANCELED`), and `expo-local-authentication` gives that the same `user_cancel` as a prompt closed by the person. The rule on interruptions above holds on iOS, which tells the two apart.

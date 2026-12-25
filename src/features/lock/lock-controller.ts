@@ -24,7 +24,8 @@ export type LockController = {
   subscribe(listener: () => void): () => void;
   setSettings(settings: LockSettings): void;
   unlock(): void;
-  // Runs a task that shows a system screen, such as the authentication prompt.
+  // Runs a task that shows a system screen, such as the authentication prompt. A task that never
+  // ends stops counting as one once flust has been back in front for a while.
   withSystemScreen<T>(task: () => Promise<T>): Promise<T>;
   // A task run on each return before deciding, such as reading the device's screen lock again,
   // which may change the settings. The app stays covered meanwhile.
@@ -40,6 +41,8 @@ type Absence = { readonly gone: number; readonly fromSystemScreen: boolean };
 export function createLockController(
   initial: { settings: LockSettings; locked: boolean },
   deps: LockControllerDeps,
+  // Calls back when a system screen can no longer be open. Returns a function that stops waiting.
+  whenUnanswered: (callback: () => void) => () => void,
 ): LockController {
   const listeners = new Set<() => void>();
   let settings = initial.settings;
@@ -134,11 +137,18 @@ export function createLockController(
       beforeDeciding = task;
     },
     async withSystemScreen(task) {
+      let counted = true;
+      const release = () => {
+        if (counted) systemScreens -= 1;
+        counted = false;
+      };
       systemScreens += 1;
+      const stopWaiting = whenUnanswered(release);
       try {
         return await task();
       } finally {
-        systemScreens -= 1;
+        stopWaiting();
+        release();
       }
     },
     start() {
