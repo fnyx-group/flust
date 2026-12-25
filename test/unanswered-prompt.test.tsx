@@ -64,6 +64,7 @@ const lock: LockApi = {
   applySettings,
   refreshSecurity: async () => ({ kind: 'passcode' }),
   withSystemScreen: (task) => task(),
+  withFileDialog: (open) => open(),
 };
 
 const PASSPHRASE = 'correct horse battery';

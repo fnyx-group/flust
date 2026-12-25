@@ -22,10 +22,16 @@ function setUp(settings = { enabled: true, delay: MS_PER_MINUTE }, locked = fals
     },
   };
   const waiting = new Set<() => void>();
-  const controller = createLockController({ settings, locked }, deps, (callback) => {
-    waiting.add(callback);
-    return () => waiting.delete(callback);
-  });
+  const closeFileDialog = jest.fn();
+  const controller = createLockController(
+    { settings, locked },
+    deps,
+    (callback) => {
+      waiting.add(callback);
+      return () => waiting.delete(callback);
+    },
+    closeFileDialog,
+  );
   const stop = controller.start();
   return {
     controller,
@@ -46,6 +52,7 @@ function setUp(settings = { enabled: true, delay: MS_PER_MINUTE }, locked = fals
       waiting.clear();
     },
     waiting,
+    closeFileDialog,
   };
 }
 
@@ -158,6 +165,94 @@ describe('lock controller', () => {
       expect(waiting.size).toBe(0);
       leave();
       expect(controller.status()).toBe('covered');
+    });
+  });
+
+  // The dialogs of iOS show inside flust, over its lock screen.
+  describe('with a file dialog open', () => {
+    const CLOSED = 'closed';
+
+    function openDialog(settings = { enabled: true, delay: MS_PER_MINUTE }) {
+      const made = setUp(settings);
+      void made.controller.withFileDialog(() => new Promise<string>(() => undefined), CLOSED);
+      made.giveUp();
+      return made;
+    }
+
+    it('closes it when flust locks, and not before', () => {
+      const { controller, leave, back, pass, closeFileDialog } = openDialog();
+      leave();
+      pass(MS_PER_MINUTE - 1);
+      back();
+      expect(controller.status()).toBe('unlocked');
+      leave();
+      expect(closeFileDialog).not.toHaveBeenCalled();
+      pass(MS_PER_MINUTE);
+      back();
+      expect(controller.status()).toBe('locked');
+      expect(closeFileDialog).toHaveBeenCalled();
+    });
+
+    it('closes it after a long absence even if the screen lock is never read', () => {
+      const { controller, leave, back, pass, closeFileDialog } = openDialog();
+      controller.beforeDeciding(() => new Promise(() => undefined));
+      leave();
+      pass(MS_PER_MINUTE);
+      back();
+      expect(controller.status()).toBe('covered');
+      expect(closeFileDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes it when a screen lock added meanwhile turns a paused lock back on', async () => {
+      const { controller, leave, back, pass, closeFileDialog } = openDialog({
+        enabled: false,
+        delay: 0,
+      });
+      controller.beforeDeciding(async () => controller.setSettings({ enabled: true, delay: 0 }));
+      leave();
+      pass(1);
+      back();
+      expect(closeFileDialog).not.toHaveBeenCalled();
+      for (let i = 0; i < 4; i += 1) await Promise.resolve();
+      expect(controller.status()).toBe('locked');
+      expect(closeFileDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves it open with the lock off, however long the absence', () => {
+      const { leave, back, pass, closeFileDialog } = openDialog({ enabled: false, delay: 0 });
+      leave();
+      pass(60 * MS_PER_MINUTE);
+      back();
+      expect(closeFileDialog).not.toHaveBeenCalled();
+    });
+
+    it('opens none once locked, and opens one again after the unlock', async () => {
+      const { controller } = setUp(undefined, true);
+      const open = jest.fn(async () => 'chosen');
+      expect(await controller.withFileDialog(open, CLOSED)).toBe(CLOSED);
+      expect(open).not.toHaveBeenCalled();
+      controller.unlock();
+      expect(await controller.withFileDialog(open, CLOSED)).toBe('chosen');
+    });
+
+    it('opens none while a long absence is not judged yet', async () => {
+      const { controller, leave, back, pass } = setUp();
+      controller.beforeDeciding(() => new Promise(() => undefined));
+      leave();
+      pass(MS_PER_MINUTE);
+      back();
+      const open = jest.fn(async () => 'chosen');
+      expect(await controller.withFileDialog(open, CLOSED)).toBe(CLOSED);
+      expect(open).not.toHaveBeenCalled();
+    });
+
+    it('counts it as a system screen', async () => {
+      const { controller, leave } = setUp({ enabled: true, delay: 0 });
+      await controller.withFileDialog(async () => {
+        leave();
+        expect(controller.status()).toBe('unlocked');
+        return 'chosen';
+      }, CLOSED);
     });
   });
 

@@ -94,6 +94,7 @@ const lock: LockApi = {
     systemScreens();
     return task();
   },
+  withFileDialog: (open) => open(),
 };
 
 // flust covered by its lock, with the screens still mounted below.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 
+import { closeFileDialog } from '@/data/native/file-dialogs';
 import type { Storage } from '@/data/open-storage';
 import {
   DEFAULT_LOCK_SETTINGS,
@@ -73,6 +74,7 @@ async function load(storage: Storage): Promise<Loaded> {
       { settings: effective(stored, security), locked: true },
       lockClockDeps,
       whenUnanswered,
+      () => void closeFileDialog(),
     ),
   };
 }
@@ -143,6 +145,7 @@ function Gate({ loaded, children }: GateProps) {
       return next;
     },
     withSystemScreen: (task) => controller.withSystemScreen(task),
+    withFileDialog: (open, closed) => controller.withFileDialog(open, closed),
   };
 
   // The screen lock may have been added or removed while the app was away: read it again before
