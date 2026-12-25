@@ -57,7 +57,7 @@ The encryption, keystore and backup checks of [Testing](testing.md#storage), ite
 
 ### Keystore key gone
 
-With the development build, since `run-as` needs a debuggable build. Clearing the app's data deletes its Keystore key: putting the files back leaves a stored key that nothing can decrypt, as a key that is really lost would ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-keystore-error-never-loses-the-key)). A Keystore that fails for a while cannot be caused without root: `patches/jvm-test` covers it.
+With the development build, since `run-as` needs a debuggable build. Clearing the app's data deletes its Keystore key: putting the files back leaves a stored key that nothing can decrypt, as a key that is really lost would ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-keystore-error-never-loses-the-key)). A Keystore that fails for a while, or a key that is there but broken for good, cannot be caused without root: `patches/jvm-test` covers both.
 
 1. With some data in flust, stop it and copy its keys and its database:
 

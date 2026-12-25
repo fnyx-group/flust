@@ -21,6 +21,8 @@ class TestSeal : SettingsSeal {
     return cipher.iv + cipher.doFinal(plain)
   }
 
+  override fun sealWithNewKey(plain: ByteArray): ByteArray = throw AssertionError("This key is never replaced")
+
   override fun open(sealed: ByteArray): ByteArray {
     check(!broken) { "Keystore unavailable" }
     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
