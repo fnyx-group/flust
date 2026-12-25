@@ -19,10 +19,15 @@ runs:
 
     - uses: ./.github/actions/setup-js
 
-    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-      with:
-        distribution: temurin
-        java-version: '17'
+    # Maestro runs on Java. The macOS image has version 17 already: nothing is downloaded, and the
+    # job does not depend on the server of a Java distribution.
+    - name: Use the Java of the runner
+      shell: bash
+      run: |
+        java_home="${JAVA_HOME_17_arm64:?The macOS image has no Java 17}"
+        "$java_home/bin/java" -version
+        echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
+        echo "$java_home/bin" >> "$GITHUB_PATH"
 
     # The release of scripts/maestro.sh, checked against its hash before anything of it runs. Its
     # crash reports have no setting: the servers it reports to are blocked, as on the maintainer's
