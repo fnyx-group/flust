@@ -68,13 +68,13 @@ export function FilterScreen() {
   const view = filterView(status);
   const vpn = vpnStatus(status);
   const enabled = isFilterWanted(view);
-  const youtubeStrict = vpn?.youtubeStrict === true;
+  const youtubeStrict = vpn === null ? false : vpn.youtubeStrict;
 
   // A request about something that is already off has nothing left to wait for, nor has one that
   // was applied and that flust cannot confirm: the state offers to check it.
   useEffect(() => {
     if (pending === null) return;
-    const youtubeOff = vpn !== null && !vpn.youtubeStrict;
+    const youtubeOff = vpn !== null && vpn.youtubeStrict === false;
     const off = view.state === 'off' || view.state === 'unconfirmed-off';
     if (off || (pending.kind === 'youtube' && youtubeOff)) cancel();
   }, [pending, view.state, vpn, cancel]);
@@ -185,7 +185,7 @@ export function FilterScreen() {
             <SwitchRow
               title={t('filter.youtubeStrict')}
               subtitle={t('filter.youtubeStrictHint')}
-              value={youtubeStrict}
+              value={youtubeStrict === true}
               disabled={working || !enabled || pending !== null}
               onChange={changeYoutube}
             />

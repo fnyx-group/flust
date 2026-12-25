@@ -34,6 +34,7 @@ kotlin {
         "**/Packets.kt",
         "**/QueryProcessor.kt",
         "**/RestartDecision.kt",
+        "**/RequestedStart.kt",
         "**/Resolvers.kt",
         "**/ResolverTransport.kt",
         "**/SafeSearch.kt",

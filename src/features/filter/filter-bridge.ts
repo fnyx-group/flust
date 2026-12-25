@@ -9,8 +9,9 @@ import {
 } from '@/domain/filter-state';
 
 // The one setting the app passes: everything else is fixed while the filter runs
-// (docs/decisions/0038-content-filter.md).
-export type FilterSettings = { youtubeStrict: boolean };
+// (docs/decisions/0038-content-filter.md). Null when the app does not know it: the module keeps the
+// one it stores.
+export type FilterSettings = { youtubeStrict: boolean | null };
 
 // The words of the notification Android shows while the filter runs, in the app's language. The
 // module keeps them for the starts without the app, at boot or after a kill.
@@ -151,8 +152,8 @@ export function createFilterBridge(
         available: true,
         consent: flag(fields, 'consent', false),
         running: flag(fields, 'running', false),
-        enabled: flag(fields, 'enabled', false),
-        youtubeStrict: flag(fields, 'youtubeStrict', false),
+        enabled: optionalFlag(fields, 'enabled'),
+        youtubeStrict: optionalFlag(fields, 'youtubeStrict'),
         stopReason: readStopReason(fields.stopReason),
         strictPrivateDns: flag(fields, 'strictPrivateDns', false),
         otherVpn: flag(fields, 'otherVpn', false),

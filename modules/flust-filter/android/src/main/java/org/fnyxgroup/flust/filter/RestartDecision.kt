@@ -6,13 +6,17 @@ enum class RestartDecision(val event: String) {
   START("start"),
   OFF("skipped, filter off"),
   NO_CONSENT("skipped, no consent"),
-  RUNNING("skipped, already running");
+  RUNNING("skipped, already running"),
+
+  // Nothing says that the filter is off: the jobs stay, and the next one reads again.
+  UNREADABLE("skipped, settings unreadable");
 
   companion object {
-    fun of(enabled: Boolean, consent: Boolean, running: Boolean): RestartDecision = when {
-      !enabled -> OFF
+    fun of(read: ConfigRead, consent: Boolean, running: Boolean): RestartDecision = when {
+      !read.mayBeOn -> OFF
       !consent -> NO_CONSENT
       running -> RUNNING
+      read.failed -> UNREADABLE
       else -> START
     }
   }

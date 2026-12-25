@@ -13,8 +13,8 @@ import javax.crypto.spec.GCMParameterSpec
 // The filter's settings, which reveal what someone blocks and allows. Encrypted with AES-GCM under
 // a key of their own in the Android Keystore, never the database's: the VPN service runs without
 // the app and must not touch the database or its key (docs/decisions/0033). Kept in the no-backup
-// directory. A file that cannot be read gives the defaults, with the filter off, and is never
-// overwritten with them (FilterSettingsFile).
+// directory. A file that cannot be read never counts as a filter that is off, and is never
+// overwritten with the defaults (FilterSettingsFile).
 object FilterConfigStore {
   private const val FILE_NAME = "filter-config"
 

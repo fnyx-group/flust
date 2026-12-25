@@ -25,9 +25,11 @@ const mockPhone = {
   running: false,
   youtubeStrict: false,
   strictPrivateDns: false,
+  // The module cannot read its settings: a tunnel then runs with Strict YouTube.
+  unread: false,
   consenting: async () => undefined as unknown,
   calls: [] as string[],
-  startedStrict: [] as boolean[],
+  startedStrict: [] as (boolean | null)[],
   statusReads: 0,
   starting: async () => true,
   stop: async () => undefined as unknown,
@@ -45,9 +47,9 @@ jest.mock('expo', () => {
         available: true,
         consent: mockPhone.consent,
         running: mockPhone.running,
-        enabled: mockPhone.running,
+        enabled: mockPhone.running || (mockPhone.unread ? null : false),
         stopReason: null,
-        youtubeStrict: mockPhone.youtubeStrict,
+        youtubeStrict: mockPhone.unread ? mockPhone.running || null : mockPhone.youtubeStrict,
         strictPrivateDns: mockPhone.strictPrivateDns,
         otherVpn: false,
         alwaysOn: null,
@@ -126,6 +128,7 @@ async function open(
     consent: false,
     running: false,
     strictPrivateDns: false,
+    unread: false,
     youtubeStrict,
     calls: [],
     startedStrict: [],
@@ -496,6 +499,101 @@ describe('Strict YouTube that could not be turned on', () => {
     await act(async () => filterStatusChanged());
     expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('settings that cannot be read', () => {
+  const UNREAD =
+    "flust can't read the filter's settings. If you turn the filter on now, Strict YouTube turns on too.";
+  const filterSwitch = () => screen.getByRole('switch', { name: 'Filter' });
+  const youtubeSwitch = () => screen.getByRole('switch', { name: 'Strict YouTube' });
+
+  async function openUnread(kind: FilterRequestKind | null) {
+    let opened: Storage | null = null;
+    await open('filter', false, async (storage) => {
+      opened = storage;
+      mockPhone.consent = true;
+      mockPhone.unread = true;
+      if (kind !== null) await readyToConfirm(storage, kind);
+    });
+    return opened as unknown as Storage;
+  }
+
+  // The screen said "The filter is off." and deleted the request.
+  it.each(['filter', 'youtube'] as const)('keep a request about %s', async (kind) => {
+    const storage = await openUnread(kind);
+    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText(UNREAD)).toBeOnTheScreen();
+    expect(screen.queryByText('The filter is off.')).toBeNull();
+    expect(youtubeSwitch()).toBeDisabled();
+    await act(async () => jest.advanceTimersByTimeAsync(4000));
+    expect(screen.getByRole('button', { name: 'Cancel the request' })).toBeOnTheScreen();
+    expect(unwrap(await storage.filter.loadRequest(readFilterClock))?.kind).toBe(kind);
+  });
+
+  it('let the person turn the filter on, with the level left to the module, and off', async () => {
+    const storage = await openUnread(null);
+    expect(filterSwitch()).toBeEnabled();
+    expect(filterSwitch()).not.toBeChecked();
+    await fireEvent.press(screen.getByText('Turn the filter on'));
+    await settle();
+    expect(mockPhone.startedStrict).toEqual([null]);
+    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(youtubeSwitch()).toBeChecked();
+
+    // Turning it off takes the wait, then ends on what flust knows.
+    mockPhone.stop = async () => void (mockPhone.running = false);
+    await fireEvent.press(filterSwitch());
+    await settle();
+    expect(mockPhone.running).toBe(true);
+    expect(screen.getByText('The filter turns off in 20 min.')).toBeOnTheScreen();
+    expect(unwrap(await storage.filter.loadRequest(readFilterClock))?.kind).toBe('filter');
+  });
+
+  it('end a confirmed request on a filter that does not protect', async () => {
+    mockPhone.stop = async () => void (mockPhone.running = false);
+    await open('filter', false, async (storage) => {
+      mockPhone.unread = true;
+      mockPhone.running = true;
+      await readyToConfirm(storage, 'filter');
+    });
+    await fireEvent.press(screen.getByText('Confirm'));
+    await fireEvent.press(screen.getByText('Turn off'));
+    await settle();
+    expect(screen.getByText(UNREAD)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Cancel the request' })).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  // The module saved nothing, and no tunnel runs after its wait.
+  it('say that the filter could not start, even once its screen was left', async () => {
+    const start = held<boolean>();
+    await openUnread(null);
+    mockPhone.starting = start.call;
+    await fireEvent.press(screen.getByText('Turn the filter on'));
+    await settle();
+    await show('elsewhere');
+    start.end(false);
+    await settle();
+    await show('filter');
+    expect(screen.getByRole('alert')).toHaveTextContent(i18n.t('filter.failed'));
+    expect(screen.getByText(UNREAD)).toBeOnTheScreen();
+    expect(filterSwitch()).toBeEnabled();
+
+    // A tunnel that runs after all: nothing failed.
+    mockPhone.running = true;
+    await act(async () => filterStatusChanged());
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+  });
+
+  it('never lower Strict YouTube from the onboarding', async () => {
+    await open('onboarding', true, async () => {
+      mockPhone.unread = true;
+    });
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    await settle();
+    expect(mockPhone.startedStrict).toEqual([null]);
   });
 });
 

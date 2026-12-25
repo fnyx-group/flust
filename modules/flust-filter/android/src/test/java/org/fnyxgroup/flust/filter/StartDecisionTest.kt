@@ -14,9 +14,9 @@ class StartDecisionTest {
     read: ConfigRead = on,
     promoted: Boolean = true,
     foregroundRequired: Boolean = true,
-    alwaysOn: Boolean = false,
+    requested: Boolean = false,
     running: Boolean = false,
-  ) = StartDecision.of(promoted, foregroundRequired, read, alwaysOn, running)
+  ) = StartDecision.of(promoted, foregroundRequired, read, requested, running)
 
   @Test
   fun startsAFilterLeftOn() {
@@ -45,13 +45,13 @@ class StartDecisionTest {
   @Test
   fun startsInTheBackgroundWhenTheStartDidNotRequireTheForeground() {
     assertEquals(StartDecision.START, decide(promoted = false, foregroundRequired = false))
-    assertEquals(StartDecision.START, decide(read = off, promoted = false, foregroundRequired = false, alwaysOn = true))
+    assertEquals(StartDecision.START, decide(read = off, promoted = false, foregroundRequired = false, requested = true))
   }
 
   @Test
   fun keepsARunningTunnelWhenTheSettingsCannotBeRead() {
     assertEquals(StartDecision.KEEP, decide(read = failed, running = true))
-    assertEquals(StartDecision.KEEP, decide(read = failed, alwaysOn = true, foregroundRequired = false, running = true))
+    assertEquals(StartDecision.KEEP, decide(read = failed, requested = true, foregroundRequired = false, running = true))
   }
 
   @Test
@@ -62,9 +62,9 @@ class StartDecisionTest {
   }
 
   @Test
-  fun startsWhenAlwaysOnAsksEvenIfTheSettingsSayOffOrCannotBeRead() {
-    assertEquals(StartDecision.START, decide(read = off, alwaysOn = true, foregroundRequired = false))
-    assertEquals(StartDecision.START, decide(read = failed, alwaysOn = true, foregroundRequired = false))
+  fun startsWhenAskedEvenIfTheSettingsSayOffOrCannotBeRead() {
+    assertEquals(StartDecision.START, decide(read = off, requested = true, foregroundRequired = false))
+    assertEquals(StartDecision.START, decide(read = failed, requested = true, foregroundRequired = false))
   }
 
   @Test

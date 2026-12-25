@@ -66,6 +66,23 @@ describe('the filter state', () => {
     expect(filterWarning(view)).toBe('inactive');
   });
 
+  // It read as off, and the screen then dropped the request to turn it off.
+  it('is never off when its settings cannot be read', () => {
+    const unread: FilterStatus = { ...RUNNING, enabled: null, youtubeStrict: null };
+    expect(filterView(unread)).toEqual({ state: 'on' });
+    expect(filterView({ ...unread, strictPrivateDns: true })).toEqual({
+      state: 'inactive',
+      reason: 'private-dns',
+    });
+    const stopped = { ...unread, running: false, stopReason: 'failed' } as const;
+    const view = filterView(stopped);
+    expect(view).toEqual({ state: 'inactive', reason: 'settings' });
+    expect(filterWarning(view)).toBe('inactive');
+    expect(isFilterWanted(view)).toBe(false);
+    expect(isTurnedOn(stopped)).toBe(false);
+    expect(showsUnusedAppsRow({ ...stopped, pausedIfUnused: true })).toBe(false);
+  });
+
   it('gives no warning of a filter that runs or that is not there', () => {
     expect(filterWarning(filterView(RUNNING))).toBeNull();
     expect(filterWarning(filterView({ available: false }))).toBeNull();

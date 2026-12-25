@@ -21,9 +21,10 @@ export type FilterStatus =
       // Android's VPN consent still holds.
       readonly consent: boolean;
       readonly running: boolean;
-      // The person wants the filter on.
-      readonly enabled: boolean;
-      readonly youtubeStrict: boolean;
+      // The person wants the filter on. This and Strict YouTube are null when the module cannot read
+      // its settings and no running tunnel tells them.
+      readonly enabled: boolean | null;
+      readonly youtubeStrict: boolean | null;
       readonly stopReason: FilterStopReason | null;
       readonly strictPrivateDns: boolean;
       readonly otherVpn: boolean;
@@ -59,6 +60,7 @@ export const FILTER_INACTIVE_REASONS = [
   'lists',
   'boot-deferred',
   'stopped',
+  'settings',
   ...SCREEN_TIME_REASONS,
 ] as const;
 export type FilterInactiveReason = (typeof FILTER_INACTIVE_REASONS)[number];
@@ -72,14 +74,16 @@ export type FilterView =
 
 // The Android filter is inactive whenever it is wanted and does not protect: stopped, or running
 // while strict Private DNS sends the lookups around it. The reasons follow what the person can do,
-// most specific first.
+// most specific first. When the settings cannot be read, only the tunnel is known: without one,
+// nothing protects, whether the filter is wanted or not.
 export function filterView(status: AppFilterStatus): FilterView {
   if (!status.available) return { state: 'unavailable' };
   if ('screenTime' in status) return status.screenTime;
-  if (!status.enabled) return { state: 'off' };
+  if (status.enabled === false) return { state: 'off' };
   if (status.running) {
     return status.strictPrivateDns ? { state: 'inactive', reason: 'private-dns' } : { state: 'on' };
   }
+  if (status.enabled === null) return { state: 'inactive', reason: 'settings' };
   return { state: 'inactive', reason: stoppedReason(status) };
 }
 
@@ -96,15 +100,18 @@ function stoppedReason(status: VpnFilterStatus): FilterInactiveReason {
 // starting, so what the person asked for counts. Apple's store answers at once.
 export function isTurnedOn(status: AppFilterStatus): boolean {
   const vpn = vpnStatus(status);
-  return vpn === null ? filterView(status).state === 'on' : vpn.enabled;
+  return vpn === null ? filterView(status).state === 'on' : vpn.enabled === true;
 }
 
-// Whether the person asked for the filter and it is still so, whether it protects or not.
+// Whether the person asked for the filter and it is still so, whether it protects or not. Settings
+// that cannot be read do not tell.
 export function isFilterWanted(view: FilterView): boolean {
+  if (view.state === 'inactive' && view.reason === 'settings') return false;
   return view.state === 'on' || filterWarning(view) !== null;
 }
 
-// What home says of a filter that is wanted: that it does not protect, or that flust cannot tell.
+// What home says of a filter that is wanted, or may be: that it does not protect, or that flust
+// cannot tell.
 export type FilterWarning = 'inactive' | 'unconfirmed';
 
 export function filterWarning(view: FilterView): FilterWarning | null {
@@ -139,5 +146,5 @@ export function showsAlwaysOnGear(status: FilterStatus): boolean {
 // The row to keep Android from pausing flust, only while the filter is wanted and Android would
 // pause it (docs/decisions/0049-filter-restart-after-crash.md).
 export function showsUnusedAppsRow(status: FilterStatus): boolean {
-  return status.available && status.enabled && status.pausedIfUnused === true;
+  return status.available && status.enabled === true && status.pausedIfUnused === true;
 }

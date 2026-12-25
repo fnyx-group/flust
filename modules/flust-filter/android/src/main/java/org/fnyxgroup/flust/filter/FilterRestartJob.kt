@@ -59,7 +59,7 @@ class FilterRestartJob : JobService() {
 
     private fun restartIfNeeded(context: Context, trigger: String) {
       val decision = RestartDecision.of(
-        enabled = FilterConfigStore.of(context).load().enabled,
+        read = FilterConfigStore.of(context).read(),
         consent = VpnService.prepare(context) == null,
         running = FilterStatus.running,
       )

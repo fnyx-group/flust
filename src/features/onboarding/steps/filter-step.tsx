@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { filterView, isTurnedOn } from '@/domain/filter-state';
+import { filterView, isTurnedOn, vpnStatus } from '@/domain/filter-state';
 import { filterOffer } from '@/features/filter/filter-offer';
 import { enableProblemText } from '@/features/filter/labels';
 import { useAnnounceChange } from '@/features/filter/use-announce-change';
@@ -37,6 +37,8 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const enabling = useEnableFilter(status, refresh);
   const on = isTurnedOn(status);
   const { disclosure, onboarding } = filterOffer();
+  // Strict YouTube starts off, unless settings that cannot be read may say otherwise.
+  const youtubeStrict = vpnStatus(status)?.youtubeStrict === null ? null : false;
   const { state } = filterView(status);
   const unsure = state === 'unknown' || state === 'unconfirmed';
   const captionKey = on ? 'on' : unsure ? state : 'later';
@@ -72,7 +74,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
           ? { label: t('onboarding.continue'), onPress: onContinue }
           : {
               label: t(disclosure.accept),
-              onPress: () => void enabling.accept(false),
+              onPress: () => void enabling.accept(youtubeStrict),
               disabled: enabling.busy,
             }
       }

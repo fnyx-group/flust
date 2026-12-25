@@ -22,7 +22,7 @@ On the API 37 emulator, `am crash` ended flust's process and Android did not res
   - One channel, "Service en arrière-plan" or "Background service", of low importance, silent, without vibration or badge, hidden on the lock screen (`VISIBILITY_SECRET`). The text, "Actif en arrière-plan" or "Running in the background", does not say what flust is for. A tap opens flust.
   - flust never asks for the notification permission for it. Without the permission, with the channel turned off, or with the notification swiped away on Android 14 and later, the service stays in the foreground and keeps filtering.
   - The words come from the app's translations, in the language chosen in flust, as for the reminders. The app passes them with each start and through `describe` at launch and at each change of language. The filter keeps them with its settings, encrypted, so that a start without the app, at boot, by always-on or by a job, uses them too. A built-in English text is used only when no words were ever stored. New words alone never set up a new tunnel (`FilterConfig.filtering`).
-- The settings are read, changed and written under one lock per process (`FilterSettingsFile`), since the module, the service and the jobs write them from different threads. A read that fails, such as a passing Keystore error, gives the defaults with the filter off to act on, and is never saved: every writer skips its write, the app reports a failed start or stop, and the service keeps a running tunnel with the settings it has, or stops with the `failed` reason and keeps the restart jobs.
+- The settings are read, changed and written under one lock per process (`FilterSettingsFile`), since the module, the service and the jobs write them from different threads. A read that fails, such as a passing Keystore error, gives the defaults with the filter off to act on, and is never saved: every writer skips its write, the app reports a failed start or stop, and the service keeps a running tunnel with the settings it has, or stops with the `failed` reason and keeps the restart jobs. The [update below](#update-2026-12-25-settings-that-cannot-be-read) says what the app shows then, and what always-on starts with.
 - `FilterRestartJob`, a JobService, is the safety net behind the foreground service:
   - A one-off job, three seconds after flust leaves recents (`onTaskRemoved` of the service, and the end of the activity), at the latest 15 seconds after.
   - A periodic job every 15 minutes, kept across reboots, scheduled once the tunnel runs and cancelled only when the filter is turned off.
@@ -37,3 +37,34 @@ On the API 37 emulator, `am crash` ended flust's process and Android did not res
 - Jobs survive a kill, not a force stop, which also cancels them. After a force stop, the filter comes back when flust opens, or with always-on VPN.
 - The periodic job wakes flust every 15 minutes at most, less often in Doze and in the rarer standby buckets. A run that finds the filter running does nothing else.
 - Settings written before this change have no notification words: the English text shows until flust opens once.
+
+## Update, 2026-12-25: settings that cannot be read
+
+The writers already skipped their write after a failed read, but the readers took the defaults for the person's choice. With no tunnel running, the app said that the filter was off, and the filter screen deleted a pending request to turn it off. The start at boot, the restart jobs and the resume at launch skipped a filter that was left on. A start by always-on ran with moderate YouTube, even when Strict YouTube had been chosen. A file that could not be examined counted as no file, as on a new install, and the next write could replace it. A write that failed also dropped the settings from memory, so the next read could fail while the tunnel ran.
+
+A read now has three outcomes (`ConfigRead`):
+
+- It works, or there is no file, which only the listing of its folder can tell: the filter is on or off as it says.
+- It fails, on a Keystore or a storage error. Most of these pass. Some never do, such as a key that the phone keeps but refuses to use, and flust cannot tell which. The file stays as it is, since it may be read again.
+- The settings are lost: AES-GCM refuses the file, or it is too short to hold anything. The file is damaged, or its key is gone. It will never open again.
+
+What changes:
+
+- The status gives null for the filter and for Strict YouTube when it cannot read them. A running tunnel is a fact: the settings it filters with are given instead, and the filter reads as on while it runs, even when the stored settings say off, unless it was just turned off. Once the file can be read again, Strict YouTube is given as stored, so it can show off for up to a minute while the tunnel still filters with it, until the service reads the settings too. Without a tunnel, flust says that the filter is not protecting and that it cannot read the settings. A request is dropped only when flust reads that what it is about is off.
+- The start at boot, the resume at launch, the swipe from recents, the end of the activity and a start of the service that finds no readable settings ask for the one-off job. The job skips a filter whose settings still cannot be read, and the periodic job stays.
+- The person can turn the filter on all the same, and always-on starts it too (`RequestedStart`). It runs with Strict YouTube, and settings that may be read again are not touched. The service reads them again every minute. Once it can, it saves that the filter is on and sets up a tunnel with the stored YouTube level. A filter turned off meanwhile stays off.
+- Lost settings are replaced, but only by what the person does in flust: turning the filter on, which also turns Strict YouTube on, or confirming a request after its wait. The words of the notification and always-on never replace them.
+- When the app does not know the YouTube level, a start leaves it to the module, which keeps the one stored. Before, a start asked for just after a failed read could turn Strict YouTube off with no wait.
+- A write that fails keeps the settings in memory, since the file has not changed.
+
+When the settings never become readable and are not lost:
+
+- Turning the filter on that way waits for the tunnel, three seconds, or up to 15 while the service is still starting it, and says that the filter could not start when it does not run.
+- Nothing is saved, so a filter turned on this way ends when flust is killed or the phone restarts, unless always-on starts it again. flust then shows that it is not protecting, and the person turns it on again.
+- Turning it off takes the 20 minutes and the confirmation, then stops the tunnel. flust goes back to saying that it cannot read the settings. It remembers the off in memory: nothing brings the filter back except the person or always-on, and the off is saved at the first read that works. That memory ends with flust's process: after a kill, a crash or a reboot, and after a swipe from recents, since Android ends an app that has no tunnel left. If the settings can be read after that and still say on, the filter comes back: at the reboot, when flust opens, or a few seconds after it is left if the phone kills it then. Turning it off takes the wait again.
+- Strict YouTube cannot be turned off alone, since no level can be kept: flust says that it could not be.
+- Clearing flust's data in Android's settings removes the file, with everything else flust holds.
+
+The file, its format, its key and what it holds do not change. Someone who had turned the filter off also sees it as not protecting while the settings cannot be read: flust cannot tell the two apart, and it is true for both.
+
+One case is left as it was. On recent Android versions, a Keystore that fails to answer for the key can look like a key that does not exist (`AndroidKeyStoreSpi`, `getKeyMetadata`). flust then creates a new key, even for a read, and the settings are lost.

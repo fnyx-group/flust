@@ -62,7 +62,7 @@ export function useEnableFilter(status: AppFilterStatus, onChange: () => void) {
     return true;
   }
 
-  async function run(youtubeStrict: boolean, disclosed: boolean) {
+  async function run(youtubeStrict: boolean | null, disclosed: boolean) {
     if (running.current) return;
     running.current = true;
     setBusy(true);
@@ -115,10 +115,10 @@ export function useEnableFilter(status: AppFilterStatus, onChange: () => void) {
     awaitingAnswer,
     notice,
     disclosing,
-    enable: (youtubeStrict: boolean) => run(youtubeStrict, false),
+    enable: (youtubeStrict: boolean | null) => run(youtubeStrict, false),
     // From a screen that shows the disclosure itself.
-    accept: (youtubeStrict: boolean) => run(youtubeStrict, true),
-    acceptInSheet: (youtubeStrict: boolean) => {
+    accept: (youtubeStrict: boolean | null) => run(youtubeStrict, true),
+    acceptInSheet: (youtubeStrict: boolean | null) => {
       setDisclosing(false);
       if (Platform.OS !== 'ios') return run(youtubeStrict, true);
       stopWaiting();

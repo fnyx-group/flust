@@ -59,6 +59,9 @@ DNS has no equivalent of Strict YouTube for X, TikTok, Reddit or Instagram: none
 | Lists unreadable                      | The compiled lists failed to load                                               | Update flust. No button                                                                         |
 | Start refused at boot                 | Android refused to start the service after a reboot. Not shown as an error      | The filter resumes when flust opens, and always-on avoids the wait                              |
 | Stopped                               | Any other stop, such as an error in the tunnel or the app stopped by the system | Turn the filter back on                                                                         |
+| Settings unreadable                   | The filter's settings cannot be read, or are lost, and no tunnel runs           | flust can't read them. Turn the filter on, with Strict YouTube                                  |
+
+With unreadable settings, flust does not know whether the filter was left on, and never says that it is off. Both switches show off, and only Filter can be used. Home shows the chip, since nothing protects, even to someone who had turned the filter off. A pending request stays. When a tunnel runs, its own settings are what flust shows. Most of these errors pass, and the filter then follows its settings again. Some never do. A filter turned on meanwhile is then not saved, so it has to be turned on again after flust is killed or the phone restarts, unless always-on starts it. It can still be turned off after the wait, but Strict YouTube cannot be turned off alone ([0047](../decisions/0047-filter-foreground-service.md#update-2026-12-25-settings-that-cannot-be-read)).
 
 flust reads these when a screen comes into focus and when the app returns to the foreground, and every two seconds on the filter screen.
 
@@ -79,7 +82,7 @@ A local VpnService that carries DNS only. It is the only way to apply our own li
 3. A blocked name gets NXDOMAIN.
 4. An allowed name is sent over DNS over TLS to the resolver, with sockets marked by `protect()` so they leave the tunnel.
 5. Queries arrive over UDP and over TCP. An answer too large for UDP is cut with the truncation flag, and the app asks again over TCP.
-6. The service never touches the database or its key, and logs no query. It keeps no cache, and no reference to a queried name is kept after its answer: the system's own DNS cache does the rest. Its settings are encrypted under a key of their own.
+6. The service never touches the database or its key, and logs no query. It keeps no cache, and no reference to a queried name is kept after its answer: the system's own DNS cache does the rest. Its settings are encrypted under a key of their own. When the filter is started and they cannot be read, it runs with Strict YouTube, so that it is never weaker than what was chosen.
 7. Each change of the settings from the app sets up a new tunnel, then closes the one it replaces, so lookups never leave the filter in between. The two tunnels use different fake DNS addresses, so Android empties the Java address caches of apps. Its resolver keeps its cache, so every answer flust rewrites for SafeSearch carries a TTL of a minute at most, and a stronger SafeSearch setting applies within a minute.
 8. DNS on port 53 to a fake address or to a routed resolver address is answered by flust. Other TCP connections to these addresses are reset at once and other UDP is dropped, so encrypted DNS to a known resolver fails fast and apps fall back to the system resolver. This does not depend on strict mode. A resolver missing from the list stays reachable.
 
