@@ -1,12 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as SplashScreen from 'expo-splash-screen';
-import { Platform } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  Platform,
+  StyleSheet,
+  type AppStateStatus,
+} from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import RootLayout from '@/app/_layout';
 import type { StorageService } from '@/data/storage-service';
-import { deviceSecurity, type DeviceSecurity } from '@/features/lock/local-auth';
+import { err } from '@/domain/result';
+import { authenticate, deviceSecurity, type DeviceSecurity } from '@/features/lock/local-auth';
 import { createEraseSteps, STEP_LIMIT_MS, type EraseSteps } from '@/lib/erase-steps';
+import { DELIBERATE_MS } from '@/ui/deliberate-button';
 
 import { createFakeStorage } from './fakes/fake-storage';
 
@@ -53,6 +61,12 @@ jest.mock('@/data/native', () => ({
       const close = mockPhone.closeStorage;
       const held = storage === null || close === null ? storage : { close };
       return mockPhone.service?.reset(held);
+    },
+    // A restore whose database cannot be moved: storage is closed, and the data in use stays.
+    prepareRestore: async () => ({ ok: true, value: undefined }),
+    commitRestore: async (storage: MockClosable) => {
+      await storage?.close();
+      return { ok: false, error: 'storage-failed' };
     },
   },
   eraseMarker: {
@@ -127,11 +141,17 @@ jest.mock('@/features/lock/local-auth', () => ({
 }));
 jest.mock('@/features/session/session-gate', () => ({
   SessionGate: () => {
-    const { useEraseAll } = jest.requireActual<typeof import('@/features/storage/storage-context')>(
-      '@/features/storage/storage-context',
-    );
+    const { useEraseAll, useRestore } = jest.requireActual<
+      typeof import('@/features/storage/storage-context')
+    >('@/features/storage/storage-context');
     const { Text: MockText } = jest.requireActual<typeof import('react-native')>('react-native');
-    return <MockText onPress={useEraseAll()}>App open</MockText>;
+    const restore = useRestore();
+    return (
+      <>
+        <MockText onPress={useEraseAll()}>App open</MockText>
+        <MockText onPress={() => void restore(new Uint8Array())}>Restore</MockText>
+      </>
+    );
   },
 }));
 
@@ -287,6 +307,7 @@ describe("an erase that leaves only Apple's filter", () => {
     mockPhone.turnFilterOff = refuse;
     await render(root);
     await pass(0);
+    await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
     expect(screen.getByText('If the filter is on, it is turned off too.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Erase my data'));
@@ -316,7 +337,9 @@ describe('erasing data that cannot be read', () => {
     await render(root);
     await pass(0);
     mockPhone.events.length = 0;
+    await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase and start over'));
+    await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
     await pass(0);
   }
@@ -360,6 +383,7 @@ describe('erasing data that cannot be read', () => {
       await fake.keyStore.remove();
       const { unmount } = await render(root);
       await pass(0);
+      await pass(DELIBERATE_MS);
       await fireEvent.press(screen.getByText('Erase and start over'));
       expect(screen.queryAllByText(LINE)).toHaveLength(shown);
       await unmount();
@@ -540,6 +564,7 @@ describe('a check that is slow', () => {
 
   it('does not close the erase screen, opened while it ran', async () => {
     await openSafeModeUnchecked();
+    await pass(DELIBERATE_MS);
     mockPhone.marker = 'never';
     await fireEvent.press(screen.getByText('Try again'));
     await fireEvent.press(screen.getByText('Erase everything'));
@@ -550,6 +575,7 @@ describe('a check that is slow', () => {
 
 describe('an erase that fails in safe mode', () => {
   async function eraseAndFail() {
+    await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
     await fireEvent.press(screen.getByText('Erase my data'));
     await eraseEverything();
@@ -590,6 +616,512 @@ describe('an erase that fails in safe mode', () => {
     mockPhone.removeKey = () => Promise.reject(new Error('keystore unavailable'));
     await eraseAndFail();
     await expectSafeModeThatOpensNothing();
+  });
+});
+
+// The key of the database is there and never reads again.
+describe('storage that does not open', () => {
+  const FIRST = 'Secure storage is not ready yet. Unlock the phone, then try again.';
+  const RESTART = 'Secure storage is not available. Restart the phone, then try again.';
+  const NOT_OPEN = "Your data can't be opened right now";
+  const ERASED = 'Your data has been erased';
+  const MAY_REMAIN = 'Your data may still be here. Restart the phone before choosing to erase.';
+
+  afterEach(() => jest.restoreAllMocks());
+
+  // A phone with data, whose stored key cannot be read. As on a phone, that key can be deleted, and
+  // a new one can be read.
+  async function phoneWithALostKey() {
+    const fake = newPhone();
+    const opened = await mockPhone.service?.open();
+    if (opened?.ok !== true) throw new Error('Expected open storage');
+    await opened.value.close();
+    const key = fake.keyStore.value;
+    const phone = { ...fake, unreadable: true };
+    fake.keyStore.get = async () => {
+      if (phone.unreadable && fake.keyStore.value === key) throw new Error('Keystore unavailable');
+      return fake.keyStore.value;
+    };
+    return phone;
+  }
+
+  async function launch() {
+    await render(root);
+    await pass(0);
+  }
+
+  async function press(name: string) {
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await pass(0);
+  }
+
+  // The buttons from top to bottom, with the one that only holds its place.
+  const places = () => screen.getAllByRole('button', { includeHiddenElements: true });
+
+  function expectRetryAlone() {
+    const [shown, ...others] = screen.getAllByRole('button');
+    expect(shown).toHaveTextContent('Try again');
+    expect(others).toHaveLength(0);
+  }
+
+  function expectFirstFailure() {
+    expect(screen.getByText(FIRST)).toBeOnTheScreen();
+    expect(screen.queryByText(RESTART)).toBeNull();
+    expectRetryAlone();
+  }
+
+  function expectWayOut() {
+    expect(screen.getByText(RESTART)).toBeOnTheScreen();
+    expect(screen.queryByText(FIRST)).toBeNull();
+    const [first, second, ...others] = screen.getAllByRole('button');
+    expect(first).toHaveTextContent('Try again');
+    expect(second).toHaveTextContent('Open safe mode');
+    expect(others).toHaveLength(0);
+  }
+
+  async function resetEverything() {
+    await pass(DELIBERATE_MS);
+    await press('Erase and start over');
+    await pass(DELIBERATE_MS);
+    await press('Erase everything');
+  }
+
+  // After an erase, when storage does not open again.
+  function expectErasedAndClosed() {
+    expect(screen.getByText(ERASED)).toBeOnTheScreen();
+    expect(screen.queryByText(NOT_OPEN)).toBeNull();
+    expect(screen.getByText(RESTART)).toBeOnTheScreen();
+    expectRetryAlone();
+  }
+
+  async function openSafeMode() {
+    await launch();
+    await press('Try again');
+    await press('Open safe mode');
+  }
+
+  async function eraseFromSafeMode() {
+    await pass(DELIBERATE_MS);
+    await press('Erase everything');
+    await press('Erase my data');
+    await eraseEverything();
+    await pass(0);
+  }
+
+  it('offers safe mode once a retry has failed, never at the first failure', async () => {
+    await phoneWithALostKey();
+    await launch();
+    expect(screen.getByText(NOT_OPEN)).toBeOnTheScreen();
+    expectFirstFailure();
+
+    await press('Try again');
+    expect(screen.getByText(NOT_OPEN)).toBeOnTheScreen();
+    expectWayOut();
+    await press('Try again');
+    expectWayOut();
+    expect(mockPhone.events).not.toContain('reset');
+  });
+
+  it('opens when the retry works', async () => {
+    const phone = await phoneWithALostKey();
+    await launch();
+    phone.unreadable = false;
+    await press('Try again');
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it('counts only a press, not time or a return from the background', async () => {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+      listeners.push(listener);
+      return { remove: () => undefined };
+    });
+    await phoneWithALostKey();
+    await launch();
+    for (const state of ['background', 'active'] as const) {
+      await act(async () => listeners.forEach((listener) => listener(state)));
+      await pass(60_000);
+    }
+    expectFirstFailure();
+    expect(mockPhone.events.filter((event) => event === 'open')).toHaveLength(1);
+  });
+
+  it('asks for one more retry after a relaunch', async () => {
+    await phoneWithALostKey();
+    await launch();
+    await press('Try again');
+    expectWayOut();
+    await screen.unmount();
+
+    await launch();
+    expectFirstFailure();
+    await press('Try again');
+    expectWayOut();
+  });
+
+  it('offers safe mode for storage that still cannot be reached too', async () => {
+    newPhone();
+    mockPhone.service = {
+      ...(mockPhone.service as StorageService),
+      open: async () => err('storage-unavailable'),
+    };
+    await launch();
+    expect(screen.queryByText('Open safe mode')).toBeNull();
+    await press('Try again');
+    expect(
+      screen.getByText(
+        'flust still could not reach its storage. Check that there is space left, restart the phone, then try again.',
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Open safe mode')).toBeOnTheScreen();
+  });
+
+  it.each(['cipher-unavailable', 'schema-too-new', 'migration-failed'] as const)(
+    'never offers safe mode for %s',
+    async (failure) => {
+      newPhone();
+      mockPhone.service = {
+        ...(mockPhone.service as StorageService),
+        open: async () => err(failure),
+      };
+      await launch();
+      await press('Try again');
+      await press('Try again');
+      expect(screen.queryByText('Open safe mode')).toBeNull();
+    },
+  );
+
+  it('does not count a retry of a failure that an update settles', async () => {
+    newPhone();
+    const service = mockPhone.service as StorageService;
+    mockPhone.service = { ...service, open: async () => err('schema-too-new') };
+    await launch();
+    mockPhone.service = { ...service, open: async () => err('key-unavailable') };
+    await press('Try again');
+    expectFirstFailure();
+  });
+
+  it('does not offer safe mode when the retry fails for a reason that an update settles', async () => {
+    await phoneWithALostKey();
+    await launch();
+    const service = mockPhone.service as StorageService;
+    mockPhone.service = { ...service, open: async () => err('schema-too-new') };
+    await press('Try again');
+    expect(screen.getByText(/newer version/)).toBeOnTheScreen();
+    expectRetryAlone();
+  });
+
+  it('says in safe mode why it opened, and tries again from there', async () => {
+    const phone = await phoneWithALostKey();
+    await openSafeMode();
+    expect(screen.getByText('Safe mode')).toBeOnTheScreen();
+    expect(
+      screen.getByText('flust could not open its storage, even after trying again.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText(MAY_REMAIN)).toBeOnTheScreen();
+    await press('Try again');
+    expectWayOut();
+
+    await press('Open safe mode');
+    phone.unreadable = false;
+    await press('Try again');
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it('asks for the phone to be unlocked before the error report', async () => {
+    await phoneWithALostKey();
+    await openSafeMode();
+    jest.mocked(deviceSecurity).mockResolvedValue({ kind: 'passcode' });
+    jest.mocked(authenticate).mockResolvedValue('cancelled');
+    await press('See the error report');
+    expect(screen.queryByText('Error report')).toBeNull();
+    expect(screen.getByText("The phone did not confirm it's you.")).toBeOnTheScreen();
+
+    jest.mocked(authenticate).mockResolvedValue('success');
+    await press('See the error report');
+    expect(screen.getByText('Error report')).toBeOnTheScreen();
+  });
+
+  it('erases without the key, then opens as new', async () => {
+    const phone = await phoneWithALostKey();
+    const lost = phone.keyStore.value;
+    await openSafeMode();
+    mockPhone.events.length = 0;
+    await eraseFromSafeMode();
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+    expect(mockPhone.events).toEqual(['reset', 'filter', 'open']);
+    expect(mockPhone.marker).toBe(false);
+    expect(phone.keyStore.value).not.toBeNull();
+    expect(phone.keyStore.value).not.toBe(lost);
+  });
+
+  it('says that the data is erased when no new key can be made', async () => {
+    const phone = await phoneWithALostKey();
+    phone.keyStore.failSet = true;
+    await openSafeMode();
+    await eraseFromSafeMode();
+    expect(phone.disk.stored.size).toBe(0);
+    expectErasedAndClosed();
+
+    await press('Try again');
+    expect(screen.getByText(ERASED)).toBeOnTheScreen();
+    expectWayOut();
+    await press('Open safe mode');
+    expect(screen.queryByText(MAY_REMAIN)).toBeNull();
+
+    phone.keyStore.failSet = false;
+    await press('Try again');
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it("says so after the screen of Apple's filter too", async () => {
+    const phone = await phoneWithALostKey();
+    phone.keyStore.failSet = true;
+    mockPhone.turnFilterOff = refuse;
+    await openSafeMode();
+    await eraseFromSafeMode();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    await press('Continue');
+    expectErasedAndClosed();
+  });
+
+  it('says so after a launch that finished an erase', async () => {
+    const phone = newPhone();
+    phone.keyStore.failSet = true;
+    mockPhone.marker = true;
+    await launch();
+    expectErasedAndClosed();
+  });
+
+  it('says so after a reset of data that cannot be decrypted', async () => {
+    const phone = await phoneWithALostKey();
+    await phone.keyStore.remove();
+    phone.keyStore.failSet = true;
+    await launch();
+    await resetEverything();
+    expectErasedAndClosed();
+  });
+
+  it('starts from a first failure again after a reset, whatever was tried before', async () => {
+    const phone = await phoneWithALostKey();
+    phone.keyStore.failSet = true;
+    await launch();
+    await phone.keyStore.remove();
+    await press('Try again');
+    await resetEverything();
+    expectErasedAndClosed();
+  });
+
+  it('never says that data is lost when it is the new file that does not open', async () => {
+    newPhone();
+    mockPhone.marker = true;
+    const service = mockPhone.service as StorageService;
+    mockPhone.service = { ...service, open: async () => err('database-unreadable') };
+    await launch();
+    expect(screen.getByText(ERASED)).toBeOnTheScreen();
+    expect(
+      screen.getByText('flust could not set up its new storage. Nothing has been saved in it.'),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/decrypted|recover|damaged/)).toBeNull();
+
+    mockPhone.service = { ...mockPhone.service, reset: async () => err('reset-failed') };
+    await resetEverything();
+    expect(screen.getByText('Erasing did not finish. Try again.')).toBeOnTheScreen();
+    expect(screen.queryByText(ERASED)).toBeNull();
+  });
+
+  it('calls nothing intact when a new database cannot be set up after an erase', async () => {
+    newPhone();
+    mockPhone.marker = true;
+    mockPhone.service = {
+      ...(mockPhone.service as StorageService),
+      open: async () => err('migration-failed'),
+    };
+    await launch();
+    expect(screen.getByText(ERASED)).toBeOnTheScreen();
+    expect(screen.getByText('flust could not reach its storage. Try again.')).toBeOnTheScreen();
+    expect(screen.queryByText(/intact/)).toBeNull();
+  });
+
+  describe('a restore that fails once storage has opened', () => {
+    async function restoreAndFail() {
+      await fireEvent.press(screen.getByText('Restore'));
+      await pass(0);
+      expect(screen.getByText('flust could not reach its storage. Try again.')).toBeOnTheScreen();
+      expect(screen.getByText(NOT_OPEN)).toBeOnTheScreen();
+      expectRetryAlone();
+    }
+
+    it('is a first failure, whatever was tried again before', async () => {
+      const phone = await phoneWithALostKey();
+      await launch();
+      await press('Try again');
+      phone.unreadable = false;
+      await press('Try again');
+      await restoreAndFail();
+    });
+
+    it('does not say that the data was erased, after an earlier erase', async () => {
+      newPhone();
+      await launch();
+      await fireEvent.press(screen.getByText('App open'));
+      await pass(0);
+      await restoreAndFail();
+    });
+  });
+
+  describe('repeated taps', () => {
+    // The clock of a test starts near 0, where every button would seem to have just shown.
+    beforeEach(() => jest.advanceTimersByTimeAsync(5000));
+
+    // Someone who goes on tapping at one place: the first button of each screen, or the last.
+    async function tapOn(which: 0 | -1, everyMs: number) {
+      for (let tap = 0; tap < 12; tap += 1) {
+        const button = places().at(which);
+        await fireEvent.press(button as NonNullable<typeof button>);
+        await pass(everyMs);
+        expect(mockPhone.events).not.toContain('reset');
+      }
+    }
+
+    const RHYTHMS = [100, 900, 1050, 1300, 2000];
+
+    it.each(RHYTHMS)('never erase through the reset screen, every %i ms', async (everyMs) => {
+      const phone = await phoneWithALostKey();
+      await launch();
+      await phone.keyStore.remove();
+      await tapOn(0, everyMs);
+    });
+
+    it.each(RHYTHMS)('never erase through safe mode, every %i ms', async (everyMs) => {
+      await phoneWithALostKey();
+      await launch();
+      await press('Try again');
+      await tapOn(-1, everyMs);
+    });
+
+    const layoutOf = (button: ReturnType<typeof places>[number] | undefined) => {
+      const style: unknown = button?.props.style;
+      const { opacity: _opacity, ...layout } = StyleSheet.flatten(style as object) as {
+        opacity?: number;
+      };
+      return layout;
+    };
+
+    it('keep "Try again" at its place, with nothing under it that answers', async () => {
+      await phoneWithALostKey();
+      await launch();
+      const [retry, place, ...others] = places();
+      expect(others).toHaveLength(0);
+      expect(place).toHaveTextContent('Open safe mode');
+      expect(place).toBeDisabled();
+      const held = place?.parent;
+      expect(held).toHaveStyle({ opacity: 0 });
+      expect(held).toHaveProp('accessibilityElementsHidden', true);
+      expect(held).toHaveProp('importantForAccessibility', 'no-hide-descendants');
+      const before = [layoutOf(retry), layoutOf(place)];
+      await fireEvent.press(place as NonNullable<typeof place>);
+      await pass(0);
+      expect(screen.queryByText('Safe mode')).toBeNull();
+      expectFirstFailure();
+
+      await press('Try again');
+      // The same buttons, of the same size, in the same order, at the bottom of the screen.
+      expect(places().map((button) => button.children.length)).toEqual([1, 1]);
+      expect(places().map(layoutOf)).toEqual(before);
+      expectWayOut();
+    });
+
+    it('never open the erase from the button that opened safe mode', async () => {
+      await phoneWithALostKey();
+      await openSafeMode();
+      for (let tap = 0; tap < 10; tap += 1) {
+        await press('Erase everything');
+        await pass(DELIBERATE_MS / 2);
+      }
+      expect(screen.getByText('Safe mode')).toBeOnTheScreen();
+
+      await pass(DELIBERATE_MS);
+      await press('Erase everything');
+      expect(screen.getByText('Erase my data')).toBeOnTheScreen();
+    });
+
+    it('never erase when a retry finds that the key is gone', async () => {
+      const phone = await phoneWithALostKey();
+      await launch();
+      await phone.keyStore.remove();
+      await press('Try again');
+      for (let tap = 0; tap < 10; tap += 1) {
+        await press('Erase and start over');
+        await pass(DELIBERATE_MS / 2);
+      }
+      expect(screen.getByText('Erase and start over')).toBeOnTheScreen();
+
+      await pass(DELIBERATE_MS);
+      await press('Erase and start over');
+      for (let tap = 0; tap < 10; tap += 1) {
+        await press('Erase everything');
+        await pass(DELIBERATE_MS / 2);
+      }
+      expect(mockPhone.events).not.toContain('reset');
+    });
+  });
+
+  it.each([
+    ['ios', 1],
+    ['android', 0],
+  ] as const)('reads each retry that fails aloud, on %s', async (os, spoken) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockImplementation(() => undefined)
+      .mockClear();
+    await phoneWithALostKey();
+    await launch();
+    expect(screen.getByText(FIRST)).toHaveProp('accessibilityLiveRegion', 'none');
+    expect(announce).not.toHaveBeenCalled();
+    for (const time of [1, 2]) {
+      await press('Try again');
+      expect(screen.getByText(RESTART)).toHaveProp('accessibilityLiveRegion', 'polite');
+      expect(announce).toHaveBeenCalledTimes(time * spoken);
+    }
+    if (spoken > 0) expect(announce).toHaveBeenLastCalledWith(RESTART, { queue: true });
+  });
+
+  it('gives an erase that fails to the screen that keeps the app closed', async () => {
+    await phoneWithALostKey();
+    await openSafeMode();
+    const { removeKey } = mockPhone;
+    mockPhone.removeKey = () => Promise.reject(new Error('keystore unavailable'));
+    await eraseFromSafeMode();
+    expect(screen.getByText('Erasing did not finish')).toBeOnTheScreen();
+    expect(screen.getByText('Open safe mode')).toBeOnTheScreen();
+    expect(mockPhone.marker).toBe(true);
+
+    mockPhone.removeKey = removeKey;
+    await press('Try again');
+    expect(screen.getByText('App open')).toBeOnTheScreen();
+  });
+
+  it('does not open safe mode over a retry pressed in the same frame', async () => {
+    await phoneWithALostKey();
+    await launch();
+    await press('Try again');
+    const service = mockPhone.service as StorageService;
+    type Opened = Awaited<ReturnType<StorageService['open']>>;
+    let answer: (result: Opened) => void = () => undefined;
+    const open = () => new Promise<Opened>((resolve) => void (answer = resolve));
+    mockPhone.service = { ...service, open };
+    const [retry, safeMode] = [screen.getByText('Try again'), screen.getByText('Open safe mode')];
+    await act(async () => {
+      await Promise.all([fireEvent.press(retry), fireEvent.press(safeMode)]);
+    });
+    await pass(0);
+    expect(screen.queryByText('Safe mode')).toBeNull();
+
+    answer(err('key-unavailable'));
+    await pass(0);
+    expectWayOut();
   });
 });
 

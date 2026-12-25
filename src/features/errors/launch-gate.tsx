@@ -58,5 +58,5 @@ export function LaunchGate({ erased, onEraseFailed, children }: LaunchGateProps)
       />
     );
   }
-  return <LaunchContext value={launch}>{children}</LaunchContext>;
+  return <LaunchContext value={{ ...launch, onEraseFailed }}>{children}</LaunchContext>;
 }
