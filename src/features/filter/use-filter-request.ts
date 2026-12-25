@@ -9,12 +9,13 @@ import {
 } from '@/domain/filter-request';
 import { useCountdown } from '@/features/clock/use-countdown';
 import { readFilterClock } from '@/features/filter/filter-clock';
+import { filterFailures } from '@/features/filter/filter-failures';
 import { useAppFilter } from '@/features/filter/use-app-filter';
 import { useStorage } from '@/features/storage/storage-context';
 
 export type PendingRequest = { readonly kind: FilterRequestKind } & FilterRequestPhase;
 
-// What the screen says when a request did not go through: the filter, or YouTube strict, stays on.
+// Why a request did not go through. What the screen says of it depends on the state (labels.ts).
 // 'unconfirmed': flust cannot confirm that the filter is off.
 export type RequestFailure = 'saveFailed' | 'unconfirmed' | 'failed.filter' | 'failed.youtube';
 
@@ -30,9 +31,9 @@ export type RequestFailure = 'saveFailed' | 'unconfirmed' | 'failed.filter' | 'f
 export function useFilterRequest(onApplied: () => void) {
   const storage = useStorage();
   const filter = useAppFilter();
+  const lastFailure = filterFailures(storage.filter).request;
   const [request, setRequest] = useState<FilterRequest | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [failure, setFailure] = useState<RequestFailure | null>(null);
   // Whether a request made before this screen opened would be known by now.
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -52,9 +53,9 @@ export function useFilterRequest(onApplied: () => void) {
     change.current += 1;
     setRequest(null);
     setConfirming(false);
-    setFailure(null);
+    lastFailure.begin();
     void write(() => storage.filter.clearRequest());
-  }, [storage, write]);
+  }, [storage, write, lastFailure]);
 
   useEffect(() => {
     const started = change.current;
@@ -85,13 +86,12 @@ export function useFilterRequest(onApplied: () => void) {
       ? null
       : { kind: request.kind, ...requestPhase({ ...request, leftMs: remaining }) };
 
-  function start(): number | null {
+  function start() {
     if (working.current) return null;
     working.current = true;
     setBusy(true);
-    setFailure(null);
     change.current += 1;
-    return change.current;
+    return { asked: change.current, turn: lastFailure.begin() };
   }
 
   function end() {
@@ -101,27 +101,27 @@ export function useFilterRequest(onApplied: () => void) {
 
   async function ask(kind: FilterRequestKind) {
     const next = requestWeakening(kind);
-    const asked = start();
-    if (asked === null) return;
+    const started = start();
+    if (started === null) return;
     const at = readFilterClock();
     const saved = at === null ? null : await write(() => storage.filter.saveRequest(next, at));
     end();
-    if (asked !== change.current) return;
+    if (started.asked !== change.current) return;
     if (saved?.ok === true) setRequest(next);
-    else setFailure('saveFailed');
+    else lastFailure.end(started.turn, 'saveFailed');
   }
 
   async function confirm() {
     if (pending?.phase !== 'confirm') return;
     const { kind } = pending;
-    const asked = start();
-    if (asked === null) return;
+    const started = start();
+    if (started === null) return;
     const outcome = await filter.weaken(kind);
     end();
     // Cancelled or expired meanwhile: the screen already shows what is left.
-    if (asked === change.current) {
+    if (started.asked === change.current) {
       if (outcome === 'off') clear();
-      else setFailure(outcome === 'kept' ? `failed.${kind}` : 'unconfirmed');
+      else lastFailure.end(started.turn, outcome === 'kept' ? `failed.${kind}` : 'unconfirmed');
     }
     onApplied();
   }
@@ -129,7 +129,6 @@ export function useFilterRequest(onApplied: () => void) {
   return {
     loaded,
     pending,
-    failure,
     busy,
     ask,
     cancel: clear,

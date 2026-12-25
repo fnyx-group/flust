@@ -1227,6 +1227,10 @@
       "failed": {
         "filter": "Le filtre n'a pas pu être désactivé. Il reste actif.",
         "youtube": "YouTube strict n'a pas pu être désactivé. Il reste actif."
+      },
+      "notOff": {
+        "filter": "Le filtre n'a pas pu être désactivé.",
+        "youtube": "YouTube strict n'a pas pu être désactivé."
       }
     },
     "disclosure": {

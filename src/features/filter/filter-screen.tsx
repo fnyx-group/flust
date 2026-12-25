@@ -13,6 +13,7 @@ import {
 } from '@/domain/filter-state';
 import { turnYoutubeStrictOn } from '@/features/filter/filter-actions';
 import { FilterDisclosureSheet } from '@/features/filter/filter-disclosure-sheet';
+import { filterFailures } from '@/features/filter/filter-failures';
 import { FilterMeasure } from '@/features/filter/filter-measure';
 import { filterBridge, filterMeasureOn } from '@/features/filter/filter-native';
 import { filterOffer } from '@/features/filter/filter-offer';
@@ -29,7 +30,9 @@ import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
+import { useLastFailure } from '@/features/filter/use-last-failure';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { DocumentIcon } from '@/ui/icons/document-icon';
@@ -59,7 +62,7 @@ export function FilterScreen() {
   const { status, refresh, checkAgain } = useFilterStatus({ poll: true });
   const request = useFilterRequest(refresh);
   const { pending, ask, cancel } = request;
-  const enabling = useEnableFilter(refresh);
+  const enabling = useEnableFilter(status, refresh);
   const [busy, setBusy] = useState(false);
   const [retries, setRetries] = useState(0);
   const view = filterView(status);
@@ -77,7 +80,12 @@ export function FilterScreen() {
   }, [pending, view.state, vpn, cancel]);
 
   const known = view.state === 'unavailable' || view.state === 'checking' ? null : view;
-  const failure = shownFailure(request.failure, status);
+  // Only once the request is known: one that expired since takes its failure with it.
+  const failure = useLastFailure(
+    filterFailures(useStorage().filter).request,
+    (last) => (request.loaded && !enabling.underWay ? shownFailure(last, status) : null),
+    (shown) => requestFailureText(t, shown),
+  );
   // The end of each "Try again" is worth hearing, even when it is the same. When the screen opens,
   // on and off come almost at once, and bad news only after a wait.
   useAnnounceChange(
@@ -90,7 +98,6 @@ export function FilterScreen() {
     request.loaded ? phase : null,
     pending === null ? '' : (requestLine(t, pending) ?? ''),
   );
-  useAnnounceChange(failure ?? 'none', failure === null ? '' : requestFailureText(t, failure));
 
   if (view.state === 'unavailable') return null;
 
@@ -156,7 +163,7 @@ export function FilterScreen() {
             {enableProblemText(t, enabling.notice)}
           </Text>
         )}
-        {failure !== null && !enabling.underWay && (
+        {failure !== null && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
             {requestFailureText(t, failure)}
           </Text>

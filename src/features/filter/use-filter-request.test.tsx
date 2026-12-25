@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import type { PropsWithChildren } from 'react';
+import { useSyncExternalStore, type PropsWithChildren } from 'react';
 
 import type { FilterRepository } from '@/data/filter-repository';
 import type { Storage } from '@/data/open-storage';
@@ -7,7 +7,9 @@ import { FILTER_CONFIRM_MS, FILTER_WAIT_MS, type FilterRequest } from '@/domain/
 import { err, ok, type Result } from '@/domain/result';
 import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
 import type { WeakenOutcome } from '@/features/filter/app-filter';
+import { watchFilterStatus } from '@/features/filter/filter-changes';
 import * as filterClock from '@/features/filter/filter-clock';
+import { filterFailures } from '@/features/filter/filter-failures';
 import { appFilter } from '@/features/filter/filter-native';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
 import { flustPrivacy } from '@/features/shared/flust-privacy';
@@ -39,12 +41,23 @@ function repository(overrides: Partial<FilterRepository> = {}): FilterRepository
   };
 }
 
+const SCREEN = {};
+
 async function render(filter: FilterRepository) {
   const storage = { filter } as unknown as Storage;
   const wrapper = ({ children }: PropsWithChildren) => (
     <StorageContext value={storage}>{children}</StorageContext>
   );
-  return renderHook(() => useFilterRequest(() => undefined), { wrapper });
+  return renderHook(
+    () => ({
+      ...useFilterRequest(() => undefined),
+      failure: useSyncExternalStore(
+        watchFilterStatus,
+        () => filterFailures(filter).request.current(SCREEN)?.failure ?? null,
+      ),
+    }),
+    { wrapper },
+  );
 }
 
 function deferred<T>() {

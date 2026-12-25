@@ -1,14 +1,16 @@
+import { Stack, useRouter, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import type { PropsWithChildren } from 'react';
+import { useEffect, type PropsWithChildren } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
-import { FILTER_CONFIRM_MS } from '@/domain/filter-request';
+import { FILTER_CONFIRM_MS, type FilterRequestKind } from '@/domain/filter-request';
 import { readFilterClock } from '@/features/filter/filter-clock';
 import { filterStatusChanged } from '@/features/filter/filter-changes';
 import { FilterScreen } from '@/features/filter/filter-screen';
 import type { NativeFilter } from '@/features/filter/filter-bridge';
+import { SEEN_MS } from '@/features/filter/use-last-failure';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
 import { StorageContext } from '@/features/storage/storage-context';
@@ -22,10 +24,12 @@ const mockPhone = {
   consent: false,
   running: false,
   youtubeStrict: false,
+  strictPrivateDns: false,
   consenting: async () => undefined as unknown,
   calls: [] as string[],
   startedStrict: [] as boolean[],
   statusReads: 0,
+  starting: async () => true,
   stop: async () => undefined as unknown,
 };
 
@@ -44,7 +48,7 @@ jest.mock('expo', () => {
         enabled: mockPhone.running,
         stopReason: null,
         youtubeStrict: mockPhone.youtubeStrict,
-        strictPrivateDns: false,
+        strictPrivateDns: mockPhone.strictPrivateDns,
         otherVpn: false,
         alwaysOn: null,
         pausedIfUnused: null,
@@ -59,8 +63,9 @@ jest.mock('expo', () => {
     start: async ({ youtubeStrict }) => {
       mockPhone.calls.push('start');
       mockPhone.startedStrict.push(youtubeStrict);
-      mockPhone.running = true;
-      return true;
+      const started = await mockPhone.starting();
+      if (started) mockPhone.running = true;
+      return started;
     },
     stop: () => mockPhone.stop(),
     resume: async () => true,
@@ -93,6 +98,24 @@ const lock: LockApi = {
   withSystemScreen: (task) => task(),
 };
 
+let goTo: (href: Href) => void = () => undefined;
+let goBack: () => void = () => undefined;
+
+function Layout() {
+  const { navigate, back } = useRouter();
+  useEffect(() => {
+    goTo = navigate;
+    goBack = back;
+  }, [navigate, back]);
+  return <Stack />;
+}
+
+// Over the screen in front, which stays mounted under it, as after a tap on a reminder.
+async function show(where: 'filter' | 'onboarding' | 'elsewhere') {
+  await act(async () => goTo(`/${where}`));
+  await settle();
+}
+
 async function open(
   where: 'filter' | 'onboarding',
   youtubeStrict = false,
@@ -101,6 +124,7 @@ async function open(
   Object.assign(mockPhone, {
     consent: false,
     running: false,
+    strictPrivateDns: false,
     youtubeStrict,
     calls: [],
     startedStrict: [],
@@ -117,7 +141,9 @@ async function open(
   );
   await renderRouter(
     {
+      _layout: Layout,
       filter: FilterScreen,
+      elsewhere: () => null,
       onboarding: () => (
         <FilterStep progress={{ current: 5, total: 6 }} onBack={jest.fn()} onContinue={jest.fn()} />
       ),
@@ -127,11 +153,20 @@ async function open(
   await settle();
 }
 
+async function readyToConfirm(storage: Storage, kind: FilterRequestKind) {
+  const now = readFilterClock();
+  if (now === null) throw new Error('Expected a clock');
+  await storage.filter.saveRequest({ kind, leftMs: FILTER_CONFIRM_MS / 2 }, now);
+}
+
 const settle = () => act(async () => jest.advanceTimersByTimeAsync(0));
+// The screen in front stays there long enough to be read.
+const seen = () => act(async () => jest.advanceTimersByTimeAsync(SEEN_MS));
 
 beforeEach(() => jest.useFakeTimers());
 afterEach(() => {
   mockPhone.consenting = async () => undefined;
+  mockPhone.starting = async () => true;
   jest.useRealTimers();
 });
 
@@ -214,9 +249,7 @@ it.each([
   async (_, end, stays) => {
     await open('filter', false, async (storage) => {
       mockPhone.running = true;
-      const now = readFilterClock();
-      if (now === null) throw new Error('Expected a clock');
-      await storage.filter.saveRequest({ kind: 'filter', leftMs: FILTER_CONFIRM_MS / 2 }, now);
+      await readyToConfirm(storage, 'filter');
     });
     let release: () => void = () => undefined;
     mockPhone.stop = async () => {
@@ -236,6 +269,168 @@ it.each([
     else expect(cancel()).toBeNull();
   },
 );
+
+// Held until `end` is called.
+function held<T>() {
+  let end: (value: T | PromiseLike<T>) => void = () => undefined;
+  const promise = new Promise<T>((resolve) => (end = resolve));
+  return { call: () => promise, end };
+}
+
+describe('a failure that comes once the screen is covered', () => {
+  // On a phone, a tap on a reminder while Android's dialog is open should close it.
+  it.each(['filter', 'onboarding'] as const)(
+    'to give the consent shows the next time it opens, once: %s',
+    async (where) => {
+      const dialog = held<unknown>();
+      mockPhone.consenting = dialog.call;
+      await open(where);
+      if (where === 'filter') {
+        await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+        await settle();
+      }
+      await fireEvent.press(screen.getByText('Accept and turn on'));
+      await settle();
+      await show('elsewhere');
+      dialog.end(Promise.reject(new Error('closed')));
+      await settle();
+
+      await show(where);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Without your consent, the filter cannot start.',
+      );
+      await seen();
+      await show('elsewhere');
+      await show(where);
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+
+  // Android may give the result of the dialog before the tap that closed it opens another screen.
+  it('or just before is still there on the way back', async () => {
+    const dialog = held<unknown>();
+    mockPhone.consenting = dialog.call;
+    await open('filter');
+    await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+    await settle();
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    await settle();
+    dialog.end(Promise.reject(new Error('closed')));
+    await settle();
+    expect(screen.getByRole('alert')).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTimeAsync(SEEN_MS - 1));
+    await show('elsewhere');
+    await seen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await act(async () => goBack());
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Without your consent, the filter cannot start.',
+    );
+  });
+
+  it.each([
+    ['Not now', 0],
+    ['Back', 1],
+  ])('or just before, left at once with "%s", shows %s more time', async (name, times) => {
+    mockPhone.consenting = () => Promise.reject(new Error('refused'));
+    await open('onboarding');
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    await act(async () => jest.advanceTimersByTimeAsync(SEEN_MS / 2));
+    expect(screen.getByRole('alert')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await show('elsewhere');
+    await show('filter');
+    await seen();
+    expect(screen.queryAllByRole('alert')).toHaveLength(times);
+  });
+
+  it.each([false, true])('to start shows only while the filter is not on: %s', async (on) => {
+    const start = held<boolean>();
+    mockPhone.starting = start.call;
+    await open('filter');
+    await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+    await settle();
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    await settle();
+    await show('elsewhere');
+    start.end(false);
+    await settle();
+    mockPhone.running = on;
+    await show('filter');
+    if (on) expect(screen.queryByRole('alert')).toBeNull();
+    else {
+      expect(screen.getByRole('alert')).toHaveTextContent('The filter could not start. Try again.');
+    }
+  });
+
+  it('to start does not come back once the filter was on and stops protecting', async () => {
+    mockPhone.starting = async () => false;
+    await open('filter');
+    await fireEvent.press(screen.getByRole('switch', { name: 'Filter' }));
+    await settle();
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent('The filter could not start. Try again.');
+    mockPhone.running = true;
+    await act(async () => filterStatusChanged());
+    expect(screen.queryByRole('alert')).toBeNull();
+    mockPhone.strictPrivateDns = true;
+    await act(async () => filterStatusChanged());
+    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('of an older try says nothing of the one under way', async () => {
+    const first = held<unknown>();
+    mockPhone.consenting = first.call;
+    await open('onboarding');
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    await settle();
+    await show('elsewhere');
+    await show('onboarding');
+    mockPhone.consenting = held<unknown>().call;
+    await fireEvent.press(screen.getByText('Accept and turn on'));
+    // The module answers the first call as soon as it gets the second.
+    first.end(Promise.reject(new Error('replaced')));
+    await settle();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each([
+    ['filter', 'on', 'The filter could not be turned off. It stays on.'],
+    ['youtube', 'on', 'Strict YouTube could not be turned off. It stays on.'],
+    ['filter', 'not protecting', 'The filter could not be turned off.'],
+    ['youtube', 'not protecting', 'Strict YouTube could not be turned off.'],
+  ] as const)(
+    'to turn off shows the next time it opens, once: %s, %s',
+    async (kind, state, text) => {
+      const end = held<boolean>();
+      mockPhone.starting = end.call;
+      mockPhone.stop = async () => {
+        if (!(await end.call())) throw new Error('unreadable settings');
+      };
+      await open('filter', true, async (storage) => {
+        mockPhone.running = true;
+        mockPhone.strictPrivateDns = state !== 'on';
+        await readyToConfirm(storage, kind);
+      });
+      await fireEvent.press(screen.getByText('Confirm'));
+      await fireEvent.press(screen.getByText('Turn off'));
+      await settle();
+      await show('elsewhere');
+      end.end(false);
+      await settle();
+      await show('filter');
+      expect(screen.getByRole('alert')).toHaveTextContent(text);
+      expect(screen.getByText('Confirm')).toBeOnTheScreen();
+      await seen();
+      await show('elsewhere');
+      await show('filter');
+      expect(screen.queryByRole('alert')).toBeNull();
+    },
+  );
+});
 
 it('leaves the announcements to the live regions of Android', async () => {
   const announced = [

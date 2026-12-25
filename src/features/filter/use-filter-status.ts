@@ -2,14 +2,17 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { mayBeLate, type AppFilterStatus } from '@/domain/filter-state';
+import { filterView, mayBeLate, type AppFilterStatus } from '@/domain/filter-state';
 import { watchFilterStatus } from '@/features/filter/filter-changes';
+import { filterFailures } from '@/features/filter/filter-failures';
 import { useAppFilter } from '@/features/filter/use-app-filter';
+import { useStorage } from '@/features/storage/storage-context';
 
 const POLL_MS = 2000;
 const LATE_MS = 5000;
 
-const isAway = (state: string | null | undefined) => state === 'background' || state === 'inactive';
+export const isAway = (state: string | null | undefined) =>
+  state === 'background' || state === 'inactive';
 
 // The filter's status, read again when the screen comes into focus, when flust comes back to the
 // foreground, since it changes from the system settings, and on filterStatusChanged. `poll` also
@@ -21,8 +24,15 @@ const isAway = (state: string | null | undefined) => state === 'background' || s
 // is read again every five seconds while it shows. The checks of the filter wait for one another.
 export function useFilterStatus({ poll = false }: { poll?: boolean } = {}) {
   const filter = useAppFilter();
+  const { enabling } = filterFailures(useStorage().filter);
   const [status, setStatus] = useState<AppFilterStatus>(() => filter.status());
-  const read = useCallback(() => setStatus(filter.status()), [filter]);
+  // A failure to turn on is over once the filter reads as on, which can come late: it must not show
+  // again if the filter stops protecting later.
+  const read = useCallback(() => {
+    const now = filter.status();
+    if (filterView(now).state === 'on') enabling.forget();
+    setStatus(now);
+  }, [filter, enabling]);
   const refresh = useCallback(() => {
     read();
     filter.check();
