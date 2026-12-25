@@ -58,7 +58,8 @@ overrides:
   node-forge@1: ^1.4.4
 # An install fails if a patch no longer applies or its version is no longer installed.
 patchedDependencies:
-  # A passing Keystore error no longer deletes or replaces a key. Compiled because of buildFromSource
-  # in package.json, since the package also ships a prebuilt AAR. See
-  # docs/development/release.md#patched-expo-secure-store before updating it.
+  # A passing Keystore error no longer loses a key, and a broken key is replaced once nothing is
+  # stored with it. Compiled because of buildFromSource in package.json, since the package also
+  # ships a prebuilt AAR. See docs/development/release.md#patched-expo-secure-store before updating
+  # it.
   expo-secure-store@58.0.4: patches/expo-secure-store@58.0.4.patch

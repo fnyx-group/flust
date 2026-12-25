@@ -57,7 +57,23 @@ describe('the patched expo-secure-store', () => {
       /catch \(e: KeyPermanentlyInvalidatedException\) \{\s*\/\/[^\n]*\s*if \(!requireAuthentication\) \{\s*throw /,
     );
     expect(body('setItemImpl')).toContain(
-      'if (!keyIsInvalidated && (options.requireAuthentication || !hasStoredItems())) {',
+      'if (!keyIsInvalidated && options.requireAuthentication) {',
+    );
+  });
+
+  // patches/jvm-test runs both functions, not the module that calls them.
+  it('replaces any other key only through the patched write, with nothing stored', () => {
+    const write = body('setItemImpl');
+    expect(write).toContain(
+      'replacingUnusedKey(options.requireAuthentication, ::hasStoredItems) { newKey ->',
+    );
+    expect(write).toMatch(
+      /= if \(newKey\) \{\s*\/\/[^\n]*\s*mAESEncryptor\.initializeKeyStoreEntry\(keyStore, options\)\s*\} else \{\s*getOrCreateKeyEntry\(/,
+    );
+    // The item is saved before the lock is released.
+    expect(write).toMatch(/^ {6}replacingUnusedKey\([^]*?^ {8}saveEncryptedItem\([^]*?^ {6}\}$/m);
+    expect(body('hasStoredItems').replace(/\s+/g, ' ')).toContain(
+      'return getSharedPreferences().all.isNotEmpty() || !holdsNoItem(File(reactContext.dataDir, "shared_prefs/$SHARED_PREFERENCES_NAME.xml"))',
     );
   });
 

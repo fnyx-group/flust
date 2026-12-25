@@ -78,15 +78,26 @@ What changes (`KeystoreSeal`):
 - The key is looked up with `getKey`. From Android 12, it gives nothing only when the Keystore answers that there is no such key, and throws for any error.
 - On Android 7 to 11, `getKey` also gives nothing when the service cannot be reached. flust then asks it to delete an alias that no key ever has, `flust-filter-config-no-key`. That deletes nothing, and throws if the service does not answer. If it answers, the key is looked up once more. Each lookup opens a new connection, since one that was open when the service restarted stays dead.
 - A read never makes a key. When the Keystore answers that there is none, the settings are lost, as above. After any other failure, they cannot be read, and may be later.
-- A write makes a key only when the Keystore answers that there is none. Otherwise it fails, and nothing is saved: the app says that the filter could not start, or an unsaved start runs and tries again.
-- flust never deletes the key.
+- A write makes a key when the Keystore answers that there is none. After any other failure, the key stays for as long as there is a settings file, and nothing is saved: the app says that the filter could not start, or an unsaved start runs and tries again.
+- flust replaces the key in one other case only, when there is no settings file ([next update](#update-2026-12-25-a-broken-key-is-replaced-when-there-is-no-settings-file)).
 - A key can stop working while flust runs, with the settings still in memory. Turning the filter off failed then each time, after the wait and the confirmation, until flust's process ended. A tunnel that runs is now stopped all the same. As with settings that cannot be read, the off is remembered in memory and saved at the first write that works. flust says that the filter is off, which is true, but the file still says on: once the process has ended, the filter can come back if the settings can be read again. The wait and the confirmation do not change.
 
 The algorithm, the key's parameters, its alias and the format of the file do not change: the settings already on phones stay readable.
 
 What remains:
 
-- From Android 12, a key that is there, but that the phone can never read again, is no longer replaced. It never was on Android 7 to 11, nor on any version when the phone reads the key and refuses to use it. The settings then stay unreadable, with what the previous update says of errors that never pass. flust cannot tell this case from an error that passes. Clearing flust's data in Android's settings removes the key too.
-- If such a key breaks before anything was saved, the filter cannot be turned on in flust. Always-on still starts it, with moderate YouTube since nothing else was chosen, and it can be turned off after the wait.
+- From Android 12, a key that is there, but that the phone can never read again, is no longer replaced while there is a settings file. It never was on Android 7 to 11, nor on any version when the phone reads the key and refuses to use it. The settings then stay unreadable, with what the previous update says of errors that never pass. flust cannot tell this case from an error that passes. Clearing flust's data in Android's settings removes the key too.
 - If it breaks while flust runs, a filter turned off cannot be turned on again in flust until its process ends. The settings then cannot be read, and the filter can be turned on without being saved.
 - On Android 7 to 11, a service that answers, but wrongly says that it holds no key, is believed.
+
+## Update, 2026-12-25: a broken key is replaced when there is no settings file
+
+A key broken before anything was saved failed every write, so the filter could never be turned on in flust. No file depends on such a key.
+
+- When a write fails with a Keystore or cipher error, whether the key cannot be looked up or is refused on use, flust looks for the settings file. If there is none, it makes a new key under the same alias, which replaces the broken one, and tries the write once more. If that fails too, the error goes up as before: the app says that the filter could not start, and always-on still starts it, unsaved.
+- There is no file only when both its folder and the file itself say so. A folder that cannot be listed says nothing, and the key stays.
+- A file that is there always keeps its key here, even when its settings are lost or cannot be read.
+- All of this happens under the lock that every read and write of the settings holds, so no file can be written in between.
+- The error may be a passing one, and the key a good one. Replacing it then loses nothing, since nothing is sealed under it.
+
+A read still never makes a key. The key's parameters, its alias and the format of the file do not change.

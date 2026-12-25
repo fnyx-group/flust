@@ -54,18 +54,33 @@ flust now patches the package (`patches/expo-secure-store@58.0.4.patch`). The al
 - A read deletes nothing. An item whose key is gone, or that another key encrypted, reads as no key: flust shows `key-missing` and offers a reset. The item stays until a new one replaces it, or a reset or an erase removes it. Removing it never needs the Keystore.
 - No key is created or replaced while an item is stored, unless the Keystore says that the key is missing. A Keystore that calls the key invalidated is not enough, since only a key that requires authentication can be, and flust's does not.
 - With no item stored, as on a first launch or after an erase of everything, there is nothing to lose, and the package looks the key up as before. Only the connection is new each time: on Android 7 to 11, a Keystore service that restarted while flust ran would otherwise fail every retry until flust is launched again.
-- Erasing everything removes the items, not the Keystore entry. What a new start does with an entry that is broken for good depends on how it fails, as before the patch:
-  - An entry that cannot be read is replaced from Android 12. On Android 7 to 11, it still fails.
-  - An entry that can be read, but whose key the Keystore refuses to use, still fails on every version.
-  - An entry whose key the Keystore calls invalidated when it is used is replaced on every version.
-
-  Where it fails, flust stays on `key-unavailable`.
-
-- A Keystore entry that never reads again, though it is there, now keeps `key-unavailable` and its retry at each launch, where flust used to offer a reset. Once a retry has failed too, safe mode is within reach, with the error report and the erase ([below](#update-2026-12-25-a-way-out-when-storage-never-opens)). flust cannot tell this case from a passing error, and a reset offered at once could erase good data.
+- Erasing everything removes the items, not the Keystore entry. An entry that is broken for good is replaced by the first write that follows ([next update](#update-2026-12-25-a-broken-key-is-replaced-once-nothing-is-stored)).
+- A Keystore entry that never reads again, though it is there and items are stored, now keeps `key-unavailable` and its retry at each launch, where flust used to offer a reset. Once a retry has failed too, safe mode is within reach, with the error report and the erase ([below](#update-2026-12-25-a-way-out-when-storage-never-opens)). flust cannot tell this case from a passing error, and a reset offered at once could erase good data.
 
 The package ships a prebuilt library, which a patch of its sources does not change, so `package.json` has it built from source (`buildFromSource`). The release check fails on a build without the patch ([Release](../development/release.md#patched-expo-secure-store)).
 
 On iOS, the package reads `errSecItemNotFound` alone as a missing key, throws for every other status, and deletes nothing when it reads. Nothing changes there.
+
+## Update, 2026-12-25: a broken key is replaced once nothing is stored
+
+A Keystore entry broken for good still blocked flust when nothing depended on it any more. After an erase of everything, a new start stayed on `key-unavailable` on Android 7 to 11 when the entry could not be read, and on every version when it could but the Keystore refused to use its key.
+
+The patch now replaces the key when a write fails with a Keystore or cipher error and no item is stored, then tries the write once more. If that fails too, the error goes up as before, and nothing loops. The algorithm, the key's parameters, its alias and the stored format do not change.
+
+- No item means none at all: those of the database and of the error log, which share the key, any item written by an older version of the package, and any that requires authentication. While one of them is stored, the key stays, and so does `key-unavailable`.
+- This is decided after the failure, from the preferences in memory and from their file. Android gives an empty list for a file that it cannot read, so the file itself must be missing or hold an empty list. A damaged file, the copy that Android keeps beside it during a write, or a folder that cannot be listed, or whose listing leaves out a file that is there, all mean that nobody can tell, and the key stays.
+- One lock covers a whole write, from the look at the key to the item saved. Without it, another write could save an item under the old key just before it is replaced.
+- The error may be a passing one, and the key a good one. Replacing it then loses nothing, since what it encrypted is gone.
+- A database file can still be there without its key item, as when an erase could not delete it, or when only the preferences were deleted. It was already unreadable: the only copy of its key was in that item. flust still shows `key-missing` and offers a reset, and creates no database key before it. The error log can replace the Keystore key meanwhile, which changes nothing for that file.
+
+What remains:
+
+- While an item is stored, a key broken for good is never replaced, and flust cannot tell it from a passing error.
+- The reset that the storage screen offers removes the item of the database only. If the error log's item is still stored, a broken key stays. Erasing everything removes both.
+- A preferences file damaged for good, with a key that is broken too, is not repaired. Android gives an empty list for that file, so an erase finds nothing to remove, reports success and writes nothing: the file stays damaged, and the key stays with it. When the key is good, the next write replaces the file.
+- An error that is neither a Keystore nor a cipher error for Java, such as a `ProviderException` when the Keystore cannot make a key, replaces nothing.
+
+On iOS, nothing changes.
 
 ## Update, 2026-12-25: a way out when storage never opens
 

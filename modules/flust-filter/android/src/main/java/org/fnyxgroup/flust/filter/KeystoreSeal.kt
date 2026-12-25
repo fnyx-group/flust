@@ -10,8 +10,8 @@ import javax.crypto.spec.GCMParameterSpec
 class KeyMissingException : GeneralSecurityException("The Keystore holds no key for the filter settings")
 
 // AES-GCM under one key of the Android Keystore. A key made under an alias replaces the one that is
-// there, so a key is made only to seal, and only once the Keystore has answered that there is none.
-// Any other failure throws, and may pass (docs/decisions/0047).
+// there, so a key is made only to seal, once the Keystore has answered that there is none, or when
+// `sealWithNewKey` is asked to replace it. Any other failure throws, and may pass (docs/decisions/0047).
 //
 // `nullMeansMissing`: from Android 12, `getKey` gives null for a missing key only, and throws for any
 // error. `getEntry` and `containsAlias` never tell the two apart. `connect` opens the Keystore again
@@ -22,9 +22,13 @@ class KeystoreSeal(
   private val connect: () -> KeyStore,
   private val createKey: () -> SecretKey,
 ) : SettingsSeal {
-  override fun seal(plain: ByteArray): ByteArray {
+  override fun seal(plain: ByteArray): ByteArray = sealUnder(find() ?: createKey(), plain)
+
+  override fun sealWithNewKey(plain: ByteArray): ByteArray = sealUnder(createKey(), plain)
+
+  private fun sealUnder(key: SecretKey, plain: ByteArray): ByteArray {
     val cipher = Cipher.getInstance(TRANSFORMATION)
-    cipher.init(Cipher.ENCRYPT_MODE, find() ?: createKey())
+    cipher.init(Cipher.ENCRYPT_MODE, key)
     return cipher.iv + cipher.doFinal(plain)
   }
 

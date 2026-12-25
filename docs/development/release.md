@@ -241,11 +241,11 @@ When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION
 
 ## Patched expo-secure-store
 
-flust patches expo-secure-store so that a passing Keystore error never deletes or replaces the key of the database ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-keystore-error-never-loses-the-key)). The patch is `patches/expo-secure-store@58.0.4.patch`, listed in `patchedDependencies` of `pnpm-workspace.yaml`. It changes the Android sources only. `buildFromSource`, under `expo.autolinking.android` in `package.json`, makes Gradle compile them instead of taking the library that the package ships already built.
+flust patches expo-secure-store so that a passing Keystore error never loses the key of the database ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-keystore-error-never-loses-the-key)), and so that a broken Keystore key is replaced, but only once nothing is stored ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-broken-key-is-replaced-once-nothing-is-stored)). The patch is `patches/expo-secure-store@58.0.4.patch`, listed in `patchedDependencies` of `pnpm-workspace.yaml`. It changes the Android sources only. `buildFromSource`, under `expo.autolinking.android` in `package.json`, makes Gradle compile them instead of taking the library that the package ships already built.
 
 An update of the package, such as `pnpm expo install --fix`, fails with `ERR_PNPM_UNUSED_PATCH`. Never answer it by removing the patch alone:
 
-1. Read the changelog and the Android sources of the new version. If a read no longer deletes anything, and an error of the Keystore no longer reads as a missing key, on Android 7 to 11 too, the patch can go. Remove it with `patches/jvm-test`, its step in `ci.yml`, `buildFromSource`, `scripts/secure-store-patch.test.ts` and its part of `scripts/check-android-release.sh`.
+1. Read the changelog and the Android sources of the new version. If a read no longer deletes anything, and an error of the Keystore no longer reads as a missing key, on Android 7 to 11 too, and a key that fails is replaced when nothing is stored and never otherwise, the patch can go. Remove it with `patches/jvm-test`, its step in `ci.yml`, `buildFromSource`, `scripts/secure-store-patch.test.ts` and its part of `scripts/check-android-release.sh`.
 2. Otherwise, move the patch. Remove its line from `patchedDependencies`, install the new version, then make the same changes in the folder that the first command prints:
 
        pnpm patch expo-secure-store

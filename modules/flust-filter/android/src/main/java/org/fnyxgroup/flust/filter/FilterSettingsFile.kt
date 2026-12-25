@@ -2,12 +2,16 @@ package org.fnyxgroup.flust.filter
 
 import java.io.File
 import java.io.FileOutputStream
+import java.security.GeneralSecurityException
 import javax.crypto.AEADBadTagException
 
 // How the settings file is sealed, with AES-GCM: the Android Keystore in the app
 // (KeystoreSeal), a key of the JDK in the tests. Both throw when the key cannot be used.
 interface SettingsSeal {
   fun seal(plain: ByteArray): ByteArray
+
+  // Replaces the key: what the previous one sealed can never be opened again.
+  fun sealWithNewKey(plain: ByteArray): ByteArray
 
   // Throws KeyMissingException when there is no key any more, and AEADBadTagException when the file is
   // damaged or another key sealed it.
@@ -119,12 +123,13 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
     }
   }
 
-  // `exists` also says no when the file cannot be examined. Only its folder tells that there is none.
-  private fun isAbsent(): Boolean = file.parentFile?.list()?.contains(file.name) == false
+  // `exists` also says no when the file cannot be examined, and a folder that fails halfway through its
+  // listing gives a short one. There is no file only when both say so.
+  private fun isAbsent(): Boolean = !file.exists() && file.parentFile?.list()?.contains(file.name) == false
 
   // A write that fails leaves the file as it was, and so the settings in memory.
   private fun write(config: FilterConfig) {
-    val sealed = seal.seal(config.encode().toByteArray(Charsets.UTF_8))
+    val sealed = sealLocked(config.encode().toByteArray(Charsets.UTF_8))
     val temporary = File.createTempFile(file.name, ".tmp", file.parentFile)
     try {
       FileOutputStream(temporary).use { stream ->
@@ -136,6 +141,16 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
     } finally {
       temporary.delete()
     }
+  }
+
+  // A key that no file depends on is replaced, once: broken for good, it would fail every write, and
+  // if the error was a passing one, nothing is lost with it. A file that is there keeps its key, even
+  // when its settings are lost.
+  private fun sealLocked(plain: ByteArray): ByteArray = try {
+    seal.seal(plain)
+  } catch (error: GeneralSecurityException) {
+    if (!isAbsent()) throw error
+    seal.sealWithNewKey(plain)
   }
 
   private companion object {
