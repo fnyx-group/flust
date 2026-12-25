@@ -56,3 +56,9 @@ overrides:
   # node-forge (GHSA-w73w-hhm4-q25p) comes from the Expo CLI and its code signing, not the app.
   # Remove once @expo/cli and @expo/code-signing-certificates require 1.4.4 or later.
   node-forge@1: ^1.4.4
+# An install fails if a patch no longer applies or its version is no longer installed.
+patchedDependencies:
+  # A passing Keystore error no longer deletes or replaces a key. Compiled because of buildFromSource
+  # in package.json, since the package also ships a prebuilt AAR. See
+  # docs/development/release.md#patched-expo-secure-store before updating it.
+  expo-secure-store@58.0.4: patches/expo-secure-store@58.0.4.patch

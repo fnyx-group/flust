@@ -79,6 +79,9 @@
           "expo-notifications",
           "expo-application",
           "expo-screen-capture"
+        ],
+        "buildFromSource": [
+          "expo-secure-store"
         ]
       }
     }

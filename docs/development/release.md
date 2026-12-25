@@ -11,6 +11,7 @@ The checks before each store release, in order. A release that fails one is not 
    - It registers no URL scheme, meaning no intent filter with a `VIEW` action and a data scheme ([0035](../decisions/0035-no-url-scheme-in-production.md)).
    - It is what Google Play accepts: the production package, not debuggable, the target API level Play requires, the version of `app.json`, the native libraries of the four ABIs, uncompressed and aligned for 16 KB pages in the 64-bit ones, and the R8 mapping and native symbols in the bundle. It is signed with the upload key, whose certificate the check knows by its SHA-256 ([0046](../decisions/0046-android-bundle-and-upload-key.md)).
    - Its `libcrypto.so` has the pinned OpenSSL version and build ID for each ABI ([OpenSSL](#openssl)).
+   - It holds the patched expo-secure-store, not the prebuilt one ([Patched expo-secure-store](#patched-expo-secure-store)).
    - Its universal APK passes the same checks, and the Licenses screen lists what it ships: every dependency has its text and a license allowed by `scripts/licenses/allowed.ts` ([0043](../decisions/0043-third-party-licenses.md)).
 
    The check lists the permissions the build requests, the 32-bit native libraries not aligned for 16 KB pages, which it does not fail on, and prints the signer. It exits with 1 and lists what it found when the build has something it must not ship, and with 2 when it cannot read the build. A new permission is either blocked, or added to `PRODUCTION_ANDROID_PERMISSIONS` in `app.config.ts` and to the script, with a reason.
@@ -198,7 +199,7 @@ To check a production build after a dependency change, build a release APK in th
 
        (cd android && ./gradlew assembleRelease)
 
-4. Run the check on it. It prints every permission the build requests, then fails on Firebase or Google Play services code, a blocked permission, an unexpected one, a URL scheme, a build without the content filter's VPN service and its two permissions, another OpenSSL than the pinned one, or a build Google Play refuses:
+4. Run the check on it. It prints every permission the build requests, then fails on Firebase or Google Play services code, a blocked permission, an unexpected one, a URL scheme, a build without the content filter's VPN service and its two permissions, another OpenSSL than the pinned one, the prebuilt expo-secure-store, or a build Google Play refuses:
 
        scripts/check-android-release.sh android/app/build/outputs/apk/release/app-release.apk
 
@@ -237,6 +238,24 @@ To move to a new 3.5 release:
 6. CI builds it again and must find the same hash.
 
 When React Native changes its NDK, change `OPENSSL_NDK`, raise `OPENSSL_REVISION` and start at step 3.
+
+## Patched expo-secure-store
+
+flust patches expo-secure-store so that a passing Keystore error never deletes or replaces the key of the database ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-keystore-error-never-loses-the-key)). The patch is `patches/expo-secure-store@58.0.4.patch`, listed in `patchedDependencies` of `pnpm-workspace.yaml`. It changes the Android sources only. `buildFromSource`, under `expo.autolinking.android` in `package.json`, makes Gradle compile them instead of taking the library that the package ships already built.
+
+An update of the package, such as `pnpm expo install --fix`, fails with `ERR_PNPM_UNUSED_PATCH`. Never answer it by removing the patch alone:
+
+1. Read the changelog and the Android sources of the new version. If a read no longer deletes anything, and an error of the Keystore no longer reads as a missing key, on Android 7 to 11 too, the patch can go. Remove it with `patches/jvm-test`, its step in `ci.yml`, `buildFromSource`, `scripts/secure-store-patch.test.ts` and its part of `scripts/check-android-release.sh`.
+2. Otherwise, move the patch. Remove its line from `patchedDependencies`, install the new version, then make the same changes in the folder that the first command prints:
+
+       pnpm patch expo-secure-store
+       pnpm patch-commit <folder>
+
+   Look for new paths that delete an item, create a key or return null. Remove the old patch file, and check that the comment in `pnpm-workspace.yaml` is still there. The release check looks for two texts, one of the patch and one that only the package without the patch holds: change them in `scripts/check-android-release.sh` if the new version words them otherwise.
+
+3. Check that the stored format, the alias and the parameters of the key have not changed.
+4. Run `pnpm test` and `gradle --project-dir patches/jvm-test test`, build the release APK and run the release check on it.
+5. Do the [Keystore steps](manual-checklist.md#keystore-key-gone) of the manual checklist, and install the new build over the previous release with data.
 
 ## Argon2id on iOS
 

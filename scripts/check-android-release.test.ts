@@ -43,6 +43,11 @@ const versionName = appJson.expo.version;
 const versionCode = String(appJson.expo.android.versionCode);
 const mapping = 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map';
 const symbols = 'BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libflust.so.sym';
+// What the check finds in a dex that holds the patched expo-secure-store.
+const patchedDex = 'dex\u0000:neverUsed\u0000';
+const missingPatch = 'does not hold the patched expo-secure-store';
+const prebuiltText = 'The value will be removed to avoid future errors. Returning null';
+const unpatched = 'holds the expo-secure-store without its patch';
 const abis = ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'];
 const aligned16k =
   '{"optimizations":{"uncompressNativeLibraries":{"enabled":true,"alignment":"PAGE_ALIGNMENT_16K"}}}';
@@ -203,7 +208,7 @@ function libcrypto(abi: string, version = opensslVersion, id = opensslBuildId(ab
 // leaves the file out.
 function apkWith(name: string, files: Record<string, string> = {}, apkAbis = abis): string {
   const all = {
-    'classes.dex': 'dex',
+    'classes.dex': patchedDex,
     'AndroidManifest.xml': 'manifest',
     ...Object.fromEntries(apkAbis.map((abi) => [`lib/${abi}/libcrypto.so`, libcrypto(abi)])),
     ...files,
@@ -216,7 +221,7 @@ function apkWith(name: string, files: Record<string, string> = {}, apkAbis = abi
 
 // An APK whose dex holds these class names, as a dex holds them: plain text between other bytes.
 function apkWithClasses(name: string, classes: readonly string[]): string {
-  return apkWith(name, { 'classes.dex': `dex\u0000${classes.join('\u0000')}\u0000` });
+  return apkWith(name, { 'classes.dex': `${patchedDex}${classes.join('\u0000')}\u0000` });
 }
 
 function apkWithLibrary(abi = 'arm64-v8a'): string {
@@ -225,7 +230,7 @@ function apkWithLibrary(abi = 'arm64-v8a'): string {
 
 function bundle(metadata: readonly string[] = [mapping, symbols], bundleAbis = abis): string {
   return archive('app.aab', {
-    'base/dex/classes.dex': 'dex',
+    'base/dex/classes.dex': patchedDex,
     'base/manifest/AndroidManifest.xml': 'manifest',
     ...Object.fromEntries(bundleAbis.map((abi) => [`base/lib/${abi}/libflust.so`, 'elf'])),
     ...Object.fromEntries(metadata.map((file) => [file, 'metadata'])),
@@ -465,6 +470,35 @@ describe('the release check, for the development modules', () => {
       'Lexpo/modules/devicesettings/Settings;',
       'Lorg/fnyxgroup/flust/filter/FilterVpnService;',
     ]);
+
+    expect(failure({ build })).toEqual({ status: 0, errors: '' });
+  });
+});
+
+describe('the release check, for the patched expo-secure-store', () => {
+  it('fails on a build that lacks the text of the patch', () => {
+    const build = apkWith('no-patch', { 'classes.dex': 'dex' });
+    const { status, errors } = failure({ build });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(missingPatch);
+    expect(errors).not.toContain(unpatched);
+  });
+
+  it('fails on the text of the prebuilt package, even when other code holds the one of the patch', () => {
+    const build = apkWith('prebuilt', {
+      'classes.dex': patchedDex,
+      'classes2.dex': `dex\u0000${prebuiltText}\u0000`,
+    });
+    const { status, errors } = failure({ build });
+
+    expect(status).toBe(1);
+    expect(errors).toContain(unpatched);
+    expect(errors).not.toContain(missingPatch);
+  });
+
+  it('finds the patch in any dex file of the build', () => {
+    const build = apkWith('two-dex', { 'classes.dex': 'dex', 'classes2.dex': patchedDex });
 
     expect(failure({ build })).toEqual({ status: 0, errors: '' });
   });

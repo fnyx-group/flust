@@ -12,7 +12,8 @@
 # when it holds classes
 # of the development modules that production leaves out (docs/decisions/0044-production-modules.md),
 # or when the libcrypto.so of an ABI is not the OpenSSL that scripts/openssl.sh pins, by its version
-# and its build ID (docs/decisions/0058-openssl-build.md).
+# and its build ID (docs/decisions/0058-openssl-build.md), or when it holds the expo-secure-store of
+# its prebuilt AAR rather than the patched one (docs/decisions/0011-encrypted-sqlite-storage.md).
 # It also fails on what Google Play refuses: another package than the production one, a debuggable
 # build, a target API level below Play's, a version that is not the one of app.json, and 64-bit
 # native libraries not aligned for 16 KB pages (docs/decisions/0046-android-bundle-and-upload-key.md).
@@ -103,6 +104,13 @@ org.fnyxgroup.flust.DiscreetIdentity false"
 # production: the development client, its launcher and menu, the modules only they use, and the
 # DOM components' web view. expo-dev-menu-interface has no Android code.
 development_packages='expo/modules/(devclient|devlauncher|devmenu|manifests|jsonutils|updatesinterface|webview)'
+
+# Texts that R8 keeps: the end of the alias that the patched expo-secure-store asks for, and the
+# warning that only the prebuilt one logs, before it deletes an item. Both are checked, since other
+# code could hold the first (docs/development/release.md#patched-expo-secure-store).
+secure_store_mark=':neverUsed'
+prebuilt_secure_store_mark='The value will be removed to avoid future errors'
+
 filter_permissions=(
   android.permission.INTERNET
   android.permission.ACCESS_NETWORK_STATE
@@ -255,6 +263,13 @@ dex_classes() {
 classes=$(dex_classes 'com/google/firebase|com/google/android/gms|com/android/installreferrer') ||
   cannot_check "Cannot read the dex files of $build"
 development_classes=$(dex_classes "$development_packages") || cannot_check "Cannot read the dex files of $build"
+dex_text() {
+  for dex in "${dex_files[@]}"; do unzip -p "$build" "$dex" || exit 2; done |
+    LC_ALL=C matches -a -o -F "$1" |
+    sort -u
+}
+secure_store=$(dex_text "$secure_store_mark") || cannot_check "Cannot read the dex files of $build"
+prebuilt_secure_store=$(dex_text "$prebuilt_secure_store_mark") || cannot_check "Cannot read the dex files of $build"
 entries=$(
   unzip -p "$build" "$manifest" | tr -d '\000' |
     LC_ALL=C matches -a -o -E 'com\.google\.(firebase|android\.gms|android\.c2dm|android\.finsky)[A-Za-z0-9_.]*' |
@@ -565,6 +580,14 @@ if [[ -n $development_classes ]]; then
   indent '  class ' <<<"$development_classes" >&2
   failed=1
 fi
+if [[ -z $secure_store ]]; then
+  echo "$build does not hold the patched expo-secure-store, which never deletes a key when in doubt." >&2
+  failed=1
+fi
+if [[ -n $prebuilt_secure_store ]]; then
+  echo "$build holds the expo-secure-store without its patch, which deletes a key when the Keystore fails." >&2
+  failed=1
+fi
 if [[ ${#blocked_found[@]} -gt 0 ]]; then
   echo "$build requests permissions that production builds must not have:" >&2
   printf '  %s\n' "${blocked_found[@]}" >&2
@@ -659,7 +682,7 @@ if [[ $build == *.aab ]]; then
 fi
 [[ $failed -eq 0 ]] || exit 1
 
-echo "$build: no Firebase, Google Play services or Install Referrer code or manifest entries, no development module, only expected permissions, no URL scheme, the content filter's VPN service with its permissions, its foreground type and its restart job, and no other VPN service, the launcher entries of the discreet mode, the production package and the version of app.json, target API level $target_sdk, 64-bit native libraries aligned for 16 KB pages, and OpenSSL $OPENSSL_VERSION."
+echo "$build: no Firebase, Google Play services or Install Referrer code or manifest entries, no development module, only expected permissions, no URL scheme, the content filter's VPN service with its permissions, its foreground type and its restart job, and no other VPN service, the launcher entries of the discreet mode, the production package and the version of app.json, target API level $target_sdk, 64-bit native libraries aligned for 16 KB pages, the patched expo-secure-store, and OpenSSL $OPENSSL_VERSION."
 if [[ $build == *.aab ]]; then
   echo "$build: its universal APK passes the same checks, the Licenses screen matches it, and it carries the native libraries of ${bundle_abis[*]}, its R8 mapping and native symbols."
 fi
