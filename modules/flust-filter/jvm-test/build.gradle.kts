@@ -29,6 +29,7 @@ kotlin {
         "**/FilterLists.kt",
         "**/FilterPolicy.kt",
         "**/FilterSettingsFile.kt",
+        "**/KeystoreSeal.kt",
         "**/NetworkChecks.kt",
         "**/PacketHandler.kt",
         "**/Packets.kt",
