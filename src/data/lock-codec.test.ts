@@ -11,8 +11,8 @@ import { MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
 import { timestamp } from '@test/arbitraries';
 
 describe('lock settings codec', () => {
-  it('reads back what it wrote', () => {
-    fc.assert(
+  it('reads back what it wrote', async () => {
+    await fc.assert(
       fc.property(fc.boolean(), fc.constantFrom(...LOCK_DELAYS), (enabled, delay) => {
         const settings = { enabled, delay };
         expect(decodeLockSettings(encodeLockSettings(settings))).toEqual(settings);
@@ -44,8 +44,8 @@ describe('lock settings codec', () => {
 });
 
 describe('lock attempts codec', () => {
-  it('reads back what it wrote', () => {
-    fc.assert(
+  it('reads back what it wrote', async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: 100 }),
         fc.nat({ max: MS_PER_HOUR }),

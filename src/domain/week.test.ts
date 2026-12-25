@@ -124,8 +124,8 @@ describe('weekStrip', () => {
     expect(at(newYork)).toBe(3);
   });
 
-  it('always ends on today with seven consecutive days', () => {
-    fc.assert(
+  it('always ends on today with seven consecutive days', async () => {
+    await fc.assert(
       fc.property(
         journeyInput,
         fc.integer({ min: -12 * 60, max: 14 * 60 }),
@@ -143,8 +143,8 @@ describe('weekStrip', () => {
     );
   });
 
-  it('puts every day before the start first, and only those', () => {
-    fc.assert(
+  it('puts every day before the start first, and only those', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const firstDay = localDayNumber(input.start, paris);
         const day = localDayNumber(input.now, paris);
@@ -155,8 +155,8 @@ describe('weekStrip', () => {
     );
   });
 
-  it('never shows a lapse day as clean', () => {
-    fc.assert(
+  it('never shows a lapse day as clean', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const day = localDayNumber(input.now, paris);
         const lapseDays = new Set(input.lapses.map((lapse) => localDayNumber(lapse, paris)));

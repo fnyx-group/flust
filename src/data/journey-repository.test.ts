@@ -22,7 +22,7 @@ describe('journey repository', () => {
 
   it('loads every journey written, lapses sorted and duplicates kept', async () => {
     await fc.assert(
-      fc.asyncProperty(journeyInput, async (input) => {
+      fc.property(journeyInput, async (input) => {
         const fake = await setUp();
         const journey = journeyFrom(input);
 

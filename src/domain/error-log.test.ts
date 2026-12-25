@@ -83,8 +83,8 @@ describe('toEntry', () => {
     expect(result).toEqual(entry({ kind: 'storage-failure', code: 'key-unavailable' }));
   });
 
-  it('never keeps any character of a message, whatever it holds', () => {
-    fc.assert(
+  it('never keeps any character of a message, whatever it holds', async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 12 }), (message) => {
         const marker = `zq${message}`;
         const error = errorWith(marker, `Error: ${marker}\n    at f (file.js:1:2)`);

@@ -285,8 +285,8 @@ describe('planReminders', () => {
   });
 
   describe('for any settings, zone and history', () => {
-    it('plans only the future, in order, and ends with the return message', () => {
-      fc.assert(
+    it('plans only the future, in order, and ends with the return message', async () => {
+      await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, offsetAt, today } = planFrom(arb);
           if (!anyReminderOn(arb.settings)) return expect(plan).toEqual([]);
@@ -303,8 +303,8 @@ describe('planReminders', () => {
       );
     });
 
-    it('caps routine reminders per day', () => {
-      fc.assert(
+    it('caps routine reminders per day', async () => {
+      await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, offsetAt, today } = planFrom(arb);
           const routine = plan.filter((r) => r.kind === 'check-in' || r.kind === 'thought');
@@ -324,8 +324,8 @@ describe('planReminders', () => {
       );
     });
 
-    it('reminds of each timed risk moment on its own spacing, whatever else is planned', () => {
-      fc.assert(
+    it('reminds of each timed risk moment on its own spacing, whatever else is planned', async () => {
+      await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, offsetAt, today } = planFrom(arb);
           const night = plan.filter(
@@ -344,8 +344,8 @@ describe('planReminders', () => {
       );
     });
 
-    it('never reminds of a check-in on a day that has one', () => {
-      fc.assert(
+    it('never reminds of a check-in on a day that has one', async () => {
+      await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, offsetAt, today } = planFrom(arb);
           const checkInDays = arb.checkInBack.map((back) => today - back);
@@ -356,8 +356,8 @@ describe('planReminders', () => {
       );
     });
 
-    it('sends a rank reminder in the daytime, outside the hours after a lapse', () => {
-      fc.assert(
+    it('sends a rank reminder in the daytime, outside the hours after a lapse', async () => {
+      await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan } = planFrom(arb);
           const rank = plan.find((reminder) => reminder.kind === 'rank');
@@ -374,8 +374,8 @@ describe('planReminders', () => {
       );
     });
 
-    it('keeps each chosen time on the wall clock, unless a clock change skipped it', () => {
-      fc.assert(
+    it('keeps each chosen time on the wall clock, unless a clock change skipped it', async () => {
+      await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, settings } = planFrom(arb);
           for (const reminder of plan.filter(

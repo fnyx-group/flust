@@ -195,8 +195,8 @@ describe('localToUtc', () => {
       }
     });
 
-    it('finds the same instant again, or its first occurrence when the time repeats', () => {
-      fc.assert(
+    it('finds the same instant again, or its first occurrence when the time repeats', async () => {
+      await fc.assert(
         fc.property(zones, minute, (offsetAt, utc) => {
           const result = localToUtc(utcToLocal(utc, offsetAt), offsetAt);
           expect(result.ok).toBe(true);
@@ -314,8 +314,8 @@ describe('weekdayOf', () => {
     expect(weekdayOf(-7)).toBe(5);
   });
 
-  it('matches the weekday of Date for any day', () => {
-    fc.assert(
+  it('matches the weekday of Date for any day', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -100_000, max: 100_000 }), (day) => {
         expect(weekdayOf(day)).toBe(new Date(day * MS_PER_DAY).getUTCDay() + 1);
       }),
@@ -333,8 +333,8 @@ describe('startOfWeek', () => {
     expect(startOfWeek(sunday + 1, 2)).toBe(sunday + 1);
   });
 
-  it('falls on the first weekday, at most six days before', () => {
-    fc.assert(
+  it('falls on the first weekday, at most six days before', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -100_000, max: 100_000 }), weekday, (day, first) => {
         const start = startOfWeek(day, first);
         expect(weekdayOf(start)).toBe(first);
@@ -363,8 +363,8 @@ describe('isoDay', () => {
     expect(isoDay(-1)).toBe('1969-12-31');
   });
 
-  it('reads back as the same day', () => {
-    fc.assert(
+  it('reads back as the same day', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -100_000, max: 100_000 }), (day) => {
         expect(Date.parse(`${isoDay(day)}T00:00:00Z`) / MS_PER_DAY).toBe(day);
       }),
@@ -382,8 +382,8 @@ describe('isoLocalTime', () => {
     expect(isoLocalTime(at, 345)).toBe('2026-12-13T15:09:05+05:45');
   });
 
-  it('reads back as the same instant, to the second', () => {
-    fc.assert(
+  it('reads back as the same instant, to the second', async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: Date.UTC(2100, 0, 1) }),
         fc.integer({ min: -1080, max: 1080 }),

@@ -57,8 +57,8 @@ describe('quoteOfTheDay', () => {
     expect(quoteOfTheDay(start, summerMidnight, paris)).toBe(QUOTES[22]);
   });
 
-  it('is the same from midnight to the end of the day in a zone with daylight saving', () => {
-    fc.assert(
+  it('is the same from midnight to the end of the day in a zone with daylight saving', async () => {
+    await fc.assert(
       fc.property(timestamp, timestamp, (begin, now) => {
         const { year, month, day } = utcToLocal(now, paris);
         const midnight = unwrap(localToUtc({ year, month, day, hour: 0, minute: 0 }, paris));
@@ -72,8 +72,8 @@ describe('quoteOfTheDay', () => {
     );
   });
 
-  it('is the same all day', () => {
-    fc.assert(
+  it('is the same all day', async () => {
+    await fc.assert(
       fc.property(timestamp, timestamp, offsets, fc.nat(23), (begin, now, offsetAt, hours) => {
         const dayStart = localDayNumber(now, offsetAt) * MS_PER_DAY - offsetAt(now) * 60_000;
         const later = dayStart + hours * MS_PER_HOUR;
@@ -82,8 +82,8 @@ describe('quoteOfTheDay', () => {
     );
   });
 
-  it('shows 30 different quotes over any 30 consecutive days', () => {
-    fc.assert(
+  it('shows 30 different quotes over any 30 consecutive days', async () => {
+    await fc.assert(
       fc.property(timestamp, timestamp, offsets, (begin, now, offsetAt) => {
         const days = Array.from({ length: 30 }, (_, day) =>
           quoteOfTheDay(begin, now + day * MS_PER_DAY, offsetAt),

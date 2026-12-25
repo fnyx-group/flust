@@ -107,6 +107,8 @@ Tests target business logic and sensitive code:
 
 `src/domain/ranks.test.ts` checks the yearly seals with fast-check: the year never goes back as the total grows, the bar of the year stays between 0 and 1, a seal is never announced below year 2 or twice, and the next one is reached at the first instant of its year ([0061](../decisions/0061-yearly-seals.md)).
 
+`fc.assert` and `fc.sample` return a promise, so each test awaits them, and a helper around them is awaited too. A property left alone would not fail its own test: ESLint rejects it ([Conventions](conventions.md#lint-rules)).
+
 What not to test:
 
 - snapshots,

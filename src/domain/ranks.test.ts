@@ -137,16 +137,16 @@ describe('rankProgress', () => {
     expect(progress.next).toEqual({ rank: RANKS[4], daysLeft: 30 });
   });
 
-  it('never loses an unlocked rank', () => {
-    fc.assert(
+  it('never loses an unlocked rank', async () => {
+    await fc.assert(
       fc.property(rankIds, totalDays, (previous, total) => {
         expect(rankProgress(previous, total).unlocked).toEqual(expect.arrayContaining(previous));
       }),
     );
   });
 
-  it('never moves back over any sequence of totals, including lower ones', () => {
-    fc.assert(
+  it('never moves back over any sequence of totals, including lower ones', async () => {
+    await fc.assert(
       fc.property(fc.array(totalDays, { maxLength: 20 }), (totals) => {
         let unlocked: readonly RankId[] = [];
         let currentThreshold = 0;
@@ -161,8 +161,8 @@ describe('rankProgress', () => {
     );
   });
 
-  it('unlocks every rank the total reaches, and announces only new ones', () => {
-    fc.assert(
+  it('unlocks every rank the total reaches, and announces only new ones', async () => {
+    await fc.assert(
       fc.property(rankIds, totalDays, (previous, total) => {
         const progress = rankProgress(previous, total);
         const reached = RANKS.filter((rank) => rank.threshold <= total).map((rank) => rank.id);
@@ -177,8 +177,8 @@ describe('rankProgress', () => {
     );
   });
 
-  it('announces nothing when the same total is checked again', () => {
-    fc.assert(
+  it('announces nothing when the same total is checked again', async () => {
+    await fc.assert(
       fc.property(rankIds, totalDays, (previous, total) => {
         const first = rankProgress(previous, total);
         expect(rankProgress(first.unlocked, total).unlock).toBeNull();
@@ -186,8 +186,8 @@ describe('rankProgress', () => {
     );
   });
 
-  it('always points to a reachable next rank', () => {
-    fc.assert(
+  it('always points to a reachable next rank', async () => {
+    await fc.assert(
       fc.property(rankIds, totalDays, (previous, total) => {
         const progress = rankProgress(previous, total);
         if (progress.next === null) {
@@ -274,8 +274,8 @@ describe('rankStanding', () => {
     });
   });
 
-  it('keeps the fraction between 0 and 1 and the time left within a day', () => {
-    fc.assert(
+  it('keeps the fraction between 0 and 1 and the time left within a day', async () => {
+    await fc.assert(
       fc.property(
         journeyInput,
         rankIds,
@@ -339,8 +339,8 @@ describe('rankGrid', () => {
     expect(grid.every((cell) => cell.nameVisible && cell.state !== 'next')).toBe(true);
   });
 
-  it('hides exactly the names after the next rank, and agrees with the badge', () => {
-    fc.assert(
+  it('hides exactly the names after the next rank, and agrees with the badge', async () => {
+    await fc.assert(
       fc.property(rankIds, totalDays, (stored, total) => {
         const progress = rankProgress(stored, total);
         const grid = rankGrid(progress);
@@ -384,8 +384,8 @@ describe('pendingUnlock', () => {
     expect(pending?.totalCleanDays).toBe(75);
   });
 
-  it('has nothing left to announce once the announced ranks are stored', () => {
-    fc.assert(
+  it('has nothing left to announce once the announced ranks are stored', async () => {
+    await fc.assert(
       fc.property(journeyInput, rankIds, (input, stored) => {
         const journey = journeyFrom(input);
         const pending = pendingUnlock(journey, stored, input.now);
@@ -423,9 +423,9 @@ describe('withUnlocked', () => {
     ]);
   });
 
-  it('contains exactly the stored and added ranks', () => {
+  it('contains exactly the stored and added ranks', async () => {
     const ids = fc.subarray(RANKS.map((rank) => rank.id));
-    fc.assert(
+    await fc.assert(
       fc.property(ids, ids, (stored, added) => {
         const merged = withUnlocked(stored, added);
         expect(new Set(merged)).toEqual(new Set([...stored, ...added]));
@@ -454,8 +454,8 @@ describe('nextRankAt', () => {
     expect(nextRankAt(journeyOf(start), all, start + MS_PER_DAY)).toBeNull();
   });
 
-  it('is the first instant the next rank is reached if the streak goes on', () => {
-    fc.assert(
+  it('is the first instant the next rank is reached if the streak goes on', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const journey = journeyFrom(input);
         const unlocked = rankProgress([], totalCleanDays(journey, input.now)).unlocked;
@@ -481,16 +481,16 @@ describe('yearly seals', () => {
     expect([364, 365, 729, 730, 1094, 1095].map(sealYear)).toEqual([0, 1, 1, 2, 2, 3]);
   });
 
-  it('never go back as the total grows', () => {
-    fc.assert(
+  it('never go back as the total grows', async () => {
+    await fc.assert(
       fc.property(totals, fc.nat(1000), (total, more) => {
         expect(sealYear(total + more)).toBeGreaterThanOrEqual(sealYear(total));
       }),
     );
   });
 
-  it('count each year from its start, between 0 and 1', () => {
-    fc.assert(
+  it('count each year from its start, between 0 and 1', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 365, max: 20 * DAYS_PER_SEAL }), fc.nat(30), (total, seal) => {
         const standing = sealStanding(total, seal);
         expect(standing.fraction).toBeGreaterThanOrEqual(0);
@@ -502,12 +502,12 @@ describe('yearly seals', () => {
     );
   });
 
-  it('are announced from year 2 on, above the one already announced', () => {
+  it('are announced from year 2 on, above the one already announced', async () => {
     expect(sealToAnnounce(729, 0)).toBeNull();
     expect(sealToAnnounce(730, 0)).toEqual({ year: 2, totalCleanDays: 730 });
     expect(sealToAnnounce(1100, 2)).toEqual({ year: 3, totalCleanDays: 1100 });
     expect(sealToAnnounce(1100, 3)).toBeNull();
-    fc.assert(
+    await fc.assert(
       fc.property(totals, fc.nat(30), (total, announced) => {
         const pending = sealToAnnounce(total, announced);
         if (pending === null) return;
@@ -529,12 +529,12 @@ describe('yearly seals', () => {
     expect(pendingSeal(journeyOf(start), everyRank, 2, now)).toBeNull();
   });
 
-  it('are reached at the first instant of their year if the streak goes on', () => {
+  it('are reached at the first instant of their year if the streak goes on', async () => {
     expect(nextSealAt(journeyOf(start), [], 0, start + MS_PER_DAY)).toBeNull();
     expect(nextSealAt(journeyOf(start), everyRank, 0, start + 400 * MS_PER_DAY)).toBe(
       start + 730 * MS_PER_DAY,
     );
-    fc.assert(
+    await fc.assert(
       fc.property(journeyInput, fc.integer({ min: 365, max: 3000 }), (input, extra) => {
         const journey = journeyFrom(input);
         const now = input.now + extra * MS_PER_DAY;

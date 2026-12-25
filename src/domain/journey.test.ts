@@ -49,8 +49,8 @@ describe('createJourney', () => {
     expect(createJourney(s, n)).toEqual({ ok: false, error: 'invalid-timestamp' });
   });
 
-  it('refuses any start after now', () => {
-    fc.assert(
+  it('refuses any start after now', async () => {
+    await fc.assert(
       fc.property(timestamp, fc.integer({ min: 1, max: MS_PER_DAY }), (n, ahead) => {
         const result = createJourney(n + ahead, n);
         return !result.ok && result.error === 'start-in-future';
@@ -97,8 +97,8 @@ describe('addLapse', () => {
     expect(addLapse(journey, start, 1.5)).toEqual({ ok: false, error: 'invalid-timestamp' });
   });
 
-  it('refuses any lapse outside the journey and leaves it unchanged', () => {
-    fc.assert(
+  it('refuses any lapse outside the journey and leaves it unchanged', async () => {
+    await fc.assert(
       fc.property(
         journeyInput,
         fc.integer({ min: 1, max: MS_PER_DAY }),
@@ -118,8 +118,8 @@ describe('addLapse', () => {
     );
   });
 
-  it('keeps lapses sorted whatever the order they are added in', () => {
-    fc.assert(
+  it('keeps lapses sorted whatever the order they are added in', async () => {
+    await fc.assert(
       fc.property(
         journeyInput.chain((input) =>
           fc.tuple(
@@ -150,8 +150,8 @@ describe('removeLapse', () => {
     expect(removeLapse(journey, start)).toEqual({ ok: false, error: 'lapse-not-found' });
   });
 
-  it('restores the exact previous journey after adding a lapse', () => {
-    fc.assert(
+  it('restores the exact previous journey after adding a lapse', async () => {
+    await fc.assert(
       fc.property(
         journeyInput.chain((input) =>
           fc.tuple(fc.constant(input), fc.integer({ min: input.start, max: input.now })),
@@ -188,8 +188,8 @@ describe('restoreJourney', () => {
     expect(restoreJourney(start, [start, -5])).toEqual({ ok: false, error: 'invalid-timestamp' });
   });
 
-  it('gives the same journey as adding the lapses one by one', () => {
-    fc.assert(
+  it('gives the same journey as adding the lapses one by one', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         expect(unwrap(restoreJourney(input.start, input.lapses))).toEqual(addOneByOne(input));
       }),

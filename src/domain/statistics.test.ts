@@ -118,12 +118,12 @@ describe('calendarMonth', () => {
     }
   });
 
-  it('agrees with the week strip on the last seven days, in real zones and fixed offsets', () => {
+  it('agrees with the week strip on the last seven days, in real zones and fixed offsets', async () => {
     const zones = fc.oneof(
       fc.constantFrom(paris, newYork, tokyo),
       fc.integer({ min: -12 * 60, max: 14 * 60 }).map(fixedOffset),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(journeyInput, zones, (input, offsetAt) => {
         const journey = journeyFrom(input);
         const day = localDayNumber(input.now, offsetAt);
@@ -232,8 +232,8 @@ describe('streakHistory', () => {
     ]);
   });
 
-  it('adds up to the total clean days, streak by streak', () => {
-    fc.assert(
+  it('adds up to the total clean days, streak by streak', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const journey = journeyFrom(input);
         const total = streakHistory(journey, input.now).reduce(
@@ -245,8 +245,8 @@ describe('streakHistory', () => {
     );
   });
 
-  it('covers the journey without a gap, from the start to now', () => {
-    fc.assert(
+  it('covers the journey without a gap, from the start to now', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const segments = streakSegments(journeyFrom(input), input.now);
         return segments.every(
@@ -423,8 +423,8 @@ describe('riskyHours', () => {
     expect(riskyHours(facts, tokyo)?.leading).toBe(0);
   });
 
-  it('puts every event in one slot', () => {
-    fc.assert(
+  it('puts every event in one slot', async () => {
+    await fc.assert(
       fc.property(
         fc.array(fc.integer({ min: 0, max: 3 * 365 * MS_PER_DAY }), { minLength: 3 }),
         fc.integer({ min: -12 * 60, max: 14 * 60 }),

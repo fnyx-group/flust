@@ -16,8 +16,8 @@ const settingsArb: fc.Arbitrary<ReminderSettings> = fc.record({
 });
 
 describe('reminder settings codec', () => {
-  it('reads back what it wrote', () => {
-    fc.assert(
+  it('reads back what it wrote', async () => {
+    await fc.assert(
       fc.property(settingsArb, (settings) => {
         expect(decodeReminderSettings(encodeReminderSettings(settings))).toEqual(settings);
       }),
@@ -49,8 +49,8 @@ describe('reminder settings codec', () => {
     });
   });
 
-  it('never throws, whatever is stored', () => {
-    fc.assert(
+  it('never throws, whatever is stored', async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.json()), (text) => {
         expect(() => decodeReminderSettings(text)).not.toThrow();
       }),

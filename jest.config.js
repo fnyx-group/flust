@@ -29,8 +29,9 @@ const coverageThreshold = Object.fromEntries(
 
 module.exports = {
   preset: 'jest-expo',
+  // fast-check ships ES modules only, which Babel must turn into CommonJS for Jest.
   transformIgnorePatterns: [
-    'node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|standard-navigation))',
+    'node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|standard-navigation|fast-check))',
   ],
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   // The native adapters only forward to Expo modules, which cannot run outside a device.
