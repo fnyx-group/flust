@@ -51,7 +51,7 @@ describe('the filter labels', () => {
     expect(requestFailureText(english, 'failed.filter')).toMatch(/It stays on/);
   });
 
-  it('say on Android that something could not be turned off, and stays on only while it reads so', () => {
+  it('say why a change failed on Android only while its state agrees', () => {
     const on = {
       available: true,
       consent: true,
@@ -80,6 +80,10 @@ describe('the filter labels', () => {
     expect(shownFailure('failed.youtube', { ...inactive, youtubeStrict: false })).toBeNull();
     expect(shownFailure('failed.filter', { ...on, youtubeStrict: false })).toBe('failed.filter');
     expect(shownFailure('failed.youtube', { ...on, youtubeStrict: false })).toBeNull();
+    expect(shownFailure('youtubeOn', { ...on, youtubeStrict: false })).toBe('youtubeOn');
+    expect(shownFailure('youtubeOn', on)).toBeNull();
+    expect(shownFailure('youtubeOn', { ...on, enabled: false, youtubeStrict: false })).toBeNull();
+    expect(requestFailureText(french, 'youtubeOn')).toBe("YouTube strict n'a pas pu être activé.");
     expect(shownFailure('saveFailed', { ...on, strictPrivateDns: true })).toBe('saveFailed');
   });
 

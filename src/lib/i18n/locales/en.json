@@ -1161,6 +1161,7 @@
     "filter": "Filter",
     "youtubeStrict": "Strict YouTube",
     "youtubeStrictHint": "Hides more videos than the basic restricted mode.",
+    "youtubeStrictFailed": "Strict YouTube could not be turned on.",
     "blocks": "Blocks adult sites, AI porn and bypasses. Enforces SafeSearch on the main search engines.",
     "resolvers": "Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.",
     "chrome": "Chrome not loading? In its settings, set secure DNS to Automatic.",

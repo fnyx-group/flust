@@ -26,7 +26,7 @@ export type LastFailure<T> = {
 type FilterFailures = {
   // Turning the filter on, or finishing to turn it off.
   readonly enabling: LastFailure<EnableProblem>;
-  // Making a request to weaken the filter, or applying it.
+  // Making a request to weaken the filter, or applying it, or turning Strict YouTube on.
   readonly request: LastFailure<RequestFailure>;
 };
 
