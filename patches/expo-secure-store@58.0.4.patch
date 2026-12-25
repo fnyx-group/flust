@@ -1,0 +1,134 @@
+diff --git a/android/src/main/java/expo/modules/securestore/KeyLookup.kt b/android/src/main/java/expo/modules/securestore/KeyLookup.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d7cdd610802cd6b98f92471e9df26498f3ca9931
+--- /dev/null
++++ b/android/src/main/java/expo/modules/securestore/KeyLookup.kt
+@@ -0,0 +1,33 @@
++package expo.modules.securestore
++
++import java.security.KeyStore
++
++internal const val UNUSED_ALIAS_SUFFIX = ":neverUsed"
++
++/**
++ * Whether the Keystore holds a key under [alias]. While items are stored, throws when the Keystore
++ * cannot tell, where [KeyStore.containsAlias] returns false for an error, as if the key were missing.
++ *
++ * From Android 12, [KeyStore.getKey] returns null for a missing key only, and throws for any error.
++ * Before Android 12, it also returns null when the Keystore cannot be reached. [KeyStore.deleteEntry]
++ * throws in that case, and accepts an alias that does not exist. Called with an alias that no key
++ * ever has, it deletes nothing and shows that the Keystore answers, so the key is looked up again.
++ *
++ * With no item stored, a new key can replace nothing of value, so [KeyStore.containsAlias] is enough.
++ */
++internal fun hasKey(keyStore: KeyStore, alias: String, itemsStored: Boolean, nullMeansMissing: Boolean): Boolean {
++  // Before Android 12, a connection to a Keystore service that has restarted stays dead. Loading
++  // opens a new one.
++  keyStore.load(null)
++  if (!itemsStored) {
++    return keyStore.containsAlias(alias)
++  }
++  if (keyStore.getKey(alias, null) != null) {
++    return true
++  }
++  if (nullMeansMissing) {
++    return false
++  }
++  keyStore.deleteEntry(alias + UNUSED_ALIAS_SUFFIX)
++  return keyStore.getKey(alias, null) != null
++}
+diff --git a/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt b/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt
+index a8e50e8874b775ca852765ee0f782e3c44a95f1d..2efbbd86f4b2d9eee72d0036e293a6b841035d00 100644
+--- a/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt
++++ b/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt
+@@ -2,6 +2,7 @@ package expo.modules.securestore
+ 
+ import android.content.Context
+ import android.content.SharedPreferences
++import android.os.Build
+ import android.preference.PreferenceManager
+ import android.security.keystore.KeyPermanentlyInvalidatedException
+ import android.util.Log
+@@ -137,9 +138,8 @@ open class SecureStoreModule : Module() {
+             Log.w(
+               TAG,
+               "An entry was found for key $key under keychain ${options.keychainService}, but there is no corresponding KeyStore key. " +
+-                "This situation occurs when the app is reinstalled. The value will be removed to avoid future errors. Returning null"
++                "This situation occurs when the app is reinstalled. Returning null"
+             )
+-            deleteItemImpl(key, options)
+             return null
+           }
+           return mAESEncryptor.decryptItem(key, encryptedItem, secretKeyEntry, options, authenticationHelper)
+@@ -154,17 +154,20 @@ open class SecureStoreModule : Module() {
+         }
+       }
+     } catch (e: KeyPermanentlyInvalidatedException) {
++      // Only a key that requires authentication can be invalidated. For any other key, the Keystore may be failing for now.
++      if (!requireAuthentication) {
++        throw DecryptException(e.message, key, options.keychainService, e)
++      }
+       Log.w(TAG, "The requested key has been permanently invalidated. Returning null")
+       return null
+     } catch (e: BadPaddingException) {
+       // The key from the KeyStore is unable to decode the entry. This is because a new key was generated, but the entries are encrypted using the old one.
+-      // This usually means that the user has reinstalled the app. We can safely remove the old value and return null as it's impossible to decrypt it.
++      // This usually means that the user has reinstalled the app. The value stays until it is replaced or deleted: a read never deletes anything.
+       Log.w(
+         TAG,
+         "Failed to decrypt the entry for $key under keychain ${options.keychainService}. " +
+-          "The entry in shared preferences is out of sync with the keystore. It will be removed, returning null."
++          "The entry in shared preferences is out of sync with the keystore. Returning null."
+       )
+-      deleteItemImpl(key, options)
+       return null
+     } catch (e: GeneralSecurityException) {
+       throw (DecryptException(e.message, key, options.keychainService, e))
+@@ -215,7 +218,8 @@ open class SecureStoreModule : Module() {
+         prefs.edit().remove(key).apply()
+       }
+     } catch (e: KeyPermanentlyInvalidatedException) {
+-      if (!keyIsInvalidated) {
++      // As when reading, a key that doesn't require authentication is not deleted while items may depend on it.
++      if (!keyIsInvalidated && (options.requireAuthentication || !hasStoredItems())) {
+         Log.w(TAG, "Key has been invalidated, retrying with the key deleted")
+         return setItemImpl(key, value, options, true)
+       }
+@@ -299,7 +303,7 @@ open class SecureStoreModule : Module() {
+     options: SecureStoreOptions
+   ): E? {
+     val keystoreAlias = encryptor.getKeyStoreAlias(options)
+-    if (!keyStore.containsAlias(encryptor.getKeyStoreAlias(options))) {
++    if (!keyExists(keystoreAlias)) {
+       return null
+     }
+ 
+@@ -317,7 +321,7 @@ open class SecureStoreModule : Module() {
+     requireAuthentication: Boolean
+   ): E? {
+     val keystoreAlias = encryptor.getExtendedKeyStoreAlias(options, requireAuthentication)
+-    return if (keyStore.containsAlias(keystoreAlias)) {
++    return if (keyExists(keystoreAlias)) {
+       val entry = keyStore.getEntry(keystoreAlias, null)
+       if (!keyStoreEntryClass.isInstance(entry)) {
+         throw KeyStoreException("The entry for the keystore alias \"$keystoreAlias\" is not a ${keyStoreEntryClass.simpleName}")
+@@ -358,6 +362,19 @@ open class SecureStoreModule : Module() {
+     }
+   }
+ 
++  private fun keyExists(keystoreAlias: String): Boolean {
++    return hasKey(
++      keyStore,
++      keystoreAlias,
++      itemsStored = hasStoredItems(),
++      nullMeansMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
++    )
++  }
++
++  private fun hasStoredItems(): Boolean {
++    return getSharedPreferences().all.isNotEmpty()
++  }
++
+   fun getSharedPreferences(): SharedPreferences {
+     return reactContext.getSharedPreferences(SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE)
+   }

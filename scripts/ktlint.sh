@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lints the Kotlin sources and Gradle Kotlin scripts of modules/ and plugins/ with ktlint, under
-# the rules of .editorconfig. The kotlin job of .github/workflows/ci.yml runs it. Dependabot does
+# Lints the Kotlin sources and Gradle Kotlin scripts of modules/, plugins/ and patches/ with ktlint,
+# under the rules of .editorconfig. The kotlin job of .github/workflows/ci.yml runs it. Dependabot does
 # not update ktlint: change the version and the hash together, the hash taken from the release
 # page.
 #
@@ -37,4 +37,5 @@ fi
 
 cd "$root"
 java -jar "$KTLINT" --relative "$@" \
-  'modules/**/*.kt' 'modules/**/*.kts' 'plugins/**/*.kt' 'plugins/**/*.kts' '!**/build/**'
+  'modules/**/*.kt' 'modules/**/*.kts' 'plugins/**/*.kt' 'plugins/**/*.kts' \
+  'patches/**/*.kt' 'patches/**/*.kts' '!**/build/**'

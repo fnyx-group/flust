@@ -171,6 +171,7 @@ The Maestro flows run locally against the production release APK, on an emulator
 
 - Add dependencies with `pnpm expo install <pkg>`, dev dependencies with `pnpm expo install <pkg> -- -D`.
 - Dependency build scripts are denied. `pnpm-workspace.yaml` lists each package that ships one, under `allowBuilds`. A new entry set to `true` needs a reason.
+- expo-secure-store is patched, and an update of it fails the install until the patch follows ([Release](release.md#patched-expo-secure-store)).
 - `pnpm dlx expo-doctor` diagnoses version and config problems.
 
 ## Checks

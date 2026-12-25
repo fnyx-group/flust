@@ -55,6 +55,31 @@ The encryption, keystore and backup checks of [Testing](testing.md#storage), ite
 
 5. The error report lists one `backup-discarded` entry, with no other detail.
 
+### Keystore key gone
+
+With the development build, since `run-as` needs a debuggable build. Clearing the app's data deletes its Keystore key: putting the files back leaves a stored key that nothing can decrypt, as a key that is really lost would ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-keystore-error-never-loses-the-key)). A Keystore that fails for a while cannot be caused without root: `patches/jvm-test` covers it.
+
+1. With some data in flust, stop it and copy its keys and its database:
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb exec-out run-as org.fnyxgroup.flust.dev cat shared_prefs/SecureStore.xml > SecureStore.xml
+       adb exec-out run-as org.fnyxgroup.flust.dev cat files/SQLite/flust.db > flust.db
+
+2. Clear the app's data, and put both files back:
+
+       adb shell pm clear org.fnyxgroup.flust.dev
+       adb shell run-as org.fnyxgroup.flust.dev mkdir -p shared_prefs files/SQLite
+       adb shell "run-as org.fnyxgroup.flust.dev sh -c 'cat > shared_prefs/SecureStore.xml'" < SecureStore.xml
+       adb shell "run-as org.fnyxgroup.flust.dev sh -c 'cat > files/SQLite/flust.db'" < flust.db
+
+3. Launch flust: the reset screen appears. The stored key is still there, where the unpatched package deleted it. This prints 1:
+
+       adb shell run-as org.fnyxgroup.flust.dev grep -c database-key shared_prefs/SecureStore.xml
+
+4. Stop flust and launch it again. The error log has created a new Keystore key meanwhile, so the stored key now fails to decrypt instead of missing its key: the reset screen is the same, and the command above still prints 1.
+5. Erase from that screen: the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
+6. Delete both copies from the computer.
+
 ### Erase cut short
 
 With the development build, since `run-as` needs a debuggable build ([0053](../decisions/0053-video-journal-encryption.md)):

@@ -42,3 +42,27 @@ Each step is ordered so that a process killed at any point leads to one of these
 - Later lots add their tables through new migrations. A released migration is never edited.
 - Tests run the real SQL on `node:sqlite` in memory, with fakes for the keystore, random bytes and files; SQLCipher itself is checked by hand on devices (see [Testing](../development/testing.md)).
 - The four Expo modules are native: adding them required a new development build.
+
+## Update, 2026-12-25: a Keystore error never loses the key
+
+On Android, one Keystore key encrypts the two keys that expo-secure-store keeps for flust, those of the database and of the error log. expo-secure-store 58.0.4 broke the promise of `key-unavailable`. It asked the Keystore whether it holds the key with `containsAlias`, which answers no for any error. It then deleted the stored key of the database, the only copy, and flust offered a reset of data it could no longer read. A write during such an error, such as the error log recording that failure, could also replace the Keystore key, and make both items unreadable. This was found by reading the sources, not seen on a phone.
+
+flust now patches the package (`patches/expo-secure-store@58.0.4.patch`). The algorithm, the key, its alias and the stored format do not change: the data already on phones stays readable, with or without the patch.
+
+- The key is looked up with `getKey`. From Android 12, it returns nothing only for a missing key, and throws for any error, which flust reads as `key-unavailable`.
+- On Android 7 to 11, `getKey` also returns nothing when the Keystore cannot be reached. The patch then asks it to delete an alias that never exists. That deletes nothing, and throws if the Keystore does not answer. If it answers, the key is looked up once more. Each lookup opens a new connection, since one lost with the Keystore service does not come back: a retry can then succeed.
+- A read deletes nothing. An item whose key is gone, or that another key encrypted, reads as no key: flust shows `key-missing` and offers a reset. The item stays until a new one replaces it, or a reset or an erase removes it. Removing it never needs the Keystore.
+- No key is created or replaced while an item is stored, unless the Keystore says that the key is missing. A Keystore that calls the key invalidated is not enough, since only a key that requires authentication can be, and flust's does not.
+- With no item stored, as on a first launch or after an erase of everything, there is nothing to lose, and the package looks the key up as before. Only the connection is new each time: on Android 7 to 11, a Keystore service that restarted while flust ran would otherwise fail every retry until flust is launched again.
+- Erasing everything removes the items, not the Keystore entry. What a new start does with an entry that is broken for good depends on how it fails, as before the patch:
+  - An entry that cannot be read is replaced from Android 12. On Android 7 to 11, it still fails.
+  - An entry that can be read, but whose key the Keystore refuses to use, still fails on every version.
+  - An entry whose key the Keystore calls invalidated when it is used is replaced on every version.
+
+  Where it fails, flust stays on `key-unavailable`.
+
+- A Keystore entry that never reads again, though it is there, now keeps `key-unavailable` and its retry at each launch, where flust used to offer a reset. The person can still clear the app's data in Android's settings. flust cannot tell this case from a passing error, and a reset there could erase good data.
+
+The package ships a prebuilt library, which a patch of its sources does not change, so `package.json` has it built from source (`buildFromSource`). The release check fails on a build without the patch ([Release](../development/release.md#patched-expo-secure-store)).
+
+On iOS, the package reads `errSecItemNotFound` alone as a missing key, throws for every other status, and deletes nothing when it reads. Nothing changes there.
