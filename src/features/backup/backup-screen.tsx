@@ -20,6 +20,7 @@ import {
 import { confirmOwner, makeBackup, type BackupOutcome } from '@/features/backup/backup-flow';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
+import { useAnnounceNotice } from '@/features/lock/use-announce-notice';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
@@ -63,6 +64,8 @@ export function BackupScreen() {
   // The file is still written when the screen goes during the key derivation, and nothing would
   // say so: going back waits until it is done.
   usePreventRemove(saving);
+  // The live region reads the notice on Android only.
+  useAnnounceNotice(notice === null ? null : t(NOTICES[notice]));
 
   useEffect(() => {
     mounted.current = true;
@@ -84,12 +87,6 @@ export function BackupScreen() {
     }
   }, [showDifferent, different]);
 
-  // The live region reads the notice on Android only: iOS announces it.
-  function say(next: Exclude<Notice, null>) {
-    setNotice(next);
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
-  }
-
   async function save() {
     if (check !== 'ok' || started.current) return;
     started.current = true;
@@ -109,7 +106,7 @@ export function BackupScreen() {
         snapshot: () => storage.backup.snapshot(Date.now()),
         seal: (text, plain) => backupNative.seal(text, plain),
         saveAs: (name, file) =>
-          lock.withSystemScreen(() => backupNative.saveAs(name, file, 'backup')),
+          lock.withFileDialog(() => backupNative.saveAs(name, file, 'backup'), { saved: false }),
         fileName: () => backupFileName(new Date()),
       },
       passphrase,
@@ -122,7 +119,7 @@ export function BackupScreen() {
       setConfirmation('');
       setSaved({ fileName: outcome.fileName });
     } else if (outcome.kind !== 'cancelled') {
-      say(outcome.kind);
+      setNotice(outcome.kind);
     }
   }
 

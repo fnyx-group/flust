@@ -1,12 +1,13 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { backupNative } from '@/data/native/backup-native';
 import { confirmOwner } from '@/features/backup/backup-flow';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
+import { useAnnounceNotice } from '@/features/lock/use-announce-notice';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import {
   pickBackupFile,
@@ -62,6 +63,8 @@ export function RestoreScreen() {
   const mounted = useRef(false);
   // Going back while the file is read or restored would hide how it ends.
   usePreventRemove(busy);
+  // The live region reads the notice on Android only.
+  useAnnounceNotice(notice === null ? null : t(NOTICES[notice]));
 
   useEffect(() => {
     mounted.current = true;
@@ -69,12 +72,6 @@ export function RestoreScreen() {
       mounted.current = false;
     };
   }, []);
-
-  // The live region reads the notice on Android only: iOS announces it.
-  function say(next: Notice) {
-    setNotice(next);
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
-  }
 
   async function run<T>(task: () => Promise<T>): Promise<T | null> {
     if (started.current) return null;
@@ -101,12 +98,12 @@ export function RestoreScreen() {
                 authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
               ),
           }),
-        pick: () => lock.withSystemScreen(() => backupNative.pickBackup()),
+        pick: () => lock.withFileDialog(() => backupNative.pickBackup(), null),
       }),
     );
     if (outcome === null || !mounted.current) return;
     if (outcome.kind === 'picked') setFile(outcome.file);
-    else if (outcome.kind !== 'cancelled') say(outcome.kind);
+    else if (outcome.kind !== 'cancelled') setNotice(outcome.kind);
   }
 
   async function restoreFile() {
@@ -120,7 +117,7 @@ export function RestoreScreen() {
     );
     // Once restored, StorageGate has taken every screen away and opens the restored data.
     if (outcome === null || outcome.kind === 'restored' || !mounted.current) return;
-    say(outcome.kind);
+    setNotice(outcome.kind);
   }
 
   return (

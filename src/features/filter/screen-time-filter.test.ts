@@ -957,6 +957,7 @@ describe('turning on', () => {
             },
           },
           whenUnanswered,
+          () => undefined,
         );
         lock.start();
         const answer = hold(phone, 'requestAuthorization');

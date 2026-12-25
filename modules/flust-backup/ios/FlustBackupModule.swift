@@ -45,6 +45,11 @@ public class FlustBackupModule: Module {
       self.pickBackup(promise: promise)
     }.runOnQueue(.main)
 
+    // Called when flust locks: a dialog left open would stay usable over the lock screen.
+    AsyncFunction("closeDialog") { () -> Void in
+      self.current?.dialog?.close()
+    }.runOnQueue(.main)
+
     // The clear content is cleared here too once sealed: this copy is the module's own. Cleared on
     // the queue of the call, once Expo's block, which still holds the argument, has ended.
     AsyncFunction("seal") { (passphrase: String, received: Data) throws -> Data in
@@ -223,11 +228,12 @@ public class FlustBackupModule: Module {
     _ call: Call, make: @escaping () -> DocumentPicker, attempt: Int = 1,
     refused: @escaping () -> Void
   ) {
-    guard call.isOpen else { return }
+    // The lock may have closed the dialog meanwhile, and the call not have ended yet.
+    guard let dialog = call.dialog, dialog.takesPicker else { return }
     // A new dialog for each try, so that one UIKit put off rather than refused is never presented
     // twice, which would crash.
     let picker = make()
-    call.dialog?.attach(picker)
+    dialog.attach(picker)
     // No screen to show it on yet, such as just after Face ID, is tried again like a refusal, and so
     // is a dialog given up that UIKit shows late: it closes by itself, and nothing goes over it.
     if let presenter = appContext?.utilities?.currentViewController(),
@@ -238,6 +244,8 @@ public class FlustBackupModule: Module {
     }
     // Checked after a pause every time, the last included.
     DispatchQueue.main.asyncAfter(deadline: .now() + Self.showRetryDelay) { [weak self] in
+      // Closed by the lock, or ended: not a refusal, and the dialog ends the call itself.
+      guard dialog.takesPicker else { return }
       if picker.shown || picker.presentingViewController != nil || picker.isBeingPresented { return }
       // Given up: should UIKit still show it later, it closes at once and tells nothing.
       picker.abandon()

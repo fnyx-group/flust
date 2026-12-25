@@ -96,6 +96,7 @@ const lock: LockApi = {
   applySettings: () => undefined,
   refreshSecurity: async () => ({ kind: 'none' }),
   withSystemScreen: (task) => task(),
+  withFileDialog: (open) => open(),
 };
 
 let goTo: (href: Href) => void = () => undefined;
