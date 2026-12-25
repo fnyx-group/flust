@@ -65,7 +65,7 @@ The React Compiler is enabled by `experiments.reactCompiler` in `app.json`; `bab
 
 ## Unused code
 
-[knip](https://knip.dev) reports unused files, exports and dependencies (`pnpm knip`, configured in `knip.json`). Routes in `src/app/` are its entry points. `expo-updates` is ignored because knip assumes it for every Expo app, while flust has no over-the-air updates ([0006](../decisions/0006-no-network-access.md)).
+[knip](https://knip.dev) reports unused files, exports and dependencies (`pnpm knip`, configured in `knip.json`). Routes in `src/app/` are its entry points.
 
 ## Tests
 
