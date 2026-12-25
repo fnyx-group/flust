@@ -55,6 +55,32 @@ class FilterPolicyTest {
   }
 
   @Test
+  fun rewritesTheDuckDuckGoNamesKnownToServeTheSearch() {
+    val excepted = FilterConfig(exceptions = setOf("duckduckgo.com"))
+    val under = listOf(
+      "www", "start", "noai", "html", "lite", "beta", "next", "ac", "i", "r", "news", "tor", "store",
+    )
+    for (name in listOf("duckduckgo.com") + under.map { "$it.duckduckgo.com" }) {
+      assertEquals(name, Decision.Rewrite("safe.duckduckgo.com"), decide(name))
+      assertEquals(name, Decision.Rewrite("safe.duckduckgo.com"), decide(name, excepted))
+    }
+  }
+
+  @Test
+  fun leavesOtherDuckDuckGoNamesAlone() {
+    val names = listOf(
+      SafeSearch.DUCKDUCKGO,
+      "safe-noai.duckduckgo.com",
+      "links.duckduckgo.com",
+      "icons.duckduckgo.com",
+      "external-content.duckduckgo.com",
+      "proxy.duckduckgo.com",
+      "duck.ai",
+    )
+    for (name in names) assertEquals(name, Decision.Forward, decide(name))
+  }
+
+  @Test
   fun leavesOtherGoogleNamesAlone() {
     assertEquals(Decision.Forward, decide("mail.google.com"))
     assertEquals(Decision.Forward, decide(SafeSearch.GOOGLE))

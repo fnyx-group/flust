@@ -12,7 +12,26 @@ object SafeSearch {
   const val YOUTUBE_STRICT = "restrict.youtube.com"
 
   private val BING_NAMES = setOf("bing.com", "www.bing.com")
-  private val DUCKDUCKGO_NAMES = setOf("duckduckgo.com", "www.duckduckgo.com", "start.duckduckgo.com")
+
+  // DuckDuckGo documents duckduckgo.com alone. The other names serve the same search, and its
+  // restricted server answers for each of them. They were found by trying likely names, so there
+  // may be more.
+  private val DUCKDUCKGO_NAMES = setOf(
+    "duckduckgo.com",
+    "www.duckduckgo.com",
+    "start.duckduckgo.com",
+    "noai.duckduckgo.com",
+    "html.duckduckgo.com",
+    "lite.duckduckgo.com",
+    "beta.duckduckgo.com",
+    "next.duckduckgo.com",
+    "ac.duckduckgo.com",
+    "i.duckduckgo.com",
+    "r.duckduckgo.com",
+    "news.duckduckgo.com",
+    "tor.duckduckgo.com",
+    "store.duckduckgo.com",
+  )
 
   // One name each: Brave asks not to override the names under it, and the bare ecosia.org only
   // redirects to www.
