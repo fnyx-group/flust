@@ -17,7 +17,11 @@ export function createExpoKeyStore(name: string): KeyStore {
   return {
     get: () => getItemAsync(name, options),
     set: (value) => setItemAsync(name, value, options),
-    remove: () => deleteItemAsync(name, options),
+    remove: ({ confirmedErase } = { confirmedErase: false }) => {
+      // Comes from flust's patch of the package, on Android. iOS ignores it.
+      const patched = { ...options, eraseUnreadable: confirmedErase };
+      return deleteItemAsync(name, patched);
+    },
   };
 }
 
