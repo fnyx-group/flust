@@ -95,6 +95,7 @@ export function shownFailure(
   if (state === 'off' || state === 'unconfirmed-off') return null;
   const vpn = vpnStatus(status);
   if (vpn === null) return state === 'on' ? 'failed.filter' : 'unconfirmed';
+  if (failure === 'youtubeOn') return vpn.youtubeStrict ? null : failure;
   if (failure === 'failed.youtube') {
     if (!vpn.youtubeStrict) return null;
     return state === 'on' ? failure : 'notOff.youtube';
@@ -103,9 +104,9 @@ export function shownFailure(
 }
 
 export function requestFailureText(t: TFunction, failure: ShownFailure): string {
-  return failure === 'unconfirmed'
-    ? t('filter.status.unconfirmed-off')
-    : t(`filter.request.${failure}`);
+  if (failure === 'unconfirmed') return t('filter.status.unconfirmed-off');
+  if (failure === 'youtubeOn') return t('filter.youtubeStrictFailed');
+  return t(`filter.request.${failure}`);
 }
 
 export function confirmTitle(t: TFunction, pending: PendingRequest): string {

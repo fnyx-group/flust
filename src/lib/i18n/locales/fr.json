@@ -1161,6 +1161,7 @@
     "filter": "Filtre",
     "youtubeStrict": "YouTube strict",
     "youtubeStrictHint": "Masque plus de vidéos que le mode restreint de base.",
+    "youtubeStrictFailed": "YouTube strict n'a pas pu être activé.",
     "blocks": "Bloque les sites pour adultes, le porno IA et les contournements. Impose SafeSearch sur les principaux moteurs de recherche.",
     "resolvers": "Les sites autorisés passent chiffrés par Quad9, DNS.SB ou Cloudflare.",
     "chrome": "Chrome ne charge plus ? Dans ses paramètres, mets le DNS sécurisé sur Automatique.",

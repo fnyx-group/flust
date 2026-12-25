@@ -81,8 +81,9 @@ export function FilterScreen() {
 
   const known = view.state === 'unavailable' || view.state === 'checking' ? null : view;
   // Only once the request is known: one that expired since takes its failure with it.
+  const lastFailure = filterFailures(useStorage().filter).request;
   const failure = useLastFailure(
-    filterFailures(useStorage().filter).request,
+    lastFailure,
     (last) => (request.loaded && !enabling.underWay ? shownFailure(last, status) : null),
     (shown) => requestFailureText(t, shown),
   );
@@ -114,9 +115,13 @@ export function FilterScreen() {
   async function strengthenYoutube() {
     setBusy(true);
     if (pending?.kind === 'youtube') cancel();
-    await turnYoutubeStrictOn(filterBridge);
+    const turn = lastFailure.begin();
+    const turnedOn = await turnYoutubeStrictOn(filterBridge);
     refresh();
     setBusy(false);
+    // Nothing to say of a filter that is off, nor once it is on again.
+    const isOff = filterView(filterBridge.status()).state === 'off';
+    if (!turnedOn && !isOff) lastFailure.end(turn, 'youtubeOn');
   }
 
   function changeFilter(on: boolean) {

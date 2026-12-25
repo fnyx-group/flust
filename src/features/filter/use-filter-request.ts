@@ -16,8 +16,10 @@ import { useStorage } from '@/features/storage/storage-context';
 export type PendingRequest = { readonly kind: FilterRequestKind } & FilterRequestPhase;
 
 // Why a request did not go through. What the screen says of it depends on the state (labels.ts).
-// 'unconfirmed': flust cannot confirm that the filter is off.
-export type RequestFailure = 'saveFailed' | 'unconfirmed' | 'failed.filter' | 'failed.youtube';
+// 'unconfirmed': flust cannot confirm that the filter is off. 'youtubeOn': Strict YouTube, which
+// turns on with no request, could not be.
+export type RequestFailure =
+  'saveFailed' | 'unconfirmed' | 'failed.filter' | 'failed.youtube' | 'youtubeOn';
 
 // The request to weaken the filter, stored so it survives a restart, counted on the continuous
 // clock, cleared when it is cancelled, applied or expired (docs/decisions/0040-filter-delay.md).

@@ -432,6 +432,72 @@ describe('a failure that comes once the screen is covered', () => {
   );
 });
 
+describe('Strict YouTube that could not be turned on', () => {
+  const FAILED = 'Strict YouTube could not be turned on.';
+  const youtube = () => {
+    const switches = screen.getAllByRole('switch', { name: 'Strict YouTube' });
+    return switches[switches.length - 1] as (typeof switches)[0];
+  };
+
+  async function turnOn() {
+    const start = held<boolean>();
+    mockPhone.starting = start.call;
+    await open('filter', false, async () => {
+      mockPhone.running = true;
+    });
+    await fireEvent.press(youtube());
+    await settle();
+    expect(mockPhone.startedStrict).toEqual([true]);
+    return start;
+  }
+
+  it('says so on the open screen, until the next try', async () => {
+    const start = await turnOn();
+    start.end(false);
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent(FAILED);
+    expect(youtube()).toBeEnabled();
+    expect(youtube()).not.toBeChecked();
+
+    const again = held<boolean>();
+    mockPhone.starting = again.call;
+    await fireEvent.press(youtube());
+    await settle();
+    expect(screen.queryByRole('alert')).toBeNull();
+    mockPhone.youtubeStrict = true;
+    again.end(true);
+    await settle();
+    expect(youtube()).toBeChecked();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('says so once on the screen opened again', async () => {
+    const start = await turnOn();
+    await show('elsewhere');
+    start.end(false);
+    await settle();
+    expect(screen.queryByRole('alert')).toBeNull();
+    await show('filter');
+    expect(screen.getByRole('alert')).toHaveTextContent(FAILED);
+    await seen();
+    await show('elsewhere');
+    await show('filter');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('is over when the filter is off by then', async () => {
+    const start = await turnOn();
+    mockPhone.running = false;
+    start.end(false);
+    await settle();
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+    mockPhone.running = true;
+    await act(async () => filterStatusChanged());
+    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
 it('leaves the announcements to the live regions of Android', async () => {
   const announced = [
     jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockClear(),
