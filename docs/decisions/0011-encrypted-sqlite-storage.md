@@ -77,10 +77,33 @@ What remains:
 
 - While an item is stored, a key broken for good is never replaced, and flust cannot tell it from a passing error.
 - The reset that the storage screen offers removes the item of the database only. If the error log's item is still stored, a broken key stays. Erasing everything removes both.
-- A preferences file damaged for good, with a key that is broken too, is not repaired. Android gives an empty list for that file, so an erase finds nothing to remove, reports success and writes nothing: the file stays damaged, and the key stays with it. When the key is good, the next write replaces the file.
+- A preferences file damaged for good, with a key that is broken too, needs an erase that removes the file itself ([next update](#update-2026-12-25-a-file-of-keys-that-cannot-be-read)).
 - An error that is neither a Keystore nor a cipher error for Java, such as a `ProviderException` when the Keystore cannot make a key, replaces nothing.
 
 On iOS, nothing changes.
+
+## Update, 2026-12-25: a file of keys that cannot be read
+
+On Android, the keys of the database and of the error log are two items of one preferences file, `shared_prefs/SecureStore.xml`. Android reads it once for each launch, and gives an empty list if that read fails. flust then took the key for missing, the error log recorded that and wrote its own key, and Android replaced the file with the list it had: the only copy of the database key was gone, though nobody had asked for anything. A write that failed was also ignored, so that flust could create a database whose key had never reached the disk. Both were found by reading the sources of Android 7, 11, 12 and 17, not seen on a phone.
+
+The patch of expo-secure-store now looks at the file when the list is empty. The file's name and format, the key, its alias and its algorithm do not change.
+
+- An empty list is believed only if the file is certainly empty: absent, holding an empty list, or of no length, as a first write cut short leaves it. A file of no length holds nothing to save, so flust treats it as a first launch, or as a missing key if there is a database.
+- Otherwise the patch asks Android to read the file again. If the list is still empty, reading, writing and removing an item all fail and the file stays as it is. flust shows `key-unavailable`, and the error log keeps its entries in memory. "Try again" reads the file again, and so does a new launch: when the error was a passing one, the data is back.
+- Android keeps a copy of the file, `SecureStore.xml.bak`, during a write, and takes it back by itself at the next read if the write was cut short. The patch leaves that to Android, and only waits for a write in progress before it judges the file.
+- A write that Android reports as failed now fails for flust too, and the list in memory gets its former value back. On a first launch, flust shows `key-unavailable` and creates no database; once there is room, "Try again" starts it. The error log writes nothing under a key that was not saved, and tries again at its next entry.
+
+A file damaged for good must not block flust for ever. When the person has confirmed an erase of everything, or the reset of the storage screen, removing the database key first reads the file again, then deletes the file and its copy if it still cannot be read. The key of the error log goes with them. If the file cannot be deleted, the erase fails and says so. Clearing the error report alone never deletes that file: it fails while the file cannot be read.
+
+What remains:
+
+- For such a file, the storage screen offers "Try again" and no reset, since flust cannot tell damage from a passing error. The erase is reached through safe mode, which it offers once a retry has failed too ([next update](#update-2026-12-25-a-way-out-when-storage-never-opens)).
+- A file that reads as a list with only some of its items is believed. Android writes a new file whole before it drops the copy, so a write cut short does not leave one.
+- The error log's own key can be lost with a damaged file, and with it the errors of earlier launches.
+- A removal that fails is reported, but the item then reads as missing until flust is launched again, or until the next write completes the removal. flust only removes items that it no longer wants.
+- From Android 9, if memory runs out while Android reads the file, it gives that error back until flust is launched again: "Try again" and the erase fail until then, and nothing is lost.
+
+On iOS, each item is on its own in the Keychain, and nothing changes.
 
 ## Update, 2026-12-25: a way out when storage never opens
 

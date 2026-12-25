@@ -72,8 +72,33 @@ describe('the patched expo-secure-store', () => {
     );
     // The item is saved before the lock is released.
     expect(write).toMatch(/^ {6}replacingUnusedKey\([^]*?^ {8}saveEncryptedItem\([^]*?^ {6}\}$/m);
-    expect(body('hasStoredItems').replace(/\s+/g, ' ')).toContain(
-      'return getSharedPreferences().all.isNotEmpty() || !holdsNoItem(File(reactContext.dataDir, "shared_prefs/$SHARED_PREFERENCES_NAME.xml"))',
+    expect(body('hasStoredItems')).toContain(
+      'return getSharedPreferences().all.isNotEmpty() || !holdsNoItem(preferencesFile)',
+    );
+    expect(read(kotlin, 'SecureStoreModule.kt')).toContain(
+      'get() = File(reactContext.dataDir, "shared_prefs/$SHARED_PREFERENCES_NAME.xml")',
+    );
+  });
+
+  it('reads, writes and removes items only while their file can be read', () => {
+    expect(body('getItemImpl')).toMatch(/: String\? \{\s*checkReadable\(\)/);
+    expect(body('setItemImpl')).toMatch(/\{ newKey ->\s*checkReadable\(\)/);
+    // The one place that can delete the file, when the deletion asks for it.
+    expect(body('deleteItemImpl')).toMatch(
+      /= writeLock\.withLock \{\s*checkReadable\(erase = options\.eraseUnreadable\)/,
+    );
+    expect(read(kotlin, 'SecureStoreOptions.kt')).toContain('var eraseUnreadable: Boolean = false');
+    const check = body('checkReadable');
+    expect(check).toContain('listIsEmpty = { getSharedPreferences().all.isEmpty() }');
+    expect(check).toContain('Context.MODE_MULTI_PROCESS');
+    expect(check).toContain(
+      'erase = if (erase) ({ reactContext.deleteSharedPreferences(SHARED_PREFERENCES_NAME) }) else null',
+    );
+  });
+
+  it('throws when an item does not reach the disk', () => {
+    expect(body('saveEncryptedItem')).toMatch(
+      /if \(!putOrRestore\(encryptedItemString, prefs\.getString\(key, null\)\) \{ prefs\.edit\(\)\.putString\(key, it\)\.commit\(\) \}\) \{\s*throw WriteException\(/,
     );
   });
 

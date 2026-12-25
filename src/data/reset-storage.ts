@@ -20,7 +20,8 @@ type ResetDeps = Pick<
 // reported at the end, so that the person can try again.
 //
 // The backup goes before the database, which would otherwise be restored from it on next launch.
-// The database key follows: without it, a file that stays can never be read. The video files go
+// The database key follows: without it, a file that stays can never be read. It goes even when it
+// cannot be read, or a damaged file would keep flust from ever starting as new. The video files go
 // last, and the next launch deletes any written later.
 //
 // `storage` is the open storage, or null when it never opened. A failure to stop the recorder or
@@ -36,7 +37,7 @@ export async function resetStorage(
     await steps.run(() => deps.files.remove(BACKUP_TEMP_NAME)),
     await steps.run(() => deps.files.remove(BACKUP_NAME)),
     await steps.run(() => deps.files.remove(DATABASE_NAME)),
-    await steps.run(() => deps.keyStore.remove()),
+    await steps.run(() => deps.keyStore.remove({ confirmedErase: true })),
   ];
   let videosGone = await removeVideoFiles(deps.videoFiles, steps);
   if (!stopped) {

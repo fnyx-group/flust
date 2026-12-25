@@ -39,10 +39,10 @@ index 0000000000000000000000000000000000000000..d7cdd610802cd6b98f92471e9df26498
 +}
 diff --git a/android/src/main/java/expo/modules/securestore/KeyReplacement.kt b/android/src/main/java/expo/modules/securestore/KeyReplacement.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..2c5489c9596178f86f9b8230940ac64fd7a0511f
+index 0000000000000000000000000000000000000000..7806fa9575fc4b2ee36a2566831a6a73656a2b3b
 --- /dev/null
 +++ b/android/src/main/java/expo/modules/securestore/KeyReplacement.kt
-@@ -0,0 +1,63 @@
+@@ -0,0 +1,64 @@
 +package expo.modules.securestore
 +
 +import java.io.File
@@ -53,7 +53,8 @@ index 0000000000000000000000000000000000000000..2c5489c9596178f86f9b8230940ac64f
 +/** Held for a whole write, so that no item is saved under a key that another write is replacing. */
 +internal val writeLock = ReentrantLock()
 +
-+private val EMPTY_PREFERENCES = Regex("""\s*<\?xml[^>]*\?>\s*<map\s*/>\s*""")
++/** An empty map, or a file of no length, as a first write cut short leaves it. */
++private val EMPTY_PREFERENCES = Regex("""(\s*(<\?xml[^>]*\?>)?\s*<map\s*(/>|>\s*</map>)\s*)?""")
 +
 +/**
 + * Runs [write] and, if it fails with a Keystore or cipher error while no item is stored, runs it once
@@ -106,8 +107,56 @@ index 0000000000000000000000000000000000000000..2c5489c9596178f86f9b8230940ac64f
 +    false
 +  }
 +}
+diff --git a/android/src/main/java/expo/modules/securestore/PreferencesFile.kt b/android/src/main/java/expo/modules/securestore/PreferencesFile.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..9b7393ff6a3adba019d71d01b4119ad4c4887124
+--- /dev/null
++++ b/android/src/main/java/expo/modules/securestore/PreferencesFile.kt
+@@ -0,0 +1,42 @@
++package expo.modules.securestore
++
++import java.io.File
++import java.io.IOException
++import kotlin.concurrent.withLock
++
++/**
++ * Throws when nobody can tell whether items are stored. Android reads the preferences [file] once, and
++ * gives an empty list if that fails: taken for a first launch, it would hide the items, and the next
++ * write would replace them all. [readAgain] first asks Android for another look at the file.
++ *
++ * [erase] is given only for an erase that the user confirmed. It then deletes the file, with all that it
++ * may hold.
++ */
++internal fun checkReadable(file: File, listIsEmpty: () -> Boolean, readAgain: () -> Unit, erase: (() -> Unit)? = null) {
++  val unreadable = { listIsEmpty() && !holdsNoItem(file) }
++  // During a write, the file is not whole.
++  writeLock.withLock {
++    if (!unreadable()) {
++      return
++    }
++    readAgain()
++    if (unreadable()) {
++      erase?.invoke()
++    }
++    if (unreadable()) {
++      throw IOException("The file of the stored items cannot be read")
++    }
++  }
++}
++
++/**
++ * Saves [value] with [put], which says whether it reached the disk. If not, puts [previous] back: the
++ * list in memory took [value] all the same, and would give it until the app stops.
++ */
++internal fun putOrRestore(value: String, previous: String?, put: (String?) -> Boolean): Boolean {
++  val saved = put(value)
++  if (!saved) {
++    put(previous)
++  }
++  return saved
++}
 diff --git a/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt b/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt
-index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea7f929343 100644
+index a8e50e8874b775ca852765ee0f782e3c44a95f1d..03edf4e0036eed9340ec0cb30d05fe84b97c8dab 100644
 --- a/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt
 +++ b/android/src/main/java/expo/modules/securestore/SecureStoreModule.kt
 @@ -2,6 +2,7 @@ package expo.modules.securestore
@@ -118,7 +167,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
  import android.preference.PreferenceManager
  import android.security.keystore.KeyPermanentlyInvalidatedException
  import android.util.Log
-@@ -16,6 +17,7 @@ import expo.modules.securestore.encryptors.KeyBasedEncryptor
+@@ -16,11 +17,13 @@ import expo.modules.securestore.encryptors.KeyBasedEncryptor
  import kotlinx.coroutines.runBlocking
  import org.json.JSONException
  import org.json.JSONObject
@@ -126,7 +175,21 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
  import java.security.GeneralSecurityException
  import java.security.KeyStore
  import java.security.KeyStore.PrivateKeyEntry
-@@ -137,9 +139,8 @@ open class SecureStoreModule : Module() {
+ import java.security.KeyStore.SecretKeyEntry
+ import javax.crypto.BadPaddingException
++import kotlin.concurrent.withLock
+ 
+ open class SecureStoreModule : Module() {
+   private val mAESEncryptor = AESEncryptor()
+@@ -86,6 +89,7 @@ open class SecureStoreModule : Module() {
+   }
+ 
+   private suspend fun getItemImpl(key: String, options: SecureStoreOptions): String? {
++    checkReadable()
+     // We use a SecureStore-specific shared preferences file, which lets us do things like enumerate
+     // its entries or clear all of them
+     val prefs: SharedPreferences = getSharedPreferences()
+@@ -137,9 +141,8 @@ open class SecureStoreModule : Module() {
              Log.w(
                TAG,
                "An entry was found for key $key under keychain ${options.keychainService}, but there is no corresponding KeyStore key. " +
@@ -137,7 +200,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
              return null
            }
            return mAESEncryptor.decryptItem(key, encryptedItem, secretKeyEntry, options, authenticationHelper)
-@@ -154,17 +155,20 @@ open class SecureStoreModule : Module() {
+@@ -154,17 +157,20 @@ open class SecureStoreModule : Module() {
          }
        }
      } catch (e: KeyPermanentlyInvalidatedException) {
@@ -161,7 +224,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
        return null
      } catch (e: GeneralSecurityException) {
        throw (DecryptException(e.message, key, options.keychainService, e))
-@@ -200,22 +204,30 @@ open class SecureStoreModule : Module() {
+@@ -200,22 +206,31 @@ open class SecureStoreModule : Module() {
         use in the encrypted JSON item so that we know how to decode and decrypt it when reading
         back a value.
         */
@@ -175,6 +238,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
 -      encryptedItem.put(SCHEME_PROPERTY, AESEncryptor.NAME)
 -      saveEncryptedItem(encryptedItem, prefs, keychainAwareKey, options.requireAuthentication, options.keychainService)
 +      replacingUnusedKey(options.requireAuthentication, ::hasStoredItems) { newKey ->
++        checkReadable()
 +        val secretKeyEntry: SecretKeyEntry = if (newKey) {
 +          // Generating a key replaces the one that has the same alias.
 +          mAESEncryptor.initializeKeyStoreEntry(keyStore, options)
@@ -188,7 +252,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
 +          authenticationHelper
 +        )
 +        encryptedItem.put(SCHEME_PROPERTY, AESEncryptor.NAME)
-+        saveEncryptedItem(encryptedItem, prefs, keychainAwareKey, options.requireAuthentication, options.keychainService)
++        saveEncryptedItem(encryptedItem, getSharedPreferences(), keychainAwareKey, options.requireAuthentication, options.keychainService)
 +      }
  
        // If a legacy value exists under this key we remove it to avoid unexpected errors in the future
@@ -202,7 +266,24 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
          Log.w(TAG, "Key has been invalidated, retrying with the key deleted")
          return setItemImpl(key, value, options, true)
        }
-@@ -299,7 +311,7 @@ open class SecureStoreModule : Module() {
+@@ -242,10 +257,14 @@ open class SecureStoreModule : Module() {
+       throw WriteException("Could not JSON-encode the encrypted item for SecureStore - the string $encryptedItemString is null or empty", key, keychainService)
+     }
+ 
+-    return prefs.edit().putString(key, encryptedItemString).commit()
++    if (!putOrRestore(encryptedItemString, prefs.getString(key, null)) { prefs.edit().putString(key, it).commit() }) {
++      throw WriteException("Could not write the item to the disk", key, keychainService)
++    }
++    return true
+   }
+ 
+-  private fun deleteItemImpl(key: String, options: SecureStoreOptions) {
++  private fun deleteItemImpl(key: String, options: SecureStoreOptions) = writeLock.withLock {
++    checkReadable(erase = options.eraseUnreadable)
+     val success = removeItem(
+       getSharedPreferences(),
+       PreferenceManager.getDefaultSharedPreferences(reactContext),
+@@ -299,7 +318,7 @@ open class SecureStoreModule : Module() {
      options: SecureStoreOptions
    ): E? {
      val keystoreAlias = encryptor.getKeyStoreAlias(options)
@@ -211,7 +292,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
        return null
      }
  
-@@ -317,7 +329,7 @@ open class SecureStoreModule : Module() {
+@@ -317,7 +336,7 @@ open class SecureStoreModule : Module() {
      requireAuthentication: Boolean
    ): E? {
      val keystoreAlias = encryptor.getExtendedKeyStoreAlias(options, requireAuthentication)
@@ -220,7 +301,7 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
        val entry = keyStore.getEntry(keystoreAlias, null)
        if (!keyStoreEntryClass.isInstance(entry)) {
          throw KeyStoreException("The entry for the keystore alias \"$keystoreAlias\" is not a ${keyStoreEntryClass.simpleName}")
-@@ -358,6 +370,20 @@ open class SecureStoreModule : Module() {
+@@ -358,6 +377,32 @@ open class SecureStoreModule : Module() {
      }
    }
  
@@ -234,10 +315,37 @@ index a8e50e8874b775ca852765ee0f782e3c44a95f1d..fd6145737c662341cf8978505c59e4ea
 +  }
 +
 +  private fun hasStoredItems(): Boolean {
-+    return getSharedPreferences().all.isNotEmpty() ||
-+      !holdsNoItem(File(reactContext.dataDir, "shared_prefs/$SHARED_PREFERENCES_NAME.xml"))
++    return getSharedPreferences().all.isNotEmpty() || !holdsNoItem(preferencesFile)
++  }
++
++  private val preferencesFile: File
++    get() = File(reactContext.dataDir, "shared_prefs/$SHARED_PREFERENCES_NAME.xml")
++
++  private fun checkReadable(erase: Boolean = false) {
++    checkReadable(
++      preferencesFile,
++      listIsEmpty = { getSharedPreferences().all.isEmpty() },
++      // Android reads the file again if it has changed since the last time it could.
++      readAgain = { reactContext.getSharedPreferences(SHARED_PREFERENCES_NAME, Context.MODE_MULTI_PROCESS) },
++      erase = if (erase) ({ reactContext.deleteSharedPreferences(SHARED_PREFERENCES_NAME) }) else null
++    )
 +  }
 +
    fun getSharedPreferences(): SharedPreferences {
      return reactContext.getSharedPreferences(SHARED_PREFERENCES_NAME, Context.MODE_PRIVATE)
    }
+diff --git a/android/src/main/java/expo/modules/securestore/SecureStoreOptions.kt b/android/src/main/java/expo/modules/securestore/SecureStoreOptions.kt
+index 169973fb4c8242541bc91560a7142fd0f6522c55..bfae6cd2b60da0674e4af562f86f079cc5007bfa 100644
+--- a/android/src/main/java/expo/modules/securestore/SecureStoreOptions.kt
++++ b/android/src/main/java/expo/modules/securestore/SecureStoreOptions.kt
+@@ -11,7 +11,9 @@ class SecureStoreOptions(
+   @Field var authenticationPrompt: String = " ",
+   @Field var keychainService: String = SecureStoreModule.DEFAULT_KEYSTORE_ALIAS,
+   @Field var requireAuthentication: Boolean = false,
+-  @Field var requireConfirmation: Boolean = true
++  @Field var requireConfirmation: Boolean = true,
++  // For a deletion only, once the user has confirmed an erase: see checkReadable
++  @Field var eraseUnreadable: Boolean = false
+ ) : Record, Serializable
+ 
+ internal data class AuthenticationPromptOptions(

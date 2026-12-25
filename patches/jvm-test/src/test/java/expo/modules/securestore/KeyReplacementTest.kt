@@ -11,91 +11,12 @@ import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 import org.junit.runners.Parameterized.Parameters
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.security.GeneralSecurityException
 import java.security.InvalidKeyException
-import java.security.Key
-import java.security.KeyStore
 import java.security.ProviderException
-import java.util.concurrent.ConcurrentHashMap
-import javax.crypto.Cipher
-import javax.crypto.spec.GCMParameterSpec
 import kotlin.concurrent.thread
-
-private const val DATABASE_ITEM = "key_v1-database-key"
-private const val ERROR_LOG_ITEM = "key_v1-diagnostics-key"
-
-/** Android's KeyPermanentlyInvalidatedException, which the JDK does not have, is an InvalidKeyException. */
-private class InvalidatedException : InvalidKeyException("Key permanently invalidated")
-
-private class Item(val iv: ByteArray, val sealed: ByteArray)
-
-/**
- * Writes items in the order SecureStoreModule does, to a map and its file, as Android keeps
- * preferences. `scripts/secure-store-patch.test.ts` checks that the module goes through the same calls.
- */
-private class Store(private val service: Service, private val keystore2: Boolean, private val file: File) {
-  private val keyStore = opened(if (keystore2) Keystore2Spi(service) else LegacySpi(service))
-  val items = ConcurrentHashMap<String, Item>()
-
-  /** Keys that the cipher refuses, and why. */
-  val refused = mutableMapOf<Key, GeneralSecurityException>()
-
-  /** Uses of any key that fail before the Keystore works again. */
-  var failingUses = 0
-  var generated = 0
-  var generating: () -> Unit = {}
-
-  private fun generate(): Key {
-    generating()
-    generated += 1
-    return service.generate(ALIAS)
-  }
-
-  private fun itemsStored() = items.isNotEmpty() || !holdsNoItem(file)
-
-  private fun use(key: Key) {
-    refused[key]?.let { throw it }
-    if (failingUses > 0) {
-      failingUses -= 1
-      throw InvalidKeyException("Keystore operation failed")
-    }
-  }
-
-  fun write(name: String, value: String) =
-    replacingUnusedKey(requireAuthentication = false, ::itemsStored) { newKey ->
-      val key =
-        if (newKey || !hasKey(keyStore, ALIAS, itemsStored(), nullMeansMissing = keystore2)) {
-          generate()
-        } else {
-          (keyStore.getEntry(ALIAS, null) as KeyStore.SecretKeyEntry).secretKey
-        }
-      use(key)
-      val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key) }
-      items[name] = Item(cipher.iv, cipher.doFinal(value.toByteArray()))
-      save()
-    }
-
-  fun read(name: String): String? {
-    val item = items[name] ?: return null
-    val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-    cipher.init(Cipher.DECRYPT_MODE, service.keys[ALIAS], GCMParameterSpec(128, item.iv))
-    return String(cipher.doFinal(item.sealed))
-  }
-
-  fun delete(name: String) {
-    items.remove(name)
-    save()
-  }
-
-  private fun save() {
-    val entries = items.keys.joinToString("") { "    <string name=\"$it\">{}</string>\n" }
-    file.writeText(HEADER + if (entries.isEmpty()) "<map />\n" else "<map>\n$entries</map>\n")
-  }
-}
-
-/** As FastXmlSerializer writes it, from Android 7 to 17. */
-private const val HEADER = "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n"
 
 @RunWith(Parameterized::class)
 class KeyReplacementTest(private val keystore2: Boolean) {
@@ -106,7 +27,8 @@ class KeyReplacementTest(private val keystore2: Boolean) {
   }
 
   private val folder = Files.createTempDirectory("shared_prefs").toFile()
-  private val file = File(folder, "SecureStore.xml")
+  private val disk = Disk(folder)
+  private val file = disk.file
 
   @After
   fun removeFolder() {
@@ -130,10 +52,10 @@ class KeyReplacementTest(private val keystore2: Boolean) {
   private fun eachFailure(vararg stored: String, check: Phone.(String) -> Unit) {
     for ((name, fail) in failures) {
       file.delete()
-      val phone = Service().let { Phone(it, Store(it, keystore2, file)) }
+      val phone = Service().let { Phone(it, Store(it, keystore2, disk)) }
       phone.store.write(DATABASE_ITEM, "database")
       phone.store.write(ERROR_LOG_ITEM, "log")
-      (setOf(DATABASE_ITEM, ERROR_LOG_ITEM) - stored.toSet()).forEach(phone.store::delete)
+      (setOf(DATABASE_ITEM, ERROR_LOG_ITEM) - stored.toSet()).forEach { phone.store.delete(it) }
       phone.fail()
       phone.store.generated = 0
       phone.check(name)
@@ -183,16 +105,19 @@ class KeyReplacementTest(private val keystore2: Boolean) {
   fun `keeps the key when nobody can tell whether an item is stored`() = eachFailure { name ->
     val before = key
     val whole = file.readText()
-    for (unreadable in listOf("", "$HEADER<map", "$HEADER<map>\n    <string name=\"$DATABASE_ITEM\">{}</string>\n</map>\n")) {
-      file.writeText(unreadable)
-      if (name == "passing error") store.failingUses = 1
+    file.writeText("$HEADER<map")
+    assertThrows(name, IOException::class.java) { store.write(DATABASE_ITEM, "new") }
+    file.writeText(whole)
+    disk.copy.writeText("$HEADER<map")
+    assertThrows(name, IOException::class.java) { store.write(DATABASE_ITEM, "new") }
+
+    // Unreadable only once the key has failed: too late for the write to notice first.
+    file.writeText(whole)
+    store.using = { file.writeText("$HEADER<map") }
+    if (name == "passing error") store.failingUses = 1
+    if (name != "cannot be read") {
       assertThrows(name, GeneralSecurityException::class.java) { store.write(DATABASE_ITEM, "new") }
     }
-    file.writeText(whole)
-    val copy = File(folder, "SecureStore.xml.bak").apply { createNewFile() }
-    if (name == "passing error") store.failingUses = 1
-    assertThrows(name, GeneralSecurityException::class.java) { store.write(DATABASE_ITEM, "new") }
-    copy.delete()
 
     assertSame(name, before, key)
     assertEquals(name, 0, store.generated)
@@ -201,7 +126,7 @@ class KeyReplacementTest(private val keystore2: Boolean) {
   @Test
   fun `keeps a key that works`() {
     val service = Service()
-    val store = Store(service, keystore2, file)
+    val store = Store(service, keystore2, disk)
     val key = service.generate(ALIAS)
 
     store.write(DATABASE_ITEM, "new")
@@ -213,7 +138,7 @@ class KeyReplacementTest(private val keystore2: Boolean) {
   @Test
   fun `loses no item written while a key is replaced`() {
     val service = Service()
-    val store = Store(service, keystore2, file)
+    val store = Store(service, keystore2, disk)
     service.generate(ALIAS)
     store.failingUses = 1
     var second: Thread? = null
@@ -275,8 +200,16 @@ class KeyReplacementTest(private val keystore2: Boolean) {
   @Test
   fun `is certain that nothing is stored only without a file or with an empty map`() {
     assertTrue(holdsNoItem(file))
-    file.writeText("$HEADER<map />\n")
-    assertTrue(holdsNoItem(file))
+    // The last two: written by another serializer, and a first write cut short before its first byte.
+    for (empty in listOf("$HEADER<map />\n", "<map></map>", "")) {
+      file.writeText(empty)
+      assertTrue(holdsNoItem(file))
+    }
+    for (doubtful in listOf("$HEADER<map", "$HEADER<map>\n", "$HEADER</map>", "\u0000", HEADER)) {
+      file.writeText(doubtful)
+      assertFalse(holdsNoItem(file))
+    }
+    file.delete()
 
     // A listing that fails halfway leaves files out, and says nothing of it.
     val unlisted =
@@ -289,9 +222,9 @@ class KeyReplacementTest(private val keystore2: Boolean) {
     assertTrue(holdsNoItem(unlisted))
     file.writeText("$HEADER<map>\n    <string name=\"$DATABASE_ITEM\">{}</string>\n</map>\n")
     assertFalse(holdsNoItem(unlisted))
-    file.renameTo(File(folder, "SecureStore.xml.bak"))
+    file.renameTo(disk.copy)
     assertFalse(holdsNoItem(unlisted))
-    assertTrue(File(folder, "SecureStore.xml.bak").delete())
+    assertTrue(disk.copy.delete())
 
     // Listed, though it cannot be examined.
     Files.createSymbolicLink(file.toPath(), file.toPath())

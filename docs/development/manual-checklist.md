@@ -100,6 +100,32 @@ With the development build, since `run-as` needs a debuggable build. The stored 
 
 6. Do step 1 again, then open safe mode with quick taps on its button: the erase screen does not open. Safe mode says that the data may still be here. The report asks for the phone's own check first, then lists `key-unavailable`. Erase everything: it asks twice, then the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
 
+### File of keys that cannot be read
+
+With the development build, since `run-as` needs a debuggable build. Android gives an empty list for a preferences file that it cannot read, which must not pass for a first launch ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-file-of-keys-that-cannot-be-read)).
+
+1. With some data in flust, stop it, copy the file of its keys, and cut the end off the one on the phone. `ls` shows its size, to compare in the next steps:
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb exec-out run-as org.fnyxgroup.flust.dev cat shared_prefs/SecureStore.xml > SecureStore.xml
+       adb shell "run-as org.fnyxgroup.flust.dev sh -c 'head -c 200 shared_prefs/SecureStore.xml > cut && cat cut > shared_prefs/SecureStore.xml && rm cut'"
+       adb shell run-as org.fnyxgroup.flust.dev ls -l shared_prefs
+
+2. Launch flust: the screen offers "Réessayer", and no reset. Tap it: the file is still refused, and "Ouvrir le mode sans échec" shows under it. Stop flust and launch it again: "Réessayer" is alone. The file still has 200 bytes.
+3. Without stopping flust, put the file back, then tap "Réessayer": flust opens with its data. Stop it and launch it again: the data is still there.
+
+       adb shell "run-as org.fnyxgroup.flust.dev sh -c 'cat > shared_prefs/SecureStore.xml'" < SecureStore.xml
+
+4. Stop flust. Leave the file as a write cut short does, with the whole one under the copy's name, then launch flust: it opens with its data, and `ls` no longer shows the copy.
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb shell "run-as org.fnyxgroup.flust.dev sh -c 'cd shared_prefs && mv SecureStore.xml SecureStore.xml.bak && head -c 200 SecureStore.xml.bak > SecureStore.xml'"
+
+5. Do step 1 again, without the copy to the computer, then tap "Réessayer" and open safe mode. Clear the error report, if safe mode offers it: that fails, and the file keeps its 200 bytes. Erase everything: the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
+6. Delete the copy from the computer.
+
+A disk that refuses the write cannot be caused this way: `patches/jvm-test` and `src/data/keystore-failure.test.ts` cover it.
+
 ### Erase cut short
 
 With the development build, since `run-as` needs a debuggable build ([0053](../decisions/0053-video-journal-encryption.md)):

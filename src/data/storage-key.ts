@@ -6,10 +6,14 @@ declare const storageKeyBrand: unique symbol;
 // statement, which cannot take it as a bound parameter.
 export type StorageKey = string & { readonly [storageKeyBrand]: true };
 
+// `get` rejects when nobody can tell whether a value is stored, and `set` when it was not saved.
 export type KeyStore = {
   get(): Promise<string | null>;
   set(value: string): Promise<void>;
-  remove(): Promise<void>;
+  // On Android, one file holds the values of every store. While it cannot be read, removing one
+  // rejects, since the others may be readable later. `confirmedErase`, only for an erase that the
+  // person confirmed, removes the file with all it holds.
+  remove(options?: { confirmedErase: boolean }): Promise<void>;
 };
 
 export type RandomBytes = (count: number) => Promise<Uint8Array>;
