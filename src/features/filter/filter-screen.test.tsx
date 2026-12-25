@@ -117,6 +117,7 @@ function Layout() {
   return <Slot />;
 }
 
+const onBack = jest.fn();
 const onContinue = jest.fn();
 
 async function open(
@@ -143,11 +144,7 @@ async function open(
       filter: FilterScreen,
       elsewhere: () => null,
       onboarding: () => (
-        <FilterStep
-          progress={{ current: 5, total: 6 }}
-          onBack={jest.fn()}
-          onContinue={onContinue}
-        />
+        <FilterStep progress={{ current: 5, total: 6 }} onBack={onBack} onContinue={onContinue} />
       ),
     },
     { initialUrl: `/${where}`, wrapper },
@@ -189,6 +186,7 @@ async function accept() {
 let announced: jest.SpyInstance;
 beforeEach(() => {
   jest.useFakeTimers();
+  onBack.mockClear();
   onContinue.mockClear();
   systemScreens.mockClear();
   announced = jest
@@ -993,6 +991,70 @@ describe('the filter step of the onboarding on an iPhone', () => {
     release();
     await pass(0);
     expect(mockScrollToEnd).toHaveBeenCalledTimes(1);
+  });
+
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('can be left while it waits for the answer, and only then', async () => {
+    const { phone } = await open('onboarding');
+    phone.requestSettlesAfter = DOUBT_STEP_MS;
+    const release = hold(phone, 'requestAuthorization');
+    await fireEvent.press(button('Turn on'));
+    await pass(ASKING_SHOWN_MS - 1);
+    expect(button('Not now')).toBeDisabled();
+    expect(button('Back')).toBeDisabled();
+
+    await pass(1);
+    expect(button('Turn on')).toBeDisabled();
+    expect(button('Not now')).toBeEnabled();
+    await fireEvent.press(button('Back'));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(ASKED)).toBeOnTheScreen();
+
+    // The answer came: the filter is about to turn on.
+    release();
+    await pass(0);
+    expect(button('Not now')).toBeDisabled();
+    expect(button('Back')).toBeDisabled();
+    await pass(DOUBT_STEP_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+  });
+
+  it('no longer waits after "Not now", and reads nothing out', async () => {
+    const { phone } = await open('onboarding');
+    const release = hold(phone, 'requestAuthorization');
+    await fireEvent.press(button('Turn on'));
+    await pass(ASKING_SHOWN_MS);
+    await fireEvent.press(button('Not now'));
+    await pass(0);
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(ASKED)).toBeNull();
+    expect(button('Turn on')).toBeEnabled();
+
+    release();
+    await pass(CERTAIN_MS);
+    expect(phone.policy).toBe('none');
+    expect(button('Turn on')).toBeEnabled();
+    expect(said()).toEqual([ASKED]);
+  });
+
+  it('stays when "Not now" is tapped just after the answer, before the button is held', async () => {
+    const { phone } = await open('onboarding');
+    phone.requestSettlesAfter = DOUBT_STEP_MS;
+    const release = hold(phone, 'requestAuthorization');
+    await fireEvent.press(button('Turn on'));
+    await pass(ASKING_SHOWN_MS);
+    const drawn = button('Not now');
+    await act(async () => {
+      release();
+      for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
+      expect(drawn).toBeEnabled();
+      void fireEvent.press(drawn);
+    });
+    expect(button('Not now')).toBeDisabled();
+    expect(onContinue).not.toHaveBeenCalled();
+    await pass(DOUBT_STEP_MS);
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
   });
 
   it('says that it does not know when it cannot read what it turned on', async () => {

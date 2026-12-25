@@ -15,6 +15,8 @@ final class ScreenTimeFilterTests: XCTestCase {
     var refusal: Error?
     // What happens while the status is being read.
     var whileReading: (() async -> Void)?
+    // What happens before the person answers the request.
+    var whileAsking: (() async -> Void)?
     private(set) var requests = 0
 
     init(_ current: FilterAuthorization) { self.current = current }
@@ -26,6 +28,7 @@ final class ScreenTimeFilterTests: XCTestCase {
 
     @MainActor func requestIndividual() async throws {
       requests += 1
+      await whileAsking?()
       if let refusal { throw refusal }
       current = afterRequest
     }
@@ -377,6 +380,29 @@ final class ScreenTimeFilterTests: XCTestCase {
     authorization.afterRequest = .denied
     let denied = try await filter.requestAuthorization()
     XCTAssertEqual(denied, .denied)
+  }
+
+  // The TypeScript side counts on it: an erase does not wait for the person's answer. This says
+  // nothing of what Apple's own store does during a request.
+  func testARequestWithoutAnAnswerDoesNotKeepTheStoreFromBeingCleared() async throws {
+    let authorization = FakeAuthorization(.notDetermined)
+    let store = FakeStore(Self.policy(FilterDomains.names))
+    let filter = ScreenTimeFilter(authorization: authorization, store: store)
+    authorization.whileAsking = {
+      try? await filter.turnOff()
+      let status = await filter.authorizationStatus()
+      let held = await filter.heldPolicy()
+      XCTAssertEqual(status, .notDetermined)
+      XCTAssertEqual(held, .nothing)
+    }
+
+    let approved = try await filter.requestAuthorization()
+
+    // The late answer brings nothing back.
+    XCTAssertEqual(approved, .approved)
+    XCTAssertEqual(store.clearings, 1)
+    XCTAssertEqual(store.writes, 0)
+    XCTAssertNil(store.blockedByFilter)
   }
 
   func testGivesEachErrorOfAppleItsCode() async {

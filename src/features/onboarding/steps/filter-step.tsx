@@ -50,6 +50,15 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
     if (awaitingAnswer) scrollRef.current?.scrollToEnd({ animated: false });
   }, [awaitingAnswer]);
 
+  // Apple may never answer: the person can leave the step meanwhile. "Back" keeps the request, and
+  // the step says that it waits when it is opened again. "Later" takes the wish back.
+  const staying = enabling.busy && !awaitingAnswer;
+
+  // The answer may have come since the button was drawn: the step then stays, and says how it ends.
+  function later() {
+    if (enabling.withdraw()) onContinue();
+  }
+
   return (
     <StepLayout
       scrollRef={scrollRef}
@@ -57,7 +66,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
       title={t(onboarding.title)}
       subtitle={t(onboarding.subtitle)}
       onBack={onBack}
-      backDisabled={enabling.busy}
+      backDisabled={staying}
       action={
         on
           ? { label: t('onboarding.continue'), onPress: onContinue }
@@ -78,8 +87,8 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
             <Button
               variant="plain"
               label={t('filter.disclosure.later')}
-              disabled={enabling.busy}
-              onPress={onContinue}
+              disabled={staying}
+              onPress={later}
             />
           )}
         </>

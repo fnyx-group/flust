@@ -36,32 +36,28 @@ export type ScreenTimeBridge = {
 
 // One call at a time, in the order they are asked, and none rejects. A call that takes too long is
 // given up, so that no screen waits for it for good. If it has not begun by then it never does, so
-// a clear asked for by an erase cannot turn off, much later, a filter turned on since. The request
-// has no limit: the person answers it.
+// a clear asked for by an erase cannot turn off, much later, a filter turned on since.
+//
+// The request has no limit, since the person answers it. It waits for the calls asked before it, and
+// none waits for it: an erase clears the store even if the answer never comes. One asked for
+// meanwhile, as by the journey that follows that erase or after a wish taken back, takes the same
+// answer. In turn, it would open a dialog again after the first answer, even for a journey erased
+// since.
 export function createScreenTimeBridge(native: NativeScreenTime): ScreenTimeBridge {
   let last: Promise<unknown> = Promise.resolve();
+  let asking: ReturnType<ScreenTimeBridge['request']> | null = null;
 
-  function call<T>(task: () => Promise<T>): { result: Promise<T>; drop: () => void } {
+  async function inTime<T>(task: () => Promise<T>): Promise<T> {
     let dropped = false;
     const result = last.then(() => {
       if (dropped) throw new Error('Dropped before it began.');
       return task();
     });
     last = result.catch(() => undefined);
-    return {
-      result,
-      drop: () => {
-        dropped = true;
-      },
-    };
-  }
-
-  async function inTime<T>(task: () => Promise<T>): Promise<T> {
-    const { result, drop } = call(task);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
-        drop();
+        dropped = true;
         reject(new Error('Screen Time did not answer.'));
       }, STEP_LIMIT_MS);
     });
@@ -80,10 +76,15 @@ export function createScreenTimeBridge(native: NativeScreenTime): ScreenTimeBrid
         return null;
       }
     },
-    request: () =>
-      settled(async () =>
-        readAuthorization(await call(() => native.requestAuthorization()).result),
-      ),
+    request() {
+      asking ??= settled(async () => {
+        await last;
+        return readAuthorization(await native.requestAuthorization());
+      }).finally(() => {
+        asking = null;
+      });
+      return asking;
+    },
     turnOn: () => settled(() => inTime(() => native.turnOn())),
     turnOff: () => settled(() => inTime(() => native.turnOff())),
   };

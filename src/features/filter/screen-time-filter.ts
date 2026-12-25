@@ -61,6 +61,7 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
   let last: Promise<unknown> = Promise.resolve();
   let progress: FilterProgress = 'idle';
   let justTurnedOff = false;
+  let endAsking: () => void = () => undefined;
   let nextCheck: Promise<void> | null = null;
   let doubt: { left: number; timer: ReturnType<typeof setTimeout> | null } | null = null;
 
@@ -76,7 +77,8 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
     deps.onProgress();
   }
 
-  // One request at a time: a second one would wait behind the dialog, then ask again.
+  // One request at a time: the tasks run in turn, so a second one would ask again after the answer
+  // of the first. The callers refuse it while the progress is not idle.
   async function alone<T>(task: () => Promise<T>): Promise<T> {
     setProgress('working');
     try {
@@ -117,12 +119,24 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
   }
 
   // The system's dialog, then the access as it settles: the status may be late after an answer too.
-  // Null once stopped.
+  // Null once stopped, and as soon as the person takes the wish back. Apple's request cannot be
+  // cancelled: it goes on without this task, whose turn ends, and a new wish shares its answer
+  // (data/screen-time-bridge.ts).
   async function ask(
     systemScreen: EnableOptions['systemScreen'],
   ): Promise<Result<ScreenTimeAuthorization, ScreenTimeFailure> | null> {
     const long = setTimeout(() => setProgress('waiting'), ASKING_SHOWN_MS);
-    let answer = await systemScreen(() => bridge.request()).finally(() => clearTimeout(long));
+    let takenBack = false;
+    const withdrawn = new Promise<null>((resolve) => {
+      endAsking = () => {
+        takenBack = true;
+        resolve(null);
+      };
+    });
+    const asked = systemScreen(() => bridge.request());
+    let answer = await Promise.race([asked, withdrawn]).finally(() => clearTimeout(long));
+    // The answer may win the race just before the wish is taken back.
+    if (takenBack || answer === null) return null;
     setProgress('working');
     for (let left = DOUBT_READS; left > 0; left -= 1) {
       if (stopped || !answer.ok || isSettled(answer.value)) break;
@@ -240,6 +254,10 @@ export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
         if (tried && unsure && (problem === null || problem === 'unavailable')) return 'unknown';
         return failure === null ? 'unavailable' : (problem ?? 'canceled');
       });
+    },
+    withdraw() {
+      if (progress === 'waiting') endAsking();
+      return progress !== 'working';
     },
     // The database first: flust killed in between finds the filter still there, and the request
     // with it. The other way round, it would show a filter turned off on purpose as inactive.
