@@ -129,10 +129,12 @@ flust rewrites search engine names with a CNAME to their restricted version and 
 | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | Google, with Google's official per-country domain list | `forcesafesearch.google.com`                                                   |
 | Bing                                                   | `strict.bing.com`                                                              |
-| DuckDuckGo                                             | `safe.duckduckgo.com`                                                          |
+| DuckDuckGo, the names below                            | `safe.duckduckgo.com`                                                          |
 | Brave Search, `search.brave.com` alone                 | `forcesafe.search.brave.com`                                                   |
 | Ecosia, `www.ecosia.org` alone                         | `strict-safe-search.ecosia.org`                                                |
 | YouTube                                                | `restrictmoderate.youtube.com` by default, `restrict.youtube.com` as an option |
+
+DuckDuckGo documents the rewrite for `duckduckgo.com`. flust also applies it to names under `duckduckgo.com` that serve the same search: `www`, `start`, `noai`, `html`, `lite`, `beta`, `next`, `ac`, `i`, `r`, `news`, `tor` and `store`. The restricted server answers for each of them, and still gives the suggestions of `ac` and the site icons of `i`. There may be others: see the [known limits](#known-limits). With the rewrite, `html` and `lite` open the usual home page, and their light pages stay at `/html/` and `/lite/`.
 
 Brave Search's target redirects to `safe.search.brave.com`, where safe search is locked on strict. Brave asks not to override the names under `search.brave.com`, such as `cdn.search.brave.com` and `imgs.search.brave.com`. One of them, `noai.search.brave.com`, is a search site of its own that cannot be restricted, so flust blocks it. Ecosia documents `www.ecosia.org` alone, and the bare `ecosia.org` only redirects to it.
 
@@ -156,6 +158,7 @@ These are not detected.
 4. Chrome's secure DNS set to a custom provider stops browsing in Chrome rather than going around the filter. The filter screen explains how to set it back.
 5. SafeSearch is not forced on Yandex, Yahoo, Qwant, Startpage or any other search engine outside the [SafeSearch](#safesearch) table, and they stay open, as decided on 2026-12-25: blocking them would stop every search on them. Their image search can show what SafeSearch would hide. The adult sites of the lists stay blocked. As read on 2026-12-25, Yandex documents an IP address for the hosts file, for `yandex.ru` only, and no name to rewrite to, and we found nothing for networks in Yahoo's help. Startpage's support announced a restricted name, `safe.startpage.com`, which flust does not use yet. Qwant's help could not be read, so whether it offers one is not known. `yandex.by` is blocked, by one of the lists.
 6. `noai.search.brave.com`, which Brave opened in December 2026 for searches without AI answers, does not load while the filter is on. It leaves safe search to the person's setting, and the restricted server has no certificate for that name, so a rewrite would show an error. flust blocks it instead, and `search.brave.com` stays usable.
+7. Other names of DuckDuckGo may serve its search without SafeSearch. It publishes no list of them that we found, and the names that flust rewrites were found by trying likely ones.
 
 ### Containment
 
@@ -352,7 +355,7 @@ Real phones, with a fixed set of domains. It holds about a hundred common adult 
 5. Reboot, force stop, Clear data, clock changed during the delay, reboot during the delay.
 6. Swipe flust from recents and close all recents: the filter keeps blocking. A full day with the screen off: the filter still blocks, on Xiaomi and on every other brand at hand ([0047](../decisions/0047-filter-foreground-service.md)).
 7. Wi-Fi, mobile data, an IPv6-only network, and a network that blocks port 853.
-8. SafeSearch shows its restricted mode on Google, Bing, DuckDuckGo, Brave Search, Ecosia and YouTube. On Brave Search and Ecosia, images still load, and `ecosia.org` typed without `www` is restricted too.
+8. SafeSearch shows its restricted mode on Google, Bing, DuckDuckGo, Brave Search, Ecosia and YouTube. On Brave Search and Ecosia, images still load, and `ecosia.org` typed without `www` is restricted too. On DuckDuckGo, the names listed under [SafeSearch](#safesearch) are restricted like the main site.
 9. The module opens sockets only to the resolver.
 10. A day of normal use with no lost connection and no unusual battery drain.
 11. The cost of loading the lists and of a lookup on a low-end phone.
