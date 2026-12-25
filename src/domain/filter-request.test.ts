@@ -279,8 +279,8 @@ function openings(uptime: number, steps: readonly Step[]): Opened[] {
 }
 
 describe('a request over any sequence of saves, date changes, reboots and reopenings', () => {
-  function check(expectation: (opened: Opened) => void) {
-    fc.assert(
+  async function check(expectation: (opened: Opened) => void) {
+    await fc.assert(
       fc.property(history, ({ uptime, steps }) => {
         openings(uptime, steps).forEach(expectation);
       }),
@@ -288,31 +288,32 @@ describe('a request over any sequence of saves, date changes, reboots and reopen
     );
   }
 
-  it('never counts more than the real time towards the wait', () => {
-    check(({ phase, least, sinceSave, counted, real }) => {
+  it('never counts more than the real time towards the wait', async () => {
+    await check(({ phase, least, sinceSave, counted, real }) => {
       expect(least).toBeGreaterThanOrEqual(0);
       expect(least).toBeLessThanOrEqual(sinceSave);
       if (phase === 'waiting') expect(counted).toBeLessThanOrEqual(real);
     });
   });
 
-  it('never asks for confirmation before 20 real minutes', () => {
-    check(({ phase, real }) => {
+  it('never asks for confirmation before 20 real minutes', async () => {
+    await check(({ phase, real }) => {
       if (phase === 'confirm') expect(real).toBeGreaterThanOrEqual(FILTER_WAIT_MS);
     });
   });
 
-  it('never leaves more time to confirm than Android would from the same save', () => {
-    check(({ phase, left, androidLeft }) => {
+  it('never leaves more time to confirm than Android would from the same save', async () => {
+    await check(({ phase, left, androidLeft }) => {
       if (phase === 'confirm') expect(left).toBeLessThanOrEqual(androidLeft);
     });
   });
 
   // Otherwise the checks above could hold because no request ever got that far.
-  it('reaches each phase', () => {
-    const phases = fc
-      .sample(history, { numRuns: 2_000, seed: 40 })
-      .flatMap(({ uptime, steps }) => openings(uptime, steps).map(({ phase }) => phase));
+  it('reaches each phase', async () => {
+    const samples = await fc.sample(history, { numRuns: 2_000, seed: 40 });
+    const phases = samples.flatMap(({ uptime, steps }) =>
+      openings(uptime, steps).map(({ phase }) => phase),
+    );
 
     expect(new Set(phases)).toEqual(new Set(['waiting', 'confirm', 'expired']));
   });

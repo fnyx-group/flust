@@ -180,7 +180,7 @@ describe('hasLowMoodRun', () => {
     expect(hasLowMoodRun(withCheckIn(before, checkIn(TODAY, 4)), TODAY)).toBe(false);
   });
 
-  it('is true exactly when the three latest days of the window are all 1 or 2', () => {
+  it('is true exactly when the three latest days of the window are all 1 or 2', async () => {
     const entries = fc.uniqueArray(
       fc.record({
         daysAgo: fc.integer({ min: -3, max: 30 }),
@@ -188,7 +188,7 @@ describe('hasLowMoodRun', () => {
       }),
       { selector: (entry) => entry.daysAgo, maxLength: 20 },
     );
-    fc.assert(
+    await fc.assert(
       fc.property(entries, (list) => {
         const latest = list
           .filter((entry) => entry.daysAgo >= 0 && entry.daysAgo <= 13)

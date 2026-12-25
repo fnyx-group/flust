@@ -42,8 +42,8 @@ describe('indexesOf and minuteOf', () => {
     expect(minuteOf(indexesOf(at(23, 58), true), true)).toBe(at(0, 0));
   });
 
-  it('give back every time the wheels can show, on both clocks', () => {
-    fc.assert(
+  it('give back every time the wheels can show, on both clocks', async () => {
+    await fc.assert(
       fc.property(
         fc.nat({ max: MINUTES_PER_DAY / WHEEL_MINUTE_STEP - 1 }),
         fc.boolean(),
@@ -55,8 +55,8 @@ describe('indexesOf and minuteOf', () => {
     );
   });
 
-  it('always lands within five minutes, as a minute of the day', () => {
-    fc.assert(
+  it('always lands within five minutes, as a minute of the day', async () => {
+    await fc.assert(
       fc.property(fc.nat({ max: MINUTES_PER_DAY - 1 }), fc.boolean(), (minute, hour12) => {
         const shown = minuteOf(indexesOf(minute, hour12), hour12);
         const gap = Math.min(Math.abs(shown - minute), MINUTES_PER_DAY - Math.abs(shown - minute));

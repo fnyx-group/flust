@@ -344,7 +344,7 @@ describe('groupNotes', () => {
     expect(groups.map((group) => group.notes.map((note) => note.id))).toEqual([[2, 1, 3]]);
   });
 
-  it('puts every note in exactly one group, the newest first', () => {
+  it('puts every note in exactly one group, the newest first', async () => {
     const day = fc.integer({ min: today - 800, max: today + 3 });
     const notes = fc
       .array(fc.tuple(day, fc.nat({ max: MS_PER_DAY - 1 })), { maxLength: 40 })
@@ -355,7 +355,7 @@ describe('groupNotes', () => {
       );
     const weekday = fc.constantFrom<Weekday>(1, 2, 3, 4, 5, 6, 7);
 
-    fc.assert(
+    await fc.assert(
       fc.property(notes, weekday, (input, first) => {
         const groups = groupNotes(input, today, first);
         const flat = groups.flatMap((group) => group.notes);

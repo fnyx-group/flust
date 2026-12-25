@@ -47,8 +47,8 @@ describe('logLapse', () => {
     expect(logLapse(journey, Number.NaN, NOW)).toEqual(err('invalid-timestamp'));
   });
 
-  it('is undone exactly by removing the same lapse, duplicates included', () => {
-    fc.assert(
+  it('is undone exactly by removing the same lapse, duplicates included', async () => {
+    await fc.assert(
       fc.property(journeyInput, fc.double({ min: 0, max: 1, noNaN: true }), (input, position) => {
         const journey = journeyFrom(input);
         const from = journey.lapses.at(-1) ?? journey.start;
@@ -83,8 +83,8 @@ describe('lapseBounds', () => {
     expect(lapseBounds(journeyOf(START, [NOW]), NOW - 1)).toBeNull();
   });
 
-  it('never lets a lapse end a streak of nothing', () => {
-    fc.assert(
+  it('never lets a lapse end a streak of nothing', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const journey = journeyFrom(input);
         const bounds = lapseBounds(journey, input.now);
@@ -134,8 +134,8 @@ describe('lapseSummary', () => {
     expect(lapseSummary(journeyOf(START), NOW + 1, [], NOW)).toEqual(err('lapse-in-future'));
   });
 
-  it('never shows more clean days than before, nor a lower rank than the stored one', () => {
-    fc.assert(
+  it('never shows more clean days than before, nor a lower rank than the stored one', async () => {
+    await fc.assert(
       fc.property(
         journeyInput,
         rankIds,

@@ -22,8 +22,8 @@ describe('countdownMs', () => {
     expect(countdownMs(3 * URGE_WAVE_MS)).toBe(0);
   });
 
-  it('always lies between zero and the full wave', () => {
-    fc.assert(
+  it('always lies between zero and the full wave', async () => {
+    await fc.assert(
       fc.property(fc.double({ noNaN: true }), (elapsed) => {
         const left = countdownMs(elapsed);
         return left >= 0 && left <= URGE_WAVE_MS;
@@ -75,8 +75,8 @@ describe('breathingStep', () => {
     expect(breathingStep(-5000)).toMatchObject({ phase: 'inhale', secondsLeft: 4, index: 0 });
   });
 
-  it('moves through the phases in order, one step at a time', () => {
-    fc.assert(
+  it('moves through the phases in order, one step at a time', async () => {
+    await fc.assert(
       fc.property(duration, (elapsed) => {
         const step = breathingStep(elapsed);
         const next = breathingStep(elapsed + step.msLeft);

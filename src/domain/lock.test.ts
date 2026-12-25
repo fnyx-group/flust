@@ -36,8 +36,8 @@ describe('waitAfter', () => {
     ]);
   });
 
-  it('never shrinks as failures add up', () => {
-    fc.assert(
+  it('never shrinks as failures add up', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: -5, max: 100 }), (failures) => {
         expect(waitAfter(failures + 1)).toBeGreaterThanOrEqual(waitAfter(failures));
         expect(waitAfter(failures)).toBeLessThanOrEqual(MS_PER_HOUR);
@@ -57,8 +57,8 @@ describe('recordFailure', () => {
 });
 
 describe('elapse', () => {
-  it('only ever shortens the wait, and never below zero', () => {
-    fc.assert(
+  it('only ever shortens the wait, and never below zero', async () => {
+    await fc.assert(
       fc.property(
         attemptsArb,
         fc.integer({ min: -MS_PER_HOUR, max: 3 * MS_PER_HOUR }),
@@ -91,8 +91,8 @@ describe('resumeAttempts', () => {
 });
 
 describe('timeAway', () => {
-  it('takes the longer gap, and never a negative one', () => {
-    fc.assert(
+  it('takes the longer gap, and never a negative one', async () => {
+    await fc.assert(
       fc.property(fc.integer(), fc.integer(), (mono, wall) => {
         const away = timeAway(mono, wall);
         expect(away).toBeGreaterThanOrEqual(0);
@@ -111,8 +111,8 @@ describe('shouldRelock', () => {
     expect(shouldRelock({ enabled: true, delay: 0 }, 0)).toBe(true);
   });
 
-  it('never locks when the lock is off', () => {
-    fc.assert(
+  it('never locks when the lock is off', async () => {
+    await fc.assert(
       fc.property(fc.constantFrom(...LOCK_DELAYS), fc.nat(), (delay, away) => {
         expect(shouldRelock({ enabled: false, delay }, away)).toBe(false);
       }),

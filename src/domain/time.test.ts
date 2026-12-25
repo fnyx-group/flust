@@ -42,8 +42,8 @@ describe('elapsedMs', () => {
     expect(elapsedMs(4_000, 1_000)).toBe(0);
   });
 
-  it('is never negative', () => {
-    fc.assert(fc.property(timestamp, timestamp, (from, to) => elapsedMs(from, to) >= 0));
+  it('is never negative', async () => {
+    await fc.assert(fc.property(timestamp, timestamp, (from, to) => elapsedMs(from, to) >= 0));
   });
 });
 
@@ -58,8 +58,8 @@ describe('wholeDays', () => {
     expect(wholeDays(-MS_PER_DAY)).toBe(0);
   });
 
-  it('never counts a day that has not fully elapsed', () => {
-    fc.assert(
+  it('never counts a day that has not fully elapsed', async () => {
+    await fc.assert(
       fc.property(duration, (ms) => {
         const days = wholeDays(ms);
         return days * MS_PER_DAY <= ms && ms < (days + 1) * MS_PER_DAY;
@@ -87,8 +87,8 @@ describe('msUntilNextTick', () => {
     expect(msUntilNextTick(anchor - 300, anchor, MS_PER_SECOND)).toBe(300);
   });
 
-  it('always schedules a tick within the next period, on a period of the anchor', () => {
-    fc.assert(
+  it('always schedules a tick within the next period, on a period of the anchor', async () => {
+    await fc.assert(
       fc.property(
         timestamp,
         timestamp,

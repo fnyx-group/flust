@@ -144,8 +144,8 @@ describe('streakDisplay', () => {
     expect(streakDisplay(-MS_PER_HOUR)).toEqual({ unit: 'hours', hours: 0, minutes: 0 });
   });
 
-  it('shows the last completed day, or the last completed minute under a day', () => {
-    fc.assert(
+  it('shows the last completed day, or the last completed minute under a day', async () => {
+    await fc.assert(
       fc.property(duration, (ms) => {
         const display = streakDisplay(ms);
         if (display.unit === 'days') {
@@ -165,8 +165,8 @@ describe('streakDisplay', () => {
 });
 
 describe('properties', () => {
-  it('counts the whole days of each segment between start, lapses and now', () => {
-    fc.assert(
+  it('counts the whole days of each segment between start, lapses and now', async () => {
+    await fc.assert(
       fc.property(journeyInput, clockShift, (input, shift) => {
         const now = input.now + shift;
         expect(totalCleanDays(journeyFrom(input), now)).toBe(
@@ -176,8 +176,8 @@ describe('properties', () => {
     );
   });
 
-  it('runs the current streak from the latest of the start and the lapses', () => {
-    fc.assert(
+  it('runs the current streak from the latest of the start and the lapses', async () => {
+    await fc.assert(
       fc.property(journeyInput, clockShift, (input, shift) => {
         const now = input.now + shift;
         expect(currentStreakMs(journeyFrom(input), now)).toBe(
@@ -187,8 +187,8 @@ describe('properties', () => {
     );
   });
 
-  it('never gives a negative streak or total, whatever the clock says', () => {
-    fc.assert(
+  it('never gives a negative streak or total, whatever the clock says', async () => {
+    await fc.assert(
       fc.property(journeyInput, clockShift, (input, shift) => {
         const journey = journeyFrom(input);
         const now = input.now + shift;
@@ -199,8 +199,8 @@ describe('properties', () => {
     );
   });
 
-  it('never counts more days than have elapsed since the start', () => {
-    fc.assert(
+  it('never counts more days than have elapsed since the start', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const journey = journeyFrom(input);
         const elapsed = input.now - input.start;
@@ -210,8 +210,8 @@ describe('properties', () => {
     );
   });
 
-  it('loses at most one day per lapse', () => {
-    fc.assert(
+  it('loses at most one day per lapse', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const journey = journeyFrom(input);
         expect(totalCleanDays(journey, input.now)).toBeGreaterThanOrEqual(
@@ -221,8 +221,8 @@ describe('properties', () => {
     );
   });
 
-  it('never shows a current streak longer than the longest or than the total', () => {
-    fc.assert(
+  it('never shows a current streak longer than the longest or than the total', async () => {
+    await fc.assert(
       fc.property(journeyInput, (input) => {
         const journey = journeyFrom(input);
         const current = currentStreakMs(journey, input.now);
@@ -232,8 +232,8 @@ describe('properties', () => {
     );
   });
 
-  it('lowers the total by at most one day when a lapse is added', () => {
-    fc.assert(
+  it('lowers the total by at most one day when a lapse is added', async () => {
+    await fc.assert(
       fc.property(
         journeyInput.chain((input) =>
           fc.tuple(fc.constant(input), fc.integer({ min: input.start, max: input.now })),
@@ -251,8 +251,8 @@ describe('properties', () => {
     );
   });
 
-  it('restores the previous streak and total when a lapse is undone', () => {
-    fc.assert(
+  it('restores the previous streak and total when a lapse is undone', async () => {
+    await fc.assert(
       fc.property(
         journeyInput.chain((input) =>
           fc.tuple(fc.constant(input), fc.integer({ min: input.start, max: input.now })),
@@ -268,8 +268,8 @@ describe('properties', () => {
     );
   });
 
-  it('never decreases as time passes and never jumps ahead of the clock', () => {
-    fc.assert(
+  it('never decreases as time passes and never jumps ahead of the clock', async () => {
+    await fc.assert(
       fc.property(journeyWithLaterNow, ([input, later]) => {
         const journey = journeyFrom(input);
         const now = input.now;
@@ -284,8 +284,8 @@ describe('properties', () => {
     );
   });
 
-  it('counts no more after the clock moved back than before', () => {
-    fc.assert(
+  it('counts no more after the clock moved back than before', async () => {
+    await fc.assert(
       fc.property(journeyWithLaterNow, ([input, back]) => {
         const journey = journeyFrom(input);
         const earlier = input.now - back;
@@ -331,8 +331,8 @@ describe('remainingParts', () => {
     expect(remainingParts(-5_000)).toEqual({ hours: 0, minutes: 0 });
   });
 
-  it('adds up with the elapsed time shown by the counter to 24 hours', () => {
-    fc.assert(
+  it('adds up with the elapsed time shown by the counter to 24 hours', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: MS_PER_DAY - 1 }), (elapsed) => {
         const shown = streakDisplay(elapsed);
         const left = remainingParts(MS_PER_DAY - elapsed);
