@@ -11,7 +11,9 @@ import android.net.VpnService
 class FilterBootReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     if (intent.action !in RESTART_ACTIONS) return
-    if (!FilterConfigStore.of(context).load().enabled || VpnService.prepare(context) != null) return
+    val read = FilterConfigStore.of(context).read()
+    if (!read.mayBeOn || VpnService.prepare(context) != null) return
+    if (read.failed) return FilterRestartJob.scheduleSoon(context, "unreadable-at-boot")
     try {
       FilterVpnService.start(context, "boot")
     } catch (refused: IllegalStateException) {

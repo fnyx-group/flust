@@ -1200,6 +1200,10 @@
         "text": "The filter stopped.",
         "action": "Turn the filter back on"
       },
+      "settings": {
+        "text": "flust can't read the filter's settings. If you turn the filter on now, Strict YouTube turns on too.",
+        "action": "Turn the filter on"
+      },
       "screen-time": {
         "text": "flust no longer has access to Screen Time.",
         "action": "Turn the filter back on"

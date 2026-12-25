@@ -22,11 +22,12 @@ import expo.modules.kotlin.records.Record
 // strict mode and SafeSearch are always on while the filter runs: a switch for each would be a way
 // to weaken the filter in a weak moment.
 class FilterSettingsRecord : Record {
-  @Field val youtubeStrict: Boolean = false
+  // Null when the app does not know the level: the one stored stays.
+  @Field val youtubeStrict: Boolean? = null
   @Field val notification: FilterNotificationRecord = FilterNotificationRecord()
 
-  val youtube: YouTubeLevel
-    get() = if (youtubeStrict) YouTubeLevel.STRICT else YouTubeLevel.MODERATE
+  val youtube: YouTubeLevel?
+    get() = youtubeStrict?.let { strict -> if (strict) YouTubeLevel.STRICT else YouTubeLevel.MODERATE }
 }
 
 // The words of the foreground service's notification, in the language chosen in the app.
@@ -54,18 +55,22 @@ class FlustFilterModule : Module() {
     }
 
     // Called on the JavaScript thread, every two seconds while the filter screen is open: the
-    // settings, the stop reason and the availability come from memory.
+    // settings, the stop reason and the availability come from memory. Settings that cannot be read
+    // are null, never off, unless a tunnel runs and tells them.
     Function("getStatus") {
-      val config = FilterConfigStore.of(context).load()
-      val running = FilterStatus.running
+      val store = FilterConfigStore.of(context)
+      val read = store.read()
+      val tunnel = FilterStatus.tunnel
+      val running = tunnel != null
+      val settings = read.known(tunnel, store.turnedOff)
       val networks = NetworkState.networks(context)
       mapOf(
         "available" to available(),
         "consent" to (available() && VpnService.prepare(context) == null),
         "running" to running,
         "stopReason" to FilterStatus.stopReason(context),
-        "enabled" to config.enabled,
-        "youtubeStrict" to (config.youtube == YouTubeLevel.STRICT),
+        "enabled" to settings.enabled,
+        "youtubeStrict" to settings.youtubeStrict,
         "strictPrivateDns" to NetworkChecks.strictPrivateDns(networks),
         "otherVpn" to NetworkChecks.otherVpn(networks, running),
         "alwaysOn" to FilterStatus.alwaysOn(),
@@ -96,12 +101,16 @@ class FlustFilterModule : Module() {
       activity.startActivityForResult(request, CONSENT_REQUEST)
     }
 
-    AsyncFunction("start") { settings: FilterSettingsRecord ->
-      if (!available() || VpnService.prepare(context) != null) return@AsyncFunction false
-      // Settings that cannot be read are not overwritten: the app reports a failed start.
-      FilterConfigStore.of(context).turnOn(settings.youtube, settings.notification.toText()) ?: return@AsyncFunction false
-      FilterVpnService.start(context, "app-start")
-      true
+    // Without readable settings, only the running tunnel says that the filter is on: waits for it, and
+    // resolves with whether it runs, so that the app reports one that did not start.
+    AsyncFunction("start") { settings: FilterSettingsRecord, promise: Promise ->
+      if (!available() || VpnService.prepare(context) != null) return@AsyncFunction promise.resolve(false)
+      val asked = FilterConfigStore.of(context).askToTurnOn(settings.youtube, settings.notification.toText())
+      if (asked == AskedStart.REFUSED) return@AsyncFunction promise.resolve(false)
+      val unsaved = asked == AskedStart.UNSAVED
+      FilterVpnService.start(context, "app-start", unsaved)
+      if (!unsaved) return@AsyncFunction promise.resolve(true)
+      whenStarted(SystemClock.elapsedRealtime()) { promise.resolve(FilterStatus.running) }
     }
 
     // Keeps the notification's words in the language of the app, for the starts without it too.
@@ -114,18 +123,21 @@ class FlustFilterModule : Module() {
 
     AsyncFunction("stop") {
       if (available()) {
-        // Settings that cannot be read are not overwritten, and the filter stays on.
-        FilterConfigStore.of(context).turnOffAndStop { FilterVpnService.stop(context) }
-          ?: throw UnreadableSettingsException()
+        val off = FilterConfigStore.of(context).askToTurnOff(FilterStatus.running) { FilterVpnService.stop(context) }
+        if (!off) throw UnreadableSettingsException()
       }
     }
 
     // Brings the tunnel back when flust opens, after Android refused to start it at boot or
     // stopped the app. Resolves once the tunnel runs, or after a short wait, so the status the app
-    // reads next is not the one from before the start.
+    // reads next is not the one from before the start. Settings that cannot be read may say on: a
+    // job reads them again a few seconds later.
     AsyncFunction("resume") { promise: Promise ->
       if (!available() || FilterStatus.running) return@AsyncFunction promise.resolve(false)
-      if (!FilterConfigStore.of(context).load().enabled || VpnService.prepare(context) != null) {
+      val read = FilterConfigStore.of(context).read()
+      if (!read.mayBeOn || VpnService.prepare(context) != null) return@AsyncFunction promise.resolve(false)
+      if (read.failed) {
+        FilterRestartJob.scheduleSoon(context, "unreadable")
         return@AsyncFunction promise.resolve(false)
       }
       FilterVpnService.start(context, "app-resume")
@@ -165,7 +177,7 @@ class FlustFilterModule : Module() {
     // The activity's end is often the last call before a manufacturer kills flust from recents.
     OnActivityDestroys {
       val context = appContext.reactContext ?: return@OnActivityDestroys
-      if (available() && FilterConfigStore.of(context).load().enabled) {
+      if (available() && FilterConfigStore.of(context).read().mayBeOn) {
         FilterRestartJob.scheduleSoon(context, "activity-destroyed")
       }
     }
@@ -190,6 +202,12 @@ class FlustFilterModule : Module() {
   private fun whenRunning(deadline: Long, done: () -> Unit) {
     if (FilterStatus.running || SystemClock.elapsedRealtime() >= deadline) return done()
     main.postDelayed({ whenRunning(deadline, done) }, RESUME_POLL_MILLIS)
+  }
+
+  private fun whenStarted(since: Long, done: () -> Unit) {
+    val waited = SystemClock.elapsedRealtime() - since
+    if (!RequestedStart.mayStillRun(waited, FilterStatus.running, FilterStatus.starting)) return done()
+    main.postDelayed({ whenStarted(since, done) }, RESUME_POLL_MILLIS)
   }
 
   // The manifest does not change while the app runs.

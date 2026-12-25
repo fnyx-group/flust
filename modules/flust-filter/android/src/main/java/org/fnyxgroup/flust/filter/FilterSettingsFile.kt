@@ -2,19 +2,39 @@ package org.fnyxgroup.flust.filter
 
 import java.io.File
 import java.io.FileOutputStream
+import javax.crypto.AEADBadTagException
 
-// How the settings file is sealed: the Android Keystore in the app (FilterConfigStore), a key of
-// the JDK in the tests.
+// How the settings file is sealed, with AES-GCM: the Android Keystore in the app
+// (FilterConfigStore), a key of the JDK in the tests.
 interface SettingsSeal {
   fun seal(plain: ByteArray): ByteArray
 
   fun open(sealed: ByteArray): ByteArray
 }
 
-// A read of the settings. A failed read gives the defaults, with the filter off, to act on for
-// the moment: they are never saved, which would turn a passing Keystore error into a filter
-// turned off without its delay.
-data class ConfigRead(val config: FilterConfig, val failed: Boolean)
+// A read of the settings. A failed read gives the defaults, which say nothing of what the person
+// chose: they are never saved, nor shown as a filter that is off. `lost`: the file can never be
+// read again, since it is damaged or its key is gone. Any other failure may pass, or never do, such
+// as a key that the phone refuses to use: flust cannot tell.
+data class ConfigRead(val config: FilterConfig, val failed: Boolean, val lost: Boolean = false) {
+  // Nothing says that the filter is off when its settings cannot be read.
+  val mayBeOn: Boolean
+    get() = failed || config.enabled
+}
+
+// What the app can say of the settings: null for what flust does not know.
+data class KnownSettings(val enabled: Boolean?, val youtubeStrict: Boolean?)
+
+// `tunnel`: the settings the running tunnel filters with, a fact when the file cannot be read. While
+// it runs, the filter is on even if the file says off, as when the choice is not saved yet, unless it
+// was just turned off and its stop is on its way.
+fun ConfigRead.known(tunnel: FilterConfig?, turnedOff: Boolean): KnownSettings {
+  val level = (if (failed) tunnel else config)?.youtube
+  return KnownSettings(
+    enabled = if (tunnel != null && !turnedOff) true else config.enabled.takeUnless { failed },
+    youtubeStrict = level?.let { it == YouTubeLevel.STRICT },
+  )
+}
 
 // The settings file. Every read, change and write holds one lock, so that a writer on one thread
 // never undoes the change of a writer on another: the module's queue, the service and the jobs on
@@ -27,33 +47,82 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
   private val lock = Any()
   private var cached: FilterConfig? = null
 
+  // The filter was turned off in this process, and nobody asked for it since. Written under the lock.
+  @Volatile var turnedOff = false
+    private set
+
+  // It could not be saved: every read says off meanwhile, and saves it once the file can be read.
+  private var unsavedOff = false
+
   fun read(): ConfigRead = synchronized(lock) { readLocked() }
 
-  fun load(): FilterConfig = read().config
-
-  // Null when the read failed: then nothing is written.
-  fun update(change: (FilterConfig) -> FilterConfig): FilterConfig? = synchronized(lock) {
-    val current = readLocked()
-    if (current.failed) return null
-    val next = change(current.config)
-    if (next != current.config) write(next)
+  // Null when the read failed: then nothing is written. Only settings that are lost can be
+  // replaced, from `whenLost`, by a writer that gives it. `turnsOff`: the person turns the filter off.
+  fun update(
+    whenLost: FilterConfig? = null,
+    turnsOff: Boolean = false,
+    change: (FilterConfig) -> FilterConfig,
+  ): FilterConfig? = synchronized(lock) {
+    val read = readLocked()
+    val current = (if (read.failed) whenLost.takeIf { read.lost } else read.config) ?: return null
+    val next = change(current)
+    if (read.failed || next != current) write(next)
+    turnedOff = !next.enabled && (turnedOff || turnsOff)
+    if (next.enabled) unsavedOff = false
     next
   }
 
+  // The filter is turned off and its settings cannot say so. Under the lock, so that no read saves
+  // an off whose stop throws.
+  fun stopUnsaved(stop: () -> Unit) = synchronized(lock) {
+    stop()
+    turnedOff = true
+    unsavedOff = true
+  }
+
+  // The filter is asked for again, or its stop could not be sent.
+  fun forgetOff() = synchronized(lock) {
+    turnedOff = false
+    unsavedOff = false
+  }
+
   private fun readLocked(): ConfigRead {
+    val read = openLocked()
+    if (!unsavedOff || read.failed) return read
+    val off = read.config.copy(enabled = false)
+    try {
+      if (off != read.config) write(off)
+      unsavedOff = false
+    } catch (error: Exception) {
+      // Tried again at the next read.
+    }
+    return ConfigRead(off, failed = false)
+  }
+
+  private fun openLocked(): ConfigRead {
     cached?.let { return ConfigRead(it, failed = false) }
-    if (!file.exists()) return ConfigRead(FilterConfig().also { cached = it }, failed = false)
+    if (!file.exists()) {
+      if (!isAbsent()) return ConfigRead(FilterConfig(), failed = true)
+      return ConfigRead(FilterConfig().also { cached = it }, failed = false)
+    }
     return try {
-      val config = FilterConfig.decode(String(seal.open(file.readBytes()), Charsets.UTF_8))
+      val sealed = file.readBytes()
+      if (sealed.size < SEAL_BYTES) throw AEADBadTagException("Too short to be sealed")
+      val config = FilterConfig.decode(String(seal.open(sealed), Charsets.UTF_8))
       cached = config
       ConfigRead(config, failed = false)
+    } catch (damaged: AEADBadTagException) {
+      ConfigRead(FilterConfig(), failed = true, lost = true)
     } catch (error: Exception) {
       ConfigRead(FilterConfig(), failed = true)
     }
   }
 
+  // `exists` also says no when the file cannot be examined. Only its folder tells that there is none.
+  private fun isAbsent(): Boolean = file.parentFile?.list()?.contains(file.name) == false
+
+  // A write that fails leaves the file as it was, and so the settings in memory.
   private fun write(config: FilterConfig) {
-    cached = null
     val sealed = seal.seal(config.encode().toByteArray(Charsets.UTF_8))
     val temporary = File.createTempFile(file.name, ".tmp", file.parentFile)
     try {
@@ -67,15 +136,27 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
       temporary.delete()
     }
   }
+
+  private companion object {
+    // The IV and the tag of AES-GCM.
+    const val SEAL_BYTES = 12 + 16
+  }
 }
 
-// What each writer changes. Null when the read failed and nothing was written.
+// What each writer changes. Null when the read failed and nothing was written. What the person
+// does in the app also replaces settings that are lost, starting from the strongest ones: without
+// that, the filter could never be turned on again, nor off when always-on runs it.
 
-// Turning the filter on, or changing its YouTube level, from the app. New notification words that
-// cannot be used keep the ones stored before.
-fun FilterSettingsFile.turnOn(youtube: YouTubeLevel, notification: NotificationText?): FilterConfig? =
-  update { current ->
-    FilterConfig(enabled = true, youtube = youtube, notification = notification ?: current.notification)
+// Turning the filter on, or changing its YouTube level, from the app. A null level keeps the one
+// stored: the app does not know it. New notification words that cannot be used keep the ones
+// stored before.
+fun FilterSettingsFile.turnOn(youtube: YouTubeLevel?, notification: NotificationText?): FilterConfig? =
+  update(whenLost = FilterConfig.STRONGEST) { current ->
+    FilterConfig(
+      enabled = true,
+      youtube = youtube ?: current.youtube,
+      notification = notification ?: current.notification,
+    )
   }
 
 // After the delay, from the app: turns the filter off, then asks the tunnel to stop. When that
@@ -83,7 +164,7 @@ fun FilterSettingsFile.turnOn(youtube: YouTubeLevel, notification: NotificationT
 // says off while the tunnel runs, and the app reports a stop that failed.
 fun FilterSettingsFile.turnOffAndStop(stop: () -> Unit): FilterConfig? {
   var wasEnabled = false
-  val off = update { current ->
+  val off = update(whenLost = FilterConfig.STRONGEST, turnsOff = true) { current ->
     wasEnabled = current.enabled
     current.copy(enabled = false)
   } ?: return null
@@ -97,12 +178,45 @@ fun FilterSettingsFile.turnOffAndStop(stop: () -> Unit): FilterConfig? {
         refused.addSuppressed(unsaved)
       }
     }
+    forgetOff()
     throw refused
   }
   return off
 }
 
-// The always-on setting started the service: the person chose the filter there.
-fun FilterSettingsFile.turnOnFromAlwaysOn(): FilterConfig? = update { it.copy(enabled = true) }
+// How a start asked by the person ends. UNSAVED: the settings cannot be read, so nothing is written,
+// and the filter runs with the strongest ones (RequestedStart).
+enum class AskedStart { SAVED, UNSAVED, REFUSED }
+
+// Some failures never pass: without a start that saves nothing, the filter could never be turned on
+// again. The moderate level, which the app asks for once the wait is over, cannot be kept then, and
+// is refused rather than said to apply.
+fun FilterSettingsFile.askToTurnOn(youtube: YouTubeLevel?, notification: NotificationText?): AskedStart {
+  val saved = try {
+    turnOn(youtube, notification)
+  } catch (unsaved: Exception) {
+    if (!read().failed) throw unsaved
+    null
+  }
+  return when {
+    saved != null -> AskedStart.SAVED
+    youtube == YouTubeLevel.MODERATE -> AskedStart.REFUSED
+    else -> AskedStart.UNSAVED
+  }
+}
+
+// After the delay too: a tunnel that runs without its settings is stopped even if nothing can be
+// saved, or it could never be turned off. The file may still say on, so the off is remembered:
+// otherwise the restart jobs would undo it as soon as they can read. False when nothing was turned
+// off.
+fun FilterSettingsFile.askToTurnOff(running: Boolean, stop: () -> Unit): Boolean {
+  try {
+    if (turnOffAndStop(stop) != null) return true
+  } catch (error: Exception) {
+    if (!running || !read().failed) throw error
+  }
+  if (running) stopUnsaved(stop)
+  return running
+}
 
 fun FilterSettingsFile.describe(text: NotificationText): FilterConfig? = update { it.copy(notification = text) }

@@ -62,7 +62,7 @@ describe('the filter bridge', () => {
     expect(bridge.status()).toEqual({ available: false });
   });
 
-  it('falls back to the defaults and to no reason for values it does not know', () => {
+  it('reads settings it does not know as not known, never as off, and the rest as the defaults', () => {
     const status = createFilterBridge(
       native({
         getStatus: () => ({
@@ -80,8 +80,8 @@ describe('the filter bridge', () => {
       available: true,
       consent: false,
       running: false,
-      enabled: false,
-      youtubeStrict: false,
+      enabled: null,
+      youtubeStrict: null,
       stopReason: null,
       strictPrivateDns: false,
       otherVpn: false,
@@ -100,6 +100,14 @@ describe('the filter bridge', () => {
       expect(status).toMatchObject({ stopReason: reason });
     },
   );
+
+  it('keeps that the settings cannot be read', () => {
+    const status = createFilterBridge(
+      native({ getStatus: () => ({ available: true, enabled: null, youtubeStrict: null }) }),
+    ).status();
+
+    expect(status).toMatchObject({ enabled: null, youtubeStrict: null });
+  });
 
   it('reads a status that throws as unavailable', () => {
     const bridge = createFilterBridge(

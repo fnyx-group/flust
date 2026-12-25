@@ -95,9 +95,9 @@ export function shownFailure(
   if (state === 'off' || state === 'unconfirmed-off') return null;
   const vpn = vpnStatus(status);
   if (vpn === null) return state === 'on' ? 'failed.filter' : 'unconfirmed';
-  if (failure === 'youtubeOn') return vpn.youtubeStrict ? null : failure;
+  if (failure === 'youtubeOn') return vpn.youtubeStrict === true ? null : failure;
   if (failure === 'failed.youtube') {
-    if (!vpn.youtubeStrict) return null;
+    if (vpn.youtubeStrict === false) return null;
     return state === 'on' ? failure : 'notOff.youtube';
   }
   return state === 'on' ? failure : 'notOff.filter';

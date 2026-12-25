@@ -40,6 +40,7 @@ class FilterVpnService : VpnService() {
   private var trigger = TRIGGER_STICKY
   private val main = Handler(Looper.getMainLooper())
   private val starts = TunnelStarts { underWay -> FilterStatus.starting = underWay }
+  private val requestedStart by lazy { RequestedStart(FilterConfigStore.of(this)) }
   private val preparation: ExecutorService = Executors.newSingleThreadExecutor { task -> Thread(task, "flust-filter-start") }
   private val lists = FilterLists { Blocklist.read(assets.open(LISTS_ASSET).use { it.readBytes() }) }
 
@@ -62,27 +63,28 @@ class FilterVpnService : VpnService() {
       intent.action == SERVICE_INTERFACE -> TRIGGER_ALWAYS_ON
       else -> intent.getStringExtra(EXTRA_TRIGGER) ?: TRIGGER_UNKNOWN
     }
-    val store = FilterConfigStore.of(this)
-    val read = store.read()
-    val alwaysOn = intent?.action == SERVICE_INTERFACE
+    val read = FilterConfigStore.of(this).read()
+    val requested = intent?.action == SERVICE_INTERFACE || intent?.getBooleanExtra(EXTRA_UNSAVED, false) == true
     // Every start but a stop may come from startForegroundService, which must be answered.
     val promoted = promote(read.config.notification)
     val decision = StartDecision.of(
       promoted,
       foregroundRequired = intent?.action == ACTION_START,
       read = read,
-      alwaysOn = alwaysOn,
+      requested = requested,
       running = tunnel != null,
     )
     when (decision) {
       StartDecision.START -> {
-        val config = if (alwaysOn) enabledByAlwaysOn(store, read) else read.config
+        val config = if (requested) requestedStart.start() else read.config
+        if (requested) readLater()
         if (!starts.covers(config, tunnel?.config)) prepare(config)
         return START_STICKY
       }
       StartDecision.KEEP -> return START_STICKY
       else -> {
         if (decision.cancelJobs) FilterRestartJob.cancel(this)
+        if (decision == StartDecision.UNREADABLE) FilterRestartJob.scheduleSoon(this, "unreadable")
         starts.cancel()
         // A filter turned off records why only when a tunnel was running; a failure always does.
         when (val reason = decision.stopReason) {
@@ -97,22 +99,21 @@ class FilterVpnService : VpnService() {
     }
   }
 
-  // The always-on setting starts the service itself: the person chose the filter there. The filter
-  // still starts if the choice cannot be saved, or the settings cannot be read: always-on asked
-  // for it.
-  private fun enabledByAlwaysOn(store: FilterSettingsFile, read: ConfigRead): FilterConfig {
-    if (read.config.enabled) return read.config
-    val saved = try {
-      store.turnOnFromAlwaysOn()
-    } catch (unsaved: Exception) {
-      null
-    }
-    return saved ?: read.config.copy(enabled = true)
+  private val readAgain: Runnable = Runnable {
+    if (tunnel == null && !starts.underWay) return@Runnable
+    val config = requestedStart.again()
+    if (config != null && !starts.covers(config, tunnel?.config)) prepare(config)
+    readLater()
+  }
+
+  private fun readLater() {
+    main.removeCallbacks(readAgain)
+    if (requestedStart.retries) main.postDelayed(readAgain, READ_AGAIN_MILLIS)
   }
 
   // Called when flust is swiped away from recents, which some manufacturers follow with a kill.
   override fun onTaskRemoved(rootIntent: Intent?) {
-    if (FilterConfigStore.of(this).load().enabled) FilterRestartJob.scheduleSoon(this, "task-removed")
+    if (FilterConfigStore.of(this).read().mayBeOn) FilterRestartJob.scheduleSoon(this, "task-removed")
     super.onTaskRemoved(rootIntent)
   }
 
@@ -218,7 +219,7 @@ class FilterVpnService : VpnService() {
       }
       return fail(StopReason.FAILED, error)
     }
-    FilterStatus.running = true
+    FilterStatus.tunnel = config
     FilterStatus.recordStop(this, null)
     FilterLog.restart(this, "tunnel running after $trigger")
     FilterRestartJob.schedulePeriodic(this)
@@ -284,7 +285,7 @@ class FilterVpnService : VpnService() {
     FilterStatus.activeResolver = { null }
     FilterStatus.alwaysOn = { null }
     close(running)
-    FilterStatus.running = false
+    FilterStatus.tunnel = null
     if (reason != null) {
       FilterLog.stopped(this, reason)
       FilterStatus.recordStop(this, reason)
@@ -368,14 +369,20 @@ class FilterVpnService : VpnService() {
     const val ACTION_STOP = "org.fnyxgroup.flust.filter.STOP"
     const val LISTS_ASSET = "filter-lists.bin"
     private const val EXTRA_TRIGGER = "org.fnyxgroup.flust.filter.TRIGGER"
+    private const val EXTRA_UNSAVED = "org.fnyxgroup.flust.filter.UNSAVED"
     private const val TRIGGER_STICKY = "sticky-restart"
     private const val TRIGGER_ALWAYS_ON = "always-on"
     private const val TRIGGER_UNKNOWN = "unknown"
+    private const val READ_AGAIN_MILLIS = 60_000L
 
     // A foreground start, so that Android 8 and later accept it from the background: the
     // consent to the VPN exempts it from the background start limits of Android 12 and later.
-    fun start(context: Context, trigger: String) {
-      val intent = Intent(context, FilterVpnService::class.java).setAction(ACTION_START).putExtra(EXTRA_TRIGGER, trigger)
+    // `unsaved`: the person asked for the filter and its settings cannot be read (AskedStart).
+    fun start(context: Context, trigger: String, unsaved: Boolean = false) {
+      val intent = Intent(context, FilterVpnService::class.java)
+        .setAction(ACTION_START)
+        .putExtra(EXTRA_TRIGGER, trigger)
+        .putExtra(EXTRA_UNSAVED, unsaved)
       ContextCompat.startForegroundService(context, intent)
     }
 

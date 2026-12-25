@@ -42,6 +42,13 @@ describe('enableFilter', () => {
     expect(fake.start).toHaveBeenCalledWith({ youtubeStrict: true });
   });
 
+  it('leaves the level to the module when it is not known', async () => {
+    const fake = bridge({ ...ON, enabled: null, youtubeStrict: null, running: false });
+
+    await expect(enableFilter(fake, null, false)).resolves.toBe('started');
+    expect(fake.start).toHaveBeenCalledWith({ youtubeStrict: null });
+  });
+
   it('shows the disclosure before Android asks for consent', async () => {
     const fake = bridge({ ...ON, consent: false });
 
@@ -117,8 +124,8 @@ describe('applyWeakening', () => {
     await expect(applyWeakening(fake, 'youtube')).resolves.toBe(false);
   });
 
-  it('leaves a filter that was turned off meanwhile alone', async () => {
-    const fake = bridge({ ...ON, enabled: false });
+  it.each([false, null])('leaves a filter that does not read as on alone: %s', async (enabled) => {
+    const fake = bridge({ ...ON, enabled });
 
     await expect(applyWeakening(fake, 'youtube')).resolves.toBe(false);
     expect(fake.start).not.toHaveBeenCalled();

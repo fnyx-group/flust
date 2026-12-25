@@ -84,6 +84,10 @@ describe('the filter labels', () => {
     expect(shownFailure('youtubeOn', on)).toBeNull();
     expect(shownFailure('youtubeOn', { ...on, enabled: false, youtubeStrict: false })).toBeNull();
     expect(requestFailureText(french, 'youtubeOn')).toBe("YouTube strict n'a pas pu être activé.");
+    const unread = { ...on, enabled: null, youtubeStrict: null, running: false };
+    expect(shownFailure('failed.filter', unread)).toBe('notOff.filter');
+    expect(shownFailure('failed.youtube', unread)).toBe('notOff.youtube');
+    expect(shownFailure('youtubeOn', unread)).toBe('youtubeOn');
     expect(shownFailure('saveFailed', { ...on, strictPrivateDns: true })).toBe('saveFailed');
   });
 
@@ -107,6 +111,7 @@ describe('the filter labels', () => {
   it('send strict Private DNS to the network settings and the rest to turning it back on', () => {
     expect(reasonAction('private-dns')).toBe('network-settings');
     expect(reasonAction('other-vpn')).toBe('enable');
+    expect(reasonAction('settings')).toBe('enable');
   });
 
   it('count seconds under a minute, then whole minutes rounded up', () => {

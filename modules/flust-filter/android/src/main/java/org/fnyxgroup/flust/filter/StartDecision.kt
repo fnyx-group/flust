@@ -23,17 +23,18 @@ enum class StartDecision(val stopReason: StopReason?, val cancelJobs: Boolean) {
     // `foregroundRequired`: the start came from startForegroundService, flust's own starts. The
     // sticky restart and the always-on setting use startService: refused the foreground, the
     // filter still runs in the background, as it did before the foreground service.
+    // `requested`: whatever the settings say (RequestedStart).
     fun of(
       promoted: Boolean,
       foregroundRequired: Boolean,
       read: ConfigRead,
-      alwaysOn: Boolean,
+      requested: Boolean,
       running: Boolean,
     ): StartDecision = when {
-      !alwaysOn && !read.failed && !read.config.enabled -> OFF
+      !requested && !read.failed && !read.config.enabled -> OFF
       !promoted && foregroundRequired -> NO_FOREGROUND
       read.failed && running -> KEEP
-      read.failed && !alwaysOn -> UNREADABLE
+      read.failed && !requested -> UNREADABLE
       else -> START
     }
   }

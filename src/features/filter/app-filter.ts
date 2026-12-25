@@ -14,8 +14,8 @@ export type AppEnableOutcome =
 export type WeakenOutcome = 'off' | 'kept' | 'unknown';
 
 export type EnableOptions = {
-  // Kept from the Android status, and ignored on iOS.
-  readonly youtubeStrict: boolean;
+  // Kept from the Android status, null when it does not tell, and ignored on iOS.
+  readonly youtubeStrict: boolean | null;
   // Whether the person has just read what turning the filter on does. Nothing starts without it
   // where the platform needs it said.
   readonly disclosed: boolean;

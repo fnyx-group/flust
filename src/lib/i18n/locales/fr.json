@@ -1200,6 +1200,10 @@
         "text": "Le filtre s'est arrêté.",
         "action": "Réactiver le filtre"
       },
+      "settings": {
+        "text": "flust ne peut pas lire les réglages du filtre. Si tu actives le filtre maintenant, YouTube strict s'active aussi.",
+        "action": "Activer le filtre"
+      },
       "screen-time": {
         "text": "flust n'a plus accès à Temps d'écran.",
         "action": "Réactiver le filtre"

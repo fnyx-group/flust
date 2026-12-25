@@ -57,6 +57,10 @@ data class FilterConfig(
   }
 
   companion object {
+    // What stands in for settings that cannot be read, so that the filter is never weaker than the
+    // person chose: everything on, no exception.
+    val STRONGEST = FilterConfig(enabled = true, youtube = YouTubeLevel.STRICT)
+
     private val NAME = Regex("^[a-z0-9_-]+(\\.[a-z0-9_-]+)+$")
 
     // Lowercase, without a trailing dot. Null for anything that cannot be a domain.

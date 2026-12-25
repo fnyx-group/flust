@@ -8,7 +8,7 @@ export type EnableOutcome = 'started' | 'needs-disclosure' | 'refused' | 'failed
 // `disclosed`, a missing consent asks for that disclosure first.
 export async function enableFilter(
   bridge: FilterBridge,
-  youtubeStrict: boolean,
+  youtubeStrict: boolean | null,
   disclosed: boolean,
 ): Promise<EnableOutcome> {
   const status = bridge.status();
@@ -25,7 +25,7 @@ export async function enableFilter(
 // off.
 export async function turnYoutubeStrictOn(bridge: FilterBridge): Promise<boolean> {
   const status = bridge.status();
-  if (!status.available || !status.enabled) return false;
+  if (!status.available || status.enabled !== true) return false;
   return bridge.start({ youtubeStrict: true });
 }
 
@@ -37,6 +37,6 @@ export async function applyWeakening(
 ): Promise<boolean> {
   if (kind === 'filter') return bridge.stop();
   const status = bridge.status();
-  if (!status.available || !status.enabled) return false;
+  if (!status.available || status.enabled !== true) return false;
   return bridge.start({ youtubeStrict: false });
 }

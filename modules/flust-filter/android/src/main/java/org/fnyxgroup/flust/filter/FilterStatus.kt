@@ -19,7 +19,11 @@ object FilterStatus {
   private const val PREFERENCES = "flust-filter-status"
   private const val STOP_REASON = "stop-reason"
 
-  @Volatile var running = false
+  // The settings the running tunnel filters with, or null when none runs.
+  @Volatile var tunnel: FilterConfig? = null
+
+  val running: Boolean
+    get() = tunnel != null
 
   // Whether a start of the tunnel is under way (TunnelStarts), read by CrashRestart.
   @Volatile var starting = false
