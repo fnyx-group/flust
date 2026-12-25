@@ -6,11 +6,23 @@ object SafeSearch {
   const val GOOGLE = "forcesafesearch.google.com"
   const val BING = "strict.bing.com"
   const val DUCKDUCKGO = "safe.duckduckgo.com"
+  const val BRAVE = "forcesafe.search.brave.com"
+  const val ECOSIA = "strict-safe-search.ecosia.org"
   const val YOUTUBE_MODERATE = "restrictmoderate.youtube.com"
   const val YOUTUBE_STRICT = "restrict.youtube.com"
 
   private val BING_NAMES = setOf("bing.com", "www.bing.com")
   private val DUCKDUCKGO_NAMES = setOf("duckduckgo.com", "www.duckduckgo.com", "start.duckduckgo.com")
+
+  // One name each: Brave asks not to override the names under it, and the bare ecosia.org only
+  // redirects to www.
+  private const val BRAVE_NAME = "search.brave.com"
+  private const val ECOSIA_NAME = "www.ecosia.org"
+
+  // Brave's second search site. It does not lock safe search, and the restricted server has no
+  // certificate for its name, so a rewrite would only show an error.
+  private const val BRAVE_NOAI_NAME = "noai.search.brave.com"
+
   private val YOUTUBE_NAMES = setOf(
     "www.youtube.com",
     "m.youtube.com",
@@ -19,11 +31,16 @@ object SafeSearch {
     "www.youtube-nocookie.com",
   )
 
+  // A search site that cannot be restricted, on an engine that works under another name.
+  fun blocks(name: String): Boolean = name == BRAVE_NOAI_NAME
+
   // Google's search domains come from lists/flust/google-domains.txt, with or without www.
   fun target(name: String, youtube: YouTubeLevel, isGoogleDomain: (String) -> Boolean): String? =
     when {
       name in BING_NAMES -> BING
       name in DUCKDUCKGO_NAMES -> DUCKDUCKGO
+      name == BRAVE_NAME -> BRAVE
+      name == ECOSIA_NAME -> ECOSIA
       name in YOUTUBE_NAMES -> if (youtube == YouTubeLevel.STRICT) YOUTUBE_STRICT else YOUTUBE_MODERATE
       isGoogleDomain(name.removePrefix("www.")) -> GOOGLE
       else -> null

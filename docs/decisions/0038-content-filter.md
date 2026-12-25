@@ -30,3 +30,18 @@ V0.2 adds a filter that blocks pornography and AI-generated pornography across t
 - iOS coverage depends on Apple's filter and on 45 domains, so the two platforms do not block the same things. The website says what each allows.
 - Full tunnels, accessibility services, Device Owner and DNS proxy extensions are left aside, for the reasons in the design.
 - Someone who wants only some categories, or exceptions, cannot have them in V0.2. That is the price of a filter that cannot be weakened one switch at a time.
+
+## Update, 2026-12-25: SafeSearch on Brave Search and Ecosia
+
+SafeSearch also rewrites two names, as each engine documents for networks:
+
+- `search.brave.com` to `forcesafe.search.brave.com`. Brave asks to override that name alone, not the names under it, such as `cdn.search.brave.com` and `imgs.search.brave.com`. The target redirects to `safe.search.brave.com`, which locks safe search on strict.
+- `www.ecosia.org` to `strict-safe-search.ecosia.org`. Ecosia documents `www` alone. The bare `ecosia.org` and `m.ecosia.org` only redirect to it, so they are not rewritten.
+
+Both targets answer for the original name with a valid certificate.
+
+`noai.search.brave.com`, a second search site of Brave, does not lock safe search, and the restricted server has no certificate for it. flust blocks that name whenever the filter is on, with or without strict mode, as part of SafeSearch and not of the bypass list. `search.brave.com` stays usable.
+
+The order of the decision does not change. The SafeSearch step blocks that one name or rewrites the others, before the user's exceptions, so an exception for one of these names neither lifts its restriction nor reopens the blocked one.
+
+Yandex, Yahoo, Qwant, Startpage and the other search engines are not restricted: the [known limits](../product/content-filter.md#known-limits) say what is known of each. They stay open, since blocking them would stop every search on them.

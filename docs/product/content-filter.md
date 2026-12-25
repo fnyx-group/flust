@@ -21,7 +21,7 @@ This document records the design for both platforms. Android comes first, then t
 | Safari private browsing                         | Unchanged                                       | Disabled while the filter is on                                                      |
 | Adult sites                                     | Our lists, about 304,000 domains                | Apple's automatic adult filter                                                       |
 | AI porn: nudify, deepfakes, sexual AI chat      | Our AI list                                     | Our 45 priority domains                                                              |
-| SafeSearch on Google, Bing, DuckDuckGo, YouTube | Forced through DNS                              | Not available                                                                        |
+| SafeSearch on the [engines listed](#safesearch) | Forced through DNS                              | Not available                                                                        |
 | Browsers covered                                | Every app that uses the system DNS              | Every app that uses WebKit, to be checked one by one                                 |
 | Turning the filter off in flust                 | Waits 20 minutes                                | Waits 20 minutes                                                                     |
 | Erasing everything                              | The filter stays on                             | The filter is turned off, with no wait                                               |
@@ -32,7 +32,7 @@ This document records the design for both platforms. Android comes first, then t
 
 ## Controls
 
-The app has two switches and nothing more: Filter, and Strict YouTube on Android. While the filter is on, everything else is fixed: adult sites, AI porn (nudify, deepfakes, sexual AI chat), strict mode against bypasses, and SafeSearch on Google, Bing, DuckDuckGo and YouTube, moderate on YouTube and strict with the switch. Each extra switch would be a way to weaken the filter in a weak moment. The engine keeps its categories internally, for its tests and a later version.
+The app has two switches and nothing more: Filter, and Strict YouTube on Android. While the filter is on, everything else is fixed: adult sites, AI porn (nudify, deepfakes, sexual AI chat), strict mode against bypasses, and SafeSearch on Google, Bing, DuckDuckGo, Brave Search, Ecosia and YouTube, moderate on YouTube and strict with the switch. Each extra switch would be a way to weaken the filter in a weak moment. The engine keeps its categories internally, for its tests and a later version.
 
 Turning either switch on is immediate. Turning either off starts a 20-minute wait on the continuous clock, shown as a countdown that can be cancelled at any time. When it ends, flust asks for one last confirmation, and the request expires if it is not confirmed within 10 minutes. The wait survives a restart of the app, a change of the date and time, and a reboot, which never credits the time the phone was off ([0040](../decisions/0040-filter-delay.md)). On iPhone, a date moved forward past the end of the request can end it, and the filter then stays on. A request shows only once it is saved, and stays until it is applied: when it cannot be saved, or the filter cannot be turned off, the screen says so and the filter stays on.
 
@@ -130,7 +130,13 @@ flust rewrites search engine names with a CNAME to their restricted version and 
 | Google, with Google's official per-country domain list | `forcesafesearch.google.com`                                                   |
 | Bing                                                   | `strict.bing.com`                                                              |
 | DuckDuckGo                                             | `safe.duckduckgo.com`                                                          |
+| Brave Search, `search.brave.com` alone                 | `forcesafe.search.brave.com`                                                   |
+| Ecosia, `www.ecosia.org` alone                         | `strict-safe-search.ecosia.org`                                                |
 | YouTube                                                | `restrictmoderate.youtube.com` by default, `restrict.youtube.com` as an option |
+
+Brave Search's target redirects to `safe.search.brave.com`, where safe search is locked on strict. Brave asks not to override the names under `search.brave.com`, such as `cdn.search.brave.com` and `imgs.search.brave.com`. One of them, `noai.search.brave.com`, is a search site of its own that cannot be restricted, so flust blocks it. Ecosia documents `www.ecosia.org` alone, and the bare `ecosia.org` only redirects to it.
+
+SafeSearch comes right after the guard of strict mode and before the user exceptions, so an exception for one of these names neither lifts its restriction nor reopens the blocked one. It does not depend on strict mode.
 
 ### Known limits
 
@@ -148,6 +154,8 @@ These are not detected.
 2. A browser's own DNS cache, about a minute in Chrome, and connections already open, such as the YouTube app's, keep their answers after Strict YouTube is turned on.
 3. Android's resolver keeps its cache when the settings change. A new tunnel updates the same network, with new DNS addresses, and in Android's code (`DnsResolver`, `resolv_set_nameservers`) new DNS servers replace the old ones without emptying the cache: only a network that goes away, or an explicit flush that apps cannot ask for, empties it. On the API 37 emulator, a cached `www.youtube.com` kept its moderate answer for more than 20 minutes after Strict YouTube was turned on, with the resolver's TTL of about half an hour, and its strict answer after it was turned off. SafeSearch answers are therefore capped at a minute. A name that a change of settings newly blocks, such as a removed exception, still resolves until its cached answer expires, up to the resolver's TTL.
 4. Chrome's secure DNS set to a custom provider stops browsing in Chrome rather than going around the filter. The filter screen explains how to set it back.
+5. SafeSearch is not forced on Yandex, Yahoo, Qwant, Startpage or any other search engine outside the [SafeSearch](#safesearch) table, and they stay open, as decided on 2026-12-25: blocking them would stop every search on them. Their image search can show what SafeSearch would hide. The adult sites of the lists stay blocked. As read on 2026-12-25, Yandex documents an IP address for the hosts file, for `yandex.ru` only, and no name to rewrite to, and we found nothing for networks in Yahoo's help. Startpage's support announced a restricted name, `safe.startpage.com`, which flust does not use yet. Qwant's help could not be read, so whether it offers one is not known. `yandex.by` is blocked, by one of the lists.
+6. `noai.search.brave.com`, which Brave opened in December 2026 for searches without AI answers, does not load while the filter is on. It leaves safe search to the person's setting, and the restricted server has no certificate for that name, so a rewrite would show an error. flust blocks it instead, and `search.brave.com` stays usable.
 
 ### Containment
 
@@ -344,7 +352,7 @@ Real phones, with a fixed set of domains. It holds about a hundred common adult 
 5. Reboot, force stop, Clear data, clock changed during the delay, reboot during the delay.
 6. Swipe flust from recents and close all recents: the filter keeps blocking. A full day with the screen off: the filter still blocks, on Xiaomi and on every other brand at hand ([0047](../decisions/0047-filter-foreground-service.md)).
 7. Wi-Fi, mobile data, an IPv6-only network, and a network that blocks port 853.
-8. SafeSearch shows its restricted mode on Google, Bing, YouTube and DuckDuckGo.
+8. SafeSearch shows its restricted mode on Google, Bing, DuckDuckGo, Brave Search, Ecosia and YouTube. On Brave Search and Ecosia, images still load, and `ecosia.org` typed without `www` is restricted too.
 9. The module opens sockets only to the resolver.
 10. A day of normal use with no lost connection and no unusual battery drain.
 11. The cost of loading the lists and of a lookup on a low-end phone.

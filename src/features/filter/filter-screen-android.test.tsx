@@ -141,7 +141,7 @@ it('shows both switches and what only Android has, and nothing of the iPhone', a
   for (const text of [
     'The filter is off.',
     'Strict YouTube',
-    'Blocks adult sites, AI porn and bypasses. Enforces SafeSearch.',
+    'Blocks adult sites, AI porn and bypasses. Enforces SafeSearch on the main search engines.',
     'Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.',
     'Chrome not loading? In its settings, set secure DNS to Automatic.',
     'Always-on VPN',
