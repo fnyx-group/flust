@@ -9,19 +9,23 @@ import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
 import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { Button } from '@/ui/button';
+import { DeliberateButton } from '@/ui/deliberate-button';
 import { MessageScreen } from '@/ui/message-screen';
 
 type SafeModeView = 'choices' | 'report' | 'erase' | 'erasing';
 
 const REASONS = {
-  launch: 'errors.safeMode.stopped',
-  unfinished: 'errors.safeMode.eraseUnfinished',
-  unchecked: 'errors.safeMode.eraseUnchecked',
+  launch: ['errors.safeMode.stopped'],
+  unfinished: ['errors.safeMode.eraseUnfinished'],
+  unchecked: ['errors.safeMode.eraseUnchecked'],
+  unopened: ['errors.safeMode.storageUnopened', 'errors.safeMode.dataMayRemain'],
+  'unopened-as-new': ['errors.safeMode.storageUnopened'],
 } as const;
 
 type SafeModeScreenProps = {
-  // Why it opened: launches that never reached a screen, an erase that did not finish, or one that
-  // could not be looked for.
+  // Why it opened: launches that never reached a screen, an erase that did not finish, one that
+  // could not be looked for, or storage that still does not open after a retry, with data that may
+  // still be there or after everything was erased.
   reason: keyof typeof REASONS;
   onRetry: () => void;
   // Told before any other choice opens, so that a slow "Try again" does not close it.
@@ -33,7 +37,8 @@ type SafeModeScreenProps = {
 
 // Opens neither storage nor the session, and shows no data, so it sits outside the lock: the lock
 // settings live in the database that may be what fails. The error report asks for the phone's
-// own check first; erasing does not, since uninstalling erases the same data. See
+// own check first; erasing does not, since uninstalling erases the same data. "Erase everything" is
+// where "Open safe mode" was on the screen before, so it does not answer to a double tap. See
 // docs/decisions/0028-error-boundaries-and-safe-mode.md.
 export function SafeModeScreen({
   reason,
@@ -93,7 +98,7 @@ export function SafeModeScreen({
       return (
         <MessageScreen
           title={t('errors.safeMode.title')}
-          paragraphs={[t(REASONS[reason])]}
+          paragraphs={REASONS[reason].map((key) => t(key))}
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
           actions={
             <>
@@ -105,7 +110,7 @@ export function SafeModeScreen({
                 disabled={checking}
                 onPress={() => void openReport()}
               />
-              <Button
+              <DeliberateButton
                 variant="plain"
                 label={t('errors.safeMode.erase')}
                 onPress={() => navigate('erase')}

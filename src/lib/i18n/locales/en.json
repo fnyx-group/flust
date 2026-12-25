@@ -449,6 +449,7 @@
   "storage": {
     "retry": {
       "title": "Your data can't be opened right now",
+      "erasedTitle": "Your data has been erased",
       "action": "Try again",
       "reasons": {
         "key-unavailable": "Secure storage is not ready yet. Unlock the phone, then try again.",
@@ -458,6 +459,10 @@
         "migration-failed": "Updating your data failed. It is intact. Try again.",
         "reset-failed": "Erasing did not finish. Try again.",
         "storage-failed": "flust could not read your data. It is intact. Try again."
+      },
+      "restart": {
+        "key-unavailable": "Secure storage is not available. Restart the phone, then try again.",
+        "storage-unavailable": "flust still could not reach its storage. Check that there is space left, restart the phone, then try again."
       }
     },
     "reset": {
@@ -468,6 +473,7 @@
         "journey-corrupted": "Your journey's dates do not make sense. Your streak cannot be counted, and trying again will not change that."
       },
       "noRecovery": "There is no other copy. Nobody can recover your data.",
+      "newUnopened": "flust could not set up its new storage. Nothing has been saved in it.",
       "startOver": "Erase and start over",
       "retry": "Try again",
       "confirm": {
@@ -1102,6 +1108,8 @@
       "stopped": "flust could not start twice in a row. Your data has not been touched.",
       "eraseUnfinished": "Erasing did not finish. Some data may still be here.",
       "eraseUnchecked": "flust could not check for an unfinished erase. Your data was not opened.",
+      "storageUnopened": "flust could not open its storage, even after trying again.",
+      "dataMayRemain": "Your data may still be here. Restart the phone before choosing to erase.",
       "open": "Open safe mode",
       "retry": "Try again",
       "report": "See the error report",

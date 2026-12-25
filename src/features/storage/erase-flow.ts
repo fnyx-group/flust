@@ -166,6 +166,7 @@ export function createErasedNotice(end: Erased | null = null) {
       pending = true;
       filterLeft = next === 'filter-left';
     },
+    pending: () => pending,
     filterLeft: () => filterLeft,
     // Its title says that the data is gone, so the welcome screen has nothing left to announce.
     filterLeftRead: () => {

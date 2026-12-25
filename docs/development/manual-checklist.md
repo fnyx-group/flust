@@ -77,8 +77,28 @@ With the development build, since `run-as` needs a debuggable build. Clearing th
        adb shell run-as org.fnyxgroup.flust.dev grep -c database-key shared_prefs/SecureStore.xml
 
 4. Stop flust and launch it again. The error log has created a new Keystore key meanwhile, so the stored key now fails to decrypt instead of missing its key: the reset screen is the same, and the command above still prints 1.
-5. Erase from that screen: the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
+5. Tap "Effacer et recommencer" several times quickly, then once a second: it never goes past "Tout effacer ?", where "Annuler" is first and shows in the same place. Erase from there: the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
 6. Delete both copies from the computer.
+
+### Key that cannot be read
+
+With the development build, since `run-as` needs a debuggable build. The stored keys are given an encryption scheme that expo-secure-store does not know, which it reports as an error, as for a Keystore that fails ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-25-a-way-out-when-storage-never-opens)). Only the Keystore's own part is not covered.
+
+1. With the app lock on and some data in flust, stop it and change the scheme of its keys. The last command prints 2, or 1 when the error log has no key yet:
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb shell "run-as org.fnyxgroup.flust.dev sed -i 's/scheme&quot;:&quot;aes/scheme\&quot;:\&quot;none/' shared_prefs/SecureStore.xml"
+       adb shell "run-as org.fnyxgroup.flust.dev grep -c 'scheme&quot;:&quot;none' shared_prefs/SecureStore.xml"
+
+2. Launch flust: the screen asks to unlock the phone, with "Réessayer" alone above an empty place. A tap on that place does nothing. Leave flust and come back, then lock and unlock the phone: nothing changes.
+3. Tap "Réessayer" several times quickly: it does not move, the screen now says to restart the phone, "Ouvrir le mode sans échec" shows under it, and safe mode does not open. With TalkBack on, the new message is read after each retry, and both buttons are found in that order. Before the first retry, TalkBack finds one button only. At text scale 2.0 on a small display, such as 750 by 1334 pixels at 320 dpi ([Home](#content-filter-on-the-emulator), item 11), the text scrolls above the buttons, and nothing is cut or covered.
+4. Stop flust and launch it again: "Réessayer" is alone. One tap brings the other button back.
+5. Stop flust, put the scheme back and launch it: flust asks to unlock, then opens with its data.
+
+       adb shell am force-stop org.fnyxgroup.flust.dev
+       adb shell "run-as org.fnyxgroup.flust.dev sed -i 's/scheme&quot;:&quot;none/scheme\&quot;:\&quot;aes/' shared_prefs/SecureStore.xml"
+
+6. Do step 1 again, then open safe mode with quick taps on its button: the erase screen does not open. Safe mode says that the data may still be here. The report asks for the phone's own check first, then lists `key-unavailable`. Erase everything: it asks twice, then the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
 
 ### Erase cut short
 

@@ -373,6 +373,12 @@ After two launches in a row that stopped before the first screen, a message scre
 
 At a launch, the message screens for an erase that did not finish, and for one that could not be looked for, also offer "Ouvrir le mode sans échec" (text button), under "Réessayer" (primary). Safe mode then says which of the two happened, and that some data may still be here or that the data was not opened. It never says that the data was not changed. An erase that fails in safe mode leads to the first of these screens.
 
+When storage cannot be opened, a message screen, "Tes données ne peuvent pas être ouvertes pour l'instant", gives the reason and offers "Réessayer" (primary) alone. If the phone's secure storage or flust's files still cannot be reached after "Réessayer", "Ouvrir le mode sans échec" (text button) shows under it. Its place is kept empty from the first failure, so that "Réessayer" does not move when it shows. The reason is then "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.", or "flust n'a toujours pas pu accéder à son stockage. Vérifie qu'il reste de la place, redémarre le téléphone, puis réessaie.", and screen readers read it. Safe mode says "flust n'a pas pu ouvrir son stockage, même en réessayant.", then "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.".
+
+After an erase, the title of that screen is "Tes données ont été effacées", it never asks to unlock the phone, and safe mode leaves out its second sentence. If the new storage is there but does not open, the screen that offers "Effacer et recommencer" has the same title, then "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.".
+
+The text of every message screen scrolls when it does not fit above the buttons, which stay at the bottom, and its scroll bar then shows. The confirmation of "Effacer et recommencer" has "Annuler" (primary) first and "Tout effacer" (red text) under it, as the confirmation sheets. "Tout effacer" in safe mode, and both steps that erase data that cannot be decrypted, do nothing within a second of showing or of an earlier tap: they can come where the button just tapped was.
+
 ## Help
 
 A screen pushed over the others: the back button and "Besoin d'aide" title, then, scrolling, with 24 points between blocks:

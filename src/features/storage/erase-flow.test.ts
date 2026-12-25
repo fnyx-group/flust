@@ -481,7 +481,9 @@ describe('createErasedNotice', () => {
     const notice = createErasedNotice();
     expect(notice.take()).toBe(false);
     notice.mark('erased');
+    expect(notice.pending()).toBe(true);
     expect(notice.take()).toBe(true);
+    expect(notice.pending()).toBe(false);
     expect(notice.take()).toBe(false);
   });
 

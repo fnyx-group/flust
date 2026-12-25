@@ -449,6 +449,7 @@
   "storage": {
     "retry": {
       "title": "Tes données ne peuvent pas être ouvertes pour l'instant",
+      "erasedTitle": "Tes données ont été effacées",
       "action": "Réessayer",
       "reasons": {
         "key-unavailable": "Le stockage sécurisé n'est pas encore prêt. Déverrouille le téléphone, puis réessaie.",
@@ -458,6 +459,10 @@
         "migration-failed": "La mise à jour de tes données a échoué. Elles sont intactes. Réessaie.",
         "reset-failed": "L'effacement n'a pas abouti. Réessaie.",
         "storage-failed": "flust n'a pas pu lire tes données. Elles sont intactes. Réessaie."
+      },
+      "restart": {
+        "key-unavailable": "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.",
+        "storage-unavailable": "flust n'a toujours pas pu accéder à son stockage. Vérifie qu'il reste de la place, redémarre le téléphone, puis réessaie."
       }
     },
     "reset": {
@@ -468,6 +473,7 @@
         "journey-corrupted": "Les dates de ton parcours sont incohérentes. Ta série ne peut pas être calculée, et réessayer n'y changera rien."
       },
       "noRecovery": "Il n'en existe aucune autre copie. Personne ne peut récupérer tes données.",
+      "newUnopened": "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.",
       "startOver": "Effacer et recommencer",
       "retry": "Réessayer",
       "confirm": {
@@ -1102,6 +1108,8 @@
       "stopped": "flust n'a pas pu démarrer deux fois de suite. Tes données n'ont pas été touchées.",
       "eraseUnfinished": "L'effacement n'a pas abouti. Des données sont peut-être encore là.",
       "eraseUnchecked": "flust n'a pas pu vérifier s'il reste un effacement à terminer. Tes données n'ont pas été ouvertes.",
+      "storageUnopened": "flust n'a pas pu ouvrir son stockage, même en réessayant.",
+      "dataMayRemain": "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.",
       "open": "Ouvrir le mode sans échec",
       "retry": "Réessayer",
       "report": "Voir le rapport d'erreurs",
