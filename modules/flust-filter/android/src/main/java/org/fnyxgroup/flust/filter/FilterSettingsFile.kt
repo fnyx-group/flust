@@ -5,10 +5,12 @@ import java.io.FileOutputStream
 import javax.crypto.AEADBadTagException
 
 // How the settings file is sealed, with AES-GCM: the Android Keystore in the app
-// (FilterConfigStore), a key of the JDK in the tests.
+// (KeystoreSeal), a key of the JDK in the tests. Both throw when the key cannot be used.
 interface SettingsSeal {
   fun seal(plain: ByteArray): ByteArray
 
+  // Throws KeyMissingException when there is no key any more, and AEADBadTagException when the file is
+  // damaged or another key sealed it.
   fun open(sealed: ByteArray): ByteArray
 }
 
@@ -51,7 +53,7 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
   @Volatile var turnedOff = false
     private set
 
-  // It could not be saved: every read says off meanwhile, and saves it once the file can be read.
+  // It could not be saved: every read of the file says off meanwhile, and tries to save it.
   private var unsavedOff = false
 
   fun read(): ConfigRead = synchronized(lock) { readLocked() }
@@ -72,7 +74,7 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
     next
   }
 
-  // The filter is turned off and its settings cannot say so. Under the lock, so that no read saves
+  // The filter is turned off and its file cannot say so. Under the lock, so that no read saves
   // an off whose stop throws.
   fun stopUnsaved(stop: () -> Unit) = synchronized(lock) {
     stop()
@@ -111,10 +113,9 @@ class FilterSettingsFile(private val file: File, private val seal: SettingsSeal)
       val config = FilterConfig.decode(String(seal.open(sealed), Charsets.UTF_8))
       cached = config
       ConfigRead(config, failed = false)
-    } catch (damaged: AEADBadTagException) {
-      ConfigRead(FilterConfig(), failed = true, lost = true)
     } catch (error: Exception) {
-      ConfigRead(FilterConfig(), failed = true)
+      val lost = error is AEADBadTagException || error is KeyMissingException
+      ConfigRead(FilterConfig(), failed = true, lost = lost)
     }
   }
 
@@ -205,15 +206,16 @@ fun FilterSettingsFile.askToTurnOn(youtube: YouTubeLevel?, notification: Notific
   }
 }
 
-// After the delay too: a tunnel that runs without its settings is stopped even if nothing can be
-// saved, or it could never be turned off. The file may still say on, so the off is remembered:
-// otherwise the restart jobs would undo it as soon as they can read. False when nothing was turned
-// off.
+// After the delay too: a tunnel that runs is stopped even when nothing can be saved, as with settings
+// that cannot be read or a key that no longer seals, or it could never be turned off. The file may
+// still say on, so the off is remembered: otherwise the restart jobs would undo it. It is saved at the
+// first write that works. With no tunnel, false when the settings cannot be read, and any other error
+// goes up. With one, only a stop that throws twice does.
 fun FilterSettingsFile.askToTurnOff(running: Boolean, stop: () -> Unit): Boolean {
   try {
     if (turnOffAndStop(stop) != null) return true
   } catch (error: Exception) {
-    if (!running || !read().failed) throw error
+    if (!running) throw error
   }
   if (running) stopUnsaved(stop)
   return running

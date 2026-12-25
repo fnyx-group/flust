@@ -402,12 +402,38 @@ class FilterSettingsFileTest {
         throw IllegalStateException()
       }
     }
-    assertEquals(1, stops)
+    // Asked again without its settings, which stay as they were.
+    assertEquals(2, stops)
+    assertFalse(settings.turnedOff)
     assertTrue(settings.read().config.enabled)
+    assertEquals(strict, FilterSettingsFile(file, seal).read().config)
 
     assertTrue(settings.askToTurnOff(running = true) { stops += 1 })
-    assertEquals(2, stops)
+    assertEquals(3, stops)
     assertFalse(settings.read().config.enabled)
+  }
+
+  // The settings are in memory and nothing can be written any more: the person waited, confirmed, and
+  // was told each time that the filter could not be turned off.
+  @Test
+  fun turnsOffAFilterWhoseSettingsCanBeReadButNotSaved() {
+    val settings = stored(strict)
+    settings.read()
+    seal.readOnly = true
+    assertThrows(IllegalStateException::class.java) { settings.askToTurnOff(running = false) {} }
+    assertTrue(settings.read().config.enabled)
+
+    var stops = 0
+    assertTrue(settings.askToTurnOff(running = true) { stops += 1 })
+    assertEquals(1, stops)
+    assertEquals(RestartDecision.OFF, decide(settings))
+    assertEquals(KnownSettings(enabled = false, youtubeStrict = true), settings.read().known(strict, settings.turnedOff))
+    // Remembered only: another process still reads on.
+    assertEquals(strict, FilterSettingsFile(file, seal).read().config)
+
+    seal.readOnly = false
+    assertEquals(RestartDecision.OFF, decide(settings))
+    assertEquals(strict.copy(enabled = false), FilterSettingsFile(file, seal).read().config)
   }
 
   @Test
