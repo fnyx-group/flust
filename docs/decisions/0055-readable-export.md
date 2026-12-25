@@ -34,3 +34,7 @@ Until then, iOS had no "save as" dialog, so the export showed on Android only.
 - The "open" dialog of the restore reads the chosen file in place, through the access granted to that file only, and makes no copy.
 - The bytes of the export the module receives are its own copy, cleared however the call ends, as on Android. The copy read back for the comparison is the module's own too: it is read into a buffer made at its full size at once, so that it never moves, and cleared.
 - The Swift code is compiled by the `ios-build` job of the native builds. No iPhone has run it yet: the [manual checklist](../development/manual-checklist.md#ios) has the steps.
+
+## Update, 2026-12-25: the dialogs close with the lock on iOS
+
+When flust locks, it closes the dialog left open on iOS. The save then ends as one whose dialog left without a word: the temporary copy is deleted ten seconds later, or about thirty if UIKit is slow to close the dialog, and the screen says that the export could not be checked, since the person may have saved it just before ([0023](0023-app-lock.md#update-2026-12-25-the-file-dialogs-of-ios-close-with-the-lock)).

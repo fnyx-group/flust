@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { fileDialogs } from '@/data/native/file-dialogs';
@@ -9,6 +9,7 @@ import { confirmOwner } from '@/features/backup/backup-flow';
 import { makeExport, type ExportOutcome } from '@/features/export/export-flow';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
+import { useAnnounceNotice } from '@/features/lock/use-announce-notice';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
@@ -55,6 +56,8 @@ export function ExportScreen() {
   const mounted = useRef(false);
   // Going back while the file is written would hide how it ends.
   usePreventRemove(saving);
+  // The live region reads the notice on Android only.
+  useAnnounceNotice(notice === null ? null : t(NOTICES[notice]));
 
   useEffect(() => {
     mounted.current = true;
@@ -78,19 +81,13 @@ export function ExportScreen() {
     if (!saveOnDismiss.current || !mounted.current) return;
     saveOnDismiss.current = false;
     setSaving(false);
-    say('failed');
+    setNotice('failed');
   }
 
   // Each confirmation has its own wait for its sheet: an older one never ends a newer one.
   function stopSheetTimer() {
     if (sheetTimer.current !== null) clearTimeout(sheetTimer.current);
     sheetTimer.current = null;
-  }
-
-  // The live region reads the notice on Android only: iOS announces it.
-  function say(next: Exclude<Notice, null>) {
-    setNotice(next);
-    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(t(NOTICES[next]));
   }
 
   async function save() {
@@ -114,14 +111,14 @@ export function ExportScreen() {
         read: () => storage.backup.read(Date.now()),
         document: { t, language: i18n.resolvedLanguage ?? i18n.language, offsetAt: deviceOffsetAt },
         saveAs: (name, file) =>
-          lock.withSystemScreen(() => fileDialogs.saveAs(name, file, 'export')),
+          lock.withFileDialog(() => fileDialogs.saveAs(name, file, 'export'), { saved: false }),
         fileName: () => exportFileName(new Date()),
       });
       if (!mounted.current) return;
       if (outcome.kind === 'saved') setSaved({ fileName: outcome.fileName });
-      else if (outcome.kind !== 'cancelled') say(outcome.kind);
+      else if (outcome.kind !== 'cancelled') setNotice(outcome.kind);
     } catch {
-      if (mounted.current) say('failed');
+      if (mounted.current) setNotice('failed');
     } finally {
       started.current = false;
       if (mounted.current) setSaving(false);
@@ -184,6 +181,7 @@ export function ExportScreen() {
           if (Platform.OS === 'ios') {
             saveOnDismiss.current = true;
             setSaving(true);
+            setNotice(null);
             // Should the sheet never say it is gone, the screen says the export failed rather than
             // show the dialog over a sheet still there: the person can try again.
             stopSheetTimer();
