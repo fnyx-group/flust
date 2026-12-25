@@ -78,21 +78,31 @@ export function requestLine(t: TFunction, pending: PendingRequest): string | nul
   return null;
 }
 
-// Why a request did not go through. The iPhone's filter is said to be still on only while it reads
-// as on, which it may do, or no longer do, after the request ended. Nothing to add to a state that
-// says that the filter is off, or that flust cannot confirm it.
+// 'notOff': the same failure as 'failed', with nothing said of what stays on.
+export type ShownFailure = RequestFailure | 'notOff.filter' | 'notOff.youtube';
+
+// What the screen says when a request did not go through. The filter, or Strict YouTube, is said to
+// be still on only while it reads as on, which it may do, or no longer do, after the request ended.
+// Otherwise Android says only that it could not be turned off, and the iPhone that it cannot confirm
+// that it is off. Nothing to add to a state that says that it is off, or that flust cannot confirm
+// it.
 export function shownFailure(
-  failure: RequestFailure | null,
+  failure: RequestFailure,
   status: AppFilterStatus,
-): RequestFailure | null {
-  if (vpnStatus(status) !== null) return failure;
-  if (failure !== 'failed.filter' && failure !== 'unconfirmed') return failure;
+): ShownFailure | null {
+  if (failure === 'saveFailed') return failure;
   const { state } = filterView(status);
   if (state === 'off' || state === 'unconfirmed-off') return null;
-  return state === 'on' ? 'failed.filter' : 'unconfirmed';
+  const vpn = vpnStatus(status);
+  if (vpn === null) return state === 'on' ? 'failed.filter' : 'unconfirmed';
+  if (failure === 'failed.youtube') {
+    if (!vpn.youtubeStrict) return null;
+    return state === 'on' ? failure : 'notOff.youtube';
+  }
+  return state === 'on' ? failure : 'notOff.filter';
 }
 
-export function requestFailureText(t: TFunction, failure: RequestFailure): string {
+export function requestFailureText(t: TFunction, failure: ShownFailure): string {
   return failure === 'unconfirmed'
     ? t('filter.status.unconfirmed-off')
     : t(`filter.request.${failure}`);

@@ -9,6 +9,9 @@ import { FILTER_WAIT_MS } from '@/domain/filter-request';
 import type { ScreenTimeState } from '@/domain/screen-time';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
+import { SEEN_MS } from '@/features/filter/use-last-failure';
+import type { DeviceSecurity } from '@/features/lock/local-auth';
+import { UNANSWERED_MS } from '@/features/lock/unanswered';
 import { createEraseSteps, STEP_LIMIT_MS, type EraseSteps } from '@/lib/erase-steps';
 
 import { journeyOf, unwrap } from './arbitraries';
@@ -28,6 +31,8 @@ const mockApp: {
   steps: EraseSteps;
   service: StorageService | null;
   backup: Uint8Array | null;
+  tapReminder: (route: '/' | '/check-in') => void;
+  security: DeviceSecurity;
 } = {
   module: null,
   elapsed: 3_600_000,
@@ -35,6 +40,8 @@ const mockApp: {
   steps: createEraseSteps(),
   service: null,
   backup: null,
+  tapReminder: () => undefined,
+  security: { kind: 'none' },
 };
 type MockStorageArgument = Parameters<StorageService['commitRestore']>[0];
 
@@ -84,7 +91,10 @@ jest.mock('@/features/reminders/notifier', () => ({
     replace: async () => undefined,
     clearDelivered: async () => undefined,
     takeLaunchTap: async () => null,
-    onTap: () => () => undefined,
+    onTap: (listener: (typeof mockApp)['tapReminder']) => {
+      mockApp.tapReminder = listener;
+      return () => undefined;
+    },
   },
 }));
 jest.mock('@/data/native/backup-native', () => ({
@@ -95,8 +105,8 @@ jest.mock('@/features/shared/flust-privacy', () => ({
   flustPrivacy: { elapsedMs: () => mockApp.elapsed },
 }));
 jest.mock('@/features/lock/local-auth', () => ({
-  authenticate: jest.fn(),
-  deviceSecurity: async () => ({ kind: 'none' }),
+  authenticateHoweverLate: async () => 'success',
+  deviceSecurity: async () => mockApp.security,
 }));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
@@ -209,7 +219,9 @@ async function relaunch(phone: Phone, settlesAfter: number | 'never', url: Href)
   await launch(phone, url);
 }
 
-const comeBack = () => act(async () => listeners.forEach((listener) => listener('active')));
+const become = (state: string) =>
+  act(async () => [...listeners].forEach((listener) => listener(state)));
+const comeBack = () => become('active');
 const theSwitch = () => screen.getByRole('switch', { name: 'Filter' });
 const filterRow = () => screen.getByRole('button', { name: /^Filter, / });
 const chip = () => screen.queryByRole('button', { name: /^Filter (inactive|to check)$/ });
@@ -246,6 +258,7 @@ async function expectTheWait(phone: Phone) {
 
 beforeEach(() => {
   running = false;
+  mockApp.security = { kind: 'none' };
   jest.useFakeTimers({ now: NOW });
   jest.replaceProperty(Platform, 'OS', 'ios');
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
@@ -361,6 +374,148 @@ describe("the system's dialog", () => {
     expect(phone.policy).toBe('none');
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+// A tap on a reminder opens another screen over the filter's, which stays mounted under it.
+describe('a request that fails while another screen covers the filter', () => {
+  const OFFLINE = /Check the connection/;
+  const alerts = () => screen.queryAllByRole('alert');
+
+  // The filter screen, with a request that Apple has not answered.
+  async function asking(prepare: (phone: Phone) => Promise<unknown> = async () => undefined) {
+    const phone = await newPhone();
+    await prepare(phone);
+    await launch(phone, '/settings');
+    if (mockApp.security.kind !== 'none') await press('Enter passcode');
+    await act(async () => router.push('/filter'));
+    await pass(0);
+    const announced = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockImplementation(() => undefined)
+      .mockClear();
+    const answer = hold(phone, 'requestAuthorization');
+    await turnOnFromTheSwitch();
+    const allow = async () => {
+      answer();
+      await pass(0);
+    };
+    const fail = async () => {
+      phone.broken = { requestAuthorization: 'offline' };
+      await allow();
+    };
+    const said = () => announced.mock.calls.map(([text]) => text).filter((text) => text !== ASKED);
+    return { allow, fail, said };
+  }
+
+  async function failUnder(route: '/' | '/check-in') {
+    const { fail, said } = await asking();
+    await act(async () => mockApp.tapReminder(route));
+    await pass(0);
+    expect(screen).toHavePathname(route);
+    await fail();
+    await pass(SEEN_MS);
+    expect(alerts()).toHaveLength(0);
+    expect(said()).toEqual([]);
+    return { said };
+  }
+
+  const backTo = async (route: string) => {
+    await act(async () => router.back());
+    await pass(0);
+    expect(screen).toHavePathname(route);
+  };
+
+  it('says it once, on the filter screen opened next, and not on the one covered', async () => {
+    const { said } = await failUnder('/');
+    await act(async () => router.push('/filter'));
+    await pass(SEEN_MS);
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toHaveTextContent(OFFLINE);
+    expect(said()).toEqual([expect.stringMatching(OFFLINE)]);
+
+    await backTo('/');
+    await backTo('/filter');
+    expect(alerts()).toHaveLength(0);
+    expect(said()).toHaveLength(1);
+  });
+
+  it('says it once when the covered screen is back in front, until it is covered again', async () => {
+    const { said } = await failUnder('/check-in');
+    await backTo('/filter');
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toHaveTextContent(OFFLINE);
+    await pass(MS_PER_MINUTE);
+    expect(said()).toEqual([expect.stringMatching(OFFLINE)]);
+
+    await press('List licenses');
+    await backTo('/filter');
+    expect(alerts()).toHaveLength(0);
+    expect(said()).toHaveLength(1);
+  });
+
+  it('still says it when the covered screen is gone without having shown it', async () => {
+    const { said } = await failUnder('/check-in');
+    await act(async () => router.dismissTo('/'));
+    await pass(0);
+    await act(async () => router.push('/filter'));
+    await pass(SEEN_MS);
+    expect(alerts()).toHaveLength(1);
+    expect(said()).toEqual([expect.stringMatching(OFFLINE)]);
+  });
+
+  async function saidOnTheWayBack(said: () => string[]) {
+    await pass(SEEN_MS);
+    expect(screen).toHavePathname('/check-in');
+    expect(alerts()).toHaveLength(0);
+    expect(said()).toEqual([]);
+    await backTo('/filter');
+    await pass(SEEN_MS);
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toHaveTextContent(OFFLINE);
+    expect(said()).toEqual([expect.stringMatching(OFFLINE)]);
+  }
+
+  // The filter screen is still the focused one when the failure comes, with nobody to see it.
+  it('still says it when it came in the background, before a reminder is tapped', async () => {
+    const { fail, said } = await asking();
+    await become('background');
+    await fail();
+    await pass(MS_PER_MINUTE);
+    await comeBack();
+    await act(async () => mockApp.tapReminder('/check-in'));
+    await saidOnTheWayBack(said);
+  });
+
+  it('still says it when it came under the lock, before a reminder is tapped', async () => {
+    mockApp.security = { kind: 'passcode' };
+    const { fail, said } = await asking((phone) =>
+      withStorage(phone, (open) => open.lock.saveSettings({ enabled: true, delay: 0 })),
+    );
+    // The request no longer counts as a system screen, which would hold the lock back.
+    await pass(UNANSWERED_MS);
+    await become('background');
+    await pass(0);
+    await comeBack();
+    await pass(0);
+    expect(screen.getByText('Enter passcode')).toBeOnTheScreen();
+    await fail();
+    await pass(MS_PER_MINUTE);
+    await act(async () => mockApp.tapReminder('/check-in'));
+    expect(screen).toHavePathname('/filter');
+    await fireEvent.press(screen.getByText('Enter passcode'));
+    await saidOnTheWayBack(said);
+  });
+
+  it('reads a success only once the covered screen is back in front', async () => {
+    const { said, allow } = await asking();
+    await act(async () => mockApp.tapReminder('/check-in'));
+    await allow();
+    await pass(CERTAIN_MS);
+    expect(said()).toEqual([]);
+    await backTo('/filter');
+    expect(said()).toEqual(['The filter is on.']);
+    expect(alerts()).toHaveLength(0);
   });
 });
 
@@ -537,6 +692,29 @@ describe('erasing everything', () => {
     await pass(ASKING_SHOWN_MS);
     expect(phone.policy).toBe('none');
     expect(screen.queryByText(ASKED)).toBeNull();
+  });
+
+  it('leaves nothing of a failure that no screen has shown yet', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/settings');
+    await act(async () => router.push('/filter'));
+    await pass(0);
+    const answer = hold(phone, 'requestAuthorization');
+    await turnOnFromTheSwitch();
+    await act(async () => router.back());
+    await pass(0);
+    phone.broken = { requestAuthorization: 'offline' };
+    answer();
+    await pass(0);
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    await act(async () => router.push('/erase'));
+    await pass(0);
+    await erase();
+    await press('Start');
+    for (let step = 0; step < 3; step += 1) await press('Continue');
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeEnabled();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   // The onboarding is not what these journeys are about: a new journey is there at the next launch.

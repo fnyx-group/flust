@@ -34,7 +34,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const { t } = useTranslation();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { status, refresh } = useFilterStatus();
-  const enabling = useEnableFilter(refresh);
+  const enabling = useEnableFilter(status, refresh);
   const on = isTurnedOn(status);
   const { disclosure, onboarding } = filterOffer();
   const { state } = filterView(status);

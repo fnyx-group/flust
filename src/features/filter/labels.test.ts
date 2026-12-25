@@ -51,6 +51,38 @@ describe('the filter labels', () => {
     expect(requestFailureText(english, 'failed.filter')).toMatch(/It stays on/);
   });
 
+  it('say on Android that something could not be turned off, and stays on only while it reads so', () => {
+    const on = {
+      available: true,
+      consent: true,
+      running: true,
+      enabled: true,
+      youtubeStrict: true,
+      stopReason: null,
+      strictPrivateDns: false,
+      otherVpn: false,
+      alwaysOn: null,
+      pausedIfUnused: null,
+    } as const;
+    for (const failure of ['failed.filter', 'failed.youtube'] as const) {
+      expect(shownFailure(failure, on)).toBe(failure);
+      expect(shownFailure(failure, { ...on, enabled: false, running: false })).toBeNull();
+    }
+    const inactive = { ...on, strictPrivateDns: true };
+    expect(shownFailure('failed.filter', inactive)).toBe('notOff.filter');
+    expect(shownFailure('failed.youtube', inactive)).toBe('notOff.youtube');
+    expect(requestFailureText(french, 'notOff.filter')).toBe(
+      "Le filtre n'a pas pu être désactivé.",
+    );
+    expect(requestFailureText(french, 'notOff.youtube')).toBe(
+      "YouTube strict n'a pas pu être désactivé.",
+    );
+    expect(shownFailure('failed.youtube', { ...inactive, youtubeStrict: false })).toBeNull();
+    expect(shownFailure('failed.filter', { ...on, youtubeStrict: false })).toBe('failed.filter');
+    expect(shownFailure('failed.youtube', { ...on, youtubeStrict: false })).toBeNull();
+    expect(shownFailure('saveFailed', { ...on, strictPrivateDns: true })).toBe('saveFailed');
+  });
+
   it('show no value while the state is not known', () => {
     expect(filterValue(english, { state: 'checking' })).toBeUndefined();
     expect(filterValue(english, { state: 'unknown' })).toBeUndefined();

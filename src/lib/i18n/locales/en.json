@@ -1227,6 +1227,10 @@
       "failed": {
         "filter": "The filter could not be turned off. It stays on.",
         "youtube": "Strict YouTube could not be turned off. It stays on."
+      },
+      "notOff": {
+        "filter": "The filter could not be turned off.",
+        "youtube": "Strict YouTube could not be turned off."
       }
     },
     "disclosure": {
