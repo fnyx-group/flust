@@ -8,7 +8,7 @@ flust helps people quit pornography. Its data reveals intimate behavior: exposur
 - Videos of the video journal, if it is built: the person's face and voice, and what they say.
 - Streak and lapse history, with where, when and in what context each lapse happened.
 - Emergency screen visits: when they started and ended, and how.
-- Blocking configuration (whether the filter and Strict YouTube are on), from the content filter of V0.2. On Android it lives outside the database, encrypted under its own key, so the filter can start at boot. On iOS, from 1.0, what is wanted lives in the encrypted database and the active policy in Apple's Managed Settings store. A pending request to weaken the filter lives in the encrypted database ([0040](../decisions/0040-filter-delay.md)).
+- Blocking configuration (whether the filter and Strict YouTube are on), from the content filter of V0.2. On Android it lives outside the database, encrypted under its own key, so the filter can start at boot. On iOS, what is wanted lives in the encrypted database and the active policy in Apple's Managed Settings store. A pending request to weaken the filter lives in the encrypted database ([0040](../decisions/0040-filter-delay.md)).
 - The DNS lookups that pass through the Android filter, which reveal the sites visited. They are neither logged nor cached.
 - The error report: no user content, but the times of errors show when the app was used.
 
