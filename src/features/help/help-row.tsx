@@ -85,7 +85,7 @@ function ActionIcon({ action }: { action: HelpAction }) {
   const Icon = action === 'call' ? PhoneIcon : MessageIcon;
   return (
     <View style={styles.action}>
-      <Icon color={colors.teal} size={22} />
+      <Icon color={colors.calm} size={22} />
     </View>
   );
 }
@@ -151,7 +151,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     borderRadius: sizes.callButton / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tint(colors.teal, tints.chip),
+    backgroundColor: tint(colors.calm, tints.chip),
   },
   otherLabel: {
     ...typography.row,

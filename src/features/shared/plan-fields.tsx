@@ -60,7 +60,7 @@ export function PlanFields({
   return (
     <>
       <View style={styles.field}>
-        <SectionLabel color={colors.gold}>{t('onboarding.plan.if')}</SectionLabel>
+        <SectionLabel color={colors.moment}>{t('onboarding.plan.if')}</SectionLabel>
         <RowGroup>
           <NavRow
             label={planCondition(t, plan.trigger)}
@@ -73,7 +73,7 @@ export function PlanFields({
         </RowGroup>
       </View>
       <View style={styles.field}>
-        <SectionLabel color={colors.teal}>{t('onboarding.plan.then')}</SectionLabel>
+        <SectionLabel color={colors.calm}>{t('onboarding.plan.then')}</SectionLabel>
         <RadioGroup
           accessibilityLabel={t('onboarding.plan.then')}
           options={ACTION_IDS.map((id) => ({ key: id, label: actionLabel(t, id) }))}

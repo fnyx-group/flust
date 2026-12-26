@@ -168,7 +168,7 @@ export function RemindersScreen() {
         <RowGroup>
           <SwitchRow
             title={t('reminders.checkIn.title')}
-            icon={{ icon: PencilIcon, color: colors.gold }}
+            icon={{ icon: PencilIcon, color: colors.moment }}
             accessory={settings.checkIn.on && timeChip('checkIn')}
             value={settings.checkIn.on}
             onChange={(on) =>
@@ -195,7 +195,7 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.riskHours.title')}
             subtitle={t('reminders.riskHours.subtitle')}
-            icon={{ icon: ClockIcon, color: colors.teal }}
+            icon={{ icon: ClockIcon, color: colors.calm }}
             value={settings.riskHours}
             disabled={!timedMoments && !settings.riskHours}
             onChange={(on) => void toggle((value) => ({ ...settings, riskHours: value }), on)}
@@ -203,7 +203,7 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.ranks.title')}
             subtitle={t('reminders.ranks.subtitle')}
-            icon={{ icon: RanksIcon, color: colors.gold }}
+            icon={{ icon: RanksIcon, color: colors.moment }}
             value={settings.ranks}
             onChange={(on) => void toggle((value) => ({ ...settings, ranks: value }), on)}
           />

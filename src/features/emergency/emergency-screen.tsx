@@ -123,7 +123,7 @@ export function EmergencyScreen() {
             />
             <NavRow
               label={t('emergency.darkThoughts')}
-              icon={{ icon: HeartIcon, color: colors.teal }}
+              icon={{ icon: HeartIcon, color: colors.calm }}
               accessibilityHint={t('emergency.darkThoughtsHint')}
               onPress={() => whenFocused(() => openHelp(router))}
             />

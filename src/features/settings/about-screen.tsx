@@ -54,8 +54,8 @@ export function AboutScreen() {
           </View>
         </View>
         <View style={styles.facts}>
-          <Fact icon={LockIcon} color={colors.teal} text={t('about.privacy')} />
-          <Fact icon={CodeIcon} color={colors.gold} text={t('about.license')} />
+          <Fact icon={LockIcon} color={colors.calm} text={t('about.privacy')} />
+          <Fact icon={CodeIcon} color={colors.moment} text={t('about.license')} />
         </View>
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('app.name')}</SectionLabel>
@@ -92,14 +92,14 @@ export function AboutScreen() {
           />
           <NavRow
             label={t('about.associationLink')}
-            icon={{ icon: HeartIcon, color: colors.teal }}
+            icon={{ icon: HeartIcon, color: colors.calm }}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(ASSOCIATION_URL) })}
             onPress={() => open(ASSOCIATION_URL)}
           />
           <NavRow
             label={t('about.support')}
-            icon={{ icon: MessageIcon, color: colors.gold }}
+            icon={{ icon: MessageIcon, color: colors.moment }}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(SUPPORT_URL) })}
             onPress={() => open(SUPPORT_URL)}

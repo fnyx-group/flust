@@ -30,7 +30,7 @@ export function CheckInLine() {
       onPress={() => router.push('/check-in')}
       style={({ pressed }) => [styles.line, pressed && styles.pressed]}
     >
-      <PencilIcon color={colors.gold} size={sizes.icon} />
+      <PencilIcon color={colors.moment} size={sizes.icon} />
       <Text style={styles.text}>{done ? t('home.checkIn.done') : t('home.checkIn.todo')}</Text>
     </Pressable>
   );

@@ -1,4 +1,5 @@
-import { languageLabel, planCountLabel } from '@/features/settings/labels';
+import { themePreferences } from '@/features/appearance/theme-preference';
+import { languageLabel, planCountLabel, themeLabel } from '@/features/settings/labels';
 import { createI18n } from '@/lib/i18n';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -12,6 +13,14 @@ describe('languageLabel', () => {
     expect(languageLabel(english, 'device')).toBe('Device language');
     expect(languageLabel(english, 'fr')).toBe('Français');
     expect(languageLabel(french, 'en')).toBe('English');
+  });
+});
+
+describe('themeLabel', () => {
+  it('names each choice', () => {
+    const labels = (t: typeof english) => themePreferences.map((choice) => themeLabel(t, choice));
+    expect(labels(french)).toEqual(['Comme le téléphone', 'Clair', 'Sombre']);
+    expect(labels(english)).toEqual(['Same as phone', 'Light', 'Dark']);
   });
 });
 

@@ -136,7 +136,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     height: sizes.breathingRing,
     borderRadius: sizes.breathingRing / 2,
     borderWidth: sizes.breathingStroke,
-    borderColor: tint(colors.teal, tints.border),
+    borderColor: tint(colors.calm, tints.ring),
   },
   circle: {
     width: sizes.breathingCircle,
@@ -145,16 +145,16 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     padding: spacing.s,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.teal,
+    backgroundColor: colors.calm,
   },
   phase: {
     ...typography.breathingPhase,
     textAlign: 'center',
-    color: colors.onAccent,
+    color: colors.onCalm,
   },
   count: {
     ...typography.breathingCount,
-    color: colors.onAccent,
+    color: colors.onCalm,
   },
   rhythm: {
     ...typography.body,

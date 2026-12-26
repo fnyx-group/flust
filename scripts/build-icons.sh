@@ -46,4 +46,6 @@ draw 384 flust_icone-app_carree.svg images/icon.png 1024x1024 -alpha off -define
 layer flust_symbole_noir.svg images/android-icon-foreground.png
 layer flust_symbole_blanc.svg images/android-icon-monochrome.png
 draw 384 flust_icone-app_arrondie.svg brand/flust-app-icon.png 1024x1024
+# The splash of iOS, with a light word for the dark theme and a dark word for the light one.
 draw 1152 flust-lockup.svg brand/flust-lockup.png 1200x
+draw 1152 flust-lockup-light.svg brand/flust-lockup-light.png 1200x

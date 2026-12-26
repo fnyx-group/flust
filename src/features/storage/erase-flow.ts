@@ -10,9 +10,9 @@ export type Erased = 'erased' | 'filter-left';
 export type EraseStep = 'erasing' | 'erase-failed' | Erased;
 
 type EraseFlowDeps = Pick<StorageService, 'reset'> & {
-  // The stored language is erased with the rest, so the app goes back to the device language,
+  // The stored language and theme are erased with the rest, so the app goes back to the phone's,
   // which the next launch would choose too.
-  applyDeviceLanguage: () => Promise<void>;
+  applyPhoneChoices: () => Promise<void>;
   // Planned reminders live outside storage, with the system, so they are cancelled on their own.
   // Planning is paused first and waits for a plan being made, so none lands after the erase.
   pauseReminders: () => Promise<() => void>;
@@ -94,8 +94,8 @@ export function createEraseFlow(deps: EraseFlowDeps) {
       const end = await eraseSteps(storage, pausing);
       if (end !== 'erase-failed') {
         // Everything is gone by now: a language that cannot be applied stays until the next launch,
-        // which reads the device language anyway.
-        await succeedsInTime(deps.applyDeviceLanguage);
+        // which reads the phone's anyway.
+        await succeedsInTime(deps.applyPhoneChoices);
       }
       deps.show(end);
       return end;

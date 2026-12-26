@@ -31,7 +31,7 @@ export function RiskMomentsStep({
       action={{ label: t('onboarding.continue'), onPress: onContinue }}
     >
       <ChipList
-        color={colors.gold}
+        color={colors.moment}
         items={RISK_MOMENT_IDS.map((id) => ({
           key: id,
           label: riskMomentLabel(t, id),

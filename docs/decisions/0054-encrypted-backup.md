@@ -54,3 +54,7 @@ The backup and its restore come to iOS, in the settings and on the welcome scree
 ## Update, 2026-12-19: the tests on a simulator
 
 The Swift of the backup now also runs as XCTest tests on an iOS simulator, in the `ios-test` job next to `ios-build` ([0063](0063-ios-unit-tests.md)): the tests of Android's `BackupCipherTest.kt`, `BackupVectorsTest.kt` and `Argon2idTest.kt`, the vectors with both keys derived by the reference Argon2id built in the pod, and the file helpers of the save and the restore that need no dialog. `scripts/backup-ios-check.sh` stays, the faster check on the Mac before the build.
+
+## Update 2026-12-26: the theme
+
+The chosen theme joins the settings of a backup, beside the language ([0064](0064-light-and-dark-themes.md)). The format and the version of the schema do not change: settings are rows of the `setting` table, and the snapshot holds them by name. A backup made before has no theme, and flust then follows the phone. An older flust leaves out the theme of a newer backup, as any setting it does not know.

@@ -21,7 +21,7 @@ import { ExternalIcon } from '@/ui/icons/external-icon';
 import { MessageScreen } from '@/ui/message-screen';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { radii, spacing, tint, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
@@ -153,7 +153,7 @@ export function ExportScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.what}>{t('export.what')}</Text>
         <View style={styles.card}>
-          <IconTile icon={ExternalIcon} color={colors.gold} />
+          <IconTile icon={ExternalIcon} color={colors.onCautionSurface} />
           <Text style={styles.warning}>{t('export.warning')}</Text>
         </View>
       </ScrollView>
@@ -197,7 +197,7 @@ export function ExportScreen() {
   );
 }
 
-const useStyles = makeStyles(({ colors, tints }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -212,14 +212,13 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     gap: spacing.l,
     padding: spacing.card,
     borderRadius: radii.cardLarge,
-    borderWidth: 1.5,
-    borderColor: tint(colors.gold, tints.border),
+    backgroundColor: colors.cautionSurface,
   },
   warning: {
     ...typography.paragraph,
     flex: 1,
     fontFamily: typography.quote.fontFamily,
-    color: colors.text,
+    color: colors.onCautionSurface,
   },
   notice: {
     ...typography.body,

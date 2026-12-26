@@ -5,11 +5,13 @@ import { ok, type Result } from '@/domain/result';
 
 export type SettingsStorageError = StorageError;
 
-// The language is stored as written. Storage does not know which languages exist: the feature
-// that applies it validates it, and anything unknown reads as no choice.
+// The language and the theme are stored as written. Storage does not know which ones exist: the
+// feature that applies them validates them, and anything unknown reads as no choice.
 export type SettingsRepository = {
   loadLanguage(): Promise<Result<string | null, SettingsStorageError>>;
   saveLanguage(language: string): Promise<Result<void, SettingsStorageError>>;
+  loadTheme(): Promise<Result<string | null, SettingsStorageError>>;
+  saveTheme(theme: string): Promise<Result<void, SettingsStorageError>>;
   // The local day the low mood card was closed on, or null when it never was or the value
   // cannot be read.
   loadLowMoodDismissedDay(): Promise<Result<number | null, SettingsStorageError>>;
@@ -31,6 +33,8 @@ export function createSettingsRepository(db: Database): SettingsRepository {
   return {
     loadLanguage: () => load(SETTING_KEYS.language),
     saveLanguage: (language) => save(SETTING_KEYS.language, language),
+    loadTheme: () => load(SETTING_KEYS.theme),
+    saveTheme: (theme) => save(SETTING_KEYS.theme, theme),
     async loadLowMoodDismissedDay() {
       const value = await load(SETTING_KEYS.lowMoodDismissedDay);
       return value.ok ? ok(parseDay(value.value)) : value;

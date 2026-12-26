@@ -37,3 +37,7 @@ The boards also drop the separators of the first version: no middle dot (U+00B7)
 - Control borders and the off switch track use `colors.muted`, which reaches 3:1, not `colors.locked`, which stays for the locked emblems alone. The rarity stars and their component are gone.
 - Labels that joined parts with a colon, such as "Série en cours : 12 jours" for screen readers, now use a comma. The French typography test still checks the no-break space before "?", "!" and ";".
 - The countdown no longer changes every second, so it draws less attention while the breathing guide runs.
+
+## Update 2026-12-26: a light and a dark theme
+
+[0064](0064-light-and-dark-themes.md) replaces the values of the tokens and some of their names. `teal` becomes `calm`, `gold` becomes `moment`, `orange` stays the color of circle IV only, and `circleTextColors` is gone since each circle has one color for shapes and text. Primary buttons have their own color. The cards that warn have a surface color in place of a tinted border. The meanings of the colors do not change: a lapse stays neutral, no rank is red, and red stays for destructive actions and emergency numbers.

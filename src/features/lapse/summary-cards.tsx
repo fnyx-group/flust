@@ -67,7 +67,7 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
   );
 }
 
-// The days kept read in teal, never in red: what stays is what matters here.
+// The days kept read in the calm color, never in red: what stays is what matters here.
 function Card({ text, kept = false }: { text: SummaryCardText; kept?: boolean }) {
   const styles = useStyles();
   return (
@@ -103,7 +103,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   kept: {
-    color: colors.teal,
+    color: colors.calm,
   },
   rankCard: {
     flexDirection: 'row',

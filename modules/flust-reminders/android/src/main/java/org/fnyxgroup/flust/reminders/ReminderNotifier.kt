@@ -72,7 +72,7 @@ class ReminderNotifier(private val context: Context) {
     const val EXTRA_ROUTE = "org.fnyxgroup.flust.reminders.ROUTE"
     private const val TAG = "flust-reminder"
 
-    // The accent of the design system, #7B6BFF.
-    private const val ACCENT = 0xFF7B6BFF.toInt()
+    // The violet of the mark, which reads on the light and dark notification shades.
+    private const val ACCENT = 0xFFA38BFF.toInt()
   }
 }

@@ -96,7 +96,7 @@ const useStyles = makeStyles(({ colors }) => ({
     height: sizes.radio,
     borderRadius: sizes.radio / 2,
     borderWidth: 2,
-    borderColor: colors.muted,
+    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -6,8 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "flust",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#111116",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "org.fnyxgroup.flust",
       "infoPlist": {
@@ -23,6 +22,7 @@
     "android": {
       "package": "org.fnyxgroup.flust",
       "versionCode": 2,
+      "backgroundColor": "#FAF9F6",
       "adaptiveIcon": {
         "backgroundColor": "#A38BFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -41,9 +41,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111116",
-          "image": "./assets/brand/flust-lockup.png",
+          "backgroundColor": "#FAF9F6",
+          "image": "./assets/brand/flust-lockup-light.png",
           "imageWidth": 243,
+          "dark": {
+            "backgroundColor": "#15141A",
+            "image": "./assets/brand/flust-lockup.png"
+          },
           "android": {
             "image": "./assets/brand/flust-app-icon.png",
             "imageWidth": 96

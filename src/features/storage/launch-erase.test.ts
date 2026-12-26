@@ -145,7 +145,7 @@ function createPhone() {
     const runs = createEraseRuns(eraseSteps);
     const flow = createEraseFlow({
       reset: (storage) => service.reset(storage),
-      applyDeviceLanguage: async () => undefined,
+      applyPhoneChoices: async () => undefined,
       pauseReminders: step('pause reminders', async () => () => undefined),
       clearReminders: step('clear reminders', async () => void (phone.reminders = 0)),
       eraseFilter: step('clear filter', clearFilter),

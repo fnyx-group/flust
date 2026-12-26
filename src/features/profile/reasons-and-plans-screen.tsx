@@ -113,11 +113,11 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
         </Section>
         <Section
           label={t('profile.riskMoments')}
-          color={colors.gold}
+          color={colors.moment}
           notice={noticeFor('save-failed')}
         >
           <ChipList
-            color={colors.gold}
+            color={colors.moment}
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,
               label: riskMomentLabel(t, id),
@@ -126,7 +126,7 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
             onToggle={(id) => void toggleMoment(id)}
           />
         </Section>
-        <Section label={t('profile.plans')} color={colors.teal} notice={noticeFor('plan-limit')}>
+        <Section label={t('profile.plans')} color={colors.calm} notice={noticeFor('plan-limit')}>
           <RowGroup>
             {entries.plans.map(({ id, plan }) => (
               <NavRow

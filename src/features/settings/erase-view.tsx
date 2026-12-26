@@ -11,7 +11,7 @@ import { TrashIcon } from '@/ui/icons/trash-icon';
 import { WaveIcon } from '@/ui/icons/wave-icon';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { radii, spacing, tint, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Erasing cannot be undone, so it takes two steps: this screen says what goes, then a sheet asks
@@ -32,11 +32,11 @@ export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: ()
         <Text style={styles.what}>{t('erase.what')}</Text>
         {erase !== null && <Text style={styles.what}>{t(erase.what)}</Text>}
         <View style={[styles.card, styles.danger]}>
-          <IconTile icon={TrashIcon} color={colors.danger} />
+          <IconTile icon={TrashIcon} color={colors.onDangerSurface} />
           <Text style={styles.warning}>{t('erase.noRecovery')}</Text>
         </View>
         <View style={[styles.card, styles.calm]}>
-          <IconTile icon={WaveIcon} color={colors.teal} />
+          <IconTile icon={WaveIcon} color={colors.calm} />
           <Text style={styles.hint}>{t('erase.lapseHint')}</Text>
         </View>
       </ScrollView>
@@ -61,7 +61,7 @@ export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: ()
   );
 }
 
-const useStyles = makeStyles(({ colors, tints }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -78,8 +78,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     borderRadius: radii.cardLarge,
   },
   danger: {
-    borderWidth: 1.5,
-    borderColor: tint(colors.danger, tints.border),
+    backgroundColor: colors.dangerSurface,
   },
   calm: {
     alignItems: 'flex-start',
@@ -89,7 +88,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     ...typography.paragraph,
     flex: 1,
     fontFamily: typography.quote.fontFamily,
-    color: colors.text,
+    color: colors.onDangerSurface,
   },
   hint: {
     ...typography.paragraph,

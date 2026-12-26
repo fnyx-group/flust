@@ -21,3 +21,7 @@ The owner chose a new mark for the redesign "Ondes": the same symbol, in black o
 - On Android, the splash shows the whole mark, `assets/brand/flust-app-icon.png`, in place of the violet symbol. It is still 1024 px square and 96 dp wide, and now fills its image. The system's circle is 192 dp wide and the corners of the mark stay 58 dp from its center, so nothing is cut off.
 - iOS keeps the lockup, with the mark in place of the violet symbol. It is 243 points wide instead of 200, so that the name keeps its size.
 - `scripts/build-icons.sh` renders both images from the SVG files of `assets/brand`.
+
+## Update 2026-12-26: a light and a dark splash
+
+The splash follows the phone's theme, with the background of the light or the dark theme and the same image on Android. On iOS, the lockup has a dark word on the light background ([0064](0064-light-and-dark-themes.md)).

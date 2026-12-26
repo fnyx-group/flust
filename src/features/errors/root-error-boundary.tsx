@@ -1,20 +1,27 @@
 import type { ErrorBoundaryProps } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
+import { useThemeName } from '@/features/appearance/theme-choice';
 import { useRecordRenderError } from '@/features/errors/error-fallback';
 import { MessageScreen } from '@/ui/message-screen';
 import { i18n } from '@/lib/i18n';
 import { Button } from '@/ui/button';
+import { ThemeProvider } from '@/ui/theme-context';
 
 // Catches what the screen boundaries cannot: the gates of the root layout. It sits above the
-// providers, so it brings its own translations and reads no storage or session. Trying again
-// mounts the layout again, which counts as a new launch, so a failure that repeats during startup
-// leads to safe mode. See docs/decisions/0028-error-boundaries-and-safe-mode.md.
+// providers, so it brings its own translations and theme, and reads no storage or session. Trying
+// again mounts the layout again, which counts as a new launch, so a failure that repeats during
+// startup leads to safe mode. See docs/decisions/0028-error-boundaries-and-safe-mode.md.
 export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   useRecordRenderError(error, null);
+  const theme = useThemeName();
   return (
     <I18nextProvider i18n={i18n}>
-      <RootFallback onRetry={() => void retry()} />
+      <ThemeProvider name={theme}>
+        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+        <RootFallback onRetry={() => void retry()} />
+      </ThemeProvider>
     </I18nextProvider>
   );
 }

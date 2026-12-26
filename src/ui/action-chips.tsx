@@ -52,7 +52,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: spacing.chipVertical,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.separator,
+    borderColor: colors.outline,
   },
   pressed: {
     opacity: pressedOpacity,

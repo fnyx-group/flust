@@ -103,7 +103,7 @@ export function HelpScreen() {
         </RowGroup>
         {listen.length > 0 && (
           <View style={styles.section}>
-            <SectionLabel color={colors.teal}>{t('help.listen')}</SectionLabel>
+            <SectionLabel color={colors.calm}>{t('help.listen')}</SectionLabel>
             <RowGroup>
               {listen.map((entry) => (
                 <HelpRows

@@ -23,7 +23,7 @@ export function RankUnlockedScreen() {
 
 // A yearly seal shows a lighter screen: the Free soul emblem with the seal mark, without sparks.
 function RankUnlocked({ data }: { data: UnlockScreenData }) {
-  const { circleTextColors } = useTheme();
+  const { circleColors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -42,9 +42,7 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
         <View style={styles.middle}>
           <UnlockReveal rank={rank} seal={data.kind === 'seal'} progress={progress} />
           <Animated.View style={[styles.texts, revealTextStyle(progress)]}>
-            <Text style={[styles.label, { color: circleTextColors[rank.circle] }]}>
-              {text.label}
-            </Text>
+            <Text style={[styles.label, { color: circleColors[rank.circle] }]}>{text.label}</Text>
             <Text accessibilityRole="header" style={styles.name}>
               {text.name}
             </Text>
