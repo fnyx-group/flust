@@ -193,10 +193,12 @@ function pinsAllOf(measured: Measured, windowHeight: number): boolean | null {
 }
 
 const styles = StyleSheet.create({
-  // The same row as the screen titles of the other tabs.
+  // The same row as the screen titles of the other tabs. The circle name or the filter chip goes
+  // under the brand when both no longer fit side by side.
   header: {
     minHeight: sizes.touchTarget,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.m,

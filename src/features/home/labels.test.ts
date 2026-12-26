@@ -5,6 +5,7 @@ import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
 import { counterParts, rankLineText, spokenCounter, spokenQuote } from '@/features/home/labels';
 import { HOME_RING_MIN } from '@/features/home/home-fit';
 import { createI18n } from '@/lib/i18n';
+import { HEADER_MARK } from '@/ui/brand/brand-header';
 import { counterFontSize, sizes, spacing, streakRingSize, typography } from '@/ui/theme';
 import { journeyOf } from '@test/arbitraries';
 
@@ -109,6 +110,36 @@ describe('streak counter width', () => {
     expect(counterFontSize(sizes.streakRing, 'large')).toBe(150);
     expect(counterFontSize(sizes.streakRing, 'medium')).toBe(130);
     expect(counterFontSize(sizes.streakRing, 'small')).toBe(100);
+  });
+});
+
+// Advance widths in em, measured with the bundled fonts: the name flust in Manrope ExtraBold, and a
+// little over the mean of a character of the header's texts in Manrope SemiBold, 0.503 at most.
+const NAME_EM = 2.31;
+const CHARACTER_EM = 0.51;
+
+// The narrowest screen on which the home header must hold on one row at the default text size.
+const NARROW_SCREEN = 360;
+
+describe('home header width', () => {
+  const brand = HEADER_MARK + spacing.s + NAME_EM * typography.brandLockup.fontSize;
+  const room = NARROW_SCREEN - 2 * spacing.screen - brand - spacing.m;
+  const textWidth = (text: string) => text.length * CHARACTER_EM * typography.row.fontSize;
+
+  it.each([
+    ['fr', french],
+    ['en', english],
+  ] as const)('holds the brand and each text beside it on one row in %s', (_, t) => {
+    const names = [
+      t('home.firstDay'),
+      ...([1, 2, 3, 4, 5] as const).map((circle) => t(`ranks.circleNames.${circle}`)),
+    ];
+    const chips = [t('home.filterInactive'), t('home.filterUnconfirmed')];
+    // The shield of the chip, its gap and its padding.
+    const chipExtra = 18 + spacing.s + 2 * spacing.m;
+
+    for (const name of names) expect(textWidth(name)).toBeLessThanOrEqual(room);
+    for (const chip of chips) expect(textWidth(chip) + chipExtra).toBeLessThanOrEqual(room);
   });
 });
 

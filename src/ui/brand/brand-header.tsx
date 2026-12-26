@@ -1,14 +1,18 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { FlustSymbol } from '@/ui/brand/flust-symbol';
+import { AppIcon } from '@/ui/brand/app-icon';
 import { colors, spacing, typography } from '@/ui/theme';
 
+// The width of the mark, which leaves room for the circle name on the same row.
+export const HEADER_MARK = 34;
+
+// The mark beside the name, for the home and the welcome screen.
 export function BrandHeader() {
   const { t } = useTranslation();
   return (
     <View style={styles.container} accessibilityRole="header">
-      <FlustSymbol height={26} />
+      <AppIcon size={HEADER_MARK} />
       <Text style={styles.name}>{t('app.name')}</Text>
     </View>
   );

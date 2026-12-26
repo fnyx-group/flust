@@ -24,7 +24,7 @@
       "package": "org.fnyxgroup.flust",
       "versionCode": 2,
       "adaptiveIcon": {
-        "backgroundColor": "#111116",
+        "backgroundColor": "#A38BFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
@@ -43,9 +43,9 @@
         {
           "backgroundColor": "#111116",
           "image": "./assets/brand/flust-lockup.png",
-          "imageWidth": 200,
+          "imageWidth": 243,
           "android": {
-            "image": "./assets/brand/flust-symbol.png",
+            "image": "./assets/brand/flust-app-icon.png",
             "imageWidth": 96
           }
         }
