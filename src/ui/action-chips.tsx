@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type ActionChip<K extends string> = { key: K; label: string };
 
@@ -13,6 +14,7 @@ type ActionChipsProps<K extends string> = {
 // Chips that each do something rather than select an option, so screen readers announce them as
 // buttons. They scroll sideways on one line, and run to the edges of the screen.
 export function ActionChips<K extends string>({ chips, onPress }: ActionChipsProps<K>) {
+  const styles = useStyles();
   return (
     <ScrollView
       horizontal
@@ -35,7 +37,7 @@ export function ActionChips<K extends string>({ chips, onPress }: ActionChipsPro
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   scroll: {
     marginHorizontal: -spacing.screen,
   },
@@ -59,4 +61,4 @@ const styles = StyleSheet.create({
     ...typography.bodyLarge,
     color: colors.text,
   },
-});
+}));

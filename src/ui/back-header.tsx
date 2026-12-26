@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon } from '@/ui/icons/back-icon';
 import { ScreenTitle } from '@/ui/screen-title';
-import { colors, sizes, spacing } from '@/ui/theme';
+import { sizes, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 type BackHeaderProps = {
   backLabel: string;
@@ -17,6 +18,7 @@ type BackHeaderProps = {
 
 // The back button and any action on one row, the title under them.
 export function BackHeader({ backLabel, onBack, title, disabled, action }: BackHeaderProps) {
+  const { colors } = useTheme();
   return (
     <View style={styles.header}>
       <View style={styles.row}>

@@ -1,10 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/ui/button';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 export function EmptyJournal({ onWrite }: { onWrite: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
@@ -16,7 +18,7 @@ export function EmptyJournal({ onWrite }: { onWrite: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -31,4 +33,4 @@ const styles = StyleSheet.create({
   action: {
     paddingTop: spacing.l,
   },
-});
+}));

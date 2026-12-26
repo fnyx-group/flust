@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 
-import { circleColors, sizes } from '@/ui/theme';
+import { sizes } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 const VIEW_BOX = 16;
 
@@ -17,6 +18,7 @@ const SEAL = [circlePath(8, 6.4, 5.6), circlePath(8, 6.4, 4.05), circlePath(8, 6
 // The mark of a yearly seal, after the Free soul rank name (docs/design/design-system.md).
 // Decorative: the name next to it already says the year.
 export function SealMark({ size = sizes.sealMark }: { size?: number }) {
+  const { circleColors } = useTheme();
   const color = circleColors[5];
   return (
     <Svg

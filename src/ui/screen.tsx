@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/ui/theme';
+import { spacing } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type ScreenProps = {
   children: ReactNode;
@@ -12,6 +13,7 @@ type ScreenProps = {
 };
 
 export function Screen({ children, bottomInset = false, style }: ScreenProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -31,9 +33,9 @@ export function Screen({ children, bottomInset = false, style }: ScreenProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
-});
+}));

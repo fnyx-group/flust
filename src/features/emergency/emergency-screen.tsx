@@ -1,6 +1,6 @@
 import { useNavigation, useRouter, type ImperativeRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Profile } from '@/data/profile-repository';
@@ -25,7 +25,8 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Everything on this screen runs on the time elapsed since it opened, read on each tick of a
 // one-second clock that follows a monotonic time (see createElapsedClock), so a call, the app in
@@ -33,6 +34,8 @@ import { colors, spacing, typography } from '@/ui/theme';
 // plan and the reasons are read in the background and appear when they are ready:
 // nothing here waits on storage.
 export function EmergencyScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const storage = useStorage();
@@ -153,6 +156,7 @@ function isWaveOver(elapsed: number): boolean {
 
 // Shown once the countdown reaches zero, and announced once.
 function WaveOver() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const over = useClock(isWaveOver);
   const text = t('emergency.waveOver');
@@ -169,7 +173,7 @@ function WaveOver() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   scroll: {
     flex: 1,
   },
@@ -198,4 +202,4 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     gap: spacing.xs,
   },
-});
+}));

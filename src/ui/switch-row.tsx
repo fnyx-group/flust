@@ -1,10 +1,11 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { accessoryBeside } from '@/ui/accessory-fit';
 import { IconTile } from '@/ui/icon-tile';
 import type { IconProps } from '@/ui/icons/line-icon';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type SwitchRowProps = {
   title: string;
@@ -37,6 +38,8 @@ export function SwitchRow({
   accessory,
   children,
 }: SwitchRowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const onColor = icon?.color ?? colors.accent;
   const hasAccessory = accessory !== undefined && accessory !== null && accessory !== false;
   const [row, setRow] = useState<number | null>(null);
@@ -138,7 +141,7 @@ function wordsOf(text: string): string[] {
   return [...new Set(text.split(/\s+/).filter((word) => word.length > 0))];
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   row: {
     paddingHorizontal: spacing.rowHorizontal,
     paddingVertical: spacing.rowVertical,
@@ -209,4 +212,4 @@ const styles = StyleSheet.create({
   knobOn: {
     marginLeft: sizes.switchWidth - KNOB - 8,
   },
-});
+}));

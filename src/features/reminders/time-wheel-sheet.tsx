@@ -8,7 +8,8 @@ import { wheelRowLabels } from '@/features/reminders/labels';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { Button } from '@/ui/button';
 import { useOverlaysHidden } from '@/ui/overlays';
-import { backdropOpacity, colors, radii, spacing, typography } from '@/ui/theme';
+import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 import { Wheel } from '@/ui/wheel';
 
 type TimeWheelSheetProps = {
@@ -42,6 +43,7 @@ export function TimeWheelSheet({
   onSave,
   onCancel,
 }: TimeWheelSheetProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
   const reduceMotion = useReduceMotion() !== false;
@@ -113,7 +115,7 @@ export function TimeWheelSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -146,4 +148,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.s,
   },
-});
+}));

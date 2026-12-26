@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { breathingStep, type BreathingPhase } from '@/domain/urge';
@@ -16,7 +8,8 @@ import { sameFields } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
 import { breathingLabel } from '@/features/emergency/labels';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
-import { colors, maxFontScale, sizes, spacing, tint, tintAlpha, typography } from '@/ui/theme';
+import { maxFontScale, sizes, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // The ring around the disk breathes; the disk keeps its size so the text on it always fits. At
 // its smallest the ring still clears the disk.
@@ -62,6 +55,7 @@ function useForegroundCount(): number {
 // re-reads the focused element when its description changes. React Native has no accessibility
 // focus event to do more.
 export function BreathingCircle() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const reduceMotion = useReduceMotion();
   const clock = useTickClock();
@@ -125,7 +119,7 @@ export function BreathingCircle() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, tints }) => ({
   container: {
     alignItems: 'center',
     gap: spacing.l,
@@ -142,7 +136,7 @@ const styles = StyleSheet.create({
     height: sizes.breathingRing,
     borderRadius: sizes.breathingRing / 2,
     borderWidth: sizes.breathingStroke,
-    borderColor: tint(colors.teal, tintAlpha.border),
+    borderColor: tint(colors.teal, tints.border),
   },
   circle: {
     width: sizes.breathingCircle,
@@ -167,4 +161,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textSecondary,
   },
-});
+}));

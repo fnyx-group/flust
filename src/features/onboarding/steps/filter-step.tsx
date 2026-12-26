@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Text, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView, isTurnedOn, vpnStatus } from '@/domain/filter-state';
@@ -12,7 +12,8 @@ import type { StepProps } from '@/features/onboarding/step-props';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { Button } from '@/ui/button';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 const CAPTIONS = {
   on: 'onboarding.filter.on',
@@ -31,6 +32,8 @@ type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
 // affirmative action Google Play asks for; "Later" moves on with the filter off. The filter lives
 // in its own module, apart from the onboarding answers, so it is not part of the draft.
 export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { status, refresh } = useFilterStatus();
@@ -113,7 +116,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   section: {
     gap: spacing.m,
   },
@@ -136,4 +139,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.text,
   },
-});
+}));

@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -11,7 +11,8 @@ import { PlusIcon } from '@/ui/icons/plus-icon';
 import { Screen } from '@/ui/screen';
 import { SectionList } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Entry = {
   readonly key: string;
@@ -45,6 +46,8 @@ const LIBRARIES: readonly Entry[] = THIRD_PARTY_LIBRARIES.map((library) => ({
 // the lists, the iPhone filter the names it adds (docs/decisions/0057-ios-content-filter.md).
 // Each row opens its text, since a few hundred texts in full would make a list nobody can scroll.
 export function LicensesScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const goBack = useGoBack('/about');
   const { t } = useTranslation();
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
@@ -86,12 +89,15 @@ export function LicensesScreen() {
 }
 
 function Separator() {
+  const styles = useStyles();
   return <View style={styles.separator} />;
 }
 
 type LicenseRowProps = { entry: Entry; open: boolean; onToggle: (key: string) => void };
 
 const LicenseRow = memo(function LicenseRow({ entry, open, onToggle }: LicenseRowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const details =
     entry.version === null
@@ -123,7 +129,7 @@ const LicenseRow = memo(function LicenseRow({ entry, open, onToggle }: LicenseRo
   );
 });
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     paddingBottom: spacing.xl,
   },
@@ -170,4 +176,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.rowHorizontal,
     paddingBottom: spacing.card,
   },
-});
+}));

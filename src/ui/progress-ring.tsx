@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 type ProgressRingProps = {
   // Between 0 and 1.
@@ -20,10 +20,11 @@ export function ProgressRing({
   fraction,
   size,
   strokeWidth,
-  color = colors.accent,
-  trackColor = colors.separator,
+  color,
+  trackColor,
   children,
 }: ProgressRingProps) {
+  const { colors } = useTheme();
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(1, Math.max(0, fraction));
@@ -39,7 +40,7 @@ export function ProgressRing({
           cx={center}
           cy={center}
           r={radius}
-          stroke={trackColor}
+          stroke={trackColor ?? colors.separator}
           strokeWidth={strokeWidth}
           fill="none"
         />
@@ -49,7 +50,7 @@ export function ProgressRing({
             cx={center}
             cy={center}
             r={radius}
-            stroke={color}
+            stroke={color ?? colors.accent}
             strokeWidth={strokeWidth}
             strokeLinecap="round"
             strokeDasharray={`${circumference} ${circumference}`}

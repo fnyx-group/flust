@@ -1,6 +1,6 @@
 import { useRouter, type ImperativeRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { NoteSummary } from '@/domain/journal';
@@ -19,7 +19,8 @@ import { PencilIcon } from '@/ui/icons/pencil-icon';
 import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 function openNew(router: ImperativeRouter) {
   router.push('/note');
@@ -36,6 +37,8 @@ const CLOCK_ANCHOR = 0;
 // The groups follow a clock rather than the time of the last read, so they move at midnight and
 // when the app comes back to the foreground on another day.
 export function JournalScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const storage = useStorage();
@@ -83,7 +86,7 @@ export function JournalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -116,4 +119,4 @@ const styles = StyleSheet.create({
   footer: {
     paddingTop: spacing.m,
   },
-});
+}));

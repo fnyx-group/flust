@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -14,7 +14,8 @@ import { useClock } from '@/features/clock/clock-context';
 import { circleGroups } from '@/features/ranks/labels';
 import { RankCell } from '@/features/ranks/rank-cell';
 import { romanNumeral } from '@/features/shared/rank-labels';
-import { circleTextColors, colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
 type RankGridProps = {
@@ -31,6 +32,8 @@ const COLUMNS_LARGE_TEXT = 2;
 // re-renders once a day at most. Once every rank is unlocked, the current one, Free soul, carries
 // its yearly seal.
 export function RankGrid({ journey, unlockedRanks, announcedSeal }: RankGridProps) {
+  const { circleTextColors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const total = useClock((now) => totalCleanDays(journey, now));
   const columns = useLargeText() ? COLUMNS_LARGE_TEXT : COLUMNS;
@@ -74,7 +77,7 @@ function chunk(cells: readonly Cell[], size: number): Cell[][] {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   groups: {
     gap: spacing.xl,
   },
@@ -88,6 +91,7 @@ const styles = StyleSheet.create({
   },
   headerText: {
     ...typography.sectionLabel,
+    color: colors.textSecondary,
     fontSize: 16,
   },
   numeral: {
@@ -100,4 +104,4 @@ const styles = StyleSheet.create({
   empty: {
     flex: 1,
   },
-});
+}));

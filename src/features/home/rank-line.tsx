@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -8,7 +8,8 @@ import { useClock } from '@/features/clock/clock-context';
 import { rankLineText } from '@/features/home/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
-import { colors, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type RankLineProps = {
   journey: Journey;
@@ -21,6 +22,7 @@ type RankLineProps = {
 // With a rank, the standing only changes once a day, so ticks in between do not re-render.
 // The parts wrap under each other, still centered, when large text makes the line too long.
 export function RankLine({ journey, unlockedRanks, announcedSeal }: RankLineProps) {
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const standing = useClock(
@@ -52,7 +54,7 @@ export function RankLine({ journey, unlockedRanks, announcedSeal }: RankLineProp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   line: {
     minHeight: sizes.touchTarget,
     flexDirection: 'row',
@@ -78,4 +80,4 @@ const styles = StyleSheet.create({
     ...typography.bodyLarge,
     color: colors.textSecondary,
   },
-});
+}));

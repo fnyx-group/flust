@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  StyleSheet,
   Text,
   View,
   type AccessibilityActionEvent,
@@ -10,7 +9,8 @@ import {
 } from 'react-native';
 
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, maxFontScale, radii, typography, wheelNearOpacity } from '@/ui/theme';
+import { maxFontScale, radii, typography, wheelNearOpacity } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 const ROW_HEIGHT = 44;
 const VISIBLE_ROWS = 5;
@@ -36,6 +36,7 @@ function indexAt(offset: number, rowCount: number): number {
 // A column of rows that snaps to one row, with momentum. The selected row sits in a band in the
 // middle. For assistive technologies it is one adjustable element, moved row by row.
 export function Wheel({ rows, selectedIndex, onChange, label, reduceMotion, width }: WheelProps) {
+  const styles = useStyles();
   const scroll = useRef<ScrollViewInstance>(null);
   const latestOffset = useRef(selectedIndex * ROW_HEIGHT);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -119,7 +120,7 @@ export function Wheel({ rows, selectedIndex, onChange, label, reduceMotion, widt
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   wheel: {
     height: ROW_HEIGHT * VISIBLE_ROWS,
   },
@@ -154,4 +155,4 @@ const styles = StyleSheet.create({
     ...typography.wheelRow,
     color: colors.muted,
   },
-});
+}));

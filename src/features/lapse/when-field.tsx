@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { utcToLocal } from '@/domain/local-time';
@@ -10,7 +10,8 @@ import { Calendar } from '@/features/shared/time-picker/calendar';
 import { formatDateTime } from '@/features/shared/time-picker/format';
 import { TimeSteppers } from '@/features/shared/time-picker/time-steppers';
 import { SegmentedControl } from '@/ui/segmented-control';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type WhenFieldProps = {
   // Null for now.
@@ -30,6 +31,7 @@ export function WhenField({
   onChooseEarlier,
   onSelect,
 }: WhenFieldProps) {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const [{ firstWeekday, hour12 }] = useState(deviceCalendar);
   return (
@@ -74,16 +76,17 @@ export function WhenField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   section: {
     gap: spacing.m,
   },
   label: {
     ...typography.label,
+    color: colors.textSecondary,
     paddingHorizontal: spacing.xs,
   },
   selected: {
     ...typography.row,
     color: colors.text,
   },
-});
+}));

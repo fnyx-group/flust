@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
-import { colors, radii, sizes } from '@/ui/theme';
+import { radii, sizes } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type IconButtonProps = {
   accessibilityLabel: string;
@@ -21,6 +22,7 @@ export function IconButton({
   disabled = false,
   variant = 'surface',
 }: IconButtonProps) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -40,7 +42,7 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   button: {
     width: sizes.iconButton,
     height: sizes.iconButton,
@@ -52,4 +54,4 @@ const styles = StyleSheet.create({
   accent: {
     backgroundColor: colors.accent,
   },
-});
+}));

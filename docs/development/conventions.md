@@ -43,7 +43,7 @@ Domain functions never read the clock. They take the current time, `now`, as a U
 
 ## Lint rules
 
-- No hex color literals in `src/` outside `src/ui/theme.ts`. Use a color from the theme. The one exception is `src/ui/brand/app-icon.tsx`, which holds the two colors of the mark.
+- No hard-coded colors in `src/` outside `src/ui/palettes.ts` and `src/ui/fixed-colors.ts`: no hex literal, no `rgb()`, `hsl()` or `hwb()`, and no color name such as `'white'` given to a color property (`transparent` is allowed). Use a color of the theme, read with `useTheme` or `makeStyles` from `src/ui/theme-context.tsx`: only that file and the contrast tests may import a palette ([Design system](../design/design-system.md#colors-in-code)). The fixed colors are only for the mark and the notebook icon of the discreet mode.
 - No literal user-facing text in JSX outside tests: text children, string expressions, and attributes such as `accessibilityLabel`, `accessibilityHint`, `placeholder`, `title`, `label` and `alt`. All text goes through i18n with `t()`. Text made only of punctuation or spaces, such as a separator, is allowed.
 - Packages and APIs that touch privacy are used from one file each: `expo-notifications`, `expo-local-authentication`, `expo-screen-capture`, and `Share` from `react-native` (`src/features/errors/share-report.ts`). Other files may import their types.
 - No network APIs in `src/`: the globals `fetch`, `XMLHttpRequest`, `WebSocket` and `EventSource`, `expo/fetch`, `expo-file-system/legacy`, the `downloadFileAsync` and `upload` methods, and the remote SVG components of `react-native-svg` (`SvgUri`, `SvgCssUri`, `SvgFromUri`, `SvgWithCssUri`, `fetchText`) ([0030](../decisions/0030-production-android-permissions.md)).

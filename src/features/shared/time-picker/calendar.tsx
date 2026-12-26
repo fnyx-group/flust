@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -15,7 +15,8 @@ import { formatFullDate, formatMonth, formatWeekdays } from '@/features/shared/t
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon } from '@/ui/icons/back-icon';
 import { ForwardIcon } from '@/ui/icons/forward-icon';
-import { colors, fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type CalendarProps = {
   selected: Timestamp;
@@ -28,6 +29,8 @@ type CalendarProps = {
 type Month = { year: number; month: number };
 
 export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }: CalendarProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const local = utcToLocal(selected, offsetAt);
@@ -126,7 +129,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // Seven cells of 44 points need 308: a 360 point screen leaves 320 inside its padding, so the
   // card keeps only a thin side padding.
   calendar: {
@@ -154,6 +157,7 @@ const styles = StyleSheet.create({
   },
   weekday: {
     ...typography.label,
+    color: colors.textSecondary,
     flex: 1,
     textAlign: 'center',
   },
@@ -187,4 +191,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.numberSemiBold,
     color: colors.onAccent,
   },
-});
+}));

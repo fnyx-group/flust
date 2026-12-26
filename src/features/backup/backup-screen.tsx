@@ -1,13 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Platform,
-  StyleSheet,
-  Text,
-  View,
-  type TextInputInstance,
-} from 'react-native';
+import { AccessibilityInfo, Platform, Text, View, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { backupNative } from '@/data/native/backup-native';
@@ -30,7 +23,8 @@ import { LockIcon } from '@/ui/icons/lock-icon';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { MessageScreen } from '@/ui/message-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { colors, radii, spacing, tint, tintAlpha, typography } from '@/ui/theme';
+import { radii, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
 
@@ -47,6 +41,8 @@ type Saved = { readonly fileName: string | null };
 // recovered, then asks for it twice. The app lock, when on, asks first, and the system's "save as"
 // dialog gives the place of the file (docs/decisions/0054-encrypted-backup.md).
 export function BackupScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const goBack = useGoBack('/settings');
   const storage = useStorage();
@@ -205,7 +201,7 @@ export function BackupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, tints }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -221,7 +217,7 @@ const styles = StyleSheet.create({
     padding: spacing.card,
     borderRadius: radii.cardLarge,
     borderWidth: 1.5,
-    borderColor: tint(colors.gold, tintAlpha.border),
+    borderColor: tint(colors.gold, tints.border),
   },
   warning: {
     ...typography.paragraph,
@@ -245,4 +241,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.m,
   },
-});
+}));

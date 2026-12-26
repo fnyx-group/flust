@@ -1,6 +1,6 @@
 import { useRouter, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Profile } from '@/data/profile-repository';
@@ -46,7 +46,8 @@ import { ScreenTitle } from '@/ui/screen-title';
 import { SectionLabel } from '@/ui/section-label';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 export function LapseScreen() {
   const { journey } = useSession();
@@ -62,6 +63,8 @@ export function LapseScreen() {
 // The journey is the one from before the lapse, kept for the screen's whole life: the session
 // gets the new one while the screen is still closing, and the cards must not show it.
 function Lapse({ journey: initialJourney }: { journey: Journey }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const storage = useStorage();
@@ -270,7 +273,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -296,4 +299,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.text,
   },
-});
+}));

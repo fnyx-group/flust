@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { colors, fonts, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 export type RadioOption<K extends string> = { key: K; label: string };
 
@@ -21,6 +22,7 @@ export function RadioGroup<K extends string>({
   onSelect,
   last,
 }: RadioGroupProps<K>) {
+  const styles = useStyles();
   return (
     <View
       accessibilityRole="radiogroup"
@@ -52,6 +54,7 @@ export function RadioGroup<K extends string>({
 }
 
 export function RadioMark({ checked }: { checked: boolean }) {
+  const styles = useStyles();
   return (
     <View style={[styles.mark, checked && styles.checkedMark]}>
       {checked && <View style={styles.dot} />}
@@ -59,7 +62,7 @@ export function RadioMark({ checked }: { checked: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radii.card,
@@ -107,4 +110,4 @@ const styles = StyleSheet.create({
     borderRadius: sizes.radio / 6,
     backgroundColor: colors.onAccent,
   },
-});
+}));

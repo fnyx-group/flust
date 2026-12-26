@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { todaysCheckIn } from '@/domain/check-in';
@@ -8,12 +8,15 @@ import { useClock } from '@/features/clock/clock-context';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { PencilIcon } from '@/ui/icons/pencil-icon';
-import { colors, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // One centered line just above the urge button, which opens the check-in. It follows the local
 // day, so it waits again after midnight. Plain secondary text: a missed check-in is never shown
 // as a failure.
 export function CheckInLine() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const { checkIns } = useSession();
@@ -33,7 +36,7 @@ export function CheckInLine() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   line: {
     minHeight: sizes.touchTarget,
     flexDirection: 'row',
@@ -49,4 +52,4 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: colors.textSecondary,
   },
-});
+}));

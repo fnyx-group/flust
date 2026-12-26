@@ -1,13 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Plan, Reason } from '@/domain/onboarding';
 import { planSentence, reasonLabel } from '@/features/shared/preset-labels';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // One sentence per plan, in their order, on the plan card.
 export function PlansCard({ plans }: { plans: readonly Plan[] }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
@@ -24,6 +26,8 @@ export function PlansCard({ plans }: { plans: readonly Plan[] }) {
 
 // One pill per reason, under their label.
 export function ReasonsList({ reasons }: { reasons: readonly Reason[] }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.reasons}>
@@ -39,7 +43,7 @@ export function ReasonsList({ reasons }: { reasons: readonly Reason[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   card: {
     gap: spacing.s,
     padding: spacing.card,
@@ -68,4 +72,4 @@ const styles = StyleSheet.create({
     ...typography.bodyLarge,
     color: colors.text,
   },
-});
+}));

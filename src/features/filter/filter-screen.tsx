@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -43,7 +43,8 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SwitchRow } from '@/ui/switch-row';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Android's own settings screens, opened by intent: flust cannot change them itself. No intent
 // opens the always-on setting of one app: in the VPN list, a tap on flust's name opens flust or
@@ -56,6 +57,8 @@ const NETWORK_SETTINGS = 'android.settings.WIRELESS_SETTINGS';
 // either on is immediate; turning either off waits 20 minutes, then asks once more
 // (docs/decisions/0040-filter-delay.md).
 export function FilterScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
@@ -255,7 +258,7 @@ export function FilterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.l,
@@ -271,4 +274,4 @@ const styles = StyleSheet.create({
     ...typography.paragraph,
     color: colors.textSecondary,
   },
-});
+}));

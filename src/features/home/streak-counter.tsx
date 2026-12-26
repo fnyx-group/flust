@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -9,14 +9,8 @@ import { useClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import { counterParts, spokenCounter } from '@/features/home/labels';
 import { ProgressRing } from '@/ui/progress-ring';
-import {
-  colors,
-  counterFontSize,
-  maxFontScale,
-  pressedOpacity,
-  sizes,
-  typography,
-} from '@/ui/theme';
+import { counterFontSize, maxFontScale, pressedOpacity, sizes, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type StreakCounterProps = {
   journey: Journey;
@@ -32,6 +26,8 @@ type StreakCounterProps = {
 // on screen. Screen readers read the whole counter as one sentence instead. Like the rank line,
 // it opens the ranks tab, which shows where the ring is heading.
 export function StreakCounter({ journey, unlockedRanks, announcedSeal, ring }: StreakCounterProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const display = useClock((now) => streakDisplay(currentStreakMs(journey, now)), sameFields);
@@ -61,11 +57,11 @@ export function StreakCounter({ journey, unlockedRanks, announcedSeal, ring }: S
         >
           {parts.number}
         </Text>
-        <Text maxFontSizeMultiplier={maxFontScale.streakCounter} style={typography.streakUnit}>
+        <Text maxFontSizeMultiplier={maxFontScale.streakCounter} style={styles.unit}>
           {parts.unit}
         </Text>
         {parts.rest !== null && (
-          <Text maxFontSizeMultiplier={maxFontScale.streakCounter} style={typography.streakRest}>
+          <Text maxFontSizeMultiplier={maxFontScale.streakCounter} style={styles.rest}>
             {parts.rest}
           </Text>
         )}
@@ -74,7 +70,7 @@ export function StreakCounter({ journey, unlockedRanks, announcedSeal, ring }: S
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     alignItems: 'center',
   },
@@ -86,4 +82,12 @@ const styles = StyleSheet.create({
     color: colors.text,
     includeFontPadding: false,
   },
-});
+  unit: {
+    ...typography.streakUnit,
+    color: colors.textSecondary,
+  },
+  rest: {
+    ...typography.streakRest,
+    color: colors.muted,
+  },
+}));

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -13,7 +13,8 @@ import {
   type SummaryCardText,
 } from '@/features/lapse/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
-import { colors, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
+import { maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type LapseSummaryCardsProps = {
   // The journey before the lapse.
@@ -40,6 +41,7 @@ export function LapseSummaryCards({
 
 // What the lapse keeps and what it ends, side by side. Never the record streak.
 function SummaryCards({ summary }: { summary: LapseSummary }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const rank = keptRank(t, summary);
   return (
@@ -67,6 +69,7 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
 
 // The days kept read in teal, never in red: what stays is what matters here.
 function Card({ text, kept = false }: { text: SummaryCardText; kept?: boolean }) {
+  const styles = useStyles();
   return (
     <View accessible accessibilityLabel={text.spoken} style={styles.card}>
       <Text
@@ -80,7 +83,7 @@ function Card({ text, kept = false }: { text: SummaryCardText; kept?: boolean })
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     gap: spacing.m,
   },
@@ -120,4 +123,4 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: colors.text,
   },
-});
+}));

@@ -1,14 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { RankCell as Cell } from '@/domain/ranks';
 import { rankCellText } from '@/features/ranks/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
-import { circleColors, colors, radii, sizes, spacing, typography } from '@/ui/theme';
+import { radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // The name stays short in the cell, with the seal mark after it; screen readers hear the year.
 export function RankCell({ cell, seal }: { cell: Cell; seal: number | null }) {
+  const { circleColors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const text = rankCellText(t, cell, seal);
   const unlocked = cell.state === 'unlocked' || cell.state === 'current';
@@ -28,7 +31,7 @@ export function RankCell({ cell, seal }: { cell: Cell; seal: number | null }) {
         size={sizes.gridEmblem}
       />
       <View style={styles.title}>
-        <Text style={[styles.name, NAME_COLORS[cell.state]]}>{text.name}</Text>
+        <Text style={[styles.name, styles[cell.state]]}>{text.name}</Text>
         {text.sealed && <SealMark />}
       </View>
       <Text style={styles.days}>{t('units.day', { count: cell.rank.threshold })}</Text>
@@ -37,7 +40,7 @@ export function RankCell({ cell, seal }: { cell: Cell; seal: number | null }) {
 }
 
 // The outline is always drawn, transparent except on the current rank, so cells keep one size.
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   cell: {
     flex: 1,
     alignItems: 'center',
@@ -65,11 +68,9 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: 'center',
   },
-});
-
-const NAME_COLORS = StyleSheet.create({
+  // The name, by the state of the cell.
   unlocked: { color: colors.text },
   current: { color: colors.text },
   next: { color: colors.textSecondary },
   locked: { color: colors.muted },
-});
+}));

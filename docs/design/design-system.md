@@ -24,7 +24,7 @@ This document defines the visual language of flust: colors, typography, layout, 
 
 Text on the accent, teal, gold and danger colors is always `#111116`.
 
-Every text color reaches 4.5:1 on the backgrounds it is used on, faded wheel rows and tinted fills included, and the shapes that carry information 3:1: the accent, the circle colors, the outlines of controls (muted: the ring of an unchecked radio button, the border of a secondary button, the off switch track) and today's ring in the week strip. `src/ui/theme.test.ts` checks each pair. The accent itself is under 4.5:1 on the surface, so violet text uses the accent text color. The locked color is too dark for text or for a control's outline, so dimmed text and control outlines use the muted color; only locked emblems use it.
+Every text color reaches 4.5:1 on the backgrounds it is used on, faded wheel rows and tinted fills included, and the shapes that carry information 3:1: the accent, the circle colors, the outlines of controls (muted: the ring of an unchecked radio button, the border of a secondary button, the off switch track) and today's ring in the week strip. `src/ui/theme.test.ts` checks each pair, in every theme. The accent itself is under 4.5:1 on the surface, so violet text uses the accent text color. The locked color is too dark for text or for a control's outline, so dimmed text and control outlines use the muted color; only locked emblems use it.
 
 ### Color meanings
 
@@ -40,12 +40,22 @@ A color appears as a tinted fill over the surface: icon tiles at 0.16 opacity, s
 
 No gradients. No emojis.
 
+### Colors in code
+
+A theme (`src/ui/palettes.ts`) holds the colors above, the color of each circle as a shape and as text, and the opacities of the tinted fills. The dark theme is the only one today. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
+
+- `makeStyles(({ colors }) => ({ ... }))` replaces `StyleSheet.create` for styles that use a color. It returns the `useStyles` hook of the component, and builds one style sheet per theme, once. Styles without a color stay in `StyleSheet.create`.
+- `useTheme()` gives the colors passed as props, such as those of an icon.
+- `ThemeProvider` sets the theme by its name. The root layout has one for the whole app; another one around a screen keeps that screen in its own theme. The status bar follows the root theme only. Outside any provider, such as in the root error boundary, the theme is the dark one.
+
+Sizes, spacing and typography are the same in every theme and stay in `src/ui/theme.ts`. A `typography` entry has no color: the style that uses it sets one. The brand mark and the notebook icon of the discreet mode never change with the theme: their colors are in `src/ui/fixed-colors.ts`.
+
 ## Mark
 
 The mark of flust is its symbol in black `#000000` on a violet `#A38BFF` square with rounded corners. The owner chose black on violet on 2026-12-26, for the redesign "Ondes". The shape of the symbol did not change.
 
 - Black on this violet reaches 7.69:1. The square reaches 6.90:1 on the background, 6.34:1 on the surface and 6.05:1 on the accent surface, so it needs no outline.
-- These two colors belong to the mark alone and stay the same on every background. They are not theme tokens: `src/ui/brand/app-icon.tsx` holds them.
+- These two colors belong to the mark alone and stay the same on every background. They are not theme tokens: `src/ui/fixed-colors.ts` holds them.
 - The symbol takes 65.6 percent of the height of the square and is centered in it. The corners have a radius of a quarter of its width.
 - The name "flust" next to the mark or under it keeps its own font and color.
 - On Android, the launcher cuts the icon to its own shape: the background is the violet, the foreground the black symbol, inside the safe circle, and the monochrome layer the symbol alone.

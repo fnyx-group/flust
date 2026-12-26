@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -29,7 +29,8 @@ import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 export function StatisticsScreen() {
   const { journey } = useSession();
@@ -41,6 +42,7 @@ export function StatisticsScreen() {
 // The calendar and the streaks come from the journey already loaded, so they show at once; the
 // contexts and hours wait for their read, and only they are replaced when it fails.
 function Statistics({ journey }: { journey: Journey }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const goBack = useGoBack('/ranks');
   const storage = useStorage();
@@ -71,6 +73,7 @@ function Statistics({ journey }: { journey: Journey }) {
 // Contexts and hours come from the same read: while it runs their cards are empty, and when it
 // fails one card says so, once, with a way to try again.
 function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   if (state.status === 'failed') {
     return (
@@ -98,6 +101,7 @@ function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
 }
 
 function Contexts({ facts }: { facts: StatisticsFacts }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const moments = frequentMoments(facts);
   const places = frequentPlaces(facts);
@@ -131,6 +135,7 @@ function Ranked<Id extends string>({
 }
 
 function Hours({ facts }: { facts: StatisticsFacts }) {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const hours = riskyHours(facts, deviceOffsetAt);
   if (hours === null) return <NotEnough />;
@@ -153,11 +158,12 @@ function Hours({ facts }: { facts: StatisticsFacts }) {
 }
 
 function NotEnough() {
+  const styles = useStyles();
   const { t } = useTranslation();
   return <Text style={styles.notEnough}>{t('statistics.notEnough')}</Text>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
   },
@@ -176,6 +182,7 @@ const styles = StyleSheet.create({
   },
   subLabel: {
     ...typography.label,
+    color: colors.textSecondary,
     marginTop: spacing.s,
   },
   notEnough: {
@@ -186,4 +193,4 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.muted,
   },
-});
+}));

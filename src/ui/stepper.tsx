@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
 import { MinusIcon } from '@/ui/icons/minus-icon';
 import { PlusIcon } from '@/ui/icons/plus-icon';
-import { colors, radii, sizes, spacing, typography } from '@/ui/theme';
+import { radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type StepperProps = {
   label: string;
@@ -29,6 +30,7 @@ export function Stepper({
   onDecrement,
   onIncrement,
 }: StepperProps) {
+  const styles = useStyles();
   return (
     <View
       accessible
@@ -74,6 +76,8 @@ type StepButtonProps = {
 };
 
 function StepButton({ label, disabled, onPress, icon }: StepButtonProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,7 +92,7 @@ function StepButton({ label, disabled, onPress, icon }: StepButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   stepper: {
     flexGrow: 1,
     flexBasis: 140,
@@ -99,6 +103,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.label,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   // With large text the value wraps below the buttons instead of overflowing.
@@ -124,4 +129,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.text,
   },
-});
+}));

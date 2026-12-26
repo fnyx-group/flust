@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterView } from '@/domain/filter-state';
@@ -13,7 +13,8 @@ import type { PendingRequest } from '@/features/filter/use-filter-request';
 import { Button } from '@/ui/button';
 import { ShieldIcon } from '@/ui/icons/shield-icon';
 import { IconTile } from '@/ui/icon-tile';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type FilterStatusBlockProps = {
   view: Exclude<FilterView, { state: 'unavailable' }>;
@@ -44,6 +45,8 @@ export function FilterStatusBlock({
   onCancelRequest,
   onConfirmRequest,
 }: FilterStatusBlockProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const action = view.state === 'inactive' ? reasonAction(view.reason) : null;
   const line = pending === null ? null : requestLine(t, pending);
@@ -126,7 +129,7 @@ export function FilterStatusBlock({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   card: {
     gap: spacing.l,
     padding: spacing.card,
@@ -154,4 +157,4 @@ const styles = StyleSheet.create({
     ...typography.row,
     color: colors.text,
   },
-});
+}));

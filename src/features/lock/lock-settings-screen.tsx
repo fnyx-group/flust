@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { LOCK_DELAYS, type LockSettings } from '@/domain/lock';
@@ -16,7 +16,8 @@ import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = 'not-confirmed' | 'save-failed' | null;
 
@@ -28,6 +29,8 @@ const NOTICES = {
 // Turning the lock on or off asks the device first, so it is known to work and cannot be turned
 // off by someone else holding the unlocked phone.
 export function LockSettingsScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   const storage = useStorage();
@@ -117,7 +120,7 @@ export function LockSettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.l,
@@ -129,4 +132,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
   },
-});
+}));

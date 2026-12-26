@@ -6,7 +6,7 @@ import { riskMomentLabel } from '@/features/shared/preset-labels';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { ChipList } from '@/ui/chip-list';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 type RiskMomentsStepProps = Pick<
   StepProps,
@@ -20,6 +20,7 @@ export function RiskMomentsStep({
   onBack,
   onContinue,
 }: RiskMomentsStepProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   return (
     <StepLayout

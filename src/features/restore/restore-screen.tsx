@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { backupNative } from '@/data/native/backup-native';
@@ -25,7 +25,8 @@ import { DocumentIcon } from '@/ui/icons/document-icon';
 import { TrashIcon } from '@/ui/icons/trash-icon';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { colors, radii, spacing, tint, tintAlpha, typography } from '@/ui/theme';
+import { radii, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice =
   | Exclude<PickOutcome['kind'], 'picked' | 'cancelled'>
@@ -46,6 +47,8 @@ const NOTICES = {
 // The file comes from the system's dialog; the whole of it is checked before anything changes
 // (docs/decisions/0054-encrypted-backup.md).
 export function RestoreScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const { journey } = useSession();
   const replacing = journey !== null;
@@ -205,7 +208,7 @@ export function RestoreScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, tints }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -223,7 +226,7 @@ const styles = StyleSheet.create({
   },
   danger: {
     borderWidth: 1.5,
-    borderColor: tint(colors.danger, tintAlpha.border),
+    borderColor: tint(colors.danger, tints.border),
   },
   warning: {
     ...typography.paragraph,
@@ -253,4 +256,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.m,
   },
-});
+}));

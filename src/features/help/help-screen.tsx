@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AccessibilityInfo, Linking, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Linking, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -32,7 +32,8 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Failure = { key: string; message: string };
 
@@ -42,6 +43,8 @@ const DIRECTORY = 'directory';
 // itself sends nothing. The chosen country is not stored, and nothing records that this screen
 // was opened.
 export function HelpScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t, i18n } = useTranslation();
   const [region] = useState(deviceRegion);
@@ -164,7 +167,7 @@ export function HelpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.xl,
@@ -191,4 +194,4 @@ const styles = StyleSheet.create({
     ...typography.paragraphSmall,
     color: colors.text,
   },
-});
+}));

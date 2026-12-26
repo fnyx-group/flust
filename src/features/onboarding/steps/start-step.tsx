@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { localDayNumber, utcToLocal } from '@/domain/local-time';
@@ -20,11 +20,14 @@ import { useSession } from '@/features/session/session-context';
 import { useStorage } from '@/features/storage/storage-context';
 import { SectionLabel } from '@/ui/section-label';
 import { SegmentedControl } from '@/ui/segmented-control';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type StartStepProps = Pick<StepProps, 'answers' | 'onChange' | 'progress' | 'onBack'>;
 
 export function StartStep({ answers, onChange, progress, onBack }: StartStepProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const storage = useStorage();
   const { setJourney } = useSession();
@@ -154,7 +157,7 @@ export function StartStep({ answers, onChange, progress, onBack }: StartStepProp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   section: {
     gap: spacing.m,
   },
@@ -172,4 +175,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textSecondary,
   },
-});
+}));

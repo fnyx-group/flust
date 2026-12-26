@@ -1,8 +1,9 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
 import { PlusIcon } from '@/ui/icons/plus-icon';
 import { RadioMark } from '@/ui/radio-group';
-import { colors, radii, sizes, spacing, typography } from '@/ui/theme';
+import { radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type TextEntryRowProps = {
   label: string;
@@ -29,6 +30,8 @@ export function TextEntryRow({
   onFocus,
   onBlur,
 }: TextEntryRowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.row, !embedded && styles.card]}>
       {selected === undefined ? (
@@ -57,7 +60,7 @@ export function TextEntryRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   row: {
     minHeight: sizes.row,
     flexDirection: 'row',
@@ -77,4 +80,4 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     color: colors.text,
   },
-});
+}));

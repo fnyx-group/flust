@@ -1,14 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppIcon } from '@/ui/brand/app-icon';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // The width of the mark, which leaves room for the circle name on the same row.
 export const HEADER_MARK = 34;
 
 // The mark beside the name, for the home and the welcome screen.
 export function BrandHeader() {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.container} accessibilityRole="header">
@@ -18,7 +20,7 @@ export function BrandHeader() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -32,4 +34,4 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
     color: colors.text,
   },
-});
+}));

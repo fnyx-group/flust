@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { showLowMoodCard } from '@/domain/check-in';
@@ -11,12 +11,15 @@ import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons/close-icon';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // A calm card after several low mood check-ins: no red, no accent, no animation. It suggests
 // talking to someone, names the emergency number without a country, which holds wherever the
 // person is, and opens the help numbers. Closing it hides it until the next local day.
 export function LowMoodCard() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const storage = useStorage();
@@ -52,7 +55,7 @@ export function LowMoodCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   card: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -90,4 +93,4 @@ const styles = StyleSheet.create({
     ...typography.secondaryButton,
     color: colors.text,
   },
-});
+}));

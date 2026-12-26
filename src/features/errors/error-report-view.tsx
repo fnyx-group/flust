@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { shareReport } from '@/features/errors/share-report';
@@ -10,11 +10,13 @@ import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // Shows the exact text the share sheet would carry before it opens, so the person can see that
 // it holds nothing personal. Opened from About, and from safe mode.
 export function ErrorReportView({ onBack }: { onBack: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const { report, clearFailed, clear } = useErrorReport();
   const [shareFailed, setShareFailed] = useState(false);
@@ -91,7 +93,7 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -109,6 +111,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.sectionLabel,
+    color: colors.textSecondary,
   },
   card: {
     padding: spacing.card,
@@ -128,4 +131,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.m,
   },
-});
+}));

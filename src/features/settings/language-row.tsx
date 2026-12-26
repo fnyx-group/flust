@@ -6,7 +6,7 @@ import { DEVICE_LANGUAGE, supportedLanguages, type LanguagePreference } from '@/
 import { GlobeIcon } from '@/ui/icons/globe-icon';
 import { NavRow } from '@/ui/nav-row';
 import { OptionSheet } from '@/ui/option-sheet';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 type LanguageRowProps = {
   // Null while the stored choice is being read.
@@ -17,6 +17,7 @@ type LanguageRowProps = {
 const CHOICES: readonly LanguagePreference[] = [DEVICE_LANGUAGE, ...supportedLanguages];
 
 export function LanguageRow({ preference, onChoose }: LanguageRowProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (

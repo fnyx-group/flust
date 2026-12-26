@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { colors, fonts, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 export type ScaleOption<V extends number> = {
   value: V;
@@ -28,6 +29,7 @@ export function ScalePicker<V extends number>({
   lowLabel,
   highLabel,
 }: ScalePickerProps<V>) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <View
@@ -67,7 +69,7 @@ export function ScalePicker<V extends number>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     gap: spacing.s,
   },
@@ -114,4 +116,4 @@ const styles = StyleSheet.create({
   highEnd: {
     textAlign: 'right',
   },
-});
+}));

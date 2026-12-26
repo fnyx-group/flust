@@ -1,10 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { LockIcon } from '@/ui/icons/lock-icon';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // The line that says where the data stays. The lock is decoration: the text says it all.
 export function PrivateLine({ text }: { text: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.line}>
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -15,7 +18,7 @@ export function PrivateLine({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   line: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -28,4 +31,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textSecondary,
   },
-});
+}));

@@ -1,8 +1,10 @@
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 
-import { colors, typography } from '@/ui/theme';
+import { typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 export function ScreenTitle({ children }: { children: string }) {
+  const styles = useStyles();
   return (
     <Text style={styles.title} accessibilityRole="header">
       {children}
@@ -10,9 +12,9 @@ export function ScreenTitle({ children }: { children: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   title: {
     ...typography.screenTitle,
     color: colors.text,
   },
-});
+}));
