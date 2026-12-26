@@ -21,7 +21,7 @@ Once, on the first bundle built for Google Play, then again whenever the build s
 
 ### Startup
 
-1. Cold start: the splash shows the symbol (Android 12 and later), then the first screen, with no blank frame.
+1. Cold start: the splash shows the mark (Android 12 and later), then the first screen, with no blank frame.
 2. In airplane mode: a first launch and a relaunch work ([Testing](testing.md#storage), item 10).
 3. Low memory: open a note draft and the onboarding halfway, then kill the app from the background with `adb shell am kill org.fnyxgroup.flust`. Both come back as they were.
 

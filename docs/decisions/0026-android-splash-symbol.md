@@ -6,10 +6,18 @@ From Android 12, the system draws the splash screen itself: an icon centered in 
 
 ## Decision
 
-- On Android, the splash shows the violet symbol alone (`assets/brand/flust-symbol.png`, 1024 px square, 96 dp wide). The PNG is rendered from `flust_symbole_violet.svg`, scaled so every point stays inside the circle.
+- On Android, the splash shows the violet symbol alone (`assets/brand/flust-symbol.png`, 1024 px square, 96 dp wide). The PNG is rendered from `flust_symbole_violet.svg`, scaled so every point stays inside the circle. The [update of 2026-12-26](#update-2026-12-26-the-mark-on-violet) replaces it with the whole mark.
 - iOS keeps the lockup.
 
 ## Consequences
 
 - The splash looks the same on Android 12 and later and on older versions, which use the same image.
 - A change to the symbol means rendering the PNG again, with the same margins.
+
+## Update, 2026-12-26: the mark on violet
+
+The owner chose a new mark for the redesign "Ondes": the same symbol, in black on a violet rounded square ([Design system](../design/design-system.md#mark)). A black symbol alone would not show on the dark background of the splash.
+
+- On Android, the splash shows the whole mark, `assets/brand/flust-app-icon.png`, in place of the violet symbol. It is still 1024 px square and 96 dp wide, and now fills its image. The system's circle is 192 dp wide and the corners of the mark stay 58 dp from its center, so nothing is cut off.
+- iOS keeps the lockup, with the mark in place of the violet symbol. It is 243 points wide instead of 200, so that the name keeps its size.
+- `scripts/build-icons.sh` renders both images from the SVG files of `assets/brand`.

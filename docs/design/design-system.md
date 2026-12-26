@@ -40,6 +40,22 @@ A color appears as a tinted fill over the surface: icon tiles at 0.16 opacity, s
 
 No gradients. No emojis.
 
+## Mark
+
+The mark of flust is its symbol in black `#000000` on a violet `#A38BFF` square with rounded corners. The owner chose black on violet on 2026-12-26, for the redesign "Ondes". The shape of the symbol did not change.
+
+- Black on this violet reaches 7.69:1. The square reaches 6.90:1 on the background, 6.34:1 on the surface and 6.05:1 on the accent surface, so it needs no outline.
+- These two colors belong to the mark alone and stay the same on every background. They are not theme tokens: `src/ui/brand/app-icon.tsx` holds them.
+- The symbol takes 65.6 percent of the height of the square and is centered in it. The corners have a radius of a quarter of its width.
+- The name "flust" next to the mark or under it keeps its own font and color.
+- On Android, the launcher cuts the icon to its own shape: the background is the violet, the foreground the black symbol, inside the safe circle, and the monochrome layer the symbol alone.
+- The small icon of the notifications stays a white silhouette, which Android tints.
+
+The sources are the SVG files of `assets/brand`. `scripts/build-icons.sh` draws the images with ImageMagick. After a change to one of them, draw the images of the app icon and of the splash again, then the [README banner](../readme/README.md):
+
+    scripts/build-icons.sh
+    node scripts/build-banner.ts
+
 ## Typography
 
 Two typefaces, bundled with the app:
@@ -123,7 +139,7 @@ Pushed screens have a header row with the back button on the left and, when ther
 
 The emergency screen is not a tab. It is reached from the emergency button on the home screen.
 
-The home header shows the violet flust symbol with the name next to it, all in white. The lock screen shows the app icon, a rounded square on the accent surface holding the symbol, with the name under it, centered.
+The home header shows the [mark](#mark), 34 points wide, with the name next to it in white. The lock screen shows the mark with the name under it, centered.
 
 Full screens shown over the others (emergency, note, lapse, rank unlocked) slide up from the bottom as cards, without the swipe to dismiss. They are not native modals, which would sit above the lock cover. With Reduce Motion on, every screen fades in instead of sliding.
 
@@ -131,7 +147,7 @@ Full screens shown over the others (emergency, note, lapse, rank unlocked) slide
 
 From top to bottom, with the screen padding of 20:
 
-1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android), the name of the current circle on the right, such as "Cercle de l'Ombre" (row style, in the circle's text color), or "Premier jour" in secondary text before day one. While the content filter is inactive, or on the iPhone while flust cannot confirm it, a chip takes the circle name's place: a 36 point pill on the surface color with an 18 point shield and "Filtre inactif" or "Filtre à vérifier" (row style), both in the text color, neutral since teal is the color of the first circle and red is for destructive actions. It opens the filter screen and reads as a button. Taking the circle name's place keeps the header at 44 points, so home keeps its fit.
+1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android), the name of the current circle on the right, such as "Cercle de l'Ombre" (row style, in the circle's text color), or "Premier jour" in secondary text before day one. While the content filter is inactive, or on the iPhone while flust cannot confirm it, a chip takes the circle name's place: a 36 point pill on the surface color with an 18 point shield and "Filtre inactif" or "Filtre à vérifier" (row style), both in the text color, neutral since teal is the color of the first circle and red is for destructive actions. It opens the filter screen and reads as a button. Taking the circle name's place keeps the header at 44 points, so home keeps its fit. When large text or a narrow screen leaves too little room beside the lockup, the circle name or the chip goes under it.
 2. One block, without a card, centered vertically in the free space between the header and the check-in line, with at least 8 points above and below it and 24 between its parts: the streak ring, the rank line, then the daily quote. The free space goes above and below the block, never between its parts.
 3. Pinned at the bottom, above the tab bar and outside the scrolling content: the check-in line, the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
 
@@ -458,7 +474,7 @@ A screen pushed over the tabs: the back button and "Rappels" title, then, scroll
 
 ## Lock
 
-The lock screen shows the 120 point app icon on the accent surface with "flust" (40/800) under it, centered, then a teal lock and "Verrouillé" in secondary text. The screen scrolls when large text no longer fits it. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
+The lock screen shows the 120 point app icon with "flust" (40/800) under it, centered, then a teal lock and "Verrouillé" in secondary text. The screen scrolls when large text no longer fits it. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
 
 When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
 

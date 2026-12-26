@@ -6,6 +6,8 @@ const globals = require('globals');
 const sourceFiles = ['src/**/*.{ts,tsx}'];
 const testFiles = ['**/*.test.{ts,tsx}'];
 const themeFile = 'src/ui/theme.ts';
+// The mark keeps its two colors on every background, so it holds them itself.
+const markFile = 'src/ui/brand/app-icon.tsx';
 const scrollViewFile = 'src/ui/scroll-view.tsx';
 
 const layers = ['app', 'features', 'data', 'domain', 'ui', 'lib'];
@@ -387,7 +389,7 @@ module.exports = defineConfig([
   layer('lib', { forbidden: except('lib') }),
   restrictedSyntax(
     sourceFiles,
-    [themeFile, ...testFiles, ...colorOwners],
+    [themeFile, markFile, ...testFiles, ...colorOwners],
     [
       ...hexColorSyntax,
       ...literalTextSyntax,
@@ -408,6 +410,11 @@ module.exports = defineConfig([
         ...routerSyntax,
       ],
     ),
+  ),
+  restrictedSyntax(
+    [markFile],
+    [],
+    [...literalTextSyntax, ...accessibilitySyntax, ...ownedColorSyntax(null), ...routerSyntax],
   ),
   restrictedSyntax([themeFile], [], [...literalTextSyntax, ...routerSyntax]),
   restrictedSyntax(testFiles, [], [...hexColorSyntax, ...routerSyntax]),
