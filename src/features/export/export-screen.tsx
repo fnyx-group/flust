@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { fileDialogs } from '@/data/native/file-dialogs';
@@ -21,7 +21,8 @@ import { ExternalIcon } from '@/ui/icons/external-icon';
 import { MessageScreen } from '@/ui/message-screen';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, radii, spacing, tint, tintAlpha, typography } from '@/ui/theme';
+import { radii, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
 
@@ -41,6 +42,8 @@ const SHEET_GONE_MS = 1500;
 // sheet asks once more, then the app lock, when on, asks before the system's "save as" dialog
 // gives the place of the file (docs/decisions/0055-readable-export.md).
 export function ExportScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const goBack = useGoBack('/settings');
   const storage = useStorage();
@@ -194,7 +197,7 @@ export function ExportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, tints }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -210,7 +213,7 @@ const styles = StyleSheet.create({
     padding: spacing.card,
     borderRadius: radii.cardLarge,
     borderWidth: 1.5,
-    borderColor: tint(colors.gold, tintAlpha.border),
+    borderColor: tint(colors.gold, tints.border),
   },
   warning: {
     ...typography.paragraph,
@@ -227,4 +230,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.m,
   },
-});
+}));

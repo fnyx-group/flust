@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { HelpAction, HelpEntry } from '@/domain/help-resources';
@@ -12,7 +12,8 @@ import {
 } from '@/features/help/labels';
 import { MessageIcon } from '@/ui/icons/message-icon';
 import { PhoneIcon } from '@/ui/icons/phone-icon';
-import { colors, pressedOpacity, sizes, spacing, tint, tintAlpha, typography } from '@/ui/theme';
+import { pressedOpacity, sizes, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
 type HelpRowsProps = {
@@ -25,6 +26,7 @@ type HelpRowsProps = {
 // number; a second action, such as a text message, gets a short row of its own under it. A
 // failure to open shows right under the entry that was tapped, where the eye already is.
 export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   // With large text, a long number such as "0800 32 123" leaves too little room beside it for
   // the name and the detail, so the number goes under them.
@@ -78,6 +80,8 @@ export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
 // A call or a message, as the round button at the end of the row. The row is the button: this
 // only shows what it does.
 function ActionIcon({ action }: { action: HelpAction }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const Icon = action === 'call' ? PhoneIcon : MessageIcon;
   return (
     <View style={styles.action}>
@@ -88,6 +92,7 @@ function ActionIcon({ action }: { action: HelpAction }) {
 
 // The number or the address to use by hand, under the row that could not open.
 function HelpFailure({ message }: { message: string }) {
+  const styles = useStyles();
   return (
     <Text accessibilityRole="alert" style={styles.failure}>
       {message}
@@ -95,7 +100,7 @@ function HelpFailure({ message }: { message: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, tints }) => ({
   row: {
     minHeight: sizes.row,
     gap: spacing.m,
@@ -146,7 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: sizes.callButton / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tint(colors.teal, tintAlpha.chip),
+    backgroundColor: tint(colors.teal, tints.chip),
   },
   otherLabel: {
     ...typography.row,
@@ -158,4 +163,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.rowHorizontal,
     paddingBottom: spacing.rowVertical,
   },
-});
+}));

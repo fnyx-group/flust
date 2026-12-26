@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { ScreenTitle } from '@/ui/screen-title';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type MessageScreenProps = {
   title: string;
@@ -24,6 +25,7 @@ export function MessageScreen({
   notice = null,
   announced = false,
 }: MessageScreenProps) {
+  const styles = useStyles();
   return (
     <Screen bottomInset>
       <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
@@ -50,7 +52,7 @@ export function MessageScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
   },
@@ -66,4 +68,4 @@ const styles = StyleSheet.create({
     gap: spacing.m,
     paddingTop: spacing.m,
   },
-});
+}));

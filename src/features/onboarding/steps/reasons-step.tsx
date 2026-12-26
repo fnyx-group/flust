@@ -8,7 +8,7 @@ import { reasonLabel } from '@/features/shared/preset-labels';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { ChipList } from '@/ui/chip-list';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 import { TextEntryRow } from '@/ui/text-entry-row';
 
 export function ReasonsStep({
@@ -20,6 +20,7 @@ export function ReasonsStep({
   onBack,
   onContinue,
 }: StepProps) {
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const [text, setText] = useState(() => customReason(answers.reasons) ?? '');
   const selected = answers.reasons.flatMap((reason) =>

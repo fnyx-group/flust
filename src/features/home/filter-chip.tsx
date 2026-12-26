@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterWarning } from '@/domain/filter-state';
 import { ShieldIcon } from '@/ui/icons/shield-icon';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 const HEIGHT = 36;
 
@@ -17,6 +18,8 @@ const LABELS = {
 // cannot confirm it, so home keeps its height and its fit on a 667 point phone. Neutral: no circle
 // color, no red.
 export function FilterChip({ warning }: { warning: FilterWarning }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const label = t(LABELS[warning]);
@@ -35,7 +38,7 @@ export function FilterChip({ warning }: { warning: FilterWarning }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   chip: {
     flexShrink: 1,
     minHeight: HEIGHT,
@@ -54,4 +57,4 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     color: colors.text,
   },
-});
+}));

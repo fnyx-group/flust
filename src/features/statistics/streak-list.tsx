@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -9,12 +9,14 @@ import { deviceOffsetAt } from '@/features/shared/device-time';
 import { streakRowText } from '@/features/statistics/labels';
 import { Button } from '@/ui/button';
 import { RowGroup } from '@/ui/row-group';
-import { colors, fonts, spacing, typography } from '@/ui/theme';
+import { fonts, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // The latest streaks first; the rest only when asked, so the screen stays short.
 const SHOWN_FIRST = 10;
 
 export function StreakList({ journey }: { journey: Journey }) {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const now = useClock((time) => time);
   const [showAll, setShowAll] = useState(false);
@@ -56,7 +58,7 @@ export function StreakList({ journey }: { journey: Journey }) {
 
 // The dates and the length share a line, and the length goes under the dates when both do not
 // fit, so that large text never squeezes them.
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   block: {
     gap: spacing.s,
   },
@@ -90,4 +92,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textSecondary,
   },
-});
+}));

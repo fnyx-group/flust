@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Platform,
-  StyleSheet,
   Text,
   TextInput,
   type ScrollViewInstance,
@@ -43,7 +42,8 @@ import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons/close-icon';
 import { KeyboardScreen, useFollowTextEnd } from '@/ui/keyboard-screen';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Ticks fall on the minute.
 const CLOCK_ANCHOR = 0;
@@ -63,6 +63,8 @@ type Sheet = { kind: 'leave'; leave: () => void } | { kind: 'delete' } | null;
 // note that is still empty leaves without asking and is never saved. Only the prompts stay above
 // the keyboard; the rest scrolls with the text.
 export function NoteEditor({ note }: { note: Note | null }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   // The note can open alone, from a link at launch: closing it then shows the journal.
   const closeNote = useGoBack('/journal');
   const { t } = useTranslation();
@@ -282,6 +284,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
 // A new note is dated when it is first saved, so the header follows the clock until then. A
 // component of its own, so that the clock ticks re-render nothing else.
 function CurrentDateTime() {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const [{ hour12 }] = useState(deviceCalendar);
   const now = useClock((at) => at);
@@ -293,6 +296,7 @@ function CurrentDateTime() {
 // An existing note shows the time it was written at, with the UTC offset of that moment, so it
 // reads the same after travel. The year shows when it is not the current one.
 function WrittenDateTime({ note }: { note: Note }) {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const [{ hour12 }] = useState(deviceCalendar);
   const year = useClock((at) => dateOfDay(localDayNumber(at, deviceOffsetAt)).year);
@@ -303,7 +307,7 @@ function WrittenDateTime({ note }: { note: Note }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -345,4 +349,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.text,
   },
-});
+}));

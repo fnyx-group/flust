@@ -5,7 +5,8 @@ import { Button } from '@/ui/button';
 import { useOverlaysHidden } from '@/ui/overlays';
 import { RadioGroup, type RadioOption } from '@/ui/radio-group';
 import { ScrollView } from '@/ui/scroll-view';
-import { backdropOpacity, colors, radii, spacing, typography } from '@/ui/theme';
+import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type OptionSheetProps<K extends string> = {
   visible: boolean;
@@ -29,6 +30,7 @@ export function OptionSheet<K extends string>({
   onSelect,
   onClose,
 }: OptionSheetProps<K>) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
   return (
@@ -66,7 +68,7 @@ export function OptionSheet<K extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -95,4 +97,4 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     flexShrink: 1,
   },
-});
+}));

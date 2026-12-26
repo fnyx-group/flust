@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useErasedNotice, useStorage } from '@/features/storage/storage-context';
@@ -17,13 +17,15 @@ import { OptionSheet } from '@/ui/option-sheet';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type WelcomeStepProps = {
   onStart: () => void;
 };
 
 export function WelcomeStep({ onStart }: WelcomeStepProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const erasedNotice = useErasedNotice();
@@ -73,6 +75,7 @@ const EMBLEMS = [
 ] as const;
 
 function Emblems() {
+  const styles = useStyles();
   return (
     <View
       importantForAccessibility="no-hide-descendants"
@@ -88,6 +91,8 @@ function Emblems() {
 
 // The choice is applied at once and saved, so the rest of the onboarding is in that language.
 function LanguageChoice() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const storage = useStorage();
   const [open, setOpen] = useState(false);
@@ -127,7 +132,7 @@ function LanguageChoice() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // Spread over the screen when it fits, and scrolls at large text and display sizes.
   content: {
     flexGrow: 1,
@@ -185,4 +190,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textSecondary,
   },
-});
+}));

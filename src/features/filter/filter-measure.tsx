@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterMeasure as Measure } from '@/features/filter/filter-bridge';
 import { filterBridge } from '@/features/filter/filter-native';
 import { Button } from '@/ui/button';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // The size of the lists, the cost of a lookup, the phases of the last tunnel start and the resolver
 // in use, for the development build (docs/development/manual-checklist.md).
 export function FilterMeasure() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [measure, setMeasure] = useState<Measure | null>(null);
   const [busy, setBusy] = useState(false);
@@ -61,7 +63,7 @@ export function FilterMeasure() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     gap: spacing.m,
   },
@@ -69,4 +71,4 @@ const styles = StyleSheet.create({
     ...typography.paragraph,
     color: colors.textSecondary,
   },
-});
+}));

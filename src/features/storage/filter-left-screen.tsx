@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { eraseFilter } from '@/data/native';
@@ -8,7 +8,8 @@ import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // After an erase that took everything but the iPhone filter, which lives in Apple's store
 // (docs/decisions/0057-ios-content-filter.md). Nothing is left to protect, so it locks nobody out:
@@ -17,6 +18,7 @@ import { colors, spacing, typography } from '@/ui/theme';
 // the 20 minutes. The store did not say that it is empty, so the filter may be on or not. Storage
 // is still closed here, so flust has not taken the filter for one the person wants.
 export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const [trying, setTrying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -79,7 +81,7 @@ export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.l,
@@ -96,4 +98,4 @@ const styles = StyleSheet.create({
     gap: spacing.m,
     paddingTop: spacing.m,
   },
-});
+}));

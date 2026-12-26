@@ -1,12 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { PROMPT_IDS, type PromptId } from '@/features/journal/labels';
 import { ActionChips } from '@/ui/action-chips';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // Each chip inserts its starter line, given in the app language, into the text.
 export function NotePrompts({ onInsert }: { onInsert: (starter: string) => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
@@ -19,7 +21,7 @@ export function NotePrompts({ onInsert }: { onInsert: (starter: string) => void 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     gap: spacing.m,
   },
@@ -27,4 +29,4 @@ const styles = StyleSheet.create({
     ...typography.sectionLabel,
     color: colors.gold,
   },
-});
+}));

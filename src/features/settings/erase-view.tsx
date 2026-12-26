@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterOffer } from '@/features/filter/filter-offer';
@@ -11,13 +11,16 @@ import { TrashIcon } from '@/ui/icons/trash-icon';
 import { WaveIcon } from '@/ui/icons/wave-icon';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, radii, spacing, tint, tintAlpha, typography } from '@/ui/theme';
+import { radii, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Erasing cannot be undone, so it takes two steps: this screen says what goes, then a sheet asks
 // once more, with cancelling as the main choice. Red marks the loss, and a calm card reminds that
 // a lapse never needs it. Shown from the settings, and from safe mode, where storage cannot be
 // opened.
 export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const { erase } = filterOffer();
@@ -58,7 +61,7 @@ export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: ()
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, tints }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -76,7 +79,7 @@ const styles = StyleSheet.create({
   },
   danger: {
     borderWidth: 1.5,
-    borderColor: tint(colors.danger, tintAlpha.border),
+    borderColor: tint(colors.danger, tints.border),
   },
   calm: {
     alignItems: 'flex-start',
@@ -97,4 +100,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.m,
   },
-});
+}));

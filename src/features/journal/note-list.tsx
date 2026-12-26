@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { groupNotes, type NoteGroupKey, type NoteSummary } from '@/domain/journal';
@@ -12,7 +12,8 @@ import {
 } from '@/features/journal/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { SectionList } from '@/ui/scroll-view';
-import { colors, pressedOpacity, radii, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
 type NoteListProps = {
@@ -35,6 +36,7 @@ function sectionKey(key: NoteGroupKey): string {
 
 // Groups are relative to today, read from the clock, so they move at local midnight.
 export function NoteList({ notes, firstWeekday, onOpen }: NoteListProps) {
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
   const currentYear = dateOfDay(today).year;
@@ -71,6 +73,7 @@ const TITLE_LINES_LARGE_TEXT = 3;
 type NoteRowProps = { note: NoteSummary; recent: boolean; onOpen: (note: NoteSummary) => void };
 
 function NoteRow({ note, recent, onOpen }: NoteRowProps) {
+  const styles = useStyles();
   const { i18n } = useTranslation();
   const largeText = useLargeText();
   return (
@@ -100,7 +103,7 @@ function NoteRow({ note, recent, onOpen }: NoteRowProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   list: {
     flex: 1,
   },
@@ -141,4 +144,4 @@ const styles = StyleSheet.create({
     ...typography.paragraph,
     color: colors.text,
   },
-});
+}));

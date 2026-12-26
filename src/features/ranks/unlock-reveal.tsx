@@ -6,7 +6,8 @@ import type { Rank } from '@/domain/ranks';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
-import { circleColors, colors, sizes, tint, tintAlpha } from '@/ui/theme';
+import { sizes, tint } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 const DURATION_MS = 900;
 const RING_STROKE = 2;
@@ -23,7 +24,6 @@ const SPARKS: readonly { x: number; y: number; r: number; own: boolean }[] = [
   { x: 68, y: 97, r: 4, own: false },
   { x: -40, y: 111, r: 6, own: true },
 ];
-const SMALL_SPARKS = [colors.teal, colors.accent];
 
 // One value from 0 to 1 drives the whole reveal: the rings, then the emblem, then the text.
 // Until the reduce motion setting is read, everything stays hidden, so nothing moves and then
@@ -63,6 +63,8 @@ type UnlockRevealProps = { rank: Rank; seal: boolean; progress: Animated.Value }
 
 // Decorative: the screen announces the rank in words.
 export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
+  const { colors, circleColors, tints } = useTheme();
+  const styles = useStyles();
   const half = AREA / 2;
   const color = circleColors[rank.circle];
   const ringsOpacity = progress.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1] });
@@ -80,7 +82,7 @@ export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
             cx={half}
             cy={half}
             r={sizes.unlockRing / 2}
-            stroke={tint(color, tintAlpha.border)}
+            stroke={tint(color, tints.border)}
             strokeWidth={RING_STROKE}
           />
           {!seal &&
@@ -90,7 +92,7 @@ export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
                 cx={half + spark.x}
                 cy={half + spark.y}
                 r={spark.r}
-                fill={spark.own ? color : SMALL_SPARKS[index % SMALL_SPARKS.length]}
+                fill={spark.own ? color : index % 2 === 0 ? colors.teal : colors.accent}
               />
             ))}
         </Svg>
@@ -109,7 +111,7 @@ export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
 
 const SEAL_HALO = 4;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // At the bottom right of the emblem, on a disc of the background color so that it stands out
   // from the white sun.
   seal: {
@@ -126,4 +128,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -8,10 +8,13 @@ import { useClock } from '@/features/clock/clock-context';
 import { spokenWeek, weekdayInitial } from '@/features/ranks/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { CheckIcon } from '@/ui/icons/check-icon';
-import { colors, sizes, spacing, typography } from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // The selector returns the local day, a number, so the strip re-renders once a day.
 export function WeekStrip({ journey }: { journey: Journey }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
   const week = weekStrip(journey, today, deviceOffsetAt);
@@ -19,10 +22,10 @@ export function WeekStrip({ journey }: { journey: Journey }) {
     <View accessible accessibilityLabel={spokenWeek(t, week)} style={styles.strip}>
       {week.map(({ day, status }) => (
         <View key={day} style={styles.day}>
-          <View style={[styles.circle, CIRCLE_STYLES[status]]}>
+          <View style={[styles.circle, styles[CIRCLE_STYLES[status]]]}>
             {status === 'clean' && <CheckIcon color={colors.onAccent} size={16} />}
           </View>
-          <Text style={[typography.weekdayInitial, INITIAL_STYLES[status]]}>
+          <Text style={[typography.weekdayInitial, styles[INITIAL_STYLES[status]]]}>
             {weekdayInitial(i18n.language, day)}
           </Text>
         </View>
@@ -33,7 +36,7 @@ export function WeekStrip({ journey }: { journey: Journey }) {
 
 // A clean day is a filled circle with a check, today a bright ring. A day with a lapse looks like
 // a day before the start, a faint ring: the strip never uses red or crosses.
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   strip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -61,24 +64,27 @@ const styles = StyleSheet.create({
     borderWidth: sizes.weekDayRing,
     borderColor: colors.separator,
   },
+  initial: {
+    color: colors.textSecondary,
+  },
   todayInitial: {
     color: colors.text,
   },
   beforeStartInitial: {
     color: colors.muted,
   },
-});
+}));
 
-const CIRCLE_STYLES: Record<WeekDayStatus, ViewStyle> = {
-  clean: styles.clean,
-  today: styles.today,
-  lapse: styles.faint,
-  'before-start': styles.faint,
-};
+const CIRCLE_STYLES = {
+  clean: 'clean',
+  today: 'today',
+  lapse: 'faint',
+  'before-start': 'faint',
+} as const satisfies Record<WeekDayStatus, string>;
 
-const INITIAL_STYLES: Record<WeekDayStatus, TextStyle | null> = {
-  clean: null,
-  today: styles.todayInitial,
-  lapse: null,
-  'before-start': styles.beforeStartInitial,
-};
+const INITIAL_STYLES = {
+  clean: 'initial',
+  today: 'todayInitial',
+  lapse: 'initial',
+  'before-start': 'beforeStartInitial',
+} as const satisfies Record<WeekDayStatus, string>;

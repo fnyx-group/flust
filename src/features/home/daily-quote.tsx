@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { quoteOfTheDay } from '@/domain/quotes';
@@ -6,7 +6,8 @@ import type { Timestamp } from '@/domain/time';
 import { useClock } from '@/features/clock/clock-context';
 import { spokenQuote } from '@/features/home/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // At most this many lines of quote, the author's line aside; screen readers read the whole quote.
 const QUOTE_LINES = 2;
@@ -15,6 +16,7 @@ const QUOTE_LINES = 2;
 // stays the focus. The selected quote is one of the QUOTES objects, the same all day, so ticks
 // within a day do not re-render this component.
 export function DailyQuote({ start }: { start: Timestamp }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const quote = useClock((now) => quoteOfTheDay(start, now, deviceOffsetAt));
   const text = t(`quotes.${quote.id}`);
@@ -29,7 +31,7 @@ export function DailyQuote({ start }: { start: Timestamp }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     gap: spacing.xs,
   },
@@ -43,4 +45,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.muted,
   },
-});
+}));

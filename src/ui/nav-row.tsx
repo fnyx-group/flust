@@ -1,12 +1,13 @@
 import type { ComponentType, ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { IconTile } from '@/ui/icon-tile';
 import { ExternalIcon } from '@/ui/icons/external-icon';
 import { ForwardIcon } from '@/ui/icons/forward-icon';
 import type { IconProps } from '@/ui/icons/line-icon';
 import { PlusIcon } from '@/ui/icons/plus-icon';
-import { colors, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type NavRowProps = {
   // Read by screen readers. Defaults to the label and the value.
@@ -33,6 +34,8 @@ export function NavRow({
   onPress,
   ...content
 }: NavRowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const spoken =
     accessibilityLabel ??
     (content.label === undefined
@@ -76,6 +79,8 @@ export function AddRow({
   onPress: () => void;
   accessibilityHint?: string;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -89,7 +94,7 @@ export function AddRow({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   row: {
     minHeight: sizes.row,
     flexDirection: 'row',
@@ -129,4 +134,4 @@ const styles = StyleSheet.create({
     flex: 1,
     color: colors.text,
   },
-});
+}));

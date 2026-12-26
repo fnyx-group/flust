@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { ProfileEntries } from '@/data/profile-repository';
@@ -19,7 +19,8 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 export function ReasonsAndPlansScreen() {
   const { t } = useTranslation();
@@ -42,6 +43,8 @@ type ReasonsAndPlansProps = {
 // Reasons and plans open their own screen. Risk moments are saved as they are toggled, like the
 // chips of the onboarding. Adding beyond a limit says so where the user tapped, calmly.
 function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
@@ -153,6 +156,7 @@ function Section({
   notice: string | null;
   children: ReactNode;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <SectionLabel color={color}>{label}</SectionLabel>
@@ -166,7 +170,7 @@ function Section({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xxl,
     paddingBottom: spacing.xl,
@@ -183,4 +187,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textSecondary,
   },
-});
+}));

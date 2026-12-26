@@ -6,7 +6,6 @@ import {
   Linking,
   Platform,
   Pressable,
-  StyleSheet,
   Text,
   View,
 } from 'react-native';
@@ -42,7 +41,8 @@ import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Timed = 'checkIn' | 'thought';
 
@@ -55,6 +55,8 @@ type Loaded = {
 // refusal leaves the reminder off with a way to the system settings. Without the permission,
 // every reminder is off, as the sync stores them, so turning one on never brings back the others.
 export function RemindersScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const storage = useStorage();
   const lock = useLock();
@@ -268,7 +270,7 @@ function Header() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.l,
@@ -310,4 +312,4 @@ const styles = StyleSheet.create({
     ...typography.paragraphSmall,
     color: colors.textSecondary,
   },
-});
+}));

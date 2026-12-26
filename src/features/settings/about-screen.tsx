@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ComponentType } from 'react';
-import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -22,11 +22,14 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Links open outside flust, in the browser or the app that handles the address: flust itself
 // sends nothing. Screen readers hear the address with each link, so it can be checked first.
 export function AboutScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
@@ -121,6 +124,7 @@ export function AboutScreen() {
 type FactProps = { icon: ComponentType<IconProps>; color: string; text: string };
 
 function Fact({ icon, color, text }: FactProps) {
+  const styles = useStyles();
   return (
     <View style={styles.fact}>
       <IconTile icon={icon} color={color} />
@@ -129,7 +133,7 @@ function Fact({ icon, color, text }: FactProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.xl,
@@ -181,4 +185,4 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
     color: colors.text,
   },
-});
+}));

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import type { RadioOption } from '@/ui/radio-group';
 import { segmentColumns } from '@/ui/segment-columns';
-import { colors, fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type SegmentedControlProps<K extends string> = {
   accessibilityLabel: string;
@@ -23,8 +24,10 @@ export function SegmentedControl<K extends string>({
   options,
   selected,
   onSelect,
-  color = colors.accent,
+  color,
 }: SegmentedControlProps<K>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [available, setAvailable] = useState<number | null>(null);
   const [labelWidths, setLabelWidths] = useState<Partial<Record<K, number>>>({});
   const widths = options.map((option) => labelWidths[option.key]);
@@ -74,7 +77,7 @@ export function SegmentedControl<K extends string>({
                 accessibilityRole="radio"
                 accessibilityState={{ checked }}
                 onPress={() => onSelect(option.key)}
-                style={[styles.segment, checked && { backgroundColor: color }]}
+                style={[styles.segment, checked && { backgroundColor: color ?? colors.accent }]}
               >
                 <Text style={[styles.label, checked && styles.checkedLabel]}>{option.label}</Text>
               </Pressable>
@@ -96,7 +99,7 @@ function chunks<T>(items: readonly T[], size: number): T[][] {
 
 const SEGMENT_PADDING = spacing.s;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   control: {
     padding: spacing.xs,
     gap: spacing.xs,
@@ -140,4 +143,4 @@ const styles = StyleSheet.create({
     ...typography.row,
     fontFamily: fonts.extraBold,
   },
-});
+}));

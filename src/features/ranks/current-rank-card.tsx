@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -7,7 +7,8 @@ import { useClock } from '@/features/clock/clock-context';
 import { currentRankText } from '@/features/ranks/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
-import { circleTextColors, colors, radii, sizes, spacing, typography } from '@/ui/theme';
+import { radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type CurrentRankCardProps = {
   journey: Journey;
@@ -16,6 +17,8 @@ type CurrentRankCardProps = {
 };
 
 export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: CurrentRankCardProps) {
+  const { colors, circleTextColors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const standing = useClock(
     (now) => rankStanding(journey, unlockedRanks, now, announcedSeal),
@@ -65,7 +68,7 @@ export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: Curre
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   card: {
     gap: spacing.l,
     padding: spacing.screen,
@@ -116,4 +119,4 @@ const styles = StyleSheet.create({
   target: {
     textAlign: 'right',
   },
-});
+}));

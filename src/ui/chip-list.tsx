@@ -1,17 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { CheckIcon } from '@/ui/icons/check-icon';
-import {
-  colors,
-  fonts,
-  pressedOpacity,
-  radii,
-  sizes,
-  spacing,
-  tint,
-  tintAlpha,
-  typography,
-} from '@/ui/theme';
+import { fonts, pressedOpacity, radii, sizes, spacing, tint, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type ChipItem<K extends string> = { key: K; label: string; selected: boolean };
 
@@ -24,12 +15,14 @@ type ChipListProps<K extends string> = {
 
 // Chips select several options at once, so screen readers announce them as checkboxes. A check
 // marks the selected ones, so the choice never relies on color alone.
-export function ChipList<K extends string>({
-  items,
-  onToggle,
-  color = colors.accent,
-}: ChipListProps<K>) {
-  const selectedStyle = { borderColor: color, backgroundColor: tint(color, tintAlpha.chip) };
+export function ChipList<K extends string>({ items, onToggle, color }: ChipListProps<K>) {
+  const { colors, tints } = useTheme();
+  const styles = useStyles();
+  const selectedColor = color ?? colors.accent;
+  const selectedStyle = {
+    borderColor: selectedColor,
+    backgroundColor: tint(selectedColor, tints.chip),
+  };
   return (
     <View style={styles.list}>
       {items.map((item) => (
@@ -44,7 +37,7 @@ export function ChipList<K extends string>({
             pressed && styles.pressed,
           ]}
         >
-          {item.selected && <CheckIcon color={color} size={18} />}
+          {item.selected && <CheckIcon color={selectedColor} size={18} />}
           <Text style={[styles.label, item.selected && styles.selectedLabel]}>{item.label}</Text>
         </Pressable>
       ))}
@@ -52,7 +45,7 @@ export function ChipList<K extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   list: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -82,4 +75,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semiBold,
     color: colors.text,
   },
-});
+}));

@@ -6,9 +6,10 @@ import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
 import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
 import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useMemo, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
 import { LaunchGate } from '@/features/errors/launch-gate';
@@ -25,25 +26,14 @@ import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { EraseGate } from '@/features/storage/erase-gate';
 import { StorageGate } from '@/features/storage/storage-gate';
 import { i18n } from '@/lib/i18n';
-import { colors, fonts } from '@/ui/theme';
+import { fonts } from '@/ui/theme';
+import { ThemeProvider, useTheme } from '@/ui/theme-context';
 
 // A splash screen that could not be held only hides early.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 installErrorHandlers();
 
 export { RootErrorBoundary as ErrorBoundary } from '@/features/errors/root-error-boundary';
-
-const navigationTheme: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: colors.accent,
-    background: colors.background,
-    card: colors.background,
-    text: colors.text,
-    border: colors.separator,
-  },
-};
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -63,23 +53,50 @@ export default function RootLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <ThemeProvider value={navigationTheme}>
-        <StatusBar style="light" />
-        <EraseGate>
-          {(erased, onEraseFailed) => (
-            <LaunchGate erased={erased} onEraseFailed={onEraseFailed}>
-              <StorageGate>
-                <LockGate>
-                  <SessionGate>
-                    <RootStack />
-                  </SessionGate>
-                </LockGate>
-              </StorageGate>
-            </LaunchGate>
-          )}
-        </EraseGate>
+      <ThemeProvider name="dark">
+        <SystemTheme>
+          <EraseGate>
+            {(erased, onEraseFailed) => (
+              <LaunchGate erased={erased} onEraseFailed={onEraseFailed}>
+                <StorageGate>
+                  <LockGate>
+                    <SessionGate>
+                      <RootStack />
+                    </SessionGate>
+                  </LockGate>
+                </StorageGate>
+              </LaunchGate>
+            )}
+          </EraseGate>
+        </SystemTheme>
       </ThemeProvider>
     </I18nextProvider>
+  );
+}
+
+// Passes the theme on to what does not read it: the navigation library and the status bar.
+function SystemTheme({ children }: { children: ReactNode }) {
+  const { dark, colors } = useTheme();
+  const navigationTheme = useMemo(
+    () => ({
+      ...DarkTheme,
+      dark,
+      colors: {
+        ...DarkTheme.colors,
+        primary: colors.accent,
+        background: colors.background,
+        card: colors.background,
+        text: colors.text,
+        border: colors.separator,
+      },
+    }),
+    [dark, colors],
+  );
+  return (
+    <NavigationThemeProvider value={navigationTheme}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
+      {children}
+    </NavigationThemeProvider>
   );
 }
 

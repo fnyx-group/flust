@@ -7,17 +7,20 @@ import { JournalIcon } from '@/ui/icons/journal-icon';
 import type { IconProps } from '@/ui/icons/line-icon';
 import { RanksIcon } from '@/ui/icons/ranks-icon';
 import { SettingsIcon } from '@/ui/icons/settings-icon';
+import type { Theme } from '@/ui/palettes';
 import { TabBarButton } from '@/ui/tab-bar-button';
 import { TabLabel } from '@/ui/tab-label';
-import { colors } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
-function tabIcon(Icon: ComponentType<IconProps>) {
+function tabIcon(Icon: ComponentType<IconProps>, { colors }: Theme) {
   return function TabIcon({ focused }: { focused: boolean }) {
     return <Icon color={focused ? colors.accent : colors.textSecondary} />;
   };
 }
 
 export default function TabsLayout() {
+  const theme = useTheme();
+  const { colors } = theme;
   const { t } = useTranslation();
   return (
     <Tabs
@@ -36,19 +39,19 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: t('tabs.home'), tabBarIcon: tabIcon(HomeIcon) }}
+        options={{ title: t('tabs.home'), tabBarIcon: tabIcon(HomeIcon, theme) }}
       />
       <Tabs.Screen
         name="journal"
-        options={{ title: t('tabs.journal'), tabBarIcon: tabIcon(JournalIcon) }}
+        options={{ title: t('tabs.journal'), tabBarIcon: tabIcon(JournalIcon, theme) }}
       />
       <Tabs.Screen
         name="ranks"
-        options={{ title: t('tabs.ranks'), tabBarIcon: tabIcon(RanksIcon) }}
+        options={{ title: t('tabs.ranks'), tabBarIcon: tabIcon(RanksIcon, theme) }}
       />
       <Tabs.Screen
         name="settings"
-        options={{ title: t('tabs.settings'), tabBarIcon: tabIcon(SettingsIcon) }}
+        options={{ title: t('tabs.settings'), tabBarIcon: tabIcon(SettingsIcon, theme) }}
       />
     </Tabs>
   );

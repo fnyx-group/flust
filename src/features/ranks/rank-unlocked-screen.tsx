@@ -1,6 +1,6 @@
 import { Redirect, useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { unlockText } from '@/features/ranks/labels';
@@ -9,7 +9,8 @@ import { revealTextStyle, UnlockReveal, useRevealProgress } from '@/features/ran
 import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { circleTextColors, colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // The ranks or the seal were stored when this screen was opened (see useRankUnlockTrigger), so it
 // only shows.
@@ -22,6 +23,8 @@ export function RankUnlockedScreen() {
 
 // A yearly seal shows a lighter screen: the Free soul emblem with the seal mark, without sparks.
 function RankUnlocked({ data }: { data: UnlockScreenData }) {
+  const { circleTextColors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const text = unlockText(t, data);
@@ -62,7 +65,7 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // flexGrow centers the reveal in the free height, and lets the screen scroll with large text.
   content: {
     flexGrow: 1,
@@ -99,4 +102,4 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.s,
   },
-});
+}));

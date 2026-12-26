@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, AppState, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { NO_ATTEMPTS, recordFailure, type Attempts } from '@/domain/lock';
@@ -15,7 +15,8 @@ import { LockIcon } from '@/ui/icons/lock-icon';
 import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type LockScreenProps = {
   security: DeviceSecurity;
@@ -29,6 +30,8 @@ type Attempt = { givenUp: boolean };
 // The system prompt offers the device passcode itself. With biometrics, "Enter passcode" opens
 // the same prompt; without them, the passcode is the only way, so it is the main button.
 export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScreenProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const storage = useStorage();
   const lock = useLock();
@@ -180,6 +183,8 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
 // Shown the moment the app leaves the foreground, until it is back and has decided whether to
 // ask again. It looks like the lock screen without its buttons, so nothing jumps either way.
 export function LockCover() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Screen bottomInset>
@@ -194,7 +199,7 @@ export function LockCover() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   scroll: {
     flexGrow: 1,
   },
@@ -226,4 +231,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingBottom: spacing.s,
   },
-});
+}));

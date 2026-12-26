@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -9,7 +9,8 @@ import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // Each run resolves to an error message, or null once it is done.
 type Run = () => Promise<string | null>;
@@ -45,6 +46,7 @@ export function EditorShell({
   note,
   children,
 }: EditorShellProps) {
+  const styles = useStyles();
   const goBack = useGoBack('/reasons-and-plans');
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -155,7 +157,7 @@ export function EditorShell({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.xl,
@@ -175,4 +177,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingBottom: spacing.s,
   },
-});
+}));

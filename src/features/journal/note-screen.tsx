@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Note } from '@/domain/journal';
@@ -11,7 +11,8 @@ import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons/close-icon';
 import { Screen } from '@/ui/screen';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Loaded =
   | { readonly status: 'loading' }
@@ -67,6 +68,8 @@ function NoteUnavailable({
   status: 'loading' | 'missing' | 'failed';
   onRetry?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   // The note can open alone, from a link at launch: closing it then shows the journal.
   const closeNote = useGoBack('/journal');
   const { t } = useTranslation();
@@ -100,7 +103,7 @@ function NoteUnavailable({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     marginBottom: spacing.xl,
@@ -116,4 +119,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.textSecondary,
   },
-});
+}));

@@ -1,71 +1,13 @@
 import type { TextStyle } from 'react-native';
 
-import type { Rank } from '@/domain/ranks';
 import type { CounterSize } from '@/domain/streak';
 
-export const colors = {
-  background: '#111116',
-  surface: '#1A1A21',
-  separator: '#2A2A33',
-  // The outline of a locked emblem. Too dark for text or a control's outline: see muted.
-  locked: '#5C5B66',
-  // Text that must read as dimmed, such as locked rank names, placeholders and unavailable days,
-  // and the outlines of controls: secondary buttons, the off switch track, the radio ring. At
-  // least 4.5:1 on the background and on the surface, unlike locked.
-  muted: '#8A8994',
-  textSecondary: '#B9B8C2',
-  text: '#FFFFFF',
-  accent: '#7B6BFF',
-  // The accent is under 4.5:1 on the surface, so violet text and labels use this lighter shade.
-  accentText: '#A99EFF',
-  // Cards that hold the user's own progress or plan: the rank card, the plan, the lapse hint.
-  accentSurface: '#1F1C33',
-  // Fill of a locked emblem, a shade above the surface.
-  lockedFill: '#22222B',
-  // Calm and protection: privacy, breathing, plans, listening lines, and circle I.
-  teal: '#4FD1C5',
-  // Moments and reminders: risk moments, the evening check-in, and circle III.
-  gold: '#F2B84B',
-  // Circle IV. Kept apart from danger, so a rank never reads as a warning.
-  orange: '#FF9F5A',
-  // Destructive actions and emergency numbers only. Never on the lapse screens, the counter or
-  // the ranks.
-  danger: '#FF7A7A',
-  onAccent: '#111116',
-  // The discreet mode's notebook icon (assets/discreet), drawn on its own grey, never in the
-  // brand's colors.
-  notebookBackground: '#26282E',
-  notebookPage: '#E9DFC9',
-  notebookSpine: '#CFC2A6',
-} as const;
-
-// Shapes take the circle's color; text takes its readable shade, which differs only for the
-// violet of circle II.
-export const circleColors: Record<Rank['circle'], string> = {
-  1: colors.teal,
-  2: colors.accent,
-  3: colors.gold,
-  4: colors.orange,
-  5: colors.text,
-};
-
-export const circleTextColors: Record<Rank['circle'], string> = {
-  ...circleColors,
-  2: colors.accentText,
-};
-
-// A color laid at an opacity over what is under it: icon tiles, selected chips, danger cards.
+// A color laid at an opacity over what is under it: icon tiles, selected chips, danger cards. The
+// opacities come from the theme (tints).
 export function tint(color: string, alpha: number): string {
   const [r, g, b] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
-
-export const tintAlpha = {
-  tile: 0.16,
-  chip: 0.22,
-  card: 0.12,
-  border: 0.5,
-} as const;
 
 // Each weight is a separate family because Android ignores fontWeight on custom fonts.
 export const fonts = {
@@ -78,12 +20,13 @@ export const fonts = {
   numberSemiBold: 'BarlowCondensed_600SemiBold',
 } as const;
 
+// Sizes and fonts only. The color comes from the theme, where the text is styled.
 export const typography = {
   // The size comes from counterFontSizes.
   streakNumber: { fontFamily: fonts.numberSemiBold, fontVariant: ['tabular-nums'] },
-  streakUnit: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32, color: colors.textSecondary },
-  streakRest: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.muted },
-  sectionLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.textSecondary },
+  streakUnit: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32 },
+  streakRest: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
+  sectionLabel: { fontFamily: fonts.bold, fontSize: 14 },
   quote: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 26 },
   welcomeTitle: { fontFamily: fonts.extraBold, fontSize: 40, lineHeight: 46 },
   brandLockup: { fontFamily: fonts.extraBold, fontSize: 36 },
@@ -124,9 +67,9 @@ export const typography = {
   // Body text that can run over several lines.
   paragraph: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
   paragraphSmall: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  label: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.textSecondary },
+  label: { fontFamily: fonts.semiBold, fontSize: 13 },
   caption: { fontFamily: fonts.regular, fontSize: 12 },
-  weekdayInitial: { fontFamily: fonts.semiBold, fontSize: 14, color: colors.textSecondary },
+  weekdayInitial: { fontFamily: fonts.semiBold, fontSize: 14 },
   primaryButton: { fontFamily: fonts.extraBold, fontSize: 17 },
   secondaryButton: { fontFamily: fonts.semiBold, fontSize: 15 },
   tabLabel: { fontFamily: fonts.semiBold, fontSize: 11 },

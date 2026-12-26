@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View, type TextStyle, type ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -18,11 +18,14 @@ import { monthCountText, spokenDay } from '@/features/statistics/labels';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon } from '@/ui/icons/back-icon';
 import { ForwardIcon } from '@/ui/icons/forward-icon';
-import { colors, fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // One month at a time, from the month the journey started to the current one. The current month
 // shows first; a month left behind by midnight is followed unless another one was chosen.
 export function CleanDaysCalendar({ journey }: { journey: Journey }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const language = i18n.language;
   const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
@@ -87,10 +90,13 @@ export function CleanDaysCalendar({ journey }: { journey: Journey }) {
 }
 
 function Day({ cell, label }: { cell: CalendarDay; label: string }) {
+  const styles = useStyles();
+  const dot = DOT_STYLES[cell.status];
+  const date = DATE_STYLES[cell.status];
   return (
     <View accessible accessibilityLabel={label} style={styles.cell}>
-      <View style={[styles.dot, DOT_STYLES[cell.status]]}>
-        <Text style={[styles.date, DATE_STYLES[cell.status]]}>{cell.date}</Text>
+      <View style={[styles.dot, dot && styles[dot]]}>
+        <Text style={[styles.date, date && styles[date]]}>{cell.date}</Text>
       </View>
     </View>
   );
@@ -115,7 +121,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 // The week strip's states: a clean day is filled, today a bright ring, a day with a lapse a faint
 // ring. Days before the start and to come are only dimmed, so a whole month stays easy to read.
 // No red and no cross.
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // Seven cells of 44 points need 308: a 360 point screen leaves 320 inside its padding, so the
   // card keeps only a thin side padding, as the date picker does.
   card: {
@@ -143,6 +149,7 @@ const styles = StyleSheet.create({
   },
   weekday: {
     ...typography.label,
+    color: colors.textSecondary,
     flex: 1,
     textAlign: 'center',
   },
@@ -193,20 +200,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.l,
     color: colors.textSecondary,
   },
-});
+}));
 
-const DOT_STYLES: Record<CalendarDayStatus, ViewStyle | null> = {
-  clean: styles.clean,
-  today: styles.today,
-  lapse: styles.faint,
+const DOT_STYLES = {
+  clean: 'clean',
+  today: 'today',
+  lapse: 'faint',
   'before-start': null,
   future: null,
-};
+} as const satisfies Record<CalendarDayStatus, string | null>;
 
-const DATE_STYLES: Record<CalendarDayStatus, TextStyle | null> = {
-  clean: styles.cleanDate,
+const DATE_STYLES = {
+  clean: 'cleanDate',
   today: null,
-  lapse: styles.lapseDate,
-  'before-start': styles.mutedDate,
-  future: styles.mutedDate,
-};
+  lapse: 'lapseDate',
+  'before-start': 'mutedDate',
+  future: 'mutedDate',
+} as const satisfies Record<CalendarDayStatus, string | null>;

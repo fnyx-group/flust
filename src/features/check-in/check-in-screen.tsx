@@ -1,6 +1,6 @@
 import { useRouter, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { todaysCheckIn, URGE_LEVELS, type Mood, type UrgeLevel } from '@/domain/check-in';
@@ -33,7 +33,8 @@ import { PrivateLine } from '@/ui/private-line';
 import { ScreenTitle } from '@/ui/screen-title';
 import { SectionLabel } from '@/ui/section-label';
 import { SegmentedControl } from '@/ui/segmented-control';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Ticks fall on the minute; the date only changes at local midnight.
 const CLOCK_ANCHOR = 0;
@@ -42,6 +43,8 @@ const CLOCK_ANCHOR = 0;
 // possible once a mood and an urge level are chosen, and the screen cannot be removed while it
 // saves. Nothing on it reads or mentions lapses.
 export function CheckInScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const storage = useStorage();
@@ -169,12 +172,13 @@ export function CheckInScreen() {
 
 // A component of its own, so that the clock ticks it subscribes to re-render nothing else.
 function CheckInDate() {
+  const styles = useStyles();
   const { i18n } = useTranslation();
   const day = useClock((now) => localDayNumber(now, deviceOffsetAt));
   return <Text style={styles.date}>{checkInDate(i18n.language, day)}</Text>;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -204,4 +208,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.text,
   },
-});
+}));

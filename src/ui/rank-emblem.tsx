@@ -2,7 +2,8 @@ import { useId, type ReactNode } from 'react';
 import Svg, { Circle, ClipPath, Defs, G, Polygon, Rect } from 'react-native-svg';
 
 import type { Rank } from '@/domain/ranks';
-import { circleColors, colors, sizes } from '@/ui/theme';
+import { sizes } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 type RankEmblemProps = {
   circle: Rank['circle'];
@@ -45,6 +46,7 @@ const SHAPES: Record<Rank['circle'], (props: ShapeProps) => ReactNode> = {
 // Unlocked, the emblem is a solid shape in its circle's color, lit from the top left; locked, an
 // outline of the same shape in the locked color. The inner design names the rank in its circle.
 export function RankEmblem({ circle, tier, unlocked, size = sizes.emblem }: RankEmblemProps) {
+  const { colors, circleColors } = useTheme();
   const clipId = `emblem${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const Shape = SHAPES[circle];
   const color = unlocked ? circleColors[circle] : colors.locked;

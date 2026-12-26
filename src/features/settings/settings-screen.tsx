@@ -1,6 +1,6 @@
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text } from 'react-native';
+import { AccessibilityInfo, Platform, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView } from '@/domain/filter-state';
@@ -42,12 +42,15 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Only what works in this version: the filter shows only where it exists. The backup, its restore
 // and the export are on both. The values are read again each time the tab comes into focus, since
 // the screens behind the rows change them.
 export function SettingsScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const router = useRouter();
   const { t, i18n: translation } = useTranslation();
   const storage = useStorage();
@@ -209,7 +212,7 @@ export function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.l,
@@ -219,4 +222,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.text,
   },
-});
+}));

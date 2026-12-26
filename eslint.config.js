@@ -5,9 +5,9 @@ const globals = require('globals');
 
 const sourceFiles = ['src/**/*.{ts,tsx}'];
 const testFiles = ['**/*.test.{ts,tsx}'];
-const themeFile = 'src/ui/theme.ts';
-// The mark keeps its two colors on every background, so it holds them itself.
-const markFile = 'src/ui/brand/app-icon.tsx';
+// The themes, and the colors of pictures that no theme changes. The only files with hex literals.
+const colorFiles = ['src/ui/palettes.ts', 'src/ui/fixed-colors.ts'];
+const themeContextFile = 'src/ui/theme-context.tsx';
 const scrollViewFile = 'src/ui/scroll-view.tsx';
 
 const layers = ['app', 'features', 'data', 'domain', 'ui', 'lib'];
@@ -20,11 +20,11 @@ const hexColor = '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i';
 const hexColorSyntax = [
   {
     selector: `Literal[value=${hexColor}]`,
-    message: `Use a color from ${themeFile} instead of a hex literal.`,
+    message: `Use a color of the theme (${themeContextFile}) instead of a hex literal.`,
   },
   {
     selector: `TemplateElement[value.raw=${hexColor}]`,
-    message: `Use a color from ${themeFile} instead of a hex literal.`,
+    message: `Use a color of the theme (${themeContextFile}) instead of a hex literal.`,
   },
 ];
 
@@ -101,6 +101,33 @@ const accessibilitySyntax = [
   },
 ];
 
+// Other notations of a hard-coded color. tint() in src/ui/theme.ts is the one place that writes one,
+// from a color of the theme. A plain word is only taken for a color name where a color is expected.
+const colorFunction = '/^\\s*(rgb|hsl|hwb)a?\\(/i';
+const colorName = '/^(?!(transparent|none)$)[a-z]+$/i';
+const colorKey = '/(^c|C)olor$|^(fill|stroke)$/';
+const colorMessage = `Use a color of the theme (${themeContextFile}) instead of a hard-coded one.`;
+
+const hardCodedColorSyntax = [
+  ...hexColorSyntax,
+  { selector: `Literal[value=${colorFunction}]`, message: colorMessage },
+  {
+    selector: `TemplateElement[value.raw=${colorFunction}]:not(FunctionDeclaration[id.name='tint'] *)`,
+    message: colorMessage,
+  },
+  ...[`Property[key.name=${colorKey}]`, `JSXAttribute[name.name=${colorKey}]`].flatMap((owner) =>
+    [
+      '',
+      '> JSXExpressionContainer ',
+      '> ConditionalExpression ',
+      '> JSXExpressionContainer > ConditionalExpression ',
+    ].map((path) => ({
+      selector: `${owner} ${path}> Literal[value=${colorName}]`,
+      message: colorMessage,
+    })),
+  ),
+];
+
 // Colors kept to a few files, each for one use. The locked color is too dark for text or a
 // control's outline (decision 0032): only the locked emblems draw it. Red marks destructive
 // actions and emergency numbers only, never a lapse, the counter or the ranks (decision 0034).
@@ -131,7 +158,7 @@ function ownedColorSyntax(file) {
   return ownedColors
     .filter((color) => !color.owners.includes(file))
     .map(({ name, owners, use, hint }) => ({
-      selector: `MemberExpression[object.name='colors'][property.name='${name}']`,
+      selector: `MemberExpression:matches([object.name='colors'], [object.property.name='colors'])[property.name='${name}']`,
       message: [`colors.${name} is only for ${use}, in ${owners.join(', ')}.`, hint]
         .filter(Boolean)
         .join(' '),
@@ -151,6 +178,27 @@ const parentImport = {
   regex: '^\\.\\./',
   message: 'Import from another folder through the @/ alias.',
 };
+
+// A color is read from the theme a component is in, at render time: one read straight from a
+// palette would stay the same when the theme changes. The types are free to use. The fixed colors
+// belong to the two pictures drawn with them.
+const colorImports = [
+  {
+    file: 'palettes',
+    message: 'Read the colors with useTheme or makeStyles from @/ui/theme-context.',
+  },
+  { file: 'fixed-colors', message: 'These colors are only for the mark and the notebook icon.' },
+];
+
+function colorImportPatterns(allowed) {
+  return colorImports
+    .filter(({ file }) => file !== allowed)
+    .map(({ file, message }) => ({
+      regex: `(^|/)${file}(\\.[jt]sx?)?$`,
+      allowTypeImports: true,
+      message,
+    }));
+}
 
 // Scrolling goes through src/ui/scroll-view.tsx, which turns off the Android stretch effect.
 const nativeScrollViews = {
@@ -273,10 +321,18 @@ const owners = [...ownedPackages, ...ownedImports].map((owned) => owned.owner);
 
 function layer(
   name,
-  { forbidden, typesOnly = [], packages = false, allowNativeScroll = false, owner = null },
+  {
+    forbidden,
+    typesOnly = [],
+    packages = false,
+    allowNativeScroll = false,
+    colorFile = null,
+    owner = null,
+  },
 ) {
   const patterns = [
     parentImport,
+    ...colorImportPatterns(colorFile),
     ...networkImportPatterns,
     svgCssPattern,
     ...ownedPackagePatterns(owner),
@@ -385,13 +441,36 @@ module.exports = defineConfig([
     }),
     files: [scrollViewFile],
   },
+  {
+    ...layer('ui', {
+      forbidden: except('ui', 'domain'),
+      typesOnly: ['domain'],
+      colorFile: 'palettes',
+    }),
+    files: [themeContextFile, 'src/ui/theme.test.ts'],
+  },
+  {
+    ...layer('ui', {
+      forbidden: except('ui', 'domain'),
+      typesOnly: ['domain'],
+      colorFile: 'fixed-colors',
+    }),
+    files: ['src/ui/brand/app-icon.tsx'],
+  },
+  {
+    ...layer('features', {
+      forbidden: except('features', 'domain', 'data', 'ui', 'lib'),
+      colorFile: 'fixed-colors',
+    }),
+    files: ['src/features/discreet/notebook-app-icon.tsx'],
+  },
   layer('app', { forbidden: except('app', 'features', 'ui', 'lib') }),
   layer('lib', { forbidden: except('lib') }),
   restrictedSyntax(
     sourceFiles,
-    [themeFile, markFile, ...testFiles, ...colorOwners],
+    [...colorFiles, ...testFiles, ...colorOwners],
     [
-      ...hexColorSyntax,
+      ...hardCodedColorSyntax,
       ...literalTextSyntax,
       ...accessibilitySyntax,
       ...ownedColorSyntax(null),
@@ -403,7 +482,7 @@ module.exports = defineConfig([
       [file],
       [],
       [
-        ...hexColorSyntax,
+        ...hardCodedColorSyntax,
         ...literalTextSyntax,
         ...accessibilitySyntax,
         ...ownedColorSyntax(file),
@@ -411,12 +490,7 @@ module.exports = defineConfig([
       ],
     ),
   ),
-  restrictedSyntax(
-    [markFile],
-    [],
-    [...literalTextSyntax, ...accessibilitySyntax, ...ownedColorSyntax(null), ...routerSyntax],
-  ),
-  restrictedSyntax([themeFile], [], [...literalTextSyntax, ...routerSyntax]),
+  restrictedSyntax(colorFiles, [], [...literalTextSyntax, ...routerSyntax]),
   restrictedSyntax(testFiles, [], [...hexColorSyntax, ...routerSyntax]),
   prettierConfig,
 ]);

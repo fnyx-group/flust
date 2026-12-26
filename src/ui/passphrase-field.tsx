@@ -1,7 +1,8 @@
 import type { Ref } from 'react';
-import { Platform, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
-import { colors, radii, sizes, spacing, typography } from '@/ui/theme';
+import { radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type PassphraseFieldProps = {
   label: string;
@@ -33,6 +34,8 @@ export function PassphraseField({
   onNext,
   ref,
 }: PassphraseFieldProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const ios = Platform.OS === 'ios';
   const input = (
     <TextInput
@@ -73,7 +76,7 @@ export function PassphraseField({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   input: {
     ...typography.bodyLarge,
     minHeight: sizes.row,
@@ -91,4 +94,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.rowHorizontal,
     color: colors.text,
   },
-});
+}));

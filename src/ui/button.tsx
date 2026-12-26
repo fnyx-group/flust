@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
-import { colors, radii, sizes, spacing, typography } from '@/ui/theme';
+import { radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type ButtonProps = {
   label: string;
@@ -22,6 +23,7 @@ export function Button({
   accessibilityHint,
   accessibilityRole = 'button',
 }: ButtonProps) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole={accessibilityRole}
@@ -29,14 +31,17 @@ export function Button({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [CONTAINERS[variant], controlOpacity(pressed, disabled)]}
+      style={({ pressed }) => [
+        CONTAINERS[variant].map((name) => styles[name]),
+        controlOpacity(pressed, disabled),
+      ]}
     >
-      <Text style={[LABELS[variant], styles.label]}>{label}</Text>
+      <Text style={[styles[LABELS[variant]], styles.label]}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   // A minimum height lets the label grow with large text instead of being clipped.
   filled: {
     minHeight: sizes.primaryButtonHeight,
@@ -88,19 +93,20 @@ const styles = StyleSheet.create({
     ...typography.secondaryButton,
     color: colors.danger,
   },
-});
+}));
 
+// The styles of each variant, by name: the sheet itself depends on the theme.
 const CONTAINERS = {
-  primary: [styles.filled, styles.primary],
-  secondary: styles.secondary,
-  plain: styles.plain,
-  danger: [styles.filled, styles.danger],
-  destructive: styles.plain,
-};
+  primary: ['filled', 'primary'],
+  secondary: ['secondary'],
+  plain: ['plain'],
+  danger: ['filled', 'danger'],
+  destructive: ['plain'],
+} as const;
 const LABELS = {
-  primary: styles.primaryLabel,
-  secondary: styles.secondaryLabel,
-  plain: styles.plainLabel,
-  danger: styles.primaryLabel,
-  destructive: styles.destructiveLabel,
-};
+  primary: 'primaryLabel',
+  secondary: 'secondaryLabel',
+  plain: 'plainLabel',
+  danger: 'primaryLabel',
+  destructive: 'destructiveLabel',
+} as const;

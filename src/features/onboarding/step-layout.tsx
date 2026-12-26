@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode, type RefObject } from 'react';
-import { BackHandler, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { BackHandler, Text, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { StepProgress } from '@/domain/onboarding';
@@ -11,7 +11,8 @@ import { BackIcon } from '@/ui/icons/back-icon';
 import { ProgressBar } from '@/ui/progress-bar';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type StepLayoutProps = {
   progress: StepProgress;
@@ -37,6 +38,8 @@ export function StepLayout({
   footer,
   scrollRef,
 }: StepLayoutProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -82,7 +85,7 @@ export function StepLayout({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -104,4 +107,4 @@ const styles = StyleSheet.create({
     gap: spacing.l,
     paddingTop: spacing.m,
   },
-});
+}));

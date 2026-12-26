@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -10,11 +10,13 @@ import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { controlOpacity } from '@/ui/control-opacity';
-import { colors, sizes, spacing, typography } from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // One short line at the end of the scrolling content during the hours after a lapse. Plain text:
 // no color, no record, no animation.
 export function SupportLine({ latestLapse }: { latestLapse: LapseRecord | null }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const shown = useClock((now) => inSupportWindow(latestLapse, now));
   if (!shown) return null;
@@ -49,6 +51,7 @@ type UndoProps = {
 };
 
 function Undo({ journey, record, onHeight }: UndoProps) {
+  const styles = useStyles();
   const { t } = useTranslation();
   const storage = useStorage();
   const { setLapses } = useSession();
@@ -99,7 +102,7 @@ function Undo({ journey, record, onHeight }: UndoProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   support: {
     ...typography.paragraphSmall,
     textAlign: 'center',
@@ -131,4 +134,4 @@ const styles = StyleSheet.create({
     color: colors.text,
     textDecorationLine: 'underline',
   },
-});
+}));

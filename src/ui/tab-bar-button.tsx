@@ -1,7 +1,8 @@
 import type { BottomTabBarButtonProps } from 'expo-router/js-tabs';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { colors, radii, spacing } from '@/ui/theme';
+import { radii, spacing } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // Replaces the default Android ripple, which is borderless and spreads over the neighboring tabs,
 // with a highlight that stays inside the tab, the same on both platforms. Only the props a
@@ -18,6 +19,7 @@ export function TabBarButton({
   accessibilityLargeContentTitle,
   accessibilityShowsLargeContentViewer,
 }: BottomTabBarButtonProps) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -40,7 +42,7 @@ export function TabBarButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   highlight: {
     position: 'absolute',
     top: spacing.xs,
@@ -53,4 +55,4 @@ const styles = StyleSheet.create({
   pressed: {
     backgroundColor: colors.separator,
   },
-});
+}));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { CUSTOM_TEXT_MAX_LENGTH, parseCustomText } from '@/domain/custom-text';
@@ -12,7 +12,8 @@ import { RadioGroup } from '@/ui/radio-group';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
 import { TextEntryRow } from '@/ui/text-entry-row';
-import { colors, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type PlanFieldsProps = {
   plan: Plan;
@@ -31,6 +32,8 @@ export function PlanFields({
   onType = onChange,
   onTypingEnd,
 }: PlanFieldsProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const [text, setText] = useState(() => (plan.action.kind === 'custom' ? plan.action.text : ''));
   const [choosingTrigger, setChoosingTrigger] = useState(false);
@@ -107,7 +110,7 @@ export function PlanFields({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   field: {
     gap: spacing.m,
   },
@@ -121,4 +124,4 @@ const styles = StyleSheet.create({
     ...typography.quote,
     color: colors.text,
   },
-});
+}));

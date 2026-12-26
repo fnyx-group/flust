@@ -1,16 +1,16 @@
-import { circleColors, colors, tintAlpha, wheelNearOpacity } from '@/ui/theme';
+import { themes, type Theme } from '@/ui/palettes';
+import { wheelNearOpacity } from '@/ui/theme';
 
-type Color = keyof typeof colors;
+type Color = keyof Theme['colors'];
 type Rgb = readonly [number, number, number];
 
-function rgb(color: Color): Rgb {
-  const hex = colors[color];
+function rgb(hex: string): Rgb {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
   return [r, g, b];
 }
 
 // A color drawn at an opacity over a background, as the screen shows it.
-function blend(foreground: Color, background: Color, alpha: number): Rgb {
+function blend(foreground: string, background: string, alpha: number): Rgb {
   const [fr, fg, fb] = rgb(foreground);
   const [br, bg, bb] = rgb(background);
   return [
@@ -36,23 +36,32 @@ function ratio(foreground: Rgb, background: Rgb): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-function contrast(foreground: Color, background: Color, alpha = 1): number {
+function contrast(foreground: string, background: string, alpha = 1): number {
   return ratio(blend(foreground, background, alpha), rgb(background));
 }
 
 // Text on a tint of a color laid over a background, such as a selected chip.
-function contrastOnTint(foreground: Color, tinted: Color, background: Color, alpha: number) {
+function contrastOnTint(foreground: string, tinted: string, background: string, alpha: number) {
   return ratio(rgb(foreground), blend(tinted, background, alpha));
 }
 
 const TEXT = 4.5;
 const SHAPE = 3;
 
-describe('theme contrast', () => {
-  it('checks the ratio against known values', () => {
-    expect(contrast('text', 'background')).toBeCloseTo(18.82, 2);
-    expect(contrast('locked', 'background')).toBeCloseTo(2.82, 2);
-    expect(contrast('textSecondary', 'background', 0.5)).toBeCloseTo(3.24, 2);
+it('checks the ratio against known values', () => {
+  const { text, locked, textSecondary, background } = themes.dark.colors;
+  expect(contrast(text, background)).toBeCloseTo(18.82, 2);
+  expect(contrast(locked, background)).toBeCloseTo(2.82, 2);
+  expect(contrast(textSecondary, background, 0.5)).toBeCloseTo(3.24, 2);
+});
+
+describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme', (_, theme) => {
+  const { colors, circleColors, circleTextColors, tints } = theme;
+
+  it('writes every color as #RRGGBB, which tint() reads', () => {
+    for (const group of [colors, circleColors, circleTextColors]) {
+      for (const color of Object.values(group)) expect(color).toMatch(/^#[0-9A-F]{6}$/i);
+    }
   });
 
   it.each<[Color, Color]>([
@@ -88,12 +97,13 @@ describe('theme contrast', () => {
     ['onAccent', 'gold'],
     ['onAccent', 'danger'],
   ])('reads %s text on %s at 4.5:1 or more', (foreground, background) => {
-    expect(contrast(foreground, background)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
   });
 
   // The wheel sheet has the background color; its rows fade out away from the selected one.
   it('reads the wheel rows next to the selected one at 4.5:1 or more', () => {
-    expect(contrast('textSecondary', 'background', wheelNearOpacity)).toBeGreaterThanOrEqual(TEXT);
+    const { textSecondary, background } = colors;
+    expect(contrast(textSecondary, background, wheelNearOpacity)).toBeGreaterThanOrEqual(TEXT);
   });
 
   it.each<[Color, Color, Color]>([
@@ -105,8 +115,9 @@ describe('theme contrast', () => {
     ['text', 'gold', 'surface'],
     ['text', 'danger', 'surface'],
   ])('reads %s text on a tint of %s over %s at 4.5:1 or more', (text, tinted, background) => {
-    for (const alpha of [tintAlpha.tile, tintAlpha.chip, tintAlpha.card]) {
-      expect(contrastOnTint(text, tinted, background, alpha)).toBeGreaterThanOrEqual(TEXT);
+    for (const alpha of [tints.tile, tints.chip, tints.card]) {
+      const ratioOnTint = contrastOnTint(colors[text], colors[tinted], colors[background], alpha);
+      expect(ratioOnTint).toBeGreaterThanOrEqual(TEXT);
     }
   });
 
@@ -133,8 +144,21 @@ describe('theme contrast', () => {
     ['muted', 'background'],
     ['muted', 'surface'],
   ])('shows %s shapes on %s at 3:1 or more', (foreground, background) => {
-    expect(contrast(foreground, background)).toBeGreaterThanOrEqual(SHAPE);
+    expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(SHAPE);
   });
+
+  // A theme chooses the color of each circle, so they are checked besides the named colors above.
+  it.each<Color>(['background', 'surface', 'accentSurface'])(
+    'shows every circle color on %s, as a shape and as text',
+    (background) => {
+      for (const color of Object.values(circleColors)) {
+        expect(contrast(color, colors[background])).toBeGreaterThanOrEqual(SHAPE);
+      }
+      for (const color of Object.values(circleTextColors)) {
+        expect(contrast(color, colors[background])).toBeGreaterThanOrEqual(TEXT);
+      }
+    },
+  );
 
   // A rank is never drawn in the warning red (decision 0034).
   it('keeps every circle color apart from the danger color', () => {

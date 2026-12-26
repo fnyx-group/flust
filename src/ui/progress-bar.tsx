@@ -1,6 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, spacing } from '@/ui/theme';
+import { spacing } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type ProgressBarProps = {
   current: number;
@@ -9,6 +10,7 @@ type ProgressBarProps = {
 };
 
 export function ProgressBar({ current, total, accessibilityLabel }: ProgressBarProps) {
+  const styles = useStyles();
   return (
     <View
       accessible
@@ -24,7 +26,7 @@ export function ProgressBar({ current, total, accessibilityLabel }: ProgressBarP
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   bar: {
     flex: 1,
     flexDirection: 'row',
@@ -39,4 +41,4 @@ const styles = StyleSheet.create({
   done: {
     backgroundColor: colors.accent,
   },
-});
+}));

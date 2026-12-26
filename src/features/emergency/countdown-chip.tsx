@@ -1,11 +1,12 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { countdownMs, countdownParts, type MinutesAndSeconds } from '@/domain/urge';
 import { useClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import { countdownText, spokenCountdown } from '@/features/emergency/labels';
-import { colors, maxFontScale, radii, spacing, typography } from '@/ui/theme';
+import { maxFontScale, radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 function countdownAt(elapsed: number): MinutesAndSeconds {
   return countdownParts(countdownMs(elapsed));
@@ -13,6 +14,7 @@ function countdownAt(elapsed: number): MinutesAndSeconds {
 
 // Reads the screen's elapsed clock.
 export function CountdownChip() {
+  const styles = useStyles();
   const { t } = useTranslation();
   const parts = useClock(countdownAt, sameFields);
   return (
@@ -29,7 +31,7 @@ export function CountdownChip() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   chip: {
     justifyContent: 'center',
     paddingHorizontal: spacing.l,
@@ -41,4 +43,4 @@ const styles = StyleSheet.create({
     ...typography.countdown,
     color: colors.text,
   },
-});
+}));

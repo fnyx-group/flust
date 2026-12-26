@@ -5,12 +5,14 @@ import type { Journey } from '@/domain/journey';
 import { rankStanding, sameStanding, type RankId } from '@/domain/ranks';
 import { useClock } from '@/features/clock/clock-context';
 import { headerCircle } from '@/features/home/labels';
-import { circleTextColors, colors, typography } from '@/ui/theme';
+import { typography } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
 
 type CircleNameProps = { journey: Journey; unlockedRanks: readonly RankId[] };
 
 // The circle of the current rank in its color, or "First day" before it, in the home header.
 export function CircleName({ journey, unlockedRanks }: CircleNameProps) {
+  const { colors, circleTextColors } = useTheme();
   const { t } = useTranslation();
   const standing = useClock((now) => rankStanding(journey, unlockedRanks, now), sameStanding);
   const { text, circle } = headerCircle(t, standing);

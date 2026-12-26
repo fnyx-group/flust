@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/ui/button';
 import { useOverlaysHidden } from '@/ui/overlays';
 import { ScrollView } from '@/ui/scroll-view';
-import { backdropOpacity, colors, radii, spacing, typography } from '@/ui/theme';
+import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type ConfirmSheetProps = {
   visible: boolean;
@@ -37,6 +38,7 @@ export function ConfirmSheet({
   destructive = false,
   onDismissed,
 }: ConfirmSheetProps) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
   return (
@@ -80,7 +82,7 @@ export function ConfirmSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -120,4 +122,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingTop: spacing.s,
   },
-});
+}));

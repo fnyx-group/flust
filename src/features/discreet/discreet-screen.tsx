@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { applyIdentity, readIdentity, type Identity } from '@/features/discreet/identity';
@@ -24,13 +24,16 @@ import { RadioMark } from '@/ui/radio-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { colors, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 const IDENTITIES: readonly Identity[] = ['default', 'discreet'];
 
 // The icon, and on Android the name, that the home screen shows. Nothing inside the app changes
 // (docs/decisions/0060-discreet-mode.md).
 export function DiscreetScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   const platform = platformOf(Platform.OS);
@@ -142,7 +145,7 @@ export function DiscreetScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xxl,
     paddingBottom: spacing.l,
@@ -193,4 +196,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textSecondary,
   },
-});
+}));

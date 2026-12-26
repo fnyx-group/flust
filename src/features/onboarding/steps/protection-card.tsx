@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Protection } from '@/domain/onboarding';
@@ -15,7 +15,8 @@ import { BellIcon } from '@/ui/icons/bell-icon';
 import { LockIcon } from '@/ui/icons/lock-icon';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type ProtectionCardProps = {
   protection: Protection;
@@ -33,6 +34,8 @@ const NOTICES = {
 // Both start off. Each asks the device when turned on, so what is chosen here is known to work:
 // the lock is confirmed once, and the reminder only stays on once notifications are allowed.
 export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const lock = useLock();
   const [busy, setBusy] = useState(false);
@@ -107,7 +110,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   section: {
     gap: spacing.m,
   },
@@ -115,4 +118,4 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
   },
-});
+}));

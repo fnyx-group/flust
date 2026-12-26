@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -19,7 +19,8 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
-import { colors, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 export function RanksScreen() {
   const { journey, unlockedRanks, announcedSeal } = useSession();
@@ -37,6 +38,8 @@ type RanksProps = {
 // The tab has its own clock, so that the time left to the first rank, the week strip and the grid
 // stay current.
 function Ranks({ journey, unlockedRanks, announcedSeal }: RanksProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const anchor = streakStart(journey);
@@ -67,7 +70,7 @@ function Ranks({ journey, unlockedRanks, announcedSeal }: RanksProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
   },
@@ -75,4 +78,4 @@ const styles = StyleSheet.create({
     ...typography.paragraph,
     color: colors.textSecondary,
   },
-});
+}));

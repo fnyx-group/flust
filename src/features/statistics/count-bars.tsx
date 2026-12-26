@@ -1,6 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 export type CountBar = {
   readonly key: string;
@@ -12,6 +13,7 @@ export type CountBar = {
 // One row per entry: its label, its count, and a gold bar as long as the count against the
 // largest one. Each row is read as one label; the bar is only drawn.
 export function CountBars({ bars }: { bars: readonly CountBar[] }) {
+  const styles = useStyles();
   const most = Math.max(1, ...bars.map((bar) => bar.count));
   return (
     <View style={styles.list}>
@@ -30,7 +32,7 @@ export function CountBars({ bars }: { bars: readonly CountBar[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   list: {
     gap: spacing.l,
   },
@@ -64,4 +66,4 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: colors.gold,
   },
-});
+}));
