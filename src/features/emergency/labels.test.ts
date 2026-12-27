@@ -9,14 +9,19 @@ const NBSP = '\u00a0';
 
 describe('countdownText', () => {
   it('shows whole minutes, rounded up', () => {
-    expect(countdownText(fr, { minutes: 20, seconds: 0 })).toBe(`20${NBSP}min`);
-    expect(countdownText(fr, { minutes: 19, seconds: 42 })).toBe(`20${NBSP}min`);
-    expect(countdownText(en, { minutes: 9, seconds: 0 })).toBe('9 min');
+    expect(countdownText(fr, { minutes: 20, seconds: 0 })).toBe(`20${NBSP}min restantes`);
+    expect(countdownText(fr, { minutes: 19, seconds: 42 })).toBe(`20${NBSP}min restantes`);
+    expect(countdownText(en, { minutes: 9, seconds: 0 })).toBe('9 min left');
+  });
+
+  it('counts zero and one in the singular in French', () => {
+    expect(countdownText(fr, { minutes: 1, seconds: 0 })).toBe(`1${NBSP}min restante`);
+    expect(countdownText(fr, { minutes: 0, seconds: 0 })).toBe(`0${NBSP}min restante`);
   });
 
   it('never shows zero while time remains', () => {
-    expect(countdownText(en, { minutes: 0, seconds: 1 })).toBe('1 min');
-    expect(countdownText(en, { minutes: 0, seconds: 0 })).toBe('0 min');
+    expect(countdownText(en, { minutes: 0, seconds: 1 })).toBe('1 min left');
+    expect(countdownText(en, { minutes: 0, seconds: 0 })).toBe('0 min left');
   });
 });
 

@@ -44,6 +44,7 @@ export function Stepper({
       style={styles.stepper}
     >
       <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
@@ -55,7 +56,6 @@ export function Stepper({
           onPress={onDecrement}
           icon="minus"
         />
-        <Text style={styles.value}>{value}</Text>
         <StepButton
           label={incrementLabel}
           disabled={!canIncrement}
@@ -105,18 +105,16 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
     textAlign: 'center',
   },
-  // With large text the value wraps below the buttons instead of overflowing.
+  // Under the value: two steppers share the width of a phone, which leaves no room for "21 h"
+  // between the buttons.
   controls: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.s,
+    justifyContent: 'center',
+    gap: spacing.m,
   },
   button: {
-    minWidth: sizes.touchTarget,
-    minHeight: sizes.touchTarget,
-    aspectRatio: 1,
+    width: sizes.stepButton,
+    height: sizes.stepButton,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -124,7 +122,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   value: {
     ...typography.stepperValue,
-    flexShrink: 1,
     textAlign: 'center',
     color: colors.text,
   },

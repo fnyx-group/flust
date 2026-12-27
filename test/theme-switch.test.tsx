@@ -237,11 +237,11 @@ describe('the urge screen', () => {
 
   it('is dark in both themes, and the system bars with it', async () => {
     await launch(await newPhone(), '/emergency');
-    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.text);
+    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.textSecondary);
     expect(mockApp.darkButtons).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
-    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.text);
+    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.textSecondary);
     expect(mockApp.darkButtons).toBe(true);
   });
 

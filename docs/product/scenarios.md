@@ -194,7 +194,7 @@ Notification text is always neutral and never reveals what the app is about.
 | Phone call or app in background  | The timer counts the time elapsed since the screen opened, so it shows the correct remaining time when the user comes back.       |
 | Phone time changed on the screen | The timer and the breathing follow a monotonic clock in the foreground: changing the phone's time neither freezes nor skips them. |
 | Reduced motion enabled           | Breathing guidance and transitions use no large movement.                                                                         |
-| Countdown reaches zero           | The countdown stays at 00:00 and a calm line asks whether the wave has passed.                                                    |
+| Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether the wave has passed.                                         |
 | App killed on the screen         | The visit stays recorded with its start, without an end or an outcome.                                                            |
 
 ## Help resources
@@ -207,7 +207,7 @@ Notification text is always neutral and never reveals what the app is about.
 | Listed country without a confirmed listening line                 | Portugal and Monaco show their emergency numbers and the findahelpline.com link.                                                |
 | Listening line reachable only from its own country                | The Netherlands' 113 says so in its detail, so someone abroad knows to look elsewhere.                                          |
 | French overseas department                                        | The French numbers an official page confirms there: all four, except in Mayotte, which shows 3114 and 112.                      |
-| Abroad, or a region setting that differs from where the person is | The "Country" row shows another country's numbers. The choice is not stored and the screen opens on the device region again.    |
+| Abroad, or a region setting that differs from where the person is | The country tag shows another country's numbers. The choice is not stored and the screen opens on the device region again.      |
 | App language and region differ                                    | The numbers follow the region, the text follows the language.                                                                   |
 | No phone or messages app, such as a tablet                        | A calm line gives the number to dial or text by hand.                                                                           |
 | Call or text started                                              | The phone or messages app opens with the number filled in. Nothing is dialed or sent without the person. flust records nothing. |

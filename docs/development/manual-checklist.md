@@ -222,7 +222,7 @@ TalkBack is in Settings, Accessibility, TalkBack. The font scale can be set with
 
 1. A call row opens the dialer with the number, and a text row the messages app. Nothing is dialed or sent.
 2. On a device without a phone app, such as a tablet emulator, the row shows the number to dial by hand.
-3. Countries: the "Country" row lists the countries in alphabetical order in French, then in English after switching the language, with "Autre pays" last. Mexico shows the Línea de la Vida and 911, and its call row opens the dialer with 800 911 2000. With the phone's region set to Germany, the screen opens on Germany.
+3. Countries: the tag of the country, at the top right, lists the countries in alphabetical order in French, then in English after switching the language, with "Autre pays" last. Mexico shows the Línea de la Vida and 911, and its call row opens the dialer with 800 911 2000. With the phone's region set to Germany, the screen opens on Germany.
 4. Low mood card: check in with a mood of 1 or 2 on three days in a row, by setting the date forward in Settings, System, Date and time, with the automatic time off. Home shows the card at the end of its content: the suggestion to talk to someone close or to a professional, the emergency line, "Numéros d'aide" and the close button. It opens the help screen, and closing it hides it until the next day. At font scale 2.0 and the largest display size, the card scrolls into view and nothing in it is cut or breaks inside a word. The layout matrix does not show it, since three days of check-ins cannot be made in one run ([0050](../decisions/0050-layout-matrix.md)).
 
 ### Languages
@@ -445,9 +445,10 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`) and whether the phone gets warm.
 3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is.
 4. Remove animations on: the flower stays open and still, and the text goes on.
-5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, with dark icons. Back home, the icons are dark.
-6. Home: the wave reaches both edges of the screen, slides and swells without a jump, never shows its ends, and rests after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it starts again. With Remove animations on, it never moves.
-7. Ranks: at 36 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
+5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, the help screen on a pale violet, with dark icons. Back home, the icons are dark.
+6. Urge screen, with a plan, on the smallest phone at hand at the default text size, with the three buttons of the system then with gestures: the flower, the whole plan, "Écrire", "Parler à quelqu'un", "J'ai tenu" and "J'ai eu un écart" show without scrolling.
+7. Home: the wave reaches both edges of the screen, slides and swells without a jump, never shows its ends, and rests after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it starts again. With Remove animations on, it never moves.
+8. Ranks: at 36 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
 
 ## iOS
 

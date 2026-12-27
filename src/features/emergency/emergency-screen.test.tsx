@@ -1,0 +1,197 @@
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { AccessibilityInfo, Dimensions, Text } from 'react-native';
+import { I18nextProvider } from 'react-i18next';
+
+import { openStorage, type Storage } from '@/data/open-storage';
+import { parseCustomText } from '@/domain/custom-text';
+import { MS_PER_MINUTE } from '@/domain/time';
+import { EmergencyScreen } from '@/features/emergency/emergency-screen';
+import { handedOffVisit } from '@/features/emergency/visit-handoff';
+import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { StorageContext } from '@/features/storage/storage-context';
+import { createI18n } from '@/lib/i18n';
+import { unwrap } from '@test/arbitraries';
+import { createFakeStorage } from '@test/fakes/fake-storage';
+
+// The urge screen, over the real database and navigation: what stays in place at each size.
+
+jest.mock('@/data/native', () => ({}));
+jest.mock('@/features/shared/flust-privacy', () => ({ flustPrivacy: { elapsedMs: () => 0 } }));
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{ firstWeekday: 2, uses24hourClock: true }],
+}));
+
+const english = createI18n('en');
+const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+const lock = { locked: false } as LockApi;
+let storage: Storage;
+
+const pass = (ms = 500) =>
+  act(async () => {
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+
+// The lapse screen has its own test: here, only what it is given.
+function Lapse() {
+  const { visit } = useLocalSearchParams<{ visit?: string }>();
+  return <Text>{`Visit ${visit}`}</Text>;
+}
+
+function Root() {
+  return (
+    <I18nextProvider i18n={english}>
+      <LockContext value={lock}>
+        <StorageContext value={storage}>
+          <Stack screenOptions={{ headerShown: false }} />
+        </StorageContext>
+      </LockContext>
+    </I18nextProvider>
+  );
+}
+
+async function open(width: number, height: number, fontScale = 1) {
+  const window = { width, height, scale: 2, fontScale };
+  Dimensions.set({ window, screen: window });
+  await renderRouter(
+    {
+      // The home screen under it, to go back to.
+      _layout: { unstable_settings: { anchor: 'index' }, default: Root },
+      index: () => null,
+      emergency: EmergencyScreen,
+      note: () => null,
+      help: () => null,
+      lapse: Lapse,
+    },
+    { initialUrl: '/emergency' },
+  );
+  await pass();
+}
+
+function scrolls(name: string): boolean {
+  let host = screen.getByRole('button', { name }).parent;
+  while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
+  return host !== null;
+}
+
+const HELD = 'I held on';
+const LAPSE = 'I had a lapse';
+const WRITE = 'Write';
+const TALK = 'Dark thoughts? Talk to someone';
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  storage = unwrap(await openStorage(createFakeStorage().deps));
+  unwrap(
+    await storage.profile.savePlan(null, {
+      trigger: 'stress',
+      action: { kind: 'custom', text: unwrap(parseCustomText('Call Camille')) },
+    }),
+  );
+  unwrap(
+    await storage.profile.saveReason(null, {
+      kind: 'custom',
+      text: unwrap(parseCustomText('My family')),
+    }),
+  );
+});
+afterEach(() => {
+  Dimensions.set(initial);
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+it.each([
+  [390, 844],
+  [360, 780],
+])('keeps the exits, a note and the help in place on a %s by %s screen', async (width, height) => {
+  await open(width, height);
+  for (const name of [HELD, LAPSE, WRITE, TALK]) expect(scrolls(name)).toBe(false);
+});
+
+it.each([
+  ['large text', 320, 711, 2],
+  ['a low screen', 360, 480, 1],
+])('keeps the exits in place with %s, and scrolls the rest', async (_, width, height, scale) => {
+  await open(width, height, scale);
+  for (const name of [HELD, LAPSE]) expect(scrolls(name)).toBe(false);
+  for (const name of [WRITE, TALK]) expect(scrolls(name)).toBe(true);
+  // The help first, over the flower, and the note under it.
+  const drawn = JSON.stringify(screen.toJSON());
+  const places = [TALK, 'Breathing guide', WRITE].map((name) => drawn.indexOf(`"${name}"`));
+  expect(Math.min(...places)).toBeGreaterThan(0);
+  expect(places).toEqual([...places].sort((a, b) => a - b));
+});
+
+it.each([
+  [HELD, 'held'],
+  ['Close', 'closed'],
+])('records the visit left by "%s" as %s, once', async (name, outcome) => {
+  const finish = jest.spyOn(storage.urges, 'finish');
+  await open(360, 780);
+  await fireEvent.press(screen.getByRole('button', { name }));
+  await pass();
+  expect(screen).toHavePathname('/');
+  expect(finish.mock.calls.map(([, , ended]) => ended)).toEqual([outcome]);
+});
+
+it('hands the visit to the lapse screen, still open', async () => {
+  const finish = jest.spyOn(storage.urges, 'finish');
+  await open(360, 780);
+  await fireEvent.press(screen.getByRole('button', { name: LAPSE }));
+  await pass();
+  expect(finish).not.toHaveBeenCalled();
+  const [, key] = /^Visit (.+)$/.exec(String(screen.getByText(/^Visit/).props.children)) ?? [];
+  await handedOffVisit(key)?.finish('lapse', Date.now());
+  expect(finish.mock.calls.map(([, , ended]) => ended)).toEqual(['lapse']);
+});
+
+it('asks whether the wave has passed once the 20 minutes are over, and says it', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  const question = 'Has the wave passed?';
+  await open(360, 780);
+  await pass(1_000);
+  // The clock of the phone jumps, rather than 1,200 ticks one by one.
+  const now = performance.now.bind(performance);
+  let jump = 20 * MS_PER_MINUTE - 5_000;
+  jest.spyOn(performance, 'now').mockImplementation(() => now() + jump);
+  await pass(1_000);
+  expect(screen.queryByText(question)).toBeNull();
+  jump += 5_000;
+  await pass(1_000);
+  expect(screen.getByText(question)).toBeOnTheScreen();
+  expect(announce.mock.calls.filter(([text]) => text === question)).toHaveLength(1);
+});
+
+it('says in the help button itself that it is for dark thoughts', async () => {
+  await open(360, 780);
+  const button = within(screen.getByRole('button', { name: TALK }));
+  expect(button.getByText('Dark thoughts?')).toBeOnTheScreen();
+  expect(button.getByText('Talk to someone')).toBeOnTheScreen();
+});
+
+it('keeps the title, the plan, the reasons and the rhythm', async () => {
+  await open(360, 780);
+  expect(screen.getByRole('header', { name: 'Let the wave pass.' })).toBeOnTheScreen();
+  expect(screen.getByRole('timer', { name: '20 minutes left' })).toBeOnTheScreen();
+  for (const text of [
+    'If stress builds up, then Call Camille',
+    'My family',
+    'An urge often fades within 15 to 30 minutes.',
+    'Breathe in 4 s, hold 4 s, breathe out 6 s',
+  ]) {
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  }
+});
+
+it.each([
+  [TALK, '/help'],
+  [WRITE, '/note'],
+  [LAPSE, '/lapse'],
+])('opens the right screen from "%s"', async (name, path) => {
+  await open(360, 780);
+  await fireEvent.press(screen.getByRole('button', { name }));
+  await pass();
+  expect(screen).toHavePathname(path);
+});

@@ -51,7 +51,7 @@ export function TimeSteppers({ selected, bounds, offsetAt, hour12, onSelect }: T
 }
 
 const styles = StyleSheet.create({
-  // With large text the two steppers no longer fit side by side, and stack.
+  // Side by side from 332 points wide, whatever the text size: on a narrower screen they stack.
   row: {
     flexDirection: 'row',
     flexWrap: 'wrap',

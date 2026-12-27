@@ -101,8 +101,8 @@ const accessibilitySyntax = [
   },
 ];
 
-// Other notations of a hard-coded color. tint() in src/ui/theme.ts is the one place that writes one,
-// from a color of the theme. A plain word is only taken for a color name where a color is expected.
+// Other notations of a hard-coded color. A plain word is only taken for a color name where a color
+// is expected.
 const colorFunction = '/^\\s*(rgb|hsl|hwb)a?\\(/i';
 const colorName = '/^(?!(transparent|none)$)[a-z]+$/i';
 const colorKey = '/(^c|C)olor$|^(fill|stroke)$/';
@@ -111,10 +111,7 @@ const colorMessage = `Use a color of the theme (${themeContextFile}) instead of 
 const hardCodedColorSyntax = [
   ...hexColorSyntax,
   { selector: `Literal[value=${colorFunction}]`, message: colorMessage },
-  {
-    selector: `TemplateElement[value.raw=${colorFunction}]:not(FunctionDeclaration[id.name='tint'] *)`,
-    message: colorMessage,
-  },
+  { selector: `TemplateElement[value.raw=${colorFunction}]`, message: colorMessage },
   ...[`Property[key.name=${colorKey}]`, `JSXAttribute[name.name=${colorKey}]`].flatMap((owner) =>
     [
       '',

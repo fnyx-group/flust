@@ -8,7 +8,7 @@ function minutesLeft({ minutes, seconds }: MinutesAndSeconds): number {
   return seconds > 0 ? minutes + 1 : minutes;
 }
 
-// "19 min".
+// "19 min left".
 export function countdownText(t: TFunction, parts: MinutesAndSeconds): string {
   return t('emergency.countdown', { count: minutesLeft(parts) });
 }

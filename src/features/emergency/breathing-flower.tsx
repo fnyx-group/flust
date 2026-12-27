@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Platform,
-  Text,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { breathingStep, type BreathingPhase } from '@/domain/urge';
@@ -18,12 +10,11 @@ import {
   FLOWER_CLOSED,
   FLOWER_PATH,
   FLOWER_STROKE,
-  flowerSize,
 } from '@/features/emergency/breathing-drawing';
 import { breathingLabel } from '@/features/emergency/labels';
 import { useMotion } from '@/features/shared/use-motion';
 import { PetalsDrawing } from '@/ui/petals-drawing';
-import { maxFontScale, spacing, typography } from '@/ui/theme';
+import { maxFontScale, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useTextScale } from '@/ui/use-text-scale';
 
@@ -54,11 +45,10 @@ function phaseIndex(elapsed: number): number {
 // focused element that updates frequently, which the progress bar role gives it, and TalkBack
 // re-reads the focused element when its description changes. React Native has no accessibility
 // focus event to do more.
-export function BreathingFlower() {
+export function BreathingFlower({ size }: { size: number }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { width } = useWindowDimensions();
   const motion = useMotion();
   const clock = useTickClock();
   const shown = useClock(shownStep, sameFields);
@@ -92,7 +82,6 @@ export function BreathingFlower() {
     return () => animation.stop();
   }, [index, motion, open, clock]);
 
-  const size = flowerSize(width);
   const disk = diskSize(useTextScale(maxFontScale.breathingPhase));
 
   return (
@@ -126,7 +115,6 @@ export function BreathingFlower() {
           </Text>
         </View>
       </View>
-      <Text style={styles.rhythm}>{rhythm}</Text>
     </View>
   );
 }
@@ -143,7 +131,6 @@ function openness(open: Animated.Value) {
 const useStyles = makeStyles(({ colors }) => ({
   container: {
     alignItems: 'center',
-    gap: spacing.l,
   },
   area: {
     alignItems: 'center',
@@ -166,10 +153,5 @@ const useStyles = makeStyles(({ colors }) => ({
   count: {
     ...typography.breathingCount,
     color: colors.text,
-  },
-  rhythm: {
-    ...typography.body,
-    textAlign: 'center',
-    color: colors.textSecondary,
   },
 }));
