@@ -33,6 +33,12 @@ module.exports = {
   transformIgnorePatterns: [
     'node_modules/(?!(.pnpm|(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|react-navigation|@react-navigation/.*|standard-navigation|fast-check))',
   ],
+  // lucide-react-native gives React Native .mjs files, which Jest cannot require. Only the tests read
+  // the CommonJS files that the package ships next to them.
+  moduleNameMapper: {
+    '^lucide-react-native/icons/(.*)$':
+      '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
+  },
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   // The native adapters only forward to Expo modules, which cannot run outside a device.
   collectCoverageFrom: [

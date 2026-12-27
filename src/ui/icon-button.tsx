@@ -1,27 +1,28 @@
-import type { ReactNode } from 'react';
 import { Pressable } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
+import type { Icon } from '@/ui/icons';
 import { radii, sizes } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type IconButtonProps = {
   accessibilityLabel: string;
   onPress: () => void;
-  children: ReactNode;
+  icon: Icon;
   disabled?: boolean;
-  // Main for the main action of a screen, such as a new note, in the colors of a filled button.
-  variant?: 'surface' | 'main';
+  // Main for the main action of a screen, such as a new note. Bare, without its ring, inside a card.
+  variant?: 'ring' | 'main' | 'bare';
 };
 
-// The button is drawn at 40 points; the hit slop brings the touch target to 48.
+// The button is drawn at 42 points; the hit slop brings the touch target to 48.
 export function IconButton({
   accessibilityLabel,
   onPress,
-  children,
+  icon: ButtonIcon,
   disabled = false,
-  variant = 'surface',
+  variant = 'ring',
 }: IconButtonProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <Pressable
@@ -29,15 +30,15 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={4}
+      hitSlop={3}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        variant === 'main' && styles.main,
+        variant !== 'bare' && styles[variant],
         controlOpacity(pressed, disabled),
       ]}
     >
-      {children}
+      <ButtonIcon color={variant === 'main' ? colors.background : colors.text} />
     </Pressable>
   );
 }
@@ -46,12 +47,15 @@ const useStyles = makeStyles(({ colors }) => ({
   button: {
     width: sizes.iconButton,
     height: sizes.iconButton,
-    borderRadius: radii.iconButton,
-    backgroundColor: colors.surface,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  ring: {
+    borderWidth: 1,
+    borderColor: colors.separator,
+  },
   main: {
-    backgroundColor: colors.button,
+    backgroundColor: colors.text,
   },
 }));

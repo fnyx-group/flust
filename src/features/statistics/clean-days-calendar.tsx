@@ -16,15 +16,13 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { formatMonth, formatWeekdays } from '@/features/shared/time-picker/format';
 import { monthCountText, spokenDay } from '@/features/statistics/labels';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon } from '@/ui/icons/back-icon';
-import { ForwardIcon } from '@/ui/icons/forward-icon';
+import { NextMonthIcon, PreviousMonthIcon } from '@/ui/icons';
 import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 // One month at a time, from the month the journey started to the current one. The current month
 // shows first; a month left behind by midnight is followed unless another one was chosen.
 export function CleanDaysCalendar({ journey }: { journey: Journey }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -45,22 +43,22 @@ export function CleanDaysCalendar({ journey }: { journey: Journey }) {
     <View style={styles.card}>
       <View style={styles.header}>
         <IconButton
+          variant="bare"
+          icon={PreviousMonthIcon}
           accessibilityLabel={t('statistics.calendar.previous')}
           disabled={index(visible) <= index(first)}
           onPress={() => choose(addMonths(visible, -1))}
-        >
-          <BackIcon color={colors.text} size={sizes.icon} />
-        </IconButton>
+        />
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.month}>
           {formatMonth(language, visible.year, visible.month)}
         </Text>
         <IconButton
+          variant="bare"
+          icon={NextMonthIcon}
           accessibilityLabel={t('statistics.calendar.next')}
           disabled={index(visible) >= index(last)}
           onPress={() => choose(addMonths(visible, 1))}
-        >
-          <ForwardIcon color={colors.text} size={sizes.icon} />
-        </IconButton>
+        />
       </View>
       <View
         style={styles.week}

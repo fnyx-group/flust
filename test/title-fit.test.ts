@@ -60,6 +60,12 @@ const titles = (['fr', 'en'] as const).flatMap((language) => {
   );
 });
 
+it('counts the widest letters of the italic at their real width or more', () => {
+  for (const letter of ['\u0152', '\u00c6', 'W', 'M']) {
+    expect(accentWidth(letter)).toBeGreaterThanOrEqual(italic.width(letter) + accentType.tracking);
+  }
+});
+
 function valuesOf(value: object): string[] {
   return Object.values(value).flatMap((child) =>
     typeof child === 'object' && child !== null ? valuesOf(child as object) : [String(child)],

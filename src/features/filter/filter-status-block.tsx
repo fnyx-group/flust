@@ -11,8 +11,7 @@ import {
 } from '@/features/filter/labels';
 import type { PendingRequest } from '@/features/filter/use-filter-request';
 import { Button } from '@/ui/button';
-import { ShieldIcon } from '@/ui/icons/shield-icon';
-import { IconTile } from '@/ui/icon-tile';
+import { FilterIcon, FilterOnIcon } from '@/ui/icons';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -48,12 +47,15 @@ export function FilterStatusBlock({
   const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
+  const StatusIcon = view.state === 'on' ? FilterOnIcon : FilterIcon;
   const action = view.state === 'inactive' ? reasonAction(view.reason) : null;
   const line = pending === null ? null : requestLine(t, pending);
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <IconTile icon={ShieldIcon} color={view.state === 'on' ? colors.accent : colors.muted} />
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+          <StatusIcon color={view.state === 'on' ? colors.accentText : colors.textSecondary} />
+        </View>
         <Text accessibilityLiveRegion="polite" style={styles.status}>
           {filterStatusLine(t, view)}
         </Text>
@@ -139,7 +141,7 @@ const useStyles = makeStyles(({ colors }) => ({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.l,
+    gap: spacing.rowGap,
   },
   status: {
     ...typography.row,

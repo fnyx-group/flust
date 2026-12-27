@@ -1,16 +1,15 @@
 import { Children, type ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { radii } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-// A card of rows, with a separator line between them.
+// Rows on the screen's own background, with a line above the first one and under each.
 export function RowGroup({ children }: { children: ReactNode }) {
   const styles = useStyles();
   return (
-    <View style={styles.card}>
+    <View style={styles.group}>
       {Children.toArray(children).map((child, index) => (
-        <View key={index} style={index > 0 && styles.separated}>
+        <View key={index} style={styles.row}>
           {child}
         </View>
       ))}
@@ -19,13 +18,12 @@ export function RowGroup({ children }: { children: ReactNode }) {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.cardLarge,
-    overflow: 'hidden',
-  },
-  separated: {
+  group: {
     borderTopWidth: 1,
-    borderTopColor: colors.separator,
+    borderColor: colors.separator,
+  },
+  row: {
+    borderBottomWidth: 1,
+    borderColor: colors.separator,
   },
 }));

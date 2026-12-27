@@ -42,7 +42,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginHorizontal: -spacing.screen,
   },
   list: {
-    gap: spacing.m,
+    gap: spacing.chipGap,
     paddingHorizontal: spacing.screen,
   },
   chip: {
@@ -58,7 +58,7 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: pressedOpacity,
   },
   label: {
-    ...typography.bodyLarge,
+    ...typography.chip,
     color: colors.text,
   },
 }));

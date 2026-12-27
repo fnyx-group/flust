@@ -1,9 +1,8 @@
-import { useState, type ComponentType, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { accessoryBeside } from '@/ui/accessory-fit';
-import { IconTile } from '@/ui/icon-tile';
-import type { IconProps } from '@/ui/icons/line-icon';
+import type { Icon } from '@/ui/icons';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -13,8 +12,7 @@ type SwitchRowProps = {
   value: boolean;
   disabled?: boolean;
   onChange: (value: boolean) => void;
-  // A tinted icon before the title; its color also fills the switch when on.
-  icon?: { icon: ComponentType<IconProps>; color: string };
+  icon?: Icon;
   // Content between the text and the switch, such as the time of a reminder. It goes under the
   // text when the text would have no room left for its longest word (accessoryBeside).
   accessory?: ReactNode;
@@ -22,7 +20,8 @@ type SwitchRowProps = {
   children?: ReactNode;
 };
 
-const KNOB = sizes.switchHeight - 8;
+const TRACK_PADDING = 3;
+const KNOB = sizes.switchHeight - 2 * TRACK_PADDING;
 
 // A row of a RowGroup with a title, a subtitle and a switch. The text and the switch both toggle
 // it, and screen readers get one switch element: the drawn switch is hidden from them. An
@@ -34,13 +33,12 @@ export function SwitchRow({
   value,
   disabled = false,
   onChange,
-  icon,
+  icon: RowIcon,
   accessory,
   children,
 }: SwitchRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const onColor = icon?.color ?? colors.accent;
   const hasAccessory = accessory !== undefined && accessory !== null && accessory !== false;
   const [row, setRow] = useState<number | null>(null);
   const [accessoryWidth, setAccessoryWidth] = useState<number | null>(null);
@@ -61,9 +59,9 @@ export function SwitchRow({
     widths.some((width) => width === undefined) ||
     accessoryBeside({
       row,
-      others: icon === undefined ? [sizes.switchWidth] : [sizes.iconTile, sizes.switchWidth],
+      others: RowIcon === undefined ? [sizes.switchWidth] : [sizes.icon, sizes.switchWidth],
       accessory: accessoryWidth,
-      gap: spacing.l,
+      gap: spacing.rowGap,
       widestWord: Math.ceil(Math.max(...widths.map((width) => width ?? 0))),
     });
 
@@ -76,7 +74,7 @@ export function SwitchRow({
   const accessoryView = hasAccessory && (
     <View
       onLayout={(event) => setAccessoryWidth(event.nativeEvent.layout.width)}
-      style={!beside && [styles.below, icon !== undefined && styles.belowIcon]}
+      style={!beside && [styles.below, RowIcon !== undefined && styles.belowIcon]}
     >
       {accessory}
     </View>
@@ -98,7 +96,11 @@ export function SwitchRow({
         </View>
       )}
       <View style={styles.main} onLayout={(event) => setRow(event.nativeEvent.layout.width)}>
-        {icon !== undefined && <IconTile icon={icon.icon} color={icon.color} />}
+        {RowIcon !== undefined && (
+          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <RowIcon color={colors.text} />
+          </View>
+        )}
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel={title}
@@ -120,13 +122,7 @@ export function SwitchRow({
           onPress={() => onChange(!value)}
           style={({ pressed }) => pressed && styles.pressed}
         >
-          <View
-            style={[
-              styles.track,
-              value && { backgroundColor: onColor },
-              disabled && styles.trackDisabled,
-            ]}
-          >
+          <View style={[styles.track, value && styles.trackOn, disabled && styles.trackDisabled]}>
             <View style={[styles.knob, value && styles.knobOn, disabled && styles.knobDisabled]} />
           </View>
         </Pressable>
@@ -143,15 +139,17 @@ function wordsOf(text: string): string[] {
 
 const useStyles = makeStyles(({ colors }) => ({
   row: {
-    paddingHorizontal: spacing.rowHorizontal,
-    paddingVertical: spacing.rowVertical,
+    minHeight: sizes.row,
+    justifyContent: 'center',
+    // The touch target keeps its 44 points inside the height of a row.
+    paddingVertical: (sizes.row - sizes.touchTarget) / 2,
     gap: spacing.m,
   },
   main: {
     minHeight: sizes.touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.l,
+    gap: spacing.rowGap,
   },
   pressed: {
     opacity: pressedOpacity,
@@ -161,7 +159,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   // Under the text, past the icon.
   belowIcon: {
-    marginLeft: sizes.iconTile + spacing.l,
+    marginLeft: sizes.icon + spacing.rowGap,
   },
   // Out of the flow, unseen and unreachable. Each word shrinks to its width on one line, up to the
   // row's.
@@ -178,7 +176,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
     minHeight: sizes.touchTarget,
     justifyContent: 'center',
-    gap: spacing.xs,
+    gap: 3,
   },
   title: {
     ...typography.row,
@@ -188,15 +186,18 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   subtitle: {
-    ...typography.body,
+    ...typography.detail,
     color: colors.textSecondary,
   },
   track: {
     width: sizes.switchWidth,
     height: sizes.switchHeight,
     borderRadius: radii.pill,
-    padding: 4,
+    padding: TRACK_PADDING,
     backgroundColor: colors.switchOff,
+  },
+  trackOn: {
+    backgroundColor: colors.accent,
   },
   trackDisabled: {
     backgroundColor: colors.surface,
@@ -209,11 +210,11 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radii.pill,
     backgroundColor: colors.switchKnob,
   },
-  // The track of a disabled switch is as faint as the card, so its knob is the shape that shows.
+  // The track of a disabled switch is faint, so its knob is the shape that shows.
   knobDisabled: {
     backgroundColor: colors.switchOff,
   },
   knobOn: {
-    marginLeft: sizes.switchWidth - KNOB - 8,
+    marginLeft: sizes.switchWidth - KNOB - 2 * TRACK_PADDING,
   },
 }));

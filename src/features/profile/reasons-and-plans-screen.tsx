@@ -117,7 +117,6 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
           notice={noticeFor('save-failed')}
         >
           <ChipList
-            color={colors.moment}
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,
               label: riskMomentLabel(t, id),

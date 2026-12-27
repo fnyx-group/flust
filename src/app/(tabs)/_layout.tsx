@@ -1,20 +1,16 @@
 import { Tabs } from 'expo-router/js-tabs';
-import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { HomeIcon } from '@/ui/icons/home-icon';
-import { JournalIcon } from '@/ui/icons/journal-icon';
-import type { IconProps } from '@/ui/icons/line-icon';
-import { RanksIcon } from '@/ui/icons/ranks-icon';
-import { SettingsIcon } from '@/ui/icons/settings-icon';
+import { HomeIcon, JournalIcon, RanksIcon, SettingsIcon, type Icon } from '@/ui/icons';
 import type { Theme } from '@/ui/palettes';
 import { TabBarButton } from '@/ui/tab-bar-button';
 import { TabLabel } from '@/ui/tab-label';
+import { sizes } from '@/ui/theme';
 import { useTheme } from '@/ui/theme-context';
 
-function tabIcon(Icon: ComponentType<IconProps>, { colors }: Theme) {
+function tabIcon(ItemIcon: Icon, { colors }: Theme) {
   return function TabIcon({ focused }: { focused: boolean }) {
-    return <Icon color={focused ? colors.accent : colors.textSecondary} />;
+    return <ItemIcon color={focused ? colors.accent : colors.textSecondary} size={sizes.tabIcon} />;
   };
 }
 

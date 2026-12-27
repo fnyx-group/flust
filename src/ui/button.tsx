@@ -1,14 +1,19 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
-import { radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import type { Icon } from '@/ui/icons';
+import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  // Danger and destructive are for actions that delete something: filled, or plain text.
-  variant?: 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive';
+  // Danger and destructive are for actions that delete something: filled, or plain text. Compact is
+  // the main action of a header, beside its close button.
+  variant?: 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive' | 'compact';
+  // Drawn at the end of a button, and before the label of a compact one. A plain button has none.
+  icon?: Icon;
   disabled?: boolean;
   accessibilityHint?: string;
   // A button that leaves the app is a link.
@@ -19,11 +24,17 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  icon: ButtonIcon,
   disabled = false,
   accessibilityHint,
   accessibilityRole = 'button',
 }: ButtonProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
+  // The icon only decorates: with large text, the label takes its room.
+  const large = useLargeText();
+  const compact = variant === 'compact';
+  const shown = ButtonIcon !== undefined && !large;
   return (
     <Pressable
       accessibilityRole={accessibilityRole}
@@ -33,21 +44,36 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         CONTAINERS[variant].map((name) => styles[name]),
+        shown && !compact && styles.besideIcon,
         controlOpacity(pressed, disabled),
       ]}
     >
+      {shown && (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={!compact && styles.icon}
+        >
+          <ButtonIcon
+            color={colors[ICON_COLORS[variant]]}
+            size={compact ? sizes.iconSmall : sizes.icon}
+          />
+        </View>
+      )}
       <Text style={[styles[LABELS[variant]], styles.label]}>{label}</Text>
     </Pressable>
   );
 }
 
+const BORDER = 1;
+
 const useStyles = makeStyles(({ colors }) => ({
   // A minimum height lets the label grow with large text instead of being clipped.
-  filled: {
-    minHeight: sizes.primaryButtonHeight,
+  block: {
+    minHeight: sizes.button,
     paddingVertical: spacing.m,
-    paddingHorizontal: 20,
-    borderRadius: radii.primaryButton,
+    paddingHorizontal: spacing.l,
+    borderRadius: radii.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -58,54 +84,76 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.danger,
   },
   secondary: {
-    minHeight: sizes.secondaryButtonHeight,
+    borderWidth: BORDER,
+    borderColor: colors.textSecondary,
+  },
+  plain: {
+    minHeight: sizes.textButton,
     paddingVertical: 10,
     paddingHorizontal: spacing.l,
-    borderRadius: radii.secondaryButton,
-    borderWidth: 1.5,
-    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  plain: {
-    minHeight: sizes.secondaryButtonHeight,
-    paddingVertical: 10,
-    paddingHorizontal: spacing.l,
+  compact: {
+    minHeight: sizes.touchTarget,
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: spacing.s,
+    paddingHorizontal: spacing.l,
+    borderRadius: radii.pill,
+    backgroundColor: colors.accent,
+  },
+  // The same room on both sides keeps the label in the middle.
+  besideIcon: {
+    paddingHorizontal: sizes.buttonIconInset + sizes.icon + spacing.xs,
+  },
+  icon: {
+    ...StyleSheet.absoluteFill,
+    left: 'auto',
+    right: sizes.buttonIconInset,
     justifyContent: 'center',
   },
   label: {
+    flexShrink: 1,
     textAlign: 'center',
   },
   primaryLabel: {
-    ...typography.primaryButton,
+    ...typography.button,
     color: colors.onButton,
   },
   dangerLabel: {
-    ...typography.primaryButton,
+    ...typography.button,
     color: colors.onDanger,
   },
   secondaryLabel: {
-    ...typography.secondaryButton,
+    ...typography.button,
     color: colors.text,
   },
   plainLabel: {
-    ...typography.secondaryButton,
-    color: colors.textSecondary,
+    ...typography.textButton,
+    color: colors.text,
   },
   destructiveLabel: {
-    ...typography.secondaryButton,
+    ...typography.textButton,
     color: colors.danger,
+  },
+  compactLabel: {
+    ...typography.textButton,
+    fontFamily: fonts.semiBold,
+    color: colors.onAccent,
   },
 }));
 
 // The styles of each variant, by name: the sheet itself depends on the theme.
 const CONTAINERS = {
-  primary: ['filled', 'primary'],
-  secondary: ['secondary'],
+  primary: ['block', 'primary'],
+  secondary: ['block', 'secondary'],
   plain: ['plain'],
-  danger: ['filled', 'danger'],
+  danger: ['block', 'danger'],
   destructive: ['plain'],
+  compact: ['compact'],
 } as const;
 const LABELS = {
   primary: 'primaryLabel',
@@ -113,4 +161,13 @@ const LABELS = {
   plain: 'plainLabel',
   danger: 'dangerLabel',
   destructive: 'destructiveLabel',
+  compact: 'compactLabel',
+} as const;
+const ICON_COLORS = {
+  primary: 'onButton',
+  secondary: 'text',
+  plain: 'text',
+  danger: 'onDanger',
+  destructive: 'danger',
+  compact: 'onAccent',
 } as const;

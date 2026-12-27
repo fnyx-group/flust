@@ -15,12 +15,12 @@ import { useWhenFocused } from '@/features/shared/use-when-focused';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { PencilIcon } from '@/ui/icons/pencil-icon';
+import { PlusIcon } from '@/ui/icons';
 import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 function openNew(router: ImperativeRouter) {
   router.push('/note');
@@ -37,7 +37,6 @@ const CLOCK_ANCHOR = 0;
 // The groups follow a clock rather than the time of the last read, so they move at midnight and
 // when the app comes back to the foreground on another day.
 export function JournalScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -53,9 +52,12 @@ export function JournalScreen() {
     <Screen>
       <View style={styles.header}>
         <ScreenTitle beside={sizes.iconButton + spacing.l}>{t('journal.title')}</ScreenTitle>
-        <IconButton accessibilityLabel={t('journal.newNote')} variant="main" onPress={write}>
-          <PencilIcon color={colors.onButton} size={20} />
-        </IconButton>
+        <IconButton
+          variant="main"
+          accessibilityLabel={t('journal.newNote')}
+          icon={PlusIcon}
+          onPress={write}
+        />
       </View>
       <View style={styles.body}>
         {state.status === 'failed' && (

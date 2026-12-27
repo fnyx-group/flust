@@ -35,16 +35,14 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { DocumentIcon } from '@/ui/icons/document-icon';
-import { SettingsIcon } from '@/ui/icons/settings-icon';
-import { ShieldIcon } from '@/ui/icons/shield-icon';
+import { FilterIcon, LicensesIcon, SystemSettingsIcon, VideoIcon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 // Android's own settings screens, opened by intent: flust cannot change them itself. No intent
 // opens the always-on setting of one app: in the VPN list, a tap on flust's name opens flust or
@@ -57,7 +55,6 @@ const NETWORK_SETTINGS = 'android.settings.WIRELESS_SETTINGS';
 // either on is immediate; turning either off waits 20 minutes, then asks once more
 // (docs/decisions/0040-filter-delay.md).
 export function FilterScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
@@ -181,13 +178,14 @@ export function FilterScreen() {
             title={t('filter.filter')}
             value={enabled}
             disabled={working || pending?.kind === 'filter' || !answers}
-            icon={{ icon: ShieldIcon, color: colors.accent }}
+            icon={FilterIcon}
             onChange={changeFilter}
           />
           {vpn !== null && (
             <SwitchRow
               title={t('filter.youtubeStrict')}
               subtitle={t('filter.youtubeStrictHint')}
+              icon={VideoIcon}
               value={youtubeStrict === true}
               disabled={working || !enabled || pending !== null}
               onChange={changeYoutube}
@@ -210,13 +208,13 @@ export function FilterScreen() {
             <NavRow
               label={t('filter.alwaysOn')}
               value={alwaysOn === null ? undefined : t(`filter.value.${alwaysOn}`)}
-              icon={{ icon: SettingsIcon, color: colors.textSecondary }}
+              icon={SystemSettingsIcon}
               onPress={() => open(VPN_SETTINGS)}
             />
           )}
           <NavRow
             label={t('filter.licenses')}
-            icon={{ icon: DocumentIcon, color: colors.textSecondary }}
+            icon={LicensesIcon}
             onPress={() => router.push('/licenses')}
           />
         </RowGroup>
@@ -228,7 +226,7 @@ export function FilterScreen() {
             <RowGroup>
               <NavRow
                 label={t('filter.unusedApps.label')}
-                icon={{ icon: SettingsIcon, color: colors.textSecondary }}
+                icon={SystemSettingsIcon}
                 onPress={() => void filterBridge.openUnusedAppSettings()}
               />
             </RowGroup>

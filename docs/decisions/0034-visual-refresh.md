@@ -41,3 +41,7 @@ The boards also drop the separators of the first version: no middle dot (U+00B7)
 ## Update 2026-12-26: a light and a dark theme
 
 [0064](0064-light-and-dark-themes.md) replaces the values of the tokens and some of their names. `teal` becomes `calm`, `gold` becomes `moment`, `orange` stays the color of circle IV only, and `circleTextColors` is gone since each circle has one color for shapes and text. Primary buttons have their own color. The cards that warn have a surface color in place of a tinted border. The meanings of the colors do not change: a lapse stays neutral, no rank is red, and red stays for destructive actions and emergency numbers.
+
+## Update 2026-12-27: no more icon tiles
+
+With [0066](0066-lucide-icons.md), icons are drawn in the text color, without a tinted tile, and a chosen chip is filled with the text color, whatever its section. The colors of the sections stay on their labels.

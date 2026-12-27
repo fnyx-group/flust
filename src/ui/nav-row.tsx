@@ -1,11 +1,7 @@
-import type { ComponentType, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { IconTile } from '@/ui/icon-tile';
-import { ExternalIcon } from '@/ui/icons/external-icon';
-import { ForwardIcon } from '@/ui/icons/forward-icon';
-import type { IconProps } from '@/ui/icons/line-icon';
-import { PlusIcon } from '@/ui/icons/plus-icon';
+import { LeaveIcon, OpenIcon, PlusIcon, type Icon } from '@/ui/icons';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -15,9 +11,8 @@ type NavRowProps = {
   accessibilityHint?: string;
   // A row that leaves the app is a link, and shows an arrow out instead of a chevron.
   accessibilityRole?: 'button' | 'link';
-  // A tinted icon before the label.
-  icon?: { icon: ComponentType<IconProps>; color: string };
-  // The label of a row that deletes something reads in the danger color.
+  icon?: Icon;
+  // A row that deletes something reads in the danger color.
   destructive?: boolean;
   onPress: () => void;
 } & ({ label: string; value?: string; children?: never } | { children: ReactNode; label?: never });
@@ -29,7 +24,7 @@ export function NavRow({
   accessibilityLabel,
   accessibilityHint,
   accessibilityRole = 'button',
-  icon,
+  icon: RowIcon,
   destructive = false,
   onPress,
   ...content
@@ -49,7 +44,7 @@ export function NavRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      {icon !== undefined && <IconTile icon={icon.icon} color={icon.color} />}
+      {RowIcon !== undefined && <RowIcon color={destructive ? colors.danger : colors.text} />}
       <View style={styles.content}>
         {content.label === undefined ? (
           content.children
@@ -61,15 +56,15 @@ export function NavRow({
         )}
       </View>
       {accessibilityRole === 'link' ? (
-        <ExternalIcon color={colors.textSecondary} size={sizes.icon} />
+        <LeaveIcon color={colors.textSecondary} size={sizes.chevron} />
       ) : (
-        <ForwardIcon color={colors.textSecondary} size={sizes.icon} />
+        <OpenIcon color={colors.textSecondary} size={sizes.chevron} />
       )}
     </Pressable>
   );
 }
 
-// The last row of a list, which adds an item to it, behind a violet tile.
+// The last row of a list, which adds an item to it, in the violet of text.
 export function AddRow({
   label,
   onPress,
@@ -88,7 +83,7 @@ export function AddRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <IconTile icon={PlusIcon} color={colors.accent} />
+      <PlusIcon color={colors.accentText} />
       <Text style={styles.add}>{label}</Text>
     </Pressable>
   );
@@ -99,8 +94,7 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: sizes.row,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.m,
-    paddingHorizontal: spacing.rowHorizontal,
+    gap: spacing.rowGap,
     paddingVertical: spacing.rowVertical,
   },
   pressed: {
@@ -125,13 +119,13 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.danger,
   },
   value: {
-    ...typography.bodyLarge,
+    ...typography.detail,
     flexShrink: 1,
     color: colors.textSecondary,
   },
   add: {
     ...typography.row,
     flex: 1,
-    color: colors.text,
+    color: colors.accentText,
   },
 }));

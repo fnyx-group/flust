@@ -9,7 +9,7 @@ import { useLock } from '@/features/lock/lock-context';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
-import { LockIcon } from '@/ui/icons/lock-icon';
+import { LockIcon } from '@/ui/icons';
 import { RadioGroup } from '@/ui/radio-group';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
@@ -88,7 +88,7 @@ export function LockSettingsScreen() {
           <SwitchRow
             title={lockToggleLabel(t, security, Platform.OS)}
             subtitle={t('lock.settings.toggleSubtitle')}
-            icon={{ icon: LockIcon, color: colors.calm }}
+            icon={LockIcon}
             value={settings.enabled}
             disabled={busy || (noDeviceLock && !settings.enabled)}
             onChange={(value) => void toggle(value)}

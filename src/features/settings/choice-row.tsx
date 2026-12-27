@@ -1,15 +1,14 @@
-import { useState, type ComponentType } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { IconProps } from '@/ui/icons/line-icon';
+import type { Icon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { OptionSheet } from '@/ui/option-sheet';
-import { useTheme } from '@/ui/theme-context';
 
 type ChoiceRowProps<Choice extends string> = {
   label: string;
   accessibilityHint: string;
-  icon: ComponentType<IconProps>;
+  icon: Icon;
   choices: readonly Choice[];
   labelOf: (choice: Choice) => string;
   // Null until the stored choice has been read.
@@ -27,14 +26,13 @@ export function ChoiceRow<Choice extends string>({
   chosen,
   onChoose,
 }: ChoiceRowProps<Choice>) {
-  const { colors } = useTheme();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <>
       <NavRow
         label={label}
-        icon={{ icon, color: colors.accentText }}
+        icon={icon}
         value={chosen === null ? undefined : labelOf(chosen)}
         accessibilityHint={accessibilityHint}
         onPress={() => setOpen(true)}

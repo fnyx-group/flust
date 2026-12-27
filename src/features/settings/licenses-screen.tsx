@@ -6,12 +6,11 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { LIST_LICENSES } from '@/features/settings/list-licenses';
 import { THIRD_PARTY_LIBRARIES } from '@/features/settings/third-party-licenses';
 import { BackHeader } from '@/ui/back-header';
-import { MinusIcon } from '@/ui/icons/minus-icon';
-import { PlusIcon } from '@/ui/icons/plus-icon';
+import { MinusIcon, PlusIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { SectionList } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Entry = {
@@ -82,15 +81,9 @@ export function LicensesScreen() {
         renderItem={({ item }) => (
           <LicenseRow entry={item} open={open.has(item.key)} onToggle={toggle} />
         )}
-        ItemSeparatorComponent={Separator}
       />
     </Screen>
   );
-}
-
-function Separator() {
-  const styles = useStyles();
-  return <View style={styles.separator} />;
 }
 
 type LicenseRowProps = { entry: Entry; open: boolean; onToggle: (key: string) => void };
@@ -118,7 +111,7 @@ const LicenseRow = memo(function LicenseRow({ entry, open, onToggle }: LicenseRo
           <Text style={styles.name}>{entry.name}</Text>
           <Text style={styles.details}>{details}</Text>
         </View>
-        <Icon color={colors.textSecondary} size={sizes.icon} />
+        <Icon color={colors.textSecondary} size={sizes.hintIcon} />
       </Pressable>
       {open && (
         <Text selectable style={styles.text}>
@@ -139,21 +132,19 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   header: {
     marginTop: spacing.xl,
-    marginBottom: spacing.m,
-  },
-  separator: {
-    height: spacing.s,
+    paddingBottom: spacing.m,
+    borderBottomWidth: 1,
+    borderColor: colors.separator,
   },
   card: {
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderColor: colors.separator,
   },
   row: {
     minHeight: sizes.row,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.m,
-    paddingHorizontal: spacing.rowHorizontal,
+    gap: spacing.rowGap,
     paddingVertical: spacing.rowVertical,
   },
   pressed: {
@@ -167,13 +158,12 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   details: {
-    ...typography.caption,
+    ...typography.detail,
     color: colors.textSecondary,
   },
   text: {
     ...typography.caption,
     color: colors.textSecondary,
-    paddingHorizontal: spacing.rowHorizontal,
     paddingBottom: spacing.card,
   },
 }));

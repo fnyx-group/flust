@@ -16,8 +16,11 @@ type Colors = {
   readonly textSecondary: HexColor;
   // Text that must read as dimmed, such as locked rank names, placeholders and unavailable days.
   readonly muted: HexColor;
-  // The outlines of controls: secondary buttons, chips, fields, the radio ring.
+  // The outlines of controls: chips, fields, the selected segment, the ring of a choice.
   readonly outline: HexColor;
+
+  // The check of a selected chip, which is filled with the text color.
+  readonly checkOnText: HexColor;
 
   // The filled button of a screen.
   readonly button: HexColor;
@@ -67,11 +70,10 @@ export type Theme = {
   readonly colors: Colors;
   // The color of each circle of ranks, for shapes and for text.
   readonly circleColors: Readonly<Record<Rank['circle'], HexColor>>;
-  // The opacities given to tint(): behind an icon, in a selected chip, and for the faint ring of
-  // the breathing guide and of an unlocked rank.
+  // The opacities given to tint(): behind the icon of a help number, and for the faint ring of the
+  // breathing guide and of an unlocked rank.
   readonly tints: {
-    readonly tile: number;
-    readonly chip: number;
+    readonly mark: number;
     readonly ring: number;
   };
   // The opacities of an emblem's lit and shaded facets.
@@ -89,6 +91,7 @@ const light: Theme = {
     textSecondary: '#626069',
     muted: '#6C6A73',
     outline: '#85828D',
+    checkOnText: '#C1AEFF',
     button: '#101013',
     onButton: '#FFFFFF',
     accent: '#7452DF',
@@ -113,7 +116,7 @@ const light: Theme = {
     emblemDetail: '#FAF9F6',
   },
   circleColors: { 1: '#127459', 2: '#6140C4', 3: '#945900', 4: '#B34318', 5: '#201739' },
-  tints: { tile: 0.16, chip: 0.22, ring: 0.7 },
+  tints: { mark: 0.22, ring: 0.7 },
   facets: { light: 0.25, shade: 0.22 },
 };
 
@@ -128,6 +131,7 @@ const dark: Theme = {
     textSecondary: '#BBB8C7',
     muted: '#93919C',
     outline: '#95929E',
+    checkOnText: '#241A40',
     button: '#A38BFF',
     onButton: '#0E0A14',
     accent: '#A38BFF',
@@ -152,7 +156,7 @@ const dark: Theme = {
     emblemDetail: '#15141A',
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
-  tints: { tile: 0.16, chip: 0.22, ring: 0.55 },
+  tints: { mark: 0.22, ring: 0.55 },
   facets: { light: 0.3, shade: 0.22 },
 };
 

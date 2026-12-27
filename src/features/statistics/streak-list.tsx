@@ -9,7 +9,7 @@ import { deviceOffsetAt } from '@/features/shared/device-time';
 import { streakRowText } from '@/features/statistics/labels';
 import { Button } from '@/ui/button';
 import { RowGroup } from '@/ui/row-group';
-import { fonts, spacing, typography } from '@/ui/theme';
+import { fonts, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 // The latest streaks first; the rest only when asked, so the screen stays short.
@@ -69,8 +69,9 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     columnGap: spacing.m,
     rowGap: spacing.xs,
-    paddingHorizontal: spacing.card,
-    paddingVertical: spacing.l,
+    minHeight: sizes.row,
+    alignContent: 'center',
+    paddingVertical: spacing.rowVertical,
   },
   dates: {
     ...typography.row,

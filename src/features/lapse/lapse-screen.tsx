@@ -39,7 +39,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon } from '@/ui/icons/back-icon';
+import { BackIcon, CheckIcon } from '@/ui/icons';
 import { OptionSheet } from '@/ui/option-sheet';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
@@ -184,11 +184,10 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
           <View style={styles.header}>
             <IconButton
               accessibilityLabel={t('lapse.back')}
+              icon={BackIcon}
               disabled={busy}
               onPress={() => router.back()}
-            >
-              <BackIcon color={colors.text} size={20} />
-            </IconButton>
+            />
             <View>
               <Button
                 variant="plain"
@@ -206,7 +205,12 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
                 {t(RECORD_LAPSE_ERROR_MESSAGES[error])}
               </Text>
             )}
-            <Button label={t('lapse.save')} onPress={saveAnswers} disabled={busy} />
+            <Button
+              icon={CheckIcon}
+              label={t('lapse.save')}
+              onPress={saveAnswers}
+              disabled={busy}
+            />
           </View>
         }
         overlay={
@@ -248,7 +252,6 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
           <View style={styles.field}>
             <SectionLabel color={colors.moment}>{t('lapse.context')}</SectionLabel>
             <ChipList
-              color={colors.moment}
               items={RISK_MOMENT_IDS.map((id) => ({
                 key: id,
                 label: riskMomentLabel(t, id),

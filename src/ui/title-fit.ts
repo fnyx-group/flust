@@ -38,7 +38,7 @@ const ACCENT_WIDTHS: readonly (readonly [RegExp, number])[] = [
   [/[adhkpx]/, 0.52],
   [/[nuV]/, 0.57],
 ];
-const ACCENT_WIDE = 0.83;
+const ACCENT_WIDE = 0.87;
 
 // An accent does not change the width of a letter.
 function accentCharacterWidth(character: string): number {

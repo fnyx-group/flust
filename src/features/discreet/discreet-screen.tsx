@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { applyIdentity, readIdentity, type Identity } from '@/features/discreet/identity';
@@ -20,11 +20,12 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { AppIcon } from '@/ui/brand/app-icon';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { RadioMark } from '@/ui/radio-group';
+import { CheckIcon } from '@/ui/icons';
+import { ChoiceCard, ChoiceList } from '@/ui/choice';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 const IDENTITIES: readonly Identity[] = ['default', 'discreet'];
@@ -84,40 +85,26 @@ export function DiscreetScreen() {
       <BackHeader backLabel={t('discreet.back')} title={t('discreet.title')} onBack={goBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.body}>{introText(t, platform)}</Text>
-        <View
-          accessibilityRole="radiogroup"
-          accessibilityLabel={t('discreet.choices')}
-          style={styles.card}
-        >
-          {IDENTITIES.map((identity, index) => {
-            const checked = identity === chosen;
-            return (
-              <Pressable
-                key={identity}
-                accessibilityRole="radio"
-                accessibilityState={{ checked, disabled: busy }}
-                disabled={busy}
-                onPress={() => setChosen(identity)}
-                style={({ pressed }) => [
-                  styles.row,
-                  index > 0 && styles.separated,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <RadioMark checked={checked} />
-                {identity === 'discreet' ? (
-                  <NotebookAppIcon size={sizes.identityIcon} />
-                ) : (
-                  <AppIcon size={sizes.identityIcon} />
-                )}
-                <View style={styles.text}>
-                  <Text style={styles.name}>{identityName(t, identity)}</Text>
-                  <Text style={styles.subtitle}>{identitySubtitle(t, identity, platform)}</Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        <ChoiceList accessibilityLabel={t('discreet.choices')}>
+          {IDENTITIES.map((identity) => (
+            <ChoiceCard
+              key={identity}
+              checked={identity === chosen}
+              disabled={busy}
+              onPress={() => setChosen(identity)}
+            >
+              {identity === 'discreet' ? (
+                <NotebookAppIcon size={sizes.identityIcon} />
+              ) : (
+                <AppIcon size={sizes.identityIcon} />
+              )}
+              <View style={styles.text}>
+                <Text style={styles.name}>{identityName(t, identity)}</Text>
+                <Text style={styles.subtitle}>{identitySubtitle(t, identity, platform)}</Text>
+              </View>
+            </ChoiceCard>
+          ))}
+        </ChoiceList>
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('discreet.changes')}</SectionLabel>
           <Text style={styles.body}>{changesText(t, platform)}</Text>
@@ -131,6 +118,7 @@ export function DiscreetScreen() {
         </View>
         {closes !== null && <Text style={styles.secondary}>{closes}</Text>}
         <Button
+          icon={CheckIcon}
           label={t('discreet.apply')}
           disabled={busy || chosen === null || chosen === current}
           onPress={() => void apply()}
@@ -164,26 +152,6 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.body,
     color: colors.textSecondary,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.card,
-    overflow: 'hidden',
-  },
-  row: {
-    minHeight: sizes.row,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-    paddingHorizontal: spacing.rowHorizontal,
-    paddingVertical: spacing.rowVertical,
-  },
-  separated: {
-    borderTopWidth: 1,
-    borderTopColor: colors.separator,
-  },
-  pressed: {
-    opacity: pressedOpacity,
-  },
   text: {
     flex: 1,
     gap: spacing.xs,
@@ -193,7 +161,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   subtitle: {
-    ...typography.body,
+    ...typography.detail,
     color: colors.textSecondary,
   },
 }));

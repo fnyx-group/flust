@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import type { ComponentType } from 'react';
 import { Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -9,14 +8,16 @@ import { ASSOCIATION_URL, SOURCE_URL, SUPPORT_URL, WEBSITE_URL } from '@/feature
 import { displayUrl } from '@/features/shared/display-url';
 import { BackHeader } from '@/ui/back-header';
 import { AppIcon } from '@/ui/brand/app-icon';
-import { IconTile } from '@/ui/icon-tile';
-import { CodeIcon } from '@/ui/icons/code-icon';
-import { DocumentIcon } from '@/ui/icons/document-icon';
-import { GlobeIcon } from '@/ui/icons/globe-icon';
-import { HeartIcon } from '@/ui/icons/heart-icon';
-import type { IconProps } from '@/ui/icons/line-icon';
-import { LockIcon } from '@/ui/icons/lock-icon';
-import { MessageIcon } from '@/ui/icons/message-icon';
+import {
+  CodeIcon,
+  ErrorReportIcon,
+  LanguageIcon,
+  LicensesIcon,
+  LockIcon,
+  MessageIcon,
+  SupportIcon,
+  type Icon,
+} from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { scaledType } from '@/ui/scaled-type';
@@ -62,8 +63,8 @@ export function AboutScreen() {
           </View>
         </View>
         <View style={styles.facts}>
-          <Fact icon={LockIcon} color={colors.calm} text={t('about.privacy')} />
-          <Fact icon={CodeIcon} color={colors.moment} text={t('about.license')} />
+          <Fact icon={LockIcon} text={t('about.privacy')} />
+          <Fact icon={CodeIcon} text={t('about.license')} />
         </View>
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('app.name')}</SectionLabel>
@@ -86,28 +87,28 @@ export function AboutScreen() {
         <RowGroup>
           <NavRow
             label={t('about.website')}
-            icon={{ icon: GlobeIcon, color: colors.accentText }}
+            icon={LanguageIcon}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(WEBSITE_URL) })}
             onPress={() => open(WEBSITE_URL)}
           />
           <NavRow
             label={t('about.source')}
-            icon={{ icon: CodeIcon, color: colors.accent }}
+            icon={CodeIcon}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(SOURCE_URL) })}
             onPress={() => open(SOURCE_URL)}
           />
           <NavRow
             label={t('about.associationLink')}
-            icon={{ icon: HeartIcon, color: colors.calm }}
+            icon={SupportIcon}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(ASSOCIATION_URL) })}
             onPress={() => open(ASSOCIATION_URL)}
           />
           <NavRow
             label={t('about.support')}
-            icon={{ icon: MessageIcon, color: colors.moment }}
+            icon={MessageIcon}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address: displayUrl(SUPPORT_URL) })}
             onPress={() => open(SUPPORT_URL)}
@@ -115,12 +116,12 @@ export function AboutScreen() {
           {/* Each platform lists what its own release build ships (docs/decisions/0043-third-party-licenses.md). */}
           <NavRow
             label={t('about.licenses')}
-            icon={{ icon: DocumentIcon, color: colors.textSecondary }}
+            icon={LicensesIcon}
             onPress={() => router.push('/licenses')}
           />
           <NavRow
             label={t('about.errorReport')}
-            icon={{ icon: DocumentIcon, color: colors.textSecondary }}
+            icon={ErrorReportIcon}
             onPress={() => router.push('/error-report')}
           />
         </RowGroup>
@@ -129,13 +130,16 @@ export function AboutScreen() {
   );
 }
 
-type FactProps = { icon: ComponentType<IconProps>; color: string; text: string };
+type FactProps = { icon: Icon; text: string };
 
-function Fact({ icon, color, text }: FactProps) {
+function Fact({ icon: FactIcon, text }: FactProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.fact}>
-      <IconTile icon={icon} color={color} />
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <FactIcon color={colors.text} />
+      </View>
       <Text style={styles.factText}>{text}</Text>
     </View>
   );
@@ -174,7 +178,7 @@ const useStyles = makeStyles(({ colors }) => ({
   fact: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: spacing.l,
+    gap: spacing.rowGap,
   },
   section: {
     gap: spacing.m,
@@ -189,7 +193,6 @@ const useStyles = makeStyles(({ colors }) => ({
   factText: {
     ...typography.paragraph,
     flex: 1,
-    paddingTop: spacing.xs,
     color: colors.text,
   },
 }));

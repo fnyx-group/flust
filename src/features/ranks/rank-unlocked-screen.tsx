@@ -7,6 +7,7 @@ import { unlockText } from '@/features/ranks/labels';
 import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock-params';
 import { revealTextStyle, UnlockReveal, useRevealProgress } from '@/features/ranks/unlock-reveal';
 import { Button } from '@/ui/button';
+import { NextIcon } from '@/ui/icons';
 import { Marker } from '@/ui/marker';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -57,7 +58,11 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
           </Animated.View>
         </View>
         <View style={styles.actions}>
-          <Button label={t('ranks.unlocked.continue')} onPress={() => router.back()} />
+          <Button
+            icon={NextIcon}
+            label={t('ranks.unlocked.continue')}
+            onPress={() => router.back()}
+          />
           <Button
             label={t('ranks.unlocked.seeRanks')}
             variant="plain"

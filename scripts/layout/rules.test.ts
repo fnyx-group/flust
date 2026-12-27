@@ -3,6 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import en from '@/lib/i18n/locales/en.json';
+import fr from '@/lib/i18n/locales/fr.json';
+import { plainText } from '@/ui/accent';
+import { fonts, typography } from '@/ui/theme';
+import { fontOf } from '@test/font-file';
+
 import { layoutProblems, parseHierarchy, scrolled, swipeAcross, type Screen } from './rules';
 
 // The emulator of the tests: 1080 by 2400 pixels at 420 dpi, with a 63 pixel status bar and a
@@ -118,6 +124,41 @@ function home(scrolledBy = 0, counter = 'Série en cours'): string {
     },
     TAB_BAR,
   );
+}
+
+// The styles of words: the number of the streak has no size of its own.
+type Style = Exclude<keyof typeof typography, 'streakNumber'>;
+
+// The words of the translations that the rules measure.
+const WORDS = [
+  ...new Set(
+    [...valuesOf(fr), ...valuesOf(en)].flatMap((value) =>
+      plainText(value)
+        .replaceAll(/\{\{\w+\}\}/g, '')
+        .split(/[\s/-]+/),
+    ),
+  ),
+].filter((word) => word.length >= 4 && /\p{L}/u.test(word));
+
+function valuesOf(value: object): string[] {
+  return Object.values(value).flatMap((child) =>
+    typeof child === 'object' && child !== null ? valuesOf(child as object) : [String(child)],
+  );
+}
+
+// The box of a word in a style, from its font file: as wide as the word, or just too narrow for it
+// and two lines high.
+function boundsOf(word: string, style: Style, lines: 1 | 2): string {
+  const type = typography[style];
+  const { fontSize } = type;
+  const font = fontOf(type.fontFamily);
+  const spacing = 'letterSpacing' in type ? type.letterSpacing : 0;
+  const lineHeight =
+    'lineHeight' in type ? type.lineHeight : (font.ascent + font.descent) * fontSize;
+  const density = SCREEN.density / 160;
+  const width = (font.width(word) * fontSize + word.length * spacing) * density;
+  const right = 100 + (lines === 1 ? Math.ceil(width) : Math.floor(width) - 1);
+  return `[100,500][${right},${500 + Math.round(lines * lineHeight * density)}]`;
 }
 
 describe('parseHierarchy', () => {
@@ -362,6 +403,38 @@ describe('layoutProblems', () => {
         ),
       ),
     ).toEqual([]);
+  });
+
+  // The value of a row, 14 on 20, has more air between its lines than the row's label.
+  describe('the value of a navigation row', () => {
+    it.each(['Iris', 'Italie', 'Suisse', 'Actif'])('passes "%s" on one line', (word) => {
+      expect(problems(dump(text(word, boundsOf(word, 'detail', 1))))).toEqual([]);
+    });
+
+    it.each(['Italie', 'Suisse', 'Fran\u00e7ais', 'D\u00e9sactiv\u00e9'])(
+      'finds "%s" broken over two lines',
+      (word) => {
+        const bounds = boundsOf(word, 'detail', 2);
+        expect(problems(dump(text(word, bounds)))).toEqual([
+          `"${word}" ${bounds} breaks inside a word`,
+        ]);
+      },
+    );
+  });
+
+  // A marker is drawn in capitals, which the hierarchy does not tell: a break in one can be missed.
+  const styles = (Object.keys(typography) as (keyof typeof typography)[]).filter(
+    (style): style is Style =>
+      style !== 'streakNumber' && typography[style].fontFamily !== fonts.mono,
+  );
+
+  it.each(styles)('tells a whole word from a broken one in the style %s', (style) => {
+    const breaks = (word: string, lines: 1 | 2) =>
+      problems(dump(text(word, boundsOf(word, style, lines)))).some((problem) =>
+        problem.endsWith('breaks inside a word'),
+      );
+    expect(WORDS.filter((word) => breaks(word, 1))).toEqual([]);
+    expect(WORDS.filter((word) => !breaks(word, 2))).toEqual([]);
   });
 
   it('finds a word half as tall again as the text beside it, and passes one exactly so', () => {

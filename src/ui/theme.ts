@@ -3,8 +3,8 @@ import type { TextStyle } from 'react-native';
 import type { CounterSize } from '@/domain/streak';
 import { scaledType } from '@/ui/scaled-type';
 
-// A color laid at an opacity over what is under it: icon tiles, selected chips, danger cards. The
-// opacities come from the theme (tints).
+// A color laid at an opacity over what is under it, such as a faint ring. The opacities come from
+// the theme (tints).
 export function tint(color: string, alpha: number): string {
   const [r, g, b] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
@@ -94,7 +94,7 @@ export const typography = {
     fontVariant: ['tabular-nums'],
   },
   breathingPhase: { fontFamily: fonts.medium, fontSize: 20 },
-  countdown: { fontFamily: fonts.medium, fontSize: 18, fontVariant: ['tabular-nums'] },
+  timeChip: { fontFamily: fonts.medium, fontSize: 18, fontVariant: ['tabular-nums'] },
   stepperValue: { fontFamily: fonts.medium, fontSize: 28, fontVariant: ['tabular-nums'] },
   helpNumber: { fontFamily: fonts.medium, fontSize: 24, fontVariant: ['tabular-nums'] },
   calendarDay: { fontFamily: fonts.regular, fontSize: 15, fontVariant: ['tabular-nums'] },
@@ -127,6 +127,26 @@ export const typography = {
     lineHeight: 22,
     letterSpacing: tracking(15, -0.01),
   },
+  // Under the title of a row, and the value at its end.
+  detail: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: tracking(14, -0.01),
+  },
+  // The text of a hint card, and of one that warns.
+  hint: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    letterSpacing: tracking(14, -0.012),
+  },
+  hintStrong: {
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
+    lineHeight: 21,
+    letterSpacing: tracking(15, -0.012),
+  },
   quoteAuthor: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   label: { fontFamily: fonts.semiBold, fontSize: 13 },
   caption: { fontFamily: fonts.regular, fontSize: 13 },
@@ -139,8 +159,17 @@ export const typography = {
     letterSpacing: tracking(12, 0.085),
     textTransform: 'uppercase',
   },
-  primaryButton: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.015) },
-  secondaryButton: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  button: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.015) },
+  textButton: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  chip: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  segment: { fontFamily: fonts.medium, fontSize: 14, letterSpacing: tracking(14, -0.01) },
+  // Tabular figures, so that the time left does not shift.
+  tag: {
+    fontFamily: fonts.medium,
+    fontSize: 13,
+    letterSpacing: tracking(13, -0.012),
+    fontVariant: ['tabular-nums'],
+  },
   tabLabel: { fontFamily: fonts.medium, fontSize: 11.5 },
 } as const satisfies Record<string, TextStyle>;
 
@@ -197,8 +226,16 @@ export const spacing = {
   screen: 20,
   screenTop: 60,
   card: 20,
-  chipHorizontal: 18,
+  chipHorizontal: 15,
   chipVertical: 10,
+  // Between chips.
+  chipGap: 9,
+  hint: 15,
+  hintGap: 10,
+  // The label of a field, over it.
+  fieldLabel: 8,
+  fieldHorizontal: 15,
+  fieldVertical: 14,
   xxs: 2,
   xs: 4,
   s: 8,
@@ -206,9 +243,11 @@ export const spacing = {
   l: 16,
   xl: 24,
   xxl: 32,
-  // Inside a row of a card: select, radio, text entry and navigation rows.
-  rowHorizontal: 20,
-  rowVertical: 14,
+  // Inside a choice of a list.
+  choiceHorizontal: 16,
+  // Between the icon of a row, its text and what ends it.
+  rowGap: 13,
+  rowVertical: 12,
 } as const;
 
 // How far the italic of the largest title leans out of its line: what a scroll leaves it on each
@@ -247,8 +286,6 @@ export const maxFontScale = {
   // Two 36 point numbers side by side. "23 h 59" fills its card already.
   lapseSummary: 1.2,
   lapseSummaryLong: 1,
-  // In the header row, next to the close button.
-  countdown: 1.5,
   // Seven cells share the width of a calendar, 45 points each on a 360 point screen, and the ring of
   // today leaves the date 35 of them.
   calendarDay: 1.8,
@@ -269,29 +306,42 @@ export const backdropOpacity = 0.85;
 export const radii = {
   card: 20,
   cardLarge: 22,
-  primaryButton: 18,
-  secondaryButton: 16,
-  segmentedControl: 16,
-  segment: 12,
-  iconButton: 20,
+  button: 17,
+  field: 14,
+  // A choice of a list, and a number of a scale.
+  choice: 16,
+  hint: 15,
+  segmentedControl: 14,
+  segment: 11,
   tabHighlight: 12,
-  iconTile: 10,
+  // The time of a reminder.
+  timeChip: 12,
   pill: 999,
 } as const;
 
 export const sizes = {
-  primaryButtonHeight: 58,
-  secondaryButtonHeight: 48,
-  secondaryButtonHeightLarge: 50,
-  iconButton: 40,
-  switchWidth: 48,
+  // Heights are minimums: every control grows with its text.
+  button: 56,
+  textButton: 48,
+  // The mark at the end of a button, from its edge.
+  buttonIconInset: 19,
+  iconButton: 42,
+  field: 55,
+  fieldTall: 107,
+  switchWidth: 46,
   switchHeight: 28,
   // The minimum touch target on both platforms.
   touchTarget: 44,
-  row: 60,
-  // Chevrons and the back arrow.
-  icon: 20,
-  radio: 24,
+  row: 57,
+  choice: 59,
+  icon: 21,
+  // The chevron at the end of a row.
+  chevron: 18,
+  hintIcon: 19,
+  // In a tag, a chip, and the mark of a choice.
+  iconSmall: 16,
+  tabIcon: 22,
+  radio: 23,
   scaleOption: 52,
   emblem: 48,
   rankCardEmblem: 44,
@@ -315,8 +365,6 @@ export const sizes = {
   calendarDot: 36,
   // The bars of the statistics.
   countBarHeight: 8,
-  // A tinted square behind a row's icon.
-  iconTile: 36,
   callButton: 40,
   breathingRing: 220,
   breathingCircle: 170,

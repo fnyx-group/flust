@@ -9,6 +9,7 @@ import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
 import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { Button } from '@/ui/button';
+import { RestartIcon } from '@/ui/icons';
 import { DeliberateButton } from '@/ui/deliberate-button';
 import { MessageScreen } from '@/ui/message-screen';
 
@@ -102,7 +103,7 @@ export function SafeModeScreen({
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
           actions={
             <>
-              <Button label={t('errors.safeMode.retry')} onPress={onRetry} />
+              <Button icon={RestartIcon} label={t('errors.safeMode.retry')} onPress={onRetry} />
               <Button
                 variant="secondary"
                 label={t('errors.safeMode.report')}

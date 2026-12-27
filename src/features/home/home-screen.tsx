@@ -26,6 +26,7 @@ import { useRankUnlockTrigger } from '@/features/ranks/use-rank-unlock-trigger';
 import { useSession } from '@/features/session/session-context';
 import { BrandHeader } from '@/ui/brand/brand-header';
 import { Button } from '@/ui/button';
+import { UrgeIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { sizes, spacing, streakRingSize } from '@/ui/theme';
@@ -150,7 +151,11 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
         <View {...actionsMeasuring} style={[styles.actions, actionsMeasuring.style]}>
           {pinsAll !== false && checkIn}
           <View onLayout={measure('urge')}>
-            <Button label={t('home.urgeButton')} onPress={() => router.push('/emergency')} />
+            <Button
+              icon={UrgeIcon}
+              label={t('home.urgeButton')}
+              onPress={() => router.push('/emergency')}
+            />
           </View>
           {pinsAll !== false && lapse}
         </View>

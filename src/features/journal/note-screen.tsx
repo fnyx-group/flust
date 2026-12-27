@@ -9,10 +9,10 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { CloseIcon } from '@/ui/icons/close-icon';
+import { CloseIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type Loaded =
   | { readonly status: 'loading' }
@@ -68,7 +68,6 @@ function NoteUnavailable({
   status: 'loading' | 'missing' | 'failed';
   onRetry?: () => void;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   // The note can open alone, from a link at launch: closing it then shows the journal.
   const closeNote = useGoBack('/journal');
@@ -85,9 +84,11 @@ function NoteUnavailable({
   return (
     <Screen bottomInset>
       <View style={styles.header}>
-        <IconButton accessibilityLabel={t('journal.note.close')} onPress={closeNote}>
-          <CloseIcon color={colors.text} />
-        </IconButton>
+        <IconButton
+          accessibilityLabel={t('journal.note.close')}
+          icon={CloseIcon}
+          onPress={closeNote}
+        />
       </View>
       {message !== null && (
         <View style={styles.centered}>

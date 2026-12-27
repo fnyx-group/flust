@@ -18,13 +18,13 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { IconTile } from '@/ui/icon-tile';
-import { LockIcon } from '@/ui/icons/lock-icon';
+import { HintCard } from '@/ui/hint-card';
+import { DownloadIcon, PassphraseIcon } from '@/ui/icons';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { MessageScreen } from '@/ui/message-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { fonts, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
 
@@ -41,7 +41,6 @@ type Saved = { readonly fileName: string | null };
 // recovered, then asks for it twice. The app lock, when on, asks first, and the system's "save as"
 // dialog gives the place of the file (docs/decisions/0054-encrypted-backup.md).
 export function BackupScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const goBack = useGoBack('/settings');
@@ -152,6 +151,7 @@ export function BackupScreen() {
             </Text>
           )}
           <Button
+            icon={DownloadIcon}
             label={saving ? t('backup.saving') : t('backup.save')}
             disabled={check !== 'ok' || saving}
             onPress={() => void save()}
@@ -161,10 +161,9 @@ export function BackupScreen() {
       }
     >
       <Text style={styles.what}>{t('backup.what')}</Text>
-      <View style={styles.card}>
-        <IconTile icon={LockIcon} color={colors.onCautionSurface} />
-        <Text style={styles.warning}>{t('backup.noRecovery')}</Text>
-      </View>
+      <HintCard tone="caution" icon={PassphraseIcon}>
+        {t('backup.noRecovery')}
+      </HintCard>
       <View style={styles.fields}>
         <PassphraseField
           label={t('backup.passphrase')}
@@ -209,20 +208,6 @@ const useStyles = makeStyles(({ colors }) => ({
   what: {
     ...typography.paragraph,
     color: colors.text,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.cautionSurface,
-  },
-  warning: {
-    ...typography.paragraph,
-    flex: 1,
-    fontFamily: fonts.semiBold,
-    color: colors.onCautionSurface,
   },
   fields: {
     gap: spacing.m,

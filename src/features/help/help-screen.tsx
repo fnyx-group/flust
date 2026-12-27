@@ -25,7 +25,7 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { displayUrl } from '@/features/shared/display-url';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { GlobeIcon } from '@/ui/icons/globe-icon';
+import { DirectoryIcon, LanguageIcon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { OptionSheet } from '@/ui/option-sheet';
 import { RowGroup } from '@/ui/row-group';
@@ -95,7 +95,7 @@ export function HelpScreen() {
         <RowGroup>
           <NavRow
             label={t('help.country')}
-            icon={{ icon: GlobeIcon, color: colors.accentText }}
+            icon={LanguageIcon}
             value={regionLabel(t, chosen)}
             accessibilityHint={t('help.countryHint')}
             onPress={() => setPicking(true)}
@@ -133,6 +133,7 @@ export function HelpScreen() {
           <Text style={styles.footerText}>{t('help.directoryIntro')}</Text>
           <Button
             variant="secondary"
+            icon={DirectoryIcon}
             label={t('help.directory')}
             accessibilityRole="link"
             accessibilityHint={t('about.linkHint', { address })}

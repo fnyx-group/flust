@@ -82,7 +82,7 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: sizes.scaleOption,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radii.segmentedControl,
+    borderRadius: radii.choice,
     borderWidth: 1.5,
     borderColor: colors.outline,
     backgroundColor: colors.surface,

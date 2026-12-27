@@ -1,0 +1,285 @@
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import {
+  Dimensions,
+  Platform,
+  StyleSheet,
+  TextInput,
+  type TextInputInstance,
+  type ViewStyle,
+} from 'react-native';
+import { createRef } from 'react';
+
+import { Button } from '@/ui/button';
+import { ChipList } from '@/ui/chip-list';
+import { ChoiceField } from '@/ui/choice';
+import { HintCard } from '@/ui/hint-card';
+import { IconButton } from '@/ui/icon-button';
+import { CheckIcon, CloseIcon, FilterIcon, PlusIcon, WarningIcon } from '@/ui/icons';
+import { RadioGroup } from '@/ui/radio-group';
+import { SegmentedControl } from '@/ui/segmented-control';
+import { SwitchRow } from '@/ui/switch-row';
+import { TagButton } from '@/ui/tag';
+import { TextField } from '@/ui/text-field';
+import { disabledOpacity, sizes, spacing } from '@/ui/theme';
+import { useTheme } from '@/ui/theme-context';
+
+const nothing = () => undefined;
+
+const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+function textScale(fontScale: number) {
+  const window = { width: 360, height: 640, scale: 2, fontScale };
+  Dimensions.set({ window, screen: window });
+}
+let colors: ReturnType<typeof useTheme>['colors'];
+beforeEach(async () => {
+  textScale(1);
+  colors = (await renderHook(useTheme)).result.current.colors;
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+  Dimensions.set(initial);
+});
+
+type Styled = { props: { style?: unknown; hitSlop?: unknown } };
+const styleOf = (element: Styled): ViewStyle =>
+  StyleSheet.flatten(element.props.style as ViewStyle | undefined) ?? {};
+const parentOf = (element: { parent: unknown }) => element.parent as Styled;
+const drawings = () => JSON.stringify(screen.toJSON()).split('"RNSVGSvgView').length - 1;
+
+describe('Button', () => {
+  it('is read by its label alone, with an icon too', async () => {
+    await render(<Button label="Enregistrer" icon={CheckIcon} onPress={nothing} />);
+    expect(screen.getByRole('button')).toHaveAccessibleName('Enregistrer');
+    expect(drawings()).toBe(1);
+  });
+
+  it('gives the room of its icon to the label with large text', async () => {
+    textScale(2);
+    await render(<Button label="Enregistrer" icon={CheckIcon} onPress={nothing} />);
+    expect(drawings()).toBe(0);
+  });
+
+  it.each(['primary', 'secondary', 'danger'] as const)(
+    'can grow past its height as %s',
+    async (variant) => {
+      await render(<Button variant={variant} label="Continuer" onPress={nothing} />);
+      const style = styleOf(screen.getByRole('button'));
+      expect(style.minHeight).toBe(56);
+      expect(style.height).toBeUndefined();
+    },
+  );
+
+  it.each(['plain', 'destructive', 'compact'] as const)(
+    'keeps a touch target of 44 points as %s',
+    async (variant) => {
+      await render(<Button variant={variant} label="Annuler" onPress={nothing} />);
+      expect(styleOf(screen.getByRole('button')).minHeight).toBeGreaterThanOrEqual(44);
+    },
+  );
+
+  it('is dimmed, announced as disabled and out of reach when disabled', async () => {
+    const onPress = jest.fn();
+    await render(<Button label="Enregistrer" icon={CheckIcon} disabled onPress={onPress} />);
+    const button = screen.getByRole('button');
+    expect(button).toBeDisabled();
+    expect(styleOf(button).opacity).toBe(disabledOpacity);
+    await fireEvent.press(button);
+    expect(onPress).not.toHaveBeenCalled();
+  });
+});
+
+describe('the touch target of a small button', () => {
+  it('is 48 points for a round one', async () => {
+    await render(<IconButton accessibilityLabel="Fermer" icon={CloseIcon} onPress={nothing} />);
+    const button = screen.getByRole('button', { name: 'Fermer' });
+    const { width, height } = styleOf(button);
+    const slop = button.props.hitSlop as number;
+    expect([Number(width) + 2 * slop, Number(height) + 2 * slop]).toEqual([48, 48]);
+  });
+
+  it('is 44 points for a tag', async () => {
+    await render(
+      <TagButton
+        icon={FilterIcon}
+        label="Filtre inactif"
+        accessibilityHint="Ouvre le filtre"
+        onPress={nothing}
+      />,
+    );
+    const button = screen.getByRole('button', { name: 'Filtre inactif' });
+    const tag = styleOf(parentOf(screen.getByText('Filtre inactif')));
+    expect(Number(tag.minHeight) + 2 * (button.props.hitSlop as number)).toBe(44);
+  });
+});
+
+describe('what is chosen', () => {
+  const items = [
+    { key: 'stress', label: 'Le stress', selected: true },
+    { key: 'boredom', label: "L'ennui", selected: false },
+  ];
+
+  it('shows a check on a chip, not only a color', async () => {
+    await render(<ChipList items={items} onToggle={nothing} />);
+    expect(screen.getByRole('checkbox', { name: 'Le stress' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: "L'ennui" })).not.toBeChecked();
+    expect(drawings()).toBe(1);
+  });
+
+  const options = [
+    { key: 'dark', label: 'Sombre' },
+    { key: 'light', label: 'Clair' },
+  ] as const;
+
+  it('shows a check on a choice of a list', async () => {
+    const onSelect = jest.fn();
+    await render(
+      <RadioGroup
+        accessibilityLabel="Apparence"
+        options={options}
+        selected="dark"
+        onSelect={onSelect}
+      />,
+    );
+    expect(screen.getByRole('radio', { name: 'Sombre' })).toBeChecked();
+    expect(drawings()).toBe(1);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Clair' }));
+    expect(onSelect).toHaveBeenCalledWith('light');
+  });
+
+  it('shows an outline on a segment', async () => {
+    await render(
+      <SegmentedControl
+        accessibilityLabel="Quand"
+        options={options}
+        selected="dark"
+        onSelect={nothing}
+      />,
+    );
+    const outline = (name: string) => styleOf(screen.getByRole('radio', { name })).borderColor;
+    expect(outline('Sombre')).toBe(colors.outline);
+    expect(outline('Clair')).toBe('transparent');
+  });
+
+  it('moves the knob of a switch', async () => {
+    const row = (value: boolean) => (
+      <SwitchRow title="Filtre" icon={FilterIcon} value={value} onChange={nothing} />
+    );
+    const shift = `"marginLeft":${sizes.switchWidth - sizes.switchHeight}`;
+    await render(row(true));
+    expect(screen.getByRole('switch', { name: 'Filtre' })).toBeChecked();
+    expect(JSON.stringify(screen.toJSON())).toContain(shift);
+    await screen.rerender(row(false));
+    expect(screen.getByRole('switch', { name: 'Filtre' })).not.toBeChecked();
+    expect(JSON.stringify(screen.toJSON())).not.toContain(shift);
+  });
+});
+
+describe('a field', () => {
+  const box = (label: string) => {
+    const { borderWidth, borderColor, margin } = styleOf(parentOf(screen.getByLabelText(label)));
+    return { borderWidth: Number(borderWidth), borderColor, margin: Number(margin) };
+  };
+
+  it('gets a wider outline of another color with the focus, and nothing moves', async () => {
+    await render(<TextField label="Note" accessibilityLabel="Note du jour" />);
+    const input = screen.getByLabelText('Note du jour');
+    const idle = box('Note du jour');
+    expect(idle.borderColor).toBe(colors.outline);
+    await fireEvent(input, 'focus', { nativeEvent: {} });
+    const focused = box('Note du jour');
+    expect(focused.borderColor).toBe(colors.accentText);
+    expect(focused.borderWidth).toBeGreaterThan(idle.borderWidth);
+    expect(focused.borderWidth + focused.margin).toBeCloseTo(idle.borderWidth + idle.margin);
+    await fireEvent(input, 'blur', { nativeEvent: {} });
+    expect(box('Note du jour').borderColor).toBe(colors.outline);
+  });
+
+  it('is at least 55 points high and grows with its text', async () => {
+    await render(<TextField accessibilityLabel="Note du jour" />);
+    const { minHeight, height } = styleOf(screen.getByLabelText('Note du jour'));
+    const { borderWidth, margin } = box('Note du jour');
+    expect(Number(minHeight) + 2 * (borderWidth + margin)).toBeCloseTo(sizes.field);
+    expect(height).toBeUndefined();
+  });
+
+  it('is read once: the label over it is for the eyes only', async () => {
+    await render(<TextField label="Note" accessibilityLabel="Note du jour" />);
+    expect(screen.queryByText('Note')).toBeNull();
+    expect(screen.getByText('Note', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  // Every input shares this function in tests, so the calls of the tests before are cleared.
+  const spyOnFocus = () =>
+    jest.spyOn(TextInput.prototype as { focus: () => void }, 'focus').mockClear();
+
+  // The part of the field beside the input: its icon, or the mark of a choice.
+  const beside = (label: string) => {
+    const input = screen.getByLabelText(label);
+    const part = input.parent?.children.find((child) => child !== input);
+    if (part === undefined || typeof part === 'string') throw new Error('Nothing beside the input');
+    return part;
+  };
+
+  it.each([
+    ['its icon', <TextField key="icon" icon={PlusIcon} accessibilityLabel="Le mien" />],
+    [
+      'the mark of a choice',
+      <ChoiceField
+        key="mark"
+        label="Le mien"
+        value=""
+        maxLength={80}
+        checked={false}
+        onChangeText={nothing}
+      />,
+    ],
+  ])('opens the keyboard with a tap on %s, which screen readers skip', async (_, field) => {
+    const focus = spyOnFocus();
+    await render(field);
+    expect(beside('Le mien')).not.toBeVisible();
+    await fireEvent.press(beside('Le mien'));
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives its input to the ref it gets', async () => {
+    const ref = createRef<TextInputInstance>();
+    await render(<TextField ref={ref} accessibilityLabel="Le mien" />);
+    const focus = spyOnFocus();
+    ref.current?.focus();
+    expect(focus).toHaveBeenCalledTimes(1);
+  });
+
+  it('inside a list of choices centers one line on iOS, and keeps its padding on Android', async () => {
+    const paddingOn = async (os: typeof Platform.OS) => {
+      jest.replaceProperty(Platform, 'OS', os);
+      const field = (
+        <ChoiceField label="Le mien" value="" maxLength={80} checked onChangeText={nothing} />
+      );
+      await render(field);
+      return styleOf(screen.getByLabelText('Le mien')).paddingVertical;
+    };
+    expect(await paddingOn('ios')).toBe(18);
+    expect(await paddingOn('android')).toBe(spacing.rowVertical);
+  });
+
+  it('inside a list of choices says whether it is the one chosen, and shows its focus', async () => {
+    await render(
+      <ChoiceField label="Le mien" value="" maxLength={80} checked onChangeText={nothing} />,
+    );
+    const input = screen.getByLabelText('Le mien');
+    expect(input).toBeSelected();
+    await act(async () => {
+      await fireEvent(input, 'focus', { nativeEvent: {} });
+    });
+    expect(box('Le mien').borderColor).toBe(colors.accentText);
+  });
+});
+
+it.each(['calm', 'caution', 'danger'] as const)('a %s card is read as its text', async (tone) => {
+  await render(
+    <HintCard tone={tone} icon={WarningIcon}>
+      Aucune copie ailleurs.
+    </HintCard>,
+  );
+  expect(screen.getByText('Aucune copie ailleurs.')).toBeOnTheScreen();
+});

@@ -10,15 +10,14 @@ import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { IconButton } from '@/ui/icon-button';
-import { CloseIcon } from '@/ui/icons/close-icon';
+import { CloseIcon } from '@/ui/icons';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 // A calm card after several low mood check-ins: no red, no accent, no animation. It suggests
 // talking to someone, names the emergency number without a country, which holds wherever the
 // person is, and opens the help numbers. Closing it hides it until the next local day.
 export function LowMoodCard() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -48,9 +47,12 @@ export function LowMoodCard() {
           <Text style={styles.helpLabel}>{t('home.lowMood.help')}</Text>
         </Pressable>
       </View>
-      <IconButton accessibilityLabel={t('home.lowMood.dismiss')} onPress={dismiss}>
-        <CloseIcon color={colors.textSecondary} size={18} />
-      </IconButton>
+      <IconButton
+        variant="bare"
+        accessibilityLabel={t('home.lowMood.dismiss')}
+        icon={CloseIcon}
+        onPress={dismiss}
+      />
     </View>
   );
 }
@@ -90,7 +92,7 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: pressedOpacity,
   },
   helpLabel: {
-    ...typography.secondaryButton,
+    ...typography.textButton,
     color: colors.text,
   },
 }));

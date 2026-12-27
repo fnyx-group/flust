@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useErasedNotice, useStorage } from '@/features/storage/storage-context';
@@ -12,13 +12,14 @@ import {
 } from '@/lib/i18n/language';
 import { BrandHeader } from '@/ui/brand/brand-header';
 import { Button } from '@/ui/button';
-import { GlobeIcon } from '@/ui/icons/globe-icon';
+import { LanguageIcon, NextIcon } from '@/ui/icons';
 import { OptionSheet } from '@/ui/option-sheet';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { TagButton } from '@/ui/tag';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
 
 type WelcomeStepProps = {
@@ -55,7 +56,7 @@ export function WelcomeStep({ onStart }: WelcomeStepProps) {
           <Text style={styles.paragraph}>{t('onboarding.welcome.promise')}</Text>
         </View>
         <View style={styles.footer}>
-          <Button label={t('onboarding.welcome.start')} onPress={onStart} />
+          <Button icon={NextIcon} label={t('onboarding.welcome.start')} onPress={onStart} />
           <Button
             variant="plain"
             label={t('onboarding.welcome.restore')}
@@ -94,8 +95,6 @@ function Emblems() {
 
 // The choice is applied at once and saved, so the rest of the onboarding is in that language.
 function LanguageChoice() {
-  const { colors } = useTheme();
-  const styles = useStyles();
   const { t, i18n } = useTranslation();
   const storage = useStorage();
   const [open, setOpen] = useState(false);
@@ -109,16 +108,13 @@ function LanguageChoice() {
 
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
+      <TagButton
+        icon={LanguageIcon}
+        label={currentLabel}
         accessibilityLabel={t('onboarding.welcome.language', { language: currentLabel })}
         accessibilityHint={t('onboarding.welcome.languageHint')}
         onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.language, pressed && styles.pressed]}
-      >
-        <GlobeIcon color={colors.accentText} size={20} />
-        <Text style={styles.languageLabel}>{currentLabel}</Text>
-      </Pressable>
+      />
       <OptionSheet
         visible={open}
         title={t('onboarding.welcome.languageTitle')}
@@ -149,22 +145,6 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.l,
-  },
-  language: {
-    minHeight: sizes.touchTarget,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s,
-    paddingHorizontal: spacing.l,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-  },
-  pressed: {
-    opacity: pressedOpacity,
-  },
-  languageLabel: {
-    ...typography.row,
-    color: colors.text,
   },
   body: {
     gap: spacing.l,

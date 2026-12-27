@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { recordError } from '@/features/errors/report-error';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
+import { NextIcon } from '@/ui/icons';
 
 type ErrorFallbackProps = {
   onRetry: () => void;
@@ -21,7 +22,7 @@ export function ErrorFallback({ onRetry, onHome }: ErrorFallbackProps) {
       paragraphs={[t('errors.fallback.body')]}
       actions={
         <>
-          <Button label={t('errors.fallback.retry')} onPress={onRetry} />
+          <Button icon={NextIcon} label={t('errors.fallback.retry')} onPress={onRetry} />
           {onHome !== undefined && (
             <Button variant="plain" label={t('errors.fallback.home')} onPress={onHome} />
           )}

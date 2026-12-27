@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { mayNeverPass, type FailureScreen } from '@/features/storage/storage-failure';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
+import { NextIcon } from '@/ui/icons';
 
 type Reason = Extract<FailureScreen, { kind: 'retry' }>['reason'];
 
@@ -46,7 +47,7 @@ export function RetryScreen({
       announced={retried}
       actions={
         <>
-          <Button label={t('storage.retry.action')} onPress={onRetry} />
+          <Button icon={NextIcon} label={t('storage.retry.action')} onPress={onRetry} />
           {onSafeMode !== undefined && (
             <Button variant="plain" label={t('errors.safeMode.open')} onPress={onSafeMode} />
           )}

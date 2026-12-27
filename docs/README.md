@@ -89,6 +89,7 @@
 - [0063 Swift unit tests on an iOS simulator](decisions/0063-ios-unit-tests.md): XCTest tests in a CocoaPods test spec of each pod, declared only for their run, on a simulator in a job next to the iOS build on the same manual dispatch, and checked out of the app that ships.
 - [0064 Light and dark themes](decisions/0064-light-and-dark-themes.md): the redesign "Ondes", two palettes with the same roles, the phone's theme by default, the choice in the encrypted settings only, and the shades corrected for contrast.
 - [0065 Typography of the redesign](decisions/0065-ondes-typography.md): Inter Tight, Instrument Serif italic for one part of a title, marked in the translations, IBM Plex Mono for markers, and titles that grow until their longest word fills the line.
+- [0066 Icons and controls of the redesign](decisions/0066-lucide-icons.md): the icons of Lucide, imported one by one in a single file with one stroke, and the shapes of the mock-ups for buttons, rows, chips and fields.
 
 ## Development
 

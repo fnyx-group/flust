@@ -2,10 +2,9 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon } from '@/ui/icons/back-icon';
+import { BackIcon } from '@/ui/icons';
 import { ScreenTitle } from '@/ui/screen-title';
-import { sizes, spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/theme-context';
+import { spacing } from '@/ui/theme';
 
 type BackHeaderProps = {
   backLabel: string;
@@ -18,13 +17,15 @@ type BackHeaderProps = {
 
 // The back button and any action on one row, the title under them.
 export function BackHeader({ backLabel, onBack, title, disabled, action }: BackHeaderProps) {
-  const { colors } = useTheme();
   return (
     <View style={styles.header}>
       <View style={styles.row}>
-        <IconButton accessibilityLabel={backLabel} disabled={disabled} onPress={onBack}>
-          <BackIcon color={colors.text} size={sizes.icon} />
-        </IconButton>
+        <IconButton
+          accessibilityLabel={backLabel}
+          icon={BackIcon}
+          disabled={disabled}
+          onPress={onBack}
+        />
         {action}
       </View>
       {title !== undefined && <ScreenTitle>{title}</ScreenTitle>}
