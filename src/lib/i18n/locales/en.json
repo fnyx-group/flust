@@ -381,7 +381,7 @@
     "erasing": "Erasing",
     "done": "Your data has been erased.",
     "failed": {
-      "title": "Erasing <i>did not finish</i>",
+      "title": "Erasing <i>isn't finished</i>",
       "body": "Some data may still be here. Try again.",
       "retry": "Try again"
     },
@@ -478,7 +478,7 @@
   },
   "storage": {
     "retry": {
-      "title": "Your data can't be opened <i>right now</i>",
+      "title": "flust can't open your data <i>right now</i>",
       "erasedTitle": "Your data has been <i>erased</i>",
       "action": "Try again",
       "reasons": {
@@ -486,8 +486,8 @@
         "storage-unavailable": "flust could not reach its storage. Try again.",
         "cipher-unavailable": "This version of flust cannot encrypt your data. Install the latest version.",
         "schema-too-new": "Your data comes from a newer version. Update flust.",
-        "migration-failed": "Updating your data failed. It is intact. Try again.",
-        "reset-failed": "Erasing did not finish. Try again.",
+        "migration-failed": "Updating your data didn't work. It is intact. Try again.",
+        "reset-failed": "Erasing didn't get to the end. Try again.",
         "storage-failed": "flust could not read your data. It is intact. Try again."
       },
       "restart": {
@@ -496,19 +496,32 @@
       }
     },
     "reset": {
-      "title": "Your data can't be <i>decrypted</i>",
-      "reasons": {
-        "key-missing": "This phone's encryption key is gone. This happens after a restore or a transfer.",
-        "database-unreadable": "Your data does not match this phone's key, or the file is damaged.",
-        "journey-corrupted": "Your journey's dates do not make sense. Your streak cannot be counted, and trying again will not change that."
+      "title": {
+        "key-missing": "flust can't <i>read your data</i>",
+        "database-unreadable": "flust can't <i>read your data</i>",
+        "journey-corrupted": "The dates of your journey <i>don't add up</i>"
       },
-      "noRecovery": "There is no other copy. Nobody can recover your data.",
+      "reasons": {
+        "key-missing": "The key that protects it is no longer on this phone. This happens after a restore or a transfer.",
+        "database-unreadable": "This phone's key may not match, or the file is damaged.",
+        "journey-corrupted": "flust can't count your streak, and trying again won't change that."
+      },
+      "loss": {
+        "key-missing": "If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.",
+        "database-unreadable": "If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.",
+        "journey-corrupted": "Erasing deletes everything flust holds, your journal included."
+      },
       "newUnopened": "flust could not set up its new storage. Nothing has been saved in it.",
       "startOver": "Erase and start over",
       "retry": "Try again",
       "confirm": {
         "title": "Erase everything?",
         "body": "Everything flust holds will be deleted from this phone. This cannot be undone.",
+        "loss": {
+          "key-missing": "Everything flust holds will be deleted. Without a backup, it is gone for good.",
+          "database-unreadable": "Everything flust holds will be deleted. Without a backup, it is gone for good.",
+          "journey-corrupted": "Everything flust holds will be deleted, your journal included. Without a backup, it is gone for good."
+        },
         "erase": "Erase everything",
         "cancel": "Cancel"
       }
@@ -1149,21 +1162,21 @@
   },
   "errors": {
     "fallback": {
-      "title": "This screen <i>could not be shown</i>",
-      "body": "Your data has not been changed.",
+      "title": "This screen <i>won't show</i>",
+      "body": "This error didn't touch your data.",
       "retry": "Try again",
       "home": "Back to home"
     },
     "root": {
-      "title": "flust ran into <i>a problem</i>",
-      "body": "Your data has not been changed. Try again.",
+      "title": "Something <i>went wrong</i>",
+      "body": "This error didn't touch your data. Try again.",
       "retry": "Try again"
     },
     "safeMode": {
       "title": "Safe <i>mode</i>",
-      "stopped": "flust could not start twice in a row. Your data has not been touched.",
-      "eraseUnfinished": "Erasing did not finish. Some data may still be here.",
-      "eraseUnchecked": "flust could not check for an unfinished erase. Your data was not opened.",
+      "stopped": "flust couldn't start, twice in a row. Here, flust doesn't open your data.",
+      "eraseUnfinished": "Erasing didn't get to the end. Some data may still be here.",
+      "eraseUnchecked": "flust doesn't know if there is an erase left to finish. Your data was not opened.",
       "storageUnopened": "flust could not open its storage, even after trying again.",
       "dataMayRemain": "Your data may still be here. Restart the phone before choosing to erase.",
       "open": "Open safe mode",

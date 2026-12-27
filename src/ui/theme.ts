@@ -333,6 +333,8 @@ export const sizes = {
   // The chevron at the end of a row.
   chevron: 18,
   hintIcon: 19,
+  // In the middle of the flower of a message screen.
+  stateIcon: 32,
   // In a tag, a chip, and the mark of a choice.
   iconSmall: 16,
   tabIcon: 22,

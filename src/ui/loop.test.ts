@@ -1,4 +1,5 @@
 import {
+  FULL_RING,
   JOURNAL_LOOP,
   LOOP_BOX,
   LOOP_LINES,
@@ -6,6 +7,7 @@ import {
   LOOP_TURN,
   loopLine,
   loopPath,
+  OPEN_RING,
   WELCOME_LOOP,
   type LoopLine,
 } from '@/ui/loop';
@@ -13,6 +15,8 @@ import {
 const loops = [
   ['welcome', WELCOME_LOOP],
   ['journal', JOURNAL_LOOP],
+  ['open ring', OPEN_RING],
+  ['full ring', FULL_RING],
 ] as const;
 
 // How far an ellipse goes from its center, across and down.
@@ -76,4 +80,15 @@ it.each(loops)('writes the %s one as one short path of whole numbers', (_, loop)
   expect(path.match(/A/g)).toHaveLength(2 * LOOP_LINES);
   expect(path).not.toMatch(/NaN|Infinity|\./);
   expect(path.length).toBeLessThan(6_000);
+});
+
+// An icon of 32 points, in a drawing of 200.
+it('leaves the center of the open ring to its icon', () => {
+  const nearest = Math.min(
+    ...Array.from({ length: LOOP_LINES }, (_, line) => {
+      const { center, radii } = loopLine(OPEN_RING, line);
+      return Math.min(...radii) - Math.hypot(...center);
+    }),
+  );
+  expect((nearest / LOOP_BOX) * 200).toBeGreaterThan(32 * Math.SQRT1_2);
 });

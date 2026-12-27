@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AppState, Text } from 'react-native';
+import { AppState, Dimensions, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -304,5 +304,76 @@ describe('when the system does not answer', () => {
     await answer({ kind: 'none' });
     expect(isLocked()).toBe(true);
     expect(screen.queryByText('Private')).toBeNull();
+  });
+});
+
+// Nothing jumps when flust comes back and asks: the cover then gives way to the lock screen.
+it('has its mark and its wave at the same place under the cover', async () => {
+  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const window = { width: 390, height: 844, scale: 2, fontScale: 1 };
+  Dimensions.set({ window, screen: window });
+  const lockup = () => {
+    const host = screen.getByRole('header', { name: 'flust', includeHiddenElements: true }).parent;
+    const drawings = JSON.stringify(host?.toJSON()).match(/"bbHeight":"?\d+/g);
+    return { style: StyleSheet.flatten(host?.props.style as ViewStyle), drawings };
+  };
+  await launch(0);
+  const locked = lockup();
+  expect(locked.style?.paddingTop).toBeGreaterThan(0);
+  // The mark, the lock and the wave.
+  expect(locked.drawings).toHaveLength(3);
+  await fireEvent.press(unlock());
+  await act(async () => undefined);
+  expect(screen.getByText('Private')).toBeOnTheScreen();
+  await go('background');
+  expect(screen.getByLabelText('Hidden')).toBeOnTheScreen();
+  expect(lockup()).toEqual(locked);
+  await act(async () => Dimensions.set(initial));
+});
+
+describe('the lock screen', () => {
+  const button = (name: string) => screen.getByRole('button', { name });
+  function scrolls(name: string): boolean {
+    let host = button(name).parent;
+    while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
+    return host !== null;
+  }
+
+  it('says how long to wait, with buttons that do not answer, in view whatever the text', async () => {
+    jest.mocked(deviceSecurity).mockResolvedValueOnce({ kind: 'biometric' } as DeviceSecurity);
+    await launch(0, { failures: 5, waitMs: 30_000 });
+    expect(screen.getByText('Try again in 30 s.')).toBeOnTheScreen();
+    for (const name of ['Unlock', 'Enter passcode']) {
+      expect(button(name)).toBeDisabled();
+      expect(scrolls(name)).toBe(false);
+    }
+  });
+
+  it('says what to do after too many attempts', async () => {
+    await launch(0);
+    jest.mocked(authenticate).mockResolvedValueOnce('lockout');
+    await fireEvent.press(unlock());
+    expect(
+      screen.getByText('Too many attempts. Unlock the phone, then try again.'),
+    ).toBeOnTheScreen();
+    expect(isLocked()).toBe(true);
+  });
+
+  it('hides everything under an opaque cover that says only that it hides', async () => {
+    await launch(MS_PER_MINUTE);
+    await fireEvent.press(unlock());
+    await act(async () => undefined);
+    await go('background');
+    const cover = screen.getByLabelText('Hidden');
+    let screenOf = cover.parent;
+    const backgroundOf = (host: typeof screenOf) =>
+      StyleSheet.flatten(host?.props.style as ViewStyle)?.backgroundColor;
+    while (screenOf !== null && backgroundOf(screenOf) === undefined) screenOf = screenOf.parent;
+    expect(backgroundOf(screenOf)).toMatch(/^#[0-9A-F]{6}$/);
+    expect(StyleSheet.flatten(screenOf?.props.style as ViewStyle)?.flex).toBe(1);
+    expect(screen.queryAllByRole('button')).toEqual([]);
+    expect(screen.getByText('Locked', { includeHiddenElements: true }).parent).toHaveStyle({
+      opacity: 0,
+    });
   });
 });

@@ -1,0 +1,362 @@
+import { Stack } from 'expo-router';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { render } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
+import type { ReactElement } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { RootErrorBoundary } from '@/features/errors/root-error-boundary';
+import { ErrorFallback } from '@/features/errors/error-fallback';
+import { SafeModeScreen } from '@/features/errors/safe-mode-screen';
+import { NotFoundScreen } from '@/features/navigation/not-found-screen';
+import { EraseFailedScreen } from '@/features/storage/erase-failed-screen';
+import { ErasingScreen } from '@/features/storage/erasing-screen';
+import { FilterLeftScreen } from '@/features/storage/filter-left-screen';
+import { ResetScreen } from '@/features/storage/reset-screen';
+import { RestoringScreen } from '@/features/storage/restoring-screen';
+import { RetryScreen } from '@/features/storage/retry-screen';
+import { createI18n } from '@/lib/i18n';
+import { themes } from '@/ui/palettes';
+import { DELIBERATE_MS } from '@/ui/use-deliberate';
+
+import { scrollOf } from './fakes/fake-places';
+
+// The screens that say what went wrong. They get translations and nothing else: no theme, storage,
+// session or lock, since any of them may be what failed.
+
+let mockAnswer: (allowed: boolean) => void = () => undefined;
+jest.mock('@/data/native', () => ({}));
+jest.mock('@/features/reminders/notifier', () => ({ notifier: {} }));
+jest.mock('@/features/errors/report-access', () => ({
+  canOpenReport: () => new Promise((resolve) => (mockAnswer = resolve)),
+}));
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
+
+const english = createI18n('en');
+const french = createI18n('fr');
+const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+const nothing = () => undefined;
+
+const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms));
+
+async function show(element: ReactElement, fontScale = 1, language: 'en' | 'fr' = 'en') {
+  const window = { width: 320, height: 711, scale: 2, fontScale };
+  Dimensions.set({ window, screen: window });
+  const Layout = () => (
+    <I18nextProvider i18n={language === 'en' ? english : french}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </I18nextProvider>
+  );
+  await renderRouter({ _layout: Layout, index: () => element }, { initialUrl: '/' });
+  await pass(0);
+  await layOut();
+}
+
+// Gives every view that asks for it a room of 280 by 200, so that the drawings show.
+async function layOut() {
+  for (const node of screen.container.queryAll((one) => typeof one.props.onLayout === 'function')) {
+    await fireEvent(node, 'layout', {
+      persist: nothing,
+      nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 200 } },
+    });
+  }
+}
+
+// The drawings of 200 points: a flower, a ring.
+const drawings = () => JSON.stringify(screen.toJSON()).match(/"bbWidth":"?200/g) ?? [];
+
+const button = (name: string) => screen.getByRole('button', { name });
+
+function scrolls(name: string): boolean {
+  let host = button(name).parent;
+  while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
+  return host !== null;
+}
+
+const safeMode = (props: Partial<Parameters<typeof SafeModeScreen>[0]> = {}) => (
+  <SafeModeScreen
+    reason="launch"
+    onRetry={nothing}
+    onErased={nothing}
+    onEraseFailed={nothing}
+    {...props}
+  />
+);
+
+const screens: Record<string, [ReactElement, readonly string[]]> = {
+  'an error on a screen': [
+    <ErrorFallback key="" onRetry={nothing} onHome={nothing} />,
+    ['Try again', 'Back to home'],
+  ],
+  'an unknown screen': [<NotFoundScreen key="" />, ['Back to home']],
+  'storage that does not open': [
+    <RetryScreen
+      key=""
+      reason="storage-unavailable"
+      retried
+      onRetry={nothing}
+      onSafeMode={nothing}
+    />,
+    ['Try again', 'Open safe mode'],
+  ],
+  'data that cannot be decrypted': [
+    <ResetScreen key="" reason="key-missing" onRetry={nothing} onReset={nothing} />,
+    ['Erase and start over', 'Try again'],
+  ],
+  'an erase that failed': [
+    <EraseFailedScreen key="" onRetry={nothing} onSafeMode={nothing} />,
+    ['Try again', 'Open safe mode'],
+  ],
+  'a filter left': [<FilterLeftScreen key="" onContinue={nothing} />, ['Try again', 'Continue']],
+  'safe mode': [safeMode(), ['Try again']],
+};
+
+beforeEach(() => {
+  jest.useFakeTimers();
+});
+afterEach(() => {
+  Dimensions.set(initial);
+  jest.useRealTimers();
+});
+
+it.each(Object.entries(screens))(
+  'shows %s without anything else, dark, with its actions in place at the largest text',
+  async (_, [element, actions]) => {
+    await show(element, 2);
+    expect(screen.getAllByRole('header')).toHaveLength(1);
+    expect(JSON.stringify(screen.toJSON())).toContain(themes.dark.colors.text);
+    for (const action of actions) expect(scrolls(action)).toBe(false);
+    // Safe mode has a wave instead, which leaves its room to large text.
+    expect(drawings()).toHaveLength(element === screens['safe mode']?.[0] ? 0 : 1);
+  },
+);
+
+it.each([
+  ['Erasing', <ErasingScreen key="" />],
+  ['Restoring', <RestoringScreen key="" />],
+])('says that it is %s, with nothing to tap', async (title, element) => {
+  await show(element);
+  expect(drawings()).toHaveLength(1);
+  expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+  expect(screen.queryAllByRole('button')).toEqual([]);
+});
+
+const RESET = {
+  en: {
+    'key-missing': [
+      "flust can't read your data",
+      'The key that protects it is no longer on this phone. This happens after a restore or a transfer.',
+      'If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.',
+      'Everything flust holds will be deleted. Without a backup, it is gone for good.',
+    ],
+    'database-unreadable': [
+      "flust can't read your data",
+      "This phone's key may not match, or the file is damaged.",
+      'If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.',
+      'Everything flust holds will be deleted. Without a backup, it is gone for good.',
+    ],
+    'journey-corrupted': [
+      "The dates of your journey don't add up",
+      "flust can't count your streak, and trying again won't change that.",
+      'Erasing deletes everything flust holds, your journal included.',
+      'Everything flust holds will be deleted, your journal included. Without a backup, it is gone for good.',
+    ],
+  },
+  fr: {
+    'key-missing': [
+      'flust ne peut pas lire tes données',
+      "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
+      'Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.',
+      "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
+    ],
+    'database-unreadable': [
+      'flust ne peut pas lire tes données',
+      'La clé de ce téléphone ne correspond peut-être pas, ou le fichier est abîmé.',
+      'Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.',
+      "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
+    ],
+    'journey-corrupted': [
+      'Les dates de ton parcours ne collent pas',
+      "flust ne peut pas calculer ta série, et réessayer n'y changera rien.",
+      'Effacer supprime tout ce que contient flust, ton journal compris.',
+      "Tout ce que contient flust sera supprimé, ton journal compris. Sans sauvegarde, c'est définitif.",
+    ],
+  },
+} as const;
+const LANGUAGES = ['en', 'fr'] as const;
+const REASONS = ['key-missing', 'database-unreadable', 'journey-corrupted'] as const;
+const startOver = { en: 'Erase and start over', fr: 'Effacer et recommencer' };
+const cancel = { en: 'Cancel', fr: 'Annuler' };
+
+// The title, the reason, what is lost, and what is lost again on the confirmation.
+it.each(LANGUAGES.flatMap((language) => REASONS.map((reason) => [language, reason] as const)))(
+  'says in %s why data is offered to be erased, and what is lost: %s',
+  async (language, reason) => {
+    const onReset = jest.fn();
+    const [title, why, lost, confirmed] = RESET[language][reason];
+    await show(<ResetScreen reason={reason} onRetry={nothing} onReset={onReset} />, 1, language);
+    expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+    expect(screen.getByText(why)).toBeOnTheScreen();
+    expect(screen.getByText(lost)).toBeOnTheScreen();
+    await pass(DELIBERATE_MS);
+    await fireEvent.press(button(startOver[language]));
+    expect(onReset).not.toHaveBeenCalled();
+    expect(screen.getByText(confirmed)).toBeOnTheScreen();
+    expect(button(cancel[language])).toBeOnTheScreen();
+  },
+);
+
+// What is untouched, what may remain, and what to do. A word that says more than flust knows fails.
+it.each([
+  [
+    'an error',
+    <ErrorFallback key="" onRetry={nothing} />,
+    "This error didn't touch your data.",
+    "Cette erreur n'a pas touché à tes données.",
+  ],
+  [
+    'storage not ready',
+    <RetryScreen key="" reason="key-unavailable" onRetry={nothing} />,
+    'Secure storage is not ready yet. Unlock the phone, then try again.',
+    "Le stockage sécurisé n'est pas encore prêt. Déverrouille le téléphone, puis réessaie.",
+  ],
+  [
+    'an update of the data that failed',
+    <RetryScreen key="" reason="migration-failed" onRetry={nothing} />,
+    "Updating your data didn't work. It is intact. Try again.",
+    "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
+  ],
+  [
+    'an erase to finish',
+    <RetryScreen key="" reason="reset-failed" onRetry={nothing} />,
+    "Erasing didn't get to the end. Try again.",
+    "L'effacement n'est pas allé jusqu'au bout. Réessaie.",
+  ],
+  [
+    'an erase that failed',
+    <EraseFailedScreen key="" onRetry={nothing} />,
+    'Some data may still be here. Try again.',
+    'Des données sont peut-être encore là. Réessaie.',
+  ],
+  [
+    'safe mode after two launches',
+    safeMode(),
+    "flust couldn't start, twice in a row. Here, flust doesn't open your data.",
+    "flust n'a pas réussi à démarrer, deux fois de suite. Ici, flust n'ouvre pas tes données.",
+  ],
+  [
+    'safe mode after an erase cut short',
+    safeMode({ reason: 'unfinished' }),
+    "Erasing didn't get to the end. Some data may still be here.",
+    "L'effacement n'est pas allé jusqu'au bout. Des données sont peut-être encore là.",
+  ],
+  [
+    'safe mode without a check',
+    safeMode({ reason: 'unchecked' }),
+    "flust doesn't know if there is an erase left to finish. Your data was not opened.",
+    "flust ne sait pas s'il reste un effacement à finir. Tes données n'ont pas été ouvertes.",
+  ],
+  [
+    'safe mode for storage that does not open',
+    safeMode({ reason: 'unopened' }),
+    'Your data may still be here. Restart the phone before choosing to erase.',
+    "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.",
+  ],
+  [
+    'a filter left',
+    <FilterLeftScreen key="" onContinue={nothing} />,
+    "flust could not turn off Apple's filter. It may still be on.",
+    "flust n'a pas pu désactiver le filtre d'Apple. Il est peut-être encore actif.",
+  ],
+])('says what flust knows of %s, in both languages', async (_, element, inEnglish, inFrench) => {
+  await show(element, 1, 'en');
+  expect(screen.getByText(inEnglish)).toBeOnTheScreen();
+  await screen.unmount();
+  await show(element, 1, 'fr');
+  expect(screen.getByText(inFrench)).toBeOnTheScreen();
+});
+
+it('says nothing of a backup when there was nothing to lose', async () => {
+  await show(<ResetScreen reason="key-missing" erased onRetry={nothing} onReset={nothing} />);
+  expect(screen.queryByText(/backup/)).toBeNull();
+});
+
+it('says that the filter may still be on, how to remove it, and what comes later', async () => {
+  await show(<FilterLeftScreen onContinue={nothing} />);
+  for (const text of [/It may still be on/, /open Settings, then Screen Time/, /20 minute wait/]) {
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  }
+});
+
+// It brings its own translations and theme, above every provider.
+it('says that the whole app failed, from nothing at all', async () => {
+  const retry = jest.fn(async () => undefined);
+  await render(
+    // The router gives it the insets.
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 360, height: 780 },
+        insets: { top: 0, right: 0, bottom: 0, left: 0 },
+      }}
+    >
+      <RootErrorBoundary error={new Error('test')} retry={retry} />
+    </SafeAreaProvider>,
+  );
+  await layOut();
+  expect(screen.getByRole('header', { name: 'Something went wrong' })).toBeOnTheScreen();
+  expect(screen.getByText("This error didn't touch your data. Try again.")).toBeOnTheScreen();
+  expect(drawings()).toHaveLength(1);
+  await fireEvent.press(button('Try again'));
+  expect(retry).toHaveBeenCalledTimes(1);
+});
+
+it('shows that the text goes on under the buttons, until its end', async () => {
+  await show(safeMode({ reason: 'unopened' }), 2);
+  const sign = () => screen.queryByTestId('more-below', { includeHiddenElements: true });
+  const scroll = scrollOf(button('Erase everything'));
+  expect(sign()).toBeNull();
+  await fireEvent(scroll, 'contentSizeChange', 280, 420);
+  expect(sign()).not.toBeNull();
+  await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 100 } } });
+  expect(sign()).not.toBeNull();
+  await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 220 } } });
+  expect(sign()).toBeNull();
+});
+
+describe('safe mode', () => {
+  it('does not close for a double tap meant for the button that opened it', async () => {
+    const onRetry = jest.fn();
+    await show(safeMode({ onRetry }));
+    await fireEvent.press(button('Try again'));
+    await fireEvent.press(button('Try again'));
+    expect(onRetry).not.toHaveBeenCalled();
+    await pass(DELIBERATE_MS);
+    await fireEvent.press(button('Try again'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the erase screen for a deliberate tap only', async () => {
+    const onNavigate = jest.fn();
+    await show(safeMode({ onNavigate }));
+    await fireEvent.press(button('Erase everything'));
+    await fireEvent.press(button('Erase everything'));
+    expect(onNavigate).not.toHaveBeenCalled();
+    await pass(DELIBERATE_MS);
+    await fireEvent.press(button('Erase everything'));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the report closed until the phone has answered, and says so when it refuses', async () => {
+    await show(safeMode());
+    expect(button('See the error report')).toHaveProp(
+      'accessibilityHint',
+      "Asks for your phone's unlock first, if it has one.",
+    );
+    await fireEvent.press(button('See the error report'));
+    expect(button('See the error report')).toBeDisabled();
+    await act(async () => mockAnswer(false));
+    expect(screen.getByRole('alert')).toHaveTextContent("The phone did not confirm it's you.");
+    expect(button('See the error report')).toBeEnabled();
+  });
+});

@@ -141,10 +141,17 @@ const dark: Theme = {
 };
 
 // The two themes on a pale violet ground, for the help and About screens, the hard moments and the
-// filter step of the onboarding.
+// filter step of the onboarding, a link that leads nowhere and a filter that an erase left.
 const paleLight: Theme = {
   ...light,
-  colors: { ...light.colors, background: '#EDE8FF', surface: '#DFD7FF', separator: '#D2CCE3' },
+  // The calm cards would melt into the ground with the violet of the light theme.
+  colors: {
+    ...light.colors,
+    background: '#EDE8FF',
+    surface: '#DFD7FF',
+    accentSurface: '#DFD7FF',
+    separator: '#D2CCE3',
+  },
 };
 
 const paleDark: Theme = {

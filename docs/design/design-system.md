@@ -59,7 +59,7 @@ In this document, violet is the accent, green the calm color, gold the moment co
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
 
-The help and About screens and two steps of the onboarding, the hard moments and the filter, have a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country on the first and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground.
+The help and About screens, the message screens for a link that leads nowhere and for a filter left by an erase, and two steps of the onboarding, the hard moments and the filter, have a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country and the calm cards, and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground.
 
 The welcome screen is on the violet of the mark in both themes, with text close to black, a black button and the dark icons of a light screen in the system bars. Its language sheet has the same colors.
 
@@ -184,7 +184,7 @@ Text grows with the system text size. Above a text scale of 1.3, layouts change 
 
 Heights are minimums everywhere: a control grows with its text.
 
-Under the title of a screen with a back button, there are 24 points before a card, a row or a drawing, and 8 before a line of text, which belongs to the title.
+Under the title of a screen with a back button, there are 24 points before a card, a row or a drawing, and 8 before a line of text, which belongs to the title, as on the message screens.
 
 ### Scrolling
 
@@ -199,19 +199,21 @@ The emblems of the ranks and the breathing flower are the same drawing, petals m
 | Emblem           | 3, 4, 6, 8, 12, by circle | 6 at 24 points, up to 48 | 0.6 to 1              |
 | Locked emblem    | Those of its circle       | The first and the last   | 1                     |
 | Breathing flower | 8                         | 48                       | 0.87                  |
-| Filter flower    | 7                         | 32                       | 0.4                   |
+| Around an icon   | 4 or 7                    | 32                       | 0.4 to 0.7            |
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) slowly for 35 seconds each time home comes into view, then rests.
 
-The same wave shows on other screens, always still. The help, language, appearance and About screens, and a request about the filter, have one line for three points of its height too: 24 on the help screen, 37 for a request, 41 on About, 47 on the two others. The step of the hard moments has 32 lines, and each plan card of "Raisons et plans" 20, 64 points high.
+The same wave shows on other screens, always still. The help, language, appearance and About screens, and a request about the filter, have one line for three points of its height too: 24 on the help screen, 37 for a request, 41 on About, 47 on the two others. The step of the hard moments has 32 lines, and each plan card of "Raisons et plans" 20, 64 points high. The lock screen has 36, and safe mode 32.
 
-The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide, and the empty journal as a shell, in the color of the wave, up to 178. The first one [moves](#motion), the other is still. The loop takes only the height that the texts leave, and goes away under 120 points.
+The flower around an icon (`IconFlower`) is on the filter screen and the filter step of the onboarding, with 7 petals, and on the message screens, with 4 or 7. For something that is not on, only its outline shows, in the outline color.
+
+The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide, and the empty journal as a shell, in the color of the wave, up to 178. The first one [moves](#motion), the other is still. Two rings are drawn the same way, still too: an open one around the icon of a screen that does not exist, and a nearly closed one while flust erases or restores. The loop takes only the height that the texts leave, and goes away under 120 points.
 
 ## Motion
 
-Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, the waves of every other screen, and the loop of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, the waves of every other screen, the loop of the empty journal, and the drawings of the message screens, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -557,19 +559,25 @@ A screen pushed over the others: the back button and "Rapport d'erreurs." title,
 
 ## Error screens
 
-A screen that fails to render is replaced by a message screen, built like the storage messages: the title (screen title), one sentence saying the data has not been changed (16/400, secondary text), then "Réessayer" (primary) and "Retour à l'accueil" (text button). Home and the onboarding offer only "Réessayer". When the whole app fails, the root message has its own title and only "Réessayer". No red, no animation, no data.
+A screen that fails to render is replaced by a message screen, built like the storage messages: the mark of flust, 34 points, at the top, a still [flower](#line-drawings) around an icon, the title (screen title), one sentence saying that the error did not touch the data (16/400, secondary text), then "Réessayer" (primary) and "Retour à l'accueil" (text button). Home and the onboarding offer only "Réessayer". When the whole app fails, the root message has its own title and only "Réessayer". No red, no animation, no data.
+
+The drawing of a message screen is 200 points wide at most. It gets smaller with the room that the texts leave it, and goes away under 96. Each kind of trouble has its icon: two turning arrows for an error, a disk for storage that does not open, a key for data that cannot be decrypted, a calendar for the dates of a journey that fail, a bin for an erase, and a shield with an exclamation mark for the filter that an erase leaves. While flust erases or restores, the screen has a still ring and its title, centered.
+
+A link to a screen that does not exist opens "Cet écran n'existe pas", on the pale ground: an open ring around a broken link, "Rien n'a été ouvert ni modifié." and "Retour à l'accueil" (primary).
 
 ## Safe mode
 
-After two launches in a row that stopped before the first screen, a message screen: "Mode sans échec", what happened and that the data was neither opened nor changed, then what can be done (16/400, secondary text). At the bottom: "Réessayer" (primary), "Voir le rapport d'erreurs" (secondary button) and "Tout effacer" (text button). The report first asks for the phone's own authentication, unless the phone has no screen lock, then opens the error report screen, its back button returning to safe mode. If the phone does not confirm, a line in text color above the buttons says the report stays closed. "Tout effacer" opens the erase screen and its confirmation sheet, as from the settings.
+After two launches in a row that stopped before the first screen, a message screen: "Mode sans échec", what happened and that flust does not open the data there, then what can be done (16/400, secondary text). Under them, a still wave, 120 points high, that goes away above a text scale of 1.3, then two rows, "Voir le rapport d'erreurs" (bug), with a line that says that the phone's unlock is asked first, and "Tout effacer" (bin, danger color). At the bottom, always in view: "Réessayer" (primary). The report first asks for the phone's own authentication, unless the phone has no screen lock, then opens the error report screen, its back button returning to safe mode. If the phone does not confirm, a line in text color above the buttons says the report stays closed. "Tout effacer" opens the erase screen and its confirmation sheet, as from the settings.
 
 At a launch, the message screens for an erase that did not finish, and for one that could not be looked for, also offer "Ouvrir le mode sans échec" (text button), under "Réessayer" (primary). Safe mode then says which of the two happened, and that some data may still be here or that the data was not opened. It never says that the data was not changed. An erase that fails in safe mode leads to the first of these screens.
 
-When storage cannot be opened, a message screen, "Tes données ne peuvent pas être ouvertes pour l'instant", gives the reason and offers "Réessayer" (primary) alone. If the phone's secure storage or flust's files still cannot be reached after "Réessayer", "Ouvrir le mode sans échec" (text button) shows under it. Its place is kept empty from the first failure, so that "Réessayer" does not move when it shows. The reason is then "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.", or "flust n'a toujours pas pu accéder à son stockage. Vérifie qu'il reste de la place, redémarre le téléphone, puis réessaie.", and screen readers read it. Safe mode says "flust n'a pas pu ouvrir son stockage, même en réessayant.", then "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.".
+When storage cannot be opened, a message screen, "Impossible d'ouvrir tes données pour l'instant", gives the reason and offers "Réessayer" (primary) alone. If the phone's secure storage or flust's files still cannot be reached after "Réessayer", "Ouvrir le mode sans échec" (text button) shows under it. Its place is kept empty from the first failure, so that "Réessayer" does not move when it shows. The reason is then "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.", or "flust n'a toujours pas pu accéder à son stockage. Vérifie qu'il reste de la place, redémarre le téléphone, puis réessaie.", and screen readers read it. Safe mode says "flust n'a pas pu ouvrir son stockage, même en réessayant.", then "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.".
+
+When the data cannot be decrypted, the screen, "flust ne peut pas lire tes données", gives the reason, then says on a caution card what is lost: "Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.". When only the dates of the journey fail, its title is "Les dates de ton parcours ne collent pas", and the card says "Effacer supprime tout ce que contient flust, ton journal compris.". The confirmation says it again. "Effacer et recommencer" (primary) and "Réessayer" (secondary) are under it.
 
 After an erase, the title of that screen is "Tes données ont été effacées", it never asks to unlock the phone, and safe mode leaves out its second sentence. If the new storage is there but does not open, the screen that offers "Effacer et recommencer" has the same title, then "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.".
 
-The text of every message screen scrolls when it does not fit above the buttons, which stay at the bottom, and its scroll bar then shows. The confirmation of "Effacer et recommencer" has "Annuler" (primary) first and "Tout effacer" (red text) under it, as the confirmation sheets. "Tout effacer" in safe mode, and both steps that erase data that cannot be decrypted, do nothing within a second of showing or of an earlier tap: they can come where the button just tapped was.
+The text of every message screen scrolls when it does not fit above the buttons, which stay at the bottom. A thin line then marks where the text is cut, with a chevron under it, in the gap above the buttons, until the end of the text shows. Above a text scale of 1.3, the mark leaves its room to the text. The confirmation of "Effacer et recommencer" has "Annuler" (primary) first and "Tout effacer" (red text) under it, as the confirmation sheets. "Réessayer" and "Tout effacer" in safe mode, and both steps that erase data that cannot be decrypted, do nothing within a second of showing or of an earlier tap: they can come where the button just tapped was.
 
 ## Help
 
@@ -608,7 +616,7 @@ A screen pushed over the tabs: the back button and "Tout effacer" title, then, s
 
 At the bottom, "Effacer mes données" (red button) and "Annuler" (text button), which goes back. The red button opens a sheet, "Effacer définitivement ?", with "Annuler" (primary) and "Tout effacer" (red text button). While erasing, and until the app has opened again, a screen shows "Effacement en cours" (screen title). Once erased, the onboarding welcome screen appears and, once it shows, screen readers hear "Tes données ont été effacées." If erasing fails, a message screen offers to try again, which erases again.
 
-On the iPhone, "Si le filtre est actif, il est désactivé aussi." follows the first line, in the same style, and the sheet says "C'est définitif. Si le filtre est actif, il est désactivé aussi.". When only the filter could not be turned off, a message screen, "Tes données ont été effacées", says that flust could not turn off Apple's filter, that it may still be on, how to remove it in Settings and that flust can turn it off after the wait. Its title is that announcement, so the welcome screen after it makes none. It scrolls at large text sizes. "Réessayer" (primary) and "Continuer" (secondary) stay at the bottom.
+On the iPhone, "Si le filtre est actif, il est désactivé aussi." follows the first line, in the same style, and the sheet says "C'est définitif. Si le filtre est actif, il est désactivé aussi.". When only the filter could not be turned off, a message screen on the pale ground, "Tes données ont été effacées", says that flust could not turn off Apple's filter, that it may still be on, how to remove it in Settings, on a calm card with a gear, and that flust can turn it off after the wait. Its title is that announcement, so the welcome screen after it makes none. It scrolls at large text sizes. "Réessayer" (primary) and "Continuer" (text button) stay at the bottom.
 
 ## Restore
 
@@ -651,9 +659,9 @@ A screen pushed over the tabs: the back button and "Tes rappels." title, then, s
 
 ## Lock
 
-The lock screen shows the 120 point app icon with "flust" (58/700) under it, centered, then a green lock and "Verrouillé" in secondary text. The screen scrolls when large text no longer fits it. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
+The lock screen shows the 120 point app icon with "flust" (58/700) under it, a tenth of the screen from the top, then a green lock and "Verrouillé" in secondary text, and a still [wave](#line-drawings), 130 points high, which gives up what a screen lower than 844 points lacks and goes away under 56 points or above a text scale of 1.3. All of it scrolls when large text no longer fits. At the bottom, always in view, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
 
-When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
+When the app leaves the foreground, a cover with the same lockup and the same wave, at the same place and without buttons, hides its content until it comes back.
 
 The settings screen of the lock, "Ton espace privé.": the back button and title, then, scrolling, four petals, 164 points wide, around a closed lock while the lock is on. While it is off or paused, only the outline of the petals shows, around an open lock. This is decoration, left out with large text. Under it, the "Verrouiller avec Face ID" switch row with a lock (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Demander à nouveau" (section label, accent text) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
 

@@ -381,7 +381,7 @@
     "erasing": "Effacement <i>en cours</i>",
     "done": "Tes données ont été effacées.",
     "failed": {
-      "title": "L'effacement <i>n'a pas abouti</i>",
+      "title": "L'effacement <i>n'est pas fini</i>",
       "body": "Des données sont peut-être encore là. Réessaie.",
       "retry": "Réessayer"
     },
@@ -478,7 +478,7 @@
   },
   "storage": {
     "retry": {
-      "title": "Tes données ne peuvent pas être ouvertes <i>pour l'instant</i>",
+      "title": "Impossible d'ouvrir tes données <i>pour l'instant</i>",
       "erasedTitle": "Tes données ont été <i>effacées</i>",
       "action": "Réessayer",
       "reasons": {
@@ -486,8 +486,8 @@
         "storage-unavailable": "flust n'a pas pu accéder à son stockage. Réessaie.",
         "cipher-unavailable": "Cette version de flust ne peut pas chiffrer tes données. Installe la dernière version.",
         "schema-too-new": "Tes données viennent d'une version plus récente. Mets flust à jour.",
-        "migration-failed": "La mise à jour de tes données a échoué. Elles sont intactes. Réessaie.",
-        "reset-failed": "L'effacement n'a pas abouti. Réessaie.",
+        "migration-failed": "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
+        "reset-failed": "L'effacement n'est pas allé jusqu'au bout. Réessaie.",
         "storage-failed": "flust n'a pas pu lire tes données. Elles sont intactes. Réessaie."
       },
       "restart": {
@@ -496,19 +496,32 @@
       }
     },
     "reset": {
-      "title": "Tes données ne peuvent pas être <i>déchiffrées</i>",
-      "reasons": {
-        "key-missing": "La clé de chiffrement de ce téléphone n'est plus là. Cela arrive après une restauration ou un transfert.",
-        "database-unreadable": "Tes données ne correspondent pas à la clé de ce téléphone, ou le fichier est endommagé.",
-        "journey-corrupted": "Les dates de ton parcours sont incohérentes. Ta série ne peut pas être calculée, et réessayer n'y changera rien."
+      "title": {
+        "key-missing": "flust ne peut pas <i>lire tes données</i>",
+        "database-unreadable": "flust ne peut pas <i>lire tes données</i>",
+        "journey-corrupted": "Les dates de ton parcours <i>ne collent pas</i>"
       },
-      "noRecovery": "Il n'en existe aucune autre copie. Personne ne peut récupérer tes données.",
+      "reasons": {
+        "key-missing": "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
+        "database-unreadable": "La clé de ce téléphone ne correspond peut-être pas, ou le fichier est abîmé.",
+        "journey-corrupted": "flust ne peut pas calculer ta série, et réessayer n'y changera rien."
+      },
+      "loss": {
+        "key-missing": "Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.",
+        "database-unreadable": "Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.",
+        "journey-corrupted": "Effacer supprime tout ce que contient flust, ton journal compris."
+      },
       "newUnopened": "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.",
       "startOver": "Effacer et recommencer",
       "retry": "Réessayer",
       "confirm": {
         "title": "Tout effacer ?",
         "body": "Tout ce que contient flust sera supprimé de ce téléphone. C'est irréversible.",
+        "loss": {
+          "key-missing": "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
+          "database-unreadable": "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
+          "journey-corrupted": "Tout ce que contient flust sera supprimé, ton journal compris. Sans sauvegarde, c'est définitif."
+        },
         "erase": "Tout effacer",
         "cancel": "Annuler"
       }
@@ -1149,21 +1162,21 @@
   },
   "errors": {
     "fallback": {
-      "title": "Cet écran <i>n'a pas pu s'afficher</i>",
-      "body": "Tes données n'ont pas été modifiées.",
+      "title": "Cet écran <i>ne s'affiche pas</i>",
+      "body": "Cette erreur n'a pas touché à tes données.",
       "retry": "Réessayer",
       "home": "Retour à l'accueil"
     },
     "root": {
-      "title": "flust a rencontré <i>un problème</i>",
-      "body": "Tes données n'ont pas été modifiées. Réessaie.",
+      "title": "Il y a eu <i>un problème</i>",
+      "body": "Cette erreur n'a pas touché à tes données. Réessaie.",
       "retry": "Réessayer"
     },
     "safeMode": {
       "title": "Mode <i>sans échec</i>",
-      "stopped": "flust n'a pas pu démarrer deux fois de suite. Tes données n'ont pas été touchées.",
-      "eraseUnfinished": "L'effacement n'a pas abouti. Des données sont peut-être encore là.",
-      "eraseUnchecked": "flust n'a pas pu vérifier s'il reste un effacement à terminer. Tes données n'ont pas été ouvertes.",
+      "stopped": "flust n'a pas réussi à démarrer, deux fois de suite. Ici, flust n'ouvre pas tes données.",
+      "eraseUnfinished": "L'effacement n'est pas allé jusqu'au bout. Des données sont peut-être encore là.",
+      "eraseUnchecked": "flust ne sait pas s'il reste un effacement à finir. Tes données n'ont pas été ouvertes.",
       "storageUnopened": "flust n'a pas pu ouvrir son stockage, même en réessayant.",
       "dataMayRemain": "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.",
       "open": "Ouvrir le mode sans échec",
