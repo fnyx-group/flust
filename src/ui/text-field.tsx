@@ -18,8 +18,6 @@ type TextFieldProps = Omit<ComponentProps<typeof TextInput>, 'style' | 'accessib
   // Over the field. A field without one says what it is for in its placeholder.
   label?: string;
   icon?: Icon;
-  // For a text of several lines.
-  tall?: boolean;
   // Under the field, as part of it.
   children?: ReactNode;
   ref?: Ref<TextInputInstance>;
@@ -31,7 +29,6 @@ export function TextField({
   accessibilityLabel,
   label,
   icon: FieldIcon,
-  tall = false,
   children,
   onFocus,
   onBlur,
@@ -66,7 +63,6 @@ export function TextField({
           accessibilityLabel={accessibilityLabel}
           placeholderTextColor={colors.textSecondary}
           selectionColor={colors.accent}
-          textAlignVertical={tall ? 'top' : undefined}
           {...input}
           onFocus={(event) => {
             setFocused(true);
@@ -76,7 +72,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, tall && styles.tall]}
+          style={styles.input}
         />
       </View>
       {children}
@@ -122,9 +118,5 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: spacing.fieldHorizontal,
     paddingVertical: spacing.fieldVertical,
     color: colors.text,
-  },
-  tall: {
-    ...typography.paragraph,
-    minHeight: sizes.fieldTall - 2 * FOCUSED_BORDER,
   },
 }));

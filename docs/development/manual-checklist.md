@@ -250,7 +250,7 @@ Tests cover the colors, the setting and a change of theme on each screen. These 
 Tests measure the fonts, but not how each platform draws them ([0065](../decisions/0065-ondes-typography.md)). On an Android phone and an iPhone, at the default text size and at the largest:
 
 1. Titles with an italic part, such as the urge screen, a lapse, "À propos", a new plan and the welcome screen: no letter is cut at the left, at the right, under "p", "g" or "j", or above "À" and "É". The space between two lines looks even on iOS, with a roman line over an italic one.
-2. TalkBack and VoiceOver read a title as one sentence, and a marker, such as the date of a note or "Nouveau rang", as words rather than letter by letter.
+2. TalkBack and VoiceOver read a title as one sentence, and a marker, such as the label of the plan on the urge screen or "Nouveau rang", as words rather than letter by letter.
 3. Home with 9, 99, 100 and 1000 days: the number and its unit stay inside the ring, and the "j" of "jours" is whole.
 4. The French language, at a text scale of 2.0 on a 360 point screen: no title breaks inside a word.
 
@@ -264,6 +264,18 @@ Tests check the roles, the states and the contrasts, but not the drawing ([0066]
 4. Choose a chip, a segment, a choice of a list and a mood, with the phone's grayscale mode on: what is chosen can still be told.
 5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows.
 6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and buttons no longer show their icon.
+
+### Journal and check-in
+
+Tests cover the roles, the texts and the size of a title, but not how each platform draws and moves a field. On an Android phone and an iPhone, in both themes:
+
+1. The list with a note of the 1st and one of the 30th: no figure is cut at the top or at the right, and the month fits under them. TalkBack and VoiceOver read a row once, with its date in words.
+2. In a new note, write a title that goes from one line to six, with an emoji, then by dictation: it wraps at the same size, no letter is cut, and its last line stays above the prompts, at the default text size and at the largest. The return key goes to the text. A title pasted with a line break shows a space. Once saved, the note opens with the whole title, in a smaller size.
+3. Write a long text in a saved note: the last line stays above the prompts, at the default text size and at the largest. With the keyboard open, then after Back has closed it on Android, scroll to "Supprimer la note": the screen stays there.
+4. A tap in the empty space under a short text opens the keyboard at its end.
+5. On an iPhone, write at the end of a long note, close the keyboard, scroll up and tap in the middle of the text: the screen stays on the place of the tap. Then tap a prompt: the end of the note shows, with the starter and the cursor after it.
+6. On an iPhone, with the keyboard open in a long note, scroll to "Supprimer la note", tap it, then "Annuler": write down where the screen stays, and whether the keyboard comes back.
+7. Choose each mood: nothing moves when its number shows. The note of the check-in grows with its lines.
 
 ### Content filter on the emulator
 

@@ -3,7 +3,8 @@ appId: org.fnyxgroup.flust
 - runFlow: ../common/onboard.yaml
 - tapOn: Journal
 - tapOn: Write a note
-- tapOn: Title \(optional\)
+# iOS reads the label of a field of several lines with its placeholder.
+- tapOn: .*Title \(optional\)
 - inputText: Maestro title
 - tapOn: What helped you today\?
 - inputText: a walk
@@ -12,8 +13,8 @@ appId: org.fnyxgroup.flust
 - assertVisible: '.*, Maestro title, .*a walk.*'
 
 # Edit: the title is replaced and the list shows the new one. eraseText deletes back from the
-# cursor, which lands where the field was tapped: the tap is at the field's right end, past the
-# text even with large text, and the field is checked whole before saving.
+# cursor, which lands where the field was tapped: the tap is at the right end of the last line,
+# since the title takes two lines with large text, and the field is checked whole before saving.
 # Screenshots are black under FLAG_SECURE, so waitForAnimationToEnd cannot see the note screen
 # close: the flow waits for its Close button to go, and taps a row again if nothing changed.
 - extendedWaitUntil:
@@ -25,7 +26,7 @@ appId: org.fnyxgroup.flust
 - assertVisible: Close
 - tapOn:
     text: Maestro title
-    point: 97%,50%
+    point: 97%,85%
 - eraseText: 20
 - inputText: Edited title
 - assertVisible: Edited title

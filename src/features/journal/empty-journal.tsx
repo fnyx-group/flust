@@ -1,38 +1,52 @@
-import { StyleSheet, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/ui/button';
 import { WriteIcon } from '@/ui/icons';
-import { spacing } from '@/ui/theme';
+import { ScrollView } from '@/ui/scroll-view';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
 
+// The text scrolls when large text needs more than the room above the button, which stays on
+// screen.
 export function EmptyJournal({ onWrite }: { onWrite: () => void }) {
+  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <Title type="heading" centered>
-        {t('journal.empty.title')}
-      </Title>
-      <View style={styles.action}>
-        <Button
-          variant="secondary"
-          icon={WriteIcon}
-          label={t('journal.empty.action')}
-          onPress={onWrite}
-        />
-      </View>
+      <ScrollView titled style={styles.scroll} contentContainerStyle={styles.content}>
+        <Title type="emptyTitle" centered>
+          {t('journal.empty.title')}
+        </Title>
+        <Text style={styles.text}>{t('journal.empty.text')}</Text>
+      </ScrollView>
+      <Button icon={WriteIcon} label={t('journal.empty.action')} onPress={onWrite} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     flex: 1,
+    gap: spacing.l,
+    paddingBottom: spacing.s,
+  },
+  scroll: {
+    flex: 1,
+  },
+  content: {
+    flexGrow: 1,
     justifyContent: 'center',
-    alignItems: 'center',
     gap: spacing.s,
+    paddingVertical: spacing.m,
   },
-  action: {
-    paddingTop: spacing.l,
+  text: {
+    ...typography.paragraph,
+    // Two balanced lines, as in the mock-up, on a wide screen too.
+    maxWidth: 270,
+    alignSelf: 'center',
+    textAlign: 'center',
+    color: colors.textSecondary,
   },
-});
+}));

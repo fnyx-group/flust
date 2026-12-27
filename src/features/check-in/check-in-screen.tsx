@@ -3,13 +3,14 @@ import { useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { todaysCheckIn, URGE_LEVELS, type Mood, type UrgeLevel } from '@/domain/check-in';
+import { todaysCheckIn, URGE_LEVELS, type UrgeLevel } from '@/domain/check-in';
 import { localDayNumber } from '@/domain/local-time';
 import { RISK_MOMENT_IDS, toggleRiskMoment, type RiskMomentId } from '@/domain/presets';
 import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
-import { checkInDate, moodOptions } from '@/features/check-in/labels';
+import { checkInDate } from '@/features/check-in/labels';
+import { MoodPicker } from '@/features/check-in/mood-picker';
 import { NoteField } from '@/features/check-in/note-field';
 import {
   draftOf,
@@ -27,7 +28,6 @@ import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon, CheckIcon } from '@/ui/icons';
-import { ScalePicker } from '@/ui/scale-picker';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { PrivateLine } from '@/ui/private-line';
 import { ScreenTitle } from '@/ui/screen-title';
@@ -115,7 +115,6 @@ export function CheckInScreen() {
                 {t(SAVE_CHECK_IN_ERROR_MESSAGES[error])}
               </Text>
             )}
-            <PrivateLine text={t('checkIn.private')} />
             <Button
               icon={CheckIcon}
               label={t('checkIn.save')}
@@ -126,19 +125,9 @@ export function CheckInScreen() {
         }
       >
         <ScreenTitle>{t('checkIn.title')}</ScreenTitle>
+        <MoodPicker selected={draft.mood} onSelect={(mood) => change({ mood })} />
         <View style={styles.field}>
-          <SectionLabel color={colors.accentText}>{t('checkIn.mood')}</SectionLabel>
-          <ScalePicker
-            accessibilityLabel={t('checkIn.mood')}
-            options={moodOptions(t)}
-            selected={draft.mood}
-            onSelect={(mood: Mood) => change({ mood })}
-            lowLabel={t('checkIn.moodLow')}
-            highLabel={t('checkIn.moodHigh')}
-          />
-        </View>
-        <View style={styles.field}>
-          <SectionLabel color={colors.moment}>{t('checkIn.urge')}</SectionLabel>
+          <SectionLabel color={colors.text}>{t('checkIn.urge')}</SectionLabel>
           <SegmentedControl
             accessibilityLabel={t('checkIn.urge')}
             options={URGE_LEVELS.map((key) => ({
@@ -150,7 +139,7 @@ export function CheckInScreen() {
           />
         </View>
         <View style={styles.field}>
-          <SectionLabel color={colors.calm}>{t('checkIn.context')}</SectionLabel>
+          <SectionLabel color={colors.text}>{t('checkIn.context')}</SectionLabel>
           <ChipList
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,
@@ -163,6 +152,7 @@ export function CheckInScreen() {
           />
         </View>
         <NoteField value={draft.note} onChangeText={(note) => change({ note })} />
+        <PrivateLine text={t('checkIn.private')} />
       </KeyboardScreen>
     </ClockContext>
   );
@@ -182,20 +172,20 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.l,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.m,
   },
   date: {
-    ...typography.bodyLarge,
+    ...typography.sectionLabel,
     flexShrink: 1,
     textAlign: 'right',
-    color: colors.textSecondary,
+    color: colors.text,
   },
   content: {
-    gap: spacing.xxl,
+    gap: spacing.xl,
     paddingBottom: spacing.xl,
   },
   field: {
-    gap: spacing.m,
+    gap: spacing.fieldLabel,
   },
   footer: {
     gap: spacing.m,

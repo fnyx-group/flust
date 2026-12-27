@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { LeaveIcon, OpenIcon, PlusIcon, type Icon } from '@/ui/icons';
+import { controlOpacity } from '@/ui/control-opacity';
+import { LeaveIcon, OpenIcon, PlusIcon, TrashIcon, type Icon } from '@/ui/icons';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -85,6 +86,32 @@ export function AddRow({
     >
       <PlusIcon color={colors.accentText} />
       <Text style={styles.add}>{label}</Text>
+    </Pressable>
+  );
+}
+
+// The row that deletes what the screen shows, after a confirmation, in the danger color.
+export function DeleteRow({
+  label,
+  onPress,
+  disabled = false,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, controlOpacity(pressed, disabled)]}
+    >
+      <TrashIcon color={colors.danger} />
+      <Text style={[styles.label, styles.destructive]}>{label}</Text>
     </Pressable>
   );
 }

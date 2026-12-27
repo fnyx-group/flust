@@ -148,6 +148,7 @@
     },
     "empty": {
       "title": "Rien d'écrit <i>pour l'instant.</i>",
+      "text": "Quelques mots suffisent pour garder une trace de ta journée.",
       "action": "Écrire une note"
     },
     "loadFailed": "Le journal n'a pas pu être lu.",

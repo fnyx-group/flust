@@ -3,10 +3,12 @@ import { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Platform,
+  Pressable,
   Text,
   TextInput,
-  type ScrollViewInstance,
   type TextInputInstance,
+  type TextInputProps,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +30,7 @@ import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
 import { noteDateTime } from '@/features/journal/labels';
 import { NotePrompts } from '@/features/journal/note-prompts';
+import { noteTitleScale } from '@/features/journal/note-title';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import {
   saveNote,
@@ -41,11 +44,14 @@ import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { IconButton } from '@/ui/icon-button';
 import { CheckIcon, CloseIcon } from '@/ui/icons';
-import { KeyboardScreen, useFollowTextEnd } from '@/ui/keyboard-screen';
+import { KeyboardScreen, useFollowedField, useFollowedScroll } from '@/ui/keyboard-screen';
+import { DeleteRow } from '@/ui/nav-row';
+import { PrivateLine } from '@/ui/private-line';
+import { RowGroup } from '@/ui/row-group';
 import { scaledType } from '@/ui/scaled-type';
-import { maxFontScale, spacing, typography } from '@/ui/theme';
-import { useTextScale } from '@/ui/use-text-scale';
+import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useTextScale } from '@/ui/use-text-scale';
 
 // Ticks fall on the minute.
 const CLOCK_ANCHOR = 0;
@@ -81,10 +87,16 @@ export function NoteEditor({ note }: { note: Note | null }) {
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const working = useRef(false);
   const body = useRef<TextInputInstance>(null);
-  const titleScale = useTextScale(maxFontScale.heading);
-  const scroll = useRef<ScrollViewInstance>(null);
-  const reduceMotion = useReduceMotion() !== false;
-  const followEnd = useFollowTextEnd(scroll, draft.body, reduceMotion);
+  const { width, fontScale } = useWindowDimensions();
+  const titleScale = noteTitleScale(note?.title ?? '', width - 2 * spacing.screen, fontScale);
+  const bodyLine = typography.prose.lineHeight * useTextScale();
+  const { scroll, ...follow } = useFollowedScroll(useReduceMotion() !== false);
+  const followTitle = useFollowedField(
+    follow,
+    draft.title,
+    typography.screenTitle.lineHeight * titleScale,
+  );
+  const followBody = useFollowedField(follow, draft.body, bodyLine);
 
   const saved = draftOf(note);
   const dirty = hasUnsavedChanges(saved, draft);
@@ -166,17 +178,19 @@ export function NoteEditor({ note }: { note: Note | null }) {
       return;
     }
     change({ body: next.value });
-    const end = next.value.length;
-    requestAnimationFrame(() => {
-      body.current?.focus();
-      body.current?.setSelection(end, end);
-    });
+    requestAnimationFrame(() => writeAtEnd(next.value));
+  }
+
+  function writeAtEnd(text: string) {
+    body.current?.focus();
+    body.current?.setSelection(text.length, text.length);
+    followBody.sentToEnd();
   }
 
   return (
     <ClockContext value={clock}>
       <KeyboardScreen
-        scrollRef={scroll}
+        followed={scroll}
         contentContainerStyle={styles.content}
         header={
           <View style={styles.header}>
@@ -241,21 +255,14 @@ export function NoteEditor({ note }: { note: Note | null }) {
           </>
         }
       >
-        <TextInput
-          accessibilityLabel={t('journal.note.titleSpoken')}
-          placeholder={t('journal.note.titlePlaceholder')}
-          placeholderTextColor={colors.muted}
-          value={draft.title}
-          maxLength={NOTE_TITLE_MAX_LENGTH}
-          onChangeText={(title) => change({ title })}
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => body.current?.focus()}
-          selectionColor={colors.accent}
-          allowFontScaling={false}
-          style={[scaledType(typography.heading, titleScale), styles.title]}
-        />
         {note === null ? <CurrentDateTime /> : <WrittenDateTime note={note} />}
+        <TitleField
+          value={draft.title}
+          scale={titleScale}
+          {...followTitle.handlers}
+          onChangeText={(title) => change({ title })}
+          onSubmitEditing={() => body.current?.focus()}
+        />
         <TextInput
           ref={body}
           accessibilityLabel={t('journal.note.bodySpoken')}
@@ -264,25 +271,70 @@ export function NoteEditor({ note }: { note: Note | null }) {
           value={draft.body}
           maxLength={NOTE_BODY_MAX_LENGTH}
           onChangeText={(text) => change({ body: text })}
-          {...followEnd}
+          {...followBody.handlers}
           multiline
           scrollEnabled={false}
           textAlignVertical="top"
           selectionColor={colors.accent}
           style={styles.body}
         />
+        <Pressable
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+          focusable={false}
+          onPress={() => writeAtEnd(draft.body)}
+          style={styles.rest}
+        />
         {note !== null && (
           <View style={styles.after}>
-            <Button
-              variant="destructive"
-              label={t('journal.note.delete')}
-              disabled={busy}
-              onPress={() => setSheet({ kind: 'delete' })}
-            />
+            <PrivateLine text={t('journal.private')} />
+            <RowGroup>
+              <DeleteRow
+                label={t('journal.note.delete')}
+                disabled={busy}
+                onPress={() => setSheet({ kind: 'delete' })}
+              />
+            </RowGroup>
           </View>
         )}
       </KeyboardScreen>
     </ClockContext>
+  );
+}
+
+type TitleFieldProps = Pick<
+  TextInputProps,
+  'onSubmitEditing' | 'onFocus' | 'onBlur' | 'onSelectionChange' | 'onLayout'
+> & {
+  value: string;
+  scale: number;
+  onChangeText: (title: string) => void;
+};
+
+// Drawn as the title of the screen, on several lines when it needs them, in one style: the italic
+// of the app's own titles is not for what a person writes. The return key goes to the text. A pasted
+// \r or \n becomes a space at once, and the other line separators do when the note is saved.
+function TitleField({ value, scale, onChangeText, ...handlers }: TitleFieldProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { t } = useTranslation();
+  return (
+    <TextInput
+      {...handlers}
+      accessibilityLabel={t('journal.note.titleSpoken')}
+      placeholder={t('journal.note.titlePlaceholder')}
+      placeholderTextColor={colors.muted}
+      value={value}
+      maxLength={NOTE_TITLE_MAX_LENGTH}
+      onChangeText={(title) => onChangeText(title.replace(/[\r\n]/g, ' '))}
+      multiline
+      scrollEnabled={false}
+      returnKeyType="next"
+      submitBehavior="submit"
+      selectionColor={colors.accent}
+      allowFontScaling={false}
+      style={[scaledType(typography.screenTitle, scale), styles.title]}
+    />
   );
 }
 
@@ -318,30 +370,37 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.l,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.xxl,
   },
   content: {
-    gap: spacing.s,
+    flexGrow: 1,
+    gap: spacing.m,
     paddingBottom: spacing.xl,
   },
   date: {
-    ...typography.sectionLabel,
-    paddingBottom: spacing.m,
+    ...typography.detail,
     color: colors.textSecondary,
   },
   title: {
-    paddingVertical: spacing.xs,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
     color: colors.text,
   },
   body: {
-    ...typography.paragraph,
-    minHeight: 160,
-    paddingVertical: 0,
+    ...typography.prose,
+    minHeight: sizes.touchTarget,
+    paddingTop: 0,
+    paddingBottom: 0,
     color: colors.text,
   },
+  // The free space under the text, where a tap goes on writing. The field itself is only as high as
+  // its text, so that its end is where the person writes.
+  rest: {
+    flexGrow: 1,
+  },
   after: {
-    gap: spacing.m,
-    paddingTop: spacing.l,
+    gap: spacing.l,
+    paddingTop: spacing.m,
   },
   footer: {
     gap: spacing.m,
