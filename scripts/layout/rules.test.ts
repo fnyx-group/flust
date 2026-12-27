@@ -358,7 +358,7 @@ describe('layoutProblems', () => {
         dump(
           text('Filtre', '[298,900][396,959]'),
           text('II', '[58,1978][84,2049]'),
-          text('@expo-google-fonts/barlow-condensed', '[90,2090][921,2235]'),
+          text('@expo-google-fonts/instrument-serif', '[90,2090][921,2235]'),
         ),
       ),
     ).toEqual([]);

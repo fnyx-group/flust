@@ -15,7 +15,7 @@ import { formatFullDate, formatMonth, formatWeekdays } from '@/features/shared/t
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon } from '@/ui/icons/back-icon';
 import { ForwardIcon } from '@/ui/icons/forward-icon';
-import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type CalendarProps = {
@@ -101,6 +101,7 @@ export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }:
               >
                 <View style={[styles.day, isSelected && styles.selectedDay]}>
                   <Text
+                    maxFontSizeMultiplier={maxFontScale.calendarDay}
                     style={[
                       styles.dayLabel,
                       !enabled && styles.disabledLabel,
@@ -188,7 +189,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.muted,
   },
   selectedLabel: {
-    fontFamily: fonts.numberSemiBold,
+    fontFamily: fonts.semiBold,
     color: colors.onAccent,
   },
 }));

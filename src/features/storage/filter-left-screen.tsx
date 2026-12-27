@@ -53,7 +53,11 @@ export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
 
   return (
     <Screen bottomInset>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        titled
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <ScreenTitle>{t('erase.filterLeft.title')}</ScreenTitle>
         <Text style={styles.paragraph}>{t('erase.filterLeft.body')}</Text>
         <Text style={styles.paragraph}>{t('erase.filterLeft.settings')}</Text>

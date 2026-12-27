@@ -9,8 +9,18 @@ import { useClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import { counterParts, spokenCounter } from '@/features/home/labels';
 import { ProgressRing } from '@/ui/progress-ring';
-import { counterFontSize, maxFontScale, pressedOpacity, sizes, typography } from '@/ui/theme';
+import { scaledType } from '@/ui/scaled-type';
+import {
+  maxFontScale,
+  pressedOpacity,
+  sizes,
+  spacing,
+  streakNumberType,
+  streakUnitType,
+  typography,
+} from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useTextScale } from '@/ui/use-text-scale';
 
 type StreakCounterProps = {
   journey: Journey;
@@ -34,7 +44,9 @@ export function StreakCounter({ journey, unlockedRanks, announcedSeal, ring }: S
   const fraction = useClock(
     (now) => rankStanding(journey, unlockedRanks, now, announcedSeal).fraction,
   );
-  const fontSize = counterFontSize(ring, counterSize(display));
+  const scale = useTextScale(maxFontScale.streakCounter);
+  const number = streakNumberType(ring, counterSize(display));
+  const unit = streakUnitType(ring);
   const parts = counterParts(t, display);
   return (
     <Pressable
@@ -52,12 +64,12 @@ export function StreakCounter({ journey, unlockedRanks, announcedSeal, ring }: S
       >
         <Text
           numberOfLines={1}
-          maxFontSizeMultiplier={maxFontScale.streakCounter}
-          style={[styles.number, { fontSize, lineHeight: fontSize }]}
+          allowFontScaling={false}
+          style={[scaledType(number, scale), styles.number]}
         >
           {parts.number}
         </Text>
-        <Text maxFontSizeMultiplier={maxFontScale.streakCounter} style={styles.unit}>
+        <Text allowFontScaling={false} style={[scaledType(unit, scale), styles.unit]}>
           {parts.unit}
         </Text>
         {parts.rest !== null && (
@@ -78,12 +90,14 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: pressedOpacity,
   },
   number: {
-    ...typography.streakNumber,
     color: colors.text,
     includeFontPadding: false,
   },
   unit: {
-    ...typography.streakUnit,
+    // The tail of the "j" goes past the left edge of the text, and Android cuts it by default. The
+    // padding is for iOS, which always cuts there.
+    overflow: 'visible',
+    paddingHorizontal: spacing.s,
     color: colors.textSecondary,
   },
   rest: {

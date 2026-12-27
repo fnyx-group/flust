@@ -25,7 +25,7 @@ import { DocumentIcon } from '@/ui/icons/document-icon';
 import { TrashIcon } from '@/ui/icons/trash-icon';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { radii, spacing, typography } from '@/ui/theme';
+import { fonts, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice =
@@ -230,7 +230,7 @@ const useStyles = makeStyles(({ colors }) => ({
   warning: {
     ...typography.paragraph,
     flex: 1,
-    fontFamily: typography.quote.fontFamily,
+    fontFamily: fonts.semiBold,
     color: colors.onDangerSurface,
   },
   fields: {

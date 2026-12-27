@@ -11,9 +11,10 @@ import {
   noteRowLabel,
 } from '@/features/journal/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
+import { Marker } from '@/ui/marker';
 import { SectionList } from '@/ui/scroll-view';
 import { pressedOpacity, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
 type NoteListProps = {
@@ -73,6 +74,7 @@ const TITLE_LINES_LARGE_TEXT = 3;
 type NoteRowProps = { note: NoteSummary; recent: boolean; onOpen: (note: NoteSummary) => void };
 
 function NoteRow({ note, recent, onOpen }: NoteRowProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { i18n } = useTranslation();
   const largeText = useLargeText();
@@ -83,9 +85,9 @@ function NoteRow({ note, recent, onOpen }: NoteRowProps) {
       onPress={() => onOpen(note)}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <Text style={[styles.date, recent && styles.recentDate]}>
+      <Marker color={recent ? colors.accentText : undefined}>
         {noteListDate(i18n.language, note.day)}
-      </Text>
+      </Marker>
       <View style={styles.content}>
         {note.title !== null && (
           <Text
@@ -108,9 +110,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   header: {
-    ...typography.bodyLarge,
-    fontSize: 18,
-    fontFamily: typography.row.fontFamily,
+    ...typography.cardTitle,
     color: colors.textSecondary,
     paddingTop: spacing.xl,
     paddingBottom: spacing.m,
@@ -125,19 +125,11 @@ const useStyles = makeStyles(({ colors }) => ({
   pressed: {
     opacity: pressedOpacity,
   },
-  date: {
-    ...typography.row,
-    fontFamily: typography.quote.fontFamily,
-    color: colors.textSecondary,
-  },
-  recentDate: {
-    color: colors.accentText,
-  },
   content: {
     gap: spacing.xxs,
   },
   title: {
-    ...typography.rankCardName,
+    ...typography.cardTitle,
     color: colors.text,
   },
   excerpt: {

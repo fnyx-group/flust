@@ -1,10 +1,9 @@
-import { BarlowCondensed_500Medium } from '@expo-google-fonts/barlow-condensed/500Medium';
-import { BarlowCondensed_600SemiBold } from '@expo-google-fonts/barlow-condensed/600SemiBold';
-import { Manrope_400Regular } from '@expo-google-fonts/manrope/400Regular';
-import { Manrope_500Medium } from '@expo-google-fonts/manrope/500Medium';
-import { Manrope_600SemiBold } from '@expo-google-fonts/manrope/600SemiBold';
-import { Manrope_700Bold } from '@expo-google-fonts/manrope/700Bold';
-import { Manrope_800ExtraBold } from '@expo-google-fonts/manrope/800ExtraBold';
+import { IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono/500Medium';
+import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif/400Regular_Italic';
+import { InterTight_400Regular } from '@expo-google-fonts/inter-tight/400Regular';
+import { InterTight_500Medium } from '@expo-google-fonts/inter-tight/500Medium';
+import { InterTight_600SemiBold } from '@expo-google-fonts/inter-tight/600SemiBold';
+import { InterTight_700Bold } from '@expo-google-fonts/inter-tight/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -35,13 +34,12 @@ export { RootErrorBoundary as ErrorBoundary } from '@/features/errors/root-error
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
-    [fonts.regular]: Manrope_400Regular,
-    [fonts.medium]: Manrope_500Medium,
-    [fonts.semiBold]: Manrope_600SemiBold,
-    [fonts.bold]: Manrope_700Bold,
-    [fonts.extraBold]: Manrope_800ExtraBold,
-    [fonts.numberMedium]: BarlowCondensed_500Medium,
-    [fonts.numberSemiBold]: BarlowCondensed_600SemiBold,
+    [fonts.regular]: InterTight_400Regular,
+    [fonts.medium]: InterTight_500Medium,
+    [fonts.semiBold]: InterTight_600SemiBold,
+    [fonts.bold]: InterTight_700Bold,
+    [fonts.accent]: InstrumentSerif_400Regular_Italic,
+    [fonts.mono]: IBMPlexMono_500Medium,
   });
   const ready = fontsLoaded || fontError !== null;
 

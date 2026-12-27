@@ -33,7 +33,7 @@ A review before version 0.1 found places where flust fell short of WCAG 2.2 AA o
   | Breathing phase      | 1.5 | A word or two in the same ring: it may cross the circle's edge, but not leave the ring |
   | Emergency countdown  | 1.5 | In the header row, next to the close button                                            |
 
-  Screen readers read each of them in full. Every other text grows freely.
+  Screen readers read each of them in full. Every other text grows freely. [0065](0065-ondes-typography.md) changes some of these sizes and adds caps: the titles of screens, 4/3; the titles of sheets, 2.15; the name of a new rank or seal, 1.12; the welcome title, which does not grow; the name "flust", 1.3; the calendar days, 1.8. A lapse summary value of 10 hours or more no longer grows.
 
 - ESLint rejects a `Pressable` without `accessibilityRole` (or `role`) and a `TextInput` without `accessibilityLabel` (or `aria-label`), also written as `RN.Pressable` or `RN.TextInput`. A `Pressable` hidden from screen readers on both platforms, with `importantForAccessibility="no"` and `accessibilityElementsHidden`, such as a sheet backdrop, is exempt: the sheet has its own Cancel button. `accessible={false}` alone is not enough, since TalkBack still reaches a touchable view. So that nothing escapes the rule, ESLint also rejects the `Touchable` components, a pressable `Text`, an animated `Pressable` or `TextInput`, and either one under another name.
 - Hints are kept only where the label does not tell the result, such as a link that opens outside flust or a row that opens a list. The note row's "Opens the note" and the low mood card's "Opens help numbers", on "Help numbers", were removed.

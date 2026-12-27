@@ -47,7 +47,11 @@ function Ranks({ journey, unlockedRanks, announcedSeal }: RanksProps) {
   return (
     <Screen>
       <ClockContext value={clock}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          titled
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
           <ScreenTitle>{t('tabs.ranks')}</ScreenTitle>
           <CurrentRankCard
             journey={journey}

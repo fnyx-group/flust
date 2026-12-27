@@ -90,9 +90,8 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: spacing.s,
   },
   headerText: {
-    ...typography.sectionLabel,
+    ...typography.cardTitle,
     color: colors.textSecondary,
-    fontSize: 16,
   },
   numeral: {
     color: colors.muted,

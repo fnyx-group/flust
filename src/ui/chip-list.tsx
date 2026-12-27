@@ -72,7 +72,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   selectedLabel: {
-    fontFamily: fonts.semiBold,
+    fontFamily: fonts.medium,
     color: colors.text,
   },
 }));

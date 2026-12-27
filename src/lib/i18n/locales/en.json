@@ -59,7 +59,7 @@
   },
   "emergency": {
     "close": "Close",
-    "title": "Let the wave pass.",
+    "title": "Let <i>the wave</i> pass.",
     "subtitle": "An urge often fades within 15 to 30 minutes.",
     "countdownSpoken": "{{time}} left",
     "waveOver": "Has the wave passed?",
@@ -83,7 +83,7 @@
   "lapse": {
     "back": "Back",
     "skip": "Skip",
-    "title": "A lapse, not a reset.",
+    "title": "A lapse, <i>not a reset.</i>",
     "total_one": "clean day, kept",
     "total_other": "clean days, kept",
     "streakDays_one": "day on this streak",
@@ -114,7 +114,7 @@
   },
   "checkIn": {
     "back": "Back",
-    "title": "How are you?",
+    "title": "How <i>are you?</i>",
     "mood": "Mood",
     "moodLow": "Not good",
     "moodHigh": "Very good",
@@ -147,7 +147,7 @@
       "lastWeek": "Last week"
     },
     "empty": {
-      "title": "Nothing written yet.",
+      "title": "Nothing written <i>yet.</i>",
       "action": "Write a note"
     },
     "loadFailed": "The journal could not be read.",
@@ -252,7 +252,7 @@
     "failed": "The backup could not be saved. Try again, or choose another folder.",
     "leftUnchecked": "The backup could not be checked. A file may still be in the chosen folder, but it may not open. Try again, or choose another folder.",
     "saved": {
-      "title": "Backup saved",
+      "title": "Backup <i>saved</i>",
       "file": "The file {{name}} is in the chosen folder.",
       "unnamed": "The backup is in the chosen folder.",
       "keep": "Keep your passphrase somewhere safe. Without it, the file does not open.",
@@ -261,7 +261,7 @@
   },
   "restore": {
     "back": "Back",
-    "title": "Restore a backup",
+    "title": "Restore <i>a backup</i>",
     "what": "Choose a flust backup file, then give its passphrase. Your journey, journal and settings come back as they were.",
     "replaces": "Everything on this phone will be replaced by the backup. What it does not hold will be lost.",
     "choose": "Choose the file",
@@ -291,7 +291,7 @@
   },
   "export": {
     "back": "Back",
-    "title": "Export my data",
+    "title": "Export <i>my data</i>",
     "what": "Your journey, journal and choices are written to a file you can read without flust, in any text editor. It cannot be restored. To move to another phone, make a backup.",
     "warning": "This file is not encrypted. Anyone who can open it can read it, the folder you choose may sync to a cloud, and flust can neither protect nor delete it afterwards.",
     "export": "Export",
@@ -308,7 +308,7 @@
       "export": "Export"
     },
     "saved": {
-      "title": "Export saved",
+      "title": "Export <i>saved</i>",
       "file": "The file {{name}} is in the chosen folder.",
       "unnamed": "The export is in the chosen folder.",
       "keep": "It is not protected. Delete it once you no longer need it.",
@@ -343,7 +343,7 @@
   },
   "erase": {
     "back": "Back",
-    "title": "Erase everything",
+    "title": "Erase <i>everything</i>",
     "what": "Your journey, ranks, journal, settings and everything else will be deleted from this phone.",
     "filter": "If the filter is on, it is turned off too.",
     "noRecovery": "No copy exists anywhere else.",
@@ -359,12 +359,12 @@
     "erasing": "Erasing",
     "done": "Your data has been erased.",
     "failed": {
-      "title": "Erasing did not finish",
+      "title": "Erasing <i>did not finish</i>",
       "body": "Some data may still be here. Try again.",
       "retry": "Try again"
     },
     "filterLeft": {
-      "title": "Your data has been erased",
+      "title": "Your data has been <i>erased</i>",
       "body": "flust could not turn off Apple's filter. It may still be on.",
       "settings": "To remove it, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
       "later": "You can also continue. If the filter is still on, you can turn it off in flust, after the 20 minute wait.",
@@ -375,7 +375,7 @@
     "cancel": "Cancel"
   },
   "profile": {
-    "title": "Reasons and plans",
+    "title": "Reasons <i>and plans</i>",
     "back": "Back",
     "save": "Save",
     "reasons": "Why I'm quitting",
@@ -398,8 +398,8 @@
       "discard": "Don't save"
     },
     "reason": {
-      "titleNew": "New reason",
-      "titleEdit": "Your reason",
+      "titleNew": "New <i>reason</i>",
+      "titleEdit": "Your <i>reason</i>",
       "choices": "Reasons",
       "custom": "Write my own",
       "customHint": "Writing here chooses this reason.",
@@ -417,8 +417,8 @@
       }
     },
     "plan": {
-      "titleNew": "New plan",
-      "titleEdit": "Your plan",
+      "titleNew": "New <i>plan</i>",
+      "titleEdit": "Your <i>plan</i>",
       "remove": "Delete this plan",
       "lastPlan": "Keep at least one plan.",
       "removeConfirm": {
@@ -456,8 +456,8 @@
   },
   "storage": {
     "retry": {
-      "title": "Your data can't be opened right now",
-      "erasedTitle": "Your data has been erased",
+      "title": "Your data can't be opened <i>right now</i>",
+      "erasedTitle": "Your data has been <i>erased</i>",
       "action": "Try again",
       "reasons": {
         "key-unavailable": "Secure storage is not ready yet. Unlock the phone, then try again.",
@@ -474,7 +474,7 @@
       }
     },
     "reset": {
-      "title": "Your data can't be decrypted",
+      "title": "Your data can't be <i>decrypted</i>",
       "reasons": {
         "key-missing": "This phone's encryption key is gone. This happens after a restore or a transfer.",
         "database-unreadable": "Your data does not match this phone's key, or the file is damaged.",
@@ -505,23 +505,23 @@
       "language": "Language, {{language}}",
       "languageHint": "Opens the list of languages",
       "languageTitle": "Language",
-      "title": "Take back control.",
+      "title": "Take back <i>control.</i>",
       "promise": "No account, no ads, no tracking. Everything stays encrypted on your phone.",
       "start": "Start",
       "restore": "Restore a backup",
       "footer": "Open source"
     },
     "reasons": {
-      "title": "Why are you quitting?",
+      "title": "Why are you <i>quitting?</i>",
       "subtitle": "We'll remind you of them in hard moments.",
       "custom": "Write my own"
     },
     "riskMoments": {
-      "title": "When is it hardest?",
+      "title": "When is it <i>hardest?</i>",
       "subtitle": "Knowing them helps defuse them."
     },
     "plan": {
-      "title": "Your first plan",
+      "title": "Your <i>first plan</i>",
       "subtitle": "Decide now. When the urge comes, follow your plan.",
       "if": "If",
       "then": "Then",
@@ -532,7 +532,7 @@
       "ifSpoken": "If {{condition}}"
     },
     "start": {
-      "title": "Last step",
+      "title": "Last <i>step</i>",
       "subtitle": "Choose your starting point.",
       "label": "Starting point",
       "now": "Now",
@@ -553,7 +553,7 @@
       }
     },
     "filter": {
-      "title": "A filter for the whole phone",
+      "title": "A filter for <i>the whole phone</i>",
       "subtitle": "Blocks adult sites and AI porn in all your apps, with no account or server.",
       "label": "What the filter does",
       "on": "The filter is on.",
@@ -695,7 +695,7 @@
       "5": "Circle of the Absolute"
     },
     "seal": {
-      "title": "{{name}}, year {{year}}",
+      "title": "{{name}}, <i>year {{year}}</i>",
       "year": "Year {{year}}",
       "label": "New seal",
       "line": "{{days}} One more year.",
@@ -843,7 +843,7 @@
     "lockout": "Too many attempts. Unlock the phone, then try again.",
     "cover": "Hidden",
     "settings": {
-      "title": "App lock",
+      "title": "App <i>lock</i>",
       "toggle": "Lock flust",
       "toggleWith": "Lock with {{method}}",
       "toggleSubtitle": "With your phone's passcode as a fallback",
@@ -882,7 +882,7 @@
   },
   "help": {
     "back": "Back",
-    "title": "Need help",
+    "title": "Need <i>help</i>",
     "intro": "Talking to someone can ease a hard moment.",
     "country": "Country",
     "countryHint": "Opens the list of countries",
@@ -1101,18 +1101,18 @@
   },
   "errors": {
     "fallback": {
-      "title": "This screen could not be shown",
+      "title": "This screen <i>could not be shown</i>",
       "body": "Your data has not been changed.",
       "retry": "Try again",
       "home": "Back to home"
     },
     "root": {
-      "title": "flust ran into a problem",
+      "title": "flust ran into <i>a problem</i>",
       "body": "Your data has not been changed. Try again.",
       "retry": "Try again"
     },
     "safeMode": {
-      "title": "Safe mode",
+      "title": "Safe <i>mode</i>",
       "stopped": "flust could not start twice in a row. Your data has not been touched.",
       "eraseUnfinished": "Erasing did not finish. Some data may still be here.",
       "eraseUnchecked": "flust could not check for an unfinished erase. Your data was not opened.",
@@ -1128,7 +1128,7 @@
       "erase": "Erase everything"
     },
     "report": {
-      "title": "Error report",
+      "title": "Error <i>report</i>",
       "back": "Back",
       "intro": "The last technical errors, with nothing you write.",
       "preview": "This is exactly what will be shared.",
@@ -1147,7 +1147,7 @@
       }
     },
     "notFound": {
-      "title": "This screen does not exist",
+      "title": "This screen <i>does not exist</i>",
       "body": "Nothing has been opened or changed.",
       "home": "Back to home"
     }
@@ -1263,7 +1263,7 @@
     "refused": "Without your consent, the filter cannot start.",
     "failed": "The filter could not start. Try again.",
     "screenTime": {
-      "onboardingTitle": "Apple's adult filter",
+      "onboardingTitle": "Apple's <i>adult filter</i>",
       "onboardingSubtitle": "Blocks adult sites and some AI porn sites, with no flust account to create.",
       "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings.",
       "privacy": "flust sends nothing. The adult filter is Apple's, and works under Apple's own terms.",
@@ -1309,7 +1309,7 @@
     "rowLabel": "{{name}}, {{details}}"
   },
   "discreet": {
-    "title": "Discreet mode",
+    "title": "Discreet <i>mode</i>",
     "back": "Back",
     "choices": "App icon",
     "intro": {

@@ -19,7 +19,7 @@ import { PencilIcon } from '@/ui/icons/pencil-icon';
 import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
-import { spacing, typography } from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 function openNew(router: ImperativeRouter) {
@@ -52,7 +52,7 @@ export function JournalScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <ScreenTitle>{t('journal.title')}</ScreenTitle>
+        <ScreenTitle beside={sizes.iconButton + spacing.l}>{t('journal.title')}</ScreenTitle>
         <IconButton accessibilityLabel={t('journal.newNote')} variant="main" onPress={write}>
           <PencilIcon color={colors.onButton} size={20} />
         </IconButton>

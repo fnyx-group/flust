@@ -19,6 +19,7 @@ import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { Title } from '@/ui/title';
 
 type WelcomeStepProps = {
   onStart: () => void;
@@ -39,16 +40,18 @@ export function WelcomeStep({ onStart }: WelcomeStepProps) {
 
   return (
     <Screen bottomInset>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        titled
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.top}>
           <BrandHeader />
           <LanguageChoice />
         </View>
         <View style={styles.body}>
           <Emblems />
-          <Text accessibilityRole="header" style={styles.title}>
-            {t('onboarding.welcome.title')}
-          </Text>
+          <Title type="welcomeTitle">{t('onboarding.welcome.title')}</Title>
           <Text style={styles.paragraph}>{t('onboarding.welcome.promise')}</Text>
         </View>
         <View style={styles.footer}>
@@ -165,10 +168,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   body: {
     gap: spacing.l,
-  },
-  title: {
-    ...typography.welcomeTitle,
-    color: colors.text,
   },
   emblems: {
     flexDirection: 'row',

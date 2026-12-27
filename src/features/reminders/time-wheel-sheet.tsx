@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MinuteOfDay } from '@/domain/reminders';
@@ -8,8 +8,9 @@ import { wheelRowLabels } from '@/features/reminders/labels';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { Button } from '@/ui/button';
 import { useOverlaysHidden } from '@/ui/overlays';
-import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
+import { backdropOpacity, radii, spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { Title } from '@/ui/title';
 import { Wheel } from '@/ui/wheel';
 
 type TimeWheelSheetProps = {
@@ -71,9 +72,7 @@ export function TimeWheelSheet({
           onAccessibilityEscape={onCancel}
           style={[styles.sheet, { paddingBottom: insets.bottom + spacing.screen }]}
         >
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
+          <Title type="heading">{title}</Title>
           <View style={styles.wheels}>
             <Wheel
               rows={rows.hours}
@@ -134,10 +133,6 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.background,
     borderTopWidth: 1,
     borderColor: colors.separator,
-  },
-  title: {
-    ...typography.rankName,
-    color: colors.text,
   },
   wheels: {
     flexDirection: 'row',

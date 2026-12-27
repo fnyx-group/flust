@@ -89,7 +89,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   checkedLabel: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semiBold,
   },
   mark: {
     width: sizes.radio,

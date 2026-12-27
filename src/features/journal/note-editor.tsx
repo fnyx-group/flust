@@ -42,7 +42,9 @@ import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons/close-icon';
 import { KeyboardScreen, useFollowTextEnd } from '@/ui/keyboard-screen';
-import { spacing, typography } from '@/ui/theme';
+import { scaledType } from '@/ui/scaled-type';
+import { maxFontScale, spacing, typography } from '@/ui/theme';
+import { useTextScale } from '@/ui/use-text-scale';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Ticks fall on the minute.
@@ -79,6 +81,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const working = useRef(false);
   const body = useRef<TextInputInstance>(null);
+  const titleScale = useTextScale(maxFontScale.heading);
   const scroll = useRef<ScrollViewInstance>(null);
   const reduceMotion = useReduceMotion() !== false;
   const followEnd = useFollowTextEnd(scroll, draft.body, reduceMotion);
@@ -248,7 +251,8 @@ export function NoteEditor({ note }: { note: Note | null }) {
           submitBehavior="submit"
           onSubmitEditing={() => body.current?.focus()}
           selectionColor={colors.accent}
-          style={styles.title}
+          allowFontScaling={false}
+          style={[scaledType(typography.heading, titleScale), styles.title]}
         />
         {note === null ? <CurrentDateTime /> : <WrittenDateTime note={note} />}
         <TextInput
@@ -320,13 +324,11 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingBottom: spacing.xl,
   },
   date: {
-    ...typography.row,
-    fontFamily: typography.quote.fontFamily,
+    ...typography.sectionLabel,
     paddingBottom: spacing.m,
     color: colors.textSecondary,
   },
   title: {
-    ...typography.screenTitle,
     paddingVertical: spacing.xs,
     color: colors.text,
   },

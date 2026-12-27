@@ -30,7 +30,7 @@
 - [0004 Relapse model](decisions/0004-relapse-model.md): a streak that restarts, total clean days that are kept.
 - [0005 Rank system](decisions/0005-rank-system.md): ranks based on total clean days.
 - [0006 No network access](decisions/0006-no-network-access.md): no network calls, no remote crash reporting.
-- [0007 Typography](decisions/0007-typography.md): Manrope and Barlow Condensed.
+- [0007 Typography](decisions/0007-typography.md): Manrope and Barlow Condensed. Superseded by 0065.
 - [0008 Internationalization](decisions/0008-internationalization.md): French and English, all strings externalized.
 - [0009 Source layers](decisions/0009-source-layers.md): domain, data, features, ui and app, enforced by lint.
 - [0010 Domain errors as results](decisions/0010-domain-errors-as-results.md): expected failures are returned, not thrown.
@@ -88,6 +88,7 @@
 - [0062 Argon2id on iOS](decisions/0062-ios-argon2id.md): the reference C code of the Password Hashing Competition, copied at a pinned commit with the hash of each file, built on one thread, and checked in CI against the four vectors that Android checks on a device.
 - [0063 Swift unit tests on an iOS simulator](decisions/0063-ios-unit-tests.md): XCTest tests in a CocoaPods test spec of each pod, declared only for their run, on a simulator in a job next to the iOS build on the same manual dispatch, and checked out of the app that ships.
 - [0064 Light and dark themes](decisions/0064-light-and-dark-themes.md): the redesign "Ondes", two palettes with the same roles, the phone's theme by default, the choice in the encrypted settings only, and the shades corrected for contrast.
+- [0065 Typography of the redesign](decisions/0065-ondes-typography.md): Inter Tight, Instrument Serif italic for one part of a title, marked in the translations, IBM Plex Mono for markers, and titles that grow until their longest word fills the line.
 
 ## Development
 

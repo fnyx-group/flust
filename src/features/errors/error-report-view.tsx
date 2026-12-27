@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { shareReport } from '@/features/errors/share-report';
@@ -10,7 +10,7 @@ import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { radii, spacing, typography } from '@/ui/theme';
+import { fonts, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 // Shows the exact text the share sheet would carry before it opens, so the person can see that
@@ -120,7 +120,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   report: {
     ...typography.paragraphSmall,
-    fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+    fontFamily: fonts.mono,
     color: colors.text,
   },
   notice: {

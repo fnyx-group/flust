@@ -23,7 +23,7 @@ import { LockIcon } from '@/ui/icons/lock-icon';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { MessageScreen } from '@/ui/message-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { radii, spacing, typography } from '@/ui/theme';
+import { fonts, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
@@ -221,7 +221,7 @@ const useStyles = makeStyles(({ colors }) => ({
   warning: {
     ...typography.paragraph,
     flex: 1,
-    fontFamily: typography.quote.fontFamily,
+    fontFamily: fonts.semiBold,
     color: colors.onCautionSurface,
   },
   fields: {

@@ -52,7 +52,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   count: {
     ...typography.calendarDay,
-    fontFamily: fonts.numberSemiBold,
+    fontFamily: fonts.semiBold,
     color: colors.text,
   },
   track: {

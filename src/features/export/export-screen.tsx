@@ -21,7 +21,7 @@ import { ExternalIcon } from '@/ui/icons/external-icon';
 import { MessageScreen } from '@/ui/message-screen';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { radii, spacing, typography } from '@/ui/theme';
+import { fonts, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
@@ -217,7 +217,7 @@ const useStyles = makeStyles(({ colors }) => ({
   warning: {
     ...typography.paragraph,
     flex: 1,
-    fontFamily: typography.quote.fontFamily,
+    fontFamily: fonts.semiBold,
     color: colors.onCautionSurface,
   },
   notice: {

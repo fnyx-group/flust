@@ -6,6 +6,7 @@ import { useOverlaysHidden } from '@/ui/overlays';
 import { ScrollView } from '@/ui/scroll-view';
 import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { Title } from '@/ui/title';
 
 type ConfirmSheetProps = {
   visible: boolean;
@@ -62,10 +63,8 @@ export function ConfirmSheet({
           onAccessibilityEscape={onCancel}
           style={[styles.sheet, { paddingBottom: insets.bottom + spacing.screen }]}
         >
-          <ScrollView style={styles.text} contentContainerStyle={styles.textContent}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
+          <ScrollView titled style={styles.text} contentContainerStyle={styles.textContent}>
+            <Title type="heading">{title}</Title>
             {message !== undefined && <Text style={styles.message}>{message}</Text>}
           </ScrollView>
           <View style={styles.actions}>
@@ -109,10 +108,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   textContent: {
     gap: spacing.l,
-  },
-  title: {
-    ...typography.rankName,
-    color: colors.text,
   },
   message: {
     ...typography.paragraph,

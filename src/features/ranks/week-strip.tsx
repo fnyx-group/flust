@@ -25,7 +25,7 @@ export function WeekStrip({ journey }: { journey: Journey }) {
           <View style={[styles.circle, styles[CIRCLE_STYLES[status]]]}>
             {status === 'clean' && <CheckIcon color={colors.onAccent} size={16} />}
           </View>
-          <Text style={[typography.weekdayInitial, styles[INITIAL_STYLES[status]]]}>
+          <Text style={[typography.label, styles[INITIAL_STYLES[status]]]}>
             {weekdayInitial(i18n.language, day)}
           </Text>
         </View>

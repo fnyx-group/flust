@@ -83,7 +83,7 @@ The mark of flust is its symbol in black `#000000` on a violet `#A38BFF` square 
 - Black on this violet reaches 7.69:1. The square reaches 6.71:1 on the dark background, 5.69:1 on its surface and 4.66:1 on its accent surface. On the light ones it reaches 2.59:1, 2.35:1 and 2.23:1: the black symbol carries the shape there, and the name is always beside the mark or under it.
 - These two colors belong to the mark alone and stay the same on every background. They are not theme tokens: `src/ui/fixed-colors.ts` holds them.
 - The symbol takes 65.6 percent of the height of the square and is centered in it. The corners have a radius of a quarter of its width.
-- The name "flust" next to the mark or under it keeps its own font, in a single color, the text color. `flust-lockup.svg` has it for a dark background, `flust-lockup-light.svg` for a light one.
+- The name "flust" next to the mark or under it is in Inter Tight 700, tightly spaced, in a single color, the text color ([0065](../decisions/0065-ondes-typography.md)). In the lockup files, it is made of outlines from the same font. `flust-lockup.svg` has it for a dark background, `flust-lockup-light.svg` for a light one.
 - On Android, the launcher cuts the icon to its own shape: the background is the violet, the foreground the black symbol, inside the safe circle, and the monochrome layer the symbol alone.
 - The small icon of the notifications stays a white silhouette, which Android tints.
 
@@ -96,58 +96,71 @@ The sources are the SVG files of `assets/brand`. `scripts/build-icons.sh` draws 
 
 ## Typography
 
-Two typefaces, bundled with the app:
+Three typefaces, bundled with the app ([0065](../decisions/0065-ondes-typography.md)):
 
-- Manrope, weights 400 to 800, for the whole interface.
-- Barlow Condensed, weights 500 and 600, for numbers only.
+- Inter Tight, weights 400 to 700, for the interface and the numbers.
+- Instrument Serif, italic 400, for one part of a title and the unit of the streak.
+- IBM Plex Mono, weight 500, for the markers and the text of the error report.
 
 Counters use tabular numbers so digits do not shift as they change.
 
-| Style                        | Size  | Weight | Notes                                                       |
-| ---------------------------- | ----- | ------ | ----------------------------------------------------------- |
-| Streak number, 1 or 2 digits | 150   | 600    | Barlow Condensed, days and hours, in a 280 point ring       |
-| Streak number, 3 digits      | 130   | 600    | Barlow Condensed                                            |
-| Streak number, 4 digits      | 100   | 600    | Barlow Condensed                                            |
-| Streak unit                  | 24    | 700    | Line height 32, secondary text color                        |
-| Streak minutes               | 16    | 400    | Line height 22, muted color                                 |
-| Welcome title                | 40    | 800    | Onboarding welcome                                          |
-| Brand lockup                 | 36    | 800    | Home header (line height 40), About                         |
-| Unlocked rank name           | 40    | 800    | Rank unlock screen, lock screen                             |
-| Breathing count              | 56    | 600    | Barlow Condensed                                            |
-| Lapse summary number         | 48    | 600    | Barlow Condensed                                            |
-| Stepper value                | 32    | 600    | Barlow Condensed, also the mood tiles                       |
-| Help number                  | 30    | 600    | Barlow Condensed                                            |
-| Wheel, selected row          | 30    | 600    | Barlow Condensed                                            |
-| Wheel, other rows            | 22    | 500    | Barlow Condensed                                            |
-| Countdown                    | 22    | 600    | Barlow Condensed, also the reminder time chips              |
-| Breathing phase              | 20    | 600    |                                                             |
-| Screen title                 | 28    | 800    |                                                             |
-| Rank name                    | 22    | 800    |                                                             |
-| Plan sentence                | 19    | 700    | Line height 26                                              |
-| Rank card name               | 18    | 800    | Note titles in the journal                                  |
-| Rank line name               | 17    | 800    | Home rank line                                              |
-| Quote author                 | 13    | 400    | Line height 18, muted color                                 |
-| Calendar day                 | 18    | 500    | Barlow Condensed, in 44 by 44 cells; unavailable days muted |
-| Row                          | 15    | 600    |                                                             |
-| Rank badge name              | 15    | 800    | Rank cells, notification preview                            |
-| Primary button               | 17    | 800    | Text on button                                              |
-| Secondary button             | 15    | 600    |                                                             |
-| Body                         | 15-16 | 400    |                                                             |
-| Section label                | 14    | 700    | Secondary text, or the color of its section                 |
-| Unlock label                 | 14    | 700    | Circle text color                                           |
-| Weekday initial              | 14    | 600    | Secondary text color                                        |
-| Label                        | 13    | 600    | Secondary text color                                        |
-| Caption                      | 12    | 400    |                                                             |
+| Style                        | Size  | Weight | Spacing | Notes                                                 |
+| ---------------------------- | ----- | ------ | ------- | ----------------------------------------------------- |
+| Streak number, 1 or 2 digits | 121   | 500    | -0.048  | Days and hours, in a 280 point ring                   |
+| Streak number, 3 digits      | 112   | 500    | -0.048  |                                                       |
+| Streak number, 4 digits      | 86    | 500    | -0.048  |                                                       |
+| Streak unit                  | 40    | Italic | -0.025  | Line height 44, secondary text color                  |
+| Streak minutes               | 16    | 400    |         | Line height 22, muted color                           |
+| Welcome title                | 57    | 500    | -0.04   | Line height 68                                        |
+| Unlocked rank name           | 50    | 500    | -0.04   | Line height 60                                        |
+| Screen title                 | 42    | 500    | -0.04   | Line height 50                                        |
+| Heading                      | 26    | 600    | -0.035  | Line height 31: sheets, current rank, title of a note |
+| Brand lockup                 | 33    | 700    | -0.055  | Line height 40: home header, About                    |
+| Brand, stacked               | 58    | 700    | -0.055  | Lock screen                                           |
+| Breathing count              | 52    | 500    |         |                                                       |
+| Lapse summary number         | 36    | 500    | -0.04   |                                                       |
+| Stepper value                | 28    | 500    |         | Also the mood tiles                                   |
+| Help number                  | 24    | 500    |         |                                                       |
+| Wheel, selected row          | 28    | 500    |         |                                                       |
+| Wheel, other rows            | 19    | 400    |         |                                                       |
+| Countdown                    | 18    | 500    |         | Also the reminder time chips                          |
+| Breathing phase              | 20    | 500    |         |                                                       |
+| Plan sentence                | 20    | 600    | -0.028  | Line height 26                                        |
+| Card title                   | 17    | 600    | -0.023  | Notes, months, the rank line, the groups of ranks     |
+| Rank badge name              | 15    | 600    | -0.01   | Rank cells, notification preview                      |
+| Row                          | 16    | 500    | -0.01   |                                                       |
+| Primary button               | 17    | 600    | -0.015  | Text on button                                        |
+| Secondary button             | 15    | 500    | -0.01   |                                                       |
+| Body                         | 15-16 | 400    | -0.01   |                                                       |
+| Section label                | 15    | 600    | -0.01   | Secondary text, or the color of its section           |
+| Calendar day                 | 15    | 400    |         | 600 on a fill, in 44 by 44 cells                      |
+| Quote author                 | 14    | 400    |         | Line height 20, muted color                           |
+| Label                        | 13    | 600    |         | Secondary text color, also the weekday initials       |
+| Caption                      | 13    | 400    |         |                                                       |
+| Marker                       | 12    | 500    | +0.085  | IBM Plex Mono, uppercase                              |
+| Tab label                    | 11.5  | 500    |         |                                                       |
+
+The spacing between letters is in shares of the size.
+
+### Titles
+
+A title of several words has one part in Instrument Serif italic, 1.14 times the size of the rest: the words that carry the tone, such as "Laisse passer _la vague._". The translation marks them with `<i>` and `</i>`, and each language chooses its own. A title of one word, the title of a sheet and the name of a rank have none, except the year of a seal, "Âme libre, _an II_". A short italic part stays on one line, and a longer one wraps.
+
+The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. The name of the current rank and the title field of a note use the heading style on their own, and grow with the text size in the same way.
+
+### Markers
+
+A marker is a short label in small spaced capitals, over what it names: the date of a note, the circle of the current rank, the label of the plan on the urge screen, the label of the unlock screen. The capitals come from the style, never from the translations, and `Marker` (`src/ui/marker.tsx`) gives screen readers the text as it is written.
 
 Section labels are in sentence case, such as "Ce qui s'est passé": no capitals, no letter spacing.
 
-The streak counter is the hero of home. It sits in a ring with a 14 point stroke, 280 points at most, the size of the boards on a 390 point wide screen. It is smaller in proportion on a narrower screen, and the home screen may shrink it to 200 points to fit the height (see Home). The accent shows the progress toward the next rank on a locked fill track. The number alone is in the center, its unit under it ("jours", "heures", 24/700, secondary text), and for hours a quieter line with the minutes ("et 40 min"), shown only when there are some. In a 280 point ring, the number is 150 points up to 99 days and for hours, 130 for three digits and 100 for four, and it shrinks in the same proportion as the ring. A test measures the widest number of each size with the font's glyph widths and checks that it fits inside the ring, less its stroke and 16 points on each side, and that the number, the unit and the minutes stacked fit its height, less its stroke and 4 points above and below, for rings from 200 to 280 points. Tapping the ring opens the ranks tab.
+The streak counter is the hero of home. It sits in a ring with a 14 point stroke, 280 points at most, the size of the boards on a 390 point wide screen. It is smaller in proportion on a narrower screen, and the home screen may shrink it to 200 points to fit the height (see Home). The accent shows the progress toward the next rank on a locked fill track. The number alone is in the center, its unit under it in italic ("jours", "heures", secondary text), smaller in proportion with the ring, and for hours a quieter line with the minutes ("et 40 min"), shown only when there are some. In a 280 point ring, the number is 121 points up to 99 days and for hours, 112 for three digits and 86 for four, and it shrinks in the same proportion as the ring. A test measures the widest number of each size with the font's glyph widths and checks that it fits inside the ring, less its stroke and 16 points on each side, that its corners stay off the stroke, and that the number, the unit and the minutes stacked fit its height, less its stroke and 4 points above and below, for rings from 200 to 280 points. Tapping the ring opens the ranks tab.
 
 The counter does not grow with the system text size, since it is already the largest text on screen and the ring has a fixed size. Screen readers read it as one sentence, such as "Série en cours, 7 heures 40 minutes".
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note title in the journal takes up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the lapse summary values and the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name and the emergency countdown (1.5). [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note title in the journal takes up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the lapse summary values and the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name and the emergency countdown (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets up to 2.15 and the name of a new rank or seal up to 1.12, the same 56 points. The welcome title, 57 points, does not grow. A lapse summary value of 10 hours or more does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -199,13 +212,13 @@ Beyond the default text and display size, nothing is cut. When the pinned block,
 
 The check-in line, centered just above the urge button, holds a gold pencil and one line of body text: "Check-in du jour", or "Check-in fait" once today's check-in is saved. It opens the check-in and is read as one button. A missed check-in never looks like a failure.
 
-After several low mood check-ins, a card sits at the end of the scrolling content, under the block so the counter stays in place: surface color, radius 22, the suggestion in text color and the emergency line in secondary text (15/400, line height 22), then "Numéros d'aide", a text button (15/600, text color) that opens the help screen, and a close button on the right. No red, no accent, no animation. Closing it hides it until the next local day.
+After several low mood check-ins, a card sits at the end of the scrolling content, under the block so the counter stays in place: surface color, radius 22, the suggestion in text color and the emergency line in secondary text (15/400, line height 22), then "Numéros d'aide", a text button (secondary button style, text color) that opens the help screen, and a close button on the right. No red, no accent, no animation. Closing it hides it until the next local day.
 
 For six hours after a lapse is logged, one supportive line in secondary text sits at the end of the scrolling content. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. Neither uses red, the record streak or an animation.
 
 ### Rank line
 
-One centered line under the ring: the 24 point rank emblem, the rank name (17/800, text color) and a secondary line in secondary body text (16/400), 12 points apart. With large text the parts wrap under each other, still centered. It opens the ranks tab.
+One centered line under the ring: the 24 point rank emblem, the rank name (card title, text color) and a secondary line in secondary body text (16/400), 12 points apart. With large text the parts wrap under each other, still centered. It opens the ranks tab.
 
 | Moment             | Name                                   | Secondary line            | Ring                                  |
 | ------------------ | -------------------------------------- | ------------------------- | ------------------------------------- |
@@ -218,18 +231,18 @@ Before day one, the emblem is the first rank's, locked. Screen readers read the 
 
 ### Daily quote
 
-One discreet centered line under the rank line, two at most (16/400, line height 24, secondary text), with no label and no quotation marks. When the quote has an author, the name follows on its own line, 4 points below (13/400, line height 18, muted color). The two line limit is for the quote text; the author's line comes in addition, and it is hidden together with the quote when home needs the height. Screen readers read the whole quote and its author as one label, starting with "Mot du jour".
+One discreet centered line under the rank line, two at most (16/400, line height 24, secondary text), with no label and no quotation marks. When the quote has an author, the name follows on its own line, 4 points below (quote author style). The two line limit is for the quote text; the author's line comes in addition, and it is hidden together with the quote when home needs the height. Screen readers read the whole quote and its author as one label, starting with "Mot du jour".
 
 ## Ranks
 
 From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
 
 1. The "Rangs" screen title.
-2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (row style), the rank name (28/800) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Sorcier à 45"). Before day one it shows "Premier rang" and the time left to Novice, with the emblem locked. From Free soul on, the card counts toward the next yearly seal: "An II dans 120 jours", a bar of the days of the current year, and "An II à 730" on the right. With a seal, the name reads "Âme libre, an II", followed by the seal mark.
+2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (marker), the rank name (heading) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Sorcier à 45"). Before day one it shows "Premier rang" and the time left to Novice, with the emblem locked. From Free soul on, the card counts toward the next yearly seal: "An II dans 120 jours", a bar of the days of the current year, and "An II à 730" on the right. With a seal, the name reads "Âme libre, an II", followed by the seal mark.
 3. The week strip.
 4. A card of one row, "Voir mes statistiques" with a violet chart tile and a chevron, which opens the statistics screen.
 5. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
-6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both 16/700, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/800) and the threshold (body, secondary text). Once the first yearly seal is reached, the Free soul cell has the seal mark after its name.
+6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both in the card title style, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/600) and the threshold (body, secondary text). Once the first yearly seal is reached, the Free soul cell has the seal mark after its name.
 
 | Rank         | Emblem           | Name                 | Outline                    |
 | ------------ | ---------------- | -------------------- | -------------------------- |
@@ -242,7 +255,7 @@ Emblems are filled shapes in their circle's color, with a light facet at the top
 
 ### Week strip
 
-The last 7 local days, today on the right. Each day is a 28 point circle with its weekday initial under it (14/600, secondary text color). The initials come from the platform's locale data in the app language.
+The last 7 local days, today on the right. Each day is a 28 point circle with its weekday initial under it (label style). The initials come from the platform's locale data in the app language.
 
 | Day                | Circle                                | Initial        |
 | ------------------ | ------------------------------------- | -------------- |
@@ -269,8 +282,8 @@ A screen pushed over the tabs, from the Ranks tab: the back button and the "Stat
 | Before the start   | None                      | Muted          |
 | To come            | None                      | Muted          |
 
-2. "Séries": a card of rows separated by lines, latest first. Each row has the dates on the left (row style), "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an earlier one, "Le 3 novembre" when it began and ended the same day, with the year when it is not the current year, and the length on the right in Barlow Condensed 600 with its unit in secondary text, "9 jours", or "5 h 20" under a day. The streak in progress is in accent text, the others in text color. The rows are not buttons. After ten rows, "Voir les plus anciennes" (text button) shows the rest. No record is named.
-3. "Contextes fréquents": a card of up to five rows: the moment (body) and its count on the right (Barlow Condensed 600), over an 8 point bar in gold on the separator track, its length relative to the most frequent. Then the label "Lieux" (label style) and the places the same way. A part that has fewer than three lapses or check-ins to count is replaced by "Pas encore assez de données. Les tendances apparaissent avec le temps." (body, secondary text).
+2. "Séries": a card of rows separated by lines, latest first. Each row has the dates on the left (row style), "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an earlier one, "Le 3 novembre" when it began and ended the same day, with the year when it is not the current year, and the length on the right in 600 with its unit in secondary text, "9 jours", or "5 h 20" under a day. The streak in progress is in accent text, the others in text color. The rows are not buttons. After ten rows, "Voir les plus anciennes" (text button) shows the rest. No record is named.
+3. "Contextes fréquents": a card of up to five rows: the moment (body) and its count on the right (600), over an 8 point bar in gold on the separator track, its length relative to the most frequent. Then the label "Lieux" (label style) and the places the same way. A part that has fewer than three lapses or check-ins to count is replaced by "Pas encore assez de données. Les tendances apparaissent avec le temps." (body, secondary text).
 4. "Heures à risque": a card. When one slot holds strictly the most events, "Tes envies et tes écarts arrivent surtout entre 20 h et minuit." first. Then six rows, "0 h à 4 h" to "20 h à minuit" in the phone's time format, with their count and gold bar as above, and a caption under them, "Écarts et visites de l'écran d'urgence, à l'heure de ton téléphone." (caption, muted). Under three events, the same line as above.
 
 Gold, the color of moments, is used for contexts and hours, and violet only for clean days and the streak in progress. Nothing is red, a day with a lapse has a grey ring in the outline color, which stands out from the days without a ring, and the calendar never shows a cross. The calendar's count and the ranks' total are never shown side by side, since they count days differently.
@@ -281,7 +294,7 @@ Screen readers read each day as one label, "12 novembre, jour propre", "13 novem
 
 ## Rank unlock screen
 
-A full screen, without the tab bar. Centered in the free space: a 196 point ring in the circle's color at low opacity, eight small sparks around it in the circle's color, green and violet, with the 120 point emblem inside. Under them: "Nouveau rang" (unlock label, in the circle's text color), the rank name (40/800), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Apprenti, Initié". At the bottom, the "Continuer" primary button and the "Voir mes rangs" text button.
+A full screen, without the tab bar. Centered in the free space: a 196 point ring in the circle's color at low opacity, eight small sparks around it in the circle's color, green and violet, with the 120 point emblem inside. Under them: "Nouveau rang" (marker, in the circle's text color), the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Apprenti, Initié". At the bottom, the "Continuer" primary button and the "Voir mes rangs" text button.
 
 The screen reveals itself in about 900 milliseconds: the ring fades in, then the emblem fades in while growing from 85 to 100 percent, then the text rises 8 points into place. With reduce motion on, everything shows at once. Screen readers announce "Nouveau rang, Mage blanc, cercle 3, Lumière" when the screen opens.
 
@@ -289,16 +302,16 @@ The screen reveals itself in about 900 milliseconds: the ring fades in, then the
 
 The seal mark is a small round seal, 16 points beside a name of 15 to 17 points and 24 beside the 28 point name: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is unlike the twelve point sun of the Free soul emblem. It is drawn for flust and hidden from screen readers, since the name already says the year.
 
-When a seal is reached, home shows a lighter version of the rank unlock screen: the same ring, without the sparks, the 120 point Free soul emblem with a 32 point seal mark at its bottom right, "Nouveau sceau" (unlock label), "Âme libre, an II" (40/800), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The same buttons, and the same reveal without the sparks. Screen readers announce "Nouveau sceau, Âme libre, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Âme libre, an II".
+When a seal is reached, home shows a lighter version of the rank unlock screen: the same ring, without the sparks, the 120 point Free soul emblem with a 32 point seal mark at its bottom right, "Nouveau sceau" (marker), "Âme libre, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The same buttons, and the same reveal without the sparks. Screen readers announce "Nouveau sceau, Âme libre, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Âme libre, an II".
 
 ## Emergency screen
 
 A full screen without the tab bar, in a scrolling column with 24 points between blocks:
 
-1. A header row: the close button on the left, the countdown chip on the right (a pill on the surface color, 22/600 Barlow Condensed). It shows whole minutes, rounded up, from "20 min" down to "0 min". Screen readers read it in words, such as "Encore 19 minutes".
+1. A header row: the close button on the left, the countdown chip on the right (a pill on the surface color, countdown style). It shows whole minutes, rounded up, from "20 min" down to "0 min". Screen readers read it in words, such as "Encore 19 minutes".
 2. "Laisse passer la vague." (screen title) and "Une envie retombe souvent en 15 à 30 minutes." (16/400, line height 24, secondary text). Once the countdown reaches zero, "La vague est passée ?" (row style) appears under it and is announced once.
-3. The breathing guide: a 170 point green circle with the phase name (20/600) and the seconds left in the phase (56/600 Barlow Condensed) in the on-calm color, inside a 220 point ring of green at low opacity. The ring grows on the inhale, stays on the hold and shrinks on the exhale, from just around the circle to its full size; the circle and its text keep their size and do not scale. The rhythm is written under it in secondary body text. With reduce motion on, the ring keeps its size and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
-4. The plan card, on the accent surface with radius 22: "Ton plan", or "Tes plans" with several (section label, green), then one sentence per plan (19/700, text color).
+3. The breathing guide: a 170 point green circle with the phase name (20/500) and the seconds left in the phase (52/500) in the on-calm color, inside a 220 point ring of green at low opacity. The ring grows on the inhale, stays on the hold and shrinks on the exhale, from just around the circle to its full size; the circle and its text keep their size and do not scale. The rhythm is written under it in secondary body text. With reduce motion on, the ring keeps its size and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
+4. The plan card, on the accent surface with radius 22: "Ton plan", or "Tes plans" with several (marker, green), then one sentence per plan (20/600, text color).
 5. "Tes raisons" (section label, accent text), then one pill per reason (surface color, body text).
 6. A card of two rows: "Écrire" with a violet pencil tile, which opens a new note over the screen, and "Idées noires ? Parler à quelqu'un" with a green heart tile, for dark thoughts rather than urges, which opens the help screen over the emergency screen, which keeps running underneath.
 7. At the bottom: "J'ai tenu" (primary) and "J'ai eu un écart" (text button).
@@ -310,7 +323,7 @@ The plan card and the reasons only show when they have content.
 A full screen without the tab bar. A header row holds the back button on the left and the "Passer" text button on the right. Below it, scrolling:
 
 1. "Un écart, pas un retour à zéro." (screen title).
-2. Two cards side by side (radius 22): the total clean days kept, its number in green, and the streak that just ended, in text color, each a 48/600 Barlow Condensed number over a secondary caption. A streak shorter than a day shows hours and minutes, such as "3 h 05". Under them, a card on the accent surface with the 44 point emblem of the rank kept and "Ton rang reste Sorcier." (17/800). Never the record streak.
+2. Two cards side by side (radius 22): the total clean days kept, its number in green, and the streak that just ended, in text color, each a 36/500 number over a secondary caption. A streak shorter than a day shows hours and minutes, such as "3 h 05". Under them, a card on the accent surface with the 44 point emblem of the rank kept and "Ton rang reste Sorcier." (card title). Never the record streak.
 3. "Ce qui s'est passé" (section label, accent text): a card with the "Où" row and its value, "Quand" (a "Maintenant / Plus tôt" segmented control, then the start step's calendar and time steppers for an earlier time), then "Contexte" (section label, gold) over gold chips.
 4. "La prochaine fois" (section label, green): the plan editor of the onboarding, prefilled with the current plan.
 
@@ -334,8 +347,8 @@ A selected chip has a border in its color, a tinted fill and a check before its 
 
 A tab screen. A header row holds the "Journal" screen title on the left and the new note button (a pencil on a circle, in the colors of a primary button) on the right. Below it, a scrolling list of notes in sections:
 
-- "Cette semaine", then "Semaine dernière", then one section per month, such as "Octobre", with the year when it is not the current one ("Octobre 2025"). Section titles are 18/600 in secondary text, 24 points above them.
-- Each note is a card (surface color, radius 22, padding 20, 12 points apart): its date ("Mercredi 12 nov.", 15/700, accent text this week, secondary text before), its title if it has one (18/800, one line, up to three above a text scale of 1.3), then the start of its text on up to three lines (16/400, line height 24, text color). Screen readers read a card as one button: the date, the title, then the text.
+- "Cette semaine", then "Semaine dernière", then one section per month, such as "Octobre", with the year when it is not the current one ("Octobre 2025"). Section titles are in the card title style, in secondary text, 24 points above them.
+- Each note is a card (surface color, radius 22, padding 20, 12 points apart): its date ("Mercredi 12 nov.", marker, accent text this week, secondary text before), its title if it has one (card title, one line, up to three above a text scale of 1.3), then the start of its text on up to three lines (16/400, line height 24, text color). Screen readers read a card as one button: the date, the title, then the text.
 
 Notes belong to the week or month of the local day they were written on. Weeks start on the first weekday of the device's region. The groups follow the current day, so they move at midnight. Blank lines in a note's text do not show in its card.
 
@@ -349,8 +362,8 @@ The video button and the "Tout / Notes / Vidéos" filter of the mockup come with
 
 A full screen without the tab bar, for a new note and for editing one. A header row holds the close button on the left and the "Enregistrer" primary button on the right. Below it, scrolling:
 
-1. The title field, "Titre (facultatif)" as placeholder, in the screen title style. One line, at most 120 characters, counted in UTF-16 units like the field's `maxLength`, so an emoji can count twice.
-2. The date and time (15/700, secondary text), such as "Jeudi 13 novembre, 22 h 14", with the year when it is not the current one. Times follow the device's 12 or 24 hour setting, like the time pickers. A new note shows the current time until it is saved; a saved note shows the time it was written at, with the UTC offset of that moment, so it reads the same after travel.
+1. The title field, "Titre (facultatif)" as placeholder, in the heading style. One line, at most 120 characters, counted in UTF-16 units like the field's `maxLength`, so an emoji can count twice.
+2. The date and time (15/600, secondary text), such as "Jeudi 13 novembre, 22 h 14", with the year when it is not the current one. Times follow the device's 12 or 24 hour setting, like the time pickers. A new note shows the current time until it is saved; a saved note shows the time it was written at, with the UTC offset of that moment, so it reads the same after travel.
 3. The text field (16/400, line height 24), at most 10,000 characters, counted the same way. While the cursor is at the end of the text, the screen scrolls so it stays above the keyboard.
 4. Under the text, when editing, a red "Supprimer la note" text button. It scrolls with the text, so the keyboard never covers it.
 
@@ -399,13 +412,13 @@ Adding beyond 10 reasons or 5 plans shows a calm line under that card instead of
 
 A reason or a plan opens its own screen: the back button, then the title ("Nouvelle raison", "Ta raison", "Nouveau plan", "Ton plan"). A reason is chosen in a radio card of the presets not already used, with "Écrire la mienne" as the last row. A plan uses the plan editor of the onboarding; a new one starts from the first moment and action pair no plan holds yet. At the bottom, "Enregistrer" (primary), then "Retirer cette raison" or "Supprimer ce plan" (red text button), which asks for confirmation in a sheet with a red confirm button. The only plan cannot be deleted; a line in secondary text says why instead. Leaving with unsaved changes asks first, like the note screen.
 
-The plan editor shows "Si" (section label, gold) over a card with the moment, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors" (section label, green) over the radio card of actions, with "Écrire le mien" as the last row; then the whole plan sentence on the accent surface (19/700), as the emergency screen will show it.
+The plan editor shows "Si" (section label, gold) over a card with the moment, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors" (section label, green) over the radio card of actions, with "Écrire le mien" as the last row; then the whole plan sentence on the accent surface (20/600), as the emergency screen will show it.
 
 ## About
 
 A screen pushed over the tabs: the back button and "À propos" title, then, scrolling, with 24 points between blocks:
 
-1. A card on the accent surface: the 64 point app icon, then "flust" (36/800), "Version 0.1.0" (row style, accent text) and "Par fnyx-group" (body, secondary text).
+1. A card on the accent surface: the 64 point app icon, then "flust" (brand lockup style), "Version 0.1.0" (row style, accent text) and "Par fnyx-group" (body, secondary text).
 2. Two lines, each with an icon tile: a green lock with "Sans compte, sans pub, sans pistage.", and a gold code tile with the license (16/400, line height 24).
 3. A card with "Site web" (violet globe) and "Code source" (violet code), each with an external link icon instead of a chevron, then "Licences" (grey document), which opens the licenses of the filter's lists and of the app's libraries, and "Rapport d'erreurs" (grey document), which opens the error report.
 
@@ -415,7 +428,7 @@ The links open outside flust, in the browser or the app that handles the address
 
 ## Error report
 
-A screen pushed over the others: the back button and "Rapport d'erreurs" title, then, scrolling, with 16 points between blocks: "Les dernières erreurs techniques, sans rien de ce que tu écris." (16/400, line height 24). With entries, "Voici exactement ce qui sera partagé." (section label) over a card (surface color, radius 22, padding 20) holding the report text (15/400, line height 22, monospace, text color), selectable. Without any, "Aucune erreur enregistrée." (row style). Then a green lock and "Rien ne part sans toi.". At the bottom, with entries only: "Partager ce rapport" (primary), which opens the system share sheet with that same text, and "Effacer le rapport" (red text button), which asks first in a confirmation sheet. If the share sheet cannot open, a line in text color above the buttons says the text can be selected and copied.
+A screen pushed over the others: the back button and "Rapport d'erreurs" title, then, scrolling, with 16 points between blocks: "Les dernières erreurs techniques, sans rien de ce que tu écris." (16/400, line height 24). With entries, "Voici exactement ce qui sera partagé." (section label) over a card (surface color, radius 22, padding 20) holding the report text (15/400, line height 22, IBM Plex Mono, text color), selectable. Without any, "Aucune erreur enregistrée." (row style). Then a green lock and "Rien ne part sans toi.". At the bottom, with entries only: "Partager ce rapport" (primary), which opens the system share sheet with that same text, and "Effacer le rapport" (red text button), which asks first in a confirmation sheet. If the share sheet cannot open, a line in text color above the buttons says the text can be selected and copied.
 
 ## Error screens
 
@@ -439,7 +452,7 @@ A screen pushed over the others: the back button and "Besoin d'aide" title, then
 
 1. "Parler à quelqu'un peut alléger un moment difficile." (16/400, line height 24, secondary text).
 2. A card with the "Pays" row (violet globe tile), showing the country, which opens the option sheet of countries: France, Belgique, Suisse, Canada, États-Unis, Royaume-Uni, Irlande, Autre pays. It opens on the device region.
-3. "Écoute" (section label, green) over a card of the listening lines, then "Urgences" (section label, red) over a card of the emergency numbers. Each row holds the number on the left (30/600 Barlow Condensed, tabular figures, text color), its groups joined by no-break spaces so it never wraps, then the service name (row style) and its detail (15/400, line height 22, secondary text), and on the right a 40 point round button tinted green with a phone, or a message bubble for a text-only service such as the 114. Above a text scale of 1.3, the number goes above the name and the detail. The whole row is one button that opens the phone app, or the messages app. A service that also takes text messages has a second, short row under it, "Ou par SMS au 988" (row style, secondary text). Screen readers read each row as its action, the number digit by digit, the service and its detail: "Appeler le 3 1 1 4, Prévention du suicide. Numéro national, gratuit, 24 h/24 et 7 j/7". "Écoute" is left out when the country has no listening line.
+3. "Écoute" (section label, green) over a card of the listening lines, then "Urgences" (section label, red) over a card of the emergency numbers. Each row holds the number on the left (24/500, tabular figures, text color), its groups joined by no-break spaces so it never wraps, then the service name (row style) and its detail (15/400, line height 22, secondary text), and on the right a 40 point round button tinted green with a phone, or a message bubble for a text-only service such as the 114. Above a text scale of 1.3, the number goes above the name and the detail. The whole row is one button that opens the phone app, or the messages app. A service that also takes text messages has a second, short row under it, "Ou par SMS au 988" (row style, secondary text). Screen readers read each row as its action, the number digit by digit, the service and its detail: "Appeler le 3 1 1 4, Prévention du suicide. Numéro national, gratuit, 24 h/24 et 7 j/7". "Écoute" is left out when the country has no listening line.
 4. "Autres pays. S'ouvre hors de flust." (15/400, secondary text) over the "Trouver une ligne d'écoute" secondary button, a link to findahelpline.com, shown for every country.
 5. If the phone, the messages or the link cannot open, a line in text color (15/400, line height 22) under the row or the button that was tapped gives the number or the address to use by hand. Screen readers hear it at once.
 6. A footer: "flust n'envoie rien. L'appel part de ton téléphone." (15/400, secondary text), then "Numéros vérifiés en novembre 2026" (body, muted), the month of the oldest check of the list shown.
@@ -451,7 +464,7 @@ Red marks the emergency numbers only. Nothing on the screen promises confidentia
 A screen pushed over the tabs, on Android and iOS: the back button and "Sauvegarde" title, then, scrolling above the keyboard:
 
 1. "Ton parcours, ton journal et tes réglages sont copiés dans un fichier chiffré. Il te permet de tout retrouver sur un autre téléphone." (16/400, line height 24, text color).
-2. A card on the caution surface, with a lock tile and "Si tu oublies ta phrase de passe, personne ne pourra ouvrir la sauvegarde, pas même flust." (16/700).
+2. A card on the caution surface, with a lock tile and "Si tu oublies ta phrase de passe, personne ne pourra ouvrir la sauvegarde, pas même flust." (16/600).
 3. Two passphrase fields (surface color, radius 20, body large), "Phrase de passe" and "Confirme la phrase de passe", hidden as dots. The keyboard's key moves from the first to the second. They take no suggestion and no autofill.
 4. A line in secondary body text, "Au moins 12 caractères. Plusieurs mots faciles à retenir protègent mieux le fichier.", which reads "Encore 3 caractères." while the passphrase is too short, and "Les deux phrases ne sont pas identiques." under it once the confirmation is as long as the passphrase and differs.
 5. "Afficher la phrase" (secondary button), which shows both fields in clear and becomes "Masquer la phrase". On iOS the fields stay hidden as dots, so that only the system keyboard types in them, and each passphrase shows under its field instead, in body large and text color, aligned with the text of the field, wrapping when long, and not selectable.
@@ -465,7 +478,7 @@ Once saved, a message screen: "Sauvegarde enregistrée" (screen title), "Le fich
 A screen pushed over the tabs: the back button and "Tout effacer" title, then, scrolling:
 
 1. "Ton parcours, tes rangs, ton journal, tes réglages et tout le reste seront supprimés de ce téléphone." (16/400, line height 24, text color).
-2. A card on the danger surface, with a trash tile and "Aucune copie n'existe ailleurs." (16/700).
+2. A card on the danger surface, with a trash tile and "Aucune copie n'existe ailleurs." (16/600).
 3. A card on the accent surface with a green wave tile: "Après un écart, pas besoin de tout effacer. Note-le, tes jours propres restent acquis."
 
 At the bottom, "Effacer mes données" (red button) and "Annuler" (text button), which goes back. The red button opens a sheet, "Effacer définitivement ?", with "Annuler" (primary) and "Tout effacer" (red text button). While erasing, and until the app has opened again, a screen shows "Effacement en cours" (screen title). Once erased, the onboarding welcome screen appears and, once it shows, screen readers hear "Tes données ont été effacées." If erasing fails, a message screen offers to try again, which erases again.
@@ -477,7 +490,7 @@ On the iPhone, "Si le filtre est actif, il est désactivé aussi." follows the f
 A screen pushed over the welcome screen or the tabs, on Android and iOS: the back button and "Restaurer une sauvegarde" title, then, scrolling above the keyboard:
 
 1. "Choisis un fichier de sauvegarde flust, puis donne sa phrase de passe. Ton parcours, ton journal et tes réglages reviennent tels qu'ils étaient." (16/400, text color).
-2. From the settings only, a card on the danger surface, with a trash tile and "Tout ce qui est sur ce téléphone sera remplacé par la sauvegarde. Ce qui n'y est pas sera perdu." (16/700).
+2. From the settings only, a card on the danger surface, with a trash tile and "Tout ce qui est sur ce téléphone sera remplacé par la sauvegarde. Ce qui n'y est pas sera perdu." (16/600).
 3. Once a file is chosen, a violet document tile with "Fichier choisi. Donne la phrase de passe de cette sauvegarde.", the field "Phrase de passe", "Afficher la phrase" (secondary button) and "Choisir un autre fichier" (text button).
 
 At the bottom, "Choisir le fichier" (primary), which opens the system's "open" dialog, after the phone's check when the app lock is on and a journey exists. Once a file is chosen, it becomes "Restaurer", red from the settings, primary from the welcome screen, enabled once the field is not empty. From the settings, it opens a sheet, "Remplacer tes données ?", with "Annuler" (primary) and "Remplacer" (red text button). "Annuler" (text button) goes back. While the file is read or restored, the button reads "Lecture du fichier" or "Restauration en cours", the buttons that choose a file, restore, cancel or go back are disabled, and the system's back waits. A line above the buttons, announced when it appears, says why a restore did not happen, and that nothing was changed. Once the data is checked, a screen shows "Restauration en cours" (screen title) until the app opens again on home.
@@ -487,7 +500,7 @@ At the bottom, "Choisir le fichier" (primary), which opens the system's "open" d
 A screen pushed over the tabs, on Android and iOS: the back button and "Exporter mes données" title, then, scrolling:
 
 1. "Ton parcours, ton journal et tes choix sont écrits dans un fichier lisible sans flust, dans n'importe quel éditeur de texte. Il ne se restaure pas. Pour passer sur un autre téléphone, fais une sauvegarde." (16/400, text color).
-2. A card on the caution surface, with an external tile and "Ce fichier n'est pas chiffré. Toute personne qui peut l'ouvrir peut le lire, le dossier choisi peut se synchroniser dans un cloud, et flust ne peut ensuite ni le protéger ni l'effacer." (16/700). Amber, as for the backup's warning: the export loses nothing, but leaves flust's protection.
+2. A card on the caution surface, with an external tile and "Ce fichier n'est pas chiffré. Toute personne qui peut l'ouvrir peut le lire, le dossier choisi peut se synchroniser dans un cloud, et flust ne peut ensuite ni le protéger ni l'effacer." (16/600). Amber, as for the backup's warning: the export loses nothing, but leaves flust's protection.
 
 At the bottom, "Exporter" (primary) and "Annuler" (text button). "Exporter" opens a sheet, "Exporter sans chiffrement ?", with the line "Toute personne qui peut ouvrir le fichier pourra lire ton parcours et ton journal.", "Annuler" (primary) and "Exporter" (text button). Then the phone asks to unlock when the app lock is on, and the system's "save as" dialog opens with the name `flust-export-2026-12-13.json`. Until the end, the button reads "Export en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Non confirmé. Rien n'a été exporté." when the phone's check did not pass, "Tes données n'ont pas pu être lues. Rien n'a été écrit. Réessaie." when reading failed, and "L'export n'a pas pu être enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier." when writing failed. Closing the dialog brings the screen back as it was, with no line.
 
@@ -497,22 +510,22 @@ Once saved, a message screen: "Export enregistré" (screen title), "Le fichier f
 
 A screen pushed over the tabs: the back button and "Rappels" title, then, scrolling, with 32 points between blocks:
 
-1. A card of four switch rows, each with an icon tile whose color is also its switch's color when on: "Check-in du soir" (gold pencil), "Mot du jour" (violet sparkle), "Heures à risque" (green clock) and "Rangs et paliers" (gold ranks icon), each but the check-in with its subtitle in secondary body text. A switch row is one element for screen readers. The check-in and the thought show their time as a chip (background color, radius 12, 22/600 Barlow Condensed) between the text and the switch when on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
+1. A card of four switch rows, each with an icon tile whose color is also its switch's color when on: "Check-in du soir" (gold pencil), "Mot du jour" (violet sparkle), "Heures à risque" (green clock) and "Rangs et paliers" (gold ranks icon), each but the check-in with its subtitle in secondary body text. A switch row is one element for screen readers. The check-in and the thought show their time as a chip (background color, radius 12, countdown style) between the text and the switch when on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
 
    - Two wheels, hours and minutes, in five minute steps. With a 12 hour clock on the device, hours run 12, 1 to 11, with a third wheel for the period, in the language's own words ("AM", "PM"); otherwise 00 to 23.
    - Each wheel shows five rows, 44 points high, and snaps to one with momentum. The middle row sits in a band (surface color, radius 12); the selected row is in the text color, the rows next to it in secondary text, and the outer rows in the muted color, each at 4.5:1 or more.
-   - Numbers use Barlow Condensed with tabular figures: the selected row 30/600 in the text color, the others 22/500 in secondary text.
+   - Numbers use tabular figures: the selected row 28/500 in the text color, the others 19/400 in secondary text.
    - A time that is not on the wheels, such as 21 h 07, shows as the nearest five minutes and is kept as it is until a wheel moves.
    - For screen readers, each wheel is one adjustable element ("Heures", "Minutes", "Matin ou après-midi"), moved row by row, with its row as value. With Reduce Motion, the wheels move without animation.
 
 2. Without "Le soir au lit" or "Le week-end" among the risk moments, "Heures à risque" is disabled and a line in secondary body text says which to choose, "Choisis un moment comme le soir au lit ou le week-end."
 3. When notifications are not allowed: a line saying so and "Ouvrir les réglages" (secondary button).
-4. "Aperçu" (section label): a notification card, centered on the locked fill color (radius 22): the 44 point app icon, "flust" (15/800) and "Comment s'est passée ta journée ?".
+4. "Aperçu" (section label): a notification card, centered on the locked fill color (radius 22): the 44 point app icon, "flust" (15/600) and "Comment s'est passée ta journée ?".
 5. A footer in 15/400 secondary text, 24 points apart: "Les notifications restent neutres." and "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone."
 
 ## Lock
 
-The lock screen shows the 120 point app icon with "flust" (40/800) under it, centered, then a green lock and "Verrouillé" in secondary text. The screen scrolls when large text no longer fits it. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
+The lock screen shows the 120 point app icon with "flust" (58/700) under it, centered, then a green lock and "Verrouillé" in secondary text. The screen scrolls when large text no longer fits it. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
 
 When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
 

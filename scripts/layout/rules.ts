@@ -40,9 +40,9 @@ const BOUNDS = /^\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]$/;
 // A text squashed below this height, in dp, has lost its line.
 const MIN_TEXT_HEIGHT_DP = 8;
 
-// On one line, a word of the app's fonts has at most 3.7 letters per line height of width, as
-// measured on every screen of the full matrix. Past this, its box is too narrow for it and it broke
-// over lines.
+// On one line, a text of one word has at most 4.14 letters per line height of width, computed from
+// the font files: "Iris", the method of the lock. The next one, "Italie", has 3.81. Past this limit,
+// the box is too narrow for the word, which broke over lines.
 const MAX_LETTERS_PER_LINE_HEIGHT = 4.2;
 
 // Narrow letters, such as the rank numerals I and II, fit more than that: shorter words are not

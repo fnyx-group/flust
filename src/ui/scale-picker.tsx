@@ -99,7 +99,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   checkedValue: {
-    fontFamily: fonts.bold,
+    fontFamily: fonts.semiBold,
     color: colors.onAccent,
   },
   ends: {

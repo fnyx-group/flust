@@ -19,11 +19,13 @@ import { LockIcon } from '@/ui/icons/lock-icon';
 import { MessageIcon } from '@/ui/icons/message-icon';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
+import { scaledType } from '@/ui/scaled-type';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { radii, spacing, typography } from '@/ui/theme';
+import { maxFontScale, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useTextScale } from '@/ui/use-text-scale';
 
 // Links open outside flust, in the browser or the app that handles the address: flust itself
 // sends nothing. Screen readers hear the address with each link, so it can be checked first.
@@ -34,6 +36,7 @@ export function AboutScreen() {
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   const version = appVersion();
+  const brandScale = useTextScale(maxFontScale.brand);
 
   function open(url: string) {
     Linking.openURL(url).catch(() => undefined);
@@ -46,7 +49,12 @@ export function AboutScreen() {
         <View style={styles.card}>
           <AppIcon size={64} />
           <View style={styles.identity}>
-            <Text style={styles.name}>{t('app.name')}</Text>
+            <Text
+              allowFontScaling={false}
+              style={[scaledType(typography.brandLockup, brandScale), styles.name]}
+            >
+              {t('app.name')}
+            </Text>
             {version !== undefined && (
               <Text style={styles.version}>{t('about.version', { version })}</Text>
             )}
@@ -150,7 +158,6 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
   },
   name: {
-    ...typography.brandLockup,
     color: colors.text,
   },
   version: {

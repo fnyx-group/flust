@@ -1,0 +1,156 @@
+import { createI18n } from '@/lib/i18n';
+import en from '@/lib/i18n/locales/en.json';
+import fr from '@/lib/i18n/locales/fr.json';
+import { noteListDate } from '@/features/journal/labels';
+import { formatHour, formatMinute } from '@/features/shared/time-picker/format';
+import { accentedText, plainText } from '@/ui/accent';
+import { accentType, fonts, maxFontScale, sizes, spacing, typography } from '@/ui/theme';
+
+import { fontOf, type FontFamily } from './font-file';
+
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
+
+function valuesOf(value: object): string[] {
+  return Object.values(value).flatMap((child) =>
+    typeof child === 'object' && child !== null ? valuesOf(child as object) : [String(child)],
+  );
+}
+
+function missing(family: FontFamily, texts: readonly string[]): string[] {
+  const font = fontOf(family);
+  return [...new Set(texts.join(''))].filter((character) => !font.has(character));
+}
+
+const locales = [
+  ['fr', valuesOf(fr)],
+  ['en', valuesOf(en)],
+] as const;
+
+const INTERFACE = [fonts.regular, fonts.medium, fonts.semiBold, fonts.bold];
+
+// A character that a font does not have is drawn with another font of the phone, which stands out
+// in a title and can change the height of a line.
+describe.each(locales)('the bundled fonts in %s', (language, texts) => {
+  it.each(INTERFACE)('%s has every character of the translations', (family) => {
+    expect(missing(family, [...texts.map(plainText), '\u2019\u202f\u00a00123456789'])).toEqual([]);
+  });
+
+  it('the italic has every character of the marked parts and of the streak units', () => {
+    const { t } = createI18n(language);
+    const marked = texts.map((text) => accentedText(text).accent.replaceAll('\u202f', '\u00a0'));
+    const units = [1, 2].flatMap((count) => [
+      t('home.streak.dayUnit', { count }),
+      t('home.streak.hourUnit', { count }),
+    ]);
+    const capitals = 'IVXLCDM';
+    expect(marked.filter((text) => text !== '').length).toBeGreaterThan(20);
+    expect(missing(fonts.accent, [...marked, ...units, capitals, '\u2019'])).toEqual([]);
+  });
+
+  it('the mono has every character of the markers, in capitals', () => {
+    const { t } = createI18n(language);
+    const days = Array.from({ length: 366 }, (_, day) => noteListDate(language, 20_000 + day));
+    const markers = [
+      t('ranks.unlocked.label'),
+      t('ranks.seal.label'),
+      t('emergency.plan'),
+      t('emergency.plans'),
+      t('home.rank.first'),
+      ...([1, 2, 3, 4, 5] as const).map((circle) => t(`ranks.circleNames.${circle}`)),
+      ...days,
+    ];
+    expect(
+      missing(
+        fonts.mono,
+        markers.map((text) => text.toLocaleUpperCase(language)),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('the marks of the italic part', () => {
+  it.each(locales)('are whole, once at most, and around a part only in %s', (_, texts) => {
+    const wrong = texts
+      .filter((text) => /[<>]/.test(text))
+      .filter((text) => {
+        const { before, accent, after } = accentedText(text);
+        return accent.trim() !== accent || accent === '' || before + after === '';
+      });
+    expect(wrong).toEqual([]);
+  });
+
+  // Anywhere else, the marks would show as text: a title goes through Title or plainText.
+  it('are on titles only', () => {
+    const marked = (value: object, path = ''): string[] =>
+      Object.entries(value).flatMap(([key, child]) =>
+        typeof child === 'object' && child !== null
+          ? marked(child as object, `${path}${key}.`)
+          : String(child).includes('<')
+            ? [path + key]
+            : [],
+      );
+    const keys = [...new Set([...marked(fr), ...marked(en)])];
+    expect(keys.filter((key) => !/([tT]itle(New|Edit)?|\.erasing|\.restoring)$/.test(key))).toEqual(
+      [],
+    );
+  });
+});
+
+describe('figures', () => {
+  const tabular = Object.entries(typography).filter(([, type]) => 'fontVariant' in type);
+
+  it.each(tabular)('of %s have one width', (_, { fontFamily }) => {
+    const font = fontOf(fontFamily);
+    expect(font.features).toContain('tnum');
+    const widths = [...'0123456789'].map((figure) => font.width(figure, { tabular: true }));
+    // The files round the 4 one or two units of 2048 narrower: under a tenth of a point at the size
+    // of the streak.
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(0.001);
+  });
+
+  // Seven days share a 360 point screen, less its padding and the thin one of the calendar.
+  it('of a calendar day fit their dot at its largest, inside the ring of today too', () => {
+    const cell = (360 - 2 * spacing.screen - 2 * spacing.xxs) / 7;
+    const inside = cell - 2 * spacing.xxs;
+    const width = (family: FontFamily) =>
+      fontOf(family).width('30', { tabular: true }) *
+      typography.calendarDay.fontSize *
+      maxFontScale.calendarDay;
+    expect(width(fonts.semiBold)).toBeLessThanOrEqual(inside);
+    expect(width(typography.calendarDay.fontFamily)).toBeLessThanOrEqual(
+      inside - 2 * sizes.weekDayToday,
+    );
+  });
+
+  // The wheels of the reminder time: 76 points for a number, 88 for AM and PM (time-wheel-sheet.tsx).
+  it('of a wheel fit its width at its largest', () => {
+    const { fontFamily, fontSize } = typography.wheelSelected;
+    const width = (text: string) =>
+      fontOf(fontFamily).width(text, { tabular: true }) * fontSize * maxFontScale.wheel;
+    const hours = Array.from({ length: 24 }, (_, hour) => formatHour('fr', hour, false));
+    for (const text of [...hours, formatMinute(55)]) expect(width(text)).toBeLessThan(76);
+    for (const text of ['AM', 'PM']) expect(width(text)).toBeLessThan(88);
+  });
+
+  // Two cards side by side on a 360 point screen.
+  it('of the lapse summary fit their card at the cap of their length', () => {
+    const { fontFamily, fontSize, letterSpacing } = typography.summaryNumber;
+    const { t } = createI18n('fr');
+    const card = (360 - 2 * spacing.screen - spacing.m) / 2 - 2 * spacing.card;
+    const width = (text: string, scale: number) =>
+      (fontOf(fontFamily).width(text) * fontSize + text.length * letterSpacing) * scale;
+    const hours = (count: number, minutes: string) =>
+      t('lapse.streakHoursValue', { hours: count, minutes });
+    expect(width('9999', maxFontScale.lapseSummary)).toBeLessThanOrEqual(card);
+    for (let count = 0; count < 24; count += 1) {
+      const text = hours(count, '44');
+      const cap = count < 10 ? maxFontScale.lapseSummary : maxFontScale.lapseSummaryLong;
+      expect(text.length > 6).toBe(count >= 10);
+      expect(width(text, cap)).toBeLessThanOrEqual(card);
+    }
+  });
+});
+
+it('draws the italic part from the accent font', () => {
+  expect(accentType.fontFamily).toBe(fonts.accent);
+});
