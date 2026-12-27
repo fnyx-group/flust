@@ -3,6 +3,10 @@ import { StyleSheet } from 'react-native';
 
 import { themes, type Theme, type ThemeName } from '@/ui/palettes';
 
+// For a screen that is dark in every theme, where the provider does not reach: the background that
+// the navigation library draws behind it (src/features/appearance/night-screen.tsx).
+export const nightBackground = themes.dark.colors.background;
+
 // The default is a real theme, for what renders above the provider, such as the root error
 // boundary.
 const ThemeContext = createContext<Theme>(themes.dark);

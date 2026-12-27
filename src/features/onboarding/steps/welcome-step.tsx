@@ -78,6 +78,10 @@ const EMBLEMS = [
   { circle: 5, size: 40 },
 ] as const;
 
+// Closer together on a narrow screen.
+const EMBLEMS_WIDTH =
+  EMBLEMS.reduce((width, { size }) => width + size, 0) + (EMBLEMS.length - 1) * spacing.l;
+
 function Emblems() {
   const styles = useStyles();
   return (
@@ -152,7 +156,8 @@ const useStyles = makeStyles(({ colors }) => ({
   emblems: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.l,
+    justifyContent: 'space-between',
+    maxWidth: EMBLEMS_WIDTH,
     marginBottom: spacing.l,
   },
   paragraph: {

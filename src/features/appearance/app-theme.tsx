@@ -1,9 +1,10 @@
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, View } from 'react-native';
 
 import { useThemeName, useThemePreference } from '@/features/appearance/theme-choice';
+import { NightBarsContext } from '@/features/appearance/night-bars';
 import { PHONE_THEME } from '@/features/appearance/theme-preference';
 import { flustPrivacy } from '@/features/shared/flust-privacy';
 import { makeStyles, ThemeProvider, useTheme } from '@/ui/theme-context';
@@ -32,7 +33,8 @@ function useNativeTheme() {
   }, [preference]);
 }
 
-// The navigation library, the system bars, and the color behind the screens.
+// The navigation library, the system bars, and the color behind the screens. The bars also follow a
+// screen that is dark in every theme, for as long as it holds them.
 function SystemTheme({ children }: { children: ReactNode }) {
   const { dark, colors } = useTheme();
   const styles = useStyles();
@@ -51,15 +53,24 @@ function SystemTheme({ children }: { children: ReactNode }) {
     };
   }, [dark, colors]);
 
+  const [held, setHeld] = useState(0);
+  const holdNightBars = useCallback(() => {
+    setHeld((count) => count + 1);
+    return () => setHeld((count) => count - 1);
+  }, []);
+  const darkBars = dark || held > 0;
+
   // React Native sets the buttons of the Android navigation bar once, as the activity is created.
   useEffect(() => {
-    void flustPrivacy?.setDarkNavigationBar?.(dark).catch(() => undefined);
-  }, [dark]);
+    void flustPrivacy?.setDarkNavigationBar?.(darkBars).catch(() => undefined);
+  }, [darkBars]);
 
   return (
     <NavigationThemeProvider value={navigationTheme}>
-      <StatusBar style={dark ? 'light' : 'dark'} />
-      <View style={styles.root}>{children}</View>
+      <StatusBar style={darkBars ? 'light' : 'dark'} />
+      <NightBarsContext value={holdNightBars}>
+        <View style={styles.root}>{children}</View>
+      </NightBarsContext>
     </NavigationThemeProvider>
   );
 }

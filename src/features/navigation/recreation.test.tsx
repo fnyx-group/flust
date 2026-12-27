@@ -114,6 +114,7 @@ describe('after the activity is recreated', () => {
     const listeners = new Set<() => void>();
     const clock: TickClock = {
       now: () => now,
+      exactNow: () => now,
       subscribe: (listener) => {
         listeners.add(listener);
         return () => listeners.delete(listener);

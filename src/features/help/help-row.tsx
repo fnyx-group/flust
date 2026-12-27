@@ -99,7 +99,7 @@ function HelpFailure({ message }: { message: string }) {
   );
 }
 
-const useStyles = makeStyles(({ colors, tints }) => ({
+const useStyles = makeStyles(({ colors, markTint }) => ({
   row: {
     minHeight: sizes.row,
     gap: spacing.rowGap,
@@ -149,7 +149,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     borderRadius: sizes.callButton / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tint(colors.calm, tints.mark),
+    backgroundColor: tint(colors.calm, markTint),
   },
   otherLabel: {
     ...typography.row,

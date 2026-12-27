@@ -10,7 +10,7 @@ import { rankName, rankTitle } from '@/features/shared/rank-labels';
 // Punctuation only, so the same in every language.
 const HIDDEN_NAME = '???';
 
-// "Cercle de l'Ombre".
+// "Cercle du Passage".
 export function circleName(t: TFunction, circle: Rank['circle']): string {
   return t(`ranks.circleNames.${circle}`);
 }
@@ -125,7 +125,7 @@ export type UnlockText = {
   readonly announcement: string;
 };
 
-// A new rank names its circle; a yearly seal, lighter, only says that one more year has passed.
+// A new rank names its circle; a yearly seal only says that one more year has passed.
 export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
   const days = t('ranks.unlocked.days', { count: data.totalCleanDays });
   if (data.kind === 'seal') {

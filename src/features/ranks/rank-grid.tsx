@@ -24,12 +24,12 @@ type RankGridProps = {
   announcedSeal: number;
 };
 
-// With large text, a rank name such as "Illuminé" no longer fits a third of the screen.
+// With large text, a rank name such as "Estuaire" no longer fits a third of the screen.
 const COLUMNS = 3;
 const COLUMNS_LARGE_TEXT = 2;
 
 // The ranks in one group per circle. The selector returns the total, a number, so the grid
-// re-renders once a day at most. Once every rank is unlocked, the current one, Free soul, carries
+// re-renders once a day at most. Once every rank is unlocked, the current one, Ocean, carries
 // its yearly seal.
 export function RankGrid({ journey, unlockedRanks, announcedSeal }: RankGridProps) {
   const { circleColors } = useTheme();

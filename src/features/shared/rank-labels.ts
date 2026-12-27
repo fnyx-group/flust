@@ -38,11 +38,11 @@ export function romanNumeral(value: number): string {
 }
 
 export type RankTitle = {
-  // "Âme libre, an II".
+  // "Océan, an II".
   readonly name: string;
   // The same, with the year marked for the italic accent of a title.
   readonly accented: string;
-  // "Âme libre, an 2".
+  // "Océan, an 2".
   readonly spoken: string;
   readonly sealed: boolean;
 };

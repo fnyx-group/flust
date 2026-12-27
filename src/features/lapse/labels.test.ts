@@ -41,19 +41,19 @@ describe('summary cards', () => {
 
   it('name the rank kept, when there is one', () => {
     expect(keptRank(fr, summary)).toEqual({
-      text: 'Ton rang reste Sorcier.',
-      spoken: 'Ton rang reste Sorcier.',
+      text: 'Ton rang reste Rivage.',
+      spoken: 'Ton rang reste Rivage.',
     });
     expect(keptRank(en, { ...summary, rank: null })).toBeNull();
   });
 
-  it('name the yearly seal kept with Free soul, spoken as a number', () => {
+  it('name the yearly seal kept with Ocean, spoken as a number', () => {
     expect(keptRank(fr, { ...summary, rank: RANKS[11], seal: 2 })).toEqual({
-      text: 'Ton rang reste Âme libre, an II.',
-      spoken: 'Ton rang reste Âme libre, an 2.',
+      text: 'Ton rang reste Océan, an II.',
+      spoken: 'Ton rang reste Océan, an 2.',
     });
     expect(keptRank(en, { ...summary, rank: RANKS[11], seal: 1 })?.text).toBe(
-      'Your rank stays Free soul.',
+      'Your rank stays Ocean.',
     );
   });
 });

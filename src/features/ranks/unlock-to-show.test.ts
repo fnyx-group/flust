@@ -36,13 +36,13 @@ describe('unlockToShow', () => {
     expect(unlockToShow(journeyOf(START), ['novice'], 0, lapse, REACHED)).not.toBeNull();
   });
 
-  it('names the seal reached with Free soul on the rank screen', () => {
+  it('names the seal reached with Ocean on the rank screen', () => {
     const show = unlockToShow(journeyOf(START), [], 0, null, START + 800 * MS_PER_DAY);
     expect(show).toMatchObject({ kind: 'rank', seal: 2 });
     expect(highest(show)).toBe('free-soul');
   });
 
-  it('shows a seal alone once Free soul is stored, and not again once announced', () => {
+  it('shows a seal alone once Ocean is stored, and not again once announced', () => {
     const now = START + 1100 * MS_PER_DAY;
     expect(unlockToShow(journeyOf(START), EVERY_RANK, 2, null, now)).toEqual({
       kind: 'seal',

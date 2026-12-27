@@ -1,7 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
-import { AppState, Platform } from 'react-native';
+import { AppState, Platform, StyleSheet, type TextStyle } from 'react-native';
 
 import { openStorage } from '@/data/open-storage';
 import type { Storage } from '@/data/open-storage';
@@ -28,12 +28,14 @@ const mockApp: {
   service: StorageService | null;
   security: DeviceSecurity;
   eraseFilter: () => Promise<void>;
+  darkButtons: boolean | null;
 } = {
   elapsed: 3_600_000,
   steps: createEraseSteps(),
   service: null,
   security: { kind: 'none' },
   eraseFilter: async () => undefined,
+  darkButtons: null,
 };
 
 // The preset replaces the hook with one that always says light.
@@ -78,7 +80,10 @@ jest.mock('@/features/reminders/notifier', () => ({
   },
 }));
 jest.mock('@/features/shared/flust-privacy', () => ({
-  flustPrivacy: { elapsedMs: () => mockApp.elapsed },
+  flustPrivacy: {
+    elapsedMs: () => mockApp.elapsed,
+    setDarkNavigationBar: async (dark: boolean) => void (mockApp.darkButtons = dark),
+  },
 }));
 jest.mock('@/features/lock/local-auth', () => ({
   authenticateHoweverLate: async () => 'success',
@@ -202,7 +207,6 @@ describe('a change of the phone on an open screen', () => {
     '/check-in',
     '/note',
     '/lapse',
-    '/emergency',
     '/help',
     '/reminders',
     '/lock-settings',
@@ -224,6 +228,34 @@ describe('a change of the phone on an open screen', () => {
     expect(coloredIn('light')).toBe(true);
     await phoneBecomes('dark');
     expect(picture()).toBe(dark);
+  });
+});
+
+describe('the urge screen', () => {
+  const titleColor = (text: string | RegExp) =>
+    StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
+
+  it('is dark in both themes, and the system bars with it', async () => {
+    await launch(await newPhone(), '/emergency');
+    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.text);
+    expect(mockApp.darkButtons).toBe(true);
+    await phoneBecomes('dark');
+    await phoneBecomes('light');
+    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.text);
+    expect(mockApp.darkButtons).toBe(true);
+  });
+
+  it('gives the bars back to a screen opened over it, and once it is closed', async () => {
+    await launch(await newPhone(), '/emergency');
+    await act(async () => router.push('/note'));
+    await pass(1_000);
+    expect(mockApp.darkButtons).toBe(false);
+    await act(async () => router.back());
+    await pass(1_000);
+    expect(mockApp.darkButtons).toBe(true);
+    await act(async () => router.back());
+    await pass(1_000);
+    expect(mockApp.darkButtons).toBe(false);
   });
 });
 
@@ -354,6 +386,27 @@ describe('with the lock on', () => {
     await phoneBecomes('dark');
     expect(coloredIn('dark')).toBe(true);
     expect(isLocked()).toBe(true);
+  });
+
+  it('takes the system bars back from the urge screen while it is locked', async () => {
+    await launch(await lockedPhone());
+    await fireEvent.press(screen.getByRole('button', { name: 'Enter passcode' }));
+    await pass(0);
+    await act(async () => router.push('/emergency'));
+    await pass(1_000);
+    expect(mockApp.darkButtons).toBe(true);
+
+    await become('background');
+    await pass(MS_PER_HOUR);
+    await become('active');
+    await pass(0);
+    expect(isLocked()).toBe(true);
+    expect(mockApp.darkButtons).toBe(false);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Enter passcode' }));
+    await pass(0);
+    expect(isLocked()).toBe(false);
+    expect(mockApp.darkButtons).toBe(true);
   });
 
   it('locks as usual when the phone changes theme in the background', async () => {

@@ -11,7 +11,10 @@ export type ClockDeps = {
 };
 
 export type TickClock = {
+  // The time of the last tick, the same for every component until the next one.
   now(): Timestamp;
+  // The time at the moment of the call, for a movement that starts between two ticks.
+  exactNow(): Timestamp;
   subscribe(listener: () => void): () => void;
 };
 
@@ -63,6 +66,7 @@ export function createTickClock(anchor: Timestamp, periodMs: number, deps: Clock
 
   return {
     now: () => current,
+    exactNow: () => deps.now(),
     subscribe(listener) {
       listeners.add(listener);
       if (listeners.size === 1) start();

@@ -15,7 +15,7 @@ const RIBBONS =
   'M4.6 8.5L2.8 15L5.2 13.9L6.6 15.8L8 10.2Z M11.4 8.5L13.2 15L10.8 13.9L9.4 15.8L8 10.2Z';
 const SEAL = [circlePath(8, 6.4, 5.6), circlePath(8, 6.4, 4.05), circlePath(8, 6.4, 2.95)].join('');
 
-// The mark of a yearly seal, after the Free soul rank name (docs/design/design-system.md).
+// The mark of a yearly seal, after the Ocean rank name (docs/design/design-system.md).
 // Decorative: the name next to it already says the year.
 export function SealMark({ size = sizes.sealMark }: { size?: number }) {
   const { circleColors } = useTheme();

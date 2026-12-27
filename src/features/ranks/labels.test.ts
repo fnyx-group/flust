@@ -44,8 +44,8 @@ describe('circle headers', () => {
   it('show the circle number in Roman numerals and its full name', () => {
     expect(romanNumeral(2)).toBe('II');
     expect(romanNumeral(5)).toBe('V');
-    expect(circleName(french, 2)).toBe("Cercle de l'Ombre");
-    expect(circleName(english, 4)).toBe('Circle of the Crown');
+    expect(circleName(french, 2)).toBe('Cercle du Passage');
+    expect(circleName(english, 4)).toBe('Circle of the Horizon');
   });
 });
 
@@ -68,15 +68,15 @@ describe('currentRankText', () => {
     const text = currentRankText(french, standing);
     expect(text).toMatchObject({
       unlocked: false,
-      circle: "Cercle de l'Éveil",
+      circle: 'Cercle de la Naissance',
       name: 'Premier rang',
-      detail: `Novice dans 16${NBSP}h${NBSP}20`,
+      detail: `Source dans 16${NBSP}h${NBSP}20`,
       total: '0 jour propre en tout',
-      target: 'Novice à 1',
+      target: 'Source à 1',
     });
     expect(text.rank.id).toBe('novice');
     expect(text.spokenLabel).toBe(
-      'Premier rang, Novice dans 16 heures 20 minutes, cercle 1, Éveil',
+      'Premier rang, Source dans 16 heures 20 minutes, cercle 1, Naissance',
     );
   });
 
@@ -84,12 +84,12 @@ describe('currentRankText', () => {
     const text = currentRankText(french, rankStanding(journey, [], start + 32 * MS_PER_DAY));
     expect(text).toMatchObject({
       unlocked: true,
-      circle: "Cercle de l'Ombre",
-      name: 'Mage noir',
+      circle: 'Cercle du Passage',
+      name: 'Estuaire',
       detail: 'Prochain rang dans 13 jours',
       total: '32 jours propres en tout',
-      target: 'Sorcier à 45',
-      spokenLabel: 'Mage noir, cercle 2, Ombre, Prochain rang dans 13 jours',
+      target: 'Rivage à 45',
+      spokenLabel: 'Estuaire, cercle 2, Passage, Prochain rang dans 13 jours',
     });
   });
 
@@ -102,9 +102,9 @@ describe('currentRankText', () => {
   it('counts toward the next yearly seal after the last rank', () => {
     const standing = rankStanding(journey, [], start + 400 * MS_PER_DAY);
     expect(currentRankText(english, standing)).toMatchObject({
-      name: 'Free soul',
+      name: 'Ocean',
       sealed: false,
-      circle: 'Circle of the Absolute',
+      circle: 'Circle of Infinity',
       detail: 'Year II in 330 days',
       total: '400 clean days in total',
       target: 'Year II at 730',
@@ -114,11 +114,11 @@ describe('currentRankText', () => {
   it('names the seal and speaks its year as a number', () => {
     const standing = rankStanding(journey, [], start + 800 * MS_PER_DAY);
     expect(currentRankText(french, standing)).toMatchObject({
-      name: 'Âme libre, an II',
+      name: 'Océan, an II',
       sealed: true,
       detail: 'An III dans 295 jours',
       target: 'An III à 1095',
-      spokenLabel: 'Âme libre, an 2, cercle 5, Absolu, An 3 dans 295 jours',
+      spokenLabel: 'Océan, an 2, cercle 5, Infini, An 3 dans 295 jours',
     });
   });
 });
@@ -132,9 +132,9 @@ describe('rankCellText', () => {
   };
 
   it.each([
-    ['watcher', 'Veilleur', 'Veilleur, cercle 2, débloqué, 14 jours'],
-    ['sorcerer', 'Sorcier', 'Sorcier, cercle 2, rang actuel, 45 jours'],
-    ['white-mage', 'Mage blanc', 'Mage blanc, cercle 3, prochain rang, verrouillé, 60 jours'],
+    ['watcher', 'Fleuve', 'Fleuve, cercle 2, débloqué, 14 jours'],
+    ['sorcerer', 'Rivage', 'Rivage, cercle 2, rang actuel, 45 jours'],
+    ['white-mage', 'Écume', 'Écume, cercle 3, prochain rang, verrouillé, 60 jours'],
     ['silver-mage', '???', 'Rang verrouillé, cercle 3, verrouillé, 90 jours'],
   ])('labels %p in French', (id, name, spokenLabel) => {
     expect(rankCellText(french, cellOf(id))).toEqual({ name, sealed: false, spokenLabel });
@@ -148,19 +148,19 @@ describe('rankCellText', () => {
     });
   });
 
-  it('marks Free soul with its seal and speaks the year', () => {
+  it('marks Ocean with its seal and speaks the year', () => {
     const cell = rankGrid(rankProgress([], 800)).at(-1);
     if (cell === undefined) throw new Error('No cell');
     expect(rankCellText(french, cell, 2)).toEqual({
-      name: 'Âme libre',
+      name: 'Océan',
       sealed: true,
-      spokenLabel: 'Âme libre, an 2, cercle 5, rang actuel, 365 jours',
+      spokenLabel: 'Océan, an 2, cercle 5, rang actuel, 365 jours',
     });
   });
 
   it('uses the singular for the first rank threshold', () => {
     expect(rankCellText(english, cellOf('novice')).spokenLabel).toBe(
-      'Novice, circle 1, unlocked, 1 day',
+      'Source, circle 1, unlocked, 1 day',
     );
   });
 });
@@ -169,39 +169,39 @@ describe('unlockText', () => {
   it('opens a circle on its first rank', () => {
     expect(unlockText(french, rankData(unlock('white-mage'), 60))).toEqual({
       label: 'Nouveau rang',
-      name: 'Mage blanc',
-      circle: 'Cercle de la Lumière',
-      line: "60 jours propres. Le cercle de la Lumière s'ouvre.",
+      name: 'Écume',
+      circle: 'Cercle du Mouvement',
+      line: "60 jours propres. Le cercle du Mouvement s'ouvre.",
       others: null,
-      announcement: 'Nouveau rang, Mage blanc, cercle 3, Lumière',
+      announcement: 'Nouveau rang, Écume, cercle 3, Mouvement',
     });
   });
 
   it('moves forward within a circle on its later ranks', () => {
     expect(unlockText(french, rankData(unlock('black-mage'), 30)).line).toBe(
-      "30 jours propres. Tu avances dans le cercle de l'Ombre.",
+      '30 jours propres. Tu avances dans le cercle du Passage.',
     );
     expect(unlockText(english, rankData(unlock('black-mage'), 30)).line).toBe(
-      '30 clean days. You move forward in the circle of Shadow.',
+      '30 clean days. You move forward in the circle of Passage.',
     );
   });
 
   it('uses the singular on the first clean day', () => {
     expect(unlockText(french, rankData(unlock('novice'), 1)).line).toBe(
-      "1 jour propre. Le cercle de l'Éveil s'ouvre.",
+      "1 jour propre. Le cercle de la Naissance s'ouvre.",
     );
     expect(unlockText(english, rankData(unlock('novice'), 1)).line).toBe(
-      '1 clean day. The circle of Awakening opens.',
+      '1 clean day. The circle of Beginnings opens.',
     );
   });
 
   it('lists the other ranks unlocked at the same time', () => {
     expect(unlockText(french, rankData(unlock('initiate', 'watcher'), 20)).others).toBe(
-      'Aussi débloqué, Initié',
+      'Aussi débloqué, Rivière',
     );
     expect(
       unlockText(french, rankData(unlock('apprentice', 'initiate', 'watcher'), 20)).others,
-    ).toBe('Aussi débloqués, Apprenti, Initié');
+    ).toBe('Aussi débloqués, Ruisseau, Rivière');
   });
 
   it('has a line for every rank in both languages', () => {
@@ -249,16 +249,16 @@ describe('weekdayInitial', () => {
 describe('unlockText for a yearly seal', () => {
   const freeSoul = unlock('free-soul').highest;
 
-  it('is lighter: a label, the name with its year, and one more year', () => {
+  it('has a label, the name with its year, and one more year', () => {
     expect(
       unlockText(french, { kind: 'seal', rank: freeSoul, seal: 2, totalCleanDays: 730 }),
     ).toEqual({
       label: 'Nouveau sceau',
-      name: 'Âme libre, <i>an II</i>',
-      circle: "Cercle de l'Absolu",
+      name: 'Océan, <i>an II</i>',
+      circle: "Cercle de l'Infini",
       line: '730 jours propres. Une année de plus.',
       others: null,
-      announcement: 'Nouveau sceau, Âme libre, an 2',
+      announcement: 'Nouveau sceau, Océan, an 2',
     });
     expect(
       unlockText(english, { kind: 'seal', rank: freeSoul, seal: 3, totalCleanDays: 1095 }).line,
@@ -267,8 +267,8 @@ describe('unlockText for a yearly seal', () => {
 
   it('names the seal on the rank screen when both are reached together', () => {
     const text = unlockText(french, rankData(unlock('scarlet-mage', 'free-soul'), 800, 2));
-    expect(text.name).toBe('Âme libre, <i>an II</i>');
-    expect(text.announcement).toBe('Nouveau rang, Âme libre, an 2, cercle 5, Absolu');
+    expect(text.name).toBe('Océan, <i>an II</i>');
+    expect(text.announcement).toBe('Nouveau rang, Océan, an 2, cercle 5, Infini');
   });
 });
 

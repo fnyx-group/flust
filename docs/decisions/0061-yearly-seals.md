@@ -2,7 +2,7 @@
 
 ## Context
 
-Free soul, at 365 total clean days, is the last of the twelve ranks ([0005](0005-rank-system.md)). Until now, home and the Ranks tab then said "Tous les rangs débloqués" with a full bar, and no rank reminder was planned. [Ranks](../product/ranks.md#after-free-soul) planned a yearly seal for V0.3: one more year of Free soul for every 365 more total clean days, without new ranks or circles.
+Free soul, at 365 total clean days, is the last of the twelve ranks ([0005](0005-rank-system.md)). Until now, home and the Ranks tab then said "Tous les rangs débloqués" with a full bar, and no rank reminder was planned. [Ranks](../product/ranks.md#after-ocean) planned a yearly seal for V0.3: one more year of Free soul for every 365 more total clean days, without new ranks or circles.
 
 ## Decision
 

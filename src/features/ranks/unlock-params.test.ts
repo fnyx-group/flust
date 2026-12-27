@@ -10,12 +10,12 @@ describe('unlock route parameters', () => {
     expect(data.totalCleanDays).toBe(9);
   });
 
-  it('round-trips Free soul with the seal reached at the same time', () => {
+  it('round-trips Ocean with the seal reached at the same time', () => {
     const data = fromUnlockParams(toUnlockParams(['scarlet-mage', 'free-soul'], 800, 2));
     expect(data).toMatchObject({ kind: 'rank', seal: 2, totalCleanDays: 800 });
   });
 
-  it('round-trips a seal alone, shown with the Free soul emblem', () => {
+  it('round-trips a seal alone, shown with the Ocean emblem', () => {
     expect(fromUnlockParams(toSealParams(3, 1095))).toMatchObject({
       kind: 'seal',
       rank: { id: 'free-soul' },

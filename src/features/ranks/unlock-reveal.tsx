@@ -1,31 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
+import { Animated, Easing, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Rank } from '@/domain/ranks';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
-import { sizes, tint } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { sizes, spacing } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 const DURATION_MS = 900;
-const RING_STROKE = 2;
-const AREA = 300;
-// Sparks around the ring, from the mockup: offsets from the center, radius, and whether they take
-// the circle's color (the large ones) or alternate green and violet (the small ones).
-const SPARKS: readonly { x: number; y: number; r: number; own: boolean }[] = [
-  { x: 20, y: -116, r: 6, own: true },
-  { x: -60, y: -102, r: 4, own: false },
-  { x: 97, y: -68, r: 4, own: false },
-  { x: -114, y: -30, r: 7, own: true },
-  { x: 116, y: 20, r: 7, own: true },
-  { x: -102, y: 60, r: 4, own: false },
-  { x: 68, y: 97, r: 4, own: false },
-  { x: -40, y: 111, r: 6, own: true },
-];
+// The most of the screen's height that the emblem takes, so that the text and the buttons under it
+// stay in view on a small phone.
+const HEIGHT_SHARE = 0.36;
 
-// One value from 0 to 1 drives the whole reveal: the rings, then the emblem, then the text.
+// One value from 0 to 1 drives the whole reveal: the emblem, then the text.
 // Until the reduce motion setting is read, everything stays hidden, so nothing moves and then
 // jumps. With reduce motion on, the final state shows at once.
 export function useRevealProgress(): Animated.Value {
@@ -58,73 +46,36 @@ export function revealTextStyle(progress: Animated.Value) {
   };
 }
 
-// A yearly seal is lighter: no sparks, and the seal mark on the emblem.
+// A yearly seal has the seal mark on the emblem.
 type UnlockRevealProps = { rank: Rank; seal: boolean; progress: Animated.Value };
 
 // Decorative: the screen announces the rank in words.
 export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
-  const { colors, circleColors, tints } = useTheme();
   const styles = useStyles();
-  const half = AREA / 2;
-  const color = circleColors[rank.circle];
-  const ringsOpacity = progress.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1] });
-  const emblemOpacity = progress.interpolate({ inputRange: [0.2, 0.7], outputRange: [0, 1] });
-  const emblemScale = progress.interpolate({ inputRange: [0.2, 0.7], outputRange: [0.85, 1] });
+  const { width, height } = useWindowDimensions();
+  const size = Math.min(sizes.unlockEmblem, width - 2 * spacing.screen, height * HEIGHT_SHARE);
+  const opacity = progress.interpolate({ inputRange: [0, 0.6], outputRange: [0, 1] });
+  const scale = progress.interpolate({ inputRange: [0, 0.7], outputRange: [0.85, 1] });
   return (
-    <View
+    <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={styles.container}
+      style={{ opacity, transform: [{ scale }] }}
     >
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: ringsOpacity }]}>
-        <Svg width={AREA} height={AREA} fill="none">
-          <Circle
-            cx={half}
-            cy={half}
-            r={sizes.unlockRing / 2}
-            stroke={tint(color, tints.ring)}
-            strokeWidth={RING_STROKE}
-          />
-          {!seal &&
-            SPARKS.map((spark, index) => (
-              <Circle
-                key={index}
-                cx={half + spark.x}
-                cy={half + spark.y}
-                r={spark.r}
-                fill={spark.own ? color : index % 2 === 0 ? colors.calm : colors.accent}
-              />
-            ))}
-        </Svg>
-      </Animated.View>
-      <Animated.View style={{ opacity: emblemOpacity, transform: [{ scale: emblemScale }] }}>
-        <RankEmblem circle={rank.circle} tier={rank.tier} unlocked size={sizes.unlockEmblem} />
-        {seal && (
-          <View style={styles.seal}>
-            <SealMark size={sizes.sealMarkUnlock} />
-          </View>
-        )}
-      </Animated.View>
-    </View>
+      <RankEmblem circle={rank.circle} tier={rank.tier} unlocked size={size} />
+      {seal && (
+        <View style={styles.seal}>
+          <SealMark size={sizes.sealMarkUnlock} />
+        </View>
+      )}
+    </Animated.View>
   );
 }
 
-const SEAL_HALO = 4;
-
-const useStyles = makeStyles(({ colors }) => ({
-  // At the bottom right of the emblem, on a disc of the background color so that it stands out
-  // from the sun.
+const useStyles = makeStyles(() => ({
+  // In the free space at the center of the petals.
   seal: {
-    position: 'absolute',
-    right: -SEAL_HALO,
-    bottom: -SEAL_HALO,
-    padding: SEAL_HALO,
-    borderRadius: sizes.sealMarkUnlock,
-    backgroundColor: colors.background,
-  },
-  container: {
-    width: AREA,
-    height: AREA,
+    ...StyleSheet.absoluteFill,
     alignItems: 'center',
     justifyContent: 'center',
   },

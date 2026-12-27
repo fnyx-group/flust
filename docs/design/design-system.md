@@ -22,8 +22,8 @@ Both themes have the same roles. The app follows the phone's theme, unless one i
 | Accent          | `#7452DF` | `#A38BFF` | Violet shapes: progress, clean days, choices, switches              |
 | On accent       | `#FFFFFF` | `#0E0A14` | Text and icons on the accent                                        |
 | Accent text     | `#6140C4` | `#B9A6FF` | Violet text and labels                                              |
-| Calm            | `#127459` | `#90D7B6` | Calm and protection: privacy, lock, breathing, plans, listening     |
-| On calm         | `#FFFFFF` | `#0E0A14` | Text in the breathing circle                                        |
+| Breath          | `#6A4DCC` | `#C3A8FF` | The breathing flower, on the dark urge screen only                  |
+| Calm            | `#127459` | `#90D7B6` | Calm and protection: privacy, lock, plans, listening                |
 | Moment          | `#945900` | `#FFD479` | Moments and reminders: risk moments, urges, the check-in            |
 | Caution surface | `#FDEBC9` | `#392E1E` | Cards that warn when nothing is erased, with `#533511` or `#FFE7BD` |
 | Danger          | `#A4322D` | `#FFACA6` | Destructive actions and emergency numbers only                      |
@@ -31,11 +31,8 @@ Both themes have the same roles. The app follows the phone's theme, unless one i
 | Danger surface  | `#FCE6DF` | `#422020` | Cards that warn before erasing, with `#842825` or `#FFD2CD`         |
 | Switch off      | `#85828D` | `#74727B` | Track of a switch that is off                                       |
 | Switch knob     | `#FFFFFF` | `#15141A` | Knob of a switch                                                    |
-| Locked          | `#85828D` | `#7E7C85` | Outline of locked emblems only                                      |
-| Locked fill     | `#E8E6E2` | `#2A2933` | Fill of locked emblems, track of the streak ring                    |
-| Emblem light    | `#FFFFFF` | `#FFFFFF` | Lit facet of an emblem, at 25% in light and 30% in dark             |
-| Emblem shade    | `#131216` | `#15141A` | Shaded facet of an emblem, at 22%                                   |
-| Emblem detail   | `#FAF9F6` | `#15141A` | What looks cut out of an emblem                                     |
+| Locked          | `#85828D` | `#7E7C85` | Lines of locked emblems only                                        |
+| Locked fill     | `#E8E6E2` | `#2A2933` | Track of the streak ring, icon of the notification preview          |
 
 Each circle of ranks has its color, for its emblems and its text:
 
@@ -47,7 +44,7 @@ Each circle of ranks has its color, for its emblems and its text:
 | IV     | `#B34318` | `#FFAC86` |
 | V      | `#201739` | `#E7DAFF` |
 
-Every text color reaches 4.5:1 on the backgrounds it is used on, tinted fills included, and the shapes that carry information 3:1: the accent, the circle colors, the outlines of controls, both states of a switch, locked emblems and the details of the others, the ring of a day with a lapse in the calendar, and the rings around the breathing circle and an unlocked rank. The separator color stays under 3:1. It is for lines, for the tracks of bars and for the rings of the week strip, which only say that a day is not clean, as the missing check does. `src/ui/theme.test.ts` checks each pair, in every theme. The mark's violet `#A38BFF` is under 3:1 on the light backgrounds, so the light theme uses darker violets for shapes and for text. The panel is close to the surface, so the chosen segment also has an outline.
+Every text color reaches 4.5:1 on the backgrounds it is used on, tinted fills included, and the shapes that carry information 3:1: the accent, the circle colors, the outlines of controls, both states of a switch, the lines of the emblems, locked or not, the breathing flower and the ring of a day with a lapse in the calendar. The separator color stays under 3:1. It is for lines, for the tracks of bars and for the rings of the week strip, which only say that a day is not clean, as the missing check does. `src/ui/theme.test.ts` checks each pair, in every theme. The mark's violet `#A38BFF` is under 3:1 on the light backgrounds, so the light theme uses darker violets for shapes and for text. The panel is close to the surface, so the chosen segment also has an outline.
 
 ### Color meanings
 
@@ -56,13 +53,13 @@ Color says what something is about, never only decorates it. [Decision 0034](../
 In this document, violet is the accent, green the calm color, gold the moment color, and red the danger color. Their shades differ between the two themes.
 
 - The violet accent is the color of progress (the streak ring, rank progress), clean days and what is chosen. A primary button has its own color: black in the light theme, violet in the dark one. Section labels about the user's own words, such as reasons, use accent text. Those of the check-in are in the text color, since each one names a question.
-- Green is for calm and protection: the lock screen, the breathing guide, plans ("Alors", "La prochaine fois") and listening lines.
+- Green is for calm and protection: the lock screen, plans ("Alors", "La prochaine fois") and listening lines.
 - Gold is for moments and reminders: the labels of risk moments, the evening check-in and the "Si" of a plan.
-- Each circle of ranks has its color: green for I (Éveil), violet for II (Ombre), gold for III (Lumière), orange for IV (Couronne) and, for V (Absolu), a violet close to the text color. The same shade serves shapes and text.
+- Each circle of ranks has its color: green for I (Naissance), violet for II (Passage), gold for III (Mouvement), orange for IV (Horizon) and, for V (Infini), a violet close to the text color. The same shade serves shapes and text.
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
 
-The icon of a help number sits on a disk of its own green at 0.22 opacity. The cards that warn have their own surface and text colors, and no border. The ring of the breathing guide and of an unlocked rank is the color at 0.7 in the light theme and 0.55 in the dark one. The icon of a row is in the text color, without a tile: the section labels carry the colors.
+The icon of a help number sits on a disk of its own green at 0.22 opacity. The cards that warn have their own surface and text colors, and no border. The icon of a row is in the text color, without a tile: the section labels carry the colors.
 
 No gradients. No emojis.
 
@@ -118,14 +115,14 @@ Counters use tabular numbers so digits do not shift as they change.
 | Heading                      | 26    | 600    | -0.035  | Line height 31: sheets, current rank            |
 | Brand lockup                 | 33    | 700    | -0.055  | Line height 40: home header, About              |
 | Brand, stacked               | 58    | 700    | -0.055  | Lock screen                                     |
-| Breathing count              | 52    | 500    |         |                                                 |
+| Breathing count              | 52    | 500    |         | Line height 60                                  |
 | Lapse summary number         | 36    | 500    | -0.04   |                                                 |
 | Stepper value                | 28    | 500    |         |                                                 |
 | Help number                  | 24    | 500    |         |                                                 |
 | Wheel, selected row          | 28    | 500    |         |                                                 |
 | Wheel, other rows            | 19    | 400    |         |                                                 |
 | Reminder time                | 18    | 500    |         | On its chip                                     |
-| Breathing phase              | 20    | 500    |         |                                                 |
+| Breathing phase              | 17    | 400    |         | Line height 22                                  |
 | Plan sentence                | 20    | 600    | -0.028  | Line height 26                                  |
 | Card title                   | 17    | 600    | -0.023  | Notes, the rank line, the groups of ranks       |
 | Rank badge name              | 15    | 600    | -0.01   | Rank cells, notification preview                |
@@ -153,7 +150,7 @@ The spacing between letters is in shares of the size.
 
 ### Titles
 
-A title of several words has one part in Instrument Serif italic, 1.14 times the size of the rest: the words that carry the tone, such as "Laisse passer _la vague._". The translation marks them with `<i>` and `</i>`, and each language chooses its own. A title of one word, the title of a sheet and the name of a rank have none, except the year of a seal, "Âme libre, _an II_". A short italic part stays on one line, and a longer one wraps.
+A title of several words has one part in Instrument Serif italic, 1.14 times the size of the rest: the words that carry the tone, such as "Laisse passer _la vague._". The translation marks them with `<i>` and `</i>`, and each language chooses its own. A title of one word, the title of a sheet and the name of a rank have none, except the year of a seal, "Océan, _an II_". A short italic part stays on one line, and a longer one wraps.
 
 The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. The name of the current rank uses the heading style on its own, and grows with the text size in the same way. What a person writes is never in italic: the title field of a note has the screen title style, in Inter Tight alone.
 
@@ -186,6 +183,18 @@ Heights are minimums everywhere: a control grows with its text.
 ### Scrolling
 
 Scrolling content never stretches at its ends on Android: the over-scroll effect of Android 12 and later is turned off on every scroll view and list. iOS keeps its default bounce. Every scrolling container uses `ScrollView` from `src/ui/scroll-view.tsx`, which sets this once; ESLint rejects `ScrollView`, `FlatList`, `SectionList` and `VirtualizedList` imported from `react-native` elsewhere. The same file holds `SectionList`, for long lists in sections such as the journal. A list needed later gets its own wrapper in that file.
+
+## Line drawings
+
+The emblems of the ranks and the breathing flower are the same drawing, petals made of fine lines: one closed curve with lobes, repeated from the inside out, each time larger and turned a little further. They are computed, never images, in one color without a fill, and always decorative: screen readers skip them ([0067](../decisions/0067-line-drawings.md)).
+
+| Drawing          | Lobes                     | Lines                    | Line width, in points |
+| ---------------- | ------------------------- | ------------------------ | --------------------- |
+| Emblem           | 3, 4, 6, 8, 12, by circle | 6 at 24 points, up to 48 | 0.6 to 1              |
+| Locked emblem    | Those of its circle       | The first and the last   | 1                     |
+| Breathing flower | 8                         | 48                       | 0.87                  |
+
+A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
 
 ## Icons
 
@@ -236,7 +245,7 @@ Full screens shown over the others (emergency, note, lapse, rank unlocked) slide
 
 From top to bottom, with the screen padding of 20:
 
-1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android), the name of the current circle on the right, such as "Cercle de l'Ombre" (row style, in the circle's text color), or "Premier jour" in secondary text before day one. While the content filter is inactive, or on the iPhone while flust cannot confirm it, a chip takes the circle name's place: a 36 point pill on the surface color with a 16 point shield and "Filtre inactif" or "Filtre à vérifier" (tag style), both in the text color, neutral since green is the color of the first circle and red is for destructive actions. It opens the filter screen and reads as a button. Taking the circle name's place keeps the header at 44 points, so home keeps its fit. When large text or a narrow screen leaves too little room beside the lockup, the circle name or the chip goes under it.
+1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android), the name of the current circle on the right, such as "Cercle du Passage" (row style, in the circle's text color), or "Premier jour" in secondary text before day one. While the content filter is inactive, or on the iPhone while flust cannot confirm it, a chip takes the circle name's place: a 36 point pill on the surface color with a 16 point shield and "Filtre inactif" or "Filtre à vérifier" (tag style), both in the text color, neutral since green is the color of the first circle and red is for destructive actions. It opens the filter screen and reads as a button. Taking the circle name's place keeps the header at 44 points, so home keeps its fit. When large text or a narrow screen leaves too little room beside the lockup, the circle name or the chip goes under it.
 2. One block, without a card, centered vertically in the free space between the header and the check-in line, with at least 8 points above and below it and 24 between its parts: the streak ring, the rank line, then the daily quote. The free space goes above and below the block, never between its parts.
 3. Pinned at the bottom, above the tab bar and outside the scrolling content: the check-in line, the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
 
@@ -258,14 +267,14 @@ For six hours after a lapse is logged, one supportive line in secondary text sit
 
 One centered line under the ring: the 24 point rank emblem, the rank name (card title, text color) and a secondary line in secondary body text (16/400), 12 points apart. With large text the parts wrap under each other, still centered. It opens the ranks tab.
 
-| Moment             | Name                                   | Secondary line            | Ring                                  |
-| ------------------ | -------------------------------------- | ------------------------- | ------------------------------------- |
-| Before day one     | Premier rang                           | "Novice dans 16 h 20"     | Current streak toward 24 hours        |
-| With a next rank   | Current rank                           | "Mage blanc dans 2 jours" | Total clean days toward its threshold |
-| At Free soul       | Âme libre                              | "An II dans 120 jours"    | Days of the current year              |
-| With a yearly seal | "Âme libre, an II", then the seal mark | "An III dans 120 jours"   | Days of the current year              |
+| Moment             | Name                               | Secondary line          | Ring                                  |
+| ------------------ | ---------------------------------- | ----------------------- | ------------------------------------- |
+| Before day one     | Premier rang                       | "Source dans 16 h 20"   | Current streak toward 24 hours        |
+| With a next rank   | Current rank                       | "Écume dans 2 jours"    | Total clean days toward its threshold |
+| At Ocean           | Océan                              | "An II dans 120 jours"  | Days of the current year              |
+| With a yearly seal | "Océan, an II", then the seal mark | "An III dans 120 jours" | Days of the current year              |
 
-Before day one, the emblem is the first rank's, locked. Screen readers read the line as one button, such as "Sorcier, Mage blanc dans 2 jours", or "Âme libre, an 2, An 3 dans 120 jours": the year is spoken as a number.
+Before day one, the emblem is the first rank's, locked. Screen readers read the line as one button, such as "Rivage, Écume dans 2 jours", or "Océan, an 2, An 3 dans 120 jours": the year is spoken as a number.
 
 ### Daily quote
 
@@ -276,11 +285,11 @@ One discreet centered line under the rank line, two at most (16/400, line height
 From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
 
 1. The "Rangs" screen title.
-2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (marker), the rank name (heading) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Sorcier à 45"). Before day one it shows "Premier rang" and the time left to Novice, with the emblem locked. From Free soul on, the card counts toward the next yearly seal: "An II dans 120 jours", a bar of the days of the current year, and "An II à 730" on the right. With a seal, the name reads "Âme libre, an II", followed by the seal mark.
+2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (marker), the rank name (heading) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Rivage à 45"). Before day one it shows "Premier rang" and the time left to Source, with the emblem locked. From Ocean on, the card counts toward the next yearly seal: "An II dans 120 jours", a bar of the days of the current year, and "An II à 730" on the right. With a seal, the name reads "Océan, an II", followed by the seal mark.
 3. The week strip.
 4. One row between two lines, "Voir mes statistiques" with a chart icon and a chevron, which opens the statistics screen.
 5. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
-6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both in the card title style, with no separator between them: "II Ombre". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/600) and the threshold (body, secondary text). Once the first yearly seal is reached, the Free soul cell has the seal mark after its name.
+6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both in the card title style, with no separator between them: "II Passage". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/600) and the threshold (body, secondary text). Once the first yearly seal is reached, the Ocean cell has the seal mark after its name.
 
 | Rank         | Emblem           | Name                 | Outline                    |
 | ------------ | ---------------- | -------------------- | -------------------------- |
@@ -289,7 +298,7 @@ From top to bottom, in a scrolling screen with the screen padding of 20 and 24 p
 | Next         | Locked           | Its name, secondary  | None                       |
 | Other locked | Locked           | "???", muted color   | None                       |
 
-Emblems are filled shapes in their circle's color, with a light facet at the top left and a dark one at the bottom right. Locked emblems are filled in the locked fill color and outlined in the locked color. See [ranks](../product/ranks.md) for the shapes. Screen readers read the circle as a number ("cercle 2"), since they spell out Roman numerals.
+Emblems are drawn as [petals](#line-drawings). See [ranks](../product/ranks.md#emblems) for what each one looks like. Screen readers read the circle as a number ("cercle 2"), since they spell out Roman numerals.
 
 ### Week strip
 
@@ -304,7 +313,7 @@ The last 7 local days, today on the right. Each day is a 28 point circle with it
 
 A day with a lapse keeps a neutral ring like the days before the start: the strip never uses red or crosses, and only clean days stand out. Today turns to the separator ring once a lapse is logged. Days change at local midnight. Screen readers read the strip as one summary, such as "6 jours propres sur les 7 derniers".
 
-Each grid cell is read as one label: name or "Rang verrouillé", circle, state and threshold, such as "Sorcier, cercle 2, rang actuel, 45 jours".
+Each grid cell is read as one label: name or "Rang verrouillé", circle, state and threshold, such as "Rivage, cercle 2, rang actuel, 45 jours".
 
 ## Statistics
 
@@ -332,23 +341,23 @@ Screen readers read each day as one label, "12 novembre, jour propre", "13 novem
 
 ## Rank unlock screen
 
-A full screen, without the tab bar. Centered in the free space: a 196 point ring in the circle's color at low opacity, eight small sparks around it in the circle's color, green and violet, with the 120 point emblem inside. Under them: "Nouveau rang" (marker, in the circle's text color), the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Apprenti, Initié". At the bottom, the "Continuer" primary button and the "Voir mes rangs" text button.
+A full screen, without the tab bar. Centered in the free space, from top to bottom: "Nouveau rang" (marker, in the circle's text color), the emblem, 302 points wide at most, less on a screen under 342 points wide or 839 points tall, the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Ruisseau, Rivière". At the bottom, the "Continuer" primary button and the "Voir mes rangs" text button.
 
-The screen reveals itself in about 900 milliseconds: the ring fades in, then the emblem fades in while growing from 85 to 100 percent, then the text rises 8 points into place. With reduce motion on, everything shows at once. Screen readers announce "Nouveau rang, Mage blanc, cercle 3, Lumière" when the screen opens.
+The screen reveals itself in about 900 milliseconds: the emblem fades in while growing from 85 to 100 percent, then the text rises 8 points into place. With reduce motion on, everything shows at once. Screen readers announce "Nouveau rang, Écume, cercle 3, Mouvement" when the screen opens.
 
 ### Yearly seal
 
-The seal mark is a small round seal, 16 points beside a name of 15 to 17 points and 24 beside the 28 point name: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is unlike the twelve point sun of the Free soul emblem. It is drawn for flust and hidden from screen readers, since the name already says the year.
+The seal mark is a small round seal, 16 points beside a name of 15 to 17 points and 24 beside the 28 point name: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is drawn for flust and hidden from screen readers, since the name already says the year.
 
-When a seal is reached, home shows a lighter version of the rank unlock screen: the same ring, without the sparks, the 120 point Free soul emblem with a 32 point seal mark at its bottom right, "Nouveau sceau" (marker), "Âme libre, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The same buttons, and the same reveal without the sparks. Screen readers announce "Nouveau sceau, Âme libre, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Âme libre, an II".
+When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (marker), the Ocean emblem with a 32 point seal mark in the free space at its center, "Océan, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The buttons and the reveal are the same. Screen readers announce "Nouveau sceau, Océan, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Océan, an II".
 
 ## Emergency screen
 
-A full screen without the tab bar, in a scrolling column with 24 points between blocks:
+A full screen without the tab bar, dark in both themes, with the system bars of the dark theme. What opens over it, such as a note, the help screen or the lock, has the theme of the app. A scrolling column with 24 points between blocks:
 
 1. A header row: the close button on the left, the countdown on the right (a tag with a timer). It shows whole minutes, rounded up, from "20 min" down to "0 min". Screen readers read it in words, such as "Encore 19 minutes".
 2. "Laisse passer la vague." (screen title) and "Une envie retombe souvent en 15 à 30 minutes." (16/400, line height 24, secondary text). Once the countdown reaches zero, "La vague est passée ?" (row style) appears under it and is announced once.
-3. The breathing guide: a 170 point green circle with the phase name (20/500) and the seconds left in the phase (52/500) in the on-calm color, inside a 220 point ring of green at low opacity. The ring grows on the inhale, stays on the hold and shrinks on the exhale, from just around the circle to its full size; the circle and its text keep their size and do not scale. The rhythm is written under it in secondary body text. With reduce motion on, the ring keeps its size and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
+3. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most. It opens on the inhale, stays open on the hold and closes on the exhale, down to 79 percent of its size and turned back by 9 degrees. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. The rhythm is written under it in secondary body text. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
 4. The plan card, on the accent surface with radius 22: "Ton plan", or "Tes plans" with several (marker, green), then one sentence per plan (20/600, text color).
 5. "Tes raisons" (section label, accent text), then one pill per reason (surface color, body text).
 6. Two rows: "Écrire" with a pen, which opens a new note over the screen, and "Idées noires ? Parler à quelqu'un" with a heart and two hands, for dark thoughts rather than urges, which opens the help screen over the emergency screen, which keeps running underneath.
@@ -361,7 +370,7 @@ The plan card and the reasons only show when they have content.
 A full screen without the tab bar. A header row holds the back button on the left and the "Passer" text button on the right. Below it, scrolling:
 
 1. "Un écart, pas un retour à zéro." (screen title).
-2. Two cards side by side (radius 22): the total clean days kept, its number in green, and the streak that just ended, in text color, each a 36/500 number over a secondary caption. A streak shorter than a day shows hours and minutes, such as "3 h 05". Under them, a card on the accent surface with the 44 point emblem of the rank kept and "Ton rang reste Sorcier." (card title). Never the record streak.
+2. Two cards side by side (radius 22): the total clean days kept, its number in green, and the streak that just ended, in text color, each a 36/500 number over a secondary caption. A streak shorter than a day shows hours and minutes, such as "3 h 05". Under them, a card on the accent surface with the 44 point emblem of the rank kept and "Ton rang reste Rivage." (card title). Never the record streak.
 3. "Ce qui s'est passé" (section label, accent text): the "Où" row and its value, "Quand" (a "Maintenant / Plus tôt" segmented control, then the start step's calendar and time steppers for an earlier time), then "Contexte" (section label, gold) over the chips of the risk moments.
 4. "La prochaine fois" (section label, green): the plan editor of the onboarding, prefilled with the current plan.
 
