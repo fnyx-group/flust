@@ -1,26 +1,32 @@
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import type { FilterWarning } from '@/domain/filter-state';
+import { filterView, filterWarning } from '@/domain/filter-state';
+import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { FilterIcon } from '@/ui/icons';
 import { TagButton } from '@/ui/tag';
 
 const LABELS = {
+  on: 'home.filterOn',
   inactive: 'home.filterInactive',
   unconfirmed: 'home.filterUnconfirmed',
-} as const satisfies Record<FilterWarning, string>;
+} as const;
 
-// Takes the place of the circle name in the home header while the filter is inactive or flust
-// cannot confirm it, so home keeps its height and its fit on a 667 point phone. Neutral: no circle
-// color, no red.
-export function FilterChip({ warning }: { warning: FilterWarning }) {
+// At the end of the home header. It says that the filter is on only when the filter screen says so
+// too, and shows a wanted filter that does not protect, or that flust cannot confirm. In every
+// other case, such as a filter that is off or still being checked, home says nothing of it.
+export function FilterChip() {
   const router = useRouter();
   const { t } = useTranslation();
+  const view = filterView(useFilterStatus().status);
+  const state = view.state === 'on' ? view.state : filterWarning(view);
+  if (state === null) return null;
   return (
     <TagButton
       icon={FilterIcon}
-      label={t(LABELS[warning])}
-      accessibilityHint={t('home.filterInactiveHint')}
+      label={t(LABELS[state])}
+      accent={state === 'on'}
+      accessibilityHint={t('home.filterHint')}
       onPress={() => router.push('/filter')}
     />
   );

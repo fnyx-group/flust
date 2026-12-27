@@ -27,6 +27,13 @@ The names of the ranks changed with their drawings: water replaces magic. This t
 
 The urge screen is dark in both themes. `NightScreen` gives it a nested theme and asks the root of the app for the system bars of the dark theme for as long as it is in view: the lock and a screen opened over it have the theme of the app. The route also has the dark background, for the time it takes to slide in.
 
+### The wave of home
+
+- Its shape is the one of the still mock-up, at one moment of its movement. Only the number of lines changes, from 20 to 50 over the first six ranks, which are never lost. Its height depends on the screen, the text size and the texts of home, never on a lapse: the supportive line that follows one takes the place of the quote, and the content scrolls by what the undo line takes. A wave that got lower or thinner at that moment would look like a loss. It is a texture and says nothing by itself: a ring that fills had to be explained at each rank, and a wave that would rise or calm down would claim something about the person.
+- It is drawn wider than the screen, so that it can slide by 12 points without showing its ends. The native driver slides it and changes its height by a tenth, over 7 seconds from one side to the other.
+- It moves for 35 seconds when home comes into view, then rests. Home is the screen that stays open, and a movement without an end would keep the phone drawing for a decoration.
+- It stops when home is not in view, when the app is locked or in the background, and never moves with Reduce Motion on.
+
 ## Rejected options
 
 - Drawing every line again on each frame, as the mock-ups do, by changing the path from JavaScript or with animated props of `react-native-svg`: a flower has 48 lines and 2,352 points, and Android would fill a new image each time.
@@ -38,4 +45,5 @@ The urge screen is dark in both themes. `NightScreen` gives it a nested theme an
 
 - Building the path of the flower takes about 0.4 ms in Node on a computer, and the largest emblem 0.5 ms. The path of the flower is 21 kB of text and the one of a 48 point emblem 2 to 8 kB.
 - The image of the flower takes about 3.5 MB at three pixels per point, while the screen is open.
+- The path of the wave has at most 300 points and 2.7 kB of text, built in about 0.03 ms. Its image takes about 2.4 MB at three pixels per point.
 - The cost on a phone has not been measured yet. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps.

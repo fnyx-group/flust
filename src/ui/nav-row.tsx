@@ -13,6 +13,8 @@ type NavRowProps = {
   // A row that leaves the app is a link, and shows an arrow out instead of a chevron.
   accessibilityRole?: 'button' | 'link';
   icon?: Icon;
+  // A drawing in the place of the icon.
+  mark?: ReactNode;
   // A row that deletes something reads in the danger color.
   destructive?: boolean;
   onPress: () => void;
@@ -26,6 +28,7 @@ export function NavRow({
   accessibilityHint,
   accessibilityRole = 'button',
   icon: RowIcon,
+  mark,
   destructive = false,
   onPress,
   ...content
@@ -46,6 +49,7 @@ export function NavRow({
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
       {RowIcon !== undefined && <RowIcon color={destructive ? colors.danger : colors.text} />}
+      {mark}
       <View style={styles.content}>
         {content.label === undefined ? (
           content.children

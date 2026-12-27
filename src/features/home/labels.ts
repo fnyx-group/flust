@@ -12,24 +12,27 @@ function twoDigits(value: number): string {
 export type CounterParts = {
   readonly number: string;
   readonly unit: string;
-  // The minutes after the hours, on a quieter line, or null.
-  readonly rest: string | null;
+  // On a quieter line: the minutes after the hours, or that the days have no lapse between them.
+  readonly under: string;
 };
 
-// The counter as it is drawn in its ring: "7", "heures", "et 40 min". The width test measures the
-// number.
+// The counter as it is drawn: "7", "heures", then "et 40 min" or "sans interruption". Just
+// after a lapse it says "et 0 min": nothing has gone on yet.
 export function counterParts(t: TFunction, display: StreakDisplay): CounterParts {
   if (display.unit === 'days') {
     return {
       number: String(display.days),
       unit: t('home.streak.dayUnit', { count: display.days }),
-      rest: null,
+      under: t('home.streak.noBreak'),
     };
   }
   return {
     number: String(display.hours),
     unit: t('home.streak.hourUnit', { count: display.hours }),
-    rest: display.minutes === 0 ? null : t('home.streak.minutesRest', { count: display.minutes }),
+    under:
+      display.minutes === 0 && display.hours > 0
+        ? t('home.streak.noBreak')
+        : t('home.streak.minutesRest', { count: display.minutes }),
   };
 }
 
@@ -38,62 +41,79 @@ export function spokenCounter(t: TFunction, display: StreakDisplay): string {
   return t('home.streak.spoken', { value: spokenStreak(t, display) });
 }
 
-export type RankLineText = {
-  readonly rank: Rank;
-  readonly unlocked: boolean;
+export type FirstRankText = {
   readonly name: string;
-  // Whether the seal mark follows the name.
-  readonly sealed: boolean;
   readonly detail: string;
-  // The line is a single button, so its one label says everything on it, in full words.
+  // In full words.
   readonly spokenLabel: string;
 };
 
-// Before day one the line shows the first rank, locked, and the time left to it.
-export function rankLineText(t: TFunction, standing: RankStanding): RankLineText {
-  if (standing.status === 'pending') {
-    const left = remainingParts(standing.msLeft);
-    const firstName = rankName(t, standing.first);
-    const name = t('home.rank.first');
-    const detail = t('home.rank.firstIn', {
+// Before day one, home and the ranks tab show the first rank, locked, and the time left to it.
+export function firstRankText(
+  t: TFunction,
+  { first, msLeft }: Extract<RankStanding, { status: 'pending' }>,
+): FirstRankText {
+  const left = remainingParts(msLeft);
+  const firstName = rankName(t, first);
+  const name = t('home.rank.first');
+  const spokenDetail = t('home.rank.firstIn', {
+    name: firstName,
+    time: spokenHoursMinutes(t, left),
+  });
+  return {
+    name,
+    detail: t('home.rank.firstIn', {
       name: firstName,
       time: t('home.rank.shortTime', { hours: left.hours, minutes: twoDigits(left.minutes) }),
-    });
-    const spokenDetail = t('home.rank.firstIn', {
-      name: firstName,
-      time: spokenHoursMinutes(t, left),
-    });
+    }),
+    spokenLabel: t('home.rank.spoken', { name, detail: spokenDetail }),
+  };
+}
+
+export type HomeRankText = FirstRankText & {
+  readonly rank: Rank;
+  readonly unlocked: boolean;
+  // Whether the seal mark follows the name.
+  readonly sealed: boolean;
+  // "Cercle du Passage", or "Premier jour" before the first rank.
+  readonly circle: string;
+};
+
+// The row of the rank on home: the rank, its circle, and the total clean days out of those of the
+// next rank or seal. The row is a single button, so its one label says everything on it.
+export function homeRankText(t: TFunction, standing: RankStanding): HomeRankText {
+  if (standing.status === 'pending') {
+    const text = firstRankText(t, standing);
     return {
+      ...text,
       rank: standing.first,
       unlocked: false,
-      name,
       sealed: false,
-      detail,
-      spokenLabel: t('home.rank.spoken', { name, detail: spokenDetail }),
+      circle: t('home.firstDay'),
     };
   }
   const title = rankTitle(t, standing.current, standing.seal?.year ?? null);
   const target = nextTarget(t, standing);
-  const detail = t('home.rank.nextIn', { name: target.name, count: target.daysLeft });
-  const spokenDetail = t('home.rank.nextIn', { name: target.spoken, count: target.daysLeft });
+  const circle = t(`ranks.circleNames.${standing.current.circle}`);
+  const detailOf = (name: string) =>
+    t('home.rank.progress', {
+      count: standing.totalCleanDays,
+      threshold: target.threshold,
+      name,
+    });
   return {
     rank: standing.current,
     unlocked: true,
     name: title.name,
     sealed: title.sealed,
-    detail,
-    spokenLabel: t('home.rank.spoken', { name: title.spoken, detail: spokenDetail }),
+    circle,
+    detail: detailOf(target.name),
+    spokenLabel: t('ranks.screen.spoken', {
+      name: title.spoken,
+      circle,
+      detail: detailOf(target.spoken),
+    }),
   };
-}
-
-// The circle in the home header, "Cercle du Passage", or "Premier jour" before the first rank.
-export function headerCircle(
-  t: TFunction,
-  standing: RankStanding,
-): { readonly text: string; readonly circle: Rank['circle'] | null } {
-  if (standing.status === 'pending') return { text: t('home.firstDay'), circle: null };
-  const { circle } = standing.current;
-  return { text: t(`ranks.circleNames.${circle}`), circle };
 }
 
 // "Quote of the day, text, Seneca".

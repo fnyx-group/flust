@@ -1,10 +1,7 @@
 import type { TextStyle } from 'react-native';
 
-import type { CounterSize } from '@/domain/streak';
-import { scaledType } from '@/ui/scaled-type';
-
-// A color laid at an opacity over what is under it, such as the round mark of a help
-// number. The opacity comes from the theme (markTint).
+// A color laid at an opacity over what is under it, such as the round mark of a help number.
+// The opacity comes from the theme (markTint).
 export function tint(color: string, alpha: number): string {
   const [r, g, b] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
@@ -31,14 +28,8 @@ function tracking(fontSize: number, share: number): number {
 // of the titles, the brand, the streak and the lapse summary are tightly spaced: scaledType makes
 // them follow the system text size (src/ui/scaled-type.ts).
 export const typography = {
-  // The size and the letter spacing come from streakNumberType.
+  // Its size follows the screen, and its unit is beside it: see src/features/home/counter-type.ts.
   streakNumber: { fontFamily: fonts.medium, fontVariant: ['tabular-nums'] },
-  streakUnit: {
-    fontFamily: fonts.accent,
-    fontSize: 40,
-    lineHeight: 44,
-    letterSpacing: tracking(40, -0.025),
-  },
   streakRest: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
   welcomeTitle: {
     fontFamily: fonts.medium,
@@ -199,44 +190,8 @@ export const accentType = { fontFamily: fonts.accent, scale: 1.14, tracking: -0.
 // for this much at the top. test/title-fit.test.ts measures the four sides on the bundled fonts.
 export const accentRoom = { top: 0.12, bottom: 0.04, left: 0.13, right: 0.18 } as const;
 
-// The number inside the streak ring, by its digits: 2 or fewer (hours always), 3, then 4 or more.
-// Each keeps the widest number of its group inside the ring (home/labels.test.ts measures it).
-const counterFontSizes: Record<CounterSize, number> = {
-  large: 121,
-  medium: 112,
-  small: 86,
-};
-
-const STREAK_NUMBER_TRACKING = -0.048;
-
 // The boards are drawn for a screen 390 points wide.
-const BOARD_WIDTH = 390;
-
-// The largest the ring gets: the boards' size on a screen as wide as the boards or wider, smaller
-// in proportion on a narrower one. The home screen may shrink it further to fit the height.
-export function streakRingSize(windowWidth: number): number {
-  return Math.round(sizes.streakRing * Math.min(1, windowWidth / BOARD_WIDTH));
-}
-
-// The number shrinks with the ring, so it fits the ring at every size.
-export function counterFontSize(ring: number, counter: CounterSize): number {
-  return Math.round((counterFontSizes[counter] * ring) / sizes.streakRing);
-}
-
-// The unit under the number shrinks with the ring too, and leaves its width to the number.
-export function streakUnitType(ring: number) {
-  return scaledType(typography.streakUnit, ring / sizes.streakRing);
-}
-
-export function streakNumberType(ring: number, counter: CounterSize) {
-  const fontSize = counterFontSize(ring, counter);
-  return {
-    ...typography.streakNumber,
-    fontSize,
-    lineHeight: fontSize,
-    letterSpacing: tracking(fontSize, STREAK_NUMBER_TRACKING),
-  };
-}
+export const boardWidth = 390;
 
 export const spacing = {
   screen: 20,
@@ -281,8 +236,6 @@ const TITLE_CAP = 4 / 3;
 // place has a fixed size. Screen readers read each of them in full. See
 // docs/decisions/0032-accessibility-pass.md.
 export const maxFontScale = {
-  // Inside the fixed size streak ring, and already the largest text on screen.
-  streakCounter: 1,
   // Above the content, where most titles stay while it scrolls: 56 points for a screen title, twice
   // the size of the text of a button. A title also stops where its longest word fills the line.
   title: TITLE_CAP,
@@ -394,6 +347,9 @@ export const sizes = {
   // The bars of the statistics.
   countBarHeight: 8,
   callButton: 40,
-  streakRing: 280,
-  streakRingStroke: 14,
+  // The wave of the home screen, on a screen as wide as the boards.
+  wave: 155,
+  // The line over the active tab.
+  tabLineWidth: 30,
+  tabLineHeight: 3,
 } as const;

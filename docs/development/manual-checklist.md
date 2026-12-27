@@ -251,7 +251,7 @@ Tests measure the fonts, but not how each platform draws them ([0065](../decisio
 
 1. Titles with an italic part, such as the urge screen, a lapse, "À propos", a new plan and the welcome screen: no letter is cut at the left, at the right, under "p", "g" or "j", or above "À" and "É". The space between two lines looks even on iOS, with a roman line over an italic one.
 2. TalkBack and VoiceOver read a title as one sentence, and a marker, such as the label of the plan on the urge screen or "Nouveau rang", as words rather than letter by letter.
-3. Home with 9, 99, 100 and 1000 days: the number and its unit stay inside the ring, and the "j" of "jours" is whole.
+3. Home with 9, 99, 100 and 1000 days, and at 23 hours: the number and its unit stay on one line, and the "j" and the last "s" of "jours" are whole.
 4. The French language, at a text scale of 2.0 on a 360 point screen: no title breaks inside a word.
 
 ### Icons and controls
@@ -391,7 +391,7 @@ With the development build, on the emulator or a phone, with a reminder on and t
 
 With the development build, on the emulator, a reminder for ranks on, and the date set by hand ([0061](../decisions/0061-yearly-seals.md)):
 
-1. Onboarding with a start 740 days back: one unlock screen, "Nouveau rang", "Océan, an II". Continue: home reads "Océan, an II", the seal mark after it, and "An III dans 355 jours". No second screen follows.
+1. Onboarding with a start 740 days back: one unlock screen, "Nouveau rang", "Océan, an II". Continue: home reads "Océan, an II", the seal mark after it, and "740 jours cumulés sur 1095, puis An III". No second screen follows.
 2. Ranks: the card shows the name with its mark, a bar of the current year, "An III à 1095", and the Ocean cell has the mark.
 3. Move the date forward a year: home opens "Nouveau sceau", "Océan, an III", "1105 jours propres. Une année de plus.", with the mark at the center of the emblem. Back on home, it does not show again, nor after closing and opening the app.
 4. Log a lapse backdated a few hours, then move the date a year on: no "Nouveau sceau" for six hours after the lapse was logged, then once.
@@ -446,7 +446,8 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is.
 4. Remove animations on: the flower stays open and still, and the text goes on.
 5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, with dark icons. Back home, the icons are dark.
-6. Ranks: at 36 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
+6. Home: the wave reaches both edges of the screen, slides and swells without a jump, never shows its ends, and rests after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it starts again. With Remove animations on, it never moves.
+7. Ranks: at 36 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
 
 ## iOS
 

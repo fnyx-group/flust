@@ -2,7 +2,6 @@ import * as fc from 'fast-check';
 
 import { addLapse, removeLapse, type Journey } from '@/domain/journey';
 import {
-  counterSize,
   currentStreakMs,
   longestStreakMs,
   remainingParts,
@@ -300,21 +299,6 @@ describe('properties', () => {
         );
       }),
     );
-  });
-});
-
-describe('counterSize', () => {
-  it.each([
-    [{ unit: 'days', days: 1 }, 'large'],
-    [{ unit: 'days', days: 99 }, 'large'],
-    [{ unit: 'days', days: 100 }, 'medium'],
-    [{ unit: 'days', days: 999 }, 'medium'],
-    [{ unit: 'days', days: 1000 }, 'small'],
-    [{ unit: 'days', days: 12_000 }, 'small'],
-    [{ unit: 'hours', hours: 0, minutes: 0 }, 'large'],
-    [{ unit: 'hours', hours: 23, minutes: 59 }, 'large'],
-  ] as const)('sizes %o as %s', (display, size) => {
-    expect(counterSize(display)).toBe(size);
   });
 });
 

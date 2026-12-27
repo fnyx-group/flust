@@ -1,5 +1,6 @@
 import {
   formatDateTime,
+  formatDay,
   formatFullDate,
   formatHour,
   formatMinute,
@@ -13,6 +14,12 @@ describe('picker formats', () => {
     expect(formatFullDate('en', { year: 2026, month: 3, day: 29 })).toContain('29');
     expect(formatFullDate('en', { year: 2026, month: 3, day: 29 })).toContain('Sunday');
     expect(formatFullDate('fr', { year: 2026, month: 1, day: 1 })).toContain('jeudi');
+  });
+
+  it('name a day alone with a capital, from its local day number', () => {
+    const day = Date.UTC(2026, 11, 18) / 86_400_000;
+    expect(formatDay('fr', day)).toBe('Vendredi 18 décembre');
+    expect(formatDay('en', day)).toBe('Friday, December 18');
   });
 
   it('follow the 12 or 24 hour setting', () => {

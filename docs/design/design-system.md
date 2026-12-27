@@ -22,6 +22,7 @@ Both themes have the same roles. The app follows the phone's theme, unless one i
 | Accent          | `#7452DF` | `#A38BFF` | Violet shapes: progress, clean days, choices, switches              |
 | On accent       | `#FFFFFF` | `#0E0A14` | Text and icons on the accent                                        |
 | Accent text     | `#6140C4` | `#B9A6FF` | Violet text and labels                                              |
+| Wave            | `#7451EF` | `#B59BFF` | The lines of the wave on home                                       |
 | Breath          | `#6A4DCC` | `#C3A8FF` | The breathing flower, on the dark urge screen only                  |
 | Calm            | `#127459` | `#90D7B6` | Calm and protection: privacy, lock, plans, listening                |
 | Moment          | `#945900` | `#FFD479` | Moments and reminders: risk moments, urges, the check-in            |
@@ -32,7 +33,7 @@ Both themes have the same roles. The app follows the phone's theme, unless one i
 | Switch off      | `#85828D` | `#74727B` | Track of a switch that is off                                       |
 | Switch knob     | `#FFFFFF` | `#15141A` | Knob of a switch                                                    |
 | Locked          | `#85828D` | `#7E7C85` | Lines of locked emblems only                                        |
-| Locked fill     | `#E8E6E2` | `#2A2933` | Track of the streak ring, icon of the notification preview          |
+| Locked fill     | `#E8E6E2` | `#2A2933` | Background of the notification preview                              |
 
 Each circle of ranks has its color, for its emblems and its text:
 
@@ -52,7 +53,7 @@ Color says what something is about, never only decorates it. [Decision 0034](../
 
 In this document, violet is the accent, green the calm color, gold the moment color, and red the danger color. Their shades differ between the two themes.
 
-- The violet accent is the color of progress (the streak ring, rank progress), clean days and what is chosen. A primary button has its own color: black in the light theme, violet in the dark one. Section labels about the user's own words, such as reasons, use accent text. Those of the check-in are in the text color, since each one names a question.
+- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels about the user's own words, such as reasons, use accent text. Those of the check-in are in the text color, since each one names a question.
 - Green is for calm and protection: the lock screen, plans ("Alors", "La prochaine fois") and listening lines.
 - Gold is for moments and reminders: the labels of risk moments, the evening check-in and the "Si" of a plan.
 - Each circle of ranks has its color: green for I (Naissance), violet for II (Passage), gold for III (Mouvement), orange for IV (Horizon) and, for V (Infini), a violet close to the text color. The same shade serves shapes and text.
@@ -101,50 +102,48 @@ Three typefaces, bundled with the app ([0065](../decisions/0065-ondes-typography
 
 Counters use tabular numbers so digits do not shift as they change.
 
-| Style                        | Size  | Weight | Spacing | Notes                                           |
-| ---------------------------- | ----- | ------ | ------- | ----------------------------------------------- |
-| Streak number, 1 or 2 digits | 121   | 500    | -0.048  | Days and hours, in a 280 point ring             |
-| Streak number, 3 digits      | 112   | 500    | -0.048  |                                                 |
-| Streak number, 4 digits      | 86    | 500    | -0.048  |                                                 |
-| Streak unit                  | 40    | Italic | -0.025  | Line height 44, secondary text color            |
-| Streak minutes               | 16    | 400    |         | Line height 22, muted color                     |
-| Welcome title                | 57    | 500    | -0.04   | Line height 68                                  |
-| Unlocked rank name           | 50    | 500    | -0.04   | Line height 60                                  |
-| Screen title                 | 42    | 500    | -0.04   | Line height 50, also the title of a note        |
-| Empty title                  | 34    | 600    | -0.035  | Line height 41: the title of an empty list      |
-| Heading                      | 26    | 600    | -0.035  | Line height 31: sheets, current rank            |
-| Brand lockup                 | 33    | 700    | -0.055  | Line height 40: home header, About              |
-| Brand, stacked               | 58    | 700    | -0.055  | Lock screen                                     |
-| Breathing count              | 52    | 500    |         | Line height 60                                  |
-| Lapse summary number         | 36    | 500    | -0.04   |                                                 |
-| Stepper value                | 28    | 500    |         |                                                 |
-| Help number                  | 24    | 500    |         |                                                 |
-| Wheel, selected row          | 28    | 500    |         |                                                 |
-| Wheel, other rows            | 19    | 400    |         |                                                 |
-| Reminder time                | 18    | 500    |         | On its chip                                     |
-| Breathing phase              | 17    | 400    |         | Line height 22                                  |
-| Plan sentence                | 20    | 600    | -0.028  | Line height 26                                  |
-| Card title                   | 17    | 600    | -0.023  | Notes, the rank line, the groups of ranks       |
-| Rank badge name              | 15    | 600    | -0.01   | Rank cells, notification preview                |
-| Row                          | 16    | 500    | -0.01   |                                                 |
-| Button                       | 17    | 600    | -0.015  | Filled and outlined buttons                     |
-| Text button                  | 15    | 500    | -0.01   | 600 for the compact button                      |
-| Chip                         | 15    | 500    | -0.01   |                                                 |
-| Segment                      | 14    | 500    | -0.01   | 600 when chosen                                 |
-| Detail                       | 14    | 400    | -0.01   | Line height 20: subtitle and value of a row     |
-| Hint                         | 14    | 400    | -0.012  | Line height 20: calm hint card                  |
-| Warning                      | 15    | 600    | -0.012  | Line height 21: hint card that warns            |
-| Tag                          | 13    | 500    | -0.012  | The countdown, the filter on home, the language |
-| Day of a note                | 38    | Italic |         | Line height 42, in the list of the journal      |
-| Text of a note               | 19    | 400    | -0.01   | Line height 30, on the note screen              |
-| Body                         | 15-16 | 400    | -0.01   |                                                 |
-| Section label                | 15    | 600    | -0.01   | Secondary text, or the color of its section     |
-| Calendar day                 | 15    | 400    |         | 600 on a fill, in 44 by 44 cells                |
-| Quote author                 | 14    | 400    |         | Line height 20, muted color                     |
-| Label                        | 13    | 600    |         | Secondary text color, also the weekday initials |
-| Caption                      | 13    | 400    |         |                                                 |
-| Marker                       | 12    | 500    | +0.085  | IBM Plex Mono, uppercase                        |
-| Tab label                    | 11.5  | 500    |         |                                                 |
+| Style                | Size      | Weight | Spacing | Notes                                           |
+| -------------------- | --------- | ------ | ------- | ----------------------------------------------- |
+| Streak number        | up to 121 | 500    | -0.048  | Line height of its size: see below              |
+| Streak unit          | up to 56  | Italic | -0.025  | Beside the number, in its color                 |
+| Under the streak     | 16        | 400    |         | Line height 22, secondary text                  |
+| Welcome title        | 57        | 500    | -0.04   | Line height 68                                  |
+| Unlocked rank name   | 50        | 500    | -0.04   | Line height 60                                  |
+| Screen title         | 42        | 500    | -0.04   | Line height 50, also the title of a note        |
+| Empty title          | 34        | 600    | -0.035  | Line height 41: the title of an empty list      |
+| Heading              | 26        | 600    | -0.035  | Line height 31: sheets, current rank            |
+| Brand lockup         | 33        | 700    | -0.055  | Line height 40: home header, About              |
+| Brand, stacked       | 58        | 700    | -0.055  | Lock screen                                     |
+| Breathing count      | 52        | 500    |         | Line height 60                                  |
+| Lapse summary number | 36        | 500    | -0.04   |                                                 |
+| Stepper value        | 28        | 500    |         |                                                 |
+| Help number          | 24        | 500    |         |                                                 |
+| Wheel, selected row  | 28        | 500    |         |                                                 |
+| Wheel, other rows    | 19        | 400    |         |                                                 |
+| Reminder time        | 18        | 500    |         | On its chip                                     |
+| Breathing phase      | 17        | 400    |         | Line height 22                                  |
+| Plan sentence        | 20        | 600    | -0.028  | Line height 26                                  |
+| Card title           | 17        | 600    | -0.023  | Notes, the groups of ranks                      |
+| Rank badge name      | 15        | 600    | -0.01   | Rank cells, notification preview                |
+| Row                  | 16        | 500    | -0.01   |                                                 |
+| Button               | 17        | 600    | -0.015  | Filled and outlined buttons                     |
+| Text button          | 15        | 500    | -0.01   | 600 for the compact button                      |
+| Chip                 | 15        | 500    | -0.01   |                                                 |
+| Segment              | 14        | 500    | -0.01   | 600 when chosen                                 |
+| Detail               | 14        | 400    | -0.01   | Line height 20: subtitle and value of a row     |
+| Hint                 | 14        | 400    | -0.012  | Line height 20: calm hint card                  |
+| Warning              | 15        | 600    | -0.012  | Line height 21: hint card that warns            |
+| Tag                  | 13        | 500    | -0.012  | The countdown, the filter on home, the language |
+| Day of a note        | 38        | Italic |         | Line height 42, in the list of the journal      |
+| Text of a note       | 19        | 400    | -0.01   | Line height 30, on the note screen              |
+| Body                 | 15-16     | 400    | -0.01   |                                                 |
+| Section label        | 15        | 600    | -0.01   | Secondary text, or the color of its section     |
+| Calendar day         | 15        | 400    |         | 600 on a fill, in 44 by 44 cells                |
+| Quote author         | 14        | 400    |         | Line height 20, muted color                     |
+| Label                | 13        | 600    |         | Secondary text color, also the weekday initials |
+| Caption              | 13        | 400    |         |                                                 |
+| Marker               | 12        | 500    | +0.085  | IBM Plex Mono, uppercase                        |
+| Tab label            | 11.5      | 500    |         |                                                 |
 
 The spacing between letters is in shares of the size.
 
@@ -160,9 +159,9 @@ A marker is a short label in small spaced capitals, over or beside what it names
 
 Section labels are in sentence case, such as "Ce qui s'est passé": no capitals, no letter spacing.
 
-The streak counter is the hero of home. It sits in a ring with a 14 point stroke, 280 points at most, the size of the boards on a 390 point wide screen. It is smaller in proportion on a narrower screen, and the home screen may shrink it to 200 points to fit the height (see Home). The accent shows the progress toward the next rank on a locked fill track. The number alone is in the center, its unit under it in italic ("jours", "heures", secondary text), smaller in proportion with the ring, and for hours a quieter line with the minutes ("et 40 min"), shown only when there are some. In a 280 point ring, the number is 121 points up to 99 days and for hours, 112 for three digits and 86 for four, and it shrinks in the same proportion as the ring. A test measures the widest number of each size with the font's glyph widths and checks that it fits inside the ring, less its stroke and 16 points on each side, that its corners stay off the stroke, and that the number, the unit and the minutes stacked fit its height, less its stroke and 4 points above and below, for rings from 200 to 280 points. Tapping the ring opens the ranks tab.
+The streak counter is the hero of home: the number, and its unit beside it in italic, on one line ("24 _jours_", "7 _heures_"). Under it, a quieter line gives the minutes after the hours ("et 40 min") or says "sans interruption". The number is 121 points on the boards, and a smaller one keeps the same height, so that nothing under it moves. It is at most 14.5 % of the height of the window, so that a low screen keeps room for the rest, and gets smaller when the line would not fit the width, down to about 75 points for four digits on a 320 point screen. The unit keeps its proportion to the number. `counterType` in `src/features/home/counter-type.ts` computes the sizes, and its test measures the line with the font files from 0 hours to 9999 days, in both languages, from 320 points wide. Tapping the counter opens the ranks tab.
 
-The counter does not grow with the system text size, since it is already the largest text on screen and the ring has a fixed size. Screen readers read it as one sentence, such as "Série en cours, 7 heures 40 minutes".
+The number and its unit do not grow with the system text size, since they are already the largest text on screen. The line under them does. Screen readers read the counter as one sentence, such as "Série en cours, 7 heures 40 minutes".
 
 ### Text size
 
@@ -196,6 +195,8 @@ The emblems of the ranks and the breathing flower are the same drawing, petals m
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
 
+The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It slides and swells slowly for 35 seconds each time home comes into view, then rests. With Reduce Motion on, it is still.
+
 ## Icons
 
 The icons are those of [Lucide](https://lucide.dev), the family of the mock-ups ([0066](../decisions/0066-lucide-icons.md)). `src/ui/icons.tsx` names each one after its use and is the only file that imports the package. All have a stroke of 1.75 on a grid of 24, whatever their size: 21 points in a row or a button, 22 in the tab bar, 19 in a hint card, 18 for a chevron and 16 in a tag, a chip or the mark of a choice. An icon never carries a meaning alone: the text next to it, or the label of its button, says it, and screen readers skip the icon.
@@ -204,24 +205,24 @@ The mark of flust, the emblems, the seal, the notebook of the discreet mode, the
 
 ## Controls
 
-| Control           | Shape                                                                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Primary button    | Height 56, radius 17, filled. The icon, when there is one, is 19 points from the right end                                         |
-| Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                       |
-| Destructive       | The primary shape in the danger color, or a text button in that color                                                              |
-| Text button       | Height 48, text color                                                                                                              |
-| Compact button    | Height 44, pill, accent fill, with its icon before the label: "Enregistrer" of a note                                              |
-| Round button      | 42 points, a 1 point separator outline: back and close. Filled with the text color for a new note. The touch target is 48          |
-| Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600         |
-| Chip              | Height 44, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                     |
-| Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                       |
-| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text      |
-| Row               | Height 57, a separator line under it and above the first of a group, no card. Icon, label, value, then a chevron or a switch       |
-| Delete row        | A row in the danger color with a trash can, without a chevron: "Supprimer la note"                                                 |
-| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face   |
-| Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk |
-| Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, or the caution or danger surface for a warning        |
-| Tag               | Height 36, pill, surface color, an icon of 16 points. The touch target is 44 when it can be pressed                                |
+| Control           | Shape                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary button    | Height 56, radius 17, filled. The icon, when there is one, is 19 points from the right end                                                      |
+| Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                                    |
+| Destructive       | The primary shape in the danger color, or a text button in that color                                                                           |
+| Text button       | Height 48, text color                                                                                                                           |
+| Compact button    | Height 44, pill, accent fill, with its icon before the label: "Enregistrer" of a note                                                           |
+| Round button      | 42 points, a 1 point separator outline: back and close. Filled with the text color for a new note. The touch target is 48                       |
+| Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600                      |
+| Chip              | Height 44, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                  |
+| Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                                    |
+| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text                   |
+| Row               | Height 57, a separator line under it and above the first of a group, no card. Icon, label, value, then a chevron or a switch                    |
+| Delete row        | A row in the danger color with a trash can, without a chevron: "Supprimer la note"                                                              |
+| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                |
+| Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk              |
+| Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, or the caution or danger surface for a warning                     |
+| Tag               | Height 36, pill, surface color, or accent surface for something that is on, an icon of 16 points. The touch target is 44 when it can be pressed |
 
 A tap anywhere in a field, or on the card of a choice that is written, opens the keyboard, on its icon or its mark too.
 
@@ -231,7 +232,7 @@ No state relies on color alone: a chosen chip and a chosen choice show a check, 
 
 ## Navigation
 
-The tab bar has four tabs: Home, Journal, Ranks and Settings. The active tab icon uses the accent color.
+The tab bar has four tabs: Home, Journal, Ranks and Settings. The icon and the label of the active tab are in the text color, its label in 600, and a violet line of 30 by 3 points sits over it, at the top of the bar. The others are in secondary text.
 
 Pushed screens have a header row with the back button on the left and, when there is one, an action on the right; the screen title sits under that row.
 
@@ -245,40 +246,41 @@ Full screens shown over the others (emergency, note, lapse, rank unlocked) slide
 
 From top to bottom, with the screen padding of 20:
 
-1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android), the name of the current circle on the right, such as "Cercle du Passage" (row style, in the circle's text color), or "Premier jour" in secondary text before day one. While the content filter is inactive, or on the iPhone while flust cannot confirm it, a chip takes the circle name's place: a 36 point pill on the surface color with a 16 point shield and "Filtre inactif" or "Filtre à vérifier" (tag style), both in the text color, neutral since green is the color of the first circle and red is for destructive actions. It opens the filter screen and reads as a button. Taking the circle name's place keeps the header at 44 points, so home keeps its fit. When large text or a narrow screen leaves too little room beside the lockup, the circle name or the chip goes under it.
-2. One block, without a card, centered vertically in the free space between the header and the check-in line, with at least 8 points above and below it and 24 between its parts: the streak ring, the rank line, then the daily quote. The free space goes above and below the block, never between its parts.
-3. Pinned at the bottom, above the tab bar and outside the scrolling content: the check-in line, the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
+1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android) and, on the right, a tag for the content filter with a shield. "Filtre actif", on the accent surface, shows only when the filter screen says that the filter protects. "Filtre inactif", or "Filtre à vérifier" on the iPhone while flust cannot confirm it, is on the surface color, neutral since red is for destructive actions. There is no tag while the filter is off or its state is not known yet. The tag opens the filter screen and reads as a button. When large text or a narrow screen leaves too little room beside the lockup, it goes under it.
+2. One block, without a card, centered vertically in the free space above the rows, with at least 12 points above and below it and 8 between its parts: the date ("Mardi 22 décembre", row style), the streak counter, the wave, then the daily quote. The free space goes above and below the block, never between its parts.
+3. Two rows: the current rank, then the check-in.
+4. Pinned at the bottom, above the tab bar and outside the scrolling content: the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
 
 The week strip is not on home: it is on the ranks tab, under the current rank card.
 
-The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the block does not fit, the ring shrinks, down to 200 points, then the quote is hidden and the ring takes the height it frees. On a 667 point phone the quote is hidden; on Android it shows from about 731 points tall, or 753 with an author's line. Below 667 points, such as at 640, the content may scroll.
+The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the content does not fit, the wave gets lower, from 155 points on a 390 point wide screen down to 60, then the quote is hidden and the wave takes the height it frees. On a 667 point phone the quote is hidden; on Android it shows from about 731 points tall, or 757 with an author's line. Below 667 points, such as at 640, the content may scroll. After a lapse the wave keeps its height, since a lower one would look like a loss: the supportive line takes the place of the quote, and the content scrolls by what the undo line takes, while it shows.
 
-Above a text scale of 1.3, the quote stays, since losing text would hurt more than scrolling: the ring still shrinks to 200 points, then the content above the check-in line scrolls, and the header and the pinned buttons stay in place. `fitHome` in `src/features/home/home-fit.ts` makes the choice from the height measured between the header and the check-in line, the measured heights of the rank line and the quote, and the text scale, and its tests cover each case.
+Above a text scale of 1.3, the quote stays, since losing text would hurt more than scrolling: the wave still gets lower, down to 60 points, then the content above the pinned buttons scrolls, and the header and the buttons stay in place. `fitHome` in `src/features/home/home-fit.ts` makes the choice from the height measured between the header and the pinned buttons, the measured heights of the texts and the rows, and the text scale, and its tests cover each case.
 
-Beyond the default text and display size, nothing is cut. When the pinned block, the check-in line, the urge button, the lapse link and, after a lapse, the undo line, with their gaps, takes more than 35 % of the window height, only the urge button stays pinned: the check-in line, the lapse link and the undo line move to the end of the scrolling content, under the notices, in the same order, and the ring and the quote keep the room they had. At the largest sizes, the undo line can be what moves the block, for the hours it shows ([0050](../decisions/0050-layout-matrix.md)).
+Beyond the default text and display size, nothing is cut. When the pinned block, the urge button, the lapse link and, after a lapse, the undo line, with their gaps, takes more than 30 % of the window height, only the urge button stays pinned: the lapse link and the undo line move to the end of the scrolling content, under the notices, in the same order, and the wave and the quote keep the room they had. At the largest sizes, the undo line can be what moves the block, for the hours it shows ([0050](../decisions/0050-layout-matrix.md)).
 
-The check-in line, centered just above the urge button, holds a gold square with a pen and one line of body text: "Check-in du jour", or "Check-in fait" once today's check-in is saved. It opens the check-in and is read as one button. A missed check-in never looks like a failure.
+The row of the check-in has a pen and one line: "Check-in du jour", or "Check-in fait" once today's check-in is saved. It opens the check-in and is read as one button. A missed check-in never looks like a failure.
 
 After several low mood check-ins, a card sits at the end of the scrolling content, under the block so the counter stays in place: surface color, radius 22, the suggestion in text color and the emergency line in secondary text (15/400, line height 22), then "Numéros d'aide", a text button (text button style, text color, 44 points tall) that opens the help screen, and a close button on the right. No red, no accent, no animation. Closing it hides it until the next local day.
 
-For six hours after a lapse is logged, one supportive line in secondary text sits at the end of the scrolling content. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. Neither uses red, the record streak or an animation.
+For six hours after a lapse is logged, one supportive line takes the place of the quote, under the wave and in the same style, so that it is read without scrolling. It shows even where the quote is hidden for lack of height. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. Neither uses red, the record streak or an animation.
 
-### Rank line
+### Rank row
 
-One centered line under the ring: the 24 point rank emblem, the rank name (card title, text color) and a secondary line in secondary body text (16/400), 12 points apart. With large text the parts wrap under each other, still centered. It opens the ranks tab.
+The 24 point emblem of the rank in the place of an icon, its name (row style) and, at the end of the same line, its circle in the color of the circle (detail style). Under them, the total of clean days out of those of the next rank, in secondary text (detail style). With large text the circle goes under the name. The row opens the ranks tab.
 
-| Moment             | Name                               | Secondary line          | Ring                                  |
-| ------------------ | ---------------------------------- | ----------------------- | ------------------------------------- |
-| Before day one     | Premier rang                       | "Source dans 16 h 20"   | Current streak toward 24 hours        |
-| With a next rank   | Current rank                       | "Écume dans 2 jours"    | Total clean days toward its threshold |
-| At Ocean           | Océan                              | "An II dans 120 jours"  | Days of the current year              |
-| With a yearly seal | "Océan, an II", then the seal mark | "An III dans 120 jours" | Days of the current year              |
+| Moment             | Name                               | At the end         | Second line                               |
+| ------------------ | ---------------------------------- | ------------------ | ----------------------------------------- |
+| Before day one     | Premier rang                       | Premier jour       | "Source dans 16 h 20"                     |
+| With a next rank   | Current rank                       | Its circle         | "54 jours cumulés sur 60, puis Écume"     |
+| At Ocean           | Océan                              | Cercle de l'Infini | "400 jours cumulés sur 730, puis An II"   |
+| With a yearly seal | "Océan, an II", then the seal mark | Cercle de l'Infini | "740 jours cumulés sur 1095, puis An III" |
 
-Before day one, the emblem is the first rank's, locked. Screen readers read the line as one button, such as "Rivage, Écume dans 2 jours", or "Océan, an 2, An 3 dans 120 jours": the year is spoken as a number.
+The total is the real one. Each streak counts its own whole days, so a lapse can take one from the total and leave it under the days of the rank, which is kept. Before day one, the emblem is the first rank's, locked. Screen readers read the row as one button, such as "Rivage, Cercle du Passage, 54 jours cumulés sur 60, puis Écume", and the year of a seal as a number.
 
 ### Daily quote
 
-One discreet centered line under the rank line, two at most (16/400, line height 24, secondary text), with no label and no quotation marks. When the quote has an author, the name follows on its own line, 4 points below (quote author style). The two line limit is for the quote text; the author's line comes in addition, and it is hidden together with the quote when home needs the height. Screen readers read the whole quote and its author as one label, starting with "Mot du jour".
+One discreet centered line under the wave, two at most (16/400, line height 24, secondary text), with no label and no quotation marks. When the quote has an author, the name follows on its own line, 4 points below (quote author style). The two line limit is for the quote text; the author's line comes in addition, and it is hidden together with the quote when home needs the height. Screen readers read the whole quote and its author as one label, starting with "Mot du jour".
 
 ## Ranks
 
