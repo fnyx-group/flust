@@ -35,6 +35,7 @@ jest.mock('expo-local-authentication', () => ({
 jest.mock('expo-router', () => ({
   usePreventRemove: (held: boolean) => mockHeld(held),
   useRouter: () => ({ back: () => undefined, replace: () => undefined }),
+  useNavigation: () => ({ isFocused: () => true }),
   useCanGoBack: () => true,
 }));
 jest.mock('@/data/native/backup-native', () => ({

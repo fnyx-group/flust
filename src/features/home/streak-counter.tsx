@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +7,7 @@ import { useClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import { COUNTER_GAP, counterHeight, counterType } from '@/features/home/counter-type';
 import { counterParts, spokenCounter } from '@/features/home/labels';
+import { useRouter } from '@/features/navigation/use-router';
 import { pressedOpacity, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 

@@ -1,4 +1,3 @@
-import { useRouter, type ImperativeRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -10,8 +9,8 @@ import { nativeClockDeps } from '@/features/clock/native-clock';
 import { EmptyJournal } from '@/features/journal/empty-journal';
 import { NoteList } from '@/features/journal/note-list';
 import { useNotes } from '@/features/journal/use-notes';
+import { useRouter } from '@/features/navigation/use-router';
 import { deviceCalendar } from '@/features/shared/device-time';
-import { useWhenFocused } from '@/features/shared/use-when-focused';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
@@ -21,14 +20,6 @@ import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
-
-function openNew(router: ImperativeRouter) {
-  router.push('/note');
-}
-
-function openNote(router: ImperativeRouter, note: NoteSummary) {
-  router.push({ pathname: '/note', params: { id: String(note.id) } });
-}
 
 // Ticks fall on the minute; the groups only change at local midnight.
 const CLOCK_ANCHOR = 0;
@@ -44,9 +35,9 @@ export function JournalScreen() {
   const { state, retry } = useNotes(storage.journal);
   const [{ firstWeekday }] = useState(deviceCalendar);
   const [clock] = useState(() => createMinuteClock(CLOCK_ANCHOR, nativeClockDeps));
-  const whenFocused = useWhenFocused();
-  const write = () => whenFocused(() => openNew(router));
-  const open = (note: NoteSummary) => whenFocused(() => openNote(router, note));
+  const write = () => router.push('/note');
+  const open = (note: NoteSummary) =>
+    router.push({ pathname: '/note', params: { id: String(note.id) } });
 
   return (
     <Screen>

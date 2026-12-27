@@ -1,11 +1,10 @@
-import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { showLowMoodCard } from '@/domain/check-in';
 import { localDayNumber } from '@/domain/local-time';
 import { useClock } from '@/features/clock/clock-context';
-import { useWhenFocused } from '@/features/shared/use-when-focused';
+import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
@@ -24,7 +23,6 @@ export function LowMoodCard() {
   const storage = useStorage();
   const { checkIns, lowMoodDismissedDay, dismissLowMood } = useSession();
   const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
-  const whenFocused = useWhenFocused();
   if (!showLowMoodCard(checkIns, today, lowMoodDismissedDay)) return null;
 
   // The card closes at once even if the day cannot be stored: an error about closing a message
@@ -41,7 +39,7 @@ export function LowMoodCard() {
         <Text style={styles.emergency}>{t('home.lowMood.emergency')}</Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => whenFocused(() => router.push('/help'))}
+          onPress={() => router.push('/help')}
           style={({ pressed }) => [styles.help, pressed && styles.pressed]}
         >
           <Text style={styles.helpLabel}>{t('home.lowMood.help')}</Text>

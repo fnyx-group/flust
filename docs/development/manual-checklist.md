@@ -267,6 +267,7 @@ Tests check the roles, the states and the contrasts, but not the drawing ([0066]
 4. Choose a chip, a segment, a choice of a list and a mood, with the phone's grayscale mode on: what is chosen can still be told.
 5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows. Do the same for the reason of the first steps, under its seven cards, for the action of the plan, there, in "Raisons et plans" and after a lapse, and for the note of the check-in, on an iPhone too: the field comes above the keyboard, and with a text of several lines, so does its last line.
 6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and buttons no longer show their icon.
+7. A quick double tap on "J'ai eu un écart", on a row of the settings and on a note: one screen opens, and one back leaves it.
 
 ### Journal and check-in
 

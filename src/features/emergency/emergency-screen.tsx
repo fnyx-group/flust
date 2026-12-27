@@ -1,4 +1,4 @@
-import { useNavigation, useRouter, type ImperativeRouter } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,7 @@ import { PlansCard, ReasonsList } from '@/features/emergency/profile-cards';
 import { QuickActions, TalkAction, WriteAction } from '@/features/emergency/quick-actions';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
-import { useWhenFocused } from '@/features/shared/use-when-focused';
+import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { plainText } from '@/ui/accent';
 import { Button } from '@/ui/button';
@@ -59,7 +59,6 @@ function Emergency() {
   const visit = useRef<UrgeVisit | null>(null);
   // Set once the lapse screen has taken the visit over: it ends the visit from then on.
   const handedOff = useRef(false);
-  const whenFocused = useWhenFocused();
 
   // Effects can run twice in development; the ref keeps a single visit per screen.
   useEffect(() => {
@@ -87,8 +86,8 @@ function Emergency() {
   }, [storage]);
 
   function held() {
-    void visit.current?.finish('held', Date.now());
-    router.back();
+    // Not after the other exit, tapped just before: the lapse screen then ends the visit.
+    if (router.back()) void visit.current?.finish('held', Date.now());
   }
 
   // The visit ends on the lapse screen: as a lapse once it is saved, as closed if the user goes
@@ -99,8 +98,8 @@ function Emergency() {
       router.replace('/lapse');
       return;
     }
-    handedOff.current = true;
-    router.replace({ pathname: '/lapse', params: { visit: handOffVisit(current) } });
+    const params = { visit: handOffVisit(current) };
+    if (router.replace({ pathname: '/lapse', params })) handedOff.current = true;
   }
 
   const { width, height } = useWindowDimensions();
@@ -115,8 +114,10 @@ function Emergency() {
   // flower, where it is whole without scrolling (test/breathing-fit.test.ts), and the note under it.
   const pinsQuickActions = !large && inside >= LEAST_FOR_QUICK_ACTIONS;
 
-  const write = () => whenFocused(() => writeNote(router));
-  const talk = () => whenFocused(() => openHelp(router));
+  // Both open over this screen, which stays open with its visit and its countdown running. Opening
+  // the help is not recorded.
+  const write = () => router.push('/note');
+  const talk = () => router.push('/help');
 
   return (
     <Screen bottomInset>
@@ -160,17 +161,6 @@ function Emergency() {
       </ClockContext>
     </Screen>
   );
-}
-
-// The note opens over this screen, which stays open with its countdown running.
-function writeNote(router: ImperativeRouter) {
-  router.push('/note');
-}
-
-// Help opens over this screen too, so the visit and the countdown keep running underneath. Opening
-// it is not recorded.
-function openHelp(router: ImperativeRouter) {
-  router.push('/help');
 }
 
 function isWaveOver(elapsed: number): boolean {

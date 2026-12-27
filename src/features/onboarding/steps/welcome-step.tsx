@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { FixedThemeScreen } from '@/features/appearance/fixed-theme-screen';
+import { useRouter } from '@/features/navigation/use-router';
 import { useSwell } from '@/features/shared/use-swell';
 import { useErasedNotice, useStorage } from '@/features/storage/storage-context';
 import {

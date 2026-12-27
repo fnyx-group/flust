@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useRouter } from '@/features/navigation/use-router';
 import { appVersion } from '@/features/settings/app-version';
 import { ASSOCIATION_URL, SOURCE_URL, SUPPORT_URL, WEBSITE_URL } from '@/features/settings/labels';
 import { displayUrl } from '@/features/shared/display-url';

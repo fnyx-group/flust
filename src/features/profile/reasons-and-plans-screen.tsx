@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,13 +6,13 @@ import type { ProfileEntries } from '@/data/profile-repository';
 import { RISK_MOMENT_IDS, toggleRiskMoment, type RiskMomentId } from '@/domain/presets';
 import { canAddPlan, canAddReason, MAX_PLANS, MAX_REASONS } from '@/domain/profile';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useRouter } from '@/features/navigation/use-router';
 import { EntriesUnavailable } from '@/features/profile/entries-unavailable';
 import { PlanCard } from '@/features/profile/plan-card';
 import { reasonText } from '@/features/profile/labels';
 import { useProfileEntries } from '@/features/profile/use-profile-entries';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
 import { REASON_ICONS } from '@/features/shared/reason-icons';
-import { useWhenFocused } from '@/features/shared/use-when-focused';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
@@ -48,11 +47,10 @@ type ReasonsAndPlansProps = {
 
 // Reasons and plans open their own screen. Risk moments are saved as they are toggled, like the
 // chips of the onboarding. Adding beyond a limit says so where the user tapped, calmly, for as long
-// as the list is full. A second tap on a row opens no second editor: each could save over the other.
+// as the list is full.
 function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
   const styles = useStyles();
   const router = useRouter();
-  const whenFocused = useWhenFocused();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   const storage = useStorage();
@@ -78,13 +76,13 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
   function addReason() {
     if (!canAddReason(entries.reasons)) return show('reason-limit');
     setNotice(null);
-    whenFocused(() => router.push('/reason'));
+    router.push('/reason');
   }
 
   function addPlan() {
     if (!canAddPlan(entries.plans)) return show('plan-limit');
     setNotice(null);
-    whenFocused(() => router.push('/plan'));
+    router.push('/plan');
   }
 
   // Shown at once and saved after. A failed save puts back what is stored, read again.
@@ -120,11 +118,7 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
                 icon={reason.kind === 'preset' ? REASON_ICONS[reason.id] : QuoteIcon}
                 label={reasonText(t, reason)}
                 accessibilityHint={t('profile.editReasonHint')}
-                onPress={() =>
-                  whenFocused(() =>
-                    router.push({ pathname: '/reason', params: { id: String(id) } }),
-                  )
-                }
+                onPress={() => router.push({ pathname: '/reason', params: { id: String(id) } })}
               />
             ))}
             <AddRow label={t('profile.addReason')} onPress={addReason} />
@@ -136,9 +130,7 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
               <PlanCard
                 key={id}
                 plan={plan}
-                onPress={() =>
-                  whenFocused(() => router.push({ pathname: '/plan', params: { id: String(id) } }))
-                }
+                onPress={() => router.push({ pathname: '/plan', params: { id: String(id) } })}
               />
             ))}
           </View>

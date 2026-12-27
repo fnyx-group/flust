@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -6,6 +5,7 @@ import type { Journey } from '@/domain/journey';
 import { rankStanding, sameStanding, type RankId } from '@/domain/ranks';
 import { useClock } from '@/features/clock/clock-context';
 import { homeRankText } from '@/features/home/labels';
+import { useRouter } from '@/features/navigation/use-router';
 import { NavRow } from '@/ui/nav-row';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
