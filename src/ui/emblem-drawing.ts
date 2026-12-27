@@ -1,5 +1,5 @@
 import type { Rank } from '@/domain/ranks';
-import { PETALS_BOX, petalsPath } from '@/ui/petals';
+import { PETALS_BOX, petalsPath, type Petals } from '@/ui/petals';
 
 // The number of lobes names the circle, and the twist the rank in its circle
 // (docs/product/ranks.md).
@@ -51,22 +51,58 @@ export type EmblemOf = {
 
 const paths = new Map<string, string>();
 
+function petalsOf(circle: Rank['circle'], tier: Rank['tier'], lines: number): Petals {
+  const lobes = LOBES[circle];
+  const twist = (FULL_TWIST / lobes) * (TWISTS[circle][tier] ?? 1);
+  return { lobes, lines, inner: INNER, outer: OUTER, twist, turn: TURN };
+}
+
 // The path is kept once built: the same few emblems come back on every screen.
 export function emblemDrawing({ circle, tier, unlocked, size }: EmblemOf): EmblemDrawing {
   const lines = unlocked ? lineCount(size) : LOCKED_LINES;
   const key = `${circle}-${tier}-${lines}`;
-  const lobes = LOBES[circle];
-  const path =
-    paths.get(key) ??
-    petalsPath({
-      lobes,
-      lines,
-      inner: INNER,
-      outer: OUTER,
-      twist: (FULL_TWIST / lobes) * (TWISTS[circle][tier] ?? 1),
-      turn: TURN,
-    });
+  const path = paths.get(key) ?? petalsPath(petalsOf(circle, tier, lines));
   paths.set(key, path);
   const width = unlocked ? lineWidth(size) : LOCKED_STROKE;
   return { path, strokeWidth: (width * PETALS_BOX) / size };
+}
+
+// An unlocked emblem that opens is drawn in several layers of lines, from the inside out. Together
+// they are the emblem.
+const LAYERS = 8;
+
+export type EmblemLayer = {
+  readonly path: string;
+  // The share of the drawing that it needs, around the center.
+  readonly share: number;
+  // Folded, every layer lies on the first line, itself half its size: what each one has to grow from,
+  // in shares of its size, and to turn back by, in radians.
+  readonly folded: { readonly scale: number; readonly turn: number };
+};
+
+const FOLDED_SIZE = 0.5;
+
+export function emblemLayers({ circle, tier, size }: Omit<EmblemOf, 'unlocked'>): {
+  readonly layers: readonly EmblemLayer[];
+  readonly strokeWidth: number;
+} {
+  const lines = lineCount(size);
+  const petals = petalsOf(circle, tier, lines);
+  const shareOf = (line: number) => line / (lines - 1);
+  const layers = Array.from({ length: LAYERS }, (_, layer) => {
+    const from = Math.ceil((layer * lines) / LAYERS);
+    const to = Math.ceil(((layer + 1) * lines) / LAYERS);
+    const outer = INNER + (OUTER - INNER) * shareOf(to - 1);
+    // Whole points on each side, so that the lines of every layer fall on the same pixels.
+    const around = Math.floor((size * (1 - outer / OUTER)) / 2);
+    return {
+      path: petalsPath(petals, from, to),
+      share: 1 - (2 * around) / size,
+      folded: {
+        scale: (FOLDED_SIZE * INNER) / outer,
+        turn: -petals.twist * shareOf((from + to - 1) / 2),
+      },
+    };
+  });
+  return { layers, strokeWidth: (lineWidth(size) * PETALS_BOX) / size };
 }

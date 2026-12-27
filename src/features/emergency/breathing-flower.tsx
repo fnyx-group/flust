@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from 'react-native';
+import { AccessibilityInfo, Animated, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { breathingStep, type BreathingPhase } from '@/domain/urge';
@@ -13,6 +13,7 @@ import {
 } from '@/features/emergency/breathing-drawing';
 import { breathingLabel } from '@/features/emergency/labels';
 import { useMotion } from '@/features/shared/use-motion';
+import { curves, restOf } from '@/ui/motion';
 import { PetalsDrawing } from '@/ui/petals-drawing';
 import { maxFontScale, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
@@ -25,7 +26,11 @@ const OPENING: Record<BreathingPhase, readonly [number, number]> = {
   exhale: [1, 0],
 };
 
-const EASING = Easing.inOut(Easing.sin);
+function opening(elapsed: number): number {
+  const { phase, progress } = breathingStep(elapsed);
+  const [from, to] = OPENING[phase];
+  return from + (to - from) * curves.inOut(progress);
+}
 
 // Module-level selectors, so the clock subscriptions stay the same from one render to the next.
 function shownStep(elapsed: number) {
@@ -53,7 +58,7 @@ export function BreathingFlower({ size }: { size: number }) {
   const clock = useTickClock();
   const shown = useClock(shownStep, sameFields);
   const index = useClock(phaseIndex);
-  const [open] = useState(() => new Animated.Value(1));
+  const [open] = useState(() => new Animated.Value(opening(clock.exactNow())));
   const [rhythm] = useState(() => t('emergency.breathing.rhythm'));
   const label = breathingLabel(t, shown.phase);
 
@@ -63,19 +68,21 @@ export function BreathingFlower({ size }: { size: number }) {
 
   // Starts again at each phase and each time the screen is back in view, from where the elapsed time
   // puts it: an animation that was stopped meanwhile would otherwise lag behind the text. The screen
-  // comes back between two ticks, so the time is read then and not taken from the last one.
+  // comes back between two ticks, so the time is read then and not taken from the last one. It then
+  // moves along the rest of the curve, as if it had never stopped.
   useEffect(() => {
     if (motion === 'still') open.setValue(1);
     if (motion !== 'moving') return;
-    const step = breathingStep(clock.exactNow());
+    const now = clock.exactNow();
+    const step = breathingStep(now);
     const [from, to] = OPENING[step.phase];
-    open.setValue(from + (to - from) * EASING(step.progress));
+    open.setValue(opening(now));
     // Nothing moves on the hold.
     if (from === to) return;
     const animation = Animated.timing(open, {
       toValue: to,
       duration: step.msLeft,
-      easing: EASING,
+      easing: restOf(curves.inOut, step.progress),
       useNativeDriver: true,
     });
     animation.start();
@@ -93,7 +100,13 @@ export function BreathingFlower({ size }: { size: number }) {
         accessibilityRole={Platform.OS === 'ios' ? 'progressbar' : undefined}
         style={[styles.area, { width: size, height: size }]}
       >
-        <Animated.View style={[styles.flower, { transform: openness(open) }]}>
+        <Animated.View
+          style={[
+            styles.flower,
+            motion === 'unknown' && styles.hidden,
+            { transform: openness(open) },
+          ]}
+        >
           <PetalsDrawing
             path={FLOWER_PATH}
             strokeWidth={FLOWER_STROKE}
@@ -138,6 +151,10 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   flower: {
     position: 'absolute',
+  },
+  // For the moment it takes to know whether the flower breathes or stays open.
+  hidden: {
+    opacity: 0,
   },
   // Over the lines, so that the text is always on a plain background.
   disk: {

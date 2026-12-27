@@ -90,7 +90,7 @@
 - [0064 Light and dark themes](decisions/0064-light-and-dark-themes.md): the redesign "Ondes", two palettes with the same roles, the dark theme by default, the choice in the encrypted settings only, and the shades corrected for contrast.
 - [0065 Typography of the redesign](decisions/0065-ondes-typography.md): Inter Tight, Instrument Serif italic for one part of a title, marked in the translations, IBM Plex Mono for markers, and titles that grow until their longest word fills the line.
 - [0066 Icons and controls of the redesign](decisions/0066-lucide-icons.md): the icons of Lucide, imported one by one in a single file with one stroke, and the shapes of the mock-ups for buttons, rows, chips and fields.
-- [0067 Line drawings of the redesign](decisions/0067-line-drawings.md): emblems, breathing flower and wave computed as one path each, moved as a still image by the native driver, the new names of the ranks, and the screens that keep one theme.
+- [0067 Line drawings of the redesign](decisions/0067-line-drawings.md): emblems, breathing flower and wave computed as one path each, moved as still images by the native driver, the new names of the ranks, and the screens that keep one theme.
 
 ## Development
 

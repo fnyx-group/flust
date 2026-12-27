@@ -446,12 +446,14 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 
 1. Urge screen, for two full breaths: the flower opens, holds and closes without a jump when the phase changes, its lines stay sharp when it is open, and the text at its center does not move.
 2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`) and whether the phone gets warm.
-3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is.
+3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is, at the speed it would have had.
 4. Remove animations on: the flower stays open and still, and the text goes on.
 5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, the help screen on a pale violet, with dark icons. Back home, the icons are dark.
 6. Urge screen, with a plan, on the smallest phone at hand at the default text size, with the three buttons of the system then with gestures: the flower, the whole plan, "Écrire", "Parler à quelqu'un", "J'ai tenu" and "J'ai eu un écart" show without scrolling.
-7. Home: the wave reaches both edges of the screen, slides and swells without a jump, never shows its ends, and rests after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it starts again. With Remove animations on, it never moves.
+7. Home: the wave reaches both edges of the screen, leaves slowly, never stops or jumps at a turn, never shows its ends, and slows down to rest after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it leaves again from where it was. With Remove animations on, it never moves.
 8. Parcours, "Mes 12 rangs": at 48 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
+9. New rank, on the slowest phone at hand, in a release build, with a date 7 days back for "Rivière", then 365 for "Océan", and on a seal: the flower starts once the screen is in place, its petals unfold without a late frame and come to rest without a jump, and the lines are as sharp as those of "Parcours". "Continuer" works during the movement. Measure the late frames (`gfxinfo`, as above) and the memory with the screen open (`adb shell dumpsys meminfo <package>`): the eight images add about 16 MB at three pixels per point.
+10. New rank, during the movement: leave flust and come back, lock and unlock, change the theme. The flower is open and does not play again. With Remove animations on, everything shows at once. TalkBack and VoiceOver reach the name and the lines from the start, each once.
 
 ## iOS
 
