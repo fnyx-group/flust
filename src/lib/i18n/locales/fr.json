@@ -391,7 +391,7 @@
     "plans": "Mes plans",
     "addPlan": "Ajouter un plan",
     "editPlanHint": "Modifie ou supprime ce plan",
-    "footer": "Ils s'affichent sur l'écran d'urgence.",
+    "subtitle": "On te les montre quand l'envie arrive.",
     "reasonLimit": "{{count}} raisons au plus. Retires-en une d'abord.",
     "planLimit": "{{count}} plans au plus. Supprimes-en un d'abord.",
     "loadFailed": "Tes raisons et plans n'ont pas pu être lus.",

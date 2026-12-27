@@ -265,7 +265,7 @@ Tests check the roles, the states and the contrasts, but not the drawing ([0066]
 2. TalkBack and VoiceOver read the label of a button that has an icon, and nothing for the icon. A field with a label above it is read once.
 3. Focus each field of the backup screen, then the note of the check-in: the outline gets thicker and violet, and nothing moves. The keyboard's key goes from the first passphrase to the second. Showing the passphrases keeps the focus and the text.
 4. Choose a chip, a segment, a choice of a list and a mood, with the phone's grayscale mode on: what is chosen can still be told.
-5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows. Do the same for the reason of the first steps, under its seven cards, and for the action of the plan, on an iPhone too: the field comes above the keyboard, and with a text of several lines, so does its last line.
+5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows. Do the same for the reason of the first steps, under its seven cards, for the action of the plan, there, in "Raisons et plans" and after a lapse, and for the note of the check-in, on an iPhone too: the field comes above the keyboard, and with a text of several lines, so does its last line.
 6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and buttons no longer show their icon.
 
 ### Journal and check-in
@@ -274,7 +274,7 @@ Tests cover the roles, the texts and the size of a title, but not how each platf
 
 1. The list with a note of the 1st and one of the 30th: no figure is cut at the top or at the right, and the month fits under them. TalkBack and VoiceOver read a row once, with its date in words.
 2. In a new note, write a title that goes from one line to six, with an emoji, then by dictation: it wraps at the same size, no letter is cut, and its last line stays above the prompts, at the default text size and at the largest. The return key goes to the text. A title pasted with a line break shows a space. Once saved, the note opens with the whole title, in a smaller size.
-3. Write a long text in a saved note: the last line stays above the prompts, at the default text size and at the largest. With the keyboard open, then after Back has closed it on Android, scroll to "Supprimer la note": the screen stays there.
+3. Write a long text in a saved note: the last line stays above the prompts, at the default text size and at the largest. With the keyboard open, then after Back has closed it on Android, scroll to "Supprimer la note": the screen stays there. Select from the last word up to a line out of view: the screen does not go back to the end.
 4. A tap in the empty space under a short text opens the keyboard at its end.
 5. On an iPhone, write at the end of a long note, close the keyboard, scroll up and tap in the middle of the text: the screen stays on the place of the tap. Then tap a prompt: the end of the note shows, with the starter and the cursor after it.
 6. On an iPhone, with the keyboard open in a long note, scroll to "Supprimer la note", tap it, then "Annuler": write down where the screen stays, and whether the keyboard comes back.

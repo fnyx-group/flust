@@ -1,10 +1,11 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
-import { CheckIcon } from '@/ui/icons';
+import { CheckIcon, type Icon } from '@/ui/icons';
 import { useNestedField } from '@/ui/keyboard-screen';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 // The cards of a list where one choice can be made, each with a mark at its end: an empty ring, or
 // a check on a disc. The mark shows the choice, so it never relies on color alone.
@@ -62,6 +63,18 @@ export function ChoiceCard({
   );
 }
 
+// The icon of a choice, before its name. Decoration, which large text takes the room of: a long word
+// would break beside it on a small screen.
+export function ChoiceIcon({ icon: ItemIcon }: { icon: Icon }) {
+  const { colors } = useTheme();
+  if (useLargeText()) return null;
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <ItemIcon color={colors.text} />
+    </View>
+  );
+}
+
 type ChoiceFieldProps = {
   label: string;
   value: string;
@@ -89,7 +102,11 @@ export function ChoiceField({
   const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const input = useRef<TextInputInstance>(null);
-  const { box, handlers } = useNestedField(value, typography.row.fontSize, spacing.rowVertical);
+  const { box, handlers } = useNestedField(
+    value,
+    typography.row.fontSize,
+    Platform.OS === 'ios' ? IOS_PADDING : spacing.rowVertical,
+  );
   return (
     <View
       {...box}
@@ -122,6 +139,8 @@ export function ChoiceField({
         }}
         onSelectionChange={handlers.onSelectionChange}
         multiline
+        // As high as its text: a drag in it scrolls the screen.
+        scrollEnabled={false}
         submitBehavior="blurAndSubmit"
         returnKeyType="done"
         selectionColor={colors.accent}
@@ -150,6 +169,7 @@ function ChoiceMark({ checked }: { checked: boolean }) {
 }
 
 const FOCUSED_BORDER = 1.7;
+const IOS_PADDING = 18;
 
 const useStyles = makeStyles(({ colors }) => ({
   list: {
@@ -195,7 +215,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   // iOS starts a text of several lines at the top of its field: this padding centers one line.
   iosInput: {
-    paddingVertical: 18,
+    paddingVertical: IOS_PADDING,
   },
   fieldEnd: {
     alignSelf: 'stretch',

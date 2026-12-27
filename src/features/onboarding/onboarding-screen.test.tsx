@@ -1,13 +1,6 @@
 import { Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import {
-  AccessibilityInfo,
-  Animated,
-  Dimensions,
-  StyleSheet,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -20,6 +13,7 @@ import { createErasedNotice } from '@/features/storage/erase-flow';
 import { ErasedNoticeContext, StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
+import { fakePlaces, writeIn } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
 // The steps over the real database and navigation: what each one shows, and what it saves.
@@ -187,31 +181,15 @@ describe('an answer in the own words of the person', () => {
     expect((await saved()).plan?.action).toEqual({ kind: 'custom', text: 'I read a chapter' });
   });
 
-  // The field at 700 in the content, 55 points high, with 300 points for the scroll.
   it.each([
     ['reasons', 'Write my own'],
     ['plan', 'Something else'],
   ] as const)('stays above the keyboard in the step of the %s', async (step, label) => {
-    const scrollTo = jest.fn();
-    const native = jest.requireMock<{ default: { prototype: object } }>(
-      'react-native/Libraries/Components/ScrollView/ScrollView',
-    );
-    Object.assign(native.default.prototype, { scrollTo, getInnerViewRef: () => 'content' });
-    Object.assign(View.prototype, {
-      measureLayout: (_content: unknown, done: (...place: number[]) => void) =>
-        done(0, 700, 280, 55),
-    });
+    const { scrollTo, shown } = fakePlaces({ y: 700, height: 55 });
     await openAt(step);
-    const field = screen.getByLabelText(label);
-    let scroll = field.parent;
-    while (scroll !== null && scroll.type !== 'RCTScrollView') scroll = scroll.parent;
-    if (scroll === null) throw new Error('The field is not in a scroll.');
-    await fireEvent(scroll, 'layout', {
-      nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 300 } },
-    });
-    await fireEvent(field, 'focus', { nativeEvent: {} });
+    await writeIn(screen.getByLabelText(label), 0);
     await pass();
-    expect(scrollTo).toHaveBeenLastCalledWith({ y: 755 - 300, animated: expect.any(Boolean) });
+    expect(scrollTo).toHaveBeenLastCalledWith(shown);
   });
 });
 

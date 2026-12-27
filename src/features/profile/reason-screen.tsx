@@ -11,6 +11,7 @@ import { EntriesUnavailable } from '@/features/profile/entries-unavailable';
 import { entryTarget } from '@/features/profile/entry-param';
 import { useProfileEntries } from '@/features/profile/use-profile-entries';
 import { reasonLabel } from '@/features/shared/preset-labels';
+import { REASON_ICONS } from '@/features/shared/reason-icons';
 import { useStorage } from '@/features/storage/storage-context';
 import { RadioGroup } from '@/ui/radio-group';
 import { ChoiceField } from '@/ui/choice';
@@ -95,6 +96,7 @@ function ReasonEditor({
         options={reasonPresetOptions(reasons, entry?.id ?? null).map((id) => ({
           key: id,
           label: reasonLabel(t, id),
+          icon: REASON_ICONS[id],
         }))}
         selected={choice?.kind === 'preset' ? choice.id : null}
         onSelect={(id) => setChoice({ kind: 'preset', id })}

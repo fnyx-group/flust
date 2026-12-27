@@ -193,6 +193,34 @@ describe('the end of the field that has the focus', () => {
   });
 });
 
+// Its start moves up in the text while its end stays at the end of it.
+it('does not follow a selection made backwards from the end', async () => {
+  jest.useFakeTimers();
+  const { result } = await renderHook(() => {
+    const follow = useFollowedScroll(true);
+    return { follow, field: useFollowedField(follow, 'A long walk', 60) };
+  });
+  const { follow, field } = result.current;
+  const select = (start: number, end: number) =>
+    field.handlers.onSelectionChange({ nativeEvent: { selection: { start, end } } } as never);
+  const scrollTo = jest.fn();
+  follow.scroll.ref.current = { scrollTo } as unknown as ScrollViewInstance;
+  follow.scroll.onLayout({ nativeEvent: { layout: { height: 168 } } } as never);
+  field.handlers.onLayout({ nativeEvent: { layout: { y: 0, height: 900 } } } as never);
+  field.handlers.onFocus();
+  select(11, 11);
+  await act(async () => jest.advanceTimersByTime(CURSOR_SETTLES_MS));
+  expect(scrollTo).toHaveBeenCalledTimes(1);
+
+  follow.scroll.onScroll({ nativeEvent: { contentOffset: { x: 0, y: 100 } } } as never);
+  select(4, 11);
+  select(2, 11);
+  expect(scrollTo).toHaveBeenCalledTimes(1);
+  select(11, 11);
+  expect(scrollTo).toHaveBeenCalledTimes(2);
+  jest.useRealTimers();
+});
+
 // A field in the last card of a list, whose place in the content is measured.
 describe('a field deeper in the content', () => {
   let scroll: ReturnType<typeof useFollowedScroll>['scroll'];
