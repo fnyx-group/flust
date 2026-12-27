@@ -7,7 +7,9 @@ appId: org.fnyxgroup.flust
     visible: Current streak.*
     timeout: 10000
 - tapOn: Current streak.*
-- assertVisible: A lapse never brings your rank down.
+# Under the fold with the larger font.
+- scrollUntilVisible:
+    element: A lapse never brings your rank down.
 - tapOn: Settings
 - tapOn: Filter, Off
 # The larger font pushes the row below the fold.

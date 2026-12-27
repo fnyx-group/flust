@@ -30,6 +30,12 @@ export const typography = {
     lineHeight: 68,
     letterSpacing: tracking(57, -0.04),
   },
+  currentRankName: {
+    fontFamily: fonts.medium,
+    fontSize: 46,
+    lineHeight: 55,
+    letterSpacing: tracking(46, -0.04),
+  },
   unlockRankName: {
     fontFamily: fonts.medium,
     fontSize: 50,
@@ -248,6 +254,9 @@ export const maxFontScale = {
   // The same largest size, for the name of a new rank or seal, above its button.
   unlockRankName:
     (typography.screenTitle.fontSize * TITLE_CAP) / typography.unlockRankName.fontSize,
+  // The same again, for the current rank on the journey tab.
+  currentRankName:
+    (typography.screenTitle.fontSize * TITLE_CAP) / typography.currentRankName.fontSize,
   // Beside or under the mark, which keeps its size.
   brand: 1.3,
   // On the disk at the center of the breathing flower, which grows a little with the phase name. The
@@ -324,16 +333,21 @@ export const sizes = {
   // The app icons of the discreet mode screen, as the home screen shows them.
   identityIcon: 44,
   rankLineEmblem: 24,
-  currentRankEmblem: 64,
-  gridEmblem: 36,
+  // On the journey tab. A smaller screen gets a smaller one.
+  currentRankEmblem: 200,
+  collectionEmblem: 48,
+  // A rank beside the name of its circle, at the default text size.
+  rankCell: 72,
   // The largest; a smaller screen gets a smaller one (src/features/ranks/unlock-reveal.tsx).
   unlockEmblem: 302,
-  // The seal mark after a rank name, beside the 28 point name, and on the unlock emblem.
+  // The seal mark after a rank name.
   sealMark: 16,
-  sealMarkLarge: 24,
-  sealMarkUnlock: 32,
   currentRankOutline: 2,
-  rankProgressHeight: 8,
+  // The two figures of the statistics.
+  figure: 44,
+  // The marks of the bar toward the next rank: one in five has the height of the bar.
+  graduatedBar: 24,
+  graduatedBarMark: 18,
   weekDay: 28,
   weekDayRing: 2,
   weekDayToday: 3,

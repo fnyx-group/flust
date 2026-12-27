@@ -1,7 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
-import { AppState, Platform, StyleSheet, type TextStyle } from 'react-native';
+import { AppState, Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 import { openStorage } from '@/data/open-storage';
 import type { Storage } from '@/data/open-storage';
@@ -12,7 +12,7 @@ import { applyTheme } from '@/features/appearance/theme-choice';
 import { PHONE_THEME } from '@/features/appearance/theme-preference';
 import type { DeviceSecurity } from '@/features/lock/local-auth';
 import { createEraseSteps, type EraseSteps } from '@/lib/erase-steps';
-import { themes, type ThemeName } from '@/ui/palettes';
+import { seal, themes, type ThemeName } from '@/ui/palettes';
 
 import { journeyOf, unwrap } from './arbitraries';
 import { fakePhoneTheme } from './fakes/fake-phone-theme';
@@ -201,6 +201,7 @@ describe('a change of the phone on an open screen', () => {
   const screens: Href[] = [
     '/',
     '/journal',
+    '/journey',
     '/ranks',
     '/settings',
     '/statistics',
@@ -256,6 +257,47 @@ describe('the urge screen', () => {
     await act(async () => router.back());
     await pass(1_000);
     expect(mockApp.darkButtons).toBe(false);
+  });
+});
+
+describe('the screen of a yearly seal', () => {
+  // Its secondary text, which no other theme has: its background is also the violet of the mark.
+  const isViolet = () => picture().includes(seal.colors.textSecondary);
+
+  it('is violet in both themes, with dark icons in the system bars', async () => {
+    await launch(await newPhone(), '/rank-unlocked?days=730&seal=2', 'dark');
+    expect(isViolet()).toBe(true);
+    expect(mockApp.darkButtons).toBe(false);
+    await phoneBecomes('light');
+    expect(isViolet()).toBe(true);
+    expect(mockApp.darkButtons).toBe(false);
+  });
+
+  // What shows around the screen while it slides in.
+  it('has the violet behind it, and a new rank the background of the theme', async () => {
+    const behind = () => {
+      let host = screen.getByRole('button', { name: 'Continue' }).parent;
+      while (host !== null && host.type !== 'RNSScreenContentWrapper') host = host.parent;
+      return StyleSheet.flatten<ViewStyle>(host?.props.style)?.backgroundColor;
+    };
+    await launch(await newPhone(), '/rank-unlocked?days=730&seal=2', 'dark');
+    expect(behind()).toBe(seal.colors.background);
+    await launch(await newPhone(), '/rank-unlocked?days=60&ranks=white-mage', 'dark');
+    expect(behind()).toBe(themes.dark.colors.background);
+  });
+
+  it('gives the bars back once it is closed', async () => {
+    await launch(await newPhone(), '/rank-unlocked?days=730&seal=2', 'dark');
+    await press('Continue');
+    await pass(1_000);
+    expect(isViolet()).toBe(false);
+    expect(mockApp.darkButtons).toBe(true);
+  });
+
+  it('leaves a new rank in the theme of the app', async () => {
+    await launch(await newPhone(), '/rank-unlocked?days=800&ranks=free-soul&seal=2');
+    expect(coloredIn('light')).toBe(true);
+    expect(isViolet()).toBe(false);
   });
 });
 

@@ -48,7 +48,7 @@ export type FirstRankText = {
   readonly spokenLabel: string;
 };
 
-// Before day one, home and the ranks tab show the first rank, locked, and the time left to it.
+// Before day one, home and the journey tab show the first rank, locked, and the time left to it.
 export function firstRankText(
   t: TFunction,
   { first, msLeft }: Extract<RankStanding, { status: 'pending' }>,
@@ -123,30 +123,28 @@ export function spokenQuote(t: TFunction, text: string, author: string | null): 
     : t('home.quote.spokenWithAuthor', { text, author });
 }
 
-export type NextTarget = {
+type NextTarget = {
   // "Écume", or "An III" for the next yearly seal.
   readonly name: string;
   readonly spoken: string;
-  readonly daysLeft: number;
   readonly threshold: number;
 };
 
 // What the total counts toward: the next rank, or once every rank is unlocked, the next seal.
-export function nextTarget(
+function nextTarget(
   t: TFunction,
   standing: Extract<RankStanding, { status: 'ranked' }>,
 ): NextTarget {
   if (standing.next !== null) {
     const name = rankName(t, standing.next);
     const { threshold } = standing.next;
-    return { name, spoken: name, daysLeft: threshold - standing.totalCleanDays, threshold };
+    return { name, spoken: name, threshold };
   }
   const { nextYear, daysLeft } = standing.seal;
   const year = sealYearText(t, nextYear);
   return {
     name: year.text,
     spoken: year.spoken,
-    daysLeft,
     threshold: standing.totalCleanDays + daysLeft,
   };
 }

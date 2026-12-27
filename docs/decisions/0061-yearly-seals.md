@@ -19,3 +19,7 @@ Free soul, at 365 total clean days, is the last of the twelve ranks ([0005](0005
 - Progress after Free soul slows down to once a year, on purpose: the goal is for the person to need the app less over time.
 - A deep link to the unlock screen with a seal is checked like one with ranks: a year below 2 or above what the total reaches, a seal with a rank other than Free soul, or anything malformed goes back to home.
 - No permission, dependency or new kind of data is added.
+
+## Update
+
+With the redesign "Ondes" ([0067](0067-line-drawings.md)), the screen of a seal alone is violet in both themes. The card of the Ranks tab is gone: the "Parcours" tab shows the seal mark at the center of its large emblem, and says "Encore 330 jours avant l'an II." under the bar of the year. The mark follows the name on home and in the collection only.

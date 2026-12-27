@@ -366,9 +366,9 @@ With the development build, on the emulator or a phone, with test data that hold
 
 With the development build, on the emulator or a phone, after an onboarding a few days back, a lapse with a place and a context, a check-in with a context, and a visit to the emergency screen held:
 
-1. Ranks, "Voir mes statistiques": the calendar shows the current month, the clean days filled in violet, today with a ring in the text color, the day of the lapse with a grey ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
+1. Parcours, "Statistiques", then the calendar button beside the title: both open the statistics. The calendar shows the current month, the clean days filled in violet, today with a ring in the text color, the day of the lapse with a grey ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
 2. The previous month arrow goes back to the month of the start, then is disabled; the next one stops at the current month.
-3. "Séries": the streak in progress first, in violet, then the one the lapse ended, with its dates.
+3. "En cours" and "Cumul" give the streak and the total of clean days, the same as home, side by side, then one above the other with the largest font. "Séries": the streak in progress first, in violet, then the one the lapse ended, with its dates.
 4. "Contextes fréquents" and "Heures à risque" say there is not enough data yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.
 5. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
 6. Largest font size: the dates and lengths of the streaks wrap instead of clipping, the calendar keeps seven columns.
@@ -392,8 +392,8 @@ With the development build, on the emulator or a phone, with a reminder on and t
 With the development build, on the emulator, a reminder for ranks on, and the date set by hand ([0061](../decisions/0061-yearly-seals.md)):
 
 1. Onboarding with a start 740 days back: one unlock screen, "Nouveau rang", "Océan, an II". Continue: home reads "Océan, an II", the seal mark after it, and "740 jours cumulés sur 1095, puis An III". No second screen follows.
-2. Ranks: the card shows the name with its mark, a bar of the current year, "An III à 1095", and the Ocean cell has the mark.
-3. Move the date forward a year: home opens "Nouveau sceau", "Océan, an III", "1105 jours propres. Une année de plus.", with the mark at the center of the emblem. Back on home, it does not show again, nor after closing and opening the app.
+2. Parcours: "Océan, an II", the mark at the center of the emblem, "10 jours cumulés depuis l'an II" and "365 jours" over a bar of the current year, and "Encore 355 jours avant l'an III.". In "Mes 12 rangs", the Ocean cell has the mark.
+3. Move the date forward a year: home opens "Nouveau sceau", "Océan, an III", "1105 jours propres. Une année de plus.", with the mark at the center of the emblem, on violet in both themes, with dark icons in the status bar and dark navigation buttons from the moment it slides in. Back on home, the bars are those of the theme, and the screen does not show again, nor after closing and opening the app.
 4. Log a lapse backdated a few hours, then move the date a year on: no "Nouveau sceau" for six hours after the lapse was logged, then once.
 5. The rank reminder comes on the day of the next seal, between 09:00 and 22:00.
 6. Make a backup, erase everything and restore it: home reads the same year, and no seal screen shows again.
@@ -448,7 +448,7 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, the help screen on a pale violet, with dark icons. Back home, the icons are dark.
 6. Urge screen, with a plan, on the smallest phone at hand at the default text size, with the three buttons of the system then with gestures: the flower, the whole plan, "Écrire", "Parler à quelqu'un", "J'ai tenu" and "J'ai eu un écart" show without scrolling.
 7. Home: the wave reaches both edges of the screen, slides and swells without a jump, never shows its ends, and rests after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it starts again. With Remove animations on, it never moves.
-8. Ranks: at 36 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
+8. Parcours, "Mes 12 rangs": at 48 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
 
 ## iOS
 

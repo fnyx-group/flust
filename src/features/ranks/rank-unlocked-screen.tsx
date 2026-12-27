@@ -3,11 +3,13 @@ import { useEffect } from 'react';
 import { AccessibilityInfo, Animated, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { FixedThemeScreen } from '@/features/appearance/fixed-theme-screen';
 import { unlockText } from '@/features/ranks/labels';
 import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock-params';
 import { revealTextStyle, UnlockReveal, useRevealProgress } from '@/features/ranks/unlock-reveal';
 import { Button } from '@/ui/button';
-import { NextIcon } from '@/ui/icons';
+import { IconButton } from '@/ui/icon-button';
+import { CloseIcon, NextIcon } from '@/ui/icons';
 import { Marker } from '@/ui/marker';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -21,17 +23,25 @@ export function RankUnlockedScreen() {
   const params = useLocalSearchParams<{ ranks?: string; days?: string; seal?: string }>();
   const data = fromUnlockParams(params);
   if (data === null) return <Redirect href="/" />;
-  return <RankUnlocked data={data} />;
+  if (data.kind === 'rank') return <RankUnlocked data={data} />;
+  return (
+    <FixedThemeScreen name="seal">
+      <RankUnlocked data={data} />
+    </FixedThemeScreen>
+  );
 }
 
-// A yearly seal shows the Ocean emblem with the seal mark at its center.
+// A rank has the color of its circle. A yearly seal shows the Ocean emblem with the seal mark at its
+// center, on violet.
 function RankUnlocked({ data }: { data: UnlockScreenData }) {
-  const { circleColors } = useTheme();
+  const { colors, circleColors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
   const text = unlockText(t, data);
   const rank = data.kind === 'rank' ? data.unlock.highest : data.rank;
+  const seal = data.kind === 'seal';
+  const color = circleColors[rank.circle];
   const progress = useRevealProgress();
 
   // Queued so that iOS does not drop it while VoiceOver reads the screen change.
@@ -41,16 +51,24 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
 
   return (
     <Screen bottomInset>
+      <View style={styles.header}>
+        <IconButton
+          accessibilityLabel={t('ranks.unlocked.close')}
+          icon={CloseIcon}
+          onPress={() => router.back()}
+        />
+      </View>
       <ScrollView
         titled
+        style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.middle}>
           <Animated.View style={revealTextStyle(progress)}>
-            <Marker color={circleColors[rank.circle]}>{text.label}</Marker>
+            <Marker color={seal ? colors.text : color}>{text.label}</Marker>
           </Animated.View>
-          <UnlockReveal rank={rank} seal={data.kind === 'seal'} progress={progress} />
+          <UnlockReveal rank={rank} seal={seal} progress={progress} />
           <Animated.View style={[styles.texts, revealTextStyle(progress)]}>
             <Title type="unlockRankName" centered>
               {text.name}
@@ -59,25 +77,33 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
             {text.others !== null && <Text style={styles.others}>{text.others}</Text>}
           </Animated.View>
         </View>
-        <View style={styles.actions}>
-          <Button
-            icon={NextIcon}
-            label={t('ranks.unlocked.continue')}
-            onPress={() => router.back()}
-          />
-          <Button
-            label={t('ranks.unlocked.seeRanks')}
-            variant="plain"
-            onPress={() => router.dismissTo('/ranks')}
-          />
-        </View>
       </ScrollView>
+      <View style={styles.actions}>
+        <Button
+          icon={NextIcon}
+          color={seal ? undefined : color}
+          label={t('ranks.unlocked.continue')}
+          onPress={() => router.back()}
+        />
+        <Button
+          label={t('ranks.unlocked.seeRanks')}
+          variant="plain"
+          onPress={() => router.replace('/ranks')}
+        />
+      </View>
     </Screen>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  // flexGrow centers the reveal in the free height, and lets the screen scroll with large text.
+  // The close button and the actions stay in place: with large text, what is between them scrolls.
+  header: {
+    flexDirection: 'row',
+  },
+  scroll: {
+    flex: 1,
+  },
+  // flexGrow centers the reveal in the free height.
   content: {
     flexGrow: 1,
   },
@@ -86,7 +112,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xl,
-    paddingVertical: spacing.xl,
+    paddingVertical: spacing.l,
   },
   texts: {
     alignItems: 'center',
@@ -104,5 +130,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   actions: {
     gap: spacing.s,
+    paddingTop: spacing.m,
   },
 }));

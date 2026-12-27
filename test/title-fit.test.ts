@@ -3,15 +3,7 @@ import { createI18n } from '@/lib/i18n';
 import { fontOf, type Font } from './font-file';
 
 import { accentedText } from '@/ui/accent';
-import {
-  accentRoom,
-  accentType,
-  maxFontScale,
-  sizes,
-  spacing,
-  titleBleed,
-  typography,
-} from '@/ui/theme';
+import { accentRoom, accentType, maxFontScale, spacing, titleBleed, typography } from '@/ui/theme';
 import { accentWidth, keepsAccentWhole, titleScale, wordsOf, wordWidth } from '@/ui/title-fit';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -30,7 +22,7 @@ const titles = (['fr', 'en'] as const).flatMap((language) => {
   const plain = (
     [
       'tabs.settings',
-      'tabs.ranks',
+      'tabs.journey',
       'journal.title',
       'statistics.title',
       'backup.title',
@@ -39,6 +31,7 @@ const titles = (['fr', 'en'] as const).flatMap((language) => {
       'licenses.title',
       'lock.settings.title',
       'about.title',
+      'ranks.collection.title',
       'restore.restoring',
       'erase.erasing',
       'erase.confirm.title',
@@ -58,6 +51,16 @@ const titles = (['fr', 'en'] as const).flatMap((language) => {
   return [...texts.filter((text) => text.includes('<')), ...plain, ...ranks].map((text) =>
     text.replace('{{name}}', t('ranks.names.free-soul')).replace('{{year}}', 'XVIII'),
   );
+});
+
+// Every rank, and Ocean with the longest year of a seal.
+const rankNames = (['fr', 'en'] as const).flatMap((language) => {
+  const { t } = createI18n(language);
+  const ocean = t('ranks.names.free-soul');
+  return [
+    ...RANKS.map((rank) => t(`ranks.names.${rank.id}`)),
+    t('ranks.seal.title', { name: ocean, year: 'XVIII' }),
+  ];
 });
 
 it('counts the widest letters of the italic at their real width or more', () => {
@@ -254,17 +257,22 @@ describe('the width of a word', () => {
     expect(short).toEqual([]);
   });
 
-  // The name of the current rank, beside its emblem.
-  it('keeps the words of a rank whole beside its emblem at 2.0', () => {
-    const { fontSize } = typography.heading;
-    const room = ROOM - 2 * spacing.screen - sizes.currentRankEmblem - spacing.l;
-    const cap = maxFontScale.heading;
-    for (const title of titles.filter((text) => !text.includes('<'))) {
-      const size = fontSize * titleScale({ title, fontSize, room, fontScale: 2, cap });
-      const widest = Math.max(...wordsOf(title).map((word) => romanWidth(sheet, word)));
-      expect(widest * size).toBeLessThanOrEqual(room);
-    }
-  });
+  // The name of the current rank, and of a new one, on the whole line.
+  it.each(['currentRankName', 'unlockRankName'] as const)(
+    'keeps the words of a rank whole as %s at 2.0',
+    (type) => {
+      const { fontSize, fontFamily } = typography[type];
+      const cap = maxFontScale[type];
+      for (const width of [320, 360]) {
+        const room = width - 2 * spacing.screen;
+        const broken = rankNames.filter((title) => {
+          const size = fontSize * titleScale({ title, fontSize, room, fontScale: 2, cap });
+          return measured(title, fontOf(fontFamily)).some((word) => word.width * size > room);
+        });
+        expect(broken).toEqual([]);
+      }
+    },
+  );
 
   it('is close enough not to hold a title back for nothing', () => {
     for (const title of titles) {
@@ -300,10 +308,11 @@ describe('titleScale', () => {
     const caps = {
       screenTitle: maxFontScale.title,
       heading: maxFontScale.heading,
+      currentRankName: maxFontScale.currentRankName,
       unlockRankName: maxFontScale.unlockRankName,
     };
     expect(maxFontScale.welcomeTitle).toBe(1);
-    for (const type of ['screenTitle', 'heading', 'unlockRankName'] as const) {
+    for (const type of ['screenTitle', 'heading', 'currentRankName', 'unlockRankName'] as const) {
       expect(typography[type].fontSize * caps[type]).toBeLessThanOrEqual(
         typography.welcomeTitle.fontSize,
       );
@@ -369,6 +378,7 @@ describe('accentRoom', () => {
       screenTitle: typography.screenTitle.fontSize * maxFontScale.title,
       welcomeTitle: typography.welcomeTitle.fontSize * maxFontScale.welcomeTitle,
       unlockRankName: typography.unlockRankName.fontSize * maxFontScale.unlockRankName,
+      currentRankName: typography.currentRankName.fontSize * maxFontScale.currentRankName,
     };
     const shown = [
       ...titles.map((title) => ({ title, size: largest.screenTitle })),

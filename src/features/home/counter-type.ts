@@ -24,6 +24,8 @@ type Counter = {
   // The width it has, in points.
   readonly room: number;
   readonly windowHeight: number;
+  // The size it stops at, smaller where it is not the main thing on screen.
+  readonly largest?: number;
 };
 
 function round(value: number): number {
@@ -38,9 +40,9 @@ export function counterHeight(windowHeight: number): number {
 
 // The largest number that stays on one line with its unit, from "0 heures" to "1000 jours". It does
 // not follow the system text size: it is already the largest text on screen.
-export function counterType({ number, unit, room, windowHeight }: Counter) {
+export function counterType({ number, unit, room, windowHeight, largest = LARGEST }: Counter) {
   const width = number.length * FIGURE_WIDTH + accentWidth(`${COUNTER_GAP}${unit}`) * UNIT_SHARE;
-  const size = Math.floor(Math.min(counterHeight(windowHeight), room / width));
+  const size = Math.floor(Math.min(largest, counterHeight(windowHeight), room / width));
   return {
     number: {
       ...typography.streakNumber,

@@ -28,7 +28,7 @@ export function RankCell({ cell, seal }: { cell: Cell; seal: number | null }) {
         circle={cell.rank.circle}
         tier={cell.rank.tier}
         unlocked={unlocked}
-        size={sizes.gridEmblem}
+        size={sizes.collectionEmblem}
       />
       <View style={styles.title}>
         <Text style={[styles.name, styles[cell.state]]}>{text.name}</Text>
@@ -39,18 +39,17 @@ export function RankCell({ cell, seal }: { cell: Cell; seal: number | null }) {
   );
 }
 
-// The outline is always drawn, transparent except on the current rank, so cells keep one size.
+// The outline is always drawn, in the color of the background except on the current rank, so cells
+// keep one size.
 const useStyles = makeStyles(({ colors }) => ({
   cell: {
     flex: 1,
     alignItems: 'center',
-    gap: spacing.s,
-    paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.s,
-    borderRadius: radii.card,
+    gap: spacing.xs,
+    paddingVertical: spacing.s,
+    borderRadius: radii.field,
     borderWidth: sizes.currentRankOutline,
-    borderColor: colors.surface,
-    backgroundColor: colors.surface,
+    borderColor: colors.background,
   },
   title: {
     flexDirection: 'row',
@@ -60,11 +59,11 @@ const useStyles = makeStyles(({ colors }) => ({
     columnGap: spacing.xs,
   },
   name: {
-    ...typography.badgeName,
+    ...typography.label,
     textAlign: 'center',
   },
   days: {
-    ...typography.body,
+    ...typography.caption,
     color: colors.textSecondary,
     textAlign: 'center',
   },

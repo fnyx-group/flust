@@ -2,6 +2,7 @@ import { localDayNumber } from '@/domain/local-time';
 import type { CalendarDay } from '@/domain/statistics';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
 import {
+  figureText,
   leadingSlotText,
   monthCountText,
   slotText,
@@ -129,5 +130,22 @@ describe('counts and hours', () => {
     expect(leadingSlotText(english, 'en', 2, false)).toBe(
       'Your urges and lapses mostly come between 08:00 and 12:00.',
     );
+  });
+});
+
+describe('figureText', () => {
+  it('gives the days with their unit, and reads both', () => {
+    expect(figureText(french, 'Cumul', { unit: 'days', days: 54 })).toEqual({
+      label: 'Cumul',
+      number: '54',
+      unit: 'jours',
+      spokenLabel: 'Cumul, 54 jours',
+    });
+  });
+
+  it('shows the hours of the first day, and reads the minutes too', () => {
+    const text = figureText(english, 'Current', { unit: 'hours', hours: 7, minutes: 40 });
+    expect(text).toMatchObject({ number: '7', unit: 'hours' });
+    expect(text.spokenLabel).toBe('Current, 7 hours 40 minutes');
   });
 });

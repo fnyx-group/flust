@@ -47,8 +47,9 @@ export type SealStanding = {
   readonly year: number;
   readonly nextYear: number;
   readonly daysLeft: number;
-  // The days of the current year, so that the bar starts again each year.
-  readonly fraction: number;
+  // The clean days since the year began: 0 when a backdated lapse takes the total under the start of
+  // a year already announced.
+  readonly daysDone: number;
 };
 
 // Before the first rank, progress is measured in time toward the first clean day. Afterwards it
@@ -58,7 +59,6 @@ export type RankStanding =
   | {
       readonly status: 'pending';
       readonly first: Rank;
-      readonly fraction: number;
       readonly msLeft: number;
     }
   | (RankedStanding &
@@ -72,7 +72,6 @@ type RankedStanding = {
   readonly status: 'ranked';
   readonly current: Rank;
   readonly totalCleanDays: number;
-  readonly fraction: number;
 };
 
 const ALL_RANKS: readonly Rank[] = RANKS;
@@ -129,18 +128,16 @@ export function rankStanding(
     return {
       status: 'pending',
       first: FIRST_RANK,
-      fraction: elapsed / MS_PER_DAY,
       msLeft: MS_PER_DAY - elapsed,
     };
   }
   const ranked = { status: 'ranked', current: progress.current, totalCleanDays: total } as const;
   const next = progress.next?.rank;
   if (next === undefined) {
-    const seal = sealStanding(total, announcedSeal);
-    return { ...ranked, next: null, seal, fraction: seal.fraction };
+    return { ...ranked, next: null, seal: sealStanding(total, announcedSeal) };
   }
   // The next rank is above every unlocked one, so its threshold is above the total.
-  return { ...ranked, next, seal: null, fraction: total / next.threshold };
+  return { ...ranked, next, seal: null };
 }
 
 // Standings are rebuilt on each clock tick: comparing their fields, the seal's included, lets a
@@ -168,12 +165,11 @@ export function sealYear(totalCleanDays: number): number {
 export function sealStanding(totalCleanDays: number, announcedSeal = 0): SealStanding {
   const year = Math.max(1, sealYear(totalCleanDays), announcedSeal);
   const nextYear = year + 1;
-  const yearStart = year * DAYS_PER_SEAL;
   return {
     year,
     nextYear,
     daysLeft: nextYear * DAYS_PER_SEAL - totalCleanDays,
-    fraction: Math.min(1, Math.max(0, (totalCleanDays - yearStart) / DAYS_PER_SEAL)),
+    daysDone: Math.max(0, totalCleanDays - year * DAYS_PER_SEAL),
   };
 }
 

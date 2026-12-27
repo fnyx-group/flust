@@ -61,17 +61,19 @@ The unlock screen appears on the home screen: when it opens, within the minute a
 
 A rank is stored as unlocked when its unlock screen opens, so the screen is never shown twice for the same rank. If storing fails, the screen is shown again on the next launch.
 
-The unlock screen shows "Nouveau rang", the emblem, the rank name, the total clean days and one line about the circle: "Le cercle du Mouvement s'ouvre." for the first rank of a circle, "Tu avances dans le cercle du Passage." for the others. "Continuer" returns home, "Voir mes rangs" opens the ranks tab.
+The unlock screen shows "Nouveau rang", the emblem, the rank name, the total clean days and one line about the circle: "Le cercle du Mouvement s'ouvre." for the first rank of a circle, "Tu avances dans le cercle du Passage." for the others. "Continuer" returns home, "Voir mes rangs" opens the collection of the ranks.
 
-## Ranks screen
+## Journey tab and collection
 
-The ranks tab shows the current rank with its emblem, circle and the days left to the next rank, a bar of the progress toward it, then the rule in one line, then the twelve ranks grouped by circle. Before the first clean day, it shows the first rank, locked, and the time left to it, like the home badge.
+The "Parcours" tab ("Journey" in English) shows the current rank with its emblem and circle, the total clean days, a graduated bar toward the next rank and the days left to it, then the last 7 days. Before the first clean day, it shows the first rank, locked, and the time left to it, like home. The rule closes the screen in one line: a lapse never brings the rank down.
+
+"Mes 12 rangs" opens the collection: the twelve ranks by circle, how many are reached in each circle and in all, and the next one with the total it requires.
 
 ## After Ocean
 
 Once Ocean is unlocked, every additional 365 total clean days adds a yearly seal to the rank. The rank then reads "Océan, an II" at 730 total clean days, "Océan, an III" at 1095, and so on. The year is shown in Roman numerals on screen and spoken as a number by screen readers, such as "Océan, an 2".
 
-A yearly seal reuses the Ocean emblem, with a small seal mark next to the rank name. Between two seals, home and the Ranks tab count toward the next one, "An III dans 120 jours", with a bar of the days of the current year. Reaching a new seal shows the rank unlock screen, "Nouveau sceau", with the seal mark at the center of the emblem, on home, with the same rules as a rank. A seal reached together with Ocean is named on the rank's screen. Like a rank, a seal is never lost, and the rank reminder announces the next one ([0061](../decisions/0061-yearly-seals.md)).
+A yearly seal reuses the Ocean emblem, with a small seal mark at its center where it is large, and after the name elsewhere. Between two seals, home and the "Parcours" tab count toward the next one, "Encore 120 jours avant l'an III.", with a bar of the days of the current year. Reaching a new seal shows the rank unlock screen, "Nouveau sceau", violet in both themes, on home, with the same rules as a rank. A seal reached together with Ocean is named on the rank's screen. Like a rank, a seal is never lost, and the rank reminder announces the next one ([0061](../decisions/0061-yearly-seals.md)).
 
 There are no new circles or ranks after Ocean. Progress slows down on purpose, to once a year, because the goal is for the person to need the app less over time.
 

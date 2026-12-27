@@ -21,3 +21,7 @@ V0.3 adds statistics: a calendar of clean days, the history of streaks, frequent
 - A visit to the emergency screen that ended in a lapse is not counted when the lapse was undone, since only the lapse records it.
 - A visit closed without an answer counts as an urge, since the person opened the emergency screen. A screen opened by mistake adds one event.
 - The "Heures à risque" reminders keep their fixed times ([0022](0022-reminder-schedule.md)). The statistics do not change them.
+
+## Update
+
+With the redesign "Ondes", the screen also shows the streak in progress and the total clean days, between the calendar and the streaks. The total and the calendar's count can then be read together. A line under the two figures says why they can differ: the total counts whole days of 24 hours, the calendar the days without a lapse.

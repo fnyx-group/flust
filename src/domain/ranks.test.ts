@@ -210,7 +210,6 @@ describe('rankStanding', () => {
     expect(rankStanding(journeyOf(start), [], start + sevenHoursForty)).toEqual({
       status: 'pending',
       first: RANKS[0],
-      fraction: sevenHoursForty / MS_PER_DAY,
       msLeft: MS_PER_DAY - sevenHoursForty,
     });
   });
@@ -218,7 +217,6 @@ describe('rankStanding', () => {
   it('never shows more than a day left when the clock is behind the streak start', () => {
     expect(rankStanding(journeyOf(start), [], start - MS_PER_HOUR)).toMatchObject({
       status: 'pending',
-      fraction: 0,
       msLeft: MS_PER_DAY,
     });
   });
@@ -229,7 +227,6 @@ describe('rankStanding', () => {
       current: expect.objectContaining({ id: 'sorcerer' }),
       next: expect.objectContaining({ id: 'white-mage' }),
       totalCleanDays: 47,
-      fraction: 47 / 60,
       seal: null,
     });
   });
@@ -243,7 +240,6 @@ describe('rankStanding', () => {
       current: { id: 'initiate' },
       next: { id: 'watcher' },
       totalCleanDays: 6,
-      fraction: 6 / 14,
     });
   });
 
@@ -251,12 +247,10 @@ describe('rankStanding', () => {
     expect(rankStanding(journeyOf(start), [], start + 400 * MS_PER_DAY)).toMatchObject({
       current: { id: 'free-soul' },
       next: null,
-      seal: { year: 1, nextYear: 2, daysLeft: 330 },
-      fraction: 35 / 365,
+      seal: { year: 1, nextYear: 2, daysLeft: 330, daysDone: 35 },
     });
     expect(rankStanding(journeyOf(start), [], start + 800 * MS_PER_DAY)).toMatchObject({
-      seal: { year: 2, nextYear: 3, daysLeft: 295 },
-      fraction: 70 / 365,
+      seal: { year: 2, nextYear: 3, daysLeft: 295, daysDone: 70 },
     });
   });
 
@@ -266,15 +260,14 @@ describe('rankStanding', () => {
     const standing = rankStanding(journey, [], start + 730.2 * MS_PER_DAY, 2);
     expect(standing).toMatchObject({
       totalCleanDays: 729,
-      seal: { year: 2, nextYear: 3, daysLeft: 366 },
-      fraction: 0,
+      seal: { year: 2, nextYear: 3, daysLeft: 366, daysDone: 0 },
     });
     expect(rankStanding(journey, [], start + 730.2 * MS_PER_DAY, 0)).toMatchObject({
       seal: { year: 1, nextYear: 2, daysLeft: 1 },
     });
   });
 
-  it('keeps the fraction between 0 and 1 and the time left within a day', async () => {
+  it('keeps the time left within a day', async () => {
     await fc.assert(
       fc.property(
         journeyInput,
@@ -282,9 +275,9 @@ describe('rankStanding', () => {
         fc.integer({ min: -2 * MS_PER_DAY, max: 2 * MS_PER_DAY }),
         (input, ids, shift) => {
           const standing = rankStanding(journeyFrom(input), ids, input.now + shift);
-          const timeLeftValid =
-            standing.status === 'ranked' || (standing.msLeft >= 0 && standing.msLeft <= MS_PER_DAY);
-          return standing.fraction >= 0 && standing.fraction <= 1 && timeLeftValid;
+          return (
+            standing.status === 'ranked' || (standing.msLeft >= 0 && standing.msLeft <= MS_PER_DAY)
+          );
         },
       ),
     );
@@ -489,12 +482,12 @@ describe('yearly seals', () => {
     );
   });
 
-  it('count each year from its start, between 0 and 1', async () => {
+  it('count each year from its start, and never under 0', async () => {
     await fc.assert(
       fc.property(fc.integer({ min: 365, max: 20 * DAYS_PER_SEAL }), fc.nat(30), (total, seal) => {
         const standing = sealStanding(total, seal);
-        expect(standing.fraction).toBeGreaterThanOrEqual(0);
-        expect(standing.fraction).toBeLessThan(1);
+        expect(standing.daysDone).toBeGreaterThanOrEqual(0);
+        expect(standing.daysDone).toBeLessThan(DAYS_PER_SEAL);
         expect(standing.nextYear).toBe(standing.year + 1);
         expect(standing.daysLeft).toBeGreaterThan(0);
         if (seal <= sealYear(total)) expect(standing.daysLeft).toBeLessThanOrEqual(DAYS_PER_SEAL);

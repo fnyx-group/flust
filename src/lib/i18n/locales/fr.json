@@ -5,7 +5,7 @@
   "tabs": {
     "home": "Accueil",
     "journal": "Journal",
-    "ranks": "Rangs",
+    "journey": "Parcours",
     "settings": "Réglages"
   },
   "home": {
@@ -25,12 +25,10 @@
       "first": "Premier rang",
       "firstIn": "{{name}} dans {{time}}",
       "shortTime": "{{hours}} h {{minutes}}",
-      "nextIn_one": "{{name}} dans {{count}} jour",
-      "nextIn_other": "{{name}} dans {{count}} jours",
       "progress_one": "{{count}} jour cumulé sur {{threshold}}, puis {{name}}",
       "progress_other": "{{count}} jours cumulés sur {{threshold}}, puis {{name}}",
       "spoken": "{{name}}, {{detail}}",
-      "hint": "Ouvre les rangs"
+      "hint": "Ouvre ton parcours"
     },
     "quote": {
       "spoken": "Mot du jour, {{text}}",
@@ -653,8 +651,6 @@
     "screen": {
       "rule": "Un écart ne te fait jamais redescendre.",
       "circleSpoken": "cercle {{number}}, {{name}}",
-      "nextIn_one": "Prochain rang dans {{count}} jour",
-      "nextIn_other": "Prochain rang dans {{count}} jours",
       "spoken": "{{name}}, {{circle}}, {{detail}}",
       "lockedName": "Rang verrouillé",
       "cellCircle": "cercle {{number}}",
@@ -665,9 +661,19 @@
         "next": "prochain rang, verrouillé",
         "locked": "verrouillé"
       },
-      "totalDays_one": "{{count}} jour propre en tout",
-      "totalDays_other": "{{count}} jours propres en tout",
-      "nextAt": "{{name}} à {{count}}"
+      "totalDays_one": "{{count}} jour cumulé",
+      "totalDays_other": "{{count}} jours cumulés",
+      "left_one": "Encore {{count}} jour avant {{name}}.",
+      "left_other": "Encore {{count}} jours avant {{name}}.",
+      "leftSeal_one": "Encore {{count}} jour avant l'an {{year}}.",
+      "leftSeal_other": "Encore {{count}} jours avant l'an {{year}}.",
+      "progressSpoken_one": "{{count}} jour cumulé sur {{target}}",
+      "progressSpoken_other": "{{count}} jours cumulés sur {{target}}",
+      "yearDays_one": "{{count}} jour cumulé depuis {{since}}",
+      "yearDays_other": "{{count}} jours cumulés depuis {{since}}",
+      "sinceYear": "l'an {{year}}",
+      "yearSpoken_one": "{{count}} jour cumulé sur {{target}} depuis {{since}}",
+      "yearSpoken_other": "{{count}} jours cumulés sur {{target}} depuis {{since}}"
     },
     "unlocked": {
       "label": "Nouveau rang",
@@ -693,7 +699,8 @@
       "listSeparator": ", ",
       "spoken": "Nouveau rang, {{name}}, {{circle}}",
       "continue": "Continuer",
-      "seeRanks": "Voir mes rangs"
+      "seeRanks": "Voir mes rangs",
+      "close": "Fermer"
     },
     "circleNames": {
       "1": "Cercle de la Naissance",
@@ -708,12 +715,23 @@
       "label": "Nouveau sceau",
       "line": "{{days}} Une année de plus.",
       "spoken": "Nouveau sceau, {{name}}"
+    },
+    "collection": {
+      "back": "Retour",
+      "open": "Mes {{count}} rangs",
+      "title": "Tes rangs",
+      "kept": "Un rang atteint reste à toi, même quand une nouvelle série commence.",
+      "unlocked": "{{count}} sur {{total}}",
+      "circleSpoken": "{{circle}}, {{unlocked}}",
+      "nextRank_one": "Prochain rang, {{name}} à {{count}} jour cumulé.",
+      "nextRank_other": "Prochain rang, {{name}} à {{count}} jours cumulés.",
+      "nextSeal_one": "Prochain sceau, l'an {{year}} à {{count}} jour cumulé.",
+      "nextSeal_other": "Prochain sceau, l'an {{year}} à {{count}} jours cumulés."
     }
   },
   "statistics": {
     "back": "Retour",
     "title": "Statistiques",
-    "open": "Voir mes statistiques",
     "calendar": {
       "label": "Jours propres",
       "previous": "Mois précédent",
@@ -724,7 +742,8 @@
         "clean": "{{date}}, jour propre",
         "lapse": "{{date}}, écart noté",
         "today": "{{date}}, aujourd'hui"
-      }
+      },
+      "open": "Calendrier des jours propres"
     },
     "streaks": {
       "label": "Séries",
@@ -752,7 +771,14 @@
     "failed": "Les tendances n'ont pas pu être lues.",
     "retry": "Réessayer",
     "spokenCount_one": "{{label}}, {{count}} fois",
-    "spokenCount_other": "{{label}}, {{count}} fois"
+    "spokenCount_other": "{{label}}, {{count}} fois",
+    "onDevice": "Sur cet appareil",
+    "figures": {
+      "current": "En cours",
+      "total": "Cumul",
+      "spoken": "{{label}}, {{value}}",
+      "note": "Le cumul compte des jours entiers de 24 heures. Le calendrier compte les jours sans écart."
+    }
   },
   "quotes": {
     "nothing-great": "Rien de grand ne naît d'un seul coup.",

@@ -66,11 +66,11 @@ No gradients. No emojis.
 
 ### Colors in code
 
-A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each circle. There are two, `light` and `dark`. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
+A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each circle. There are two for the whole app, `light` and `dark`, and `seal` for the screen of a yearly seal. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
 
 - `makeStyles(({ colors }) => ({ ... }))` replaces `StyleSheet.create` for styles that use a color. It returns the `useStyles` hook of the component, and builds one style sheet per theme, once. Styles without a color stay in `StyleSheet.create`.
 - `useTheme()` gives the colors passed as props, such as those of an icon.
-- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; another one around a screen keeps that screen in its own theme. The status bar follows the root theme only. The root error boundary has its own provider, with the same theme.
+- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, `seal` for a yearly seal. It also asks for the system bars of that theme while the screen is in view. The root error boundary has its own provider, with the same theme.
 
 Sizes, spacing and typography are the same in every theme and stay in `src/ui/theme.ts`. A `typography` entry has no color: the style that uses it sets one. The brand mark and the notebook app icon of the discreet mode never change with the theme: their colors are in `src/ui/fixed-colors.ts`.
 
@@ -109,9 +109,10 @@ Counters use tabular numbers so digits do not shift as they change.
 | Under the streak     | 16        | 400    |         | Line height 22, secondary text                  |
 | Welcome title        | 57        | 500    | -0.04   | Line height 68                                  |
 | Unlocked rank name   | 50        | 500    | -0.04   | Line height 60                                  |
+| Current rank name    | 46        | 500    | -0.04   | Line height 55                                  |
 | Screen title         | 42        | 500    | -0.04   | Line height 50, also the title of a note        |
 | Empty title          | 34        | 600    | -0.035  | Line height 41: the title of an empty list      |
-| Heading              | 26        | 600    | -0.035  | Line height 31: sheets, current rank            |
+| Heading              | 26        | 600    | -0.035  | Line height 31: sheets                          |
 | Brand lockup         | 33        | 700    | -0.055  | Line height 40: home header, About              |
 | Brand, stacked       | 58        | 700    | -0.055  | Lock screen                                     |
 | Breathing count      | 52        | 500    |         | Line height 60                                  |
@@ -123,8 +124,8 @@ Counters use tabular numbers so digits do not shift as they change.
 | Reminder time        | 18        | 500    |         | On its chip                                     |
 | Breathing phase      | 17        | 400    |         | Line height 22                                  |
 | Plan sentence        | 20        | 600    | -0.028  | Line height 26                                  |
-| Card title           | 17        | 600    | -0.023  | Notes, the groups of ranks                      |
-| Rank badge name      | 15        | 600    | -0.01   | Rank cells, notification preview                |
+| Card title           | 17        | 600    | -0.023  | Notes, the circles of the collection            |
+| Rank badge name      | 15        | 600    | -0.01   | Total on the Journey tab, notification preview  |
 | Row                  | 16        | 500    | -0.01   |                                                 |
 | Button               | 17        | 600    | -0.015  | Filled and outlined buttons                     |
 | Text button          | 15        | 500    | -0.01   | 600 for the compact button                      |
@@ -151,7 +152,7 @@ The spacing between letters is in shares of the size.
 
 A title of several words has one part in Instrument Serif italic, 1.14 times the size of the rest: the words that carry the tone, such as "Laisse passer _la vague._". The translation marks them with `<i>` and `</i>`, and each language chooses its own. A title of one word, the title of a sheet and the name of a rank have none, except the year of a seal, "Océan, _an II_". A short italic part stays on one line, and a longer one wraps.
 
-The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. The name of the current rank uses the heading style on its own, and grows with the text size in the same way. What a person writes is never in italic: the title field of a note has the screen title style, in Inter Tight alone.
+The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. What a person writes is never in italic: the title field of a note has the screen title style, in Inter Tight alone.
 
 ### Markers
 
@@ -159,13 +160,13 @@ A marker is a short label in small spaced capitals, over or beside what it names
 
 Section labels are in sentence case, such as "Ce qui s'est passé": no capitals, no letter spacing.
 
-The streak counter is the hero of home: the number, and its unit beside it in italic, on one line ("24 _jours_", "7 _heures_"). Under it, a quieter line gives the minutes after the hours ("et 40 min") or says "sans interruption". The number is 121 points on the boards, and a smaller one keeps the same height, so that nothing under it moves. It is at most 14.5 % of the height of the window, so that a low screen keeps room for the rest, and gets smaller when the line would not fit the width, down to about 75 points for four digits on a 320 point screen. The unit keeps its proportion to the number. `counterType` in `src/features/home/counter-type.ts` computes the sizes, and its test measures the line with the font files from 0 hours to 9999 days, in both languages, from 320 points wide. Tapping the counter opens the ranks tab.
+The streak counter is the hero of home: the number, and its unit beside it in italic, on one line ("24 _jours_", "7 _heures_"). Under it, a quieter line gives the minutes after the hours ("et 40 min") or says "sans interruption". The number is 121 points on the boards, and a smaller one keeps the same height, so that nothing under it moves. It is at most 14.5 % of the height of the window, so that a low screen keeps room for the rest, and gets smaller when the line would not fit the width, down to about 75 points for four digits on a 320 point screen. The unit keeps its proportion to the number. `counterType` in `src/features/home/counter-type.ts` computes the sizes, and its test measures the line with the font files from 0 hours to 9999 days, in both languages, from 320 points wide. Tapping the counter opens the "Parcours" tab.
 
 The number and its unit do not grow with the system text size, since they are already the largest text on screen. The line under them does. Screen readers read the counter as one sentence, such as "Série en cours, 7 heures 40 minutes".
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets and the name of the current rank up to 2.15, that of an empty list up to 1.65, the day of a note in the journal up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets up to 2.15, the name of the current rank up to 1.22, that of an empty list up to 1.65, the day of a note in the journal up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -234,7 +235,7 @@ No state relies on color alone: a chosen chip and a chosen choice show a check, 
 
 ## Navigation
 
-The tab bar has four tabs: Home, Journal, Ranks and Settings. The icon and the label of the active tab are in the text color, its label in 600, and a violet line of 30 by 3 points sits over it, at the top of the bar. The others are in secondary text.
+The tab bar has four tabs: Home, Journal, Journey ("Parcours") and Settings. The icon and the label of the active tab are in the text color, its label in 600, and a violet line of 30 by 3 points sits over it, at the top of the bar. The others are in secondary text.
 
 Pushed screens have a header row with the back button on the left and, when there is one, an action on the right; the screen title sits under that row.
 
@@ -253,7 +254,7 @@ From top to bottom, with the screen padding of 20:
 3. Two rows: the current rank, then the check-in.
 4. Pinned at the bottom, above the tab bar and outside the scrolling content: the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
 
-The week strip is not on home: it is on the ranks tab, under the current rank card.
+The week strip is not on home: it is on the "Parcours" tab, under the current rank.
 
 The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the content does not fit, the wave gets lower, from 155 points on a 390 point wide screen down to 60, then the quote is hidden and the wave takes the height it frees. On a 667 point phone the quote is hidden; on Android it shows from about 731 points tall, or 757 with an author's line. Below 667 points, such as at 640, the content may scroll. After a lapse the wave keeps its height, since a lower one would look like a loss: the supportive line takes the place of the quote, and the content scrolls by what the undo line takes, while it shows.
 
@@ -269,7 +270,7 @@ For six hours after a lapse is logged, one supportive line takes the place of th
 
 ### Rank row
 
-The 24 point emblem of the rank in the place of an icon, its name (row style) and, at the end of the same line, its circle in the color of the circle (detail style). Under them, the total of clean days out of those of the next rank, in secondary text (detail style). With large text the circle goes under the name. The row opens the ranks tab.
+The 24 point emblem of the rank in the place of an icon, its name (row style) and, at the end of the same line, its circle in the color of the circle (detail style). Under them, the total of clean days out of those of the next rank, in secondary text (detail style). With large text the circle goes under the name. The row opens the "Parcours" tab.
 
 | Moment             | Name                               | At the end         | Second line                               |
 | ------------------ | ---------------------------------- | ------------------ | ----------------------------------------- |
@@ -286,14 +287,22 @@ One discreet centered line under the wave, two at most (16/400, line height 24, 
 
 ## Ranks
 
-From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
+The "Parcours" tab ("Journey" in English) shows where the person stands, and leads to the collection of the ranks and to the statistics. From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
 
-1. The "Rangs" screen title.
-2. A card on the accent surface (radius 22, padding 20). At the top, the 64 point emblem of the current rank, and beside it the circle name in its color (marker), the rank name (heading) and "Prochain rang dans 13 jours" (body, secondary text). Under them, an 8 point progress bar (accent on the separator color), then the total on the left ("32 jours propres en tout") and the next threshold on the right ("Rivage à 45"). Before day one it shows "Premier rang" and the time left to Source, with the emblem locked. From Ocean on, the card counts toward the next yearly seal: "An II dans 120 jours", a bar of the days of the current year, and "An II à 730" on the right. With a seal, the name reads "Océan, an II", followed by the seal mark.
-3. The week strip.
-4. One row between two lines, "Voir mes statistiques" with a chart icon and a chevron, which opens the statistics screen.
-5. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
-6. The twelve ranks, grouped by circle. Each group has a header, the Roman numeral in the muted color then the circle name in its color, both in the card title style, with no separator between them: "II Passage". Under it, its ranks in 3 columns, 8 points apart (2 above a text scale of 1.3). Each cell is a card (radius 20) with the 36 point emblem, the name (15/600) and the threshold (body, secondary text). Once the first yearly seal is reached, the Ocean cell has the seal mark after its name.
+1. The "Parcours" screen title and, on the right, a round button with a calendar, which opens the statistics: the calendar of clean days is at their top.
+2. The rank, centered: its emblem, 200 points wide at most and a quarter of the height of the window, its circle in the color of the circle (marker) and its name (current rank name style). With a yearly seal, the name reads "Océan, _an II_" and the seal mark sits at the center of the emblem.
+3. The total on the left ("54 jours cumulés", 15/600), the threshold of the next rank on the right ("60 jours", detail), the graduated bar, then "Encore 6 jours avant Écume." (detail, secondary text). Before day one: the first rank, locked, "Premier jour", "24 heures" and "Source dans 16 h 20". From Ocean on, the line is about the current year only, like the bar: "70 jours cumulés depuis l'an II" ("depuis Océan" in the first year), "365 jours", then "Encore 295 jours avant l'an III.". The whole total is on home and in the statistics.
+4. The week strip.
+5. Two rows between lines: "Mes 12 rangs", which opens the collection, and "Statistiques".
+6. The rule, "Un écart ne te fait jamais redescendre." (16/400, line height 24, secondary text).
+
+The graduated bar has one mark for each hour of the first day, then for each day up to the next rank. Past 60 days it has 60 marks, each worth several days, and from Ocean on it shows the days of the current year. Marks are 18 points tall, every fifth one 24, 2 points apart. The filled ones have the color of the circle and the others the separator color. A mark is filled once all of its time has passed, so the bar is never full before the rank is reached. It is decorative: the texts around it say the same numbers, and screen readers read the rank, its circle, the total and what is left as one label.
+
+### Collection
+
+A screen pushed over the tabs: the back button and, on the right, a tag with the number of ranks reached ("6 sur 12"), the "Tes rangs" title, then, scrolling, "Un rang atteint reste à toi, même quand une nouvelle série commence." (16/400, secondary text), one row per circle between lines, and the next rank, "Prochain rang, Écume à 60 jours cumulés." (detail, secondary text). Once every rank is reached, the last line gives the next yearly seal.
+
+A row has the name of the circle (card title style) and how many of its ranks are reached ("3 sur 3", detail), with its ranks beside it, against the right edge, in cells 72 points wide that grow with the text size, so that no name breaks inside a word. On a screen under 360 points wide, or as soon as the text size leaves less room than that, the ranks go under the name, in 3 columns, or 2 above a text scale of 1.3. A cell has the 48 point emblem, the name (label style) and the threshold (caption, secondary text). Once the first yearly seal is reached, the Ocean cell has the seal mark after its name.
 
 | Rank         | Emblem           | Name                 | Outline                    |
 | ------------ | ---------------- | -------------------- | -------------------------- |
@@ -302,7 +311,7 @@ From top to bottom, in a scrolling screen with the screen padding of 20 and 24 p
 | Next         | Locked           | Its name, secondary  | None                       |
 | Other locked | Locked           | "???", muted color   | None                       |
 
-Emblems are drawn as [petals](#line-drawings). See [ranks](../product/ranks.md#emblems) for what each one looks like. Screen readers read the circle as a number ("cercle 2"), since they spell out Roman numerals.
+Emblems are drawn as [petals](#line-drawings). See [ranks](../product/ranks.md#emblems) for what each one looks like. Screen readers read the circle as a number ("cercle 2"), since they spell out Roman numerals. Each cell is read as one label: name or "Rang verrouillé", circle, state and threshold, such as "Rivage, cercle 2, rang actuel, 45 jours".
 
 ### Week strip
 
@@ -317,11 +326,9 @@ The last 7 local days, today on the right. Each day is a 28 point circle with it
 
 A day with a lapse keeps a neutral ring like the days before the start: the strip never uses red or crosses, and only clean days stand out. Today turns to the separator ring once a lapse is logged. Days change at local midnight. Screen readers read the strip as one summary, such as "6 jours propres sur les 7 derniers".
 
-Each grid cell is read as one label: name or "Rang verrouillé", circle, state and threshold, such as "Rivage, cercle 2, rang actuel, 45 jours".
-
 ## Statistics
 
-A screen pushed over the tabs, from the Ranks tab: the back button and the "Statistiques" title, then, scrolling, with 24 points between blocks, each under its section label. Everything is computed on the phone ([0059](../decisions/0059-statistics.md)).
+A screen pushed over the tabs, from the "Parcours" tab: the back button, a tag on the right that says "Sur cet appareil", and the "Statistiques" title, then, scrolling, with 24 points between blocks, each under its section label. Everything is computed on the phone ([0059](../decisions/0059-statistics.md)).
 
 1. "Jours propres": a calendar card like the date picker's (surface, radius 20, thin side padding so that seven 44 point cells fit a 360 point screen). The month in the middle (row style), arrows on each side to the previous and next months, from the month the journey started to the current one, disabled at both ends. The weekday initials, then the days (calendar day style) in 36 point circles, with the week strip's states. Days before the start, like days to come, have no ring, so that a whole month stays easy to read. Under the grid, "23 jours propres en novembre 2026" (body, secondary text).
 
@@ -333,11 +340,12 @@ A screen pushed over the tabs, from the Ranks tab: the back button and the "Stat
 | Before the start   | None                      | Muted          |
 | To come            | None                      | Muted          |
 
-2. "Séries": rows between lines, without a card, latest first. Each row has the dates on the left (row style), "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an earlier one, "Le 3 novembre" when it began and ended the same day, with the year when it is not the current year, and the length on the right in 600 with its unit in secondary text, "9 jours", or "5 h 20" under a day. The streak in progress is in accent text, the others in text color. The rows are not buttons. After ten rows, "Voir les plus anciennes" (text button) shows the rest. No record is named.
-3. "Contextes fréquents": a card of up to five rows: the moment (body) and its count on the right (600), over an 8 point bar in gold on the separator track, its length relative to the most frequent. Then the label "Lieux" (label style) and the places the same way. A part that has fewer than three lapses or check-ins to count is replaced by "Pas encore assez de données. Les tendances apparaissent avec le temps." (body, secondary text).
-4. "Heures à risque": a card. When one slot holds strictly the most events, "Tes envies et tes écarts arrivent surtout entre 20 h et minuit." first. Then six rows, "0 h à 4 h" to "20 h à minuit" in the phone's time format, with their count and gold bar as above, and a caption under them, "Écarts et visites de l'écran d'urgence, à l'heure de ton téléphone." (caption, muted). Under three events, the same line as above.
+2. Two figures side by side, with a line between them, or one above the other above a text scale of 1.3: "En cours", the streak, and "Cumul", the total of clean days. The label (detail, secondary text), then the number and its unit in italic on one line, like the streak counter, both figures at the same size, 44 points at most and up to 1.3 times that with large text. Under them, a caption in the muted color: "Le cumul compte des jours entiers de 24 heures. Le calendrier compte les jours sans écart."
+3. "Séries": rows between lines, without a card, latest first. Each row has the dates on the left (row style), "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an earlier one, "Le 3 novembre" when it began and ended the same day, with the year when it is not the current year, and the length on the right in 600 with its unit in secondary text, "9 jours", or "5 h 20" under a day. The streak in progress is in accent text, the others in text color. The rows are not buttons. After ten rows, "Voir les plus anciennes" (text button) shows the rest. No record is named.
+4. "Contextes fréquents": a card of up to five rows: the moment (body) and its count on the right (600), over an 8 point bar in gold on the separator track, its length relative to the most frequent. Then the label "Lieux" (label style) and the places the same way. A part that has fewer than three lapses or check-ins to count is replaced by "Pas encore assez de données. Les tendances apparaissent avec le temps." (body, secondary text).
+5. "Heures à risque": a card. When one slot holds strictly the most events, "Tes envies et tes écarts arrivent surtout entre 20 h et minuit." first. Then six rows, "0 h à 4 h" to "20 h à minuit" in the phone's time format, with their count and gold bar as above, and a caption under them, "Écarts et visites de l'écran d'urgence, à l'heure de ton téléphone." (caption, muted). Under three events, the same line as above.
 
-Gold, the color of moments, is used for contexts and hours, and violet only for clean days and the streak in progress. Nothing is red, a day with a lapse has a grey ring in the outline color, which stands out from the days without a ring, and the calendar never shows a cross. The calendar's count and the ranks' total are never shown side by side, since they count days differently.
+Gold, the color of moments, is used for contexts and hours, and violet only for clean days and the streak in progress. Nothing is red, a day with a lapse has a grey ring in the outline color, which stands out from the days without a ring, and the calendar never shows a cross. The calendar's count and the total can differ, since they count days differently: the line under the two figures says so.
 
 While contexts and hours load, their cards are empty. When they cannot be read, one card, "Les tendances n'ont pas pu être lues." with "Réessayer" (text button), replaces both sections; the calendar and the streaks, which come from the journey already loaded, stay.
 
@@ -345,15 +353,19 @@ Screen readers read each day as one label, "12 novembre, jour propre", "13 novem
 
 ## Rank unlock screen
 
-A full screen, without the tab bar. Centered in the free space, from top to bottom: "Nouveau rang" (marker, in the circle's text color), the emblem, 302 points wide at most, less on a screen under 342 points wide or 839 points tall, the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Ruisseau, Rivière". At the bottom, the "Continuer" primary button and the "Voir mes rangs" text button.
+A full screen, without the tab bar. A round close button at the top left and the two buttons at the bottom stay in place, and what is between them scrolls when it is higher than the free space. Centered there, from top to bottom: "Nouveau rang" (marker, in the color of the circle), the emblem, 302 points wide at most and 36 % of the height of the window, or 20 % above a text scale of 1.3, the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Ruisseau, Rivière". At the bottom, the "Continuer" button, filled with the color of the circle, with an arrow, and the "Voir mes rangs" text button, which opens the collection.
 
 The screen reveals itself in about 900 milliseconds: the emblem fades in while growing from 85 to 100 percent, then the text rises 8 points into place. With reduce motion on, everything shows at once. Screen readers announce "Nouveau rang, Écume, cercle 3, Mouvement" when the screen opens.
 
 ### Yearly seal
 
-The seal mark is a small round seal, 16 points beside a name of 15 to 17 points and 24 beside the 28 point name: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is drawn for flust and hidden from screen readers, since the name already says the year.
+The seal mark is a small round seal, 16 points beside a name, and 11 % of the width of a large emblem, at its center: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is drawn for flust and hidden from screen readers, since the name already says the year.
 
-When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (marker), the Ocean emblem with a 32 point seal mark in the free space at its center, "Océan, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The buttons and the reveal are the same. Screen readers announce "Nouveau sceau, Océan, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Océan, an II".
+When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (marker), the Ocean emblem with the seal mark in the free space at its center, "Océan, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The buttons and the reveal are the same.
+
+This screen is violet in both themes, with dark icons in the system bars: the violet of the mark, `#A38BFF`, behind texts in `#0C0914` and `#302449`, an emblem in `#36246B` and a black button. It only shows for a seal alone.
+
+Screen readers announce "Nouveau sceau, Océan, an 2". A seal reached together with a rank, such as after an onboarding that starts more than two years back, shows the rank's screen alone, with the name "Océan, an II".
 
 ## Emergency screen
 

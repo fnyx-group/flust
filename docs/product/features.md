@@ -19,19 +19,19 @@ The onboarding runs once, on first launch. Its steps are:
 The home screen shows:
 
 - whether the content filter protects, when flust knows it,
-- the date and the current streak, which opens the ranks, over a wave that gets denser with the first ranks and that a lapse never changes,
+- the date and the current streak, which opens the "Parcours" tab, over a wave that gets denser with the first ranks and that a lapse never changes,
 - a daily quote, on one or two lines,
-- the current rank, its circle and the total of clean days out of those of the next rank, or the time left to the first one, which also opens the ranks,
+- the current rank, its circle and the total of clean days out of those of the next rank, or the time left to the first one, which also opens that tab,
 - the check-in,
 - the emergency button that opens the emergency screen, always on screen, then the lapse link.
 
-The week strip of the last 7 days is on the ranks tab.
+The week strip of the last 7 days is on the "Parcours" tab.
 
 During the first 24 hours of a streak, the counter shows hours and minutes. After that, it shows days.
 
 ### Ranks
 
-Ranks reward total clean days. A dedicated screen shows the current rank, the week strip of the last 7 days and all ranks, and a rank unlock screen appears when a new rank is reached. See [Ranks](ranks.md).
+Ranks reward total clean days. The "Parcours" tab shows the current rank, what is left to the next one and the last 7 days, a collection shows the twelve ranks, and a rank unlock screen appears when a new rank is reached. See [Ranks](ranks.md).
 
 ### Emergency screen
 
@@ -178,7 +178,7 @@ The onboarding gets a filter step, with a "Plus tard" choice. On Android it show
 - frequent contexts,
 - risky hours.
 
-They are on Android and iOS, on a screen opened from the Ranks tab by "Voir mes statistiques". The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a grey ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
+They are on Android and iOS, on a screen opened from the "Parcours" tab. The streak in progress and the total of clean days follow the calendar, with a line that says why they can differ from it. The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a grey ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
 
 ### Discreet mode
 
@@ -186,7 +186,7 @@ A neutral notebook, "Carnet", in place of flust on the home screen, chosen in th
 
 ### Yearly seals
 
-After Ocean, every additional 365 total clean days adds a seal to the rank: "Océan, an II" at 730 days, "an III" at 1095. Home and the Ranks tab count toward the next seal with a bar of the current year, an unlock screen of its own shows each new one, and the rank reminder announces it. See [Ranks](ranks.md#after-ocean) and [0061](../decisions/0061-yearly-seals.md).
+After Ocean, every additional 365 total clean days adds a seal to the rank: "Océan, an II" at 730 days, "an III" at 1095. Home and the "Parcours" tab count toward the next seal with a bar of the current year, a violet unlock screen shows each new one, and the rank reminder announces it. See [Ranks](ranks.md#after-ocean) and [0061](../decisions/0061-yearly-seals.md).
 
 ### Data management
 

@@ -23,9 +23,9 @@ The names of the ranks changed with their drawings: water replaces magic. This t
 - It moves only on the inhale and the exhale, with the screen in view, flust unlocked and in the foreground (`src/features/shared/use-motion.ts`). With Reduce Motion on, it stays open.
 - `react-native`'s own `Animated` is enough. `react-native-reanimated` is among the dependencies, but no screen of flust uses it.
 
-### A screen that is always dark
+### Screens with their own theme
 
-The urge screen is dark in both themes. `NightScreen` gives it a nested theme and asks the root of the app for the system bars of the dark theme for as long as it is in view: the lock and a screen opened over it have the theme of the app. The route also has the dark background, for the time it takes to slide in.
+The urge screen is dark in both themes, and the screen of a yearly seal violet. `FixedThemeScreen` gives such a screen a nested theme and asks the root of the app for the system bars of that theme for as long as it is in view: the lock and a screen opened over it have the theme of the app. The route also has the background of the screen, for the time it takes to slide in.
 
 ### The wave of home
 
