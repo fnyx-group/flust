@@ -1,10 +1,10 @@
 appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
-- tapOn: Ranks
+- tapOn: Journey
 - scrollUntilVisible:
-    element: See my statistics
-- tapOn: See my statistics
+    element: Statistics
+- tapOn: Statistics
 - assertVisible: Clean days
 - assertVisible: Since .*
 - assertVisible: '.*, today'
@@ -25,10 +25,10 @@ appId: org.fnyxgroup.flust
           element: Save and start again
       - tapOn: Save and start again
       - assertVisible: Lapse noted\.
-- tapOn: Ranks
+- tapOn: Journey
 - scrollUntilVisible:
-    element: See my statistics
-- tapOn: See my statistics
+    element: Statistics
+- tapOn: Statistics
 # A day with a lapse is read as such, never as a failure.
 - assertVisible: '.*, lapse noted'
 - scrollUntilVisible:

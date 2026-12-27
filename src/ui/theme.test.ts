@@ -1,4 +1,4 @@
-import { paleThemes, themes, type Theme } from '@/ui/palettes';
+import { paleThemes, seal, themes, type Theme } from '@/ui/palettes';
 
 type Color = keyof Theme['colors'];
 type Rgb = readonly [number, number, number];
@@ -182,3 +182,18 @@ describe.each<[string, Theme]>(Object.entries(paleThemes))(
     });
   },
 );
+
+describe('contrast of the yearly seal', () => {
+  const { colors, circleColors } = seal;
+
+  it('keeps its texts readable on the violet', () => {
+    expect(contrast(colors.text, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.textSecondary, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colors.onButton, colors.button)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps its emblem and its button apart from the violet', () => {
+    expect(contrast(circleColors[5], colors.background)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colors.button, colors.background)).toBeGreaterThanOrEqual(3);
+  });
+});

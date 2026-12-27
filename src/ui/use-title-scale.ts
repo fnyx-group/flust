@@ -6,6 +6,7 @@ import { titleScale } from '@/ui/title-fit';
 const CAPS = {
   screenTitle: maxFontScale.title,
   welcomeTitle: maxFontScale.welcomeTitle,
+  currentRankName: maxFontScale.currentRankName,
   unlockRankName: maxFontScale.unlockRankName,
   emptyTitle: maxFontScale.emptyTitle,
   heading: maxFontScale.heading,

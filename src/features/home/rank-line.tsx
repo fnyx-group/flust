@@ -46,7 +46,7 @@ export function RankLine({ journey, unlockedRanks, announcedSeal }: RankLineProp
           />
         </View>
       }
-      onPress={() => router.navigate('/ranks')}
+      onPress={() => router.navigate('/journey')}
     >
       <View style={styles.texts}>
         {/* The circle goes under the name when both no longer fit on one line. */}

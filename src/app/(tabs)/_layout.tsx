@@ -42,8 +42,8 @@ export default function TabsLayout() {
         options={{ title: t('tabs.journal'), tabBarIcon: tabIcon(JournalIcon, theme) }}
       />
       <Tabs.Screen
-        name="ranks"
-        options={{ title: t('tabs.ranks'), tabBarIcon: tabIcon(RanksIcon, theme) }}
+        name="journey"
+        options={{ title: t('tabs.journey'), tabBarIcon: tabIcon(RanksIcon, theme) }}
       />
       <Tabs.Screen
         name="settings"

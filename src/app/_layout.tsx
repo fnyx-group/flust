@@ -16,6 +16,7 @@ import { useFilterResume } from '@/features/filter/use-filter-resume';
 import { LockGate } from '@/features/lock/lock-gate';
 import { useHeldNavigation } from '@/features/lock/use-held-navigation';
 import { useCurrentRoot } from '@/features/navigation/current-root';
+import { isSealScreen } from '@/features/ranks/unlock-params';
 import { useNotificationTaps } from '@/features/reminders/use-notification-taps';
 import { useReminderSync } from '@/features/reminders/use-reminder-sync';
 import { SessionGate } from '@/features/session/session-gate';
@@ -25,7 +26,7 @@ import { EraseGate } from '@/features/storage/erase-gate';
 import { StorageGate } from '@/features/storage/storage-gate';
 import { i18n } from '@/lib/i18n';
 import { fonts } from '@/ui/theme';
-import { nightBackground } from '@/ui/theme-context';
+import { fixedBackgrounds } from '@/ui/theme-context';
 
 // A splash screen that could not be held only hides early.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -96,7 +97,7 @@ function RootStack() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="emergency"
-          options={{ ...covering, contentStyle: { backgroundColor: nightBackground } }}
+          options={{ ...covering, contentStyle: { backgroundColor: fixedBackgrounds.dark } }}
         />
         <Stack.Screen name="check-in" />
         <Stack.Screen name="note" options={covering} />
@@ -115,8 +116,17 @@ function RootStack() {
         <Stack.Screen name="filter" />
         <Stack.Screen name="licenses" />
         <Stack.Screen name="statistics" />
+        <Stack.Screen name="ranks" />
         <Stack.Screen name="lapse" options={covering} />
-        <Stack.Screen name="rank-unlocked" options={covering} />
+        <Stack.Screen
+          name="rank-unlocked"
+          options={({ route }) => ({
+            ...covering,
+            ...(isSealScreen(route.params) && {
+              contentStyle: { backgroundColor: fixedBackgrounds.seal },
+            }),
+          })}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!started}>
         <Stack.Screen name="onboarding" />

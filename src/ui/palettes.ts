@@ -31,7 +31,7 @@ type Colors = {
   readonly onAccent: HexColor;
   // The violet of text and labels.
   readonly accentText: HexColor;
-  // Cards that hold the user's own progress or plan: the rank card, the plan, the lapse hint.
+  // Cards that hold the user's own plan, calm hints, and choices that are made.
   readonly accentSurface: HexColor;
 
   // The lines of the wave on the home screen.
@@ -162,3 +162,17 @@ export const paleThemes = { light: paleLight, dark: paleDark };
 export const themes = { light, dark } satisfies Record<string, Theme>;
 
 export type ThemeName = keyof typeof themes;
+
+// The screen of a yearly seal, violet in both themes. It keeps the roles of the light theme that it
+// does not show.
+export const seal: Theme = {
+  ...light,
+  colors: {
+    ...light.colors,
+    background: '#A38BFF',
+    separator: '#8873D8',
+    text: '#0C0914',
+    textSecondary: '#302449',
+  },
+  circleColors: { ...light.circleColors, 5: '#36246B' },
+};

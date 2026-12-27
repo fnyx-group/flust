@@ -3,18 +3,22 @@ import {
   rankProgress,
   RANKS,
   rankStanding,
+  sealStanding,
   unlockFromIds,
   type RankUnlock,
 } from '@/domain/ranks';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
 import type { WeekDayStatus } from '@/domain/week';
+import { graduationOf } from '@/features/ranks/graduation';
 import {
   circleGroups,
   circleName,
+  circleRowText,
   currentRankText,
   rankCellText,
   spokenWeek,
   unlockText,
+  upcomingText,
   weekdayInitial,
 } from '@/features/ranks/labels';
 import { romanNumeral } from '@/features/shared/rank-labels';
@@ -70,9 +74,9 @@ describe('currentRankText', () => {
       unlocked: false,
       circle: 'Cercle de la Naissance',
       name: 'Premier rang',
-      detail: `Source dans 16${NBSP}h${NBSP}20`,
-      total: '0 jour propre en tout',
-      target: 'Source à 1',
+      total: 'Premier jour',
+      target: '24 heures',
+      left: `Source dans 16${NBSP}h${NBSP}20`,
     });
     expect(text.rank.id).toBe('novice');
     expect(text.spokenLabel).toBe(
@@ -80,23 +84,24 @@ describe('currentRankText', () => {
     );
   });
 
-  it('shows the current rank and the days left to the next one', () => {
+  it('shows the current rank, the total and the days left to the next one', () => {
     const text = currentRankText(french, rankStanding(journey, [], start + 32 * MS_PER_DAY));
     expect(text).toMatchObject({
       unlocked: true,
       circle: 'Cercle du Passage',
       name: 'Estuaire',
-      detail: 'Prochain rang dans 13 jours',
-      total: '32 jours propres en tout',
-      target: 'Rivage à 45',
-      spokenLabel: 'Estuaire, cercle 2, Passage, Prochain rang dans 13 jours',
+      total: '32 jours cumulés',
+      target: '45 jours',
+      left: 'Encore 13 jours avant Rivage.',
+      spokenLabel:
+        'Estuaire, cercle 2, Passage, 32 jours cumulés sur 45, Encore 13 jours avant Rivage.',
     });
   });
 
   it('uses the singular for one day left', () => {
     const standing = rankStanding(journey, [], start + 44 * MS_PER_DAY);
-    expect(currentRankText(french, standing).detail).toBe('Prochain rang dans 1 jour');
-    expect(currentRankText(english, standing).detail).toBe('Next rank in 1 day');
+    expect(currentRankText(french, standing).left).toBe('Encore 1 jour avant Rivage.');
+    expect(currentRankText(english, standing).left).toBe('1 day left before Shore.');
   });
 
   it('counts toward the next yearly seal after the last rank', () => {
@@ -105,21 +110,62 @@ describe('currentRankText', () => {
       name: 'Ocean',
       sealed: false,
       circle: 'Circle of Infinity',
-      detail: 'Year II in 330 days',
-      total: '400 clean days in total',
-      target: 'Year II at 730',
+      total: '35 clean days since Ocean',
+      target: '365 days',
+      left: '330 days left before year II.',
+      spokenLabel:
+        'Ocean, circle 5, Infinity, 35 of 365 clean days since Ocean, 330 days left before year 2.',
     });
   });
 
   it('names the seal and speaks its year as a number', () => {
     const standing = rankStanding(journey, [], start + 800 * MS_PER_DAY);
     expect(currentRankText(french, standing)).toMatchObject({
-      name: 'Océan, an II',
+      name: 'Océan, <i>an II</i>',
       sealed: true,
-      detail: 'An III dans 295 jours',
-      target: 'An III à 1095',
-      spokenLabel: 'Océan, an 2, cercle 5, Infini, An 3 dans 295 jours',
+      total: "70 jours cumulés depuis l'an II",
+      target: '365 jours',
+      left: "Encore 295 jours avant l'an III.",
+      spokenLabel:
+        "Océan, an 2, cercle 5, Infini, 70 jours cumulés sur 365 depuis l'an 2, Encore 295 jours avant l'an 3.",
     });
+  });
+
+  it('says in its texts what the bar shows, from Ocean on', () => {
+    const standing = rankStanding(journey, [], start + 800 * MS_PER_DAY);
+    const { marks, filled } = graduationOf(standing);
+    expect(filled).toBe(Math.floor((70 / 365) * marks));
+  });
+});
+
+describe('the collection', () => {
+  const progress = (days: number) => rankProgress([], days);
+
+  it('counts the unlocked ranks of each circle, the current one included', () => {
+    const texts = circleGroups(rankGrid(progress(47))).map(({ circle, cells }) =>
+      circleRowText(french, circle, cells),
+    );
+    expect(texts.map(({ count }) => count)).toEqual([
+      '3 sur 3',
+      '3 sur 3',
+      '0 sur 3',
+      '0 sur 2',
+      '0 sur 1',
+    ]);
+    expect(texts[1]).toMatchObject({ name: 'Passage', spokenLabel: 'cercle 2, Passage, 3 sur 3' });
+  });
+
+  it('names the next rank with its total, then the next yearly seal', () => {
+    expect(upcomingText(french, progress(0), null).text).toBe(
+      'Prochain rang, Source à 1 jour cumulé.',
+    );
+    expect(upcomingText(french, progress(47), null).text).toBe(
+      'Prochain rang, Écume à 60 jours cumulés.',
+    );
+    const last = upcomingText(french, progress(800), sealStanding(800, 2));
+    expect(last.text).toContain('III');
+    expect(last.text).toContain('1095');
+    expect(last.spoken).not.toContain('III');
   });
 });
 

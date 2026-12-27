@@ -1,4 +1,9 @@
-import { fromUnlockParams, toSealParams, toUnlockParams } from '@/features/ranks/unlock-params';
+import {
+  fromUnlockParams,
+  isSealScreen,
+  toSealParams,
+  toUnlockParams,
+} from '@/features/ranks/unlock-params';
 
 describe('unlock route parameters', () => {
   it('round-trips the unlocked ranks and the total', () => {
@@ -44,4 +49,11 @@ describe('unlock route parameters', () => {
   ])('refuses malformed parameters: %p', (params) => {
     expect(fromUnlockParams(params)).toBeNull();
   });
+});
+
+it('gives the colors of a seal only to a seal alone', () => {
+  expect(isSealScreen(toSealParams(2, 730))).toBe(true);
+  expect(isSealScreen(toUnlockParams(['free-soul'], 800, 2))).toBe(false);
+  expect(isSealScreen({ seal: '2', days: 'many' })).toBe(false);
+  expect(isSealScreen(undefined)).toBe(false);
 });

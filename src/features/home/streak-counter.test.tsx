@@ -19,20 +19,20 @@ const routes = {
       <StreakCounter journey={journey} />
     </ClockContext>
   ),
-  ranks: () => <Text>Ranks</Text>,
+  journey: () => <Text>Journey</Text>,
 };
 
 describe('StreakCounter', () => {
   // Android recreates the activity when the font size or display size changes: the new root
   // mounts before the old one unmounts, which unbinds expo-router's global router. A tap on the
   // counter then threw "The imperative router is unavailable before the first render has finished."
-  it('still opens the ranks after a second root mounted and the first unmounted', async () => {
+  it('still opens the journey after a second root mounted and the first unmounted', async () => {
     const first = await renderRouter(routes);
     const second = await renderRouter(routes);
     await first.unmount();
 
     await fireEvent.press(second.getByRole('button'));
 
-    expect(await screen.findByText('Ranks')).toBeOnTheScreen();
+    expect(await screen.findByText('Journey')).toBeOnTheScreen();
   });
 });

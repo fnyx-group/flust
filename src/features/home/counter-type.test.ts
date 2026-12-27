@@ -72,3 +72,14 @@ it('is never higher than the place kept for it', () => {
     }
   }
 });
+
+it('stops at the size asked for', () => {
+  const type = counterType({
+    number: '54',
+    unit: 'jours',
+    room: 160,
+    windowHeight: 844,
+    largest: 44,
+  });
+  expect(type.number.fontSize).toBe(44);
+});

@@ -12,7 +12,7 @@ import { pressedOpacity, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 // The number with its unit beside it, and a quieter line under them. Screen readers read the whole
-// counter as one sentence instead. Like the rank row, it opens the ranks tab.
+// counter as one sentence instead. Like the rank row, it opens the journey tab.
 export function StreakCounter({ journey }: { journey: Journey }) {
   const styles = useStyles();
   const router = useRouter();
@@ -31,7 +31,7 @@ export function StreakCounter({ journey }: { journey: Journey }) {
       accessibilityRole="button"
       accessibilityLabel={spokenCounter(t, display)}
       accessibilityHint={t('home.rank.hint')}
-      onPress={() => router.navigate('/ranks')}
+      onPress={() => router.navigate('/journey')}
       style={({ pressed }) => pressed && styles.pressed}
     >
       <View style={[styles.place, { height: counterHeight(height) }]}>

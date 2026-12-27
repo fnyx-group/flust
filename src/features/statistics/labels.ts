@@ -2,8 +2,9 @@ import type { TFunction } from 'i18next';
 
 import { dateOfDay, utcToLocal, type UtcOffsetAt } from '@/domain/local-time';
 import { HOURS_PER_SLOT, type CalendarDay, type PastStreak } from '@/domain/statistics';
-import { streakDisplay } from '@/domain/streak';
+import { streakDisplay, type StreakDisplay } from '@/domain/streak';
 import type { Timestamp } from '@/domain/time';
+import { counterParts } from '@/features/home/labels';
 import { formatClockTime } from '@/features/shared/clock-time';
 import { spokenStreak } from '@/features/shared/streak-labels';
 
@@ -51,6 +52,20 @@ export function spokenDay(t: TFunction, language: string, cell: CalendarDay): st
     case 'future':
       return date;
   }
+}
+
+export type FigureText = {
+  readonly label: string;
+  readonly number: string;
+  readonly unit: string;
+  readonly spokenLabel: string;
+};
+
+// "En cours", "24", "jours", read as "En cours, 24 jours".
+export function figureText(t: TFunction, label: string, display: StreakDisplay): FigureText {
+  const { number, unit } = counterParts(t, display);
+  const value = spokenStreak(t, display);
+  return { label, number, unit, spokenLabel: t('statistics.figures.spoken', { label, value }) };
 }
 
 export type StreakRowText = {

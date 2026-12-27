@@ -5,7 +5,7 @@
   "tabs": {
     "home": "Home",
     "journal": "Journal",
-    "ranks": "Ranks",
+    "journey": "Journey",
     "settings": "Settings"
   },
   "home": {
@@ -25,12 +25,10 @@
       "first": "First rank",
       "firstIn": "{{name}} in {{time}}",
       "shortTime": "{{hours}} h {{minutes}}",
-      "nextIn_one": "{{name}} in {{count}} day",
-      "nextIn_other": "{{name}} in {{count}} days",
       "progress_one": "{{count}} of {{threshold}} clean days, then {{name}}",
       "progress_other": "{{count}} of {{threshold}} clean days, then {{name}}",
       "spoken": "{{name}}, {{detail}}",
-      "hint": "Opens the ranks"
+      "hint": "Opens your journey"
     },
     "quote": {
       "spoken": "Quote of the day, {{text}}",
@@ -653,8 +651,6 @@
     "screen": {
       "rule": "A lapse never brings your rank down.",
       "circleSpoken": "circle {{number}}, {{name}}",
-      "nextIn_one": "Next rank in {{count}} day",
-      "nextIn_other": "Next rank in {{count}} days",
       "spoken": "{{name}}, {{circle}}, {{detail}}",
       "lockedName": "Locked rank",
       "cellCircle": "circle {{number}}",
@@ -667,7 +663,17 @@
       },
       "totalDays_one": "{{count}} clean day in total",
       "totalDays_other": "{{count}} clean days in total",
-      "nextAt": "{{name}} at {{count}}"
+      "left_one": "{{count}} day left before {{name}}.",
+      "left_other": "{{count}} days left before {{name}}.",
+      "leftSeal_one": "{{count}} day left before year {{year}}.",
+      "leftSeal_other": "{{count}} days left before year {{year}}.",
+      "progressSpoken_one": "{{count}} of {{target}} clean days in total",
+      "progressSpoken_other": "{{count}} of {{target}} clean days in total",
+      "yearDays_one": "{{count}} clean day since {{since}}",
+      "yearDays_other": "{{count}} clean days since {{since}}",
+      "sinceYear": "year {{year}}",
+      "yearSpoken_one": "{{count}} of {{target}} clean days since {{since}}",
+      "yearSpoken_other": "{{count}} of {{target}} clean days since {{since}}"
     },
     "unlocked": {
       "label": "New rank",
@@ -693,7 +699,8 @@
       "listSeparator": ", ",
       "spoken": "New rank, {{name}}, {{circle}}",
       "continue": "Continue",
-      "seeRanks": "See my ranks"
+      "seeRanks": "See my ranks",
+      "close": "Close"
     },
     "circleNames": {
       "1": "Circle of Beginnings",
@@ -708,12 +715,23 @@
       "label": "New seal",
       "line": "{{days}} One more year.",
       "spoken": "New seal, {{name}}"
+    },
+    "collection": {
+      "back": "Back",
+      "open": "My {{count}} ranks",
+      "title": "Your ranks",
+      "kept": "A rank you reach stays yours, even when a new streak begins.",
+      "unlocked": "{{count}} of {{total}}",
+      "circleSpoken": "{{circle}}, {{unlocked}}",
+      "nextRank_one": "Next rank, {{name}} at {{count}} clean day in total.",
+      "nextRank_other": "Next rank, {{name}} at {{count}} clean days in total.",
+      "nextSeal_one": "Next seal, year {{year}} at {{count}} clean day in total.",
+      "nextSeal_other": "Next seal, year {{year}} at {{count}} clean days in total."
     }
   },
   "statistics": {
     "back": "Back",
     "title": "Statistics",
-    "open": "See my statistics",
     "calendar": {
       "label": "Clean days",
       "previous": "Previous month",
@@ -724,7 +742,8 @@
         "clean": "{{date}}, clean day",
         "lapse": "{{date}}, lapse noted",
         "today": "{{date}}, today"
-      }
+      },
+      "open": "Calendar of clean days"
     },
     "streaks": {
       "label": "Streaks",
@@ -752,7 +771,14 @@
     "failed": "The patterns could not be read.",
     "retry": "Try again",
     "spokenCount_one": "{{label}}, once",
-    "spokenCount_other": "{{label}}, {{count}} times"
+    "spokenCount_other": "{{label}}, {{count}} times",
+    "onDevice": "On this device",
+    "figures": {
+      "current": "Current",
+      "total": "Total",
+      "spoken": "{{label}}, {{value}}",
+      "note": "The total counts whole days of 24 hours. The calendar counts the days without a lapse."
+    }
   },
   "quotes": {
     "nothing-great": "Nothing great comes into being all at once.",

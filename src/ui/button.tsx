@@ -12,6 +12,9 @@ type ButtonProps = {
   // Danger and destructive are for actions that delete something: filled, or plain text. Compact is
   // the main action of a header, beside its close button.
   variant?: 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive' | 'compact';
+  // Fills a primary button, for a screen with a color of its own. It reads on the background, so the
+  // label takes the color of the background.
+  color?: string;
   // Drawn at the end of a button, and before the label of a compact one. A plain button has none.
   icon?: Icon;
   disabled?: boolean;
@@ -24,6 +27,7 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  color,
   icon: ButtonIcon,
   disabled = false,
   accessibilityHint,
@@ -44,6 +48,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         CONTAINERS[variant].map((name) => styles[name]),
+        color !== undefined && { backgroundColor: color },
         shown && !compact && styles.besideIcon,
         controlOpacity(pressed, disabled),
       ]}
@@ -55,12 +60,20 @@ export function Button({
           style={!compact && styles.icon}
         >
           <ButtonIcon
-            color={colors[ICON_COLORS[variant]]}
+            color={color === undefined ? colors[ICON_COLORS[variant]] : colors.background}
             size={compact ? sizes.iconSmall : sizes.icon}
           />
         </View>
       )}
-      <Text style={[styles[LABELS[variant]], styles.label]}>{label}</Text>
+      <Text
+        style={[
+          styles[LABELS[variant]],
+          styles.label,
+          color !== undefined && { color: colors.background },
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

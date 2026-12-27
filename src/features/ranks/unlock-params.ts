@@ -64,6 +64,11 @@ export function fromUnlockParams(params: RawParams): UnlockScreenData | null {
   return { kind: 'rank', unlock, seal, totalCleanDays };
 }
 
+// A seal alone has its own colors, which its route needs before the screen shows.
+export function isSealScreen(params: object | undefined): boolean {
+  return fromUnlockParams(params ?? {})?.kind === 'seal';
+}
+
 // Null when there is none, undefined when it cannot be read.
 function parseSeal(value: string | string[] | undefined): number | null | undefined {
   if (value === undefined) return null;

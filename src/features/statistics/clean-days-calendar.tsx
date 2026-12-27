@@ -175,11 +175,15 @@ const useStyles = makeStyles(({ colors }) => ({
   clean: {
     backgroundColor: colors.accent,
   },
+  // A ring already keeps the date off its edge: with the padding too, two digits no longer fit on a
+  // small screen with large text.
   today: {
+    paddingHorizontal: 0,
     borderWidth: sizes.weekDayToday,
     borderColor: colors.text,
   },
   lapse: {
+    paddingHorizontal: 0,
     borderWidth: sizes.weekDayRing,
     borderColor: colors.outline,
   },

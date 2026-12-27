@@ -20,15 +20,18 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
 import { CleanDaysCalendar } from '@/features/statistics/clean-days-calendar';
 import { CountBars, type CountBar } from '@/features/statistics/count-bars';
+import { Figures } from '@/features/statistics/figures';
 import { leadingSlotText, slotText, spokenCount } from '@/features/statistics/labels';
 import { StreakList } from '@/features/statistics/streak-list';
 import { useStatisticsFacts, type FactsState } from '@/features/statistics/use-statistics-facts';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
+import { LockIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
+import { Tag } from '@/ui/tag';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
@@ -44,7 +47,7 @@ export function StatisticsScreen() {
 function Statistics({ journey }: { journey: Journey }) {
   const styles = useStyles();
   const { t } = useTranslation();
-  const goBack = useGoBack('/ranks');
+  const goBack = useGoBack('/journey');
   const storage = useStorage();
   const { state, retry } = useStatisticsFacts(storage.statistics);
   const anchor = streakStart(journey);
@@ -52,13 +55,19 @@ function Statistics({ journey }: { journey: Journey }) {
 
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('statistics.back')} title={t('statistics.title')} onBack={goBack} />
+      <BackHeader
+        backLabel={t('statistics.back')}
+        title={t('statistics.title')}
+        onBack={goBack}
+        action={<Tag icon={LockIcon} label={t('statistics.onDevice')} />}
+      />
       <ClockContext value={clock}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.section}>
             <SectionLabel>{t('statistics.calendar.label')}</SectionLabel>
             <CleanDaysCalendar journey={journey} />
           </View>
+          <Figures journey={journey} />
           <View style={styles.section}>
             <SectionLabel>{t('statistics.streaks.label')}</SectionLabel>
             <StreakList journey={journey} />

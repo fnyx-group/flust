@@ -6,11 +6,12 @@ import { makeStyles, ThemeProvider, useTheme } from '@/ui/theme-context';
 
 // A second theme, and colors that tell the two apart.
 jest.mock('@/ui/palettes', () => {
-  const { themes } = jest.requireActual<typeof import('@/ui/palettes')>('@/ui/palettes');
+  const { seal, themes } = jest.requireActual<typeof import('@/ui/palettes')>('@/ui/palettes');
   const { dark } = themes;
   const colors = { ...dark.colors, text: 'white', background: 'navy' };
   const otherColors = { ...dark.colors, text: 'black', background: 'yellow' };
   return {
+    seal,
     themes: { dark: { ...dark, colors }, other: { ...dark, dark: false, colors: otherColors } },
   };
 });

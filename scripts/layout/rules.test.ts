@@ -84,7 +84,7 @@ function scroll(bounds: string, children: Spec[]): Spec {
 // navigation bar, with the screen's content clipped at the top of the bar.
 const TAB_BAR: Spec = {
   bounds: '[0,2208][1080,2400]',
-  children: ['Accueil', 'Journal', 'Rangs', 'Réglages'].map((label, index) => ({
+  children: ['Accueil', 'Journal', 'Parcours', 'Réglages'].map((label, index) => ({
     class: 'android.view.View',
     desc: label,
     clickable: true,
