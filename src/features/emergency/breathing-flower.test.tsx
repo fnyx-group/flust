@@ -18,7 +18,7 @@ const reach = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms -
 
 const flower = () => (
   <ClockContext value={clock}>
-    <BreathingFlower />
+    <BreathingFlower size={280} />
   </ClockContext>
 );
 

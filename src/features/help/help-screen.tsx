@@ -14,6 +14,7 @@ import {
 } from '@/domain/help-resources';
 import { deviceRegion } from '@/features/help/device-region';
 import { HelpRows } from '@/features/help/help-row';
+import { HelpWave } from '@/features/help/help-wave';
 import {
   checkedMonth,
   openFailedMessage,
@@ -26,24 +27,33 @@ import { displayUrl } from '@/features/shared/display-url';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { DirectoryIcon, LanguageIcon } from '@/ui/icons';
-import { NavRow } from '@/ui/nav-row';
 import { OptionSheet } from '@/ui/option-sheet';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
+import { TagButton } from '@/ui/tag';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles, PaleGround, ThemeProvider, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 type Failure = { key: string; message: string };
 
 const DIRECTORY = 'directory';
 
+export function HelpScreen() {
+  return (
+    <PaleGround>
+      <Help />
+    </PaleGround>
+  );
+}
+
 // Calls and text messages open the phone's own apps, and the directory opens outside flust: flust
 // itself sends nothing. The chosen country is not stored, and nothing records that this screen
 // was opened.
-export function HelpScreen() {
-  const { colors } = useTheme();
+function Help() {
+  const { colors, dark } = useTheme();
   const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t, i18n } = useTranslation();
@@ -84,26 +94,38 @@ export function HelpScreen() {
     setFailure(null);
   }
 
+  // The wave only decorates: with large text, the numbers take its room.
+  const large = useLargeText();
+  const country = regionLabel(t, chosen);
   const address = displayUrl(HELP_DIRECTORY.url);
   const directoryFailure = failureOf(DIRECTORY);
 
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('help.back')} title={t('help.title')} onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.paragraph}>{t('help.intro')}</Text>
-        <RowGroup>
-          <NavRow
-            label={t('help.country')}
+      <BackHeader
+        backLabel={t('help.back')}
+        title={t('help.title')}
+        onBack={goBack}
+        action={
+          <TagButton
             icon={LanguageIcon}
-            value={regionLabel(t, chosen)}
+            label={country}
+            accessibilityLabel={[t('help.country'), country].join(', ')}
             accessibilityHint={t('help.countryHint')}
             onPress={() => setPicking(true)}
           />
-        </RowGroup>
+        }
+      />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.paragraph}>{t('help.intro')}</Text>
+        {!large && <HelpWave />}
         {listen.length > 0 && (
           <View style={styles.section}>
-            <SectionLabel color={colors.calm}>{t('help.listen')}</SectionLabel>
+            <SectionLabel color={colors.text}>{t('help.listen')}</SectionLabel>
             <RowGroup>
               {listen.map((entry) => (
                 <HelpRows
@@ -155,22 +177,30 @@ export function HelpScreen() {
           {month !== null && <Text style={styles.checked}>{t('help.checked', { month })}</Text>}
         </View>
       </ScrollView>
-      <OptionSheet
-        visible={picking}
-        title={t('help.country')}
-        closeLabel={t('onboarding.close')}
-        options={regionOptions(t, i18n.language)}
-        selected={chosen}
-        onSelect={choose}
-        onClose={() => setPicking(false)}
-      />
+      {/* The sheet has the theme of the app, as every other one. */}
+      <ThemeProvider name={dark ? 'dark' : 'light'}>
+        <OptionSheet
+          visible={picking}
+          title={t('help.country')}
+          closeLabel={t('onboarding.close')}
+          options={regionOptions(t, i18n.language)}
+          selected={chosen}
+          onSelect={choose}
+          onClose={() => setPicking(false)}
+        />
+      </ThemeProvider>
     </Screen>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  // As wide as the screen, since a scroll cuts the wave at its edges.
+  scroll: {
+    marginHorizontal: -spacing.screen,
+  },
   content: {
     gap: spacing.xl,
+    paddingHorizontal: spacing.screen,
     paddingBottom: spacing.xl,
   },
   paragraph: {
@@ -189,7 +219,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   checked: {
     ...typography.body,
-    color: colors.muted,
+    color: colors.textSecondary,
   },
   failure: {
     ...typography.paragraphSmall,

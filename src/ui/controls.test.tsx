@@ -17,6 +17,7 @@ import { IconButton } from '@/ui/icon-button';
 import { CheckIcon, CloseIcon, FilterIcon, PlusIcon, WarningIcon } from '@/ui/icons';
 import { RadioGroup } from '@/ui/radio-group';
 import { SegmentedControl } from '@/ui/segmented-control';
+import { Stepper } from '@/ui/stepper';
 import { SwitchRow } from '@/ui/switch-row';
 import { TagButton } from '@/ui/tag';
 import { TextField } from '@/ui/text-field';
@@ -97,7 +98,7 @@ describe('the touch target of a small button', () => {
     expect([Number(width) + 2 * slop, Number(height) + 2 * slop]).toEqual([48, 48]);
   });
 
-  it('is 44 points for a tag', async () => {
+  it('is 48 points for a tag', async () => {
     await render(
       <TagButton
         icon={FilterIcon}
@@ -108,7 +109,7 @@ describe('the touch target of a small button', () => {
     );
     const button = screen.getByRole('button', { name: 'Filtre inactif' });
     const tag = styleOf(parentOf(screen.getByText('Filtre inactif')));
-    expect(Number(tag.minHeight) + 2 * (button.props.hitSlop as number)).toBe(44);
+    expect(Number(tag.minHeight) + 2 * (button.props.hitSlop as number)).toBe(48);
   });
 });
 
@@ -282,4 +283,29 @@ it.each(['calm', 'caution', 'danger'] as const)('a %s card is read as its text',
     </HintCard>,
   );
   expect(screen.getByText('Aucune copie ailleurs.')).toBeOnTheScreen();
+});
+
+describe('Stepper', () => {
+  it('has its value over its two buttons, which share a line', async () => {
+    await render(
+      <Stepper
+        label="Heure"
+        value="21 h"
+        decrementLabel="Heure précédente"
+        incrementLabel="Heure suivante"
+        canDecrement
+        canIncrement
+        onDecrement={nothing}
+        onIncrement={nothing}
+      />,
+    );
+    const hidden = { includeHiddenElements: true };
+    const [minus, plus] = screen.getAllByRole('button', hidden);
+    expect(minus?.parent).toBe(plus?.parent);
+    expect(minus?.parent?.children).toHaveLength(2);
+    expect(screen.getByText('21 h')).toBeOnTheScreen();
+    expect(screen.getByRole('adjustable', { name: 'Heure' })).toHaveAccessibilityValue({
+      text: '21 h',
+    });
+  });
 });

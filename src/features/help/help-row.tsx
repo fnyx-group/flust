@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { HelpAction, HelpEntry } from '@/domain/help-resources';
@@ -8,12 +8,11 @@ import {
   entryName,
   spokenAction,
   textRowLabel,
-  unbrokenNumber,
 } from '@/features/help/labels';
+import { NUMBER_COLUMN, rowLayout } from '@/features/help/row-layout';
 import { MessageIcon, PhoneIcon } from '@/ui/icons';
-import { pressedOpacity, sizes, spacing, tint, typography } from '@/ui/theme';
+import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
-import { useLargeText } from '@/ui/use-large-text';
 
 type HelpRowsProps = {
   entry: HelpEntry;
@@ -21,15 +20,23 @@ type HelpRowsProps = {
   failure: string | null;
 };
 
-// One entry of a help card: its first action is the row with the name, the detail and the
-// number; a second action, such as a text message, gets a short row of its own under it. A
+// One entry of a help list: its first action is the row with the number, the name and the detail;
+// a second action, such as a text message, gets a short row of its own under it. A
 // failure to open shows right under the entry that was tapped, where the eye already is.
 export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
   const styles = useStyles();
   const { t } = useTranslation();
-  // With large text, a long number such as "0800 32 123" leaves too little room beside it for
-  // the name and the detail, so the number goes under them.
-  const stacked = useLargeText();
+  const { width, fontScale } = useWindowDimensions();
+  const layout = rowLayout({ number: entry.display, name: entryName(t, entry), width, fontScale });
+  const stacked = layout === 'stacked';
+  const inline = layout === 'inline';
+  // Its spaces are ordinary ones: a number too long for its line wraps between two groups, while
+  // no-break spaces would make it break inside one.
+  const number = (
+    <Text style={[styles.number, inline && styles.numberColumn, stacked && styles.fill]}>
+      {entry.display}
+    </Text>
+  );
   const [first, ...others] = entry.actions;
   if (first === undefined) return null;
   return (
@@ -45,14 +52,19 @@ export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
           pressed && styles.pressed,
         ]}
       >
-        <Text style={[styles.number, !stacked && styles.numberColumn]}>
-          {unbrokenNumber(entry.display)}
-        </Text>
+        {inline && number}
+        {stacked && (
+          <View style={styles.numberLine}>
+            {number}
+            <ActionIcon action={first} />
+          </View>
+        )}
         <View style={[styles.texts, !stacked && styles.fill]}>
+          {!inline && !stacked && number}
           <Text style={styles.name}>{entryName(t, entry)}</Text>
           <Text style={styles.detail}>{entryDetail(t, entry)}</Text>
         </View>
-        <ActionIcon action={first} />
+        {!stacked && <ActionIcon action={first} />}
       </Pressable>
       {others.map((action) => (
         <Pressable
@@ -76,15 +88,15 @@ export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
   );
 }
 
-// A call or a message, as the round button at the end of the row. The row is the button: this
-// only shows what it does.
+// A call or a message, as the filled round button at the end of the row. The whole row is the
+// button: this shows what it does.
 function ActionIcon({ action }: { action: HelpAction }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const Icon = action === 'call' ? PhoneIcon : MessageIcon;
   return (
     <View style={styles.action}>
-      <Icon color={colors.calm} />
+      <Icon color={colors.background} />
     </View>
   );
 }
@@ -99,7 +111,7 @@ function HelpFailure({ message }: { message: string }) {
   );
 }
 
-const useStyles = makeStyles(({ colors, markTint }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   row: {
     minHeight: sizes.row,
     gap: spacing.rowGap,
@@ -110,11 +122,15 @@ const useStyles = makeStyles(({ colors, markTint }) => ({
     alignItems: 'center',
   },
   stacked: {
-    alignItems: 'flex-start',
     gap: spacing.xs,
   },
+  numberLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.rowGap,
+  },
   other: {
-    minHeight: sizes.touchTarget,
+    minHeight: sizes.textButton,
     paddingTop: 0,
   },
   pressed: {
@@ -141,7 +157,7 @@ const useStyles = makeStyles(({ colors, markTint }) => ({
   },
   // The numbers of a card line up, and a short one leaves the same room as a long one.
   numberColumn: {
-    minWidth: 64,
+    minWidth: NUMBER_COLUMN,
   },
   action: {
     width: sizes.callButton,
@@ -149,7 +165,7 @@ const useStyles = makeStyles(({ colors, markTint }) => ({
     borderRadius: sizes.callButton / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tint(colors.calm, markTint),
+    backgroundColor: colors.calm,
   },
   otherLabel: {
     ...typography.row,

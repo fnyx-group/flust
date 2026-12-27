@@ -80,9 +80,12 @@
     "held": "I held on",
     "lapse": "I had a lapse",
     "writeNote": "Write",
+    "talkFor": "Dark thoughts?",
+    "talk": "Talk to someone",
     "darkThoughts": "Dark thoughts? Talk to someone",
     "darkThoughtsHint": "Opens help numbers",
-    "countdown": "{{count}} min"
+    "countdown_one": "{{count}} min left",
+    "countdown_other": "{{count}} min left"
   },
   "lapse": {
     "back": "Back",

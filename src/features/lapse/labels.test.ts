@@ -1,5 +1,5 @@
 import { RANKS } from '@/domain/ranks';
-import { endedStreakCard, keptRank, totalCard } from '@/features/lapse/labels';
+import { endedStreakLine, keptRank, totalCard } from '@/features/lapse/labels';
 import { createI18n } from '@/lib/i18n';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -22,9 +22,8 @@ describe('summary cards', () => {
       caption: 'jours propres, conservés',
       spoken: '47 jours propres, conservés',
     });
-    expect(endedStreakCard(fr, summary)).toEqual({
-      value: '12',
-      caption: 'jours sur cette série',
+    expect(endedStreakLine(fr, summary)).toEqual({
+      text: '12 jours sur cette série',
       spoken: '12 jours sur cette série',
     });
     expect(totalCard(en, { ...summary, totalCleanDays: 1 }).caption).toBe('clean day, kept');
@@ -32,9 +31,8 @@ describe('summary cards', () => {
 
   it('show a streak shorter than a day in hours and minutes', () => {
     const short = { ...summary, endedStreak: { unit: 'hours', hours: 3, minutes: 5 } } as const;
-    expect(endedStreakCard(en, short)).toEqual({
-      value: '3 h 05',
-      caption: 'on this streak',
+    expect(endedStreakLine(en, short)).toEqual({
+      text: '3 h 05 on this streak',
       spoken: '3 hours 5 minutes on this streak',
     });
   });

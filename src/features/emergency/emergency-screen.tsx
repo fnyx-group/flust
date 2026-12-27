@@ -1,7 +1,8 @@
 import { useNavigation, useRouter, type ImperativeRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Profile } from '@/data/profile-repository';
 import { countdownMs } from '@/domain/urge';
@@ -9,23 +10,28 @@ import { NightScreen } from '@/features/appearance/night-screen';
 import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createElapsedClock } from '@/features/clock/elapsed-clock';
 import { nativeElapsedClockDeps } from '@/features/clock/native-clock';
+import { diskSize, flowerSize } from '@/features/emergency/breathing-drawing';
 import { BreathingFlower } from '@/features/emergency/breathing-flower';
 import { CountdownChip } from '@/features/emergency/countdown-chip';
 import { PlansCard, ReasonsList } from '@/features/emergency/profile-cards';
+import { QuickActions, TalkAction, WriteAction } from '@/features/emergency/quick-actions';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
 import { useWhenFocused } from '@/features/shared/use-when-focused';
 import { useStorage } from '@/features/storage/storage-context';
+import { plainText } from '@/ui/accent';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { CheckIcon, CloseIcon, SupportIcon, WriteIcon } from '@/ui/icons';
-import { NavRow } from '@/ui/nav-row';
-import { RowGroup } from '@/ui/row-group';
+import { CheckIcon, CloseIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
-import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
-import { spacing, typography } from '@/ui/theme';
+import { maxFontScale, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
+import { useTextScale } from '@/ui/use-text-scale';
+
+// The least height, inside the padding of the screen, for four pinned controls.
+const LEAST_FOR_QUICK_ACTIONS = 480;
 
 // Dark in every theme, for a moment that often comes in the evening.
 export function EmergencyScreen() {
@@ -97,14 +103,25 @@ function Emergency() {
     router.replace({ pathname: '/lapse', params: { visit: handOffVisit(current) } });
   }
 
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const large = useLargeText();
+  const disk = diskSize(useTextScale(maxFontScale.breathingPhase));
+  const inside = height - Math.max(spacing.screenTop, insets.top) - insets.bottom - spacing.screen;
+
   const plans = profile?.plans ?? [];
   const reasons = profile?.reasons ?? [];
+  // With large text or on a low screen, the exits alone stay in place. The help then goes over the
+  // flower, where it is whole without scrolling (test/breathing-fit.test.ts), and the note under it.
+  const pinsQuickActions = !large && inside >= LEAST_FOR_QUICK_ACTIONS;
+
+  const write = () => whenFocused(() => writeNote(router));
+  const talk = () => whenFocused(() => openHelp(router));
 
   return (
     <Screen bottomInset>
       <ClockContext value={clock}>
         <ScrollView
-          titled
           style={styles.scroll}
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
@@ -118,38 +135,34 @@ function Emergency() {
             <CountdownChip />
           </View>
           <View style={styles.intro}>
-            <ScreenTitle>{t('emergency.title')}</ScreenTitle>
-            <Text style={styles.subtitle}>{t('emergency.subtitle')}</Text>
+            <Text accessibilityRole="header" style={styles.title}>
+              {plainText(t('emergency.title'))}
+            </Text>
             <WaveOver />
           </View>
-          <BreathingFlower />
+          {!pinsQuickActions && <TalkAction onTalk={talk} />}
+          <BreathingFlower size={flowerSize(width, inside, disk)} />
+          {!pinsQuickActions && <WriteAction onWrite={write} />}
           {plans.length > 0 && <PlansCard plans={plans} />}
           {reasons.length > 0 && <ReasonsList reasons={reasons} />}
-          <RowGroup>
-            <NavRow
-              label={t('emergency.writeNote')}
-              icon={WriteIcon}
-              onPress={() => whenFocused(() => writeNote(router))}
-            />
-            <NavRow
-              label={t('emergency.darkThoughts')}
-              icon={SupportIcon}
-              accessibilityHint={t('emergency.darkThoughtsHint')}
-              onPress={() => whenFocused(() => openHelp(router))}
-            />
-          </RowGroup>
-          <View style={styles.actions}>
+          <View style={styles.notes}>
+            <Text style={styles.note}>{t('emergency.subtitle')}</Text>
+            <Text style={styles.note}>{t('emergency.breathing.rhythm')}</Text>
+          </View>
+        </ScrollView>
+        <View style={styles.pinned}>
+          {pinsQuickActions && <QuickActions onWrite={write} onTalk={talk} />}
+          <View style={styles.exits}>
             <Button icon={CheckIcon} label={t('emergency.held')} onPress={held} />
             <Button variant="plain" label={t('emergency.lapse')} onPress={lapse} />
           </View>
-        </ScrollView>
+        </View>
       </ClockContext>
     </Screen>
   );
 }
 
-// The note opens over this screen, which stays open with its countdown running. It is offered
-// with every plan, not only one that says to write.
+// The note opens over this screen, which stays open with its countdown running.
 function writeNote(router: ImperativeRouter) {
   router.push('/note');
 }
@@ -188,28 +201,41 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   content: {
-    flexGrow: 1,
-    gap: spacing.xl,
+    gap: spacing.m,
+    paddingBottom: spacing.l,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing.l,
   },
   intro: {
-    gap: spacing.s,
+    gap: spacing.xs,
   },
-  subtitle: {
+  // One short line, so that the flower comes first.
+  title: {
     ...typography.paragraph,
+    textAlign: 'center',
     color: colors.textSecondary,
   },
   waveOver: {
     ...typography.row,
+    textAlign: 'center',
     color: colors.text,
   },
-  // The free space goes above the exits, which stay at the bottom when everything fits.
-  actions: {
-    marginTop: 'auto',
+  notes: {
+    gap: spacing.xs,
+  },
+  note: {
+    ...typography.paragraphSmall,
+    color: colors.textSecondary,
+  },
+  pinned: {
+    gap: spacing.m,
+    paddingTop: spacing.m,
+  },
+  exits: {
     gap: spacing.xs,
   },
 }));

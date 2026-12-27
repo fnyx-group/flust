@@ -12,6 +12,7 @@ type TagProps = {
 };
 
 const HEIGHT = 36;
+const TARGET = 48;
 
 // A short state at the top of a screen, such as the time left.
 export function Tag({ icon: TagIcon, label, accent = false }: TagProps) {
@@ -31,7 +32,7 @@ type TagButtonProps = TagProps & {
   onPress: () => void;
 };
 
-// A tag that opens something. The hit slop brings its touch target to 44.
+// A tag that opens something. The hit slop brings its touch target to 48.
 export function TagButton({
   accessibilityLabel,
   accessibilityHint,
@@ -44,7 +45,7 @@ export function TagButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? tag.label}
       accessibilityHint={accessibilityHint}
-      hitSlop={(sizes.touchTarget - HEIGHT) / 2}
+      hitSlop={(TARGET - HEIGHT) / 2}
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >

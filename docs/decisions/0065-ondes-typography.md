@@ -29,7 +29,7 @@ The redesign "Ondes" ([0064](0064-light-and-dark-themes.md)) has its own typefac
 - A screen title grows up to 4/3 of its size, 56 points: what the former title of 28 points reached at a text scale of 2.0. On most screens it stays above the content while it scrolls. The title of a sheet, 26 points, grows up to the same 56 points, so 2.15, and the name of a new rank or seal, 50 points, up to 1.12. The welcome title has 57 points and does not grow: at a text scale of 2.0 on a 320 point screen, a larger one pushed the button "Commencer" out of sight.
 - A title also stops growing where its longest word fills the line, since both platforms break a longer word anywhere. `src/ui/title-fit.ts` estimates the width of a word, on the safe side.
 - Calendar days grow up to 1.8. At 2.0, Inter Tight would break "22" over two lines inside the ring of today.
-- A lapse summary value grows up to 1.2, as before, but "23 h 59" already fills its card on a 360 point screen: from 10 hours, it does not grow. The two cards side by side take the lower of their two scales.
+- The days kept on the lapse screen, 72 points high, grow up to 1.1, so that three digits fit beside the emblem of the rank on a 320 point screen. The streak that ended is a line of text, which grows freely.
 
 These caps are also listed in [0032](0032-accessibility-pass.md).
 

@@ -1,7 +1,7 @@
 import { createContext, use, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { themes, type Theme, type ThemeName } from '@/ui/palettes';
+import { paleThemes, themes, type Theme, type ThemeName } from '@/ui/palettes';
 
 // For a screen that is dark in every theme, where the provider does not reach: the background that
 // the navigation library draws behind it (src/features/appearance/night-screen.tsx).
@@ -17,6 +17,12 @@ type ThemeProviderProps = { name: ThemeName; children: ReactNode };
 // holds, for a screen that keeps the same colors in every theme.
 export function ThemeProvider({ name, children }: ThemeProviderProps) {
   return <ThemeContext value={themes[name]}>{children}</ThemeContext>;
+}
+
+// For a screen on the pale ground of the theme it is in.
+export function PaleGround({ children }: { children: ReactNode }) {
+  const { dark } = useTheme();
+  return <ThemeContext value={paleThemes[dark ? 'dark' : 'light']}>{children}</ThemeContext>;
 }
 
 export function useTheme(): Theme {

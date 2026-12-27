@@ -105,6 +105,8 @@ describe('the marks of the italic part', () => {
   });
 });
 
+const LARGEST = 2;
+
 describe('figures', () => {
   const tabular = Object.entries(typography).filter(([, type]) => 'fontVariant' in type);
 
@@ -163,22 +165,32 @@ describe('figures', () => {
     for (const text of ['AM', 'PM']) expect(width(text)).toBeLessThan(88);
   });
 
-  // Two cards side by side on a 360 point screen.
-  it('of the lapse summary fit their card at the cap of their length', () => {
-    const { fontFamily, fontSize, letterSpacing } = typography.summaryNumber;
-    const { t } = createI18n('fr');
-    const card = (360 - 2 * spacing.screen - spacing.m) / 2 - 2 * spacing.card;
+  // Two steppers side by side on a 360 point screen, where the value has a line of its own.
+  it('of a time stepper fit its card, whole in French and without a broken word in English', () => {
+    const { fontFamily, fontSize } = typography.stepperValue;
+    const card = (360 - 2 * spacing.screen - spacing.m) / 2 - 2 * spacing.m;
     const width = (text: string, scale: number) =>
-      (fontOf(fontFamily).width(text) * fontSize + text.length * letterSpacing) * scale;
-    const hours = (count: number, minutes: string) =>
-      t('lapse.streakHoursValue', { hours: count, minutes });
-    expect(width('9999', maxFontScale.lapseSummary)).toBeLessThanOrEqual(card);
-    for (let count = 0; count < 24; count += 1) {
-      const text = hours(count, '44');
-      const cap = count < 10 ? maxFontScale.lapseSummary : maxFontScale.lapseSummaryLong;
-      expect(text.length > 6).toBe(count >= 10);
-      expect(width(text, cap)).toBeLessThanOrEqual(card);
+      fontOf(fontFamily).width(text, { tabular: true }) * fontSize * scale;
+    for (let hour = 0; hour < 24; hour += 1) {
+      const twelve = formatHour('en', hour, true);
+      expect(width(formatHour('fr', hour, false), LARGEST)).toBeLessThanOrEqual(card);
+      expect(width(twelve, 1)).toBeLessThanOrEqual(card);
+      for (const word of twelve.split(' ')) {
+        expect(width(word, LARGEST)).toBeLessThanOrEqual(card);
+      }
     }
+    expect(2 * sizes.stepButton + spacing.m).toBeLessThanOrEqual(card);
+  });
+
+  // The days that a lapse keeps, beside the emblem up to three digits, then above it.
+  it('of the lapse summary fit their card on a small screen at their largest', () => {
+    const { fontFamily, fontSize, letterSpacing } = typography.summaryNumber;
+    const card = 320 - 2 * spacing.screen - 2 * spacing.card;
+    const width = (text: string) =>
+      (fontOf(fontFamily).width(text) * fontSize + text.length * letterSpacing) *
+      maxFontScale.lapseSummary;
+    expect(width('888')).toBeLessThanOrEqual(card - spacing.m - sizes.lapseEmblem);
+    expect(width('8888')).toBeLessThanOrEqual(card);
   });
 });
 

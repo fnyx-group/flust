@@ -233,15 +233,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
           announcedSeal={announcedSeal}
         />
         <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('lapse.whatHappened')}</SectionLabel>
-          <RowGroup>
-            <NavRow
-              label={t('lapse.where')}
-              value={place === null ? t('lapse.notSet') : placeLabel(t, place)}
-              accessibilityHint={t('lapse.whereHint')}
-              onPress={() => setChoosingPlace(true)}
-            />
-          </RowGroup>
+          <SectionLabel color={colors.text}>{t('lapse.whatHappened')}</SectionLabel>
           <WhenField
             earlier={earlier}
             bounds={bounds}
@@ -250,7 +242,10 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
             onSelect={selectEarlier}
           />
           <View style={styles.field}>
-            <SectionLabel color={colors.moment}>{t('lapse.context')}</SectionLabel>
+            <View style={styles.labelLine}>
+              <SectionLabel color={colors.text}>{t('lapse.context')}</SectionLabel>
+              <Text style={styles.optional}>{t('lapse.notSet')}</Text>
+            </View>
             <ChipList
               items={RISK_MOMENT_IDS.map((id) => ({
                 key: id,
@@ -260,10 +255,18 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
               onToggle={(id) => setContext(toggleRiskMoment(context, id))}
             />
           </View>
+          <RowGroup>
+            <NavRow
+              label={t('lapse.where')}
+              value={place === null ? t('lapse.notSet') : placeLabel(t, place)}
+              accessibilityHint={t('lapse.whereHint')}
+              onPress={() => setChoosingPlace(true)}
+            />
+          </RowGroup>
         </View>
         {profile !== null && plan !== null && (
           <View style={styles.section}>
-            <SectionLabel color={colors.calm}>{t('lapse.nextTime')}</SectionLabel>
+            <SectionLabel color={colors.text}>{t('lapse.nextTime')}</SectionLabel>
             <PlanFields
               plan={plan}
               triggers={planTriggerOptions(profile.riskMoments, currentPlan.trigger)}
@@ -284,7 +287,7 @@ const useStyles = makeStyles(({ colors }) => ({
     marginBottom: spacing.xl,
   },
   content: {
-    gap: spacing.xxl,
+    gap: spacing.xl,
     paddingBottom: spacing.xl,
   },
   section: {
@@ -292,6 +295,17 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   field: {
     gap: spacing.m,
+  },
+  labelLine: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: spacing.m,
+  },
+  optional: {
+    ...typography.detail,
+    color: colors.textSecondary,
   },
   footer: {
     gap: spacing.m,

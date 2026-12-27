@@ -1,12 +1,5 @@
 import type { TextStyle } from 'react-native';
 
-// A color laid at an opacity over what is under it, such as the round mark of a help number.
-// The opacity comes from the theme (markTint).
-export function tint(color: string, alpha: number): string {
-  const [r, g, b] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
 // Each weight is a separate family because Android ignores fontWeight on custom fonts.
 export const fonts = {
   regular: 'InterTight_400Regular',
@@ -81,9 +74,9 @@ export const typography = {
   },
   summaryNumber: {
     fontFamily: fonts.medium,
-    fontSize: 36,
-    lineHeight: 44,
-    letterSpacing: tracking(36, -0.04),
+    fontSize: 72,
+    lineHeight: 80,
+    letterSpacing: tracking(72, -0.04),
   },
   breathingCount: {
     fontFamily: fonts.medium,
@@ -261,9 +254,8 @@ export const maxFontScale = {
   // 52 point seconds count may not grow.
   breathingPhase: 1.5,
   breathingCount: 1,
-  // Two 36 point numbers side by side. "23 h 59" fills its card already.
-  lapseSummary: 1.2,
-  lapseSummaryLong: 1,
+  // Already 72 points high, and three digits must fit beside the emblem on a small screen.
+  lapseSummary: 1.1,
   // Seven cells share the width of a calendar, 45 points each on a 360 point screen, and the ring of
   // today leaves the date 35 of them.
   calendarDay: 1.8,
@@ -301,6 +293,8 @@ export const sizes = {
   // Heights are minimums: every control grows with its text.
   button: 56,
   textButton: 48,
+  // The buttons of two lines on the urge screen.
+  quickAction: 52,
   // The mark at the end of a button, from its edge.
   buttonIconInset: 19,
   iconButton: 42,
@@ -325,7 +319,8 @@ export const sizes = {
   // The date of a note in the journal, beside its text.
   entryDate: 44,
   entry: 96,
-  rankCardEmblem: 44,
+  // The rank that a lapse keeps, beside the days.
+  lapseEmblem: 96,
   // The app icons of the discreet mode screen, as the home screen shows them.
   identityIcon: 44,
   rankLineEmblem: 24,
@@ -346,7 +341,10 @@ export const sizes = {
   calendarDot: 36,
   // The bars of the statistics.
   countBarHeight: 8,
-  callButton: 40,
+  // The minus and the plus of a time.
+  stepButton: 48,
+  // The phone or the message at the end of a help number.
+  callButton: 52,
   // The wave of the home screen, on a screen as wide as the boards.
   wave: 155,
   // The line over the active tab.

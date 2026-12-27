@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { countdownMs, countdownParts, type MinutesAndSeconds } from '@/domain/urge';
@@ -17,8 +17,20 @@ export function CountdownChip() {
   const { t } = useTranslation();
   const parts = useClock(countdownAt, sameFields);
   return (
-    <View accessible accessibilityRole="timer" accessibilityLabel={spokenCountdown(t, parts)}>
+    <View
+      accessible
+      accessibilityRole="timer"
+      accessibilityLabel={spokenCountdown(t, parts)}
+      style={styles.chip}
+    >
       <Tag icon={CountdownIcon} label={countdownText(t, parts)} />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // Beside the close button, a large text takes two lines.
+  chip: {
+    flexShrink: 1,
+  },
+});

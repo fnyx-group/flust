@@ -1,6 +1,6 @@
 import type { Rank } from '@/domain/ranks';
 
-// tint() only reads #RRGGBB. The type refuses another notation, and theme.test.ts the length.
+// theme.test.ts only reads #RRGGBB. The type refuses another notation, and the test the length.
 type HexColor = `#${string}`;
 
 // Named after what they are for, since the same role is light in one theme and dark in the other.
@@ -70,8 +70,6 @@ export type Theme = {
   readonly colors: Colors;
   // The color of each circle of ranks, for shapes and for text.
   readonly circleColors: Readonly<Record<Rank['circle'], HexColor>>;
-  // The opacity given to tint() behind the icon of a help number.
-  readonly markTint: number;
 };
 
 const light: Theme = {
@@ -108,7 +106,6 @@ const light: Theme = {
     lockedFill: '#E8E6E2',
   },
   circleColors: { 1: '#127459', 2: '#6140C4', 3: '#945900', 4: '#B34318', 5: '#201739' },
-  markTint: 0.22,
 };
 
 const dark: Theme = {
@@ -145,8 +142,20 @@ const dark: Theme = {
     lockedFill: '#2A2933',
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
-  markTint: 0.22,
 };
+
+// The two themes on a pale violet ground, for the help screen.
+const paleLight: Theme = {
+  ...light,
+  colors: { ...light.colors, background: '#EDE8FF', surface: '#DFD7FF', separator: '#D2CCE3' },
+};
+
+const paleDark: Theme = {
+  ...dark,
+  colors: { ...dark.colors, background: '#1E182E', surface: '#302843', separator: '#443D54' },
+};
+
+export const paleThemes = { light: paleLight, dark: paleDark };
 
 // Every theme of the app. theme.test.ts checks the contrast of each one. Components never import
 // this file, which ESLint checks: they read the theme they are in (src/ui/theme-context.tsx).

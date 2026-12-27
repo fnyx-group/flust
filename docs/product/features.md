@@ -42,7 +42,7 @@ The emergency screen helps the user get through an urge. It contains:
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse".
 
-Each visit is recorded with its start, end and outcome, for future statistics. Two rows above the exits offer to write a note now, over the screen, and, for dark thoughts rather than urges, to open the help resources over the screen. Other help actions, such as writing to someone, are added with the features they open.
+Each visit is recorded with its start, end and outcome, for future statistics. Two buttons above the exits offer to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these two buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
 
 ### Lapse screen
 
@@ -110,7 +110,7 @@ In production builds, screenshots are blocked and the app switcher preview is hi
 
 ### Help resources
 
-A list of help numbers, bundled with the app, chosen by the device region, with a row to see another country. The country row lists the countries by name in the app's language, with "Another country" last:
+A list of help numbers, bundled with the app, chosen by the device region, with a tag to see another country. It lists the countries by name in the app's language, with "Another country" last:
 
 - France: 3114 (suicide prevention, free, 24/7), 15 (SAMU), 112, and 114, a free text message line, 24/7, for deaf or hard of hearing people, or if you cannot speak safely. The same in Guadeloupe, Martinique, Guyane and La Réunion; Mayotte shows 3114 and 112 only, since no official page confirms 15 and 114 there.
 - Belgium: the Centre de Prévention du Suicide (0800 32 123), the Zelfmoordlijn (1813), 112 and 101.

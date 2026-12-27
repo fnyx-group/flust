@@ -15,7 +15,7 @@ export function PlansCard({ plans }: { plans: readonly Plan[] }) {
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
-      <Marker color={colors.calm}>
+      <Marker color={colors.accentText}>
         {t(plans.length > 1 ? 'emergency.plans' : 'emergency.plan')}
       </Marker>
       {/* The list is only read here, and two plans can read the same, so the index is the key. */}
@@ -35,7 +35,7 @@ export function ReasonsList({ reasons }: { reasons: readonly Reason[] }) {
   const { t } = useTranslation();
   return (
     <View style={styles.reasons}>
-      <SectionLabel color={colors.accentText}>{t('emergency.reasons')}</SectionLabel>
+      <SectionLabel color={colors.text}>{t('emergency.reasons')}</SectionLabel>
       {reasons.map((reason, index) => (
         <View key={reason.kind === 'preset' ? reason.id : `custom-${index}`} style={styles.reason}>
           <Text style={styles.reasonText}>
@@ -51,8 +51,8 @@ const useStyles = makeStyles(({ colors }) => ({
   card: {
     gap: spacing.s,
     padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.accentSurface,
+    borderRadius: radii.card,
+    backgroundColor: colors.surface,
   },
   plan: {
     ...typography.quote,

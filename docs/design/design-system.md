@@ -53,20 +53,20 @@ Color says what something is about, never only decorates it. [Decision 0034](../
 
 In this document, violet is the accent, green the calm color, gold the moment color, and red the danger color. Their shades differ between the two themes.
 
-- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels about the user's own words, such as reasons, use accent text. Those of the check-in are in the text color, since each one names a question.
-- Green is for calm and protection: the lock screen, plans ("Alors", "La prochaine fois") and listening lines.
-- Gold is for moments and reminders: the labels of risk moments, the evening check-in and the "Si" of a plan.
+- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels are in the text color on the check-in, the urge screen, the lapse screen and the help screen. The label of the plan, on the urge screen, is in accent text.
+- Green is for calm and protection: the lock screen, the "Alors" of a plan and the round button of a help number.
+- Gold is for moments: the label of the risk moments, the "Si" of a plan and bars of the statistics.
 - Each circle of ranks has its color: green for I (Naissance), violet for II (Passage), gold for III (Mouvement), orange for IV (Horizon) and, for V (Infini), a violet close to the text color. The same shade serves shapes and text.
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
 
-The icon of a help number sits on a disk of its own green at 0.22 opacity. The cards that warn have their own surface and text colors, and no border. The icon of a row is in the text color, without a tile: the section labels carry the colors.
+The help screen has a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground. The cards that warn have their own surface and text colors, and no border. The icon of a row is in the text color, without a tile: the section labels carry the colors.
 
 No gradients. No emojis.
 
 ### Colors in code
 
-A theme (`src/ui/palettes.ts`) holds the colors above, the color of each circle, and the opacities of the tinted fills. There are two, `light` and `dark`. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
+A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each circle. There are two, `light` and `dark`. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
 
 - `makeStyles(({ colors }) => ({ ... }))` replaces `StyleSheet.create` for styles that use a color. It returns the `useStyles` hook of the component, and builds one style sheet per theme, once. Styles without a color stay in `StyleSheet.create`.
 - `useTheme()` gives the colors passed as props, such as those of an icon.
@@ -115,7 +115,7 @@ Counters use tabular numbers so digits do not shift as they change.
 | Brand lockup         | 33        | 700    | -0.055  | Line height 40: home header, About              |
 | Brand, stacked       | 58        | 700    | -0.055  | Lock screen                                     |
 | Breathing count      | 52        | 500    |         | Line height 60                                  |
-| Lapse summary number | 36        | 500    | -0.04   |                                                 |
+| Lapse summary number | 72        | 500    | -0.04   |                                                 |
 | Stepper value        | 28        | 500    |         |                                                 |
 | Help number          | 24        | 500    |         |                                                 |
 | Wheel, selected row  | 28        | 500    |         |                                                 |
@@ -165,7 +165,7 @@ The number and its unit do not grow with the system text size, since they are al
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the lapse summary values and the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets and the name of the current rank up to 2.15, that of an empty list up to 1.65, the day of a note in the journal up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A lapse summary value of 10 hours or more does not grow, nor does the one beside it. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets and the name of the current rank up to 2.15, that of an empty list up to 1.65, the day of a note in the journal up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -197,6 +197,8 @@ A small emblem has fewer lines, about one for three points of its size: closer t
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It slides and swells slowly for 35 seconds each time home comes into view, then rests. With Reduce Motion on, it is still.
 
+The help screen has the same wave, with 24 lines, always still.
+
 ## Icons
 
 The icons are those of [Lucide](https://lucide.dev), the family of the mock-ups ([0066](../decisions/0066-lucide-icons.md)). `src/ui/icons.tsx` names each one after its use and is the only file that imports the package. All have a stroke of 1.75 on a grid of 24, whatever their size: 21 points in a row or a button, 22 in the tab bar, 19 in a hint card, 18 for a chevron and 16 in a tag, a chip or the mark of a choice. An icon never carries a meaning alone: the text next to it, or the label of its button, says it, and screen readers skip the icon.
@@ -222,7 +224,7 @@ The mark of flust, the emblems, the seal, the notebook of the discreet mode, the
 | Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                |
 | Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk              |
 | Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, or the caution or danger surface for a warning                     |
-| Tag               | Height 36, pill, surface color, or accent surface for something that is on, an icon of 16 points. The touch target is 44 when it can be pressed |
+| Tag               | Height 36, pill, surface color, or accent surface for something that is on, an icon of 16 points. The touch target is 48 when it can be pressed |
 
 A tap anywhere in a field, or on the card of a choice that is written, opens the keyboard, on its icon or its mark too.
 
@@ -355,15 +357,21 @@ When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (
 
 ## Emergency screen
 
-A full screen without the tab bar, dark in both themes, with the system bars of the dark theme. What opens over it, such as a note, the help screen or the lock, has the theme of the app. A scrolling column with 24 points between blocks:
+A full screen without the tab bar, dark in both themes, with the system bars of the dark theme. What opens over it, such as a note, the help screen or the lock, has the theme of the app. A scrolling column with 12 points between blocks:
 
-1. A header row: the close button on the left, the countdown on the right (a tag with a timer). It shows whole minutes, rounded up, from "20 min" down to "0 min". Screen readers read it in words, such as "Encore 19 minutes".
-2. "Laisse passer la vague." (screen title) and "Une envie retombe souvent en 15 à 30 minutes." (16/400, line height 24, secondary text). Once the countdown reaches zero, "La vague est passée ?" (row style) appears under it and is announced once.
-3. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most. It opens on the inhale, stays open on the hold and closes on the exhale, down to 79 percent of its size and turned back by 9 degrees. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. The rhythm is written under it in secondary body text. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
-4. The plan card, on the accent surface with radius 22: "Ton plan", or "Tes plans" with several (marker, green), then one sentence per plan (20/600, text color).
-5. "Tes raisons" (section label, accent text), then one pill per reason (surface color, body text).
-6. Two rows: "Écrire" with a pen, which opens a new note over the screen, and "Idées noires ? Parler à quelqu'un" with a heart and two hands, for dark thoughts rather than urges, which opens the help screen over the emergency screen, which keeps running underneath.
-7. At the bottom: "J'ai tenu" (primary) and "J'ai eu un écart" (text button).
+1. A header row: the close button on the left, the countdown on the right (a tag with a timer). It shows whole minutes, rounded up, from "20 min restantes" down to "0 min restante". Screen readers read it in words, such as "Encore 19 minutes".
+2. "Laisse passer la vague." on one centered line (16/400, line height 24, secondary text), a header for screen readers. Once the countdown reaches zero, "La vague est passée ?" (row style) appears under it and is announced once.
+3. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, stays open on the hold and closes on the exhale, down to 79 percent of its size and turned back by 9 degrees. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
+4. The plan card, on the surface color with radius 20: "Ton plan", or "Tes plans" with several (marker, accent text), then one sentence per plan (20/600, text color).
+5. "Tes raisons" (section label), then one pill per reason (surface color, body text).
+6. "Une envie retombe souvent en 15 à 30 minutes.", then the rhythm, "Inspire 4 s, retiens 4 s, expire 6 s" (15/400, line height 22, secondary text).
+
+Pinned under the column:
+
+1. Two quick buttons side by side, pills on the surface color, 52 points high, with a 16 point icon and a 14/500 label: "Écrire" with a pen, as wide as its text, which opens a new note over the screen, and "Parler à quelqu'un" with a heart and two hands, on the rest of the line, which opens the help screen over the emergency screen, which keeps running underneath. It is for dark thoughts rather than urges, and says so: "Idées noires ?" (13/400, secondary text) sits over its label, and screen readers read "Idées noires ? Parler à quelqu'un".
+2. "J'ai tenu" (primary) and "J'ai eu un écart" (text button).
+
+Someone opens this screen in a hard moment. On a phone from 360 by 780 points, at the default text size, the flower, a plan of three lines, the quick buttons and the two exits show together without scrolling: the flower gives up some of its size for that, down to the least that leaves 21 points of petals around the disk once it is closed (`flowerSize`). Above a text scale of 1.3, or on a screen with less than 480 points inside its padding, the exits alone stay pinned. The help then goes over the flower, alone on its line, so that it is whole without scrolling on a screen of 320 by 711 points at a text scale of 2.0, the three buttons of the system included, and "Écrire" goes right under the flower.
 
 The plan card and the reasons only show when they have content.
 
@@ -372,9 +380,9 @@ The plan card and the reasons only show when they have content.
 A full screen without the tab bar. A header row holds the back button on the left and the "Passer" text button on the right. Below it, scrolling:
 
 1. "Un écart, pas un retour à zéro." (screen title).
-2. Two cards side by side (radius 22): the total clean days kept, its number in green, and the streak that just ended, in text color, each a 36/500 number over a secondary caption. A streak shorter than a day shows hours and minutes, such as "3 h 05". Under them, a card on the accent surface with the 44 point emblem of the rank kept and "Ton rang reste Rivage." (card title). Never the record streak.
-3. "Ce qui s'est passé" (section label, accent text): the "Où" row and its value, "Quand" (a "Maintenant / Plus tôt" segmented control, then the start step's calendar and time steppers for an earlier time), then "Contexte" (section label, gold) over the chips of the risk moments.
-4. "La prochaine fois" (section label, green): the plan editor of the onboarding, prefilled with the current plan.
+2. What is kept, in one card on the accent surface (radius 20): "Jours propres, conservés" (marker, text color) over the total of clean days (72/500), beside the 96 point emblem of the rank kept, then "Ton rang reste Rivage." (card title). The emblem goes under the number above a text scale of 1.3 or from four digits, so that no word is broken. Under the card, the streak that just ended, on one line in secondary text, such as "12 jours sur cette série", or "3 h 05 sur cette série" for one shorter than a day. Never the record streak.
+3. "Ce qui s'est passé" (section label): "Quand" (a "Maintenant / Plus tôt" segmented control, then the start step's calendar and time steppers for an earlier time, each stepper with its value over its two buttons of 48 points), then "Contexte" (section label), with "Facultatif" at the end of its line, over the chips of the risk moments, then the "Où" row and its value.
+4. "La prochaine fois" (section label): the plan editor of the onboarding, prefilled with the current plan.
 
 The "Enregistrer et repartir" primary button stays at the bottom, above any error message. Nothing on the screen is red.
 
@@ -497,14 +505,14 @@ The text of every message screen scrolls when it does not fit above the buttons,
 
 ## Help
 
-A screen pushed over the others: the back button and "Besoin d'aide" title, then, scrolling, with 24 points between blocks:
+A screen pushed over the others, on a pale violet ground in both themes ([colors](#colors)): the back button, with the country at the other end of its line, and "Besoin d'aide" title, then, scrolling, with 24 points between blocks:
 
-1. "Parler à quelqu'un peut alléger un moment difficile." (16/400, line height 24, secondary text).
-2. The "Pays" row (globe), showing the country, which opens the option sheet of countries: France, Belgique, Suisse, Canada, États-Unis, Royaume-Uni, Irlande, Autre pays. It opens on the device region.
-3. "Écoute" (section label, green) over the listening lines, then "Urgences" (section label, red) over the emergency numbers. Each row holds the number on the left (24/500, tabular figures, text color), its groups joined by no-break spaces so it never wraps, then the service name (row style) and its detail (detail style, secondary text), and on the right a 40 point round button tinted green with a phone, or a message bubble for a text-only service such as the 114. Above a text scale of 1.3, the number goes above the name and the detail. The whole row is one button that opens the phone app, or the messages app. A service that also takes text messages has a second, short row under it, "Ou par SMS au 988" (row style, secondary text). Screen readers read each row as its action, the number digit by digit, the service and its detail: "Appeler le 3 1 1 4, Prévention du suicide. Numéro national, gratuit, 24 h/24 et 7 j/7". "Écoute" is left out when the country has no listening line.
+1. "Parler à quelqu'un peut alléger un moment difficile." (16/400, line height 24, secondary text), then a still [wave](#line-drawings), 72 points high, from one edge of the screen to the other. Above a text scale of 1.3, the numbers take its place.
+2. The country, a tag with a globe in the header, opens the option sheet of countries, which has the colors of the app. Screen readers read "Pays, France". It opens on the device region.
+3. "Écoute" (section label) over the listening lines, then "Urgences" (section label, red) over the emergency numbers. Each row holds the number on the left (24/500, tabular figures, text color), then the service name (row style) and its detail (detail style, secondary text), and on the right a round button of 52 points filled with green, with a phone, or a message bubble for a text-only service such as the 114. A number longer than a short code, such as 0800 32 123, goes above the name. Above a text scale of 1.3, or as soon as the longest word of the name would break beside the button, the number goes above the name with the button at the end of its line, and the name has the whole width. A number wider than its line wraps between two groups, never inside one. The whole row is one button that opens the phone app, or the messages app. A service that also takes text messages has a second, short row under it, "Ou par SMS au 988" (row style, secondary text). Screen readers read each row as its action, the number digit by digit, the service and its detail: "Appeler le 3 1 1 4, Prévention du suicide. Numéro national, gratuit, 24 h/24 et 7 j/7". "Écoute" is left out when the country has no listening line.
 4. "Autres pays. S'ouvre hors de flust." (15/400, secondary text) over the "Trouver une ligne d'écoute" secondary button, a link to findahelpline.com, shown for every country.
 5. If the phone, the messages or the link cannot open, a line in text color (15/400, line height 22) under the row or the button that was tapped gives the number or the address to use by hand. Screen readers hear it at once.
-6. A footer: "flust n'envoie rien. L'appel part de ton téléphone." (15/400, secondary text), then "Numéros vérifiés en novembre 2026" (body, muted), the month of the oldest check of the list shown.
+6. A footer: "flust n'envoie rien. L'appel part de ton téléphone." (15/400, secondary text), then "Numéros vérifiés en novembre 2026" (body, secondary text), the month of the oldest check of the list shown.
 
 Red marks the emergency numbers only. Nothing on the screen promises confidentiality beyond what each service states.
 

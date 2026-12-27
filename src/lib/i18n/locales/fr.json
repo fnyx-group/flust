@@ -80,9 +80,12 @@
     "held": "J'ai tenu",
     "lapse": "J'ai eu un écart",
     "writeNote": "Écrire",
+    "talkFor": "Idées noires ?",
+    "talk": "Parler à quelqu'un",
     "darkThoughts": "Idées noires ? Parler à quelqu'un",
     "darkThoughtsHint": "Ouvre les numéros d'aide",
-    "countdown": "{{count}} min"
+    "countdown_one": "{{count}} min restante",
+    "countdown_other": "{{count}} min restantes"
   },
   "lapse": {
     "back": "Retour",

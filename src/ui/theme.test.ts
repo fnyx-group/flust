@@ -1,4 +1,4 @@
-import { themes, type Theme } from '@/ui/palettes';
+import { paleThemes, themes, type Theme } from '@/ui/palettes';
 
 type Color = keyof Theme['colors'];
 type Rgb = readonly [number, number, number];
@@ -37,11 +37,6 @@ function contrast(foreground: string, background: string, alpha = 1): number {
   return ratio(blend(rgb(foreground), rgb(background), alpha), rgb(background));
 }
 
-// Text on a tint of a color laid over a background, such as a selected chip.
-function contrastOnTint(foreground: string, tinted: string, background: string, alpha: number) {
-  return ratio(rgb(foreground), blend(rgb(tinted), rgb(background), alpha));
-}
-
 const TEXT = 4.5;
 const SHAPE = 3;
 
@@ -60,9 +55,9 @@ it('gives the two themes the same roles, one light and one dark', () => {
 });
 
 describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme', (_, theme) => {
-  const { colors, circleColors, markTint } = theme;
+  const { colors, circleColors } = theme;
 
-  it('writes every color as #RRGGBB, which tint() reads', () => {
+  it('writes every color as #RRGGBB', () => {
     for (const group of [colors, circleColors]) {
       for (const color of Object.values(group)) expect(color).toMatch(/^#[0-9A-F]{6}$/i);
     }
@@ -105,12 +100,6 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['onDangerSurface', 'dangerSurface'],
   ])('reads %s text on %s at 4.5:1 or more', (foreground, background) => {
     expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
-  });
-
-  // The round mark of a help number, on a tint of its own color.
-  it('shows the icon of a help number on its mark at 3:1 or more', () => {
-    const { calm, background } = colors;
-    expect(contrastOnTint(calm, calm, background, markTint)).toBeGreaterThanOrEqual(SHAPE);
   });
 
   it.each<[Color, Color]>([
@@ -172,3 +161,24 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     for (const color of Object.values(circleColors)) expect(color).not.toBe(colors.danger);
   });
 });
+
+// What the help screen draws on its pale ground.
+describe.each<[string, Theme]>(Object.entries(paleThemes))(
+  'contrast of the %s theme on the pale ground',
+  (_, { colors }) => {
+    it.each<[Color, Color]>([
+      ['text', 'background'],
+      ['text', 'surface'],
+      ['textSecondary', 'background'],
+      ['danger', 'background'],
+      // The phone on the filled round button of a number.
+      ['background', 'calm'],
+    ])('reads %s on %s at 4.5:1 or more', (foreground, background) => {
+      expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
+    });
+
+    it('shows the wave at 3:1 or more', () => {
+      expect(contrast(colors.wave, colors.background)).toBeGreaterThanOrEqual(SHAPE);
+    });
+  },
+);

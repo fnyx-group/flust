@@ -6,16 +6,13 @@ import { lapseSummary, type LapseSummary } from '@/domain/lapse';
 import type { RankId } from '@/domain/ranks';
 import type { Timestamp } from '@/domain/time';
 import { useClock } from '@/features/clock/clock-context';
-import {
-  endedStreakCard,
-  keptRank,
-  totalCard,
-  type SummaryCardText,
-} from '@/features/lapse/labels';
+import { endedStreakLine, keptRank, totalCard } from '@/features/lapse/labels';
+import { Marker } from '@/ui/marker';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { scaledType } from '@/ui/scaled-type';
 import { maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 import { useTextScale } from '@/ui/use-text-scale';
 
 type LapseSummaryCardsProps = {
@@ -41,61 +38,55 @@ export function LapseSummaryCards({
   return summary.ok ? <SummaryCards summary={summary.value} /> : null;
 }
 
-// What the lapse keeps and what it ends, side by side. Never the record streak.
+// Four digits leave no room for the emblem beside them.
+const DIGITS_BESIDE_EMBLEM = 3;
+
+// What the lapse keeps, in one card, then the streak it ends, in one line. Never the record streak.
 function SummaryCards({ summary }: { summary: LapseSummary }) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
+  const scale = useTextScale(maxFontScale.lapseSummary);
+  const large = useLargeText();
   const rank = keptRank(t, summary);
-  const cards = [totalCard(t, summary), endedStreakCard(t, summary)] as const;
-  // Side by side, the two numbers keep one size: that of the longest.
-  const long = cards.some(({ value }) => value.length > SHORT_VALUE);
-  const scale = useTextScale(long ? maxFontScale.lapseSummaryLong : maxFontScale.lapseSummary);
+  const total = totalCard(t, summary);
+  const ended = endedStreakLine(t, summary);
+  const stacked = large || total.value.length > DIGITS_BESIDE_EMBLEM;
   return (
     <View style={styles.container}>
-      <View style={styles.row}>
-        <Card text={cards[0]} scale={scale} kept />
-        <Card text={cards[1]} scale={scale} />
-      </View>
-      {rank !== null && summary.rank !== null && (
-        <View style={styles.rankCard}>
-          <RankEmblem
-            circle={summary.rank.circle}
-            tier={summary.rank.tier}
-            unlocked
-            size={sizes.rankCardEmblem}
-          />
+      <View style={styles.card}>
+        <View style={stacked ? styles.column : styles.row}>
+          <View
+            accessible
+            accessibilityLabel={total.spoken}
+            style={[styles.total, !stacked && styles.fill]}
+          >
+            <Marker color={colors.text}>{total.caption}</Marker>
+            <Text
+              allowFontScaling={false}
+              style={[scaledType(typography.summaryNumber, scale), styles.value]}
+            >
+              {total.value}
+            </Text>
+          </View>
+          {summary.rank !== null && (
+            <RankEmblem
+              circle={summary.rank.circle}
+              tier={summary.rank.tier}
+              unlocked
+              size={sizes.lapseEmblem}
+            />
+          )}
+        </View>
+        {rank !== null && (
           <Text accessibilityLabel={rank.spoken} style={styles.rank}>
             {rank.text}
           </Text>
-        </View>
-      )}
-    </View>
-  );
-}
-
-// "9999" or "3 h 05", but not "23 h 59".
-const SHORT_VALUE = 6;
-
-// The days kept read in the calm color, never in red: what stays is what matters here.
-function Card({
-  text,
-  scale,
-  kept = false,
-}: {
-  text: SummaryCardText;
-  scale: number;
-  kept?: boolean;
-}) {
-  const styles = useStyles();
-  return (
-    <View accessible accessibilityLabel={text.spoken} style={styles.card}>
-      <Text
-        allowFontScaling={false}
-        style={[scaledType(typography.summaryNumber, scale), styles.value, kept && styles.kept]}
-      >
-        {text.value}
+        )}
+      </View>
+      <Text accessibilityLabel={ended.spoken} style={styles.ended}>
+        {ended.text}
       </Text>
-      <Text style={styles.caption}>{text.caption}</Text>
     </View>
   );
 }
@@ -104,38 +95,36 @@ const useStyles = makeStyles(({ colors }) => ({
   container: {
     gap: spacing.m,
   },
+  card: {
+    gap: spacing.m,
+    padding: spacing.card,
+    borderRadius: radii.card,
+    backgroundColor: colors.accentSurface,
+  },
   row: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.m,
   },
-  card: {
-    flex: 1,
+  column: {
+    alignItems: 'flex-start',
+    gap: spacing.m,
+  },
+  total: {
     gap: spacing.xs,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.surface,
+  },
+  fill: {
+    flex: 1,
   },
   value: {
     color: colors.text,
   },
-  kept: {
-    color: colors.calm,
-  },
-  rankCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.accentSurface,
-  },
-  caption: {
-    ...typography.body,
-    color: colors.textSecondary,
-  },
   rank: {
     ...typography.cardTitle,
-    flexShrink: 1,
     color: colors.text,
+  },
+  ended: {
+    ...typography.bodyLarge,
+    color: colors.textSecondary,
   },
 }));
