@@ -16,15 +16,16 @@ import { filterFailures } from '@/features/filter/filter-failures';
 import { FilterMeasure } from '@/features/filter/filter-measure';
 import { filterBridge, filterMeasureOn } from '@/features/filter/filter-native';
 import { filterOffer } from '@/features/filter/filter-offer';
-import { FilterStatusBlock } from '@/features/filter/filter-status-block';
+import { FilterStatusCard } from '@/features/filter/filter-status-card';
 import {
   confirmTitle,
   enableProblemText,
   filterStatusLine,
   requestFailureText,
-  requestLine,
   shownFailure,
+  spokenRequest,
 } from '@/features/filter/labels';
+import { RequestCountdown } from '@/features/filter/request-countdown';
 import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
@@ -34,15 +35,26 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
+import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { FilterIcon, LicensesIcon, SystemSettingsIcon, VideoIcon } from '@/ui/icons';
+import { HintCard } from '@/ui/hint-card';
+import {
+  CountdownIcon,
+  FilterIcon,
+  InfoIcon,
+  LicensesIcon,
+  SystemSettingsIcon,
+  UndoIcon,
+  VideoIcon,
+} from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
+import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Android's own settings screens, opened by intent: flust cannot change them itself. No intent
 // opens the always-on setting of one app: in the VPN list, a tap on flust's name opens flust or
@@ -55,6 +67,7 @@ const NETWORK_SETTINGS = 'android.settings.WIRELESS_SETTINGS';
 // either on is immediate; turning either off waits 20 minutes, then asks once more
 // (docs/decisions/0040-filter-delay.md).
 export function FilterScreen() {
+  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
@@ -92,12 +105,18 @@ export function FilterScreen() {
   useAnnounceChange(
     known === null ? null : `${known.state} ${retries}`,
     known === null ? '' : filterStatusLine(t, known),
-    known !== null && known.state !== 'on' && known.state !== 'off',
+    {
+      afterWait: known !== null && known.state !== 'on' && known.state !== 'off',
+      // The card of the state, its live region, comes and goes with a request.
+      onAndroid: pending !== null,
+    },
   );
   const phase = pending === null ? 'none' : `${pending.kind} ${pending.phase}`;
   useAnnounceChange(
     request.loaded ? phase : null,
-    pending === null ? '' : (requestLine(t, pending) ?? ''),
+    pending === null ? '' : spokenRequest(t, pending),
+    // What it is about shows in no live region. The rest does.
+    { onAndroid: pending?.phase === 'waiting' },
   );
 
   if (view.state === 'unavailable') return null;
@@ -147,22 +166,50 @@ export function FilterScreen() {
   const answers = view.state !== 'checking' && view.state !== 'unknown';
   const working = busy || enabling.busy || request.busy;
   const alwaysOn = vpn === null ? null : alwaysOnValue(vpn);
+  const offer = filterOffer();
+  // What the request is about stays on until it is confirmed, which the title says only when it
+  // reads as on.
+  const stays =
+    pending !== null && view.state === 'on' && (pending.kind === 'filter' || youtubeStrict === true)
+      ? pending.kind
+      : null;
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('filter.back')} title={t('filter.title')} onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <FilterStatusBlock
-          view={view}
-          pending={pending}
-          busy={working}
-          applying={request.busy}
-          onEnable={() => void enabling.enable(youtubeStrict)}
-          onCheck={tryAgain}
-          onFinishTurningOff={finishTurningOff}
-          onNetworkSettings={() => open(NETWORK_SETTINGS)}
-          onCancelRequest={cancel}
-          onConfirmRequest={request.openConfirm}
-        />
+      <BackHeader
+        backLabel={t('filter.back')}
+        title={t(stays === null ? 'filter.title' : `filter.request.stays.${stays}Title`)}
+        intro={stays !== null}
+        onBack={goBack}
+      />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {stays === null && (
+          <FilterStatusCard
+            view={view}
+            busy={working}
+            onEnable={() => void enabling.enable(youtubeStrict)}
+            onCheck={tryAgain}
+            onFinishTurningOff={finishTurningOff}
+            onNetworkSettings={() => open(NETWORK_SETTINGS)}
+          />
+        )}
+        {pending !== null && (
+          <>
+            <Text style={styles.note}>
+              {t(
+                stays === null
+                  ? `filter.request.about.${pending.kind}`
+                  : pending.phase === 'confirm'
+                    ? 'filter.request.unanswered'
+                    : 'filter.request.why',
+              )}
+            </Text>
+            <RequestCountdown pending={pending} />
+          </>
+        )}
         {enabling.notice !== null && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
             {enableProblemText(t, enabling.notice)}
@@ -197,19 +244,40 @@ export function FilterScreen() {
           <Text style={styles.notice}>{t('filter.screenTime.asked')}</Text>
         )}
         <View style={styles.notes}>
-          {filterOffer().notes.map((note) => (
+          <SectionLabel color={colors.text}>{t('filter.how')}</SectionLabel>
+          {offer.notes.map((note) => (
             <Text key={note} style={styles.note}>
               {t(note)}
             </Text>
           ))}
         </View>
+        {view.state === 'on' && pending === null && (
+          <HintCard tone="quiet" icon={CountdownIcon}>
+            {t('filter.delay')}
+          </HintCard>
+        )}
+        {offer.tip !== null && (
+          <HintCard tone="quiet" icon={InfoIcon}>
+            {t(offer.tip)}
+          </HintCard>
+        )}
         <RowGroup>
           {vpn !== null && (
             <NavRow
               label={t('filter.alwaysOn')}
               value={alwaysOn === null ? undefined : t(`filter.value.${alwaysOn}`)}
               icon={SystemSettingsIcon}
+              accessibilityRole="link"
               onPress={() => open(VPN_SETTINGS)}
+            />
+          )}
+          {vpn !== null && showsUnusedAppsRow(vpn) && (
+            <NavRow
+              label={t('filter.unusedApps.label')}
+              subtitle={t('filter.unusedApps.hint')}
+              icon={SystemSettingsIcon}
+              accessibilityRole="link"
+              onPress={() => void filterBridge.openUnusedAppSettings()}
             />
           )}
           <NavRow
@@ -219,22 +287,32 @@ export function FilterScreen() {
           />
         </RowGroup>
         {vpn !== null && showsAlwaysOnGear(vpn) && (
-          <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
-        )}
-        {vpn !== null && showsUnusedAppsRow(vpn) && (
-          <>
-            <RowGroup>
-              <NavRow
-                label={t('filter.unusedApps.label')}
-                icon={SystemSettingsIcon}
-                onPress={() => void filterBridge.openUnusedAppSettings()}
-              />
-            </RowGroup>
-            <Text style={styles.note}>{t('filter.unusedApps.hint')}</Text>
-          </>
+          <HintCard tone="calm" icon={InfoIcon}>
+            {t('filter.alwaysOnGear')}
+          </HintCard>
         )}
         {vpn !== null && filterMeasureOn() && <FilterMeasure />}
       </ScrollView>
+      {pending !== null && pending.phase !== 'expired' && (
+        <View style={styles.footer}>
+          {/* Over the other one, which keeps its place: a tap on it as the wait ends still cancels. */}
+          {pending.phase === 'confirm' && (
+            <Button
+              variant="secondary"
+              label={t('filter.request.confirmOpen')}
+              disabled={working}
+              onPress={request.openConfirm}
+            />
+          )}
+          <Button
+            icon={UndoIcon}
+            label={t('filter.request.cancel')}
+            // Confirmed, the request can no longer be taken back.
+            disabled={request.busy}
+            onPress={cancel}
+          />
+        </View>
+      )}
       <FilterDisclosureSheet
         visible={enabling.disclosing}
         onAccept={() => void enabling.acceptInSheet(youtubeStrict)}
@@ -245,7 +323,6 @@ export function FilterScreen() {
         <ConfirmSheet
           visible={request.confirming}
           title={confirmTitle(t, pending)}
-          message={t('filter.request.confirmMessage')}
           confirmLabel={t('filter.request.confirm')}
           cancelLabel={t('filter.request.keep')}
           onConfirm={() => void confirmRequest()}
@@ -257,8 +334,14 @@ export function FilterScreen() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  // With room at the sides for the wave: a scroll cuts at its edges.
+  scroll: {
+    flex: 1,
+    marginHorizontal: -spacing.screen,
+  },
   content: {
     gap: spacing.xl,
+    paddingHorizontal: spacing.screen,
     paddingBottom: spacing.l,
   },
   notice: {
@@ -271,5 +354,9 @@ const useStyles = makeStyles(({ colors }) => ({
   note: {
     ...typography.paragraph,
     color: colors.textSecondary,
+  },
+  footer: {
+    gap: spacing.m,
+    paddingTop: spacing.m,
   },
 }));

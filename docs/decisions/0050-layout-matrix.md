@@ -25,7 +25,7 @@ Home pins the check-in line, the urge button and the lapse link under its scroll
   - the start step with its calendar, and a start a day ago, so that home first shows the rank unlock screen;
   - the journal with a note;
   - the reminders screen with the check-in reminder on and its time chip, after Maestro grants the notification permission;
-  - the filter's disclosure sheet, then the filter on and inactive, with its reason and button. Before that flow the script turns on a strict Private DNS, which goes around the filter, and puts the setting back after its dump and when the run stops;
+  - the filter's disclosure sheet, then the filter on and inactive, with its reason and button, then a request to turn it off, with its countdown and the button that cancels it. Before the inactive one the script turns on a strict Private DNS, which goes around the filter, and puts the setting back after its dump and when the run stops;
   - home with the undo line of a lapse just logged;
   - the lock turned on with the emulator's PIN, then the lock screen. They come last, so that no other flow runs with the lock on.
 - The dump is Maestro's, not `uiautomator dump`, which waits for an idle screen that the emergency screen's breathing guide never gives.

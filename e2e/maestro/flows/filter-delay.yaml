@@ -8,7 +8,6 @@ tags:
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings
 - tapOn: Filter, Off
-# The screen's title is also "Filter": the switch is the one below the status.
 - tapOn:
     text: Filter
     checked: false
@@ -25,23 +24,26 @@ tags:
 - tapOn:
     text: Strict YouTube.*
     checked: true
-- assertVisible: Strict YouTube turns off in 20 min.
-- assertVisible:
-    text: Strict YouTube.*
-    checked: true
+- assertVisible: You can confirm in 20 min.
+- assertVisible: Strict YouTube stays on.
+- scrollUntilVisible:
+    element:
+      text: Strict YouTube.*
+      checked: true
 - tapOn: Cancel the request
-- assertNotVisible: Strict YouTube turns off.*
+- assertNotVisible: You can confirm in.*
 
 # The filter: the request waits, and the filter keeps protecting.
 - tapOn:
     text: Filter
     checked: true
-- assertVisible: The filter turns off in (20|19) min.
-- assertVisible: The filter protects this phone.
-- assertVisible:
-    text: Filter
-    checked: true
-    enabled: false
+- assertVisible: You can confirm in (20|19) min.
+- assertVisible: The filter stays on.
+- scrollUntilVisible:
+    element:
+      text: Filter
+      checked: true
+      enabled: false
 
 # A new process: the request is read back from storage and still counts down. The filter is
 # brought back by flust as it opens.
@@ -52,14 +54,14 @@ tags:
     timeout: 30000
 - tapOn: Settings
 - tapOn: Filter, On
-- assertVisible: The filter turns off in (20|19) min.
+- assertVisible: You can confirm in (20|19) min.
 - extendedWaitUntil:
-    visible: The filter protects this phone.
+    visible: The filter stays on.
     timeout: 15000
 
 # Cancelling is immediate.
 - tapOn: Cancel the request
-- assertNotVisible: The filter turns off.*
+- assertNotVisible: You can confirm in.*
 - assertVisible:
     text: Filter
     checked: true

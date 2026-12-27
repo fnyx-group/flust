@@ -1,15 +1,9 @@
 import { useEffect, useRef } from 'react';
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { Platform, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView, isTurnedOn, vpnStatus } from '@/domain/filter-state';
+import { FilterFlower } from '@/features/filter/filter-flower';
 import { filterOffer } from '@/features/filter/filter-offer';
 import { enableProblemText } from '@/features/filter/labels';
 import { useAnnounceChange } from '@/features/filter/use-announce-change';
@@ -20,8 +14,6 @@ import type { StepProps } from '@/features/onboarding/step-props';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { Button } from '@/ui/button';
 import { DeviceIcon, FilterIcon, InfoIcon, LockIcon } from '@/ui/icons';
-import { petalsPath, PETALS_BOX } from '@/ui/petals';
-import { PetalsDrawing } from '@/ui/petals-drawing';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
 import { spacing, typography } from '@/ui/theme';
@@ -38,7 +30,7 @@ const CAPTIONS = {
 
 // Decoration, beside each text.
 const ICONS = {
-  'filter.blocks': FilterIcon,
+  'filter.safeSearch': FilterIcon,
   'filter.disclosure.text': InfoIcon,
   'filter.screenTime.what': FilterIcon,
   'filter.screenTime.privacy': LockIcon,
@@ -161,48 +153,7 @@ function Filter({ progress, onBack, onContinue }: FilterStepProps) {
 const FLOWER = { most: 112, least: Platform.OS === 'android' ? 64 : 80 } as const;
 const MOST_FLOWER = Platform.OS === 'android' ? 80 : FLOWER.most;
 
-const FLOWER_PATH = petalsPath({
-  lobes: 7,
-  lines: 32,
-  inner: 0.42,
-  outer: 0.96,
-  twist: 0.258,
-  turn: 0,
-});
-
-// A flower around the shield. The same whether the filter is on or not: the line under the texts
-// says it.
-function FilterFlower({ size }: { size: number }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={styles.flower}
-    >
-      <PetalsDrawing
-        path={FLOWER_PATH}
-        strokeWidth={(0.94 * PETALS_BOX) / 260}
-        color={colors.accentText}
-        size={size}
-      />
-      <View style={styles.shield}>
-        <FilterIcon color={colors.text} />
-      </View>
-    </View>
-  );
-}
-
 const useStyles = makeStyles(({ colors }) => ({
-  flower: {
-    alignItems: 'center',
-  },
-  shield: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   section: {
     gap: spacing.m,
   },

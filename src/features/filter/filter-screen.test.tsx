@@ -1,7 +1,7 @@
 import { Slot, type Href } from 'expo-router';
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderHook, renderRouter, screen } from 'expo-router/testing-library';
 import { Fragment, StrictMode, useEffect, useState, type PropsWithChildren, type Ref } from 'react';
-import { AccessibilityInfo, AppState } from 'react-native';
+import { AccessibilityInfo, AppState, Dimensions } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import type { NativeScreenTime } from '@/data/screen-time-bridge';
@@ -20,6 +20,7 @@ import { useRouter } from '@/features/navigation/use-router';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { useTheme } from '@/ui/theme-context';
 import { unwrap } from '@test/arbitraries';
 import { createFakeScreenTime, hold, type FakePhone } from '@test/fakes/fake-screen-time';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -77,7 +78,7 @@ jest.mock('expo-localization', () => ({
 }));
 
 const WHAT =
-  "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings.";
+  "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled.";
 const ASKED = 'flust asked for access to Screen Time and is waiting for the answer.';
 const CERTAIN_MS = DOUBT_READS * DOUBT_STEP_MS;
 const i18n = createI18n('en');
@@ -248,8 +249,8 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
     expect(screen.getAllByRole('switch')).toHaveLength(1);
     expect(screen.getByText(WHAT)).toBeOnTheScreen();
-    expect(screen.getByText(/It does not enforce SafeSearch/)).toBeOnTheScreen();
-    expect(screen.getByText(/Removing it in Settings takes no wait/)).toBeOnTheScreen();
+    expect(screen.getByText(/^The filter does not enforce SafeSearch/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Removing the filter in Settings takes no wait/)).toBeOnTheScreen();
     expect(screen.queryByText(/YouTube|Quad9|Chrome|VPN|Android|Measure/)).toBeNull();
   });
 
@@ -257,9 +258,9 @@ describe('the filter screen on an iPhone', () => {
     const { phone } = await open('filter');
     await fireEvent.press(theSwitch());
     await pass(0);
-    expect(screen.getAllByText(new RegExp('private browsing is disabled in Safari'))).toHaveLength(
-      2,
-    );
+    expect(
+      screen.getAllByText(/While it is on, private browsing in Safari is disabled/),
+    ).toHaveLength(2);
     expect(phone.calls).not.toContain('requestAuthorization');
 
     // The system's dialog cannot show over a sheet still closing.
@@ -694,7 +695,8 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     applied();
     await pass(0);
-    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    // The request still waits for its confirmation.
+    expect(screen.getByText('The filter stays on.')).toBeOnTheScreen();
   });
 
   it('says that a filter turned off without the access can come back only while it is there', async () => {
@@ -945,8 +947,57 @@ describe('the filter screen on an iPhone', () => {
 
   it('does not read out a request that was there when the screen opened', async () => {
     await open('filter', HELD, requested(FILTER_CONFIRM_MS + FILTER_WAIT_MS / 2));
-    expect(screen.getByText('The filter turns off in 10 min.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('You can confirm in 10 min.')).toBeOnTheScreen();
     expect(said()).toEqual([]);
+  });
+
+  // The violet card, the full flower and the check say that it protects, without a word.
+  describe.each([1, 2])('at a text scale of %s', (fontScale) => {
+    const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+    beforeEach(() => {
+      const window = { width: 390, height: 844, scale: 2, fontScale };
+      Dimensions.set({ window, screen: window });
+    });
+    afterEach(async () => {
+      await screen.unmount();
+      Dimensions.set(initial);
+    });
+
+    const wanted = (on: boolean) => (storage: Storage) => storage.filter.saveWanted(on);
+    const never = async (_: Storage, phone: FakePhone) =>
+      void (phone.broken = { getState: 'never' });
+    it.each<[string, Partial<ScreenTimeState>, Parameters<typeof open>[2], number, boolean]>([
+      ['on', HELD, undefined, 0, true],
+      ['off', {}, undefined, 0, false],
+      ['removed', { authorization: 'approved' }, wanted(true), CERTAIN_MS, false],
+      ['unconfirmed', { policy: 'current' }, wanted(true), CERTAIN_MS, false],
+      ['unconfirmed-off', { policy: 'current' }, wanted(false), CERTAIN_MS, false],
+      ['checking', {}, never, 0, false],
+      ['unknown', {}, never, 60_000, false],
+    ])('looks on only while it is on: %s', async (state, given, prepare, wait, on) => {
+      const { accentSurface } = (await renderHook(useTheme)).result.current.colors;
+      await open('filter', given, prepare);
+      await pass(wait);
+      const lines = state === 'removed' ? 'inactive' : state;
+      const line = on ? 'filter.screenTime.on' : (`filter.status.${lines}` as 'filter.status.off');
+      expect(screen.getByText(i18n.t(line))).toBeOnTheScreen();
+      const drawn = JSON.stringify(screen.toJSON());
+      expect(drawn.includes(`"backgroundColor":"${accentSurface}"`)).toBe(on);
+      expect(/"d":"[^"]{1000,}"/.test(drawn)).toBe(on && fontScale === 1);
+      expect(drawn.includes('m9 12 2 2 4-4')).toBe(on);
+    });
+  });
+
+  it('never says that a filter it cannot confirm stays on, even with a request', async () => {
+    await open('filter', { policy: 'current' }, async (storage) => {
+      await storage.filter.saveWanted(true);
+      await requested(FILTER_CONFIRM_MS + FILTER_WAIT_MS / 2)(storage);
+    });
+    await pass(CERTAIN_MS);
+    expect(screen.getByText(i18n.t('filter.status.unconfirmed'))).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Check access' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Cancel the request' })).toBeEnabled();
+    expect(screen.queryByText(/stays on|is on\./)).toBeNull();
   });
 
   it('cancels a request about a filter that is already off', async () => {
@@ -966,8 +1017,8 @@ describe('the filter screen on an iPhone', () => {
     expect(theSwitch()).toBeChecked();
     await fireEvent.press(theSwitch());
     await pass(0);
-    expect(screen.getByText('The filter turns off in 20 min.')).toBeOnTheScreen();
-    expect(said()).toEqual(['The filter turns off in 20 min.']);
+    expect(screen.getByLabelText('You can confirm in 20 min.')).toBeOnTheScreen();
+    expect(said()).toEqual(['You asked to turn the filter off. You can confirm in 20 min.']);
     expect(phone.policy).toBe('current');
 
     for (let minute = 0; minute * 60_000 < FILTER_WAIT_MS; minute += 1) await pass(60_000);

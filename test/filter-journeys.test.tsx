@@ -240,7 +240,7 @@ async function turnOnFromTheSwitch() {
 async function waitThenTurnOff() {
   await fireEvent.press(theSwitch());
   await pass(0);
-  expect(screen.getByText('The filter turns off in 20 min.')).toBeOnTheScreen();
+  expect(screen.getByLabelText('You can confirm in 20 min.')).toBeOnTheScreen();
   await pass(FILTER_WAIT_MS - MS_PER_MINUTE);
   expect(screen.queryByText('Confirm')).toBeNull();
   await pass(MS_PER_MINUTE);
@@ -319,7 +319,9 @@ describe('after a relaunch', () => {
     expect(phone.calls).not.toContain('requestAuthorization');
 
     await press('Check access');
-    expect(screen.getAllByText(/private browsing is disabled in Safari/)).toHaveLength(2);
+    expect(
+      screen.getAllByText(/While it is on, private browsing in Safari is disabled/),
+    ).toHaveLength(2);
     expect(phone.calls).not.toContain('requestAuthorization');
     await press('Turn on');
     // Apple says that it does not ask again a person who gave the access.
@@ -565,7 +567,7 @@ describe('the access removed in the Settings', () => {
     await pass(2 * CERTAIN_MS);
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
     expect(screen.getByText(MAY_RETURN)).toBeOnTheScreen();
-    expect(screen.queryByText(/^The filter turns off in/)).toBeNull();
+    expect(screen.queryByLabelText(/^You can confirm in/)).toBeNull();
 
     // The status never settles: flust says that it cannot confirm it, and takes nothing back.
     for (let time = 0; time < 2; time += 1) {

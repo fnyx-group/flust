@@ -61,21 +61,48 @@ export function reasonActionLabel(
   return t(`filter.inactive.${reason}.action`);
 }
 
-// Seconds under a minute, then whole minutes rounded up, like the lock wait.
+// Whole minutes, rounded up.
 export function remainingLabel(t: TFunction, ms: number): string {
-  return ms < MS_PER_MINUTE
-    ? t('filter.request.seconds', { count: Math.ceil(ms / MS_PER_SECOND) })
-    : t('filter.request.minutes', { count: Math.ceil(ms / MS_PER_MINUTE) });
+  return t('filter.request.minutes', { count: Math.ceil(ms / MS_PER_MINUTE) });
 }
 
+// What screen readers hear, again each time it changes: each minute, and once for the last one.
 export function requestLine(t: TFunction, pending: PendingRequest): string | null {
   if (pending.phase === 'waiting') {
-    return t(`filter.request.${pending.kind}`, { time: remainingLabel(t, pending.waitMs) });
+    return pending.waitMs < MS_PER_MINUTE
+      ? t('filter.request.waitingLast')
+      : t('filter.request.waiting', { time: remainingLabel(t, pending.waitMs) });
   }
   if (pending.phase === 'confirm') {
-    return t('filter.request.ready', { time: remainingLabel(t, pending.confirmMs) });
+    return pending.confirmMs < MS_PER_MINUTE
+      ? t('filter.request.readyLast')
+      : t('filter.request.ready', { time: remainingLabel(t, pending.confirmMs) });
   }
   return null;
+}
+
+// The same without the time, which shows under it in large numbers.
+export function shortRequestLine(t: TFunction, { phase }: PendingRequest): string {
+  return t(phase === 'confirm' ? 'filter.request.before.confirm' : 'filter.request.before.waiting');
+}
+
+// Read aloud as the request starts: what it is about, then when it can be confirmed.
+export function spokenRequest(t: TFunction, pending: PendingRequest): string {
+  const line = requestLine(t, pending) ?? '';
+  return pending.phase === 'waiting'
+    ? `${t(`filter.request.about.${pending.kind}`)} ${line}`
+    : line;
+}
+
+// Whole seconds rounded up, so that it starts at 20 min 00 s. Nothing for the minutes in the last
+// one.
+export function countdownParts(ms: number): { minutes: string | null; seconds: string } {
+  const left = Math.ceil(ms / MS_PER_SECOND);
+  const minutes = Math.floor(left / 60);
+  const seconds = left % 60;
+  return minutes === 0
+    ? { minutes: null, seconds: String(seconds) }
+    : { minutes: String(minutes), seconds: String(seconds).padStart(2, '0') };
 }
 
 // 'notOff': the same failure as 'failed', with nothing said of what stays on.

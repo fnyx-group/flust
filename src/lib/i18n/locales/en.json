@@ -1206,7 +1206,7 @@
       "channelName": "Background service",
       "text": "Running in the background"
     },
-    "title": "Filter",
+    "title": "Content <i>filter.</i>",
     "status": {
       "on": "The filter protects this phone.",
       "off": "The filter is off.",
@@ -1226,14 +1226,17 @@
     "youtubeStrict": "Strict YouTube",
     "youtubeStrictHint": "Hides more videos than the basic restricted mode.",
     "youtubeStrictFailed": "Strict YouTube could not be turned on.",
-    "blocks": "Blocks adult sites, AI porn and bypasses. Enforces SafeSearch on the main search engines.",
+    "how": "How it works",
+    "blocks": "Blocks adult sites and AI porn. Turns on SafeSearch on the main search engines.",
+    "safeSearch": "Turns on SafeSearch on the main search engines.",
     "resolvers": "Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.",
     "chrome": "Chrome not loading? In its settings, set secure DNS to Automatic.",
+    "delay": "If you ask to turn the filter off, you have 20 minutes to change your mind.",
     "alwaysOn": "Always-on VPN",
     "alwaysOnGear": "Tap flust's gear, then turn on Always-on VPN.",
     "unusedApps": {
       "label": "Keep flust from pausing",
-      "hint": "Otherwise Android may turn off the filter after months unopened."
+      "hint": "Otherwise Android may turn off the filter."
     },
     "licenses": "List licenses",
     "inactive": {
@@ -1279,19 +1282,35 @@
     },
     "check": "Try again",
     "request": {
-      "filter": "The filter turns off in {{time}}.",
-      "youtube": "Strict YouTube turns off in {{time}}.",
-      "why": "This wait helps you let the urge pass.",
+      "stays": {
+        "filterTitle": "The filter <i>stays on.</i>",
+        "youtubeTitle": "Strict YouTube <i>stays on.</i>"
+      },
+      "about": {
+        "filter": "You asked to turn the filter off.",
+        "youtube": "You asked to turn Strict YouTube off."
+      },
+      "waiting": "You can confirm in {{time}}.",
+      "waitingLast": "You can confirm in less than a minute.",
+      "before": {
+        "waiting": "You can confirm in",
+        "confirm": "You can confirm for another"
+      },
+      "why": "Time to let the urge pass.",
+      "unanswered": "With no answer, nothing changes.",
       "cancel": "Cancel the request",
       "ready": "Confirm within {{time}}, or the request expires.",
+      "readyLast": "Less than a minute left to confirm, or the request expires.",
       "confirmOpen": "Confirm",
       "confirmFilterTitle": "Turn the filter off?",
       "confirmYoutubeTitle": "Turn Strict YouTube off?",
-      "confirmMessage": "Turning it back on is immediate.",
       "confirm": "Turn off",
       "keep": "Keep it as it is",
       "minutes": "{{count}} min",
-      "seconds": "{{count}} s",
+      "unit": {
+        "minutes": "min",
+        "seconds": "s"
+      },
       "saveFailed": "The request was not saved. Nothing changed.",
       "failed": {
         "filter": "The filter could not be turned off. It stays on.",
@@ -1303,7 +1322,7 @@
       }
     },
     "disclosure": {
-      "title": "Before turning the filter on",
+      "title": "Before <i>turning the filter on</i>",
       "text": "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, as in France. Quad9 does not log IP addresses, DNS.SB says it logs no query, and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare block malware sites, DNS.SB does not. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked.",
       "accept": "Accept and turn on",
       "later": "Not now"
@@ -1313,13 +1332,13 @@
     "screenTime": {
       "onboardingTitle": "Apple's <i>adult filter</i>",
       "onboardingSubtitle": "Blocks adult sites and some AI porn sites, with no flust account to create.",
-      "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings.",
-      "privacy": "flust sends nothing. The adult filter is Apple's, and works under Apple's own terms.",
+      "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled.",
+      "privacy": "flust sends nothing. Apple's terms apply.",
       "dialog": "The iPhone may then ask you to give flust access to Screen Time.",
       "accept": "Turn on",
       "asked": "flust asked for access to Screen Time and is waiting for the answer.",
-      "limits": "It does not enforce SafeSearch. Apps that do not use Safari's engine may not be covered, and some sites can still get through.",
-      "removal": "Removing it in Settings takes no wait, and flust cannot see it before it next opens.",
+      "limits": "The filter does not enforce SafeSearch. Apps that do not use Safari's engine may not be covered, and some sites can still get through.",
+      "removal": "Removing the filter in Settings takes no wait, and flust cannot see it before it next opens.",
       "on": "The filter is on.",
       "unconfirmed": {
         "held": "The filter's setting is still there, but flust can't confirm its access to Screen Time.",

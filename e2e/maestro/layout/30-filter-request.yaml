@@ -1,0 +1,12 @@
+# A request to turn the filter off, with its countdown and the button that cancels it. The filter
+# is on again: the script has put the Private DNS back. The next pass clears the request.
+appId: org.fnyxgroup.flust
+---
+- scrollUntilVisible:
+    element:
+      text: Filtre
+      checked: true
+- tapOn:
+    text: Filtre
+    checked: true
+- assertVisible: Annuler la demande

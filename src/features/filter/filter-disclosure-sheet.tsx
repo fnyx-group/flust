@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { filterOffer } from '@/features/filter/filter-offer';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
+import { PaleGround } from '@/ui/theme-context';
 
 type FilterDisclosureSheetProps = {
   visible: boolean;
@@ -23,15 +24,17 @@ export function FilterDisclosureSheet({
   const { t } = useTranslation();
   const { text, accept } = filterOffer().disclosure;
   return (
-    <ConfirmSheet
-      visible={visible}
-      title={t('filter.disclosure.title')}
-      message={text.map((key) => t(key)).join('\n\n')}
-      confirmLabel={t(accept)}
-      cancelLabel={t('filter.disclosure.later')}
-      onConfirm={onAccept}
-      onCancel={onDecline}
-      onDismissed={onDismissed}
-    />
+    <PaleGround>
+      <ConfirmSheet
+        visible={visible}
+        title={t('filter.disclosure.title')}
+        message={text.map((key) => t(key)).join('\n\n')}
+        confirmLabel={t(accept)}
+        cancelLabel={t('filter.disclosure.later')}
+        onConfirm={onAccept}
+        onCancel={onDecline}
+        onDismissed={onDismissed}
+      />
+    </PaleGround>
   );
 }
