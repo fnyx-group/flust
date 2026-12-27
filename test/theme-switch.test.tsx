@@ -18,6 +18,7 @@ import { seal, themes, violet, type ThemeName } from '@/ui/palettes';
 import { journeyOf, unwrap } from './arbitraries';
 import { fakePhoneTheme } from './fakes/fake-phone-theme';
 import { createFakeStorage } from './fakes/fake-storage';
+import { roundViewsNotKept } from './round-views';
 import { seedJourney } from './seed';
 
 // The theme through the real app: every route, every gate and the real database, on an Android
@@ -202,29 +203,29 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+const screens: Href[] = [
+  '/',
+  '/journal',
+  '/journey',
+  '/ranks',
+  '/settings',
+  '/statistics',
+  '/check-in',
+  '/note',
+  '/lapse',
+  '/help',
+  '/reminders',
+  '/lock-settings',
+  '/reasons-and-plans',
+  '/backup',
+  '/restore',
+  '/export',
+  '/erase',
+  '/about',
+];
+
 // A screen that kept a color of the theme before would differ from one opened in the new theme.
 describe('a change of the phone on an open screen', () => {
-  const screens: Href[] = [
-    '/',
-    '/journal',
-    '/journey',
-    '/ranks',
-    '/settings',
-    '/statistics',
-    '/check-in',
-    '/note',
-    '/lapse',
-    '/help',
-    '/reminders',
-    '/lock-settings',
-    '/reasons-and-plans',
-    '/backup',
-    '/restore',
-    '/export',
-    '/erase',
-    '/about',
-  ];
-
   it.each(screens)('redraws %s as if it had opened in the new theme', async (url) => {
     const phone = await newPhone(followsPhone);
     await launch(phone, url, 'dark');
@@ -237,6 +238,15 @@ describe('a change of the phone on an open screen', () => {
     expect(picture()).toBe(dark);
   });
 });
+
+// On Android, a background that comes later to such a view would be square (src/ui/kept-view.tsx).
+it.each([...screens, '/emergency', '/rank-unlocked?days=60&ranks=white-mage'] satisfies Href[])(
+  'keeps the round views of %s',
+  async (url) => {
+    await launch(await newPhone(), url);
+    expect(roundViewsNotKept()).toEqual([]);
+  },
+);
 
 describe('the urge screen', () => {
   const titleColor = (text: string | RegExp) =>

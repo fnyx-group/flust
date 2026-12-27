@@ -17,6 +17,7 @@ import { formatMonth, formatWeekdays } from '@/features/shared/time-picker/forma
 import { monthCountText, spokenDay } from '@/features/statistics/labels';
 import { IconButton } from '@/ui/icon-button';
 import { NextMonthIcon, PreviousMonthIcon } from '@/ui/icons';
+import { KeptView } from '@/ui/kept-view';
 import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
@@ -93,14 +94,14 @@ function Day({ cell, label }: { cell: CalendarDay; label: string }) {
   const date = DATE_STYLES[cell.status];
   return (
     <View accessible accessibilityLabel={label} style={styles.cell}>
-      <View style={[styles.dot, dot && styles[dot]]}>
+      <KeptView style={[styles.dot, dot && styles[dot]]}>
         <Text
           maxFontSizeMultiplier={maxFontScale.calendarDay}
           style={[styles.date, date && styles[date]]}
         >
           {cell.date}
         </Text>
-      </View>
+      </KeptView>
     </View>
   );
 }

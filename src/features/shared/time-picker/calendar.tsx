@@ -14,6 +14,7 @@ import type { Timestamp } from '@/domain/time';
 import { formatFullDate, formatMonth, formatWeekdays } from '@/features/shared/time-picker/format';
 import { IconButton } from '@/ui/icon-button';
 import { NextMonthIcon, PreviousMonthIcon } from '@/ui/icons';
+import { KeptView } from '@/ui/kept-view';
 import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
@@ -97,7 +98,7 @@ export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }:
                 onPress={() => onSelect(selectDay(selected, date, offsetAt, bounds))}
                 style={styles.cell}
               >
-                <View style={[styles.day, isSelected && styles.selectedDay]}>
+                <KeptView style={[styles.day, isSelected && styles.selectedDay]}>
                   <Text
                     maxFontSizeMultiplier={maxFontScale.calendarDay}
                     style={[
@@ -108,7 +109,7 @@ export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }:
                   >
                     {day}
                   </Text>
-                </View>
+                </KeptView>
               </Pressable>
             );
           })}
