@@ -5,6 +5,7 @@ import {
   noteDateTime,
   noteGroupTitle,
   noteListDate,
+  noteListDay,
   noteListExcerpt,
   noteRowLabel,
   PROMPT_IDS,
@@ -22,6 +23,13 @@ describe('noteListDate', () => {
   it('writes the stored local day with a capital letter', () => {
     expect(noteListDate('fr', wednesday)).toBe('Mercredi 12 nov.');
     expect(noteListDate('en', wednesday)).toBe('Wednesday, Nov 12');
+  });
+});
+
+describe('noteListDay', () => {
+  it('gives the parts of the same date, as each language writes them', () => {
+    expect(noteListDay('fr', wednesday)).toEqual({ day: '12', month: 'nov.' });
+    expect(noteListDay('en', wednesday)).toEqual({ day: '12', month: 'Nov' });
   });
 });
 

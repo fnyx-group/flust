@@ -1,7 +1,7 @@
 import { createI18n } from '@/lib/i18n';
 import en from '@/lib/i18n/locales/en.json';
 import fr from '@/lib/i18n/locales/fr.json';
-import { noteListDate } from '@/features/journal/labels';
+import { noteListDay } from '@/features/journal/labels';
 import { formatHour, formatMinute } from '@/features/shared/time-picker/format';
 import { accentedText, plainText } from '@/ui/accent';
 import {
@@ -51,13 +51,14 @@ describe.each(locales)('the bundled fonts in %s', (language, texts) => {
       t('home.streak.hourUnit', { count }),
     ]);
     const capitals = 'IVXLCDM';
+    const days = '0123456789';
     expect(marked.filter((text) => text !== '').length).toBeGreaterThan(20);
-    expect(missing(fonts.accent, [...marked, ...units, capitals, '\u2019'])).toEqual([]);
+    expect(missing(fonts.accent, [...marked, ...units, capitals, days, '\u2019'])).toEqual([]);
   });
 
   it('the mono has every character of the markers, in capitals', () => {
     const { t } = createI18n(language);
-    const days = Array.from({ length: 366 }, (_, day) => noteListDate(language, 20_000 + day));
+    const days = Array.from({ length: 366 }, (_, day) => noteListDay(language, 20_000 + day));
     const markers = [
       t('ranks.unlocked.label'),
       t('ranks.seal.label'),
@@ -65,7 +66,7 @@ describe.each(locales)('the bundled fonts in %s', (language, texts) => {
       t('emergency.plans'),
       t('home.rank.first'),
       ...([1, 2, 3, 4, 5] as const).map((circle) => t(`ranks.circleNames.${circle}`)),
-      ...days,
+      ...days.map(({ month }) => month),
     ];
     expect(
       missing(
@@ -128,6 +129,28 @@ describe('figures', () => {
     expect(width(typography.calendarDay.fontFamily)).toBeLessThanOrEqual(
       inside - 2 * sizes.weekDayToday,
     );
+  });
+
+  // Beside its note, in a column that grows with the text size, up to where the date goes over it.
+  it('of the day of a note fit their column and their line, with the month under them', () => {
+    const { fontFamily, fontSize, lineHeight } = typography.entryDay;
+    const font = fontOf(fontFamily);
+    // iOS keeps the descent of the font under a line this tight, and cuts at its top.
+    const above = lineHeight / fontSize - font.descent;
+    for (let day = 1; day <= 31; day += 1) {
+      expect(font.width(String(day)) * fontSize).toBeLessThanOrEqual(sizes.entryDate);
+      for (const figure of String(day)) expect(font.ink(figure)?.top).toBeLessThanOrEqual(above);
+    }
+    const marker = typography.marker;
+    for (const language of ['fr', 'en']) {
+      for (let day = 0; day < 366; day += 1) {
+        const { month } = noteListDay(language, 20_000 + day);
+        const width =
+          fontOf(marker.fontFamily).width(month.toLocaleUpperCase(language)) * marker.fontSize +
+          month.length * marker.letterSpacing;
+        expect(width).toBeLessThanOrEqual(sizes.entryDate);
+      }
+    }
   });
 
   // The wheels of the reminder time: 76 points for a number, 88 for AM and PM (time-wheel-sheet.tsx).

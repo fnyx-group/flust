@@ -51,7 +51,7 @@ The lapse screen opens when the user logs a lapse. It keeps total clean days and
 
 The check-in records:
 
-- mood, from 1 to 5,
+- mood, from 1 to 5, shown as five faces,
 - urge level,
 - context chips,
 - an optional note.

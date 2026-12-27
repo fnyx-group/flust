@@ -7,6 +7,7 @@ const CAPS = {
   screenTitle: maxFontScale.title,
   welcomeTitle: maxFontScale.welcomeTitle,
   unlockRankName: maxFontScale.unlockRankName,
+  emptyTitle: maxFontScale.emptyTitle,
   heading: maxFontScale.heading,
 } as const;
 

@@ -61,7 +61,14 @@ export const typography = {
     lineHeight: 50,
     letterSpacing: tracking(42, -0.04),
   },
-  // The title of a sheet or of an empty screen, and the name of the current rank.
+  // The title of an empty list.
+  emptyTitle: {
+    fontFamily: fonts.semiBold,
+    fontSize: 34,
+    lineHeight: 41,
+    letterSpacing: tracking(34, -0.035),
+  },
+  // The title of a sheet, and the name of the current rank.
   heading: {
     fontFamily: fonts.semiBold,
     fontSize: 26,
@@ -107,13 +114,22 @@ export const typography = {
     lineHeight: 26,
     letterSpacing: tracking(20, -0.028),
   },
-  // The name of what a card or a line holds: a note, a rank, a month of notes.
+  // The name of what a card or a line holds: a note, a rank.
   cardTitle: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.023) },
   badgeName: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: tracking(15, -0.01) },
   sectionLabel: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: tracking(15, -0.01) },
   row: { fontFamily: fonts.medium, fontSize: 16, letterSpacing: tracking(16, -0.01) },
   body: { fontFamily: fonts.regular, fontSize: 15, letterSpacing: tracking(15, -0.01) },
   bodyLarge: { fontFamily: fonts.regular, fontSize: 16, letterSpacing: tracking(16, -0.01) },
+  // The day of a note in the journal.
+  entryDay: { fontFamily: fonts.accent, fontSize: 38, lineHeight: 42 },
+  // The text of a note, on its own screen.
+  prose: {
+    fontFamily: fonts.regular,
+    fontSize: 19,
+    lineHeight: 30,
+    letterSpacing: tracking(19, -0.01),
+  },
   // Body text that can run over several lines.
   paragraph: {
     fontFamily: fonts.regular,
@@ -243,6 +259,8 @@ export const spacing = {
   l: 16,
   xl: 24,
   xxl: 32,
+  // Over and under a note of the journal.
+  entryVertical: 18,
   // Inside a choice of a list.
   choiceHorizontal: 16,
   // Between the icon of a row, its text and what ends it.
@@ -268,12 +286,19 @@ export const maxFontScale = {
   // Above the content, where most titles stay while it scrolls: 56 points for a screen title, twice
   // the size of the text of a button. A title also stops where its longest word fills the line.
   title: TITLE_CAP,
+  // The title field of a note, on several lines above the text. At a text scale of 2.0 it is still
+  // larger than that text, and the keyboard leaves room for a line or two on a small screen.
+  noteTitle: 1,
   // Already as large as a screen title gets. On a small screen at a text scale of 2.0, a larger one
   // pushes the button that starts the app out of sight.
   welcomeTitle: 1,
   // The title of a sheet of options stays in place while they scroll. It stops at the largest size
   // of a screen title, so it is never larger than one at the same text size.
   heading: (typography.screenTitle.fontSize * TITLE_CAP) / typography.heading.fontSize,
+  // The same largest size, for the title of an empty list, above its text, and for the day of a note,
+  // which is a number beside the title of the note and must not be larger than one.
+  emptyTitle: (typography.screenTitle.fontSize * TITLE_CAP) / typography.emptyTitle.fontSize,
+  entryDay: (typography.screenTitle.fontSize * TITLE_CAP) / typography.entryDay.fontSize,
   // The same largest size, for the name of a new rank or seal, above its button.
   unlockRankName:
     (typography.screenTitle.fontSize * TITLE_CAP) / typography.unlockRankName.fontSize,
@@ -308,7 +333,7 @@ export const radii = {
   cardLarge: 22,
   button: 17,
   field: 14,
-  // A choice of a list, and a number of a scale.
+  // A choice of a list, and a mood.
   choice: 16,
   hint: 15,
   segmentedControl: 14,
@@ -327,7 +352,6 @@ export const sizes = {
   buttonIconInset: 19,
   iconButton: 42,
   field: 55,
-  fieldTall: 107,
   switchWidth: 46,
   switchHeight: 28,
   // The minimum touch target on both platforms.
@@ -342,7 +366,12 @@ export const sizes = {
   iconSmall: 16,
   tabIcon: 22,
   radio: 23,
-  scaleOption: 52,
+  // A mood of the check-in, and the face on it.
+  moodTile: 58,
+  moodFace: 35,
+  // The date of a note in the journal, beside its text.
+  entryDate: 44,
+  entry: 96,
   emblem: 48,
   rankCardEmblem: 44,
   // The app icons of the discreet mode screen, as the home screen shows them.

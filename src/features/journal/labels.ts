@@ -31,7 +31,16 @@ function capitalize(language: string, text: string): string {
   return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
 }
 
-// "Mercredi 12 nov.", the day a note was written on, from its stored local day.
+// "12" and "nov.", the parts of the date beside a note in the list, from its stored local day.
+export function noteListDay(language: string, day: number) {
+  const at = day * MS_PER_DAY;
+  return {
+    day: format(language, { day: 'numeric' }, at),
+    month: format(language, { month: 'short' }, at),
+  };
+}
+
+// "Mercredi 12 nov.", the same day with its weekday, as screen readers read it.
 export function noteListDate(language: string, day: number): string {
   return capitalize(
     language,

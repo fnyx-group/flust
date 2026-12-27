@@ -1,8 +1,11 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
   StyleSheet,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type ScrollViewInstance,
   type StyleProp,
   type TextInputSelectionChangeEvent,
@@ -22,6 +25,8 @@ type KeyboardScreenProps = {
   overlay?: ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
   scrollRef?: RefObject<ScrollViewInstance | null>;
+  // From useFollowedScroll, in place of scrollRef.
+  followed?: FollowedScroll['scroll'];
 };
 
 // A full screen whose content scrolls between a fixed header and a footer that rises with the
@@ -34,6 +39,7 @@ export function KeyboardScreen({
   overlay,
   contentContainerStyle,
   scrollRef,
+  followed,
 }: KeyboardScreenProps) {
   return (
     <Screen bottomInset>
@@ -45,6 +51,7 @@ export function KeyboardScreen({
           style={styles.fill}
           contentContainerStyle={contentContainerStyle}
           keyboardShouldPersistTaps="handled"
+          {...followed}
         >
           {children}
         </ScrollView>
@@ -55,54 +62,149 @@ export function KeyboardScreen({
   );
 }
 
-type FollowEndHandlers = {
-  onFocus: () => void;
-  onBlur: () => void;
-  onSelectionChange: (event: TextInputSelectionChangeEvent) => void;
-  onContentSizeChange: () => void;
-};
+// A field of the scrolling content: where its text ends, the height of its last line, its cursor
+// and the length of its text. `sentToEnd` is set while the app moves the cursor to the end.
+type Field = { bottom: number; line: number; cursor: number; length: number; sentToEnd: boolean };
+
+// How long a field that takes the focus has to say where its cursor is. iOS tells the focus first,
+// then the place of the tap: until then, the cursor known is the one of the last visit.
+export const CURSOR_SETTLES_MS = 100;
+
+// The offset nearest to the current one that shows the last line of a field whole. Where the room
+// is lower than the line, the bottom of the line shows.
+export function offsetShowing(
+  { bottom, line }: Pick<Field, 'bottom' | 'line'>,
+  offset: number,
+  room: number,
+): number {
+  const lowest = Math.max(0, bottom - room);
+  const highest = Math.max(lowest, bottom - line);
+  return Math.min(Math.max(offset, lowest), highest);
+}
 
 // A multiline field that grows with its text, inside a KeyboardScreen, would let the cursor sink
 // under the keyboard as the user writes at its end: neither platform scrolls the parent for it.
-// While the cursor is at the end of the field, the content follows it to the bottom, as the field
-// grows and when the keyboard opens. The field ends the content, apart from a few short lines.
-export function useFollowTextEnd(
-  scrollRef: RefObject<ScrollViewInstance | null>,
-  value: string,
-  reduceMotion: boolean,
-): FollowEndHandlers {
-  const focused = useRef(false);
-  const atEnd = useRef(false);
-  const length = useRef(value.length);
+// While the cursor is at the end of the field that has the focus, its last line stays in view, as
+// the field grows and when the keyboard or a message takes room from the scroll. What is under the
+// field goes out of view, and the user can still scroll to it.
+export function useFollowedScroll(reduceMotion: boolean) {
+  const ref = useRef<ScrollViewInstance>(null);
+  const offset = useRef(0);
+  const room = useRef(0);
+  const focusedRef = useRef<Field | null>(null);
+  const settling = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
-    length.current = value.length;
-  }, [value]);
+  const showEnd = useCallback(
+    (animated: boolean) => {
+      const field = focusedRef.current;
+      if (settling.current !== null || field === null || field.cursor < field.length) return;
+      const y = offsetShowing(field, offset.current, room.current);
+      // Only onScroll writes the offset: the platform can stop a scroll short.
+      if (y !== offset.current) ref.current?.scrollTo({ y, animated: animated && !reduceMotion });
+    },
+    [reduceMotion],
+  );
 
-  useEffect(() => {
-    const subscription = Keyboard.addListener('keyboardDidShow', () => {
-      if (focused.current && atEnd.current) {
-        scrollRef.current?.scrollToEnd({ animated: !reduceMotion });
+  // Waits for the cursor of the focused field, then shows its end if that is where the cursor is.
+  const settle = useCallback(() => {
+    if (settling.current !== null) clearTimeout(settling.current);
+    settling.current = setTimeout(() => {
+      settling.current = null;
+      const field = focusedRef.current;
+      if (field?.sentToEnd === true) {
+        field.sentToEnd = false;
+        field.cursor = field.length;
       }
-    });
+      showEnd(true);
+    }, CURSOR_SETTLES_MS);
+  }, [showEnd]);
+
+  useEffect(
+    () => () => {
+      if (settling.current !== null) clearTimeout(settling.current);
+      settling.current = null;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => showEnd(true));
     return () => subscription.remove();
-  }, [scrollRef, reduceMotion]);
+  }, [showEnd]);
+
+  const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    offset.current = event.nativeEvent.contentOffset.y;
+  }, []);
+
+  const onLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { height } = event.nativeEvent.layout;
+      const smaller = height < room.current;
+      room.current = height;
+      if (smaller) showEnd(true);
+    },
+    [showEnd],
+  );
 
   return {
+    scroll: { ref, onScroll, onLayout, scrollEventThrottle: 16 },
+    focusedRef,
+    showEnd,
+    settle,
+  };
+}
+
+type FollowedScroll = ReturnType<typeof useFollowedScroll>;
+
+// One field: a direct child of the scrolling content, only as high as its text. `handlers` are for
+// the field. `sentToEnd` says that the app moves its cursor to the end of its text, which iOS does
+// not tell.
+export function useFollowedField(
+  { focusedRef, showEnd, settle }: Omit<FollowedScroll, 'scroll'>,
+  value: string,
+  line: number,
+) {
+  // An empty field has its cursor at the end before it says so.
+  const field = useRef<Field>({
+    bottom: 0,
+    line,
+    cursor: 0,
+    length: value.length,
+    sentToEnd: false,
+  });
+
+  useEffect(() => {
+    field.current.length = value.length;
+  }, [value]);
+
+  const handlers = {
     onFocus: () => {
-      focused.current = true;
+      focusedRef.current = field.current;
+      settle();
     },
     onBlur: () => {
-      focused.current = false;
+      field.current.sentToEnd = false;
+      if (focusedRef.current === field.current) focusedRef.current = null;
     },
-    // The selection can arrive before the new text, so an end at or past the known length counts.
-    onSelectionChange: (event) => {
-      atEnd.current = event.nativeEvent.selection.end >= length.current;
+    // It can arrive before the new text, so an end past the known length counts as the end.
+    onSelectionChange: (event: TextInputSelectionChangeEvent) => {
+      field.current.cursor = event.nativeEvent.selection.end;
+      showEnd(false);
     },
-    onContentSizeChange: () => {
-      if (focused.current && atEnd.current) scrollRef.current?.scrollToEnd({ animated: false });
+    onLayout: (event: LayoutChangeEvent) => {
+      const { y, height } = event.nativeEvent.layout;
+      field.current.bottom = y + height;
+      field.current.line = line;
+      showEnd(false);
     },
   };
+
+  function sentToEnd() {
+    field.current.sentToEnd = true;
+    settle();
+  }
+
+  return { handlers, sentToEnd };
 }
 
 const styles = StyleSheet.create({

@@ -148,6 +148,7 @@
     },
     "empty": {
       "title": "Nothing written <i>yet.</i>",
+      "text": "A few words are enough to keep a trace of your day.",
       "action": "Write a note"
     },
     "loadFailed": "The journal could not be read.",

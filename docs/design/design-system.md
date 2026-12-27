@@ -55,9 +55,9 @@ Color says what something is about, never only decorates it. [Decision 0034](../
 
 In this document, violet is the accent, green the calm color, gold the moment color, and red the danger color. Their shades differ between the two themes.
 
-- The violet accent is the color of progress (the streak ring, rank progress), clean days and what is chosen. A primary button has its own color: black in the light theme, violet in the dark one. Section labels about the user's own words, such as reasons and notes, use accent text.
+- The violet accent is the color of progress (the streak ring, rank progress), clean days and what is chosen. A primary button has its own color: black in the light theme, violet in the dark one. Section labels about the user's own words, such as reasons, use accent text. Those of the check-in are in the text color, since each one names a question.
 - Green is for calm and protection: the lock screen, the breathing guide, plans ("Alors", "La prochaine fois") and listening lines.
-- Gold is for moments and reminders: the labels of risk moments, the urge level, the evening check-in and the "Si" of a plan.
+- Gold is for moments and reminders: the labels of risk moments, the evening check-in and the "Si" of a plan.
 - Each circle of ranks has its color: green for I (Éveil), violet for II (Ombre), gold for III (Lumière), orange for IV (Couronne) and, for V (Absolu), a violet close to the text color. The same shade serves shapes and text.
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
@@ -104,47 +104,50 @@ Three typefaces, bundled with the app ([0065](../decisions/0065-ondes-typography
 
 Counters use tabular numbers so digits do not shift as they change.
 
-| Style                        | Size  | Weight | Spacing | Notes                                                 |
-| ---------------------------- | ----- | ------ | ------- | ----------------------------------------------------- |
-| Streak number, 1 or 2 digits | 121   | 500    | -0.048  | Days and hours, in a 280 point ring                   |
-| Streak number, 3 digits      | 112   | 500    | -0.048  |                                                       |
-| Streak number, 4 digits      | 86    | 500    | -0.048  |                                                       |
-| Streak unit                  | 40    | Italic | -0.025  | Line height 44, secondary text color                  |
-| Streak minutes               | 16    | 400    |         | Line height 22, muted color                           |
-| Welcome title                | 57    | 500    | -0.04   | Line height 68                                        |
-| Unlocked rank name           | 50    | 500    | -0.04   | Line height 60                                        |
-| Screen title                 | 42    | 500    | -0.04   | Line height 50                                        |
-| Heading                      | 26    | 600    | -0.035  | Line height 31: sheets, current rank, title of a note |
-| Brand lockup                 | 33    | 700    | -0.055  | Line height 40: home header, About                    |
-| Brand, stacked               | 58    | 700    | -0.055  | Lock screen                                           |
-| Breathing count              | 52    | 500    |         |                                                       |
-| Lapse summary number         | 36    | 500    | -0.04   |                                                       |
-| Stepper value                | 28    | 500    |         | Also the mood tiles                                   |
-| Help number                  | 24    | 500    |         |                                                       |
-| Wheel, selected row          | 28    | 500    |         |                                                       |
-| Wheel, other rows            | 19    | 400    |         |                                                       |
-| Reminder time                | 18    | 500    |         | On its chip                                           |
-| Breathing phase              | 20    | 500    |         |                                                       |
-| Plan sentence                | 20    | 600    | -0.028  | Line height 26                                        |
-| Card title                   | 17    | 600    | -0.023  | Notes, months, the rank line, the groups of ranks     |
-| Rank badge name              | 15    | 600    | -0.01   | Rank cells, notification preview                      |
-| Row                          | 16    | 500    | -0.01   |                                                       |
-| Button                       | 17    | 600    | -0.015  | Filled and outlined buttons                           |
-| Text button                  | 15    | 500    | -0.01   | 600 for the compact button                            |
-| Chip                         | 15    | 500    | -0.01   |                                                       |
-| Segment                      | 14    | 500    | -0.01   | 600 when chosen                                       |
-| Detail                       | 14    | 400    | -0.01   | Line height 20: subtitle and value of a row           |
-| Hint                         | 14    | 400    | -0.012  | Line height 20: calm hint card                        |
-| Warning                      | 15    | 600    | -0.012  | Line height 21: hint card that warns                  |
-| Tag                          | 13    | 500    | -0.012  | The countdown, the filter on home, the language       |
-| Body                         | 15-16 | 400    | -0.01   |                                                       |
-| Section label                | 15    | 600    | -0.01   | Secondary text, or the color of its section           |
-| Calendar day                 | 15    | 400    |         | 600 on a fill, in 44 by 44 cells                      |
-| Quote author                 | 14    | 400    |         | Line height 20, muted color                           |
-| Label                        | 13    | 600    |         | Secondary text color, also the weekday initials       |
-| Caption                      | 13    | 400    |         |                                                       |
-| Marker                       | 12    | 500    | +0.085  | IBM Plex Mono, uppercase                              |
-| Tab label                    | 11.5  | 500    |         |                                                       |
+| Style                        | Size  | Weight | Spacing | Notes                                           |
+| ---------------------------- | ----- | ------ | ------- | ----------------------------------------------- |
+| Streak number, 1 or 2 digits | 121   | 500    | -0.048  | Days and hours, in a 280 point ring             |
+| Streak number, 3 digits      | 112   | 500    | -0.048  |                                                 |
+| Streak number, 4 digits      | 86    | 500    | -0.048  |                                                 |
+| Streak unit                  | 40    | Italic | -0.025  | Line height 44, secondary text color            |
+| Streak minutes               | 16    | 400    |         | Line height 22, muted color                     |
+| Welcome title                | 57    | 500    | -0.04   | Line height 68                                  |
+| Unlocked rank name           | 50    | 500    | -0.04   | Line height 60                                  |
+| Screen title                 | 42    | 500    | -0.04   | Line height 50, also the title of a note        |
+| Empty title                  | 34    | 600    | -0.035  | Line height 41: the title of an empty list      |
+| Heading                      | 26    | 600    | -0.035  | Line height 31: sheets, current rank            |
+| Brand lockup                 | 33    | 700    | -0.055  | Line height 40: home header, About              |
+| Brand, stacked               | 58    | 700    | -0.055  | Lock screen                                     |
+| Breathing count              | 52    | 500    |         |                                                 |
+| Lapse summary number         | 36    | 500    | -0.04   |                                                 |
+| Stepper value                | 28    | 500    |         |                                                 |
+| Help number                  | 24    | 500    |         |                                                 |
+| Wheel, selected row          | 28    | 500    |         |                                                 |
+| Wheel, other rows            | 19    | 400    |         |                                                 |
+| Reminder time                | 18    | 500    |         | On its chip                                     |
+| Breathing phase              | 20    | 500    |         |                                                 |
+| Plan sentence                | 20    | 600    | -0.028  | Line height 26                                  |
+| Card title                   | 17    | 600    | -0.023  | Notes, the rank line, the groups of ranks       |
+| Rank badge name              | 15    | 600    | -0.01   | Rank cells, notification preview                |
+| Row                          | 16    | 500    | -0.01   |                                                 |
+| Button                       | 17    | 600    | -0.015  | Filled and outlined buttons                     |
+| Text button                  | 15    | 500    | -0.01   | 600 for the compact button                      |
+| Chip                         | 15    | 500    | -0.01   |                                                 |
+| Segment                      | 14    | 500    | -0.01   | 600 when chosen                                 |
+| Detail                       | 14    | 400    | -0.01   | Line height 20: subtitle and value of a row     |
+| Hint                         | 14    | 400    | -0.012  | Line height 20: calm hint card                  |
+| Warning                      | 15    | 600    | -0.012  | Line height 21: hint card that warns            |
+| Tag                          | 13    | 500    | -0.012  | The countdown, the filter on home, the language |
+| Day of a note                | 38    | Italic |         | Line height 42, in the list of the journal      |
+| Text of a note               | 19    | 400    | -0.01   | Line height 30, on the note screen              |
+| Body                         | 15-16 | 400    | -0.01   |                                                 |
+| Section label                | 15    | 600    | -0.01   | Secondary text, or the color of its section     |
+| Calendar day                 | 15    | 400    |         | 600 on a fill, in 44 by 44 cells                |
+| Quote author                 | 14    | 400    |         | Line height 20, muted color                     |
+| Label                        | 13    | 600    |         | Secondary text color, also the weekday initials |
+| Caption                      | 13    | 400    |         |                                                 |
+| Marker                       | 12    | 500    | +0.085  | IBM Plex Mono, uppercase                        |
+| Tab label                    | 11.5  | 500    |         |                                                 |
 
 The spacing between letters is in shares of the size.
 
@@ -152,11 +155,11 @@ The spacing between letters is in shares of the size.
 
 A title of several words has one part in Instrument Serif italic, 1.14 times the size of the rest: the words that carry the tone, such as "Laisse passer _la vague._". The translation marks them with `<i>` and `</i>`, and each language chooses its own. A title of one word, the title of a sheet and the name of a rank have none, except the year of a seal, "Âme libre, _an II_". A short italic part stays on one line, and a longer one wraps.
 
-The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. The name of the current rank and the title field of a note use the heading style on their own, and grow with the text size in the same way.
+The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. The name of the current rank uses the heading style on its own, and grows with the text size in the same way. What a person writes is never in italic: the title field of a note has the screen title style, in Inter Tight alone.
 
 ### Markers
 
-A marker is a short label in small spaced capitals, over what it names: the date of a note, the circle of the current rank, the label of the plan on the urge screen, the label of the unlock screen. The capitals come from the style, never from the translations, and `Marker` (`src/ui/marker.tsx`) gives screen readers the text as it is written.
+A marker is a short label in small spaced capitals, over or beside what it names: the month of a note, the circle of the current rank, the label of the plan on the urge screen, the label of the unlock screen. The capitals come from the style, never from the translations, and `Marker` (`src/ui/marker.tsx`) gives screen readers the text as it is written.
 
 Section labels are in sentence case, such as "Ce qui s'est passé": no capitals, no letter spacing.
 
@@ -166,7 +169,7 @@ The counter does not grow with the system text size, since it is already the lar
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note title in the journal takes up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the lapse summary values and the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets, the name of the current rank and the title of a note up to 2.15 and the name of a new rank or seal up to 1.12, the same 56 points. The welcome title, 57 points, does not grow. A lapse summary value of 10 hours or more does not grow, nor does the one beside it. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the rank grid shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the lapse summary values and the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets and the name of the current rank up to 2.15, that of an empty list up to 1.65, the day of a note in the journal up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A lapse summary value of 10 hours or more does not grow, nor does the one beside it. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -203,8 +206,10 @@ The mark of flust, the emblems, the seal, the notebook of the discreet mode, the
 | Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600         |
 | Chip              | Height 44, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                     |
 | Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                       |
-| Field             | Height 55, or 107 for several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text     |
+| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text      |
 | Row               | Height 57, a separator line under it and above the first of a group, no card. Icon, label, value, then a chevron or a switch       |
+| Delete row        | A row in the danger color with a trash can, without a chevron: "Supprimer la note"                                                 |
+| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face   |
 | Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk |
 | Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, or the caution or danger surface for a warning        |
 | Tag               | Height 36, pill, surface color, an icon of 16 points. The touch target is 44 when it can be pressed                                |
@@ -213,7 +218,7 @@ A tap anywhere in a field, or on the card of a choice that is written, opens the
 
 The icon at the end of a button is decoration, hidden from screen readers. Above a text scale of 1.3 it gives its room to the label. The separator outline of a round button is under 3:1: its icon identifies it, at 4.5:1 or more.
 
-No state relies on color alone: a chosen chip and a chosen choice show a check, a chosen segment an outline, a switch moves its knob, a field that has the focus gets a thicker outline.
+No state relies on color alone: a chosen chip and a chosen choice show a check, a chosen segment an outline, a chosen mood a bolder face and its number beside the label, a switch moves its knob, a field that has the focus gets a thicker outline.
 
 ## Navigation
 
@@ -364,41 +369,42 @@ The "Enregistrer et repartir" primary button stays at the bottom, above any erro
 
 ## Check-in
 
-A screen pushed over the tabs, without the tab bar. A header row holds the back button on the left and the date on the right ("Jeudi 13 novembre", body, secondary text). Below it, scrolling, with 32 points between blocks:
+A screen pushed over the tabs, without the tab bar. A header row holds the back button on the left and the date on the right ("Jeudi 13 novembre", section label, text color). Below it, scrolling, with 24 points between blocks, each under its section label in the text color:
 
 1. "Comment ça va ?" (screen title).
-2. "Humeur" (section label, accent text): five tiles, 1 to 5, on the surface color with an outline (radius 16, at least 52 high, 8 apart), the chosen one in accent with its number in the on-accent color. "Pas bien" and "Très bien" sit under the ends in secondary body text. Screen readers read each tile as a radio button, such as "1 sur 5, pas bien".
-3. "Envie aujourd'hui" (section label, gold): a segmented control, "Aucune", "Légère", "Forte", "Intense", the chosen segment on the panel color, with an outline.
-4. "Contexte" (section label, green): the chips of the eight risk moments.
-5. "Note", the label of a field of several lines, with the placeholder "Une phrase, si tu veux".
+2. "Humeur": five faces on tiles, from a mouth bent down to a mouth bent up, 1 to 5. Every face has the same color, the text color, and none is green or red. The chosen one is on the accent, in the on-accent color, with a bolder stroke, and its number shows at the end of the label's line, such as "4 sur 5" (detail style, secondary text). "Pas bien" and "Très bien" sit under the ends (caption, secondary text). Screen readers read each tile as a radio button, such as "1 sur 5, pas bien".
+3. "Envie aujourd'hui": a segmented control, "Aucune", "Légère", "Forte", "Intense", the chosen segment on the panel color, with an outline.
+4. "Contexte": the chips of the eight risk moments.
+5. "Note", the label of a field that starts with one line and grows with the text, with the placeholder "Une phrase, si tu veux".
+6. A 16 point lock and "Chiffré sur ton téléphone." (detail style, secondary text).
 
-At the bottom, a 16 point lock and "Chiffré sur ton téléphone." (detail style, secondary text), then the "Enregistrer" primary button. Nothing is chosen when the screen opens, so no answer is suggested. The button is disabled until a mood and an urge level are chosen. The check-in never mentions a lapse.
+At the bottom, the "Enregistrer" primary button, under a message when the check-in could not be saved. Nothing is chosen when the screen opens, so no answer is suggested. The button is disabled until a mood and an urge level are chosen. The check-in never mentions a lapse.
 
 ## Journal
 
 A tab screen. A header row holds the "Journal" screen title on the left and the new note button (a plus on a disk of the text color) on the right. Below it, a scrolling list of notes in sections:
 
-- "Cette semaine", then "Semaine dernière", then one section per month, such as "Octobre", with the year when it is not the current one ("Octobre 2025"). Section titles are in the card title style, in secondary text, 24 points above them.
-- Each note is a card (surface color, radius 22, padding 20, 12 points apart): its date ("Mercredi 12 nov.", marker, accent text this week, secondary text before), its title if it has one (card title, one line, up to three above a text scale of 1.3), then the start of its text on up to three lines (16/400, line height 24, text color). Screen readers read a card as one button: the date, the title, then the text.
+- "Cette semaine", then "Semaine dernière", then one section per month, such as "Octobre", with the year when it is not the current one ("Octobre 2025"). Section titles are section labels in secondary text, 24 points above them.
+- Each note is a row at least 96 points high, on the background of the screen, with 18 points above and under it and a separator line between two notes of a section. On the left, in a column of 44 points, its day in Instrument Serif italic ("12", 38 points, text color), then its month ("nov.", marker, secondary text). On the right, its title if it has one (card title, one line), then the start of its text on up to three lines (15/400, line height 22, secondary text, or the text color when the note has no title). Above a text scale of 1.3, the date goes over the note, on one line, and the title takes up to three lines. Screen readers read a row as one button: the date in words ("Mercredi 12 nov."), the title, then the text.
 
-Notes belong to the week or month of the local day they were written on. Weeks start on the first weekday of the device's region. The groups follow the current day, so they move at midnight. Blank lines in a note's text do not show in its card.
+Notes belong to the week or month of the local day they were written on. Weeks start on the first weekday of the device's region. The groups follow the current day, so they move at midnight. Blank lines in a note's text do not show in its row.
 
-With no notes, the list gives way to a calm centered block: "Rien d'écrit pour l'instant." (row style) and an "Écrire une note" secondary button. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'a pas pu être actualisé." (body, secondary text) and a "Réessayer" text button.
+With no notes, the list gives way to "Rien d'écrit pour l'instant." (empty title) and "Quelques mots suffisent pour garder une trace de ta journée." (16/400, line height 24, secondary text), centered in the free space, over an "Écrire une note" primary button with a pen. The two texts scroll when large text needs more room, and the button stays. The drawing that the mock-up has above the title comes with the drawings of the redesign. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'a pas pu être actualisé." (body, secondary text) and a "Réessayer" text button.
 
 At the bottom, above the tab bar: a 16 point lock and "Chiffré sur ton téléphone" (detail style, secondary text), centered.
 
-The video button and the "Tout / Notes / Vidéos" filter of the mockup come with the video journal, which is kept as an idea ([Features](../product/features.md#video-journal)).
+The search, the pinned note and the "Tout / Notes / Bilans" filter of the mock-ups are proposals that flust does not have: it shows none of their controls. The video button and the "Tout / Notes / Vidéos" filter of the older board come with the video journal, which is kept as an idea ([Features](../product/features.md#video-journal)).
 
 ## Note
 
 A full screen without the tab bar, for a new note and for editing one. A header row holds the close button on the left and the "Enregistrer" compact button on the right. Below it, scrolling:
 
-1. The title field, "Titre (facultatif)" as placeholder, in the heading style. One line, at most 120 characters, counted in UTF-16 units like the field's `maxLength`, so an emoji can count twice.
-2. The date and time (15/600, secondary text), such as "Jeudi 13 novembre, 22 h 14", with the year when it is not the current one. Times follow the device's 12 or 24 hour setting, like the time pickers. A new note shows the current time until it is saved; a saved note shows the time it was written at, with the UTC offset of that moment, so it reads the same after travel.
-3. The text field (16/400, line height 24), at most 10,000 characters, counted the same way. While the cursor is at the end of the text, the screen scrolls so it stays above the keyboard.
-4. Under the text, when editing, a red "Supprimer la note" text button. It scrolls with the text, so the keyboard never covers it.
+1. The date and time (detail style, secondary text), such as "Jeudi 13 novembre, 22 h 14", with the year when it is not the current one. Times follow the device's 12 or 24 hour setting, like the time pickers. A new note shows the current time until it is saved; a saved note shows the time it was written at, with the UTC offset of that moment, so it reads the same after travel.
+2. The title field, "Titre (facultatif)" as placeholder, in the screen title style, without italic. It wraps on as many lines as it needs. A new note has the size of a screen title, 42 points. A saved note that opens with a title longer than about three lines, or with a word wider than the line, has a smaller size, down to 26 points or to the size of the note's text, whichever is larger. The size stays the same while the title is written. The return key goes to the text, and a pasted line break becomes a space. At most 120 characters, counted in UTF-16 units like the field's `maxLength`, so an emoji can count twice.
+3. The text field (19/400, line height 30), at most 10,000 characters, counted the same way. It is as high as its text, and a tap in the free space under it opens the keyboard with the cursor at the end. While the cursor is at the end of the title or of the text, the screen scrolls so that the line being written stays above the keyboard and the prompts: at a text scale of 2.0 on a 320 by 711 screen, with a keyboard of 280 points, two lines of text or three of a title are in view.
+4. Under the text of a saved note, a 16 point lock and "Chiffré sur ton téléphone" (detail style, secondary text), then "Supprimer la note", a delete row between two lines. They are at the bottom when the text is short, and scroll with it, so they can be reached with the keyboard open.
 
-At the bottom, the only part that stays above the keyboard: "Pour commencer" (section label, gold) over a row of chips that scrolls sideways to the screen edges: "Qu'est-ce qui t'a fait du bien ?", "Une fierté du jour ?" and "Demain, je...". Each chip is a button that adds a starter line on a new paragraph, such as "Ce qui m'a fait du bien, c'est ", and puts the cursor after it. A starter that no longer fits is not added, and a message says so. Error messages show above the chips.
+At the bottom, the only part that stays above the keyboard: "Pour commencer" (section label, secondary text) over a row of chips that scrolls sideways to the screen edges: "Qu'est-ce qui t'a fait du bien ?", "Une fierté du jour ?" and "Demain, je...". Each chip is a button that adds a starter line on a new paragraph, such as "Ce qui m'a fait du bien, c'est ", and puts the cursor after it. A starter that no longer fits is not added, and a message says so. Error messages show above the chips.
 
 "Enregistrer" is disabled while nothing has changed or the note has no text: the title alone is not a note. Leaving with unsaved changes opens a sheet, "Quitter sans enregistrer ?", which says "Ce que tu as écrit sera perdu." for a new note and "Tes derniers changements seront perdus." for an existing one, with "Continuer à écrire" (primary) and "Ne pas enregistrer" (text button). Deleting opens a sheet, "Supprimer cette note ?", which says the note is erased from the phone for good, with "Annuler" (primary) and "Supprimer" (red text button). Sheets use the background color with a separator border at the top, radius 22. Only a destructive confirmation is red; the sheet for leaving unsaved changes is not.
 

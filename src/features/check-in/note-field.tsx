@@ -10,7 +10,6 @@ export function NoteField({ value, onChangeText }: NoteFieldProps) {
   const { t } = useTranslation();
   return (
     <TextField
-      tall
       multiline
       label={t('checkIn.note')}
       accessibilityLabel={t('checkIn.noteSpoken')}

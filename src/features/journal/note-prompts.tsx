@@ -27,6 +27,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   label: {
     ...typography.sectionLabel,
-    color: colors.moment,
+    color: colors.textSecondary,
   },
 }));

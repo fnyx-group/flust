@@ -6,16 +6,18 @@ import { dateOfDay, localDayNumber, type Weekday } from '@/domain/local-time';
 import { useClock } from '@/features/clock/clock-context';
 import {
   noteGroupTitle,
-  noteListDate,
+  noteListDay,
   noteListExcerpt,
   noteRowLabel,
 } from '@/features/journal/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { Marker } from '@/ui/marker';
 import { SectionList } from '@/ui/scroll-view';
-import { pressedOpacity, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { SectionLabel } from '@/ui/section-label';
+import { maxFontScale, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
+import { useTextScale } from '@/ui/use-text-scale';
 
 type NoteListProps = {
   notes: readonly NoteSummary[];
@@ -26,8 +28,6 @@ type NoteListProps = {
 type Section = {
   key: string;
   title: string;
-  // Dates of the current week stand out in violet, older ones stay quieter.
-  recent: boolean;
   data: readonly NoteSummary[];
 };
 
@@ -44,7 +44,6 @@ export function NoteList({ notes, firstWeekday, onOpen }: NoteListProps) {
   const sections: Section[] = groupNotes(notes, today, firstWeekday).map((group) => ({
     key: sectionKey(group.key),
     title: noteGroupTitle(t, i18n.language, group.key, currentYear),
-    recent: group.key.kind === 'this-week',
     data: group.notes,
   }));
 
@@ -55,13 +54,12 @@ export function NoteList({ notes, firstWeekday, onOpen }: NoteListProps) {
       keyExtractor={(note) => String(note.id)}
       stickySectionHeadersEnabled={false}
       renderSectionHeader={({ section }) => (
-        <Text accessibilityRole="header" style={styles.header}>
-          {section.title}
-        </Text>
+        <View style={styles.header}>
+          <SectionLabel>{section.title}</SectionLabel>
+        </View>
       )}
-      renderItem={({ item, section }) => (
-        <NoteRow note={item} recent={section.recent} onOpen={onOpen} />
-      )}
+      ItemSeparatorComponent={Separator}
+      renderItem={({ item }) => <NoteRow note={item} onOpen={onOpen} />}
     />
   );
 }
@@ -71,10 +69,10 @@ export function NoteList({ notes, firstWeekday, onOpen }: NoteListProps) {
 const TITLE_LINES = 1;
 const TITLE_LINES_LARGE_TEXT = 3;
 
-type NoteRowProps = { note: NoteSummary; recent: boolean; onOpen: (note: NoteSummary) => void };
+type NoteRowProps = { note: NoteSummary; onOpen: (note: NoteSummary) => void };
 
-function NoteRow({ note, recent, onOpen }: NoteRowProps) {
-  const { colors } = useTheme();
+// The date is beside the text, and goes over it with large text, which needs the whole width.
+function NoteRow({ note, onOpen }: NoteRowProps) {
   const styles = useStyles();
   const { i18n } = useTranslation();
   const largeText = useLargeText();
@@ -83,12 +81,10 @@ function NoteRow({ note, recent, onOpen }: NoteRowProps) {
       accessibilityRole="button"
       accessibilityLabel={noteRowLabel(i18n.language, note)}
       onPress={() => onOpen(note)}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, largeText && styles.stacked, pressed && styles.pressed]}
     >
-      <Marker color={recent ? colors.accentText : undefined}>
-        {noteListDate(i18n.language, note.day)}
-      </Marker>
-      <View style={styles.content}>
+      <NoteDate day={note.day} beside={!largeText} />
+      <View style={!largeText && styles.content}>
         {note.title !== null && (
           <Text
             numberOfLines={largeText ? TITLE_LINES_LARGE_TEXT : TITLE_LINES}
@@ -97,7 +93,7 @@ function NoteRow({ note, recent, onOpen }: NoteRowProps) {
             {note.title}
           </Text>
         )}
-        <Text numberOfLines={3} style={styles.excerpt}>
+        <Text numberOfLines={3} style={[styles.excerpt, note.title === null && styles.untitled]}>
           {noteListExcerpt(note.excerpt)}
         </Text>
       </View>
@@ -105,35 +101,84 @@ function NoteRow({ note, recent, onOpen }: NoteRowProps) {
   );
 }
 
+// Hidden from screen readers with the rest of the row, whose label says the date in words.
+function NoteDate({ day, beside }: { day: number; beside: boolean }) {
+  const styles = useStyles();
+  const { i18n } = useTranslation();
+  const scale = useTextScale();
+  const date = noteListDay(i18n.language, day);
+  return (
+    <View style={beside ? { width: sizes.entryDate * scale } : styles.dateOver}>
+      <Text
+        maxFontSizeMultiplier={maxFontScale.entryDay}
+        style={[styles.day, beside && styles.centered]}
+      >
+        {date.day}
+      </Text>
+      <View style={beside && styles.under}>
+        <Marker>{date.month}</Marker>
+      </View>
+    </View>
+  );
+}
+
+function Separator() {
+  return <View style={useStyles().separator} />;
+}
+
 const useStyles = makeStyles(({ colors }) => ({
   list: {
     flex: 1,
   },
   header: {
-    ...typography.cardTitle,
-    color: colors.textSecondary,
     paddingTop: spacing.xl,
-    paddingBottom: spacing.m,
   },
   row: {
+    minHeight: sizes.entry,
+    flexDirection: 'row',
+    gap: spacing.l,
+    paddingVertical: spacing.entryVertical,
+  },
+  stacked: {
+    flexDirection: 'column',
     gap: spacing.s,
-    marginBottom: spacing.m,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.surface,
+  },
+  separator: {
+    height: 1,
+    backgroundColor: colors.separator,
   },
   pressed: {
     opacity: pressedOpacity,
   },
+  dateOver: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.m,
+  },
+  day: {
+    ...typography.entryDay,
+    color: colors.text,
+  },
+  centered: {
+    textAlign: 'center',
+  },
+  under: {
+    alignItems: 'center',
+  },
   content: {
-    gap: spacing.xxs,
+    flex: 1,
   },
   title: {
     ...typography.cardTitle,
+    paddingBottom: spacing.xs,
     color: colors.text,
   },
   excerpt: {
-    ...typography.paragraph,
+    ...typography.paragraphSmall,
+    color: colors.textSecondary,
+  },
+  // Nothing above it names the note.
+  untitled: {
     color: colors.text,
   },
 }));
