@@ -2,7 +2,7 @@
 
 ## Context
 
-The app had a single dark theme ([0034](0034-visual-refresh.md)). On 2026-12-26, the owner chose the redesign "Ondes", with a light and a dark theme that follow the phone by default. It comes in several branches. This decision covers the two palettes and the setting, on the screens as they are.
+The app had a single dark theme ([0034](0034-visual-refresh.md)). On 2026-12-26, the owner chose the redesign "Ondes", with a light and a dark theme that follow the phone by default. It comes in several branches. This decision covers the two palettes and the setting, on the screens as they are. The default changed the next day: the [update of 2026-12-27](#update-2026-12-27-dark-by-default) replaces what is said here of the default and of the time before the database opens.
 
 flust keeps settings in its encrypted database only, which opens after the splash screen. Until then, it cannot know which theme was chosen.
 
@@ -46,3 +46,26 @@ What stays fixed in every theme: the mark, black on violet, and the notebook of 
 - Android's own dialogs, such as the one that saves a file, belong to other apps and follow the phone.
 - A new color needs a role in both themes, and `src/ui/theme.test.ts` checks its contrast in both. `test/theme-switch.test.tsx` compares each main screen after a change of theme with the same screen opened in that theme.
 - No permission, no dependency new to the app and no change of cryptography. `modules/flust-privacy` now declares `androidx.core` and `react-android`, which the app already ships.
+
+## Update 2026-12-27: dark by default
+
+The owner decided that the dark theme is the default of flust. "Comme le téléphone" and "Clair" stay as choices.
+
+- A missing or unknown value now means the dark theme: a new install, everything erased, a backup without a theme, a value written by another version. "Comme le téléphone" was already stored as a value of its own, `phone`, when chosen, and still is. It follows the phone as before, also in the background, locked, or after flust is swiped away with the filter on.
+- No version with the setting was released, so nothing is migrated. On a test build, a person who never opened the setting goes from the phone's theme to the dark one. A person who chose "Comme le téléphone" there keeps it.
+- The settings list "Sombre", "Clair", then "Comme le téléphone". The default comes first, as "Langue de l'appareil" does in the list of languages.
+- Before the database opens, flust is dark on every phone: the splash, an erase cut short, safe mode and the storage failure screens. `app.json` has a single splash and a single window background, the dark ones. `plugins/with-android-dark-window.ts`, which replaces `with-android-night-window.ts`, gives the splash light icons in both system bars, and `UIStatusBarStyle` does the same for the launch screen of iOS.
+- On Android, the icons of both system bars have the shade of the phone's theme as the activity is created. `PhoneTheme` sets them for the dark window just after, before the first frame. `setDarkSystemBars` then replaces `setDarkNavigationBar`: it sets the status bar too, and both again each time the activity comes to the foreground. React Native drops a change of the status bar made while there is no current activity, as when Android has just created one again, and a light app could have kept white icons.
+- On Android 12 and 12L, the splash screen library sets both bars again from the theme of the app as the splash goes away, after JavaScript. The status bar there follows the light or dark theme that the system was asked for.
+- `userInterfaceStyle` stays `automatic`. On iOS, `dark` would write `UIUserInterfaceStyle` in `Info.plist`, and the phone's theme could no longer be read. On Android, `expo-system-ui` would force the dark theme each time the activity is created, and "Comme le téléphone" would show a dark screen first.
+- For the same reason, flust draws its first screens in the dark theme but asks the system for nothing until the choice is read. `Appearance` gives the theme of the app, not the phone's: with the dark theme asked for, it would still say dark for a moment after "Comme le téléphone" is read, on a light phone.
+- The light lockup image of the iOS splash is gone. Its SVG file stays, for a light background.
+
+What this changes:
+
+- A person who chose the light theme, or whose phone is light with "Comme le téléphone", sees a dark splash at each launch, then the light app. The choice is still in the encrypted database only: a copy in clear, to have a light splash, stays rejected.
+- The window behind the app is always dark on Android. With the light theme, it can show for a moment when Android creates the activity again, after a change of the font size for example.
+- On iOS, `Info.plist` sets the icons of the status bar for the launch screen only. React Native then takes the default style until JavaScript sets one, so on a light phone the icons can be dark over the end of the splash.
+- What the system itself draws over a screen that comes before the database, such as the share sheet of the error report in safe mode, follows the phone.
+- On a light phone with Android 12 or 12L, a screen that comes before the database, such as a storage failure, can have dark icons in the status bar: the system has not been asked for a theme yet when the splash goes away. They are right again once flust comes back to the foreground.
+- On a phone without a dark setting, a new install is now dark. "Comme le téléphone" is still light there.

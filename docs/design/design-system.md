@@ -4,7 +4,7 @@ This document defines the visual language of flust: colors, typography, layout, 
 
 ## Colors
 
-Both themes have the same roles. The app follows the phone's theme, unless one is chosen in the settings ([0064](../decisions/0064-light-and-dark-themes.md)).
+Both themes have the same roles. The app is in the dark theme, unless the light one or the phone's is chosen in the settings ([0064](../decisions/0064-light-and-dark-themes.md)).
 
 | Token           | Light     | Dark      | Use                                                                 |
 | --------------- | --------- | --------- | ------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ The mark of flust is its symbol in black `#000000` on a violet `#A38BFF` square 
 - On Android, the launcher cuts the icon to its own shape: the background is the violet, the foreground the black symbol, inside the safe circle, and the monochrome layer the symbol alone.
 - The small icon of the notifications stays a white silhouette, which Android tints.
 
-The splash has the light or the dark background, after the phone's theme. On iOS, it shows the lockup with the word in the matching text color.
+The splash has the dark background on every phone, whatever its theme and the one chosen in flust ([0064](../decisions/0064-light-and-dark-themes.md#update-2026-12-27-dark-by-default)). On iOS, it shows the lockup for a dark background.
 
 The sources are the SVG files of `assets/brand`. `scripts/build-icons.sh` draws the images with ImageMagick. After a change to one of them, draw the images of the app icon and of the splash again, then the [README banner](../readme/README.md):
 
@@ -447,7 +447,7 @@ A note that cannot be opened shows the close button and a calm centered message 
 
 A tab screen, scrolling, with 16 points between blocks: the "Réglages" screen title, then three groups of rows. Each row holds an icon, its label (row style), its value (detail style, secondary text) on the right when it has one, and a chevron. The icons are in the text color:
 
-1. "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Langue" (globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself; "Apparence" (sun and moon), with "Comme le téléphone", "Clair" or "Sombre", which opens the same kind of sheet, the choice applying at once.
+1. "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Langue" (globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone", which opens the same kind of sheet, the choice applying at once.
    "Filtre" (shield, with a check when the filter is on) follows, with "Activé", "Désactivé" or "Inactif", or nothing while the state is not known, which opens the filter screen.
 2. "Besoin d'aide" (heart and two hands), which opens the help screen, and "À propos" (info).
 3. "Sauvegarde" (file with a lock), which opens the backup screen, "Restaurer une sauvegarde" (box with an arrow up), which opens the restore screen, "Exporter mes données" (file with braces), which opens the export screen, then "Tout effacer", in red with a trash can, which opens the erase screen.

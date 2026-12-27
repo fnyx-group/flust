@@ -1,12 +1,10 @@
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Appearance, View } from 'react-native';
 
 import { useThemeName, useThemePreference } from '@/features/appearance/theme-choice';
-import { SystemBarsContext } from '@/features/appearance/system-bars';
+import { SystemBars, SystemBarsContext } from '@/features/appearance/system-bars';
 import { PHONE_THEME } from '@/features/appearance/theme-preference';
-import { flustPrivacy } from '@/features/shared/flust-privacy';
 import { makeStyles, ThemeProvider, useTheme } from '@/ui/theme-context';
 
 // Gives the whole app the theme the person chose, or the phone's, and passes it on to what does
@@ -26,9 +24,14 @@ export function AppTheme({ children }: { children: ReactNode }) {
 // the chosen theme too. Android forgets it when it recreates the activity, and the new root sets it
 // again as it mounts. Never through expo-system-ui, which would write a color in clear on the
 // phone, and with it the choice.
+//
+// Nothing is asked for until the choice is known. React Native reads the theme of the app and not
+// the phone's: with the default asked for, it would say dark on a light phone for a moment after
+// "Same as phone" is read, and the first screen could show in the wrong theme.
 function useNativeTheme() {
   const preference = useThemePreference();
   useEffect(() => {
+    if (preference === null) return;
     Appearance.setColorScheme(preference === PHONE_THEME ? 'auto' : preference);
   }, [preference]);
 }
@@ -60,16 +63,10 @@ function SystemTheme({ children }: { children: ReactNode }) {
     setHeld((holds) => [...holds, hold]);
     return () => setHeld((holds) => holds.filter((other) => other !== hold));
   }, []);
-  const darkBars = held.at(-1)?.dark ?? dark;
-
-  // React Native sets the buttons of the Android navigation bar once, as the activity is created.
-  useEffect(() => {
-    void flustPrivacy?.setDarkNavigationBar?.(darkBars).catch(() => undefined);
-  }, [darkBars]);
 
   return (
     <NavigationThemeProvider value={navigationTheme}>
-      <StatusBar style={darkBars ? 'light' : 'dark'} />
+      <SystemBars dark={held.at(-1)?.dark ?? dark} />
       <SystemBarsContext value={holdBars}>
         <View style={styles.root}>{children}</View>
       </SystemBarsContext>

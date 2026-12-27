@@ -10,7 +10,8 @@
     "ios": {
       "bundleIdentifier": "org.fnyxgroup.flust",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "flust uses Face ID to keep your space private."
+        "NSFaceIDUsageDescription": "flust uses Face ID to keep your space private.",
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
       },
       "config": {
         "usesNonExemptEncryption": true
@@ -22,7 +23,7 @@
     "android": {
       "package": "org.fnyxgroup.flust",
       "versionCode": 2,
-      "backgroundColor": "#FAF9F6",
+      "backgroundColor": "#15141A",
       "adaptiveIcon": {
         "backgroundColor": "#A38BFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -41,13 +42,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FAF9F6",
-          "image": "./assets/brand/flust-lockup-light.png",
+          "backgroundColor": "#15141A",
+          "image": "./assets/brand/flust-lockup.png",
           "imageWidth": 243,
-          "dark": {
-            "backgroundColor": "#15141A",
-            "image": "./assets/brand/flust-lockup.png"
-          },
           "android": {
             "image": "./assets/brand/flust-app-icon.png",
             "imageWidth": 96

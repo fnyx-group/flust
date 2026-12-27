@@ -4,10 +4,10 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings
-- tapOn: Appearance, Same as phone
+- tapOn: Appearance, Dark
 - assertVisible: Light
-- tapOn: Dark
-- assertVisible: Appearance, Dark
+- tapOn: Same as phone
+- assertVisible: Appearance, Same as phone
 
 - stopApp
 - launchApp
@@ -15,6 +15,6 @@ appId: org.fnyxgroup.flust
     visible: Current streak.*
     timeout: 30000
 - tapOn: Settings
-- tapOn: Appearance, Dark
-- tapOn: Same as phone
-- assertVisible: Appearance, Same as phone
+- tapOn: Appearance, Same as phone
+- tapOn: Dark
+- assertVisible: Appearance, Dark

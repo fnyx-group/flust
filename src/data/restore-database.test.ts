@@ -71,7 +71,7 @@ describe('restore', () => {
   });
 
   // A backup made before flust had a light theme.
-  it('leaves no theme from a backup without one, so flust follows the phone', async () => {
+  it('leaves no theme from a backup without one, so flust takes its default', async () => {
     const snapshot = await backedUp();
     const { theme: _, ...settings } = snapshot.settings as Record<string, string>;
     const phone = await setUp();

@@ -14,7 +14,7 @@ import { themes } from '@/ui/palettes';
 import { useTheme } from '@/ui/theme-context';
 import { fakePhoneTheme } from './fakes/fake-phone-theme';
 
-const mockDarkNavigationBar = jest.fn(async (_dark: boolean) => undefined);
+const mockDarkSystemBars = jest.fn(async (_dark: boolean) => undefined);
 // The preset replaces the hook with one that always says light.
 jest.unmock('react-native/Libraries/Utilities/useColorScheme');
 jest.mock('react-native/Libraries/Utilities/NativeAppearance', () => ({
@@ -23,7 +23,7 @@ jest.mock('react-native/Libraries/Utilities/NativeAppearance', () => ({
     .nativeAppearance,
 }));
 jest.mock('@/features/shared/flust-privacy', () => ({
-  flustPrivacy: { setDarkNavigationBar: (dark: boolean) => mockDarkNavigationBar(dark) },
+  flustPrivacy: { setDarkSystemBars: (dark: boolean) => mockDarkSystemBars(dark) },
 }));
 jest.mock('expo-status-bar', () => ({ StatusBar: jest.fn(() => null) }));
 jest.mock('expo-system-ui', () => ({ setBackgroundColorAsync: jest.fn(async () => undefined) }));
@@ -63,27 +63,63 @@ async function open() {
 }
 
 beforeEach(() => {
+  drawn = [];
   applyTheme(PHONE_THEME);
   fakePhoneTheme.change('dark');
   fakePhoneTheme.forget();
-  mockDarkNavigationBar.mockClear();
+  mockDarkSystemBars.mockClear();
 });
 // The choice is never written in clear on the phone.
 afterEach(() => expect(SystemUI.setBackgroundColorAsync).not.toHaveBeenCalled());
 
-it('follows the phone when nothing is chosen, down to the system bars', async () => {
+// The splash screen is dark, and so is what comes before storage opens. The system is asked for
+// nothing yet: that would hide the phone's theme, and show a dark screen once it has to be light.
+it.each(['light', 'dark'] as const)(
+  'is dark until the choice is known, then takes the theme of a %s phone at once',
+  async (phone) => {
+    applyTheme(null);
+    fakePhoneTheme.change(phone);
+    await open();
+    expect(new Set(drawn)).toEqual(new Set([DARK]));
+    expect(statusBar()).toBe('light');
+    expect(mockDarkSystemBars).toHaveBeenLastCalledWith(true);
+    expect(fakePhoneTheme.requests()).toEqual([]);
+
+    drawn = [];
+    await act(async () => applyTheme(PHONE_THEME));
+    expect(background()).toBe(themes[phone].colors.background);
+    expect(drawn).not.toContain(phone === 'light' ? DARK : LIGHT);
+    expect(fakePhoneTheme.requests()).toEqual(['auto']);
+  },
+);
+
+it.each(['light', 'dark'] as const)(
+  'draws nothing but the chosen %s theme once it is known',
+  async (choice) => {
+    applyTheme(null);
+    fakePhoneTheme.change(choice === 'light' ? 'dark' : 'light');
+    await open();
+    drawn = [];
+    await act(async () => applyTheme(choice));
+    expect(background()).toBe(themes[choice].colors.background);
+    expect(drawn).not.toContain(choice === 'light' ? DARK : LIGHT);
+    expect(fakePhoneTheme.asked()).toBe(choice);
+  },
+);
+
+it('follows the phone when asked to, down to the system bars', async () => {
   fakePhoneTheme.change('light');
   await open();
   expect(background()).toBe(LIGHT);
   expect(screen.getByTestId('navigation')).toHaveTextContent(`false ${LIGHT}`);
   expect(statusBar()).toBe('dark');
-  expect(mockDarkNavigationBar).toHaveBeenLastCalledWith(false);
+  expect(mockDarkSystemBars).toHaveBeenLastCalledWith(false);
 
   await act(async () => fakePhoneTheme.change('dark'));
   expect(background()).toBe(DARK);
   expect(screen.getByTestId('navigation')).toHaveTextContent(`true ${DARK}`);
   expect(statusBar()).toBe('light');
-  expect(mockDarkNavigationBar).toHaveBeenLastCalledWith(true);
+  expect(mockDarkSystemBars).toHaveBeenLastCalledWith(true);
   expect(fakePhoneTheme.requests()).toEqual(['auto']);
 });
 
@@ -122,12 +158,12 @@ it('asks the system again when Android recreates the activity', async () => {
   await act(async () => applyTheme('light'));
   await screen.unmount();
   fakePhoneTheme.forget();
-  mockDarkNavigationBar.mockClear();
+  mockDarkSystemBars.mockClear();
 
   await open();
   expect(background()).toBe(LIGHT);
   expect(fakePhoneTheme.asked()).toBe('light');
-  expect(mockDarkNavigationBar).toHaveBeenLastCalledWith(false);
+  expect(mockDarkSystemBars).toHaveBeenLastCalledWith(false);
 });
 
 // With the filter on, flust swiped away keeps its JavaScript, which hears nothing of the phone.
@@ -163,7 +199,11 @@ it('keeps what is being typed when the theme changes', async () => {
   expect(screen.getByTestId('field')).toBe(field);
 });
 
-it('gives the last fallback the theme too', async () => {
+it.each([
+  ['light', 'light'],
+  [null, 'dark'],
+] as const)('gives the last fallback the theme too: %s chosen, %s', async (choice, shown) => {
+  applyTheme(choice);
   fakePhoneTheme.change('light');
   await render(
     <SafeAreaProvider
@@ -175,7 +215,10 @@ it('gives the last fallback the theme too', async () => {
       <RootErrorBoundary error={new Error('test')} retry={async () => undefined} />
     </SafeAreaProvider>,
   );
-  expect(statusBar()).toBe('dark');
+  expect(statusBar()).toBe(shown === 'light' ? 'dark' : 'light');
+  expect(mockDarkSystemBars).toHaveBeenLastCalledWith(shown === 'dark');
   const title = screen.getAllByRole('header')[0];
-  expect(StyleSheet.flatten(title?.props.style)).toMatchObject({ color: themes.light.colors.text });
+  expect(StyleSheet.flatten(title?.props.style)).toMatchObject({
+    color: themes[shown].colors.text,
+  });
 });

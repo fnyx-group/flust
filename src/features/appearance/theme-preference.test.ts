@@ -5,8 +5,8 @@ describe('toThemePreference', () => {
     expect(toThemePreference(preference)).toBe(preference);
   });
 
-  it.each([null, '', 'Dark', 'sepia', '1'])("reads %p as the phone's theme", (stored) => {
-    expect(toThemePreference(stored)).toBe('phone');
+  it.each([null, '', 'Dark', 'sepia', '1'])('reads %p as the dark theme, the default', (stored) => {
+    expect(toThemePreference(stored)).toBe('dark');
   });
 });
 

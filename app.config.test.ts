@@ -5,7 +5,6 @@ import type { ExpoConfig } from 'expo/config';
 import type { Mod, ModConfig } from 'expo/config-plugins';
 
 import createConfig, {
-  NIGHT_BACKGROUND,
   PRODUCTION_ANDROID_PERMISSIONS,
   PRODUCTION_BLOCKED_PERMISSIONS,
 } from './app.config';
@@ -70,6 +69,32 @@ async function manifestFor(variant: string | undefined) {
   return result.modResults;
 }
 
+// The same for the styles, from the theme of the template.
+async function stylesFor(variant: string | undefined) {
+  const config = configFor(variant);
+  const stylesMod = modsOf(config)?.android?.styles;
+  if (stylesMod === undefined) throw new Error('No style change');
+  const result = await stylesMod({
+    ...config,
+    modRawConfig: config,
+    modResults: {
+      resources: {
+        style: [
+          { $: { name: 'AppTheme', parent: 'Theme.AppCompat.DayNight.NoActionBar' }, item: [] },
+        ],
+      },
+    },
+    modRequest: {
+      platform: 'android',
+      modName: 'styles',
+      projectRoot: __dirname,
+      platformProjectRoot: path.join(__dirname, 'android'),
+      introspect: true,
+    },
+  });
+  return result.modResults.resources.style ?? [];
+}
+
 function scriptList(name: string): string[] {
   const script = fs.readFileSync(path.join(__dirname, 'scripts/check-android-release.sh'), 'utf8');
   const list = new RegExp(`^${name}=\\(\\n([\\s\\S]*?)\\n\\)$`, 'm').exec(script)?.[1] ?? '';
@@ -115,14 +140,35 @@ function modsOf(config: ExpoConfig): ModConfig | undefined {
 describe('what the phone draws before the first screen', () => {
   const splash = staticConfig.plugins?.find((plugin) => plugin[0] === 'expo-splash-screen')?.[1];
 
-  it("follows the phone's theme, in the background colors of the two themes", () => {
-    expect(staticConfig.userInterfaceStyle).toBe('automatic');
-    expect(staticConfig.android?.backgroundColor).toBe(themes.light.colors.background);
-    expect(NIGHT_BACKGROUND).toBe(themes.dark.colors.background);
+  it("is in the dark theme, whatever the phone's", () => {
+    const { background } = themes.dark.colors;
+    expect(staticConfig.android?.backgroundColor).toBe(background);
     expect(splash).toMatchObject({
-      backgroundColor: themes.light.colors.background,
-      dark: { backgroundColor: themes.dark.colors.background },
+      backgroundColor: background,
+      image: './assets/brand/flust-lockup.png',
     });
+    expect(splash).not.toHaveProperty('dark');
+    expect(staticConfig.ios?.infoPlist?.UIStatusBarStyle).toBe('UIStatusBarStyleLightContent');
+  });
+
+  it.each([['production'], [undefined], ['development']])(
+    'has white icons in both system bars of Android in the %s variant',
+    async (variant) => {
+      const splash = (await stylesFor(variant)).find(
+        ({ $ }) => $.name === 'Theme.App.SplashScreen',
+      );
+      expect(splash?.item).toEqual([
+        { $: { name: 'android:windowLightStatusBar' }, _: 'false' },
+        { $: { name: 'android:windowLightNavigationBar' }, _: 'false' },
+      ]);
+    },
+  );
+
+  // Any other value would hide the phone's theme, which "Same as phone" follows.
+  it("leaves the phone's theme readable", () => {
+    expect(staticConfig.userInterfaceStyle).toBe('automatic');
+    expect(staticConfig.ios).not.toHaveProperty('userInterfaceStyle');
+    expect(staticConfig.android).not.toHaveProperty('userInterfaceStyle');
   });
 
   it('stores no background color on iOS', () => {
