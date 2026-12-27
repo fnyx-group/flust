@@ -1,7 +1,8 @@
-import { useRouter, useRoute, type ErrorBoundaryProps } from 'expo-router';
+import { useRoute, type ErrorBoundaryProps } from 'expo-router';
 
 import { routeFromName } from '@/domain/error-log';
 import { ErrorFallback, useRecordRenderError } from '@/features/errors/error-fallback';
+import { useRouter } from '@/features/navigation/use-router';
 
 // Exported as `ErrorBoundary` by each route, so a failing screen leaves the tab bar, the other
 // screens and the lock cover working.

@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +28,7 @@ import { QuotePlace } from '@/features/home/quote-place';
 import { RankLine } from '@/features/home/rank-line';
 import { StreakCounter } from '@/features/home/streak-counter';
 import { TodayLine } from '@/features/home/today-line';
+import { useRouter } from '@/features/navigation/use-router';
 import { useRankUnlockTrigger } from '@/features/ranks/use-rank-unlock-trigger';
 import { useSession } from '@/features/session/session-context';
 import { BrandHeader } from '@/ui/brand/brand-header';

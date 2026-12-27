@@ -49,6 +49,7 @@ jest.mock('@/features/errors/launch-context', () => ({
 jest.mock('expo-router', () => ({
   usePreventRemove: () => undefined,
   useRouter: () => ({ back: () => undefined, replace: () => undefined }),
+  useNavigation: () => ({ isFocused: () => true }),
   useCanGoBack: () => true,
 }));
 jest.mock('@/features/session/session-context', () => ({

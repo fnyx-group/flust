@@ -15,7 +15,8 @@ import { useSession } from '@/features/session/session-context';
 // screen never covers the emergency screen or another tab, and waits for the navigation that
 // follows the onboarding to settle. Held during the hours after a lapse (see unlockToShow), and
 // while the app is locked, so a rank or a yearly seal is recorded and shown only once the person
-// is back in.
+// is back in. Once recorded, the screen has to open, so this takes the plain router: the one of the
+// screens (use-router.ts) drops what comes just after a tap.
 export function useRankUnlockTrigger(
   journey: Journey,
   unlockedRanks: readonly RankId[],

@@ -1,9 +1,10 @@
-import { Redirect, useRouter, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { FixedThemeScreen } from '@/features/appearance/fixed-theme-screen';
+import { useRouter } from '@/features/navigation/use-router';
 import { unlockText } from '@/features/ranks/labels';
 import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock-params';
 import { Appearing, UnlockReveal, useOpening } from '@/features/ranks/unlock-reveal';

@@ -51,6 +51,7 @@ export function EditorShell({
   const styles = useStyles();
   const follow = useFollowedScroll(useReduceMotion() !== false);
   const goBack = useGoBack('/reasons-and-plans');
+  const closeSaved = useGoBack('/reasons-and-plans', { afterSave: true });
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   // Set once the screen may close without asking: after a save, a removal or a discard.
@@ -70,7 +71,7 @@ export function EditorShell({
     setBusy(false);
     setDone(true);
     allowRemove();
-    goBack();
+    closeSaved();
   }
 
   // Android reads the message through its live region; iOS has no live regions.

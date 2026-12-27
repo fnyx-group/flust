@@ -75,6 +75,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
   const styles = useStyles();
   // The note can open alone, from a link at launch: closing it then shows the journal.
   const closeNote = useGoBack('/journal');
+  const closeSaved = useGoBack('/journal', { afterSave: true });
   const { t } = useTranslation();
   const storage = useStorage();
   const [clock] = useState(() => createMinuteClock(CLOCK_ANCHOR, nativeClockDeps));
@@ -127,7 +128,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
     setBusy(false);
     setDone(true);
     allowRemove();
-    closeNote();
+    closeSaved();
   }
 
   // `asNew` saves the text of a note deleted meanwhile as a new note.

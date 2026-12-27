@@ -244,11 +244,26 @@ const ownedImports = [
   {
     name: 'react-native',
     importNames: ['Share'],
-    owner: 'src/features/errors/share-report.ts',
+    owners: ['src/features/errors/share-report.ts'],
     message:
       'Share is only used from src/features/errors/share-report.ts: the error report is the only thing flust shares.',
   },
 ];
+
+// The plain router opens a screen once more for each tap. Three hooks keep it, which no tap on a
+// screen calls: they navigate from an effect, and what they open must not be dropped.
+const plainRouter = {
+  name: 'expo-router',
+  importNames: ['useRouter'],
+  owners: [
+    'src/features/navigation/use-router.ts',
+    'src/features/ranks/use-rank-unlock-trigger.ts',
+    'src/features/reminders/use-notification-taps.ts',
+    'src/features/lock/use-held-navigation.ts',
+  ],
+  message:
+    'Use useRouter from @/features/navigation/use-router: a double tap would open a screen twice with this one.',
+};
 
 // Local notifications only: nothing that registers the device with a push service.
 const pushFunctions = {
@@ -324,12 +339,15 @@ function ownedPackagePatterns(owner) {
 }
 
 function ownedImportPaths(owner) {
-  return ownedImports
-    .filter((owned) => owned.owner !== owner)
+  return [...ownedImports, plainRouter]
+    .filter((owned) => !owned.owners.includes(owner))
     .map(({ name, importNames, message }) => ({ name, importNames, message }));
 }
 
-const owners = [...ownedPackages, ...ownedImports].map((owned) => owned.owner);
+const owners = [
+  ...ownedPackages.map((owned) => owned.owner),
+  ...[...ownedImports, plainRouter].flatMap((owned) => owned.owners),
+];
 
 function layer(
   name,

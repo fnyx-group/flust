@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +31,7 @@ import { useFilterRequest } from '@/features/filter/use-filter-request';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { useLastFailure } from '@/features/filter/use-last-failure';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { ConfirmSheet } from '@/ui/confirm-sheet';

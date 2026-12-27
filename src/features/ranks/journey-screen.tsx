@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +8,7 @@ import { streakStart } from '@/domain/streak';
 import { ClockContext } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
+import { useRouter } from '@/features/navigation/use-router';
 import { CurrentRank } from '@/features/ranks/current-rank';
 import { WeekStrip } from '@/features/ranks/week-strip';
 import { useSession } from '@/features/session/session-context';

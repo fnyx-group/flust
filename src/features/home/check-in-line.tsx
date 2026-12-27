@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { todaysCheckIn } from '@/domain/check-in';
 import { localDayNumber } from '@/domain/local-time';
 import { useClock } from '@/features/clock/clock-context';
+import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { CheckInIcon } from '@/ui/icons';

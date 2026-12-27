@@ -1,4 +1,4 @@
-import { useRouter, usePreventRemove } from 'expo-router';
+import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import {
   type CheckInDraft,
   type SaveCheckInError,
 } from '@/features/check-in/save-check-in';
+import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
@@ -47,6 +48,7 @@ export function CheckInScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
+  const savedRouter = useRouter({ afterSave: true });
   const { t } = useTranslation();
   const storage = useStorage();
   const { checkIns, setCheckIn } = useSession();
@@ -87,7 +89,7 @@ export function CheckInScreen() {
       setCheckIn(result.value);
       setBusy(false);
       allowRemove();
-      router.back();
+      savedRouter.back();
       return;
     }
     saving.current = false;

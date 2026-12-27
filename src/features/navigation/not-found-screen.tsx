@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useRouter } from '@/features/navigation/use-router';
 import { Button } from '@/ui/button';
 import { NextIcon } from '@/ui/icons';
 import { MessageScreen } from '@/ui/message-screen';

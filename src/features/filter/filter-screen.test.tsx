@@ -1,4 +1,4 @@
-import { Slot, useRouter, type Href } from 'expo-router';
+import { Slot, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { Fragment, StrictMode, useEffect, useState, type PropsWithChildren, type Ref } from 'react';
 import { AccessibilityInfo, AppState } from 'react-native';
@@ -16,6 +16,7 @@ import { SEEN_MS } from '@/features/filter/use-last-failure';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { useFilterResume } from '@/features/filter/use-filter-resume';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { useRouter } from '@/features/navigation/use-router';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
@@ -114,10 +115,10 @@ function Resume({ children }: PropsWithChildren) {
 let goTo: (href: Href) => void = () => undefined;
 
 function Layout() {
-  const { replace } = useRouter();
+  const { navigate } = useRouter();
   useEffect(() => {
-    goTo = replace;
-  }, [replace]);
+    goTo = navigate;
+  }, [navigate]);
   return <Slot />;
 }
 

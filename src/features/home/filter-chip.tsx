@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { filterView, filterWarning } from '@/domain/filter-state';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
+import { useRouter } from '@/features/navigation/use-router';
 import { FilterIcon } from '@/ui/icons';
 import { TagButton } from '@/ui/tag';
 

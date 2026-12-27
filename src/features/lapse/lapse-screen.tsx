@@ -1,4 +1,4 @@
-import { useRouter, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
+import { useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -32,6 +32,7 @@ import {
 } from '@/features/lapse/record-lapse';
 import { LapseSummaryCards } from '@/features/lapse/summary-cards';
 import { WhenField } from '@/features/lapse/when-field';
+import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { PlanFields } from '@/features/shared/plan-fields';
 import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
@@ -67,6 +68,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
+  const savedRouter = useRouter({ afterSave: true });
   const { t } = useTranslation();
   const storage = useStorage();
   const navigation = useNavigation();
@@ -160,7 +162,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
       const close = () => {
         setBusy(false);
         allowRemove();
-        router.back();
+        savedRouter.back();
       };
       exit.saved(result.value, Date.now(), { setLapses, close });
       return;

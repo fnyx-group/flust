@@ -1,4 +1,4 @@
-import { Stack, useRouter, type Href } from 'expo-router';
+import { Stack, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { useEffect, type PropsWithChildren } from 'react';
 import { AccessibilityInfo, Dimensions } from 'react-native';
@@ -12,6 +12,7 @@ import { FilterScreen } from '@/features/filter/filter-screen';
 import type { NativeFilter } from '@/features/filter/filter-bridge';
 import { SEEN_MS } from '@/features/filter/use-last-failure';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { useRouter } from '@/features/navigation/use-router';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
