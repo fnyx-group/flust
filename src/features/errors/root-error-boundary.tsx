@@ -1,7 +1,7 @@
 import type { ErrorBoundaryProps } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { I18nextProvider, useTranslation } from 'react-i18next';
 
+import { SystemBars } from '@/features/appearance/system-bars';
 import { useThemeName } from '@/features/appearance/theme-choice';
 import { useRecordRenderError } from '@/features/errors/error-fallback';
 import { MessageScreen } from '@/ui/message-screen';
@@ -20,7 +20,7 @@ export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeProvider name={theme}>
-        <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+        <SystemBars dark={theme === 'dark'} />
         <RootFallback onRetry={() => void retry()} />
       </ThemeProvider>
     </I18nextProvider>

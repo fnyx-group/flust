@@ -4,11 +4,9 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
-import androidx.core.view.WindowInsetsControllerCompat
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
@@ -24,8 +22,8 @@ class FlustPrivacyModule : Module() {
   // build, never touches the window from here.
   private var secure: Boolean? = null
 
-  // The same for the navigation bar, whose buttons take the theme of flust and not the phone's.
-  private var darkNavigationBar: Boolean? = null
+  // The same for the system bars, whose icons take the theme of flust and not the phone's.
+  private var darkSystemBars: Boolean? = null
 
   override fun definition() = ModuleDefinition {
     Name("FlustPrivacy")
@@ -47,11 +45,12 @@ class FlustPrivacyModule : Module() {
       apply(activity, on)
     }.runOnQueue(Queues.MAIN)
 
-    // React Native sets the buttons of the navigation bar once, as the activity is created, so
-    // they would keep the shade of the theme before (docs/decisions/0064-light-and-dark-themes.md).
-    AsyncFunction("setDarkNavigationBar") { dark: Boolean ->
-      darkNavigationBar = dark
-      appContext.currentActivity?.let { applyNavigationBar(it, dark) }
+    // PhoneTheme makes the bars dark as the activity is created. React Native never sets the
+    // navigation bar after that, and drops a change of the status bar while there is no current
+    // activity (docs/decisions/0064-light-and-dark-themes.md).
+    AsyncFunction("setDarkSystemBars") { dark: Boolean ->
+      darkSystemBars = dark
+      appContext.currentActivity?.let { applySystemBars(it, dark) }
     }.runOnQueue(Queues.MAIN)
 
     // The identity the launcher shows, "default" or "discreet" (docs/decisions/0060-discreet-mode.md).
@@ -79,7 +78,7 @@ class FlustPrivacyModule : Module() {
       val activity = appContext.currentActivity ?: return@OnActivityEntersForeground
       activity.runOnUiThread {
         secure?.let { apply(activity, it) }
-        darkNavigationBar?.let { applyNavigationBar(activity, it) }
+        darkSystemBars?.let { applySystemBars(activity, it) }
       }
     }
   }
@@ -89,18 +88,6 @@ class FlustPrivacyModule : Module() {
       activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     } else {
       activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-    }
-  }
-
-  // Before Android 10 the bar is not transparent: it takes the colors that React Native gives it.
-  // Before Android 8 its buttons are always white.
-  @Suppress("DEPRECATION")
-  private fun applyNavigationBar(activity: Activity, dark: Boolean) {
-    val light = !dark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-    val window = activity.window
-    WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = light
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-      window.navigationBarColor = if (light) LIGHT_NAVIGATION_BAR else DARK_NAVIGATION_BAR
     }
   }
 
@@ -114,11 +101,6 @@ class FlustPrivacyModule : Module() {
     } catch (missing: IllegalArgumentException) {
       LauncherIdentity.STATE_DEFAULT
     }
-
-  private companion object {
-    const val LIGHT_NAVIGATION_BAR = 0xE6FFFFFF.toInt()
-    const val DARK_NAVIGATION_BAR = 0x801B1B1B.toInt()
-  }
 
   private class NoContextException :
     CodedException("No context to change the launcher entry")

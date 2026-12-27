@@ -35,7 +35,6 @@ describe('images of build-icons.sh', () => {
     ['images/android-icon-monochrome.png', 1024, 1024],
     ['brand/flust-app-icon.png', 1024, 1024],
     ['brand/flust-lockup.png', 1200, 366],
-    ['brand/flust-lockup-light.png', 1200, 366],
   ])('draws %s at %d by %d px on a transparent background', (file, width, height) => {
     expect(png(file)).toMatchObject({ width, height, colorType: RGBA });
   });

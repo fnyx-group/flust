@@ -1,6 +1,9 @@
+import { renderHook } from '@testing-library/react-native';
+
 import { openStorage } from '@/data/open-storage';
 import { EMPTY_DRAFT, type OnboardingDraft } from '@/domain/onboarding';
 import { err, ok } from '@/domain/result';
+import { applyTheme, useThemePreference } from '@/features/appearance/theme-choice';
 import { loadSession } from '@/features/session/load-session';
 import { i18n } from '@/lib/i18n';
 import { journeyOf, unwrap } from '@test/arbitraries';
@@ -230,6 +233,21 @@ describe('loadSession', () => {
     await storage.close();
 
     expect(await loadSession(storage, TODAY)).toEqual(err('storage-failed'));
+  });
+
+  it('is dark for this run when the theme cannot be read, and leaves the stored one', async () => {
+    const { storage } = await setUp();
+    unwrap(await storage.settings.saveTheme('light'));
+    applyTheme('light');
+    const failing = {
+      ...storage,
+      settings: { ...storage.settings, loadTheme: async () => err('storage-failed' as const) },
+    };
+
+    expect((await loadSession(failing, TODAY)).ok).toBe(true);
+    const { result } = await renderHook(useThemePreference);
+    expect(result.current).toBe('dark');
+    expect(await storage.settings.loadTheme()).toEqual(ok('light'));
   });
 
   it('reports an unexpected error as a storage failure, so the retry screen shows', async () => {

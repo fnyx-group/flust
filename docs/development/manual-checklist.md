@@ -235,15 +235,18 @@ TalkBack is in Settings, Accessibility, TalkBack. The font scale can be set with
 
 Tests cover the colors, the setting and a change of theme on each screen. These steps cover what the system draws ([0064](../decisions/0064-light-and-dark-themes.md)). Run them on a recent Android and on an iPhone.
 
-1. With "Comme le téléphone", a cold start on a light then a dark phone: the splash, the first screen, the icons of the status bar and, on Android, the buttons of the navigation bar match the phone.
-2. Write a few words in a new note, then change the phone's theme from the quick settings: the screen changes, the words and the keyboard stay, and the note is not saved or lost. On iOS, the keyboard takes the theme too.
-3. With the lock on, change the phone's theme on the lock screen, then with flust in the background past the delay: flust stays locked, and the recent apps show nothing of it.
-4. Choose the theme the phone does not have: every screen, both system bars and the option sheets match flust. On Android, the file dialogs of a backup belong to the system and follow the phone.
-5. With that choice, a cold start: the splash follows the phone, then the first screen has the chosen theme, with no flash of the other one once the splash is gone.
-6. With that choice, change the font size in the phone's settings, then come back: the chosen theme is still there, system bars included.
-7. Let the phone change at sunset, or move its clock with a schedule on, with flust open: flust follows it.
-8. Erase everything with a chosen theme: the onboarding has the phone's theme.
-9. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen, with no flash of the old one. Do it again the other way round, then change the theme with flust open.
+1. A new install on a light phone, then on a dark one: the splash, the onboarding, the icons of the status bar and, on Android, the buttons of the navigation bar are those of the dark theme, with no light flash from the tap on the icon to the first screen. On a light iPhone, note whether the icons of the status bar turn dark over the splash, and for how long.
+2. With "Clair", a cold start on a light then a dark phone: the splash is dark, then the first screen is light, with dark icons in the status bar and no other flash. The same with the lock on, and on Android 12 or 12L, where the system sets the bars again as the splash goes away.
+3. With "Comme le téléphone", a cold start on a light then a dark phone: the splash is dark, then the first screen and both system bars match the phone, with no dark screen of flust before a light one.
+4. With "Comme le téléphone", write a few words in a new note, then change the phone's theme from the quick settings: the screen changes, the words and the keyboard stay, and the note is not saved or lost. On iOS, the keyboard takes the theme too.
+5. With "Comme le téléphone" and the lock on, change the phone's theme on the lock screen, then with flust in the background past the delay: flust stays locked, and the recent apps show nothing of it.
+6. Choose the theme the phone does not have: every screen, both system bars and the option sheets match flust. On Android, the file dialogs of a backup belong to the system and follow the phone.
+7. With that choice, change the font size in the phone's settings, then come back: the chosen theme is still there, system bars included. On Android, do it with "Clair" too: the icons of the status bar stay dark.
+8. With "Clair" on Android, open and close the keyboard in a note, and go through a few screens: the dark window behind flust does not show.
+9. With "Comme le téléphone", let the phone change at sunset, or move its clock with a schedule on, with flust open: flust follows it.
+10. On a light phone, safe mode (see above) is dark, bars included.
+11. Erase everything with "Clair": the onboarding is dark.
+12. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen. Do it again the other way round, then change the theme with flust open.
 
 ### Titles and numbers
 

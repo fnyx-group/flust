@@ -58,3 +58,7 @@ The Swift of the backup now also runs as XCTest tests on an iOS simulator, in th
 ## Update 2026-12-26: the theme
 
 The chosen theme joins the settings of a backup, beside the language ([0064](0064-light-and-dark-themes.md)). The format and the version of the schema do not change: settings are rows of the `setting` table, and the snapshot holds them by name. A backup made before has no theme, and flust then follows the phone. An older flust leaves out the theme of a newer backup, as any setting it does not know.
+
+## Update 2026-12-27: a backup without a theme
+
+The dark theme is now the default ([0064](0064-light-and-dark-themes.md#update-2026-12-27-dark-by-default)). After the restore of a backup without a theme, flust is dark, and no longer follows the phone. A backup made with "Comme le téléphone" chosen holds that choice, and flust follows the phone after its restore.

@@ -17,10 +17,10 @@ describe('languageLabel', () => {
 });
 
 describe('themeLabel', () => {
-  it('names each choice', () => {
+  it('names each choice, the default first', () => {
     const labels = (t: typeof english) => themePreferences.map((choice) => themeLabel(t, choice));
-    expect(labels(french)).toEqual(['Comme le téléphone', 'Clair', 'Sombre']);
-    expect(labels(english)).toEqual(['Same as phone', 'Light', 'Dark']);
+    expect(labels(french)).toEqual(['Sombre', 'Clair', 'Comme le téléphone']);
+    expect(labels(english)).toEqual(['Dark', 'Light', 'Same as phone']);
   });
 });
 

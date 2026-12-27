@@ -29,3 +29,7 @@ The splash follows the phone's theme, with the background of the light or the da
 ## Update 2026-12-27: the word in Inter Tight
 
 On iOS, the word of the lockup is redrawn in the new font of the app, which is narrower ([0065](0065-ondes-typography.md)). The image keeps its size and its 243 points, with the drawing centered in it, so the mark keeps its size and the font size of the word goes from 120 to 125 for a mark of 129.
+
+## Update 2026-12-27: a dark splash on every phone
+
+The dark theme is now the default of flust, and the choice of another one is not known before the encrypted database opens ([0064](0064-light-and-dark-themes.md#update-2026-12-27-dark-by-default)). The splash has the dark background on every phone, whatever its theme, with the same images: the mark on Android, the lockup with a light word on iOS. The lockup image with a dark word is no longer drawn.

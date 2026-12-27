@@ -20,7 +20,7 @@ function setUp(
       events.push('reset');
       return resets.shift() === 'fail' ? err('reset-failed') : ok(undefined);
     },
-    applyPhoneChoices: async () => {
+    applyDefaultChoices: async () => {
       events.push('phone choices');
       if (throws.includes('language')) throw new Error('i18n unavailable');
     },
@@ -293,7 +293,7 @@ function twoFlows(changes: Partial<Deps> = {}) {
       resets += 1;
       return ok(undefined);
     },
-    applyPhoneChoices: async () => undefined,
+    applyDefaultChoices: async () => undefined,
     pauseReminders: async () => () => undefined,
     clearReminders: async () => undefined,
     eraseFilter: async () => undefined,

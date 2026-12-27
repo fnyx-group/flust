@@ -1,8 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
+import { withAndroidDarkWindow } from './plugins/with-android-dark-window.ts';
 import { withAndroidFilter } from './plugins/with-android-filter.ts';
 import { withAndroidNoBackup } from './plugins/with-android-no-backup.ts';
-import { withAndroidNightWindow } from './plugins/with-android-night-window.ts';
 import { withAndroidOpenssl } from './plugins/with-android-openssl.ts';
 import { withAndroidUploadSigning } from './plugins/with-android-upload-signing.ts';
 import { withDiscreetIdentity } from './plugins/with-discreet-identity.ts';
@@ -18,9 +18,6 @@ const variants: Record<string, typeof production> = {
   development: { name: 'flust dev', identifier: 'org.fnyxgroup.flust.dev', scheme: 'flust-dev' },
   production,
 };
-
-// The background of the dark theme for the Android window, beside the light one of app.json.
-export const NIGHT_BACKGROUND = '#15141A';
 
 // Permissions merged by the Expo template, expo-file-system and debug-only manifests, which the
 // development build needs to reach Metro and the production app never uses. Blocked in production
@@ -103,7 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const withFilter = withDiscreetIdentity(
     withAndroidOpenssl(withAndroidFilter(configured, { logs: name === 'development' })),
   );
-  const themed = withAndroidNightWindow(withFilter, { background: NIGHT_BACKGROUND });
+  const themed = withAndroidDarkWindow(withFilter);
   // The development build keeps flust-dev, which the dev client is opened with, and the dev client.
   // Only production builds are signed for Google Play
   // (docs/decisions/0046-android-bundle-and-upload-key.md).

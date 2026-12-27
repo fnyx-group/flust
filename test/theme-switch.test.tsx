@@ -3,6 +3,7 @@ import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-librar
 import * as SplashScreen from 'expo-splash-screen';
 import { AppState, Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
+import type { LaunchMode } from '@/data/launch-guard';
 import { openStorage } from '@/data/open-storage';
 import type { Storage } from '@/data/open-storage';
 import type { StorageService } from '@/data/storage-service';
@@ -28,14 +29,16 @@ const mockApp: {
   service: StorageService | null;
   security: DeviceSecurity;
   eraseFilter: () => Promise<void>;
-  darkButtons: boolean | null;
+  darkBars: boolean | null;
+  launchMode: LaunchMode;
 } = {
   elapsed: 3_600_000,
   steps: createEraseSteps(),
   service: null,
   security: { kind: 'none' },
   eraseFilter: async () => undefined,
-  darkButtons: null,
+  darkBars: null,
+  launchMode: 'normal',
 };
 
 // The preset replaces the hook with one that always says light.
@@ -66,7 +69,7 @@ jest.mock('@/data/native', () => ({
     clear: async () => ({ ok: true, value: undefined }),
     pause: () => () => undefined,
   },
-  launchGuard: { begin: async () => 'normal', finish: async () => true },
+  launchGuard: { begin: async () => mockApp.launchMode, finish: async () => true },
   cipherLibrary: () => null,
 }));
 jest.mock('@/features/reminders/notifier', () => ({
@@ -82,7 +85,7 @@ jest.mock('@/features/reminders/notifier', () => ({
 jest.mock('@/features/shared/flust-privacy', () => ({
   flustPrivacy: {
     elapsedMs: () => mockApp.elapsed,
-    setDarkNavigationBar: async (dark: boolean) => void (mockApp.darkButtons = dark),
+    setDarkSystemBars: async (dark: boolean) => void (mockApp.darkBars = dark),
   },
 }));
 jest.mock('@/features/lock/local-auth', () => ({
@@ -145,12 +148,14 @@ async function newPhone(prepare: (storage: Storage) => Promise<unknown> = async 
 
 let running = false;
 
-// One run of flust, in a new process: nothing is chosen until storage opens.
+const followsPhone = (storage: Storage) => storage.settings.saveTheme(PHONE_THEME);
+
+// One run of flust, in a new process: the choice is not known until storage opens.
 async function launch(phone: Phone, url: Href = '/', theme: ThemeName = 'light') {
   if (running) await screen.unmount();
   running = true;
   listeners = [];
-  applyTheme(PHONE_THEME);
+  applyTheme(null);
   fakePhoneTheme.change(theme);
   fakePhoneTheme.forget();
   mockApp.steps = createEraseSteps();
@@ -181,6 +186,7 @@ function coloredIn(name: ThemeName): boolean {
 
 beforeEach(() => {
   running = false;
+  mockApp.launchMode = 'normal';
   mockApp.security = { kind: 'none' };
   mockApp.eraseFilter = async () => undefined;
   jest.useFakeTimers({ now: NOW });
@@ -220,7 +226,7 @@ describe('a change of the phone on an open screen', () => {
   ];
 
   it.each(screens)('redraws %s as if it had opened in the new theme', async (url) => {
-    const phone = await newPhone();
+    const phone = await newPhone(followsPhone);
     await launch(phone, url, 'dark');
     const dark = picture();
     expect(coloredIn('dark')).toBe(true);
@@ -237,26 +243,26 @@ describe('the urge screen', () => {
     StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
 
   it('is dark in both themes, and the system bars with it', async () => {
-    await launch(await newPhone(), '/emergency');
+    await launch(await newPhone(followsPhone), '/emergency');
     expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.textSecondary);
-    expect(mockApp.darkButtons).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
     expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.textSecondary);
-    expect(mockApp.darkButtons).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
   });
 
   it('gives the bars back to a screen opened over it, and once it is closed', async () => {
-    await launch(await newPhone(), '/emergency');
+    await launch(await newPhone(followsPhone), '/emergency');
     await act(async () => router.push('/note'));
     await pass(1_000);
-    expect(mockApp.darkButtons).toBe(false);
+    expect(mockApp.darkBars).toBe(false);
     await act(async () => router.back());
     await pass(1_000);
-    expect(mockApp.darkButtons).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
     await act(async () => router.back());
     await pass(1_000);
-    expect(mockApp.darkButtons).toBe(false);
+    expect(mockApp.darkBars).toBe(false);
   });
 });
 
@@ -265,12 +271,12 @@ describe('the screen of a yearly seal', () => {
   const isViolet = () => picture().includes(seal.colors.textSecondary);
 
   it('is violet in both themes, with dark icons in the system bars', async () => {
-    await launch(await newPhone(), '/rank-unlocked?days=730&seal=2', 'dark');
+    await launch(await newPhone(followsPhone), '/rank-unlocked?days=730&seal=2', 'dark');
     expect(isViolet()).toBe(true);
-    expect(mockApp.darkButtons).toBe(false);
+    expect(mockApp.darkBars).toBe(false);
     await phoneBecomes('light');
     expect(isViolet()).toBe(true);
-    expect(mockApp.darkButtons).toBe(false);
+    expect(mockApp.darkBars).toBe(false);
   });
 
   // What shows around the screen while it slides in.
@@ -280,29 +286,29 @@ describe('the screen of a yearly seal', () => {
       while (host !== null && host.type !== 'RNSScreenContentWrapper') host = host.parent;
       return StyleSheet.flatten<ViewStyle>(host?.props.style)?.backgroundColor;
     };
-    await launch(await newPhone(), '/rank-unlocked?days=730&seal=2', 'dark');
+    await launch(await newPhone(followsPhone), '/rank-unlocked?days=730&seal=2', 'dark');
     expect(behind()).toBe(seal.colors.background);
-    await launch(await newPhone(), '/rank-unlocked?days=60&ranks=white-mage', 'dark');
+    await launch(await newPhone(followsPhone), '/rank-unlocked?days=60&ranks=white-mage', 'dark');
     expect(behind()).toBe(themes.dark.colors.background);
   });
 
   it('gives the bars back once it is closed', async () => {
-    await launch(await newPhone(), '/rank-unlocked?days=730&seal=2', 'dark');
+    await launch(await newPhone(followsPhone), '/rank-unlocked?days=730&seal=2', 'dark');
     await press('Continue');
     await pass(1_000);
     expect(isViolet()).toBe(false);
-    expect(mockApp.darkButtons).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
   });
 
   it('leaves a new rank in the theme of the app', async () => {
-    await launch(await newPhone(), '/rank-unlocked?days=800&ranks=free-soul&seal=2');
+    await launch(await newPhone(followsPhone), '/rank-unlocked?days=800&ranks=free-soul&seal=2');
     expect(coloredIn('light')).toBe(true);
     expect(isViolet()).toBe(false);
   });
 });
 
 it('keeps a note being written, and its screen, at sunset', async () => {
-  await launch(await newPhone(), '/note');
+  await launch(await newPhone(followsPhone), '/note');
   const field = screen.getByLabelText('Note text');
   await fireEvent.changeText(field, 'A long day');
   await phoneBecomes('dark');
@@ -311,27 +317,49 @@ it('keeps a note being written, and its screen, at sunset', async () => {
 });
 
 describe('the setting', () => {
-  it('names the choice, stores it, and applies it at once', async () => {
-    const phone = await newPhone();
-    await launch(phone, '/settings');
-    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
-    await press('Appearance');
-    expect(screen.getByRole('radio', { name: 'Same as phone' })).toBeChecked();
-    await press('Dark');
-
+  it('is dark until one is chosen, whatever the phone does', async () => {
+    await launch(await newPhone(), '/settings');
     expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
     expect(coloredIn('dark')).toBe(true);
     expect(fakePhoneTheme.asked()).toBe('dark');
-
-    await launch(phone, '/settings');
-    expect(coloredIn('dark')).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
     expect(coloredIn('dark')).toBe(true);
+    await press('Appearance');
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  });
 
+  it('names the choice, stores it, and applies it at once', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/settings', 'dark');
+    await press('Appearance');
+    await press('Light');
+
+    expect(screen.getByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
+    expect(coloredIn('light')).toBe(true);
+    expect(fakePhoneTheme.asked()).toBe('light');
+
+    await launch(phone, '/settings', 'dark');
+    expect(coloredIn('light')).toBe(true);
+    await phoneBecomes('light');
+    await phoneBecomes('dark');
+    expect(coloredIn('light')).toBe(true);
+  });
+
+  it('follows the phone once "Same as phone" is chosen, after a restart too', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/settings');
     await press('Appearance');
     await press('Same as phone');
     expect(coloredIn('light')).toBe(true);
+    await phoneBecomes('dark');
+    expect(coloredIn('dark')).toBe(true);
+
+    await launch(phone, '/settings');
+    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
+    expect(coloredIn('light')).toBe(true);
+    await phoneBecomes('dark');
+    expect(coloredIn('dark')).toBe(true);
   });
 
   it('keeps the theme and says so when the choice cannot be stored', async () => {
@@ -341,17 +369,17 @@ describe('the setting', () => {
     await raw.exec('ALTER TABLE setting RENAME TO setting_gone');
     await raw.close();
     await press('Appearance');
-    await press('Dark');
+    await press('Light');
 
     expect(screen.getByRole('alert')).toHaveTextContent('The theme could not be saved.');
-    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
-    expect(coloredIn('light')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    expect(coloredIn('dark')).toBe(true);
   });
 
-  it('follows the phone when the stored theme is unknown', async () => {
+  it('is dark when the stored theme is unknown', async () => {
     await launch(await newPhone((storage) => storage.settings.saveTheme('sepia')), '/settings');
-    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
-    expect(coloredIn('light')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    expect(coloredIn('dark')).toBe(true);
   });
 
   it('is applied before the splash screen goes away', async () => {
@@ -359,37 +387,50 @@ describe('the setting', () => {
     jest.mocked(SplashScreen.hideAsync).mockImplementation(async () => {
       askedAtHide.push(fakePhoneTheme.asked());
     });
-    await launch(await newPhone((storage) => storage.settings.saveTheme('dark')));
-    expect(askedAtHide[0]).toBe('dark');
+    await launch(await newPhone((storage) => storage.settings.saveTheme('light')), '/', 'dark');
+    expect(askedAtHide[0]).toBe('light');
   });
 
-  it("goes back to the phone's theme once everything is erased", async () => {
-    await launch(await newPhone((storage) => storage.settings.saveTheme('dark')), '/erase');
-    expect(coloredIn('dark')).toBe(true);
+  it('goes back to dark once everything is erased', async () => {
+    await launch(await newPhone((storage) => storage.settings.saveTheme('light')), '/erase');
+    expect(coloredIn('light')).toBe(true);
     await press('Erase my data');
     await press('Erase everything');
     await pass(10_000);
+    expect(coloredIn('dark')).toBe(true);
+    expect(fakePhoneTheme.asked()).toBe('dark');
+  });
+
+  it('is not known in safe mode, which is dark, and is applied once storage opens', async () => {
+    mockApp.launchMode = 'safe-mode';
+    await launch(await newPhone((storage) => storage.settings.saveTheme('light')));
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeOnTheScreen();
+    expect(coloredIn('dark')).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
+    await press('Try again');
+    await pass(1_000);
     expect(coloredIn('light')).toBe(true);
+    expect(mockApp.darkBars).toBe(false);
   });
 
   // This screen comes before storage opens again, on an iPhone.
-  it("shows the phone's theme when the erase leaves Apple's filter", async () => {
+  it("is dark when the erase leaves Apple's filter", async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     mockApp.eraseFilter = async () => {
       throw new Error('test');
     };
-    await launch(await newPhone((storage) => storage.settings.saveTheme('dark')), '/erase');
-    expect(coloredIn('dark')).toBe(true);
+    await launch(await newPhone((storage) => storage.settings.saveTheme('light')), '/erase');
+    expect(coloredIn('light')).toBe(true);
     await press('Erase my data');
     await press('Erase everything');
     await pass(10_000);
     expect(screen.getByText('Your data has been erased')).toBeOnTheScreen();
-    expect(coloredIn('light')).toBe(true);
+    expect(coloredIn('dark')).toBe(true);
   });
 
   it('names no choice that could not be read, and reads again on the next visit', async () => {
     const phone = await newPhone(async (storage) => {
-      unwrap(await storage.settings.saveTheme('dark'));
+      unwrap(await storage.settings.saveTheme('light'));
       unwrap(await storage.settings.saveLanguage('en'));
     });
     await launch(phone);
@@ -406,7 +447,7 @@ describe('the setting', () => {
     await pass(1_000);
     await act(async () => router.back());
     await pass(1_000);
-    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Language, English' })).toBeOnTheScreen();
   });
 });
@@ -417,7 +458,7 @@ describe('with the lock on', () => {
   async function lockedPhone() {
     mockApp.security = { kind: 'passcode' };
     return newPhone(async (storage) => {
-      unwrap(await storage.settings.saveTheme('phone'));
+      unwrap(await storage.settings.saveTheme(PHONE_THEME));
       unwrap(await storage.lock.saveSettings({ enabled: true, delay: 0 }));
     });
   }
@@ -436,19 +477,19 @@ describe('with the lock on', () => {
     await pass(0);
     await act(async () => router.push('/emergency'));
     await pass(1_000);
-    expect(mockApp.darkButtons).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
 
     await become('background');
     await pass(MS_PER_HOUR);
     await become('active');
     await pass(0);
     expect(isLocked()).toBe(true);
-    expect(mockApp.darkButtons).toBe(false);
+    expect(mockApp.darkBars).toBe(false);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Enter passcode' }));
     await pass(0);
     expect(isLocked()).toBe(false);
-    expect(mockApp.darkButtons).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
   });
 
   it('locks as usual when the phone changes theme in the background', async () => {
