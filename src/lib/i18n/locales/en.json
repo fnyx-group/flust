@@ -18,7 +18,8 @@
       "hourUnit_one": "hour",
       "hourUnit_other": "hours",
       "minutesRest_one": "and {{count}} min",
-      "minutesRest_other": "and {{count}} min"
+      "minutesRest_other": "and {{count}} min",
+      "noBreak": "without a break"
     },
     "rank": {
       "first": "First rank",
@@ -26,6 +27,8 @@
       "shortTime": "{{hours}} h {{minutes}}",
       "nextIn_one": "{{name}} in {{count}} day",
       "nextIn_other": "{{name}} in {{count}} days",
+      "progress_one": "{{count}} of {{threshold}} clean days, then {{name}}",
+      "progress_other": "{{count}} of {{threshold}} clean days, then {{name}}",
       "spoken": "{{name}}, {{detail}}",
       "hint": "Opens the ranks"
     },
@@ -53,9 +56,10 @@
       "help": "Help numbers"
     },
     "firstDay": "First day",
+    "filterOn": "Filter active",
     "filterInactive": "Filter inactive",
     "filterUnconfirmed": "Filter to check",
-    "filterInactiveHint": "Opens the filter"
+    "filterHint": "Opens the filter"
   },
   "emergency": {
     "close": "Close",

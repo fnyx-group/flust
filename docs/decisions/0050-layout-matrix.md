@@ -37,3 +37,7 @@ Home pins the check-in line, the urge button and the lapse link under its scroll
 - Some screens are not in the matrix and are checked by hand: the low mood card, which needs check-ins on three days, safe mode, which needs two failed starts in a row, and the error screens, which need a failure of storage or of a screen.
 - React Native's ScrollView reports itself scrollable even when its content fits, so whether home scrolls is checked by a swipe rather than read from the hierarchy.
 - At large sizes, the check-in line and the lapse link can need a scroll on home. The urge button never does.
+
+## Update
+
+With the redesign "Ondes" ([0067](0067-line-drawings.md)), the check-in is a row of the scrolling content, under the row of the rank, and no longer in the pinned block. The block is lower by that line, so its share went from 35 % to 30 % of the window: after a lapse at the largest sizes, only the urge button stays pinned, as before. The wave takes the place of the ring as the part that gets lower when home does not fit.

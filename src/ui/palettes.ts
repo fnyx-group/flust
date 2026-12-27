@@ -34,6 +34,8 @@ type Colors = {
   // Cards that hold the user's own progress or plan: the rank card, the plan, the lapse hint.
   readonly accentSurface: HexColor;
 
+  // The lines of the wave on the home screen.
+  readonly wave: HexColor;
   // The breathing flower, which shows on the night theme only.
   readonly breath: HexColor;
 
@@ -56,8 +58,8 @@ type Colors = {
   readonly switchOff: HexColor;
   readonly switchKnob: HexColor;
 
-  // The lines of a locked emblem, too faint for text: see muted. Under it, the track of the streak
-  // ring and the icon of the notification preview.
+  // The lines of a locked emblem, too faint for text: see muted. Then the background of the
+  // notification preview.
   readonly locked: HexColor;
   readonly lockedFill: HexColor;
 };
@@ -90,6 +92,7 @@ const light: Theme = {
     onAccent: '#FFFFFF',
     accentText: '#6140C4',
     accentSurface: '#EAE5FE',
+    wave: '#7451EF',
     breath: '#6A4DCC',
     calm: '#127459',
     moment: '#945900',
@@ -126,6 +129,7 @@ const dark: Theme = {
     onAccent: '#0E0A14',
     accentText: '#B9A6FF',
     accentSurface: '#362E4C',
+    wave: '#B59BFF',
     breath: '#C3A8FF',
     calm: '#90D7B6',
     moment: '#FFD479',

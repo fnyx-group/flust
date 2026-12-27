@@ -14,10 +14,6 @@ import {
 export type StreakDisplay =
   { unit: 'hours'; hours: number; minutes: number } | { unit: 'days'; days: number };
 
-// The number inside the streak ring shrinks with its digits so that it stays inside the ring.
-// Hours never pass two digits, and their minutes go on a line of their own.
-export type CounterSize = 'large' | 'medium' | 'small';
-
 export type HoursAndMinutes = { hours: number; minutes: number };
 
 export function streakStart(journey: Journey): Timestamp {
@@ -45,14 +41,6 @@ export function streakDisplay(streakMs: number): StreakDisplay {
     hours: Math.floor(ms / MS_PER_HOUR),
     minutes: Math.floor((ms % MS_PER_HOUR) / MS_PER_MINUTE),
   };
-}
-
-export function counterSize(display: StreakDisplay): CounterSize {
-  if (display.unit === 'hours') return 'large';
-  const digits = String(display.days).length;
-  if (digits <= 2) return 'large';
-  if (digits === 3) return 'medium';
-  return 'small';
 }
 
 // Rounded up to the minute, unlike the elapsed time, so that elapsed and remaining always add up:

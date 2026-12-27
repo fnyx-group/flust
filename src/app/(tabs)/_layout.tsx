@@ -10,7 +10,7 @@ import { useTheme } from '@/ui/theme-context';
 
 function tabIcon(ItemIcon: Icon, { colors }: Theme) {
   return function TabIcon({ focused }: { focused: boolean }) {
-    return <ItemIcon color={focused ? colors.accent : colors.textSecondary} size={sizes.tabIcon} />;
+    return <ItemIcon color={focused ? colors.text : colors.textSecondary} size={sizes.tabIcon} />;
   };
 }
 

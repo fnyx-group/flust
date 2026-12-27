@@ -542,6 +542,7 @@ describe('the access removed in the Settings', () => {
     await comeBack();
     await pass(CERTAIN_MS);
     expect(chip()).toBeNull();
+    expect(screen.getByText('Filter active')).toBeOnTheScreen();
     // Still wanted all along: turning it off takes the wait.
     await relaunch(phone, 0, '/filter');
     await pass(CERTAIN_MS);

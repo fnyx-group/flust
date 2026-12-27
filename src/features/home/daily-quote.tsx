@@ -12,7 +12,7 @@ import { makeStyles } from '@/ui/theme-context';
 // At most this many lines of quote, the author's line aside; screen readers read the whole quote.
 const QUOTE_LINES = 2;
 
-// One discreet line or two, without a label, then the author when there is one, so the ring
+// One discreet line or two, without a label, then the author when there is one, so the wave
 // stays the focus. The selected quote is one of the QUOTES objects, the same all day, so ticks
 // within a day do not re-render this component.
 export function DailyQuote({ start }: { start: Timestamp }) {

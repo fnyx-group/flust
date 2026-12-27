@@ -1,7 +1,9 @@
 import {
+  availableBeforeLapse,
   fitHome,
-  HOME_RING_MIN,
+  HOME_WAVE_MIN,
   homeSpacing,
+  homeWaveHeight,
   PINNED_MAX_SHARE,
   pinnedBlockHeight,
   pinsAllActions,
@@ -9,65 +11,78 @@ import {
   type PinnedHeights,
 } from '@/features/home/home-fit';
 import { largeTextScale, sizes } from '@/ui/theme';
+import { waveLines } from '@/ui/wave';
 
-// As measured on an Android emulator at font scale 1.0, with a two line quote without an author.
-const HEIGHTS: HomeHeights = { rankLine: 44, quote: 48, notices: 0 };
+// Computed from the styles at font scale 1.0, with a two line quote without an author: the date and
+// the line under the number take 44 points, and the rows 128 with their lines.
+const HEIGHTS: HomeHeights = { counter: 44 + 121, quote: 48, rows: 128, notices: 0 };
 // The same quote with its author's line: a 4 point gap and an 18 point line.
 const WITH_AUTHOR: HomeHeights = { ...HEIGHTS, quote: 48 + 4 + 18 };
 
-// The height a phone takes outside the space for the ring, the rank line and the quote: the top
-// padding, the 44 point header row, the check-in line and the pinned buttons with their padding,
-// and the tab bar with the system bar below it.
-const ANDROID_CHROME = 60 + 44 + 198 + 73;
-// The iPhone SE: a 20 point status bar under the 60 point top padding, and a 49 point tab bar.
-const IPHONE_SE_CHROME = 60 + 44 + 198 + 49;
+// The number follows the height of the window (counter-type.ts).
+const onWindow = (height: number, heights = HEIGHTS): HomeHeights => ({
+  ...heights,
+  counter: 44 + Math.min(121, Math.floor(0.145 * height)),
+});
 
-// Without the ring: the padding, the rank line, and the quote with its gap.
-const WITHOUT_QUOTE = 2 * homeSpacing.middlePadding + homeSpacing.middleGap + HEIGHTS.rankLine;
+// The height a phone takes outside the scrolling content: the top padding, the 44 point header row,
+// the pinned buttons with their padding, and the tab bar with the system bar below it.
+const PINNED =
+  homeSpacing.actionsPadding + sizes.button + homeSpacing.actionsGap + sizes.textButton;
+const ANDROID_CHROME = 60 + 44 + PINNED + 73;
+// The iPhone SE: a 20 point status bar under the 60 point top padding, and a 49 point tab bar.
+const IPHONE_SE_CHROME = 60 + 44 + PINNED + 49;
+
+// Without the wave: the padding, the counter and its gap, the rows, and the quote with its gap.
+const WITHOUT_QUOTE =
+  2 * homeSpacing.middlePadding + HEIGHTS.counter + homeSpacing.middleGap + HEIGHTS.rows;
 const WITH_QUOTE = WITHOUT_QUOTE + homeSpacing.middleGap + HEIGHTS.quote;
 
 // The result and whether the content it lays out is taller than the space, so that it scrolls.
 function fit(available: number, fontScale = 1, heights: HomeHeights = HEIGHTS) {
-  const { ring, quote } = fitHome({ available, fontScale, ringMax: sizes.streakRing, heights });
+  const { wave, quote } = fitHome({
+    available,
+    fontScale,
+    waveMax: sizes.wave,
+    heights,
+  });
   const content =
     2 * homeSpacing.middlePadding +
-    ring +
+    heights.counter +
     homeSpacing.middleGap +
-    heights.rankLine +
+    wave +
     (quote ? homeSpacing.middleGap + heights.quote : 0) +
+    heights.rows +
     heights.notices;
-  return { ring, quote, scrolls: content > available };
+  return { wave, quote, scrolls: content > available };
 }
 
 describe('fitHome', () => {
-  it('shows the full ring and the quote when they fit', () => {
-    expect(fit(WITH_QUOTE + sizes.streakRing + 50)).toEqual({
-      ring: sizes.streakRing,
+  it('shows the full wave and the quote when they fit', () => {
+    expect(fit(WITH_QUOTE + sizes.wave + 50)).toEqual({
+      wave: sizes.wave,
       quote: true,
       scrolls: false,
     });
   });
 
-  it('shrinks the ring first, down to the smallest size', () => {
-    expect(fit(WITH_QUOTE + 240)).toEqual({ ring: 240, quote: true, scrolls: false });
-    expect(fit(WITH_QUOTE + HOME_RING_MIN)).toEqual({
-      ring: HOME_RING_MIN,
-      quote: true,
-      scrolls: false,
-    });
+  it('flattens the wave first, down to its lowest', () => {
+    for (const wave of [100, HOME_WAVE_MIN]) {
+      expect(fit(WITH_QUOTE + wave)).toEqual({ wave, quote: true, scrolls: false });
+    }
   });
 
-  it('then hides the quote, and the ring takes the height it frees', () => {
-    expect(fit(WITH_QUOTE + HOME_RING_MIN - 1)).toEqual({
-      ring: HOME_RING_MIN - 1 + homeSpacing.middleGap + HEIGHTS.quote,
+  it('then hides the quote, and the wave takes the height it frees', () => {
+    expect(fit(WITH_QUOTE + HOME_WAVE_MIN - 1)).toEqual({
+      wave: HOME_WAVE_MIN - 1 + homeSpacing.middleGap + HEIGHTS.quote,
       quote: false,
       scrolls: false,
     });
   });
 
-  it('scrolls only when even the ring at its smallest does not fit', () => {
-    expect(fit(WITHOUT_QUOTE + HOME_RING_MIN - 1)).toEqual({
-      ring: HOME_RING_MIN,
+  it('scrolls only when even the lowest wave does not fit', () => {
+    expect(fit(WITHOUT_QUOTE + HOME_WAVE_MIN - 1)).toEqual({
+      wave: HOME_WAVE_MIN,
       quote: false,
       scrolls: true,
     });
@@ -75,18 +90,17 @@ describe('fitHome', () => {
 
   it('keeps the quote with large text and scrolls instead', () => {
     const large = largeTextScale + 0.1;
-    expect(fit(WITH_QUOTE + HOME_RING_MIN - 1, large)).toEqual({
-      ring: HOME_RING_MIN,
+    expect(fit(WITH_QUOTE + HOME_WAVE_MIN - 1, large)).toEqual({
+      wave: HOME_WAVE_MIN,
       quote: true,
       scrolls: true,
     });
-    expect(fit(WITH_QUOTE + 240, large)).toEqual({ ring: 240, quote: true, scrolls: false });
+    expect(fit(WITH_QUOTE + 100, large)).toEqual({ wave: 100, quote: true, scrolls: false });
   });
 
-  it('makes room for the low mood card and the support line', () => {
-    const withNotices = { ...HEIGHTS, notices: 60 };
-    expect(fit(WITH_QUOTE + sizes.streakRing, 1, withNotices)).toEqual({
-      ring: sizes.streakRing - 60,
+  it('makes room for the low mood card', () => {
+    expect(fit(WITH_QUOTE + sizes.wave, 1, { ...HEIGHTS, notices: 60 })).toEqual({
+      wave: sizes.wave - 60,
       quote: true,
       scrolls: false,
     });
@@ -94,49 +108,80 @@ describe('fitHome', () => {
 
   it('does not scroll on a 667 point tall phone, with or without an author', () => {
     for (const heights of [HEIGHTS, WITH_AUTHOR]) {
-      expect(fit(667 - IPHONE_SE_CHROME, 1, heights)).toMatchObject({
-        quote: false,
-        scrolls: false,
-      });
-      expect(fit(667 - ANDROID_CHROME, 1, heights)).toMatchObject({
-        quote: false,
-        scrolls: false,
-      });
+      for (const chrome of [IPHONE_SE_CHROME, ANDROID_CHROME]) {
+        expect(fit(667 - chrome, 1, onWindow(667, heights))).toMatchObject({
+          quote: false,
+          scrolls: false,
+        });
+      }
     }
   });
 
-  it('keeps a quote without an author from 731 points tall', () => {
-    expect(fit(731 - ANDROID_CHROME)).toMatchObject({ ring: HOME_RING_MIN, quote: true });
-    expect(fit(730 - ANDROID_CHROME)).toMatchObject({ quote: false, scrolls: false });
+  it('keeps the quote on a 731 point tall phone, and one with an author from 757', () => {
+    const at = (height: number, heights: HomeHeights) =>
+      fit(height - ANDROID_CHROME, 1, onWindow(height, heights));
+    expect(at(731, HEIGHTS)).toMatchObject({ quote: true, scrolls: false });
+    expect(at(731, WITH_AUTHOR)).toMatchObject({ quote: false, scrolls: false });
+    expect(at(757, WITH_AUTHOR)).toMatchObject({ quote: true, scrolls: false });
   });
 
-  it('keeps a quote with its author from 753 points tall, and hides both together', () => {
-    expect(fit(731 - ANDROID_CHROME, 1, WITH_AUTHOR)).toMatchObject({ quote: false });
-    expect(fit(753 - ANDROID_CHROME, 1, WITH_AUTHOR)).toMatchObject({
-      ring: HOME_RING_MIN,
-      quote: true,
-    });
-    expect(fit(752 - ANDROID_CHROME, 1, WITH_AUTHOR)).toMatchObject({
-      quote: false,
-      scrolls: false,
-    });
-  });
-
-  it('may scroll on a 640 point tall phone', () => {
-    expect(fit(640 - ANDROID_CHROME)).toEqual({
-      ring: HOME_RING_MIN,
-      quote: false,
-      scrolls: true,
-    });
-  });
-
-  it('never grows the ring past the size for the screen width', () => {
-    expect(fitHome({ available: 2000, fontScale: 1, ringMax: 240, heights: HEIGHTS }).ring).toBe(
-      240,
+  it('never makes the wave higher than it is for the screen width', () => {
+    expect(fitHome({ available: 2000, fontScale: 1, waveMax: 127, heights: HEIGHTS }).wave).toBe(
+      127,
     );
-    expect(
-      fitHome({ available: WITH_QUOTE + 170, fontScale: 1, ringMax: 170, heights: HEIGHTS }),
-    ).toEqual({ ring: 170, quote: true });
+  });
+});
+
+const PHONES = [
+  [390, 844],
+  [393, 852],
+  [360, 780],
+  [320, 711],
+] as const;
+
+describe.each(PHONES)('after a lapse, at %d by %d points', (width, height) => {
+  const fitWith = (heights: HomeHeights, lapsed: boolean, fontScale = 1) => {
+    const pinned = { urge: sizes.button, lapse: sizes.textButton, undo: lapsed ? 44 : 0 };
+    const available = availableBeforeLapse(height - 60 - 44 - 73, pinned, height);
+    const input = { fontScale, waveMax: homeWaveHeight(width), heights: onWindow(height, heights) };
+    return fitHome({ ...input, available });
+  };
+
+  it.each([
+    ['without an author', HEIGHTS],
+    ['with an author', WITH_AUTHOR],
+  ])('keeps the height and the lines of the wave, with a quote %s', (_, heights) => {
+    for (const fontScale of [1, largeTextScale + 0.1]) {
+      const before = fitWith(heights, false, fontScale);
+      const after = fitWith(heights, true, fontScale);
+      expect(after.wave).toBe(before.wave);
+      expect(waveLines(6, after.wave)).toBe(waveLines(6, before.wave));
+    }
+  });
+});
+
+describe('availableBeforeLapse', () => {
+  it('leaves out the undo line, wherever it shows', () => {
+    expect(availableBeforeLapse(600, DEFAULT_AFTER_LAPSE, 844)).toBe(
+      600 - pinnedBlockHeight(DEFAULT),
+    );
+    expect(availableBeforeLapse(600, LARGEST_AFTER_LAPSE, LARGEST_WINDOW)).toBe(
+      600 - pinnedBlockHeight(LARGEST),
+    );
+  });
+
+  it('counts only the urge button when the lapse link is not pinned either', () => {
+    const small = pinnedBlockHeight(LARGEST) / PINNED_MAX_SHARE - 1;
+    expect(availableBeforeLapse(600, LARGEST, small)).toBe(
+      600 - homeSpacing.actionsPadding - LARGEST.urge,
+    );
+  });
+});
+
+describe('homeWaveHeight', () => {
+  it('follows the width of the screen, up to a large phone', () => {
+    expect([320, 390, 430].map(homeWaveHeight)).toEqual([127, sizes.wave, 171]);
+    expect(homeWaveHeight(800)).toBe(homeWaveHeight(1200));
   });
 });
 
@@ -145,10 +190,9 @@ function points(pixels: number, dpi: number): number {
   return (pixels * 160) / dpi;
 }
 
-// Font scale 1.0 at 420 dpi: the check-in line, the urge button and the lapse link, then the undo
-// line after a lapse, from the bounds of each and of the scrolling view above them.
+// Font scale 1.0 at 420 dpi: the urge button and the lapse link, then the undo line after a lapse,
+// from the bounds of each.
 const DEFAULT: PinnedHeights = {
-  checkIn: points(1700 - 1584, 420),
   urge: points(1872 - 1720, 420),
   lapse: points(2019 - 1893, 420),
   undo: 0,
@@ -157,7 +201,6 @@ const DEFAULT_AFTER_LAPSE: PinnedHeights = { ...DEFAULT, undo: points(2156 - 204
 // Font scale 2.0 at 540 dpi, the largest display size: the urge button grows from 58 to 69 points,
 // and the undo line wraps onto two rows. The window is 2400 pixels tall.
 const LARGEST: PinnedHeights = {
-  checkIn: points(1596 - 1447, 540),
   urge: points(1855 - 1622, 540),
   lapse: points(2086 - 1882, 540),
   undo: 0,
@@ -166,10 +209,10 @@ const LARGEST_AFTER_LAPSE: PinnedHeights = { ...LARGEST, undo: points(2086 - 179
 const LARGEST_WINDOW = points(2400, 540);
 
 describe('pinnedBlockHeight', () => {
-  it('matches the block laid out on the emulator, from the scrolling view to its last line', () => {
-    expect(pinnedBlockHeight(DEFAULT)).toBeCloseTo(points(2156 - 1689, 420), 0);
-    expect(pinnedBlockHeight(DEFAULT_AFTER_LAPSE)).toBeCloseTo(points(2156 - 1552, 420), 0);
-    expect(pinnedBlockHeight(LARGEST_AFTER_LAPSE)).toBeCloseTo(points(2086 - 1087, 540), 0);
+  it('adds the padding above the block and the gap between its parts', () => {
+    expect(pinnedBlockHeight({ urge: 56, lapse: 48, undo: 0 })).toBe(
+      homeSpacing.actionsPadding + 56 + homeSpacing.actionsGap + 48,
+    );
   });
 
   it('adds the undo line with its gap only while it shows', () => {
@@ -180,9 +223,8 @@ describe('pinnedBlockHeight', () => {
 });
 
 describe('pinsAllActions', () => {
-  it('pins the whole block at the default size from about 508 points tall', () => {
-    expect(pinsAllActions(DEFAULT, 509)).toBe(true);
-    expect(pinsAllActions(DEFAULT, 508)).toBe(false);
+  it('pins the whole block at the default size, even on a small phone', () => {
+    expect(pinsAllActions(DEFAULT, 568)).toBe(true);
     expect(pinsAllActions(DEFAULT, 667)).toBe(true);
   });
 

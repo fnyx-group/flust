@@ -4,16 +4,21 @@ import type { Icon } from '@/ui/icons';
 import { pressedOpacity, radii, sizes, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
-type TagProps = { icon: Icon; label: string };
+type TagProps = {
+  icon: Icon;
+  label: string;
+  // On the violet surface, for something that is on.
+  accent?: boolean;
+};
 
 const HEIGHT = 36;
 
 // A short state at the top of a screen, such as the time left.
-export function Tag({ icon: TagIcon, label }: TagProps) {
+export function Tag({ icon: TagIcon, label, accent = false }: TagProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.tag}>
+    <View style={[styles.tag, accent && styles.accent]}>
       <TagIcon color={colors.text} size={sizes.iconSmall} />
       <Text style={styles.label}>{label}</Text>
     </View>
@@ -62,6 +67,9 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: 5,
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
+  },
+  accent: {
+    backgroundColor: colors.accentSurface,
   },
   pressed: {
     opacity: pressedOpacity,

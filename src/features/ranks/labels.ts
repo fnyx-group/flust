@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import type { Rank, RankCell, RankStanding } from '@/domain/ranks';
 import { MS_PER_DAY } from '@/domain/time';
 import { cleanDayCount, type WeekDay } from '@/domain/week';
-import { nextTarget, rankLineText } from '@/features/home/labels';
+import { nextTarget, firstRankText } from '@/features/home/labels';
 import type { UnlockScreenData } from '@/features/ranks/unlock-params';
 import { rankName, rankTitle } from '@/features/shared/rank-labels';
 
@@ -46,14 +46,14 @@ export type CurrentRankText = {
   readonly spokenLabel: string;
 };
 
-// Before day one the card says what the home rank line says: the first rank, locked, and the time
+// Before day one the card says what the rank row of home says: the first rank, locked, and the time
 // left to it.
 export function currentRankText(t: TFunction, standing: RankStanding): CurrentRankText {
   const rank = standing.status === 'pending' ? standing.first : standing.current;
   const circle = circleName(t, rank.circle);
   const spokenRankCircle = spokenCircle(t, rank.circle);
   if (standing.status === 'pending') {
-    const line = rankLineText(t, standing);
+    const line = firstRankText(t, standing);
     return {
       rank,
       unlocked: false,

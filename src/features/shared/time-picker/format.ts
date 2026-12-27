@@ -1,4 +1,5 @@
 import type { LocalDateTime, Weekday } from '@/domain/local-time';
+import { MS_PER_DAY } from '@/domain/time';
 import { formatClockTime } from '@/features/shared/clock-time';
 
 type LocalDate = Pick<LocalDateTime, 'year' | 'month' | 'day'>;
@@ -19,6 +20,16 @@ export function formatFullDate(language: string, { year, month, day }: LocalDate
     { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
     Date.UTC(year, month - 1, day),
   );
+}
+
+// "Vendredi 18 décembre", from a local day number. With a capital, since it stands alone.
+export function formatDay(language: string, day: number): string {
+  const date = format(
+    language,
+    { weekday: 'long', day: 'numeric', month: 'long' },
+    day * MS_PER_DAY,
+  );
+  return date.charAt(0).toLocaleUpperCase(language) + date.slice(1);
 }
 
 // "mardi 17 novembre 2026, 21 h 14": the date, a comma, then the time.

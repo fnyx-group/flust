@@ -1,7 +1,7 @@
 import type { BottomTabBarButtonProps } from 'expo-router/js-tabs';
 import { Pressable, View } from 'react-native';
 
-import { radii, spacing } from '@/ui/theme';
+import { radii, sizes, spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 // Replaces the default Android ripple, which is borderless and spreads over the neighboring tabs,
@@ -35,6 +35,7 @@ export function TabBarButton({
       {({ pressed }) => (
         <>
           <View style={[styles.highlight, pressed && styles.pressed]} />
+          {ariaSelected === true && <View style={styles.line} />}
           {children}
         </>
       )}
@@ -51,6 +52,18 @@ const useStyles = makeStyles(({ colors }) => ({
     right: spacing.xs,
     pointerEvents: 'none',
     borderRadius: radii.tabHighlight,
+  },
+  // Under the top border of the bar, over the active tab.
+  line: {
+    position: 'absolute',
+    top: 0,
+    alignSelf: 'center',
+    width: sizes.tabLineWidth,
+    height: sizes.tabLineHeight,
+    borderBottomLeftRadius: sizes.tabLineHeight,
+    borderBottomRightRadius: sizes.tabLineHeight,
+    pointerEvents: 'none',
+    backgroundColor: colors.accent,
   },
   pressed: {
     backgroundColor: colors.separator,

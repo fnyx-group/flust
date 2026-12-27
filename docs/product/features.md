@@ -18,11 +18,12 @@ The onboarding runs once, on first launch. Its steps are:
 
 The home screen shows:
 
-- the name of the current circle,
-- the current streak, in a ring that fills toward the next rank, which opens the ranks,
-- a rank line with the current rank and the time or days left to the next one, which also opens the ranks,
+- whether the content filter protects, when flust knows it,
+- the date and the current streak, which opens the ranks, over a wave that gets denser with the first ranks and that a lapse never changes,
 - a daily quote, on one or two lines,
-- the check-in line, then the emergency button that opens the emergency screen and the lapse link, always on screen.
+- the current rank, its circle and the total of clean days out of those of the next rank, or the time left to the first one, which also opens the ranks,
+- the check-in,
+- the emergency button that opens the emergency screen, always on screen, then the lapse link.
 
 The week strip of the last 7 days is on the ranks tab.
 

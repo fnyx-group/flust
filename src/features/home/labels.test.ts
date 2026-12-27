@@ -1,20 +1,10 @@
 import { QUOTES } from '@/domain/quotes';
 import { rankStanding } from '@/domain/ranks';
-import { counterSize, type StreakDisplay } from '@/domain/streak';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
-import { counterParts, rankLineText, spokenCounter, spokenQuote } from '@/features/home/labels';
-import { HOME_RING_MIN } from '@/features/home/home-fit';
+import { counterParts, homeRankText, spokenCounter, spokenQuote } from '@/features/home/labels';
 import { createI18n } from '@/lib/i18n';
 import { HEADER_MARK } from '@/ui/brand/brand-header';
-import {
-  counterFontSize,
-  sizes,
-  spacing,
-  streakNumberType,
-  streakRingSize,
-  streakUnitType,
-  typography,
-} from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
 import { journeyOf } from '@test/arbitraries';
 import { fontOf } from '@test/font-file';
 
@@ -27,9 +17,8 @@ const NBSP = ' ';
 const start = Date.UTC(2026, 0, 1, 8);
 const journey = journeyOf(start);
 const firstDay = rankStanding(journey, [], start + 7 * MS_PER_HOUR + 40 * MS_PER_MINUTE + 30_000);
-const sorcerer = rankStanding(journey, [], start + 47.5 * MS_PER_DAY);
-const almostWhiteMage = rankStanding(journey, [], start + 59.5 * MS_PER_DAY);
-const freeSoul = rankStanding(journey, [], start + 400 * MS_PER_DAY);
+const shore = rankStanding(journey, [], start + 47.5 * MS_PER_DAY);
+const ocean = rankStanding(journey, [], start + 400 * MS_PER_DAY);
 
 describe('spokenCounter', () => {
   it('names the counter before its value', () => {
@@ -41,16 +30,16 @@ describe('spokenCounter', () => {
 });
 
 describe('counterParts', () => {
-  it('shows days as a number over its unit', () => {
+  it('shows days with their unit, and that no lapse cuts them', () => {
     expect(counterParts(french, { unit: 'days', days: 1 })).toEqual({
       number: '1',
       unit: 'jour',
-      rest: null,
+      under: 'sans interruption',
     });
     expect(counterParts(english, { unit: 'days', days: 12 })).toEqual({
       number: '12',
       unit: 'days',
-      rest: null,
+      under: 'without a break',
     });
   });
 
@@ -58,108 +47,25 @@ describe('counterParts', () => {
     expect(counterParts(french, { unit: 'hours', hours: 7, minutes: 40 })).toEqual({
       number: '7',
       unit: 'heures',
-      rest: `et 40${NBSP}min`,
+      under: `et 40${NBSP}min`,
     });
     expect(counterParts(english, { unit: 'hours', hours: 1, minutes: 5 })).toEqual({
       number: '1',
       unit: 'hour',
-      rest: 'and 5 min',
+      under: 'and 5 min',
     });
   });
 
-  it('leaves out the minutes line on the hour', () => {
-    expect(counterParts(english, { unit: 'hours', hours: 3, minutes: 0 }).rest).toBeNull();
-  });
-});
-
-const numberFont = fontOf(typography.streakNumber.fontFamily);
-
-// The width of a number as it is drawn: tabular figures, and the letter spacing after each one,
-// which counts as part of the text on both platforms.
-function numberWidth(number: string, ring: number, display: StreakDisplay): number {
-  const { fontSize, letterSpacing } = streakNumberType(ring, counterSize(display));
-  return numberFont.width(number, { tabular: true }) * fontSize + number.length * letterSpacing;
-}
-
-// The widest number of each size: tabular digits all have the same width.
-const WIDEST: StreakDisplay[] = [
-  { unit: 'days', days: 99 },
-  { unit: 'hours', hours: 23, minutes: 59 },
-  { unit: 'days', days: 999 },
-  { unit: 'days', days: 9999 },
-];
-
-// The smallest ring the home screen uses, one between, and the boards' size.
-const RING_SIZES = [HOME_RING_MIN, 240, sizes.streakRing];
-
-describe('streak counter width', () => {
-  it.each(RING_SIZES.flatMap((ring) => WIDEST.map((display) => [ring, display] as const)))(
-    'fits in a %d point ring %o',
-    (ring, display) => {
-      const { number } = counterParts(english, display);
-      // Inside the ring, less its stroke and some air on each side.
-      const inside = ring - 2 * sizes.streakRingStroke - 2 * spacing.l;
-      expect(numberWidth(number, ring, display)).toBeLessThanOrEqual(inside);
-    },
-  );
-
-  // The number sits above the middle, where the ring is narrower: its top corners are the closest.
-  it.each(RING_SIZES.flatMap((ring) => WIDEST.map((display) => [ring, display] as const)))(
-    'keeps the corners of its figures off a %d point ring %o',
-    (ring, display) => {
-      const { number, rest } = counterParts(english, display);
-      const fontSize = counterFontSize(ring, counterSize(display));
-      const under =
-        streakUnitType(ring).lineHeight + (rest === null ? 0 : typography.streakRest.lineHeight);
-      const figureTop = under / 2 + (fontSize * (numberFont.ink('9')?.top ?? 1)) / 2;
-      const corner = Math.hypot(figureTop, numberWidth(number, ring, display) / 2);
-      expect(corner).toBeLessThanOrEqual(ring / 2 - sizes.streakRingStroke - spacing.xs);
-    },
-  );
-
-  it.each([
-    ['fr', french],
-    ['en', english],
-  ] as const)('fits the unit and the minutes under the number in %s', (_, t) => {
-    const { unit, rest } = counterParts(t, { unit: 'hours', hours: 23, minutes: 59 });
-    const ring = HOME_RING_MIN;
-    const height =
-      counterFontSize(ring, 'large') +
-      streakUnitType(ring).lineHeight +
-      typography.streakRest.lineHeight;
-    // Half the width of the ring at the bottom of a line, less its stroke.
-    const halfWidth = (bottom: number) =>
-      Math.sqrt((ring / 2 - sizes.streakRingStroke) ** 2 - (bottom - height / 2) ** 2);
-    const unitWidth =
-      fontOf(typography.streakUnit.fontFamily).width(unit) * streakUnitType(ring).fontSize;
-    const restWidth =
-      fontOf(typography.streakRest.fontFamily).width(rest ?? '') * typography.streakRest.fontSize;
-
-    expect(unitWidth / 2).toBeLessThan(halfWidth(height - typography.streakRest.lineHeight));
-    // The figures and letters of the last line end above its bottom.
-    expect(restWidth / 2).toBeLessThan(halfWidth(height - typography.streakRest.lineHeight / 4));
+  it('never says without a break in the first minute', () => {
+    const none = { unit: 'hours', hours: 0, minutes: 0 } as const;
+    expect(counterParts(french, none).under).toBe(`et 0${NBSP}min`);
+    expect(counterParts(english, none).under).toBe('and 0 min');
   });
 
-  // The number, its unit and the minutes are stacked in the middle of the ring.
-  it.each(RING_SIZES.flatMap((ring) => WIDEST.map((display) => [ring, display] as const)))(
-    'stacks its lines inside a %d point ring %o',
-    (ring, display) => {
-      const { rest } = counterParts(english, display);
-      const height =
-        counterFontSize(ring, counterSize(display)) +
-        streakUnitType(ring).lineHeight +
-        (rest === null ? 0 : typography.streakRest.lineHeight);
-      expect(height).toBeLessThanOrEqual(ring - 2 * sizes.streakRingStroke - 2 * spacing.xs);
-    },
-  );
-
-  it('keeps the boards size and the counter sizes from 390 points wide', () => {
-    expect(streakRingSize(390)).toBe(sizes.streakRing);
-    expect(streakRingSize(430)).toBe(sizes.streakRing);
-    expect(streakRingSize(320)).toBeLessThan(sizes.streakRing);
-    expect(counterFontSize(sizes.streakRing, 'large')).toBe(121);
-    expect(counterFontSize(sizes.streakRing, 'medium')).toBe(112);
-    expect(counterFontSize(sizes.streakRing, 'small')).toBe(86);
+  it('leaves out the minutes on the hour', () => {
+    expect(counterParts(english, { unit: 'hours', hours: 3, minutes: 0 }).under).toBe(
+      'without a break',
+    );
   });
 });
 
@@ -173,70 +79,81 @@ describe('home header width', () => {
   const brand = HEADER_MARK + spacing.s + nameWidth;
   const room = NARROW_SCREEN - 2 * spacing.screen - brand - spacing.m;
   const textWidth = (text: string) =>
-    fontOf(typography.row.fontFamily).width(text) * typography.row.fontSize;
+    fontOf(typography.tag.fontFamily).width(text) * typography.tag.fontSize;
 
   it.each([
     ['fr', french],
     ['en', english],
-  ] as const)('holds the brand and each text beside it on one row in %s', (_, t) => {
-    const names = [
-      t('home.firstDay'),
-      ...([1, 2, 3, 4, 5] as const).map((circle) => t(`ranks.circleNames.${circle}`)),
-    ];
-    const chips = [t('home.filterInactive'), t('home.filterUnconfirmed')];
+  ] as const)('holds the brand and the filter chip on one row in %s', (_, t) => {
+    const chips = [t('home.filterOn'), t('home.filterInactive'), t('home.filterUnconfirmed')];
     // The shield of the chip, its gap and its padding.
-    const chipExtra = 18 + spacing.s + 2 * spacing.m;
+    const chipExtra = sizes.iconSmall + 6 + 2 * 14;
 
-    for (const name of names) expect(textWidth(name)).toBeLessThanOrEqual(room);
     for (const chip of chips) expect(textWidth(chip) + chipExtra).toBeLessThanOrEqual(room);
   });
 });
 
-describe('rankLineText', () => {
+describe('homeRankText', () => {
   it('shows the first rank locked, with the time left to it, before day one', () => {
-    expect(rankLineText(french, firstDay)).toMatchObject({
+    expect(homeRankText(french, firstDay)).toMatchObject({
       rank: { id: 'novice' },
       unlocked: false,
       name: 'Premier rang',
+      circle: 'Premier jour',
       detail: `Source dans 16${NBSP}h${NBSP}20`,
       spokenLabel: 'Premier rang, Source dans 16 heures 20 minutes',
     });
-    expect(rankLineText(english, firstDay).detail).toBe(`Source in 16${NBSP}h${NBSP}20`);
+    expect(homeRankText(english, firstDay).detail).toBe(`Source in 16${NBSP}h${NBSP}20`);
   });
 
-  it('shows the current rank and the days left to the next one', () => {
-    expect(rankLineText(french, sorcerer)).toMatchObject({
+  it('shows the current rank, its circle and the total toward the next one', () => {
+    expect(homeRankText(french, shore)).toMatchObject({
       rank: { id: 'sorcerer' },
       unlocked: true,
       name: 'Rivage',
-      detail: 'Écume dans 13 jours',
-      spokenLabel: 'Rivage, Écume dans 13 jours',
+      circle: 'Cercle du Passage',
+      detail: '47 jours cumulés sur 60, puis Écume',
+      spokenLabel: 'Rivage, Cercle du Passage, 47 jours cumulés sur 60, puis Écume',
     });
-    expect(rankLineText(french, almostWhiteMage).detail).toBe('Écume dans 1 jour');
-    expect(rankLineText(english, sorcerer)).toMatchObject({
+    expect(homeRankText(english, shore)).toMatchObject({
       name: 'Shore',
-      detail: 'Foam in 13 days',
+      detail: '47 of 60 clean days, then Foam',
+    });
+  });
+
+  it('counts a single day in the singular', () => {
+    const source = rankStanding(journey, [], start + 1.5 * MS_PER_DAY);
+    expect(homeRankText(french, source).detail).toBe('1 jour cumulé sur 3, puis Ruisseau');
+  });
+
+  // The rank is kept, and the total is the real one.
+  it('says the total after a lapse, even under the threshold of the rank', () => {
+    const lapsed = journeyOf(start, [start + 45.9 * MS_PER_DAY, start + 46.8 * MS_PER_DAY]);
+    const standing = rankStanding(lapsed, ['sorcerer'], start + 47 * MS_PER_DAY);
+    expect(homeRankText(french, standing)).toMatchObject({
+      name: 'Rivage',
+      detail: '45 jours cumulés sur 60, puis Écume',
     });
   });
 
   it('counts toward the next yearly seal at Ocean', () => {
-    expect(rankLineText(french, freeSoul)).toMatchObject({
+    expect(homeRankText(french, ocean)).toMatchObject({
       name: 'Océan',
       sealed: false,
-      detail: 'An II dans 330 jours',
-      spokenLabel: 'Océan, An 2 dans 330 jours',
+      detail: '400 jours cumulés sur 730, puis An II',
+      spokenLabel: "Océan, Cercle de l'Infini, 400 jours cumulés sur 730, puis An 2",
     });
   });
 
   it('names the yearly seal in Roman numerals, spoken as a number', () => {
     const sealed = rankStanding(journey, [], start + 1094.5 * MS_PER_DAY);
-    expect(rankLineText(french, sealed)).toMatchObject({
+    expect(homeRankText(french, sealed)).toMatchObject({
       name: 'Océan, an II',
       sealed: true,
-      detail: 'An III dans 1 jour',
-      spokenLabel: 'Océan, an 2, An 3 dans 1 jour',
+      detail: '1094 jours cumulés sur 1095, puis An III',
+      spokenLabel: "Océan, an 2, Cercle de l'Infini, 1094 jours cumulés sur 1095, puis An 3",
     });
-    expect(rankLineText(english, sealed).name).toBe('Ocean, year II');
+    expect(homeRankText(english, sealed).name).toBe('Ocean, year II');
   });
 });
 

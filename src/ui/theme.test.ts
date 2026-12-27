@@ -118,6 +118,7 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['accent', 'surface'],
     ['accent', 'accentSurface'],
     ['accentText', 'background'],
+    ['wave', 'background'],
     ['breath', 'background'],
     ['calm', 'background'],
     ['calm', 'surface'],

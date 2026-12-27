@@ -18,7 +18,8 @@
       "hourUnit_one": "heure",
       "hourUnit_other": "heures",
       "minutesRest_one": "et {{count}} min",
-      "minutesRest_other": "et {{count}} min"
+      "minutesRest_other": "et {{count}} min",
+      "noBreak": "sans interruption"
     },
     "rank": {
       "first": "Premier rang",
@@ -26,6 +27,8 @@
       "shortTime": "{{hours}} h {{minutes}}",
       "nextIn_one": "{{name}} dans {{count}} jour",
       "nextIn_other": "{{name}} dans {{count}} jours",
+      "progress_one": "{{count}} jour cumulé sur {{threshold}}, puis {{name}}",
+      "progress_other": "{{count}} jours cumulés sur {{threshold}}, puis {{name}}",
       "spoken": "{{name}}, {{detail}}",
       "hint": "Ouvre les rangs"
     },
@@ -53,9 +56,10 @@
       "help": "Numéros d'aide"
     },
     "firstDay": "Premier jour",
+    "filterOn": "Filtre actif",
     "filterInactive": "Filtre inactif",
     "filterUnconfirmed": "Filtre à vérifier",
-    "filterInactiveHint": "Ouvre le filtre"
+    "filterHint": "Ouvre le filtre"
   },
   "emergency": {
     "close": "Fermer",
