@@ -196,9 +196,29 @@ The emblems of the ranks and the breathing flower are the same drawing, petals m
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
 
-The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It slides and swells slowly for 35 seconds each time home comes into view, then rests. With Reduce Motion on, it is still.
+The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) slowly for 35 seconds each time home comes into view, then rests.
 
 The help screen has the same wave, with 24 lines, always still.
+
+## Motion
+
+Three drawings move: the breathing flower, the wave of home, and the flower of a new rank or seal. The welcome screen is the only other place for one. The emblems of home, "Parcours" and the collection, and the waves of the help screen and of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+
+| Name              | Value                              | For                                         |
+| ----------------- | ---------------------------------- | ------------------------------------------- |
+| `durations.fade`  | 400 ms                             | A text that appears                         |
+| `durations.open`  | 1,200 ms                           | A drawing that opens once                   |
+| `durations.swell` | 14 s                               | One turn of a movement that repeats         |
+| `curves.out`      | Cubic ease-out                     | What arrives. It never goes past its end    |
+| `curves.inOut`    | Sine ease in and out               | What goes and comes back, such as breathing |
+| `cruise`          | Constant speed between two `inOut` | A long movement, from rest to rest          |
+
+- Nothing bounces, flashes or shakes, and no sound or vibration goes with a movement.
+- A movement that repeats goes around, it does not swing: its position, its size and its angle follow a circle, so that one of them always moves and nothing stops at a turn.
+- What the person came to do never waits for a movement: buttons show and work from the first frame, and screen readers get every text at once.
+- With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background. A movement that is over draws nothing.
+
+The wave of home slides by 12 points on each side, leans by 0.8 degree, and gets lower by a tenth and by 3 points, in two turns: it takes 7 seconds to reach its speed and 7 seconds to leave it. If home is left in the middle, the wave stays where it was, and leaves from there at the return.
 
 ## Icons
 
@@ -355,13 +375,13 @@ Screen readers read each day as one label, "12 novembre, jour propre", "13 novem
 
 A full screen, without the tab bar. A round close button at the top left and the two buttons at the bottom stay in place, and what is between them scrolls when it is higher than the free space. Centered there, from top to bottom: "Nouveau rang" (marker, in the color of the circle), the emblem, 302 points wide at most and 36 % of the height of the window, or 20 % above a text scale of 1.3, the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Ruisseau, Rivière". At the bottom, the "Continuer" button, filled with the color of the circle, with an arrow, and the "Voir mes rangs" text button, which opens the collection.
 
-The screen reveals itself in about 900 milliseconds: the emblem fades in while growing from 85 to 100 percent, then the text rises 8 points into place. With reduce motion on, everything shows at once. Screen readers announce "Nouveau rang, Écume, cercle 3, Mouvement" when the screen opens.
+The flower opens once, from its center, as soon as the screen has slid in: its petals lie on one another, then unfold in 1.2 seconds, the outer ones last, and come to rest. "Nouveau rang", the name and the lines follow with a light fade, 80 milliseconds apart. The buttons are there from the first frame. It plays once for each opening of the screen: leaving flust, the lock or another screen over it leaves the flower open. With reduce motion on, everything shows at once ([Motion](#motion)). Screen readers announce "Nouveau rang, Écume, cercle 3, Mouvement" when the screen opens.
 
 ### Yearly seal
 
 The seal mark is a small round seal, 16 points beside a name, and 11 % of the width of a large emblem, at its center: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is drawn for flust and hidden from screen readers, since the name already says the year.
 
-When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (marker), the Ocean emblem with the seal mark in the free space at its center, "Océan, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The buttons and the reveal are the same.
+When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (marker), the Ocean emblem with the seal mark in the free space at its center, "Océan, _an II_" (50/500), then "730 jours propres. Une année de plus." (16/400, line height 24, secondary text). The buttons and the opening are the same, and the seal mark appears with the marker.
 
 This screen is violet in both themes, with dark icons in the system bars: the violet of the mark, `#A38BFF`, behind texts in `#0C0914` and `#302449`, an emblem in `#36246B` and a black button. It only shows for a seal alone.
 

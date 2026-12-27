@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Animated, Easing, useWindowDimensions, View } from 'react-native';
+import { Animated, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Journey } from '@/domain/journey';
 import { rankProgress, type RankId } from '@/domain/ranks';
 import { totalCleanDays } from '@/domain/streak';
 import { useClock } from '@/features/clock/clock-context';
-import { useMotion } from '@/features/shared/use-motion';
+import { useSwell } from '@/features/shared/use-swell';
+import { inDegrees, turning } from '@/ui/motion';
 import { boardWidth, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { WAVE_MARGIN, WAVE_WIDTH, waveLines, wavePath } from '@/ui/wave';
@@ -16,13 +16,17 @@ const DRAWN_WIDTH = WAVE_MARGIN.left + WAVE_WIDTH + WAVE_MARGIN.right;
 // 0.92 points on a screen as wide as the boards.
 const LINE_WIDTH = 9.2;
 
-// The swell goes from one side to the other in 7 seconds, twice each way, then rests.
-const HALF_SWING_MS = 7_000;
-const SWINGS = [1, -1, 1, -1, 0];
-
-// How far it slides on each side, in points on a screen as wide as the boards: less than what the
-// lines have past the edges.
+// The swell slides, leans and sinks by a little, in points on a screen as wide as the boards. The
+// slide and the lean are largest when the wave is halfway down, so that one of them always moves and
+// nothing stops at a turn. The slide is less than what the lines have past the edges.
 const SLIDE = 12;
+const LEAN = 0.8;
+const SINK = 3;
+const FLATTEN = 0.1;
+// From 0 at rest to 1, and back.
+const low = (angle: number) => (1 - Math.cos(angle)) / 2;
+const LEANING = inDegrees(turning((angle) => LEAN * Math.sin(angle)));
+const FLATTENING = turning((angle) => 1 - FLATTEN * low(angle));
 
 type HomeWaveProps = { journey: Journey; unlockedRanks: readonly RankId[]; height: number };
 
@@ -38,7 +42,7 @@ export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
   const lines = waveLines(ranks, height);
   const swell = useSwell();
   const unit = width / WAVE_WIDTH;
-  const slide = SLIDE * (width / boardWidth);
+  const board = width / boardWidth;
   const drawnHeight = Math.round(height / unit);
   return (
     <View
@@ -51,8 +55,12 @@ export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
           width: DRAWN_WIDTH * unit,
           marginLeft: -WAVE_MARGIN.left * unit,
           transform: [
-            { translateX: swell.interpolate({ inputRange: SIDES, outputRange: [-slide, slide] }) },
-            { scaleY: swell.interpolate({ inputRange: SIDES, outputRange: [0.9, 1] }) },
+            {
+              translateX: swell.interpolate(turning((angle) => SLIDE * board * Math.sin(angle))),
+            },
+            { translateY: swell.interpolate(turning((angle) => SINK * board * low(angle))) },
+            { rotate: swell.interpolate(LEANING) },
+            { scaleY: swell.interpolate(FLATTENING) },
           ],
         }}
       >
@@ -72,32 +80,6 @@ export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
       </Animated.View>
     </View>
   );
-}
-
-const SIDES = [-1, 1];
-
-// From -1 to 1, and 0 at rest. The native driver moves a drawing that is already an image. It stops
-// by itself after half a minute, for the battery, and starts again when home comes back in view.
-function useSwell(): Animated.Value {
-  const motion = useMotion();
-  const [swell] = useState(() => new Animated.Value(0));
-  useEffect(() => {
-    if (motion === 'still') swell.setValue(0);
-    if (motion !== 'moving') return;
-    const swings = Animated.sequence(
-      SWINGS.map((toValue) =>
-        Animated.timing(swell, {
-          toValue,
-          duration: HALF_SWING_MS,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
-        }),
-      ),
-    );
-    swings.start();
-    return () => swings.stop();
-  }, [motion, swell]);
-  return swell;
 }
 
 const useStyles = makeStyles(() => ({

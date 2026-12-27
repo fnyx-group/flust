@@ -5,17 +5,19 @@ import { nativeClockDeps } from '@/features/clock/native-clock';
 import { useLock } from '@/features/lock/lock-context';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 
-// 'still' with Reduce Motion on, or until the setting is read: a drawing shows its fixed picture.
+// 'unknown' until the Reduce Motion setting is read, which takes a moment: nothing moves yet.
+// 'still' with Reduce Motion on: a drawing shows its fixed picture.
 // 'paused' while nobody sees the screen: under another one, under the lock, or in the background.
-export type Motion = 'moving' | 'paused' | 'still';
+export type Motion = 'unknown' | 'moving' | 'paused' | 'still';
 
-// Whether a drawing that moves for as long as its screen is open may move now.
+// Whether a drawing may move now.
 export function useMotion(): Motion {
   const reduceMotion = useReduceMotion();
   const focused = useIsFocused();
   const { locked } = useLock();
   const away = useAway();
-  if (reduceMotion !== false) return 'still';
+  if (reduceMotion === null) return 'unknown';
+  if (reduceMotion) return 'still';
   return focused && !locked && !away ? 'moving' : 'paused';
 }
 

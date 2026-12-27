@@ -1,12 +1,13 @@
 import { Redirect, useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { AccessibilityInfo, Animated, Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { FixedThemeScreen } from '@/features/appearance/fixed-theme-screen';
 import { unlockText } from '@/features/ranks/labels';
 import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock-params';
-import { revealTextStyle, UnlockReveal, useRevealProgress } from '@/features/ranks/unlock-reveal';
+import { Appearing, UnlockReveal, useOpening } from '@/features/ranks/unlock-reveal';
+import { plainText } from '@/ui/accent';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon, NextIcon } from '@/ui/icons';
@@ -42,7 +43,7 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
   const rank = data.kind === 'rank' ? data.unlock.highest : data.rank;
   const seal = data.kind === 'seal';
   const color = circleColors[rank.circle];
-  const progress = useRevealProgress();
+  const opening = useOpening();
 
   // Queued so that iOS does not drop it while VoiceOver reads the screen change.
   useEffect(() => {
@@ -65,17 +66,25 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.middle}>
-          <Animated.View style={revealTextStyle(progress)}>
+          <Appearing opening={opening} text="marker" label={text.label}>
             <Marker color={seal ? colors.text : color}>{text.label}</Marker>
-          </Animated.View>
-          <UnlockReveal rank={rank} seal={seal} progress={progress} />
-          <Animated.View style={[styles.texts, revealTextStyle(progress)]}>
-            <Title type="unlockRankName" centered>
-              {text.name}
-            </Title>
-            <Text style={styles.line}>{text.line}</Text>
-            {text.others !== null && <Text style={styles.others}>{text.others}</Text>}
-          </Animated.View>
+          </Appearing>
+          <UnlockReveal rank={rank} seal={seal} opening={opening} />
+          <View style={styles.texts}>
+            <Appearing opening={opening} text="name" label={plainText(text.name)} header>
+              <Title type="unlockRankName" centered>
+                {text.name}
+              </Title>
+            </Appearing>
+            <Appearing opening={opening} text="line" label={text.line}>
+              <Text style={styles.line}>{text.line}</Text>
+            </Appearing>
+            {text.others !== null && (
+              <Appearing opening={opening} text="line" label={text.others}>
+                <Text style={styles.others}>{text.others}</Text>
+              </Appearing>
+            )}
+          </View>
         </View>
       </ScrollView>
       <View style={styles.actions}>

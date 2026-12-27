@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { Animated } from 'react-native';
+import { Animated, StyleSheet, type ViewStyle } from 'react-native';
 
 import { ClockContext } from '@/features/clock/clock-context';
 import { createTickClock, type TickClock } from '@/features/clock/minute-clock';
@@ -25,6 +25,21 @@ const flower = () => (
 const stop = jest.fn();
 let timing: jest.SpyInstance;
 const lastMove = () => timing.mock.lastCall?.[1] as Animated.TimingAnimationConfig;
+
+function drawn() {
+  const [area] = screen.container.queryAll(
+    (node) => StyleSheet.flatten<ViewStyle>(node.props.style)?.transform !== undefined,
+  );
+  return StyleSheet.flatten<ViewStyle>(area?.props.style) ?? {};
+}
+// The value reaches the views once the effects have run.
+async function become(motion: Motion, rerender: (element: React.ReactElement) => unknown) {
+  mockMotion = motion;
+  await rerender(flower());
+  await act(async () => undefined);
+}
+const CLOSED = [{ scale: 0.79 }, { rotate: '-9deg' }];
+const OPEN = [{ scale: 1 }, { rotate: '0deg' }];
 
 beforeEach(() => {
   jest.useFakeTimers({ now: 0 });
@@ -88,4 +103,72 @@ it('never moves with reduce motion on, while the text goes on', async () => {
   expect(screen.getByLabelText('emergency.breathing.guide')).toHaveAccessibilityValue({
     text: 'emergency.breathing.exhale',
   });
+});
+
+it('is as open as the time says when it is back in view', async () => {
+  const { rerender } = await render(flower());
+  await become('paused', rerender);
+  expect(drawn().transform).toEqual(CLOSED);
+  await reach(5_000);
+  await become('moving', rerender);
+  expect(drawn().transform).toEqual(OPEN);
+
+  await become('paused', rerender);
+  // Halfway through the exhale.
+  await reach(11_000);
+  await become('moving', rerender);
+  const [first] = drawn().transform as [{ scale: number }];
+  expect(first.scale).toBeCloseTo((0.79 + 1) / 2);
+});
+
+it('stays open with reduce motion on, from the start or once it is turned on', async () => {
+  mockMotion = 'still';
+  const { rerender, unmount } = await render(flower());
+  await become('still', rerender);
+  expect(drawn().transform).toEqual(OPEN);
+  await unmount();
+
+  mockMotion = 'moving';
+  const later = await render(flower());
+  await reach(9_000);
+  await become('still', later.rerender);
+  expect(drawn().transform).toEqual(OPEN);
+});
+
+it('closes along the curve it opened with, slow at both ends', async () => {
+  await render(flower());
+  const inhale = lastMove().easing as (time: number) => number;
+  await reach(8_000);
+  const exhale = lastMove().easing as (time: number) => number;
+  for (const time of [0, 0.1, 0.3, 0.5, 0.8, 1]) {
+    expect(exhale(time)).toBeCloseTo(inhale(time));
+  }
+  expect(exhale(0.1)).toBeLessThan(0.05);
+  expect(exhale(0.9)).toBeGreaterThan(0.95);
+});
+
+it('goes on along the same curve after a return, as if it had never stopped', async () => {
+  const { rerender } = await render(flower());
+  const whole = lastMove().easing as (time: number) => number;
+  mockMotion = 'paused';
+  await rerender(flower());
+  await reach(1_000);
+  mockMotion = 'moving';
+  await rerender(flower());
+  const rest = lastMove().easing as (time: number) => number;
+  // Three seconds are left of the four.
+  for (const time of [0, 0.3, 0.6, 1]) {
+    const open = whole(0.25) + (1 - whole(0.25)) * rest(time);
+    expect(open).toBeCloseTo(whole(0.25 + 0.75 * time));
+  }
+});
+
+it('shows no flower until it knows whether it may move, then starts closed', async () => {
+  mockMotion = 'unknown';
+  const { rerender } = await render(flower());
+  expect(drawn().opacity).toBe(0);
+  mockMotion = 'moving';
+  await rerender(flower());
+  expect(drawn().opacity).toBeUndefined();
+  expect(drawn().transform).toEqual(CLOSED);
 });

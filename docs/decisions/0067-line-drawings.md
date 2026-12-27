@@ -20,7 +20,11 @@ The names of the ranks changed with their drawings: water replaces magic. This t
 
 - The drawing itself never changes. `react-native-svg` renders it once into an image, and an animation with the native driver turns, resizes or slides that image: no JavaScript and no new drawing on each frame.
 - The breathing flower is the open one of the mock-ups. It shrinks to 79 percent and turns back by 9 degrees as it closes. In the mock-ups its petals also slide over each other, which a single image cannot do.
-- It moves only on the inhale and the exhale, with the screen in view, flust unlocked and in the foreground (`src/features/shared/use-motion.ts`). With Reduce Motion on, it stays open.
+- It stays one image. Cut in layers of lines that turn apart from one another, it was tried with 6, 8 and 12 layers: as it closes, the layers overlap and show as bands, on a drawing that is watched for minutes.
+- It moves only on the inhale and the exhale, with the screen in view, flust unlocked and in the foreground (`src/features/shared/use-motion.ts`). With Reduce Motion on, it stays open. After a return in the middle of a phase, it goes on along the rest of the same curve, so that it is always where the text says.
+- The flower of a new rank or seal opens once, and there the layers are worth it. Its 48 lines are in 8 images of 6 lines, from the inside out. Folded, they lie on the first line; each one then grows and turns to its place, the outer ones last. The bands of the breathing flower do not show, since the layers only move apart, and at the end the images together are the emblem to the point.
+- One value, from 0 to 1, drives the whole opening, and each layer and each text takes its part of it. Animations with delays would each need a timer in JavaScript, and could start apart. The native driver only knows straight lines between values, so a curve is given to it in 24 steps.
+- The values that all movements share are in `src/ui/motion.ts` ([Motion](../design/design-system.md#motion)).
 - `react-native`'s own `Animated` is enough. `react-native-reanimated` is among the dependencies, but no screen of flust uses it.
 
 ### Screens with their own theme
@@ -30,20 +34,22 @@ The urge screen is dark in both themes, and the screen of a yearly seal violet. 
 ### The wave of home
 
 - Its shape is the one of the still mock-up, at one moment of its movement. Only the number of lines changes, from 20 to 50 over the first six ranks, which are never lost. Its height depends on the screen, the text size and the texts of home, never on a lapse: the supportive line that follows one takes the place of the quote, and the content scrolls by what the undo line takes. A wave that got lower or thinner at that moment would look like a loss. It is a texture and says nothing by itself: a ring that fills had to be explained at each rank, and a wave that would rise or calm down would claim something about the person.
-- It is drawn wider than the screen, so that it can slide by 12 points without showing its ends. The native driver slides it and changes its height by a tenth, over 7 seconds from one side to the other.
-- It moves for 35 seconds when home comes into view, then rests. Home is the screen that stays open, and a movement without an end would keep the phone drawing for a decoration.
+- It is drawn wider than the screen, so that it can slide by 12 points without showing its ends. The native driver slides it, leans it and changes its height, along a circle: when the slide is at its end, the height is changing the most, so the wave never stops at a turn.
+- It stays one image too. In layers, each fitted to the movement of the mock-up, gaps open between the groups of lines.
+- It moves for 35 seconds when home comes into view, then rests: two turns of 14 seconds, as in the mock-up, with 7 seconds to reach its speed and 7 to leave it. It always ends on the shape it has at rest. Home is the screen that stays open, and a movement without an end would keep the phone drawing for a decoration.
 - It stops when home is not in view, when the app is locked or in the background, and never moves with Reduce Motion on.
 
 ## Rejected options
 
 - Drawing every line again on each frame, as the mock-ups do, by changing the path from JavaScript or with animated props of `react-native-svg`: a flower has 48 lines and 2,352 points, and Android would fill a new image each time.
 - `react-native-skia`: it could draw the real movement on the graphics processor, but it is a large native dependency for two drawings.
-- Several images of the flower, each with some of the lines and its own turn: closer to the movement of the mock-ups, but the gaps between the groups show as bands.
+- Several images of the breathing flower or of the wave: closer to the movement of the mock-ups, but the groups of lines show as bands.
 - Images or videos made in advance: one per theme, size and rank.
 
 ## Consequences
 
 - Building the path of the flower takes about 0.4 ms in Node on a computer, and the largest emblem 0.5 ms. The path of the flower is 21 kB of text and the one of a 48 point emblem 2 to 8 kB.
-- The image of the flower takes about 3.5 MB at three pixels per point, while the screen is open.
+- The image of the breathing flower takes about 3.5 MB at three pixels per point, while the screen is open.
+- The eight images of a new rank take 15.6 MB at three pixels per point, and one would take 3.3 MB. Each one is cut to the size of its lines. They are freed with the screen, which opens twelve times and then once a year.
 - The path of the wave has at most 300 points and 2.7 kB of text, built in about 0.03 ms. Its image takes about 2.4 MB at three pixels per point.
 - The cost on a phone has not been measured yet. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps.

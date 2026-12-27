@@ -39,13 +39,16 @@ it('moves on the screen in view', async () => {
   expect(result.current).toBe('moving');
 });
 
-it.each([true, null])('is still when reduce motion reads %p, in view or not', async (reduce) => {
+it.each([
+  [true, 'still'],
+  [null, 'unknown'],
+])('when reduce motion reads %p, is %s, in view or not', async (reduce, motion) => {
   mockPhone.reduceMotion = reduce;
   const { result, rerender } = await renderHook(() => useMotion());
-  expect(result.current).toBe('still');
+  expect(result.current).toBe(motion);
   mockPhone.focused = false;
   await rerender(undefined);
-  expect(result.current).toBe('still');
+  expect(result.current).toBe(motion);
 });
 
 it.each(['focused', 'locked'] as const)('pauses when %s changes', async (key) => {

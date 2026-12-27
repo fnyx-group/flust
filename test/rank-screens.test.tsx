@@ -1,6 +1,6 @@
 import { router, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -214,6 +214,23 @@ describe('a new rank', () => {
     expect(screen).toHavePathname('/journey');
   });
 
+  it('is announced, and gives each of its texts to screen readers', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    announce.mockClear();
+    await open('/rank-unlocked?days=60&ranks=sorcerer,white-mage');
+    expect(announce.mock.calls).toEqual([['New rank, Foam, circle 3, Movement', { queue: true }]]);
+    for (const text of [
+      'New rank',
+      'Foam',
+      '60 clean days. The circle of Movement opens.',
+      'Also unlocked, Shore',
+    ]) {
+      // The view around the text, which is there while the text is still transparent.
+      const views = screen.getAllByLabelText(text).filter(({ type }) => type === 'View');
+      expect(views).toHaveLength(1);
+    }
+  });
+
   it('has a button in the color of its circle', async () => {
     await open(NEW_RANK);
     expect(styleOf(button('Continue')).backgroundColor).toBe(themes.light.circleColors[3]);
@@ -222,6 +239,25 @@ describe('a new rank', () => {
   it('keeps its buttons in place with large text on a small screen', async () => {
     await open(NEW_RANK, { width: 320, fontScale: 2 });
     for (const name of ['Close', 'Continue', 'See my ranks']) expect(scrolls(name)).toBe(false);
+  });
+
+  it('has buttons that show and work from the first frame', async () => {
+    const start = jest.fn();
+    const animation = { start, stop: jest.fn(), reset: jest.fn() };
+    jest.spyOn(Animated, 'timing').mockReturnValue(animation);
+    await open('/journey');
+    await act(async () => router.push(NEW_RANK));
+    await pass();
+    expect(start).toHaveBeenCalled();
+    for (const name of ['Close', 'Continue', 'See my ranks']) {
+      let host: ReturnType<typeof button> | null = button(name);
+      while (host !== null) {
+        expect(styleOf(host).opacity ?? 1).toBe(1);
+        host = host.parent;
+      }
+    }
+    await press('Continue');
+    expect(screen).toHavePathname('/journey');
   });
 
   it('leads to the collection', async () => {

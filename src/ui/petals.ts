@@ -45,11 +45,16 @@ function outline(lobes: number): Point[] {
   ];
 }
 
-// Every curve in one path, which is one element to draw whatever the number of lines.
-export function petalsPath({ lobes, lines, inner, outer, twist, turn }: Petals): string {
+// Every curve in one path, which is one element to draw whatever the number of lines. `from` and `to`
+// keep only some of the lines, each at its place, for a drawing in several layers.
+export function petalsPath(
+  { lobes, lines, inner, outer, twist, turn }: Petals,
+  from = 0,
+  to = lines,
+): string {
   const points = outline(lobes);
   let path = '';
-  for (let line = 0; line < lines; line += 1) {
+  for (let line = from; line < to; line += 1) {
     const share = lines === 1 ? 1 : line / (lines - 1);
     const scale = inner + (outer - inner) * share;
     const angle = turn + (share - 0.5) * twist;
