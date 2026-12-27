@@ -58,10 +58,8 @@ type Colors = {
   readonly switchOff: HexColor;
   readonly switchKnob: HexColor;
 
-  // The lines of a locked emblem, too faint for text: see muted. Then the background of the
-  // notification preview.
+  // The lines of a locked emblem, too faint for text: see muted.
   readonly locked: HexColor;
-  readonly lockedFill: HexColor;
 };
 
 export type Theme = {
@@ -103,7 +101,6 @@ const light: Theme = {
     switchOff: '#85828D',
     switchKnob: '#FFFFFF',
     locked: '#85828D',
-    lockedFill: '#E8E6E2',
   },
   circleColors: { 1: '#127459', 2: '#6140C4', 3: '#945900', 4: '#B34318', 5: '#201739' },
 };
@@ -139,13 +136,12 @@ const dark: Theme = {
     switchOff: '#74727B',
     switchKnob: '#15141A',
     locked: '#7E7C85',
-    lockedFill: '#2A2933',
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
 };
 
-// The two themes on a pale violet ground, for the help screen, the hard moments and the filter step
-// of the onboarding.
+// The two themes on a pale violet ground, for the help and About screens, the hard moments and the
+// filter step of the onboarding.
 const paleLight: Theme = {
   ...light,
   colors: { ...light.colors, background: '#EDE8FF', surface: '#DFD7FF', separator: '#D2CCE3' },

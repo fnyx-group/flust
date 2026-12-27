@@ -1,0 +1,291 @@
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { useState, type PropsWithChildren } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { Linking, Platform } from 'react-native';
+
+import { openStorage, type Storage } from '@/data/open-storage';
+import { DEFAULT_LOCK_SETTINGS, type LockSettings } from '@/domain/lock';
+import { MS_PER_MINUTE } from '@/domain/time';
+import { DiscreetScreen } from '@/features/discreet/discreet-screen';
+import { ErrorReportScreen } from '@/features/errors/error-report-screen';
+import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { LockSettingsScreen } from '@/features/lock/lock-settings-screen';
+import { RemindersScreen } from '@/features/reminders/reminders-screen';
+import { onReminderSyncRequest } from '@/features/reminders/sync-requests';
+import { StorageContext } from '@/features/storage/storage-context';
+import { createI18n } from '@/lib/i18n';
+import { unwrap } from '@test/arbitraries';
+import { createFakeStorage } from '@test/fakes/fake-storage';
+
+// What a person changes on the screens behind the settings, over the real database.
+
+type Entries = Awaited<ReturnType<(typeof import('@/data/native'))['errorLog']['entries']>>;
+const mockPhone = {
+  permission: { granted: true, canAskAgain: true },
+  answer: { granted: true, canAskAgain: true },
+  asked: 0,
+  identity: 'default',
+  identityFails: false,
+  entries: [] as Entries,
+  clearFails: false,
+};
+jest.mock('@/features/reminders/notifier', () => ({
+  notifier: {
+    getPermission: async () => mockPhone.permission,
+    requestPermission: async () => {
+      mockPhone.asked += 1;
+      mockPhone.permission = mockPhone.answer;
+      return mockPhone.answer;
+    },
+    clearDelivered: async () => undefined,
+  },
+}));
+// What opens the share sheet.
+const mockShare = jest.fn(async (_text: string) => true);
+jest.mock('@/features/errors/share-report', () => ({
+  shareReport: (text: string) => mockShare(text),
+}));
+jest.mock('@/features/shared/flust-privacy', () => ({
+  flustPrivacy: {
+    elapsedMs: () => 1_000,
+    identity: async () => mockPhone.identity,
+    setIdentity: async (identity: string) => {
+      if (mockPhone.identityFails) throw new Error('Not changed');
+      mockPhone.identity = identity;
+    },
+  },
+}));
+jest.mock('@/data/native', () => ({
+  cipherLibrary: () => null,
+  errorLog: {
+    entries: async () => mockPhone.entries,
+    clear: async () => {
+      if (mockPhone.clearFails) return { ok: false, error: 'failed' };
+      mockPhone.entries = [];
+      return { ok: true, value: undefined };
+    },
+  },
+}));
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{ uses24hourClock: true }],
+}));
+
+const i18n = createI18n('en');
+let storage: Storage;
+
+type Lock = { settings?: LockSettings; security?: LockApi['security']; paused?: boolean };
+
+async function open(route: string, lock: Lock = {}) {
+  storage = unwrap(await openStorage(createFakeStorage().deps));
+  const security = lock.security ?? { kind: 'none' };
+  function Wrapper({ children }: PropsWithChildren) {
+    const [settings, applySettings] = useState(lock.settings ?? DEFAULT_LOCK_SETTINGS);
+    const api: LockApi = {
+      settings,
+      security,
+      paused: lock.paused ?? false,
+      locked: false,
+      applySettings,
+      refreshSecurity: async () => security,
+      withSystemScreen: (task) => task(),
+      withFileDialog: (task) => task(),
+    };
+    return (
+      <I18nextProvider i18n={i18n}>
+        <LockContext value={api}>
+          <StorageContext value={storage}>{children}</StorageContext>
+        </LockContext>
+      </I18nextProvider>
+    );
+  }
+  await renderRouter(
+    {
+      lock: LockSettingsScreen,
+      reminders: RemindersScreen,
+      discreet: DiscreetScreen,
+      report: ErrorReportScreen,
+    },
+    { initialUrl: route, wrapper: Wrapper },
+  );
+  await settle();
+}
+
+const settle = () => act(async () => undefined);
+async function press(role: 'button' | 'radio' | 'switch', name: string | RegExp) {
+  await fireEvent.press(screen.getByRole(role, { name }));
+  await settle();
+}
+const radio = (name: string | RegExp) => screen.getByRole('radio', { name });
+const inScroll = (host: ReturnType<typeof radio>) => {
+  for (let parent = host.parent; parent !== null; parent = parent.parent) {
+    if (parent.type === 'RCTScrollView') return true;
+  }
+  return false;
+};
+
+beforeEach(() => {
+  Object.assign(mockPhone, {
+    permission: { granted: true, canAskAgain: true },
+    answer: { granted: true, canAskAgain: true },
+    asked: 0,
+    identity: 'default',
+    identityFails: false,
+    entries: [],
+    clearFails: false,
+  });
+});
+afterEach(() => jest.restoreAllMocks());
+
+describe('the lock', () => {
+  const ON = { enabled: true, delay: MS_PER_MINUTE };
+
+  it('saves the delay that is chosen, and shows it', async () => {
+    await open('/lock', { settings: ON, security: { kind: 'passcode' } });
+    expect(radio('After 1 min')).toBeChecked();
+    await press('radio', 'After 5 min');
+    expect(radio('After 5 min')).toBeChecked();
+    expect(unwrap(await storage.lock.loadSettings())).toEqual({
+      enabled: true,
+      delay: 5 * MS_PER_MINUTE,
+    });
+  });
+
+  it('can be turned off while it is paused, with no screen lock to ask', async () => {
+    await open('/lock', { settings: ON, paused: true });
+    expect(screen.getByRole('alert')).toHaveTextContent(/^Paused, the phone no longer has/);
+    await press('switch', 'Lock flust');
+    expect(screen.getByRole('switch', { name: 'Lock flust' })).not.toBeChecked();
+    expect(unwrap(await storage.lock.loadSettings()).enabled).toBe(false);
+  });
+});
+
+describe('the reminders', () => {
+  const CHECK_IN = 'Evening check-in';
+  const BLOCKED = 'Notifications are blocked for flust.';
+  const checkIn = () => screen.getByRole('switch', { name: CHECK_IN });
+  const stored = async () => unwrap(await storage.reminders.load()).checkIn.on;
+
+  it('save and show a change, and ask for the reminders to be planned again', async () => {
+    const planned = jest.fn();
+    const stop = onReminderSyncRequest(planned);
+    await open('/reminders');
+    expect(screen.queryByText(BLOCKED)).toBeNull();
+    await press('switch', CHECK_IN);
+    expect(checkIn()).toBeChecked();
+    expect(screen.getByRole('button', { name: /^Reminder time, / })).toBeOnTheScreen();
+    expect(await stored()).toBe(true);
+    expect(planned).toHaveBeenCalledTimes(1);
+    stop();
+  });
+
+  it('stay off when the permission is refused, with the way to the settings', async () => {
+    mockPhone.permission = { granted: false, canAskAgain: true };
+    mockPhone.answer = { granted: false, canAskAgain: false };
+    const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+    await open('/reminders');
+    await press('switch', CHECK_IN);
+    expect(mockPhone.asked).toBe(1);
+    expect(checkIn()).not.toBeChecked();
+    expect(await stored()).toBe(false);
+    expect(screen.getByText(BLOCKED)).toBeOnTheScreen();
+    await press('button', 'Open settings');
+    expect(settings).toHaveBeenCalledTimes(1);
+
+    // The system would show nothing more.
+    await press('switch', CHECK_IN);
+    expect(mockPhone.asked).toBe(1);
+    expect(checkIn()).not.toBeChecked();
+  });
+});
+
+describe('the discreet mode', () => {
+  const apply = () => screen.getByRole('button', { name: 'Apply' });
+
+  it('chooses with a tile, and changes nothing before "Apply"', async () => {
+    await open('/discreet');
+    expect(radio(/^flust/)).toBeChecked();
+    expect(apply()).toBeDisabled();
+    await press('radio', /^Notebook/);
+    expect(radio(/^Notebook/)).toBeChecked();
+    expect(mockPhone.identity).toBe('default');
+    await press('button', 'Apply');
+    expect(mockPhone.identity).toBe('discreet');
+    expect(apply()).toBeDisabled();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  // No text size and no screen may hide it: it comes right before the button, in the same scroll.
+  it('says that flust closes, just above the button, on Android only', async () => {
+    const warning = i18n.t('discreet.closes');
+    await open('/discreet');
+    expect(screen.queryByText(warning)).toBeNull();
+    await screen.unmount();
+
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await open('/discreet');
+    expect(inScroll(screen.getByText(warning))).toBe(true);
+    expect(inScroll(apply())).toBe(true);
+    const shown = JSON.stringify(screen.toJSON());
+    const between = shown.slice(shown.indexOf(warning) + warning.length, shown.indexOf('"Apply"'));
+    expect(shown.indexOf(warning)).toBeLessThan(shown.indexOf('"Apply"'));
+    expect(between).not.toMatch(/"children":\["[^"]+"\]/);
+  });
+
+  it('says that the change failed, and can try again', async () => {
+    mockPhone.identityFails = true;
+    await open('/discreet');
+    await press('radio', /^Notebook/);
+    await press('button', 'Apply');
+    expect(screen.getByRole('alert')).toHaveTextContent('The icon could not be changed.');
+    expect(apply()).toBeEnabled();
+  });
+});
+
+describe('the error report', () => {
+  const entry = {
+    at: Date.UTC(2026, 11, 20),
+    kind: 'render',
+    route: '/journal',
+    name: 'TypeError',
+    code: null,
+    frames: ['NoteList@index.android.bundle:1:240221'],
+  } as Entries[number];
+
+  it('shares the very text it shows', async () => {
+    mockPhone.entries = [entry];
+    await open('/report');
+    await press('button', 'Share this report');
+    expect(mockShare).toHaveBeenCalledTimes(1);
+    const [text] = mockShare.mock.lastCall as [string];
+    expect(text).toContain('NoteList@index.android.bundle');
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  });
+
+  it('clears after a confirmation, from a button that does not scroll away', async () => {
+    mockPhone.entries = Array.from({ length: 50 }, () => entry);
+    await open('/report');
+    const clear = screen.getByRole('button', { name: 'Clear the report' });
+    expect(inScroll(clear)).toBe(false);
+    expect(inScroll(screen.getByRole('button', { name: 'Share this report' }))).toBe(false);
+    await fireEvent.press(clear);
+    expect(mockPhone.entries).toHaveLength(50);
+    await press('button', 'Clear');
+    expect(mockPhone.entries).toHaveLength(0);
+    expect(screen.getByText('No error has been recorded.')).toBeOnTheScreen();
+    expect(screen.queryByText(/NoteList/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear the report' })).toBeNull();
+  });
+
+  it('says that it could not be cleared, and keeps it', async () => {
+    mockPhone.entries = [entry];
+    mockPhone.clearFails = true;
+    await open('/report');
+    await press('button', 'Clear the report');
+    await press('button', 'Clear');
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(/^The report could not be cleared/);
+    expect(inScroll(alert)).toBe(false);
+    expect(screen.getByText(/NoteList/)).toBeOnTheScreen();
+  });
+});

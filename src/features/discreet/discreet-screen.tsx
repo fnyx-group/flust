@@ -4,6 +4,7 @@ import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { applyIdentity, readIdentity, type Identity } from '@/features/discreet/identity';
+import { IdentityChoice } from '@/features/discreet/identity-choice';
 import { filterBridge } from '@/features/filter/filter-native';
 import { notifier } from '@/features/reminders/notifier';
 import {
@@ -15,18 +16,19 @@ import {
   platformOf,
   staysText,
 } from '@/features/discreet/labels';
-import { NotebookAppIcon } from '@/features/discreet/notebook-app-icon';
 import { useGoBack } from '@/features/navigation/use-go-back';
-import { AppIcon } from '@/ui/brand/app-icon';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { CheckIcon } from '@/ui/icons';
-import { ChoiceCard, ChoiceList } from '@/ui/choice';
+import { HintCard } from '@/ui/hint-card';
+import { CheckIcon, DiscreetIcon, HiddenIcon, InfoIcon, RemindersIcon } from '@/ui/icons';
+import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { sizes, spacing, typography } from '@/ui/theme';
+import { TextRow } from '@/ui/text-row';
+import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 const IDENTITIES: readonly Identity[] = ['default', 'discreet'];
 
@@ -34,6 +36,7 @@ const IDENTITIES: readonly Identity[] = ['default', 'discreet'];
 // (docs/decisions/0060-discreet-mode.md).
 export function DiscreetScreen() {
   const { colors } = useTheme();
+  const large = useLargeText();
   const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
@@ -84,50 +87,57 @@ export function DiscreetScreen() {
     <Screen bottomInset>
       <BackHeader backLabel={t('discreet.back')} title={t('discreet.title')} onBack={goBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.body}>{introText(t, platform)}</Text>
-        <ChoiceList accessibilityLabel={t('discreet.choices')}>
+        <Text style={styles.intro}>{introText(t, platform)}</Text>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('discreet.choices')}
+          style={large ? styles.list : styles.tiles}
+        >
           {IDENTITIES.map((identity) => (
-            <ChoiceCard
+            <IdentityChoice
               key={identity}
+              identity={identity}
+              name={identityName(t, identity)}
+              subtitle={identitySubtitle(t, identity, platform)}
               checked={identity === chosen}
               disabled={busy}
               onPress={() => setChosen(identity)}
-            >
-              {identity === 'discreet' ? (
-                <NotebookAppIcon size={sizes.identityIcon} />
-              ) : (
-                <AppIcon size={sizes.identityIcon} />
-              )}
-              <View style={styles.text}>
-                <Text style={styles.name}>{identityName(t, identity)}</Text>
-                <Text style={styles.subtitle}>{identitySubtitle(t, identity, platform)}</Text>
-              </View>
-            </ChoiceCard>
+            />
           ))}
-        </ChoiceList>
+        </View>
+        {/* The button follows the warning in the scroll, so that no one reaches it without passing
+        what it does, at any text size. */}
+        <View style={styles.section}>
+          {closes !== null && (
+            <HintCard tone="calm" icon={InfoIcon}>
+              {closes}
+            </HintCard>
+          )}
+          {failed && (
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
+              {t('discreet.failed')}
+            </Text>
+          )}
+          <Button
+            icon={CheckIcon}
+            label={t('discreet.apply')}
+            disabled={busy || chosen === null || chosen === current}
+            onPress={() => void apply()}
+          />
+        </View>
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('discreet.changes')}</SectionLabel>
-          <Text style={styles.body}>{changesText(t, platform)}</Text>
+          <RowGroup>
+            <TextRow icon={DiscreetIcon}>{changesText(t, platform)}</TextRow>
+          </RowGroup>
         </View>
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('discreet.stays')}</SectionLabel>
-          <View style={styles.lines}>
-            <Text style={styles.body}>{staysText(t, platform)}</Text>
-            <Text style={styles.body}>{t('discreet.previews')}</Text>
-          </View>
+          <RowGroup>
+            <TextRow icon={RemindersIcon}>{staysText(t, platform)}</TextRow>
+            <TextRow icon={HiddenIcon}>{t('discreet.previews')}</TextRow>
+          </RowGroup>
         </View>
-        {closes !== null && <Text style={styles.secondary}>{closes}</Text>}
-        <Button
-          icon={CheckIcon}
-          label={t('discreet.apply')}
-          disabled={busy || chosen === null || chosen === current}
-          onPress={() => void apply()}
-        />
-        {failed && (
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.body}>
-            {t('discreet.failed')}
-          </Text>
-        )}
       </ScrollView>
     </Screen>
   );
@@ -135,33 +145,25 @@ export function DiscreetScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
-    gap: spacing.xxl,
+    gap: spacing.xl,
     paddingBottom: spacing.l,
+  },
+  tiles: {
+    flexDirection: 'row',
+    gap: spacing.m,
+  },
+  list: {
+    gap: spacing.s,
   },
   section: {
     gap: spacing.m,
   },
-  lines: {
-    gap: spacing.l,
-  },
-  body: {
-    ...typography.body,
-    color: colors.text,
-  },
-  secondary: {
-    ...typography.body,
+  intro: {
+    ...typography.paragraph,
     color: colors.textSecondary,
   },
-  text: {
-    flex: 1,
-    gap: spacing.xs,
-  },
-  name: {
-    ...typography.row,
+  failed: {
+    ...typography.body,
     color: colors.text,
-  },
-  subtitle: {
-    ...typography.detail,
-    color: colors.textSecondary,
   },
 }));

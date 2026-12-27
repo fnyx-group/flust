@@ -42,7 +42,7 @@ describe('discreet mode labels', () => {
   });
 
   it('warns that the app closes on Android only', () => {
-    expect(closesText(t, 'android')).toMatch(/^flust se ferme pendant le changement\./);
+    expect(closesText(t, 'android')).toMatch(/^flust va se fermer\./);
     expect(closesText(t, 'ios')).toBeNull();
   });
 });

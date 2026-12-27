@@ -2,6 +2,6 @@ appId: org.fnyxgroup.flust
 ---
 - scrollUntilVisible:
     element: Licences
-    direction: DOWN
+    direction: UP
 - tapOn: Licences
 - assertVisible: Retour

@@ -20,7 +20,16 @@ type NavRowProps = {
   // For a row that opens something under itself, whether it is open.
   expanded?: boolean;
   onPress: () => void;
-} & ({ label: string; value?: string; children?: never } | { children: ReactNode; label?: never });
+} & (
+  | {
+      label: string;
+      value?: string;
+      // A line under the label, which screen readers get as the hint.
+      subtitle?: string;
+      children?: never;
+    }
+  | { children: ReactNode; label?: never; subtitle?: never }
+);
 
 // A row of a RowGroup that opens another screen or a sheet: its label, or any content, an
 // optional value, and a chevron. The value sits at the end of the label's line, and goes under the
@@ -48,7 +57,7 @@ export function NavRow({
     <Pressable
       accessibilityRole={accessibilityRole}
       accessibilityLabel={spoken}
-      accessibilityHint={accessibilityHint}
+      accessibilityHint={accessibilityHint ?? content.subtitle}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -64,6 +73,7 @@ export function NavRow({
             {content.value !== undefined && <Text style={styles.value}>{content.value}</Text>}
           </View>
         )}
+        {content.subtitle !== undefined && <Text style={styles.value}>{content.subtitle}</Text>}
       </View>
       {accessibilityRole === 'link' ? (
         <LeaveIcon color={colors.textSecondary} size={sizes.chevron} />
@@ -138,6 +148,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   content: {
     flex: 1,
+    gap: spacing.xxs,
   },
   texts: {
     flexDirection: 'row',

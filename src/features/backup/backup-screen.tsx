@@ -43,7 +43,7 @@ type Saved = { readonly fileName: string | null };
 export function BackupScreen() {
   const styles = useStyles();
   const { t } = useTranslation();
-  const goBack = useGoBack('/settings');
+  const goBack = useGoBack('/data');
   const storage = useStorage();
   const lock = useLock();
   const [passphrase, setPassphrase] = useState('');

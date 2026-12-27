@@ -35,14 +35,13 @@ import { TagButton } from '@/ui/tag';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles, PaleGround, ThemeProvider, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
-import { WaveBand } from '@/ui/wave-band';
+import { StillWave } from '@/ui/wave-drawing';
 
 type Failure = { key: string; message: string };
 
 const DIRECTORY = 'directory';
-
 // Low, so that the first number to call stays near the top.
-const WAVE = { height: 72, lines: 24 } as const;
+const WAVE_HEIGHT = 72;
 
 export function HelpScreen() {
   return (
@@ -125,7 +124,7 @@ function Help() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.paragraph}>{t('help.intro')}</Text>
-        {!large && <WaveBand height={WAVE.height} lines={WAVE.lines} />}
+        {!large && <StillWave height={WAVE_HEIGHT} />}
         {listen.length > 0 && (
           <View style={styles.section}>
             <SectionLabel color={colors.text}>{t('help.listen')}</SectionLabel>

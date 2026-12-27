@@ -32,12 +32,21 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { ClockIcon, EveningIcon, QuoteIcon, RanksIcon } from '@/ui/icons';
+import { HintCard } from '@/ui/hint-card';
+import {
+  ClockIcon,
+  EveningIcon,
+  HiddenIcon,
+  LeaveIcon,
+  QuoteIcon,
+  RanksIcon,
+  RemindersOffIcon,
+} from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
+import { TextRow } from '@/ui/text-row';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
@@ -161,6 +170,8 @@ export function RemindersScreen() {
     <Screen bottomInset>
       <Header />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <Text style={styles.intro}>{t('reminders.footer')}</Text>
+        <NotificationPreview text={t('reminders.notifications.check-in')} />
         <RowGroup>
           <SwitchRow
             title={t('reminders.checkIn.title')}
@@ -212,24 +223,22 @@ export function RemindersScreen() {
         )}
         {denied && (
           <View style={styles.denied}>
-            <Text accessibilityLiveRegion="polite" style={styles.notice}>
-              {t('reminders.denied')}
-            </Text>
+            <RowGroup>
+              <TextRow icon={RemindersOffIcon} announced>
+                {t('reminders.denied')}
+              </TextRow>
+            </RowGroup>
             <Button
               variant="secondary"
+              icon={LeaveIcon}
               label={t('reminders.openSettings')}
               onPress={() => void Linking.openSettings().catch(() => undefined)}
             />
           </View>
         )}
-        <View style={styles.preview}>
-          <SectionLabel>{t('reminders.preview')}</SectionLabel>
-          <NotificationPreview text={t('reminders.notifications.check-in')} />
-        </View>
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>{t('reminders.footer')}</Text>
-          <Text style={styles.footerText}>{t('reminders.lockScreenPreviews')}</Text>
-        </View>
+        <HintCard tone="quiet" icon={HiddenIcon}>
+          {t('reminders.lockScreenPreviews')}
+        </HintCard>
       </ScrollView>
       {editing !== null && (
         <TimeWheelSheet
@@ -271,6 +280,10 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: spacing.xl,
     paddingBottom: spacing.l,
   },
+  intro: {
+    ...typography.paragraph,
+    color: colors.textSecondary,
+  },
   chip: {
     minHeight: sizes.touchTarget,
     justifyContent: 'center',
@@ -296,16 +309,6 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   denied: {
-    gap: spacing.m,
-  },
-  preview: {
-    gap: spacing.m,
-  },
-  footer: {
     gap: spacing.l,
-  },
-  footerText: {
-    ...typography.paragraphSmall,
-    color: colors.textSecondary,
   },
 }));

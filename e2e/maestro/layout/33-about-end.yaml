@@ -1,5 +1,5 @@
 appId: org.fnyxgroup.flust
 ---
 - scrollUntilVisible:
-    element: "Rapport d'erreurs"
+    element: flust est open source.*
     direction: DOWN

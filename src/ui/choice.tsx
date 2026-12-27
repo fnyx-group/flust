@@ -158,12 +158,28 @@ export function ChoiceField({
   );
 }
 
-function ChoiceMark({ checked }: { checked: boolean }) {
+// A choice shows a check on a disc, or in its ring alone when it is outlined, as between the lines of
+// a list.
+export function ChoiceMark({
+  checked,
+  outlined = false,
+}: {
+  checked: boolean;
+  outlined?: boolean;
+}) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <View style={[styles.mark, checked && styles.checkedMark]}>
-      {checked && <CheckIcon color={colors.background} size={sizes.iconSmall} />}
+    <View
+      style={[
+        styles.mark,
+        checked && styles.checkedMark,
+        checked && !outlined && styles.filledMark,
+      ]}
+    >
+      {checked && (
+        <CheckIcon color={outlined ? colors.text : colors.background} size={sizes.iconSmall} />
+      )}
     </View>
   );
 }
@@ -234,6 +250,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   checkedMark: {
     borderColor: colors.text,
+  },
+  filledMark: {
     backgroundColor: colors.text,
   },
 }));

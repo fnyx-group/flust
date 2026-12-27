@@ -50,7 +50,7 @@ export function RestoreScreen() {
   const { t } = useTranslation();
   const { journey } = useSession();
   const replacing = journey !== null;
-  const goBack = useGoBack(replacing ? '/settings' : '/onboarding');
+  const goBack = useGoBack(replacing ? '/data' : '/onboarding');
   const lock = useLock();
   const restore = useRestore();
   const [file, setFile] = useState<Uint8Array | null>(null);

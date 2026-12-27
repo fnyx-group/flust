@@ -77,17 +77,24 @@ The user can edit their reasons, their risk moments and their if/then plans at a
 
 The settings show only what works in this version:
 
-- "Besoin d'aide", on its own above the others, which opens the help resources.
 - "Raisons et plans", with the number of plans.
 - "Rappels": the check-in time, else the thought time, else "Désactivés" when none is on.
-- "Verrouillage": the method, "Désactivé" or "En pause".
-- "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
 - "Langue": the device language, French or English, applied at once and stored.
 - "Apparence": dark, the default, light or the phone's theme, applied at once and stored.
-- "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, the licenses and the error report ([About page](#about-page)).
-- "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). On iOS, it also turns the filter off, with no wait, and says so before. If only that fails, flust opens as new and says how to remove the filter ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screens)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
-The filter has its row in the settings, with its state.
+Under "Confidentialité":
+
+- "Filtre", where the filter exists, with its state.
+- "Verrouillage": the method, "Désactivé" or "En pause".
+- "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
+- "Mes données", a screen that groups the copies of the data and what erases it: "Sauvegarde", "Restaurer une sauvegarde", "Exporter mes données" and "Tout effacer".
+
+Under "Ressources":
+
+- "Besoin d'aide", which opens the help resources.
+- "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, the licenses and the error report ([About page](#about-page)).
+
+"Tout effacer" erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). On iOS, it also turns the filter off, with no wait, and says so before. If only that fails, flust opens as new and says how to remove the filter ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screens)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
 ### Reminders
 
@@ -193,7 +200,7 @@ After Ocean, every additional 365 total clean days adds a seal to the rank: "Oc�
 - encrypted backup, protected by a passphrase, and the restore of a backup ([0054](../decisions/0054-encrypted-backup.md)),
 - export.
 
-The backup is in the settings, on Android and iOS. It saves the encrypted file where the person chooses, with the system's "save as" dialog, or on iOS its export dialog. The restore opens a backup with the system's "open" dialog, from the welcome screen or the settings, and replaces all the data once the file and its content are checked. A backup made on one platform opens on the other ([0054](../decisions/0054-encrypted-backup.md#update-2026-12-18-the-backup-on-ios), [0062](../decisions/0062-ios-argon2id.md)).
+The backup is in the settings, under "Mes données", on Android and iOS. It saves the encrypted file where the person chooses, with the system's "save as" dialog, or on iOS its export dialog. The restore opens a backup with the system's "open" dialog, from the welcome screen or the settings, and replaces all the data once the file and its content are checked. A backup made on one platform opens on the other ([0054](../decisions/0054-encrypted-backup.md#update-2026-12-18-the-backup-on-ios), [0062](../decisions/0062-ios-argon2id.md)).
 
 The export is a readable copy, not encrypted, that the person asks for: one JSON file with the journey, lapses, urges, check-ins, journal, ranks, reasons, risk moments and plans, its dates in local time and the choices written out in the app's language. A warning comes first: anyone who can open the file can read it, and the chosen folder may sync to a cloud. A sheet asks once more, then the app lock when it is on. It is in the settings and saves with the system's "save as" dialog, like the backup. On iOS, the system's export dialog copies a temporary copy of the file, deleted once saved ([0055](../decisions/0055-readable-export.md#update-2026-12-15-the-export-on-ios)).
 

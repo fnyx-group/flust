@@ -334,8 +334,12 @@ export const sizes = {
   entry: 96,
   // The rank that a lapse keeps, beside the days.
   lapseEmblem: 96,
-  // The app icons of the discreet mode screen, as the home screen shows them.
+  // The mark beside the title of the settings.
+  settingsMark: 46,
+  // The app icons of the discreet mode screen, as the home screen shows them: in a list, then on a
+  // tile.
   identityIcon: 44,
+  identityTileIcon: 72,
   rankLineEmblem: 24,
   // On the journey tab. A smaller screen gets a smaller one.
   currentRankEmblem: 200,

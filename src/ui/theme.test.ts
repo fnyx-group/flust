@@ -162,7 +162,7 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
   });
 });
 
-// What the help screen and two steps of the onboarding draw on their pale ground.
+// What the help and About screens and two steps of the onboarding draw on their pale ground.
 describe.each<[string, Theme]>(Object.entries(paleThemes))(
   'contrast of the %s theme on the pale ground',
   (_, { colors }) => {
@@ -170,6 +170,7 @@ describe.each<[string, Theme]>(Object.entries(paleThemes))(
       ['text', 'background'],
       ['text', 'surface'],
       ['textSecondary', 'background'],
+      ['accentText', 'background'],
       ['danger', 'background'],
       // The phone on the filled round button of a number.
       ['background', 'calm'],

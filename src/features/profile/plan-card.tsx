@@ -7,7 +7,7 @@ import { WriteIcon } from '@/ui/icons';
 import { pressedOpacity, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
-import { WaveBand } from '@/ui/wave-band';
+import { StillWave } from '@/ui/wave-drawing';
 
 type PlanCardProps = {
   plan: Plan;
@@ -41,7 +41,7 @@ export function PlanCard({ plan, onPress }: PlanCardProps) {
       <Text style={styles.action}>
         {action.kind === 'preset' ? actionLabel(t, action.id) : action.text}
       </Text>
-      {wave && <WaveBand height={WAVE.height} lines={WAVE.lines} inset={spacing.screen} />}
+      {wave && <StillWave height={WAVE.height} lines={WAVE.lines} inset={spacing.screen} />}
     </Pressable>
   );
 }

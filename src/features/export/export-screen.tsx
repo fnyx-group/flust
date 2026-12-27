@@ -44,7 +44,7 @@ const SHEET_GONE_MS = 1500;
 export function ExportScreen() {
   const styles = useStyles();
   const { t, i18n } = useTranslation();
-  const goBack = useGoBack('/settings');
+  const goBack = useGoBack('/data');
   const storage = useStorage();
   const lock = useLock();
   const [confirming, setConfirming] = useState(false);

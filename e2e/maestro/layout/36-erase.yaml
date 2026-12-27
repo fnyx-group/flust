@@ -1,7 +1,5 @@
 appId: org.fnyxgroup.flust
 ---
-- back
-- back
 - scrollUntilVisible:
     element: Tout effacer
     direction: DOWN
