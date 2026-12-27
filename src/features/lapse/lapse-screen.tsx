@@ -246,9 +246,9 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
             onSelect={selectEarlier}
           />
           <View style={styles.field}>
-            <SectionLabel color={colors.gold}>{t('lapse.context')}</SectionLabel>
+            <SectionLabel color={colors.moment}>{t('lapse.context')}</SectionLabel>
             <ChipList
-              color={colors.gold}
+              color={colors.moment}
               items={RISK_MOMENT_IDS.map((id) => ({
                 key: id,
                 label: riskMomentLabel(t, id),
@@ -260,7 +260,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
         </View>
         {profile !== null && plan !== null && (
           <View style={styles.section}>
-            <SectionLabel color={colors.teal}>{t('lapse.nextTime')}</SectionLabel>
+            <SectionLabel color={colors.calm}>{t('lapse.nextTime')}</SectionLabel>
             <PlanFields
               plan={plan}
               triggers={planTriggerOptions(profile.riskMoments, currentPlan.trigger)}

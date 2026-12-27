@@ -6,6 +6,8 @@ import {
   launchGuard,
   storageService,
 } from '@/data/native';
+import { applyTheme } from '@/features/appearance/theme-choice';
+import { PHONE_THEME } from '@/features/appearance/theme-preference';
 import { notifier } from '@/features/reminders/notifier';
 import { pauseReminderSync } from '@/features/reminders/sync-requests';
 import { createEraseFlow, createEraseRuns, type EraseStep } from '@/features/storage/erase-flow';
@@ -29,7 +31,8 @@ export function eraseUnfinished(): boolean {
 export function createAppEraseFlow(show: (step: EraseStep) => void) {
   return createEraseFlow({
     reset: (storage) => storageService.reset(storage),
-    applyDeviceLanguage: async () => {
+    applyPhoneChoices: async () => {
+      applyTheme(PHONE_THEME);
       await i18n.changeLanguage(getDeviceLanguage());
     },
     pauseReminders: pauseReminderSync,

@@ -82,12 +82,12 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   const time = formatReminderTime(i18n.language, DEFAULT_REMINDER_SETTINGS.checkIn.minute, hour12);
   return (
     <View style={styles.section}>
-      <SectionLabel color={colors.teal}>{t('onboarding.start.protection.label')}</SectionLabel>
+      <SectionLabel color={colors.calm}>{t('onboarding.start.protection.label')}</SectionLabel>
       <RowGroup>
         <SwitchRow
           title={lockToggleLabel(t, lock.security, Platform.OS)}
           subtitle={t('lock.settings.toggleSubtitle')}
-          icon={{ icon: LockIcon, color: colors.teal }}
+          icon={{ icon: LockIcon, color: colors.calm }}
           value={protection.lock}
           disabled={busy}
           onChange={(on) => void run(() => toggleLock(on))}
@@ -95,7 +95,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
         <SwitchRow
           title={t('reminders.checkIn.title')}
           subtitle={t('onboarding.start.protection.checkInSubtitle', { time })}
-          icon={{ icon: BellIcon, color: colors.gold }}
+          icon={{ icon: BellIcon, color: colors.moment }}
           value={protection.checkInReminder}
           disabled={busy}
           onChange={(on) => void run(() => toggleCheckIn(on))}

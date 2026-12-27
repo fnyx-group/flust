@@ -30,6 +30,7 @@ async function backedUp() {
   await raw.run("INSERT INTO unlocked_rank (rank_id) VALUES ('novice')");
   await raw.close();
   unwrap(await fake.storage.settings.saveLanguage('fr'));
+  unwrap(await fake.storage.settings.saveTheme('light'));
   unwrap(await fake.storage.lock.saveSettings({ enabled: true, delay: 0 }));
   const bytes = unwrap(await fake.storage.backup.snapshot(NOW));
   await fake.storage.close();
@@ -63,9 +64,23 @@ describe('restore', () => {
     expect(unwrap(await restored.journal.list()).map((note) => note.id)).toEqual([2]);
     expect(unwrap(await restored.ranks.loadUnlocked())).toEqual(['novice']);
     expect(unwrap(await restored.settings.loadLanguage())).toBe('fr');
+    expect(unwrap(await restored.settings.loadTheme())).toBe('light');
     expect(unwrap(await restored.lock.loadSettings())).toEqual({ enabled: true, delay: 0 });
     expect(phone.disk.stored.has(BACKUP_NAME)).toBe(false);
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
+  });
+
+  // A backup made before flust had a light theme.
+  it('leaves no theme from a backup without one, so flust follows the phone', async () => {
+    const snapshot = await backedUp();
+    const { theme: _, ...settings } = snapshot.settings as Record<string, string>;
+    const phone = await setUp();
+    unwrap(await phone.storage.settings.saveTheme('dark'));
+
+    const restored = unwrap(await restoreOn(phone, encode({ ...snapshot, settings })));
+
+    expect(unwrap(await restored.settings.loadLanguage())).toBe('fr');
+    expect(unwrap(await restored.settings.loadTheme())).toBeNull();
   });
 
   it('starts the attempts of the lock and a request to stop the filter again', async () => {
@@ -80,7 +95,7 @@ describe('restore', () => {
 
     expect(
       phone.disk.query(DATABASE_NAME, 'SELECT key FROM setting ORDER BY key').map((r) => r.key),
-    ).toEqual(['language', 'lock']);
+    ).toEqual(['language', 'lock', 'theme']);
   });
 
   it('brings a backup of an older schema up to date', async () => {

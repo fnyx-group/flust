@@ -10,7 +10,7 @@ export type CountBar = {
   readonly spokenLabel: string;
 };
 
-// One row per entry: its label, its count, and a gold bar as long as the count against the
+// One row per entry: its label, its count, and a bar as long as the count against the
 // largest one. Each row is read as one label; the bar is only drawn.
 export function CountBars({ bars }: { bars: readonly CountBar[] }) {
   const styles = useStyles();
@@ -64,6 +64,6 @@ const useStyles = makeStyles(({ colors }) => ({
   fill: {
     height: '100%',
     borderRadius: radii.pill,
-    backgroundColor: colors.gold,
+    backgroundColor: colors.moment,
   },
 }));

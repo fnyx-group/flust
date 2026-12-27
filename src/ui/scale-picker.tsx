@@ -84,7 +84,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
     borderRadius: radii.segmentedControl,
     borderWidth: 1.5,
-    borderColor: colors.separator,
+    borderColor: colors.outline,
     backgroundColor: colors.surface,
   },
   checked: {

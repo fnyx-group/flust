@@ -118,7 +118,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   );
 }
 
-// The week strip's states: a clean day is filled, today a bright ring, a day with a lapse a faint
+// Close to the week strip: a clean day is filled, today a bright ring, a day with a lapse a grey
 // ring. Days before the start and to come are only dimmed, so a whole month stays easy to read.
 // No red and no cross.
 const useStyles = makeStyles(({ colors }) => ({
@@ -176,9 +176,9 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: sizes.weekDayToday,
     borderColor: colors.text,
   },
-  faint: {
+  lapse: {
     borderWidth: sizes.weekDayRing,
-    borderColor: colors.separator,
+    borderColor: colors.outline,
   },
   date: {
     ...typography.calendarDay,
@@ -205,7 +205,7 @@ const useStyles = makeStyles(({ colors }) => ({
 const DOT_STYLES = {
   clean: 'clean',
   today: 'today',
-  lapse: 'faint',
+  lapse: 'lapse',
   'before-start': null,
   future: null,
 } as const satisfies Record<CalendarDayStatus, string | null>;

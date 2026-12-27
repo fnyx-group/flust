@@ -18,7 +18,7 @@ import { lockClockDeps } from '@/features/lock/lock-clock';
 import { LockCover, LockScreen } from '@/features/lock/lock-screen';
 import { protectScreen } from '@/features/lock/privacy-screen';
 import { whenUnanswered } from '@/features/lock/unanswered';
-import { applyStoredLanguage } from '@/features/session/load-session';
+import { applyStoredChoices } from '@/features/session/load-session';
 import { useStorage } from '@/features/storage/storage-context';
 import { OverlaysHiddenContext } from '@/ui/overlays';
 
@@ -62,7 +62,7 @@ async function load(storage: Storage): Promise<Loaded> {
     storage.lock.loadSettings(),
     storage.lock.loadAttempts(Date.now()),
     deviceSecurity(),
-    applyStoredLanguage(storage),
+    applyStoredChoices(storage),
   ]);
   // Settings that cannot be read keep the lock on, so a failure never opens the app unasked.
   const stored = settings.ok ? settings.value : { ...DEFAULT_LOCK_SETTINGS, enabled: true };

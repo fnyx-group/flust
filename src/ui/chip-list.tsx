@@ -60,7 +60,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingVertical: spacing.chipVertical,
     borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: colors.separator,
+    borderColor: colors.outline,
     backgroundColor: colors.surface,
   },
   pressed: {

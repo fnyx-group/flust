@@ -20,9 +20,6 @@ const DOT_RADIUS = 3.5;
 const INNER_OUTLINE_SCALE = 0.55;
 const INNER_FILL_SCALE = 0.5;
 const INNER_STROKE = 2.5;
-// The lit facet at the top left and the shaded one at the bottom right.
-const LIGHT_OPACITY = 0.3;
-const SHADE_OPACITY = 0.22;
 const SUN_POINTS = 12;
 const SUN_INNER_SCALE = 0.84;
 
@@ -43,16 +40,16 @@ const SHAPES: Record<Rank['circle'], (props: ShapeProps) => ReactNode> = {
     ),
 };
 
-// Unlocked, the emblem is a solid shape in its circle's color, lit from the top left; locked, an
-// outline of the same shape in the locked color. The inner design names the rank in its circle.
+// Unlocked, the emblem is a solid shape in its circle's color, lit from the top left and shaded
+// at the bottom right; locked, an outline of the same shape in the locked color. The inner design
+// names the rank in its circle.
 export function RankEmblem({ circle, tier, unlocked, size = sizes.emblem }: RankEmblemProps) {
-  const { colors, circleColors } = useTheme();
+  const { colors, circleColors, facets } = useTheme();
   const clipId = `emblem${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const Shape = SHAPES[circle];
   const color = unlocked ? circleColors[circle] : colors.locked;
   const body = unlocked ? color : colors.lockedFill;
-  // Inside an unlocked emblem the details are cut out in the background color.
-  const detail = unlocked ? colors.background : colors.locked;
+  const detail = unlocked ? colors.emblemDetail : colors.locked;
   return (
     <Svg
       width={size}
@@ -63,7 +60,7 @@ export function RankEmblem({ circle, tier, unlocked, size = sizes.emblem }: Rank
     >
       <Defs>
         <ClipPath id={clipId}>
-          <Shape scale={1} fill={colors.text} />
+          <Shape scale={1} fill={colors.emblemLight} />
         </ClipPath>
       </Defs>
       <Shape
@@ -79,16 +76,16 @@ export function RankEmblem({ circle, tier, unlocked, size = sizes.emblem }: Rank
             y={0}
             width={CENTER}
             height={CENTER}
-            fill={colors.text}
-            opacity={LIGHT_OPACITY}
+            fill={colors.emblemLight}
+            opacity={facets.light}
           />
           <Rect
             x={CENTER}
             y={CENTER}
             width={CENTER}
             height={CENTER}
-            fill={colors.background}
-            opacity={SHADE_OPACITY}
+            fill={colors.emblemShade}
+            opacity={facets.shade}
           />
         </G>
       )}

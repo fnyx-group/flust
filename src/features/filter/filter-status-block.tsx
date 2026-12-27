@@ -32,7 +32,7 @@ type FilterStatusBlockProps = {
 
 // The top of the filter screen: whether it protects, why not and what to do, and the request to
 // weaken it while it waits. Nothing here is red: none of it destroys anything. The filter takes
-// the app's violet accent wherever it shows, not teal, the color of the first circle.
+// the app's violet accent wherever it shows, not green, the color of the first circle.
 export function FilterStatusBlock({
   view,
   pending,

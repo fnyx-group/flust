@@ -10,7 +10,7 @@ import android.content.pm.PackageManager
 internal object DiscreetIdentity {
   private const val ALIAS = "DiscreetIdentity"
 
-  // The grey of muted text in the design system, #8A8994, in place of the accent.
+  // A neutral grey, in place of the violet of the mark.
   const val COLOR = 0xFF8A8994.toInt()
 
   fun on(context: Context): Boolean =

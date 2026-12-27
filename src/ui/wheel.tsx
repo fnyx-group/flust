@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 import { ScrollView } from '@/ui/scroll-view';
-import { maxFontScale, radii, typography, wheelNearOpacity } from '@/ui/theme';
+import { maxFontScale, radii, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 const ROW_HEIGHT = 44;
@@ -149,7 +149,6 @@ const useStyles = makeStyles(({ colors }) => ({
   near: {
     ...typography.wheelRow,
     color: colors.textSecondary,
-    opacity: wheelNearOpacity,
   },
   far: {
     ...typography.wheelRow,

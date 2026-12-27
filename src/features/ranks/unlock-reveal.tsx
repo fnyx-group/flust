@@ -13,7 +13,7 @@ const DURATION_MS = 900;
 const RING_STROKE = 2;
 const AREA = 300;
 // Sparks around the ring, from the mockup: offsets from the center, radius, and whether they take
-// the circle's color (the large ones) or alternate teal and violet (the small ones).
+// the circle's color (the large ones) or alternate green and violet (the small ones).
 const SPARKS: readonly { x: number; y: number; r: number; own: boolean }[] = [
   { x: 20, y: -116, r: 6, own: true },
   { x: -60, y: -102, r: 4, own: false },
@@ -82,7 +82,7 @@ export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
             cx={half}
             cy={half}
             r={sizes.unlockRing / 2}
-            stroke={tint(color, tints.border)}
+            stroke={tint(color, tints.ring)}
             strokeWidth={RING_STROKE}
           />
           {!seal &&
@@ -92,7 +92,7 @@ export function UnlockReveal({ rank, seal, progress }: UnlockRevealProps) {
                 cx={half + spark.x}
                 cy={half + spark.y}
                 r={spark.r}
-                fill={spark.own ? color : index % 2 === 0 ? colors.teal : colors.accent}
+                fill={spark.own ? color : index % 2 === 0 ? colors.calm : colors.accent}
               />
             ))}
         </Svg>
@@ -113,7 +113,7 @@ const SEAL_HALO = 4;
 
 const useStyles = makeStyles(({ colors }) => ({
   // At the bottom right of the emblem, on a disc of the background color so that it stands out
-  // from the white sun.
+  // from the sun.
   seal: {
     position: 'absolute',
     right: -SEAL_HALO,

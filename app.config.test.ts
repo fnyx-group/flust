@@ -5,6 +5,7 @@ import type { ExpoConfig } from 'expo/config';
 import type { Mod, ModConfig } from 'expo/config-plugins';
 
 import createConfig, {
+  NIGHT_BACKGROUND,
   PRODUCTION_ANDROID_PERMISSIONS,
   PRODUCTION_BLOCKED_PERMISSIONS,
 } from './app.config';
@@ -16,6 +17,7 @@ import {
   FILTER_VPN_SERVICE,
 } from './plugins/with-android-filter';
 import { TESTED_PODS } from './plugins/with-ios-unit-tests';
+import { themes } from './src/ui/palettes';
 
 const staticConfig = appJson.expo as ExpoConfig;
 const blockedInEveryVariant = staticConfig.android?.blockedPermissions ?? [];
@@ -107,6 +109,27 @@ describe('app config', () => {
 function modsOf(config: ExpoConfig): ModConfig | undefined {
   return (config as ExpoConfig & { mods?: ModConfig }).mods;
 }
+
+// app.json and the prebuild cannot read the palettes. No other background color: on iOS,
+// expo-system-ui would keep a copy of it outside flust's storage.
+describe('what the phone draws before the first screen', () => {
+  const splash = staticConfig.plugins?.find((plugin) => plugin[0] === 'expo-splash-screen')?.[1];
+
+  it("follows the phone's theme, in the background colors of the two themes", () => {
+    expect(staticConfig.userInterfaceStyle).toBe('automatic');
+    expect(staticConfig.android?.backgroundColor).toBe(themes.light.colors.background);
+    expect(NIGHT_BACKGROUND).toBe(themes.dark.colors.background);
+    expect(splash).toMatchObject({
+      backgroundColor: themes.light.colors.background,
+      dark: { backgroundColor: themes.dark.colors.background },
+    });
+  });
+
+  it('stores no background color on iOS', () => {
+    expect(staticConfig.backgroundColor).toBeUndefined();
+    expect(staticConfig.ios?.backgroundColor).toBeUndefined();
+  });
+});
 
 describe('URL schemes', () => {
   it.each([['production'], [undefined]])(

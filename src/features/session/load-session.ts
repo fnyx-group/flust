@@ -10,6 +10,8 @@ import type { LapseRecord } from '@/domain/lapse';
 import { EMPTY_DRAFT, type OnboardingDraft } from '@/domain/onboarding';
 import type { RankId } from '@/domain/ranks';
 import { err, ok, type Result } from '@/domain/result';
+import { applyTheme } from '@/features/appearance/theme-choice';
+import { toThemePreference } from '@/features/appearance/theme-preference';
 import { i18n } from '@/lib/i18n';
 import { getDeviceLanguage, languageOf, toPreference } from '@/lib/i18n/language';
 
@@ -43,10 +45,15 @@ const NO_CHECK_INS = { checkIns: [], lowMoodDismissedDay: null } as const;
 // Check-ins are read from the start of the low mood window of `today`, the local day at launch:
 // the window only moves forward, so check-ins saved later are added by the session. A low mood
 // dismissal that cannot be read only shows the card again.
+// The theme goes with the language, by the same rules: unread, unknown or erased, it is the phone's.
 // Also used by the lock screen, which shows before the session is loaded.
-export async function applyStoredLanguage(storage: Pick<Storage, 'settings'>): Promise<void> {
-  const stored = await storage.settings.loadLanguage();
-  const preference = toPreference(stored.ok ? stored.value : null);
+export async function applyStoredChoices(storage: Pick<Storage, 'settings'>): Promise<void> {
+  const [language, theme] = await Promise.all([
+    storage.settings.loadLanguage(),
+    storage.settings.loadTheme(),
+  ]);
+  applyTheme(toThemePreference(theme.ok ? theme.value : null));
+  const preference = toPreference(language.ok ? language.value : null);
   await i18n.changeLanguage(languageOf(preference, getDeviceLanguage()));
 }
 
@@ -67,7 +74,7 @@ async function readSession(
   storage: Storage,
   today: number,
 ): Promise<Result<SessionData, LoadSessionError>> {
-  await applyStoredLanguage(storage);
+  await applyStoredChoices(storage);
   const journey = await storage.journey.load();
   if (!journey.ok) return err(journey.error);
   if (journey.value !== null) {

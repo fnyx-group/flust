@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import type { ThemePreference } from '@/features/appearance/theme-preference';
 import { DEVICE_LANGUAGE, type LanguagePreference } from '@/lib/i18n/language';
 
 export const WEBSITE_URL = 'https://fnyx-group.org/flust/';
@@ -12,6 +13,10 @@ export function languageLabel(t: TFunction, preference: LanguagePreference): str
   return preference === DEVICE_LANGUAGE
     ? t('settings.deviceLanguage')
     : t(`languages.${preference}`);
+}
+
+export function themeLabel(t: TFunction, preference: ThemePreference): string {
+  return t(`settings.themes.${preference}`);
 }
 
 export function planCountLabel(t: TFunction, count: number): string {

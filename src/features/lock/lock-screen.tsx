@@ -151,7 +151,7 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
         <View style={styles.center}>
           <BrandLockup />
           <View style={styles.statusRow}>
-            <LockIcon color={colors.teal} size={18} />
+            <LockIcon color={colors.calm} size={18} />
             <Text style={styles.status}>{t('lock.locked')}</Text>
           </View>
         </View>
@@ -191,7 +191,7 @@ export function LockCover() {
       <View accessible accessibilityLabel={t('lock.cover')} style={styles.center}>
         <BrandLockup />
         <View style={[styles.statusRow, styles.invisible]}>
-          <LockIcon color={colors.teal} size={18} />
+          <LockIcon color={colors.calm} size={18} />
           <Text style={styles.status}>{t('lock.locked')}</Text>
         </View>
       </View>

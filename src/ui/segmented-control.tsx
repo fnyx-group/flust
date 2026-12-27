@@ -4,7 +4,7 @@ import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { RadioOption } from '@/ui/radio-group';
 import { segmentColumns } from '@/ui/segment-columns';
 import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type SegmentedControlProps<K extends string> = {
   accessibilityLabel: string;
@@ -12,8 +12,6 @@ type SegmentedControlProps<K extends string> = {
   // Null until a first choice, when no answer must be suggested.
   selected: K | null;
   onSelect: (key: K) => void;
-  // The fill of the chosen segment, under text in the on-accent color.
-  color?: string;
 };
 
 // Only one segment can be chosen, so screen readers announce the segments as radio buttons. The
@@ -24,9 +22,7 @@ export function SegmentedControl<K extends string>({
   options,
   selected,
   onSelect,
-  color,
 }: SegmentedControlProps<K>) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const [available, setAvailable] = useState<number | null>(null);
   const [labelWidths, setLabelWidths] = useState<Partial<Record<K, number>>>({});
@@ -38,7 +34,9 @@ export function SegmentedControl<K extends string>({
           count: options.length,
           available,
           gap: spacing.xs,
-          widest: Math.ceil(Math.max(...widths.map((width) => width ?? 0))) + 2 * SEGMENT_PADDING,
+          widest:
+            Math.ceil(Math.max(...widths.map((width) => width ?? 0))) +
+            2 * (SEGMENT_PADDING + SEGMENT_BORDER),
         });
   const rows = chunks(options, columns);
 
@@ -77,7 +75,7 @@ export function SegmentedControl<K extends string>({
                 accessibilityRole="radio"
                 accessibilityState={{ checked }}
                 onPress={() => onSelect(option.key)}
-                style={[styles.segment, checked && { backgroundColor: color ?? colors.accent }]}
+                style={[styles.segment, checked && styles.checkedSegment]}
               >
                 <Text style={[styles.label, checked && styles.checkedLabel]}>{option.label}</Text>
               </Pressable>
@@ -98,6 +96,7 @@ function chunks<T>(items: readonly T[], size: number): T[][] {
 }
 
 const SEGMENT_PADDING = spacing.s;
+const SEGMENT_BORDER = 1.5;
 
 const useStyles = makeStyles(({ colors }) => ({
   control: {
@@ -129,6 +128,13 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: SEGMENT_PADDING,
     paddingVertical: spacing.s,
     borderRadius: radii.segment,
+    borderWidth: SEGMENT_BORDER,
+    borderColor: 'transparent',
+  },
+  // The panel is close to the surface around it: the outline shows which segment is chosen.
+  checkedSegment: {
+    borderColor: colors.outline,
+    backgroundColor: colors.panel,
   },
   label: {
     ...typography.row,
@@ -137,7 +143,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   checkedLabel: {
     fontFamily: fonts.extraBold,
-    color: colors.onAccent,
+    color: colors.text,
   },
   measuredLabel: {
     ...typography.row,

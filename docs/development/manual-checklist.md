@@ -231,6 +231,20 @@ TalkBack is in Settings, Accessibility, TalkBack. The font scale can be set with
 2. With "Device language" chosen, change the phone's language while flust runs: flust follows it ([Scenarios](../product/scenarios.md)).
 3. Times, in both languages, with the phone on a 24 hour then a 12 hour clock: the reminders value and time chips, a note's date and the lapse time. French on 24 hours reads "21 h" and "21 h 14", English "21:14", and a 12 hour clock the platform's "9:14 PM" in both. Unit tests format times with Node's locale data, which can differ from the phone's.
 
+### Light and dark themes
+
+Tests cover the colors, the setting and a change of theme on each screen. These steps cover what the system draws ([0064](../decisions/0064-light-and-dark-themes.md)). Run them on a recent Android and on an iPhone.
+
+1. With "Comme le téléphone", a cold start on a light then a dark phone: the splash, the first screen, the icons of the status bar and, on Android, the buttons of the navigation bar match the phone.
+2. Write a few words in a new note, then change the phone's theme from the quick settings: the screen changes, the words and the keyboard stay, and the note is not saved or lost. On iOS, the keyboard takes the theme too.
+3. With the lock on, change the phone's theme on the lock screen, then with flust in the background past the delay: flust stays locked, and the recent apps show nothing of it.
+4. Choose the theme the phone does not have: every screen, both system bars and the option sheets match flust. On Android, the file dialogs of a backup belong to the system and follow the phone.
+5. With that choice, a cold start: the splash follows the phone, then the first screen has the chosen theme, with no flash of the other one once the splash is gone.
+6. With that choice, change the font size in the phone's settings, then come back: the chosen theme is still there, system bars included.
+7. Let the phone change at sunset, or move its clock with a schedule on, with flust open: flust follows it.
+8. Erase everything with a chosen theme: the onboarding has the phone's theme.
+9. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen, with no flash of the old one. Do it again the other way round, then change the theme with flust open.
+
 ### Content filter on the emulator
 
 These run on the production APK of [Release](release.md#local-production-build), installed with `adb install -r android/app/build/outputs/apk/release/app-release.apk`. The `adb` commands use `org.fnyxgroup.flust`. Steps 2 and 3 need the development build, which has the measure of the lists and the filter's log. The measurements on a real phone, a network that blocks port 853 and an app that queries a resolver directly belong to the field tests of lot 4.
@@ -287,7 +301,7 @@ With the development build, on the emulator or a phone, with test data:
 4. Save in Documents: "Sauvegarde enregistrée" names the file. A second backup with the same name in the same folder is numbered, and the screen gives the new name.
 5. Push a file larger than a backup, `head -c 5000 /dev/urandom > old.flustbackup` then `adb push old.flustbackup /sdcard/Documents/`, choose it in the dialog and replace it: `adb shell ls -l /sdcard/Documents` shows the size of a backup, and the file opens as in step 7.
 6. flust has no lasting access: in `adb shell dumpsys activity permissions`, the app's package holds only the saved files, each with `persisted=0x0`, and no `tree` on a folder.
-7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the low mood day, the reminders and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the low mood day, the reminders and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
 8. On the production APK, steps 3 and 4 again.
 9. Delete the test files from Documents.
 
@@ -308,7 +322,7 @@ With the development build, on the emulator or a phone, with the backup of the p
 
 With the development build, on the emulator or a phone, with test data that holds a lapse with its details, a check-in, a note and a custom reason:
 
-1. Settings, "Exporter mes données": the gold card says the file is not encrypted. "Exporter" opens a sheet, "Exporter sans chiffrement ?". Cancel: nothing happens.
+1. Settings, "Exporter mes données": the amber card says the file is not encrypted. "Exporter" opens a sheet, "Exporter sans chiffrement ?". Cancel: nothing happens.
 2. With the app lock on, "Exporter" in the sheet asks for the phone's code first; cancel shows "Non confirmé" and no file is created.
 3. The "save as" dialog opens with `flust-export-AAAA-MM-JJ.json`. Close it: the screen comes back as it was. Save in Documents: "Export enregistré" names the file.
 4. `adb shell cat /sdcard/Documents/flust-export-AAAA-MM-JJ.json`: indented JSON, the times in local time with their offset, the choices in French, the note and the custom reason as written, and no setting, key or `lock`.
@@ -320,7 +334,7 @@ With the development build, on the emulator or a phone, with test data that hold
 
 With the development build, on the emulator or a phone, after an onboarding a few days back, a lapse with a place and a context, a check-in with a context, and a visit to the emergency screen held:
 
-1. Ranks, "Voir mes statistiques": the calendar shows the current month, the clean days filled in violet, today with a white ring, the day of the lapse with a faint ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
+1. Ranks, "Voir mes statistiques": the calendar shows the current month, the clean days filled in violet, today with a ring in the text color, the day of the lapse with a grey ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
 2. The previous month arrow goes back to the month of the start, then is disabled; the next one stops at the current month.
 3. "Séries": the streak in progress first, in violet, then the one the lapse ended, with its dates.
 4. "Contextes fréquents" and "Heures à risque" say there is not enough data yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.

@@ -125,24 +125,24 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Restore
 
-| Case                                       | Expected behavior                                                                                                                                                                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| From the welcome screen                    | No warning and no confirmation, since nothing is there yet. Once restored, the app opens on home.                                                                                                                         |
-| From the settings                          | A red card says everything will be replaced. With the app lock on, the phone asks to unlock before the dialog. A sheet asks once more before the restore.                                                                 |
-| Open dialog closed                         | The screen comes back as it was.                                                                                                                                                                                          |
-| flust locks with the dialog open           | On an iPhone, the dialog closes, and the screen comes back as it was once unlocked. On Android, the dialog stays, and flust asks to unlock once it is closed.                                                             |
-| Wrong passphrase or damaged file           | Both fail on the first chunk and cannot be told apart. The screen says so, and nothing changed. The passphrase can be typed again.                                                                                        |
-| File cut short                             | Refused like a damaged file, before anything changes.                                                                                                                                                                     |
-| A file of another kind                     | Refused as not a backup, without the signature that starts every backup, or when its length or content says so.                                                                                                           |
-| Backup from a newer flust                  | A newer file format, snapshot format or schema is refused, and the screen asks to update flust.                                                                                                                           |
-| Content flust cannot read back             | A row a column refuses, no journey, or a value the app cannot read: refused, and the data in use stays as it was.                                                                                                         |
-| Argon2id cannot run                        | Nothing changes, and the screen suggests closing other apps.                                                                                                                                                              |
-| flust killed during the restore            | Before the restored database has its final name, the next launch deletes it and opens the data in use. After, the next launch puts it in place, as after a migration cut short.                                           |
-| Restored database refused at the next open | It fails the checks run after a migration: it is deleted, the data in use opens, and the error log records it.                                                                                                            |
-| Storage cannot close or the move fails     | The data in use is still there, and the retry screen opens it.                                                                                                                                                            |
-| flust mounted twice by Android             | The restore is given up while another storage is open, and the data in use stays. Trying again works once only one is left.                                                                                               |
-| After the restore                          | The language and the reminders follow the restored settings. The attempts of the lock and a request to stop the filter start again. The filter's state stays the phone's own: on an iPhone, a filter that is on stays on. |
-| iPhone                                     | The same screens and checks. A backup made on Android opens on an iPhone, and the reverse, with the same passphrase.                                                                                                      |
+| Case                                       | Expected behavior                                                                                                                                                                                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| From the welcome screen                    | No warning and no confirmation, since nothing is there yet. Once restored, the app opens on home.                                                                                                                                    |
+| From the settings                          | A red card says everything will be replaced. With the app lock on, the phone asks to unlock before the dialog. A sheet asks once more before the restore.                                                                            |
+| Open dialog closed                         | The screen comes back as it was.                                                                                                                                                                                                     |
+| flust locks with the dialog open           | On an iPhone, the dialog closes, and the screen comes back as it was once unlocked. On Android, the dialog stays, and flust asks to unlock once it is closed.                                                                        |
+| Wrong passphrase or damaged file           | Both fail on the first chunk and cannot be told apart. The screen says so, and nothing changed. The passphrase can be typed again.                                                                                                   |
+| File cut short                             | Refused like a damaged file, before anything changes.                                                                                                                                                                                |
+| A file of another kind                     | Refused as not a backup, without the signature that starts every backup, or when its length or content says so.                                                                                                                      |
+| Backup from a newer flust                  | A newer file format, snapshot format or schema is refused, and the screen asks to update flust.                                                                                                                                      |
+| Content flust cannot read back             | A row a column refuses, no journey, or a value the app cannot read: refused, and the data in use stays as it was.                                                                                                                    |
+| Argon2id cannot run                        | Nothing changes, and the screen suggests closing other apps.                                                                                                                                                                         |
+| flust killed during the restore            | Before the restored database has its final name, the next launch deletes it and opens the data in use. After, the next launch puts it in place, as after a migration cut short.                                                      |
+| Restored database refused at the next open | It fails the checks run after a migration: it is deleted, the data in use opens, and the error log records it.                                                                                                                       |
+| Storage cannot close or the move fails     | The data in use is still there, and the retry screen opens it.                                                                                                                                                                       |
+| flust mounted twice by Android             | The restore is given up while another storage is open, and the data in use stays. Trying again works once only one is left.                                                                                                          |
+| After the restore                          | The language, the theme and the reminders follow the restored settings. The attempts of the lock and a request to stop the filter start again. The filter's state stays the phone's own: on an iPhone, a filter that is on stays on. |
+| iPhone                                     | The same screens and checks. A backup made on Android opens on an iPhone, and the reverse, with the same passphrase.                                                                                                                 |
 
 ## Export
 
@@ -162,16 +162,16 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Statistics
 
-| Case                                | Expected behavior                                                                                                                       |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| First day, nothing logged           | The calendar shows today in progress and the days before the start dimmed, one streak in progress, and "not enough data yet" below.     |
-| A lapse today                       | Today has the faint ring of a day with a lapse, a new streak starts, and the previous one is listed with its dates. No record is named. |
-| A check-in skipped                  | Nothing changes: a missing check-in is never shown, in the calendar or anywhere else.                                                   |
-| Fewer than three events             | Contexts and hours say there is not enough data yet. Places wait for three lapses with a place.                                         |
-| Two moments or slots tie at the top | Both are listed by count; the hours name no leading slot.                                                                               |
-| A move to another time zone         | Past lapses and visits are read in the new zone, as the week strip reads them.                                                          |
-| A journey of several years          | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                          |
-| Reading fails                       | The calendar and the streaks stay. Contexts and hours say they could not be read, with "Réessayer".                                     |
+| Case                                | Expected behavior                                                                                                                      |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| First day, nothing logged           | The calendar shows today in progress and the days before the start dimmed, one streak in progress, and "not enough data yet" below.    |
+| A lapse today                       | Today has the grey ring of a day with a lapse, a new streak starts, and the previous one is listed with its dates. No record is named. |
+| A check-in skipped                  | Nothing changes: a missing check-in is never shown, in the calendar or anywhere else.                                                  |
+| Fewer than three events             | Contexts and hours say there is not enough data yet. Places wait for three lapses with a place.                                        |
+| Two moments or slots tie at the top | Both are listed by count; the hours name no leading slot.                                                                              |
+| A move to another time zone         | Past lapses and visits are read in the new zone, as the week strip reads them.                                                         |
+| A journey of several years          | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                         |
+| Reading fails                       | The calendar and the streaks stay. Contexts and hours say they could not be read, with "Réessayer".                                    |
 
 ## Discreet mode
 
@@ -238,6 +238,17 @@ Notification text is always neutral and never reveals what the app is about.
 | Plurals                        | Plural forms follow each language's rules ("1 day", "2 days").                |
 | 12 and 24 hour formats         | Times follow the device setting.                                              |
 | Longer strings, such as German | Layouts allow longer strings without truncation.                              |
+
+## Theme
+
+| Case                         | Expected behavior                                                                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Same as phone, the default   | The app follows the phone's theme, also after a change made while it runs, in the background or locked.                      |
+| Theme chosen in the settings | It is applied at once and at each launch, whatever the phone's theme.                                                        |
+| Before storage opens         | The splash screen, safe mode and the storage failure screens follow the phone: the choice is only in the encrypted settings. |
+| Change of theme during use   | Nothing is closed: what is being typed stays, and a locked app stays locked.                                                 |
+| Unknown stored theme         | The app follows the phone.                                                                                                   |
+| Everything erased            | The app follows the phone again.                                                                                             |
 
 ## Privacy
 

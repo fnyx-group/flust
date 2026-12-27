@@ -1,10 +1,16 @@
 import { useRouter, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Text } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Platform, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView } from '@/domain/filter-state';
 import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/domain/reminders';
+import { applyTheme } from '@/features/appearance/theme-choice';
+import {
+  themePreferences,
+  toThemePreference,
+  type ThemePreference,
+} from '@/features/appearance/theme-preference';
 import { readIdentity, type Identity } from '@/features/discreet/identity';
 import { identityValue } from '@/features/discreet/labels';
 import { filterValue } from '@/features/filter/labels';
@@ -16,19 +22,23 @@ import { notifier } from '@/features/reminders/notifier';
 import { requestReminderSync } from '@/features/reminders/sync-requests';
 import { deviceCalendar } from '@/features/shared/device-time';
 import { appVersion } from '@/features/settings/app-version';
-import { chooseLanguage } from '@/features/settings/language-choice';
-import { LanguageRow } from '@/features/settings/language-row';
-import { planCountLabel } from '@/features/settings/labels';
+import { ChoiceRow } from '@/features/settings/choice-row';
+import { languageLabel, planCountLabel, themeLabel } from '@/features/settings/labels';
+import { useSavedChoice } from '@/features/settings/use-saved-choice';
 import { useStorage } from '@/features/storage/storage-context';
 import { i18n } from '@/lib/i18n';
 import {
+  DEVICE_LANGUAGE,
   getDeviceLanguage,
   languageOf,
+  supportedLanguages,
   toPreference,
   type LanguagePreference,
 } from '@/lib/i18n/language';
 import { BellIcon } from '@/ui/icons/bell-icon';
+import { ContrastIcon } from '@/ui/icons/contrast-icon';
 import { DocumentIcon } from '@/ui/icons/document-icon';
+import { GlobeIcon } from '@/ui/icons/globe-icon';
 import { HeartIcon } from '@/ui/icons/heart-icon';
 import { InfoIcon } from '@/ui/icons/info-icon';
 import { LockIcon } from '@/ui/icons/lock-icon';
@@ -45,6 +55,8 @@ import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
+const LANGUAGES: readonly LanguagePreference[] = [DEVICE_LANGUAGE, ...supportedLanguages];
+
 // Only what works in this version: the filter shows only where it exists. The backup, its restore
 // and the export are on both. The values are read again each time the tab comes into focus, since
 // the screens behind the rows change them.
@@ -59,10 +71,8 @@ export function SettingsScreen() {
   const [{ hour12 }] = useState(deviceCalendar);
   const [planCount, setPlanCount] = useState<number | null>(null);
   const [identity, setIdentity] = useState<Identity | null>(null);
-  const [preference, setPreference] = useState<LanguagePreference | null>(null);
-  const [saveFailed, setSaveFailed] = useState(false);
-  // Bumped on each choice, so a read or a save started before a newer choice never lands.
-  const choice = useRef(0);
+  const [language, setLanguage] = useState<LanguagePreference | null>(null);
+  const [theme, setTheme] = useState<ThemePreference | null>(null);
   const version = appVersion();
   const { status: filterStatus } = useFilterStatus();
   const filter = filterView(filterStatus);
@@ -70,7 +80,6 @@ export function SettingsScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      const started = choice.current;
       void storage.profile.loadEntries().then((result) => {
         if (active && result.ok) setPlanCount(result.value.plans.length);
       });
@@ -87,10 +96,13 @@ export function SettingsScreen() {
       void readIdentity().then((read) => {
         if (active) setIdentity(read);
       });
+      // Only this screen changes the language and the theme, so a read never replaces a choice made
+      // here. One that fails leaves the row without a value, until the next time.
       void storage.settings.loadLanguage().then((result) => {
-        if (active && started === choice.current) {
-          setPreference(toPreference(result.ok ? result.value : null));
-        }
+        if (active && result.ok) setLanguage((known) => known ?? toPreference(result.value));
+      });
+      void storage.settings.loadTheme().then((result) => {
+        if (active && result.ok) setTheme((known) => known ?? toThemePreference(result.value));
       });
       return () => {
         active = false;
@@ -98,27 +110,24 @@ export function SettingsScreen() {
     }, [storage]),
   );
 
-  async function choose(next: LanguagePreference) {
-    const current = ++choice.current;
-    setSaveFailed(false);
-    const outcome = await chooseLanguage(
-      {
-        save: (preference) => storage.settings.saveLanguage(preference),
-        apply: async (preference) => {
-          setPreference(preference);
-          await i18n.changeLanguage(languageOf(preference, getDeviceLanguage()));
-          requestReminderSync();
-        },
-        isLatest: () => current === choice.current,
-      },
-      next,
-    );
-    if (outcome !== 'save-failed') return;
-    setSaveFailed(true);
-    if (Platform.OS === 'ios') {
-      AccessibilityInfo.announceForAccessibility(i18n.t('settings.languageSaveFailed'));
-    }
-  }
+  const languageChoice = useSavedChoice<LanguagePreference>({
+    save: (next) => storage.settings.saveLanguage(next),
+    apply: async (next) => {
+      setLanguage(next);
+      await i18n.changeLanguage(languageOf(next, getDeviceLanguage()));
+      requestReminderSync();
+    },
+    failure: 'settings.languageSaveFailed',
+  });
+  const themeChoice = useSavedChoice({
+    save: (next: ThemePreference) => storage.settings.saveTheme(next),
+    apply: (next) => {
+      setTheme(next);
+      applyTheme(next);
+    },
+    failure: 'settings.themeSaveFailed',
+  });
+  const failures = [languageChoice.failure, themeChoice.failure].filter((key) => key !== null);
 
   return (
     <Screen>
@@ -133,7 +142,7 @@ export function SettingsScreen() {
           />
           <NavRow
             label={t('settings.reminders')}
-            icon={{ icon: BellIcon, color: colors.gold }}
+            icon={{ icon: BellIcon, color: colors.moment }}
             value={
               reminders === null
                 ? undefined
@@ -143,19 +152,36 @@ export function SettingsScreen() {
           />
           <NavRow
             label={t('settings.lock')}
-            icon={{ icon: LockIcon, color: colors.teal }}
+            icon={{ icon: LockIcon, color: colors.calm }}
             value={lockValue(t, lock.settings, lock.security, Platform.OS)}
             onPress={() => router.push('/lock-settings')}
           />
           {identity !== null && (
             <NavRow
               label={t('settings.discreet')}
-              icon={{ icon: NotebookIcon, color: colors.teal }}
+              icon={{ icon: NotebookIcon, color: colors.calm }}
               value={identityValue(t, identity)}
               onPress={() => router.push('/discreet')}
             />
           )}
-          <LanguageRow preference={preference} onChoose={(next) => void choose(next)} />
+          <ChoiceRow
+            label={t('settings.language')}
+            accessibilityHint={t('settings.languageHint')}
+            icon={GlobeIcon}
+            choices={LANGUAGES}
+            labelOf={(choice) => languageLabel(t, choice)}
+            chosen={language}
+            onChoose={(next) => void languageChoice.choose(next)}
+          />
+          <ChoiceRow
+            label={t('settings.theme')}
+            accessibilityHint={t('settings.themeHint')}
+            icon={ContrastIcon}
+            choices={themePreferences}
+            labelOf={(choice) => themeLabel(t, choice)}
+            chosen={theme}
+            onChoose={(next) => void themeChoice.choose(next)}
+          />
           {filter.state !== 'unavailable' && (
             <NavRow
               label={t('settings.filter')}
@@ -165,15 +191,20 @@ export function SettingsScreen() {
             />
           )}
         </RowGroup>
-        {saveFailed && (
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
-            {t('settings.languageSaveFailed')}
+        {failures.map((failure) => (
+          <Text
+            key={failure}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            style={styles.error}
+          >
+            {t(failure)}
           </Text>
-        )}
+        ))}
         <RowGroup>
           <NavRow
             label={t('settings.help')}
-            icon={{ icon: HeartIcon, color: colors.teal }}
+            icon={{ icon: HeartIcon, color: colors.calm }}
             onPress={() => router.push('/help')}
           />
           <NavRow

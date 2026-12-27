@@ -48,7 +48,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingTop: spacing.l,
     borderRadius: radii.cardLarge,
     borderWidth: 1.5,
-    borderColor: colors.separator,
+    borderColor: colors.outline,
     backgroundColor: colors.surface,
     color: colors.text,
   },

@@ -17,8 +17,8 @@ object FilterNotification {
   const val ID = 0x464c
   private const val CHANNEL_ID = "background-service"
 
-  // The accent of the design system, #7B6BFF.
-  private const val ACCENT = 0xFF7B6BFF.toInt()
+  // The violet of the mark, which reads on the light and dark notification shades.
+  private const val ACCENT = 0xFFA38BFF.toInt()
 
   fun build(context: Context, text: NotificationText?): Notification {
     val words = text ?: NotificationText.DEFAULT

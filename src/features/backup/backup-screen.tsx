@@ -23,7 +23,7 @@ import { LockIcon } from '@/ui/icons/lock-icon';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { MessageScreen } from '@/ui/message-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { radii, spacing, tint, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
@@ -162,7 +162,7 @@ export function BackupScreen() {
     >
       <Text style={styles.what}>{t('backup.what')}</Text>
       <View style={styles.card}>
-        <IconTile icon={LockIcon} color={colors.gold} />
+        <IconTile icon={LockIcon} color={colors.onCautionSurface} />
         <Text style={styles.warning}>{t('backup.noRecovery')}</Text>
       </View>
       <View style={styles.fields}>
@@ -201,7 +201,7 @@ export function BackupScreen() {
   );
 }
 
-const useStyles = makeStyles(({ colors, tints }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -216,14 +216,13 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     gap: spacing.l,
     padding: spacing.card,
     borderRadius: radii.cardLarge,
-    borderWidth: 1.5,
-    borderColor: tint(colors.gold, tints.border),
+    backgroundColor: colors.cautionSurface,
   },
   warning: {
     ...typography.paragraph,
     flex: 1,
     fontFamily: typography.quote.fontFamily,
-    color: colors.text,
+    color: colors.onCautionSurface,
   },
   fields: {
     gap: spacing.m,

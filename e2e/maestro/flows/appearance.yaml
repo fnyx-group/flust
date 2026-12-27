@@ -1,0 +1,20 @@
+# The theme is chosen in the settings and read back from the encrypted database by a new process.
+# The flow reads the choice, not the colors: the manual checklist has those.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Settings
+- tapOn: Appearance, Same as phone
+- assertVisible: Light
+- tapOn: Dark
+- assertVisible: Appearance, Dark
+
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 30000
+- tapOn: Settings
+- tapOn: Appearance, Dark
+- tapOn: Same as phone
+- assertVisible: Appearance, Same as phone

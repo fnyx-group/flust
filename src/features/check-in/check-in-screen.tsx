@@ -138,10 +138,9 @@ export function CheckInScreen() {
           />
         </View>
         <View style={styles.field}>
-          <SectionLabel color={colors.gold}>{t('checkIn.urge')}</SectionLabel>
+          <SectionLabel color={colors.moment}>{t('checkIn.urge')}</SectionLabel>
           <SegmentedControl
             accessibilityLabel={t('checkIn.urge')}
-            color={colors.gold}
             options={URGE_LEVELS.map((key) => ({
               key,
               label: t(`checkIn.urgeLevels.${key}`),
@@ -151,9 +150,9 @@ export function CheckInScreen() {
           />
         </View>
         <View style={styles.field}>
-          <SectionLabel color={colors.teal}>{t('checkIn.context')}</SectionLabel>
+          <SectionLabel color={colors.calm}>{t('checkIn.context')}</SectionLabel>
           <ChipList
-            color={colors.teal}
+            color={colors.calm}
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,
               label: riskMomentLabel(t, id),

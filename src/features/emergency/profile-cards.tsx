@@ -52,7 +52,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   label: {
     ...typography.sectionLabel,
-    color: colors.teal,
+    color: colors.calm,
   },
   plan: {
     ...typography.quote,

@@ -88,7 +88,7 @@ export function LockSettingsScreen() {
           <SwitchRow
             title={lockToggleLabel(t, security, Platform.OS)}
             subtitle={t('lock.settings.toggleSubtitle')}
-            icon={{ icon: LockIcon, color: colors.teal }}
+            icon={{ icon: LockIcon, color: colors.calm }}
             value={settings.enabled}
             disabled={busy || (noDeviceLock && !settings.enabled)}
             onChange={(value) => void toggle(value)}

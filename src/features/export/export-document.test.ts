@@ -273,7 +273,7 @@ describe('readable export', () => {
     const snapshot = unwrap(await fake.storage.backup.read(NOW));
 
     const document = buildExport(
-      { ...snapshot, settings: { language: 'fr', lock: '{"enabled":true}' } },
+      { ...snapshot, settings: { language: 'fr', theme: 'dark', lock: '{"enabled":true}' } },
       deps,
     );
 
@@ -296,6 +296,7 @@ describe('readable export', () => {
     );
     const text = new TextDecoder().decode(encodeExport(document));
     expect(text).not.toContain('enabled');
+    expect(text).not.toContain('theme');
     expect(text).not.toContain(fake.keyStore.value ?? 'no key');
   });
 

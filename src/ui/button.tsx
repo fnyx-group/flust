@@ -52,7 +52,7 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'center',
   },
   primary: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.button,
   },
   danger: {
     backgroundColor: colors.danger,
@@ -63,7 +63,7 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: spacing.l,
     borderRadius: radii.secondaryButton,
     borderWidth: 1.5,
-    borderColor: colors.muted,
+    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -79,7 +79,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   primaryLabel: {
     ...typography.primaryButton,
-    color: colors.onAccent,
+    color: colors.onButton,
+  },
+  dangerLabel: {
+    ...typography.primaryButton,
+    color: colors.onDanger,
   },
   secondaryLabel: {
     ...typography.secondaryButton,
@@ -107,6 +111,6 @@ const LABELS = {
   primary: 'primaryLabel',
   secondary: 'secondaryLabel',
   plain: 'plainLabel',
-  danger: 'primaryLabel',
+  danger: 'dangerLabel',
   destructive: 'destructiveLabel',
 } as const;

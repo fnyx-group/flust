@@ -17,7 +17,7 @@ type CurrentRankCardProps = {
 };
 
 export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: CurrentRankCardProps) {
-  const { colors, circleTextColors } = useTheme();
+  const { colors, circleColors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const standing = useClock(
@@ -39,7 +39,7 @@ export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: Curre
           <Text
             style={[
               styles.circle,
-              { color: text.unlocked ? circleTextColors[text.rank.circle] : colors.textSecondary },
+              { color: text.unlocked ? circleColors[text.rank.circle] : colors.textSecondary },
             ]}
           >
             {text.circle}

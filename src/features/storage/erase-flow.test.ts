@@ -20,8 +20,8 @@ function setUp(
       events.push('reset');
       return resets.shift() === 'fail' ? err('reset-failed') : ok(undefined);
     },
-    applyDeviceLanguage: async () => {
-      events.push('device language');
+    applyPhoneChoices: async () => {
+      events.push('phone choices');
       if (throws.includes('language')) throw new Error('i18n unavailable');
     },
     pauseReminders: async () => {
@@ -81,18 +81,18 @@ describe('createEraseFlow', () => {
       'filter',
       'diagnostics',
       'unmark',
-      'device language',
+      'phone choices',
       'erased',
       'resume',
       'resume log',
     ]);
   });
 
-  it('still shows the end of the erase when the device language cannot be applied', async () => {
+  it('still shows the end of the erase when the language cannot be applied', async () => {
     const { events, flow, storage } = setUp(['ok'], 'ok', [], ['language']);
 
     await flow.eraseAll(storage);
-    expect(events.slice(-4)).toEqual(['device language', 'erased', 'resume', 'resume log']);
+    expect(events.slice(-4)).toEqual(['phone choices', 'erased', 'resume', 'resume log']);
   });
 
   it.each(['pause', 'diagnostics'] as const)(
@@ -136,7 +136,7 @@ describe('createEraseFlow', () => {
       'filter',
       'diagnostics',
       'unmark',
-      'device language',
+      'phone choices',
       'filter-left',
       'resume',
       'resume log',
@@ -225,7 +225,7 @@ describe('createEraseFlow', () => {
       'filter',
       'diagnostics',
       'unmark',
-      'device language',
+      'phone choices',
       'erased',
       'resume',
       'resume log',
@@ -252,7 +252,7 @@ describe('createEraseFlow', () => {
       'filter',
       'diagnostics',
       'unmark',
-      'device language',
+      'phone choices',
       'erased',
       'resume',
       'resume log',
@@ -293,7 +293,7 @@ function twoFlows(changes: Partial<Deps> = {}) {
       resets += 1;
       return ok(undefined);
     },
-    applyDeviceLanguage: async () => undefined,
+    applyPhoneChoices: async () => undefined,
     pauseReminders: async () => () => undefined,
     clearReminders: async () => undefined,
     eraseFilter: async () => undefined,

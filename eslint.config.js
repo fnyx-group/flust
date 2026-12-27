@@ -136,7 +136,7 @@ const ownedColors = [
     name: 'locked',
     owners: ['src/ui/rank-emblem.tsx'],
     use: 'the outline of locked emblems',
-    hint: 'Dimmed text and control outlines use colors.muted.',
+    hint: 'Dimmed text uses colors.muted, and control outlines colors.outline.',
   },
   {
     name: 'danger',

@@ -143,9 +143,6 @@ export const pressedOpacity = 0.8;
 // Clearly fainter than a pressed control, so a disabled button never looks available.
 export const disabledOpacity = 0.4;
 
-// The wheel rows next to the selected one: secondary text still at 4.5:1 on the background.
-export const wheelNearOpacity = 0.7;
-
 // The background color under a sheet, so the screen behind stays faintly visible.
 export const backdropOpacity = 0.85;
 

@@ -127,7 +127,7 @@ export function SwitchRow({
               disabled && styles.trackDisabled,
             ]}
           >
-            <View style={[styles.knob, value && styles.knobOn]} />
+            <View style={[styles.knob, value && styles.knobOn, disabled && styles.knobDisabled]} />
           </View>
         </Pressable>
       </View>
@@ -196,7 +196,7 @@ const useStyles = makeStyles(({ colors }) => ({
     height: sizes.switchHeight,
     borderRadius: radii.pill,
     padding: 4,
-    backgroundColor: colors.muted,
+    backgroundColor: colors.switchOff,
   },
   trackDisabled: {
     backgroundColor: colors.surface,
@@ -207,7 +207,11 @@ const useStyles = makeStyles(({ colors }) => ({
     width: KNOB,
     height: KNOB,
     borderRadius: radii.pill,
-    backgroundColor: colors.text,
+    backgroundColor: colors.switchKnob,
+  },
+  // The track of a disabled switch is as faint as the card, so its knob is the shape that shows.
+  knobDisabled: {
+    backgroundColor: colors.switchOff,
   },
   knobOn: {
     marginLeft: sizes.switchWidth - KNOB - 8,

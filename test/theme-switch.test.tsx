@@ -1,0 +1,376 @@
+import { router, type Href } from 'expo-router';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import * as SplashScreen from 'expo-splash-screen';
+import { AppState, Platform } from 'react-native';
+
+import { openStorage } from '@/data/open-storage';
+import type { Storage } from '@/data/open-storage';
+import type { StorageService } from '@/data/storage-service';
+import { RANKS } from '@/domain/ranks';
+import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
+import { applyTheme } from '@/features/appearance/theme-choice';
+import { PHONE_THEME } from '@/features/appearance/theme-preference';
+import type { DeviceSecurity } from '@/features/lock/local-auth';
+import { createEraseSteps, type EraseSteps } from '@/lib/erase-steps';
+import { themes, type ThemeName } from '@/ui/palettes';
+
+import { journeyOf, unwrap } from './arbitraries';
+import { fakePhoneTheme } from './fakes/fake-phone-theme';
+import { createFakeStorage } from './fakes/fake-storage';
+import { seedJourney } from './seed';
+
+// The theme through the real app: every route, every gate and the real database, on an Android
+// phone whose theme changes.
+
+const mockApp: {
+  elapsed: number;
+  steps: EraseSteps;
+  service: StorageService | null;
+  security: DeviceSecurity;
+  eraseFilter: () => Promise<void>;
+} = {
+  elapsed: 3_600_000,
+  steps: createEraseSteps(),
+  service: null,
+  security: { kind: 'none' },
+  eraseFilter: async () => undefined,
+};
+
+// The preset replaces the hook with one that always says light.
+jest.unmock('react-native/Libraries/Utilities/useColorScheme');
+jest.mock('react-native/Libraries/Utilities/NativeAppearance', () => ({
+  __esModule: true,
+  default: jest.requireActual<typeof import('./fakes/fake-phone-theme')>('./fakes/fake-phone-theme')
+    .nativeAppearance,
+}));
+jest.mock('@/data/native', () => ({
+  storageService: {
+    open: () => mockApp.service?.open(),
+    reset: (storage: Storage | null) => mockApp.service?.reset(storage),
+  },
+  eraseMarker: {
+    exists: async () => false,
+    write: async () => undefined,
+    remove: async () => undefined,
+  },
+  eraseFilter: () => mockApp.eraseFilter(),
+  eraseSteps: {
+    run: (step: () => Promise<unknown>) => mockApp.steps.run(step),
+    unfinished: () => mockApp.steps.unfinished(),
+  },
+  errorLog: {
+    record: async () => undefined,
+    entries: async () => [],
+    clear: async () => ({ ok: true, value: undefined }),
+    pause: () => () => undefined,
+  },
+  launchGuard: { begin: async () => 'normal', finish: async () => true },
+  cipherLibrary: () => null,
+}));
+jest.mock('@/features/reminders/notifier', () => ({
+  notifier: {
+    getPermission: async () => ({ granted: false, canAskAgain: false }),
+    describe: async () => undefined,
+    replace: async () => undefined,
+    clearDelivered: async () => undefined,
+    takeLaunchTap: async () => null,
+    onTap: () => () => undefined,
+  },
+}));
+jest.mock('@/features/shared/flust-privacy', () => ({
+  flustPrivacy: { elapsedMs: () => mockApp.elapsed },
+}));
+jest.mock('@/features/lock/local-auth', () => ({
+  authenticateHoweverLate: async () => 'success',
+  deviceSecurity: async () => mockApp.security,
+}));
+jest.mock('@/features/lock/privacy-screen', () => ({ protectScreen: () => undefined }));
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en' }],
+  getCalendars: () => [{}],
+}));
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: async () => true,
+  hideAsync: jest.fn(async () => undefined),
+}));
+jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
+jest.mock('@expo-google-fonts/barlow-condensed/500Medium', () => ({}));
+jest.mock('@expo-google-fonts/barlow-condensed/600SemiBold', () => ({}));
+jest.mock('@expo-google-fonts/manrope/400Regular', () => ({}));
+jest.mock('@expo-google-fonts/manrope/500Medium', () => ({}));
+jest.mock('@expo-google-fonts/manrope/600SemiBold', () => ({}));
+jest.mock('@expo-google-fonts/manrope/700Bold', () => ({}));
+jest.mock('@expo-google-fonts/manrope/800ExtraBold', () => ({}));
+
+const { createStorageService } =
+  jest.requireActual<typeof import('@/data/storage-service')>('@/data/storage-service');
+
+// The first test of the file loads every route.
+jest.setTimeout(30_000);
+
+const NOW = Date.UTC(2026, 11, 22, 12);
+const DAYS = 9;
+
+const pass = (ms: number) =>
+  act(async () => {
+    mockApp.elapsed += ms;
+    await jest.advanceTimersByTimeAsync(ms);
+  });
+
+let listeners: ((state: string) => void)[] = [];
+const become = (state: string) =>
+  act(async () => [...listeners].forEach((listener) => listener(state)));
+const phoneBecomes = async (theme: ThemeName) => {
+  await act(async () => fakePhoneTheme.change(theme));
+  await pass(0);
+};
+
+type Phone = ReturnType<typeof createFakeStorage>;
+
+async function newPhone(prepare: (storage: Storage) => Promise<unknown> = async () => undefined) {
+  const phone = createFakeStorage();
+  const storage = unwrap(await openStorage(phone.deps));
+  // Announced already, so that every launch opens on the same screen.
+  const earned = RANKS.filter((rank) => rank.threshold <= DAYS).map((rank) => rank.id);
+  unwrap(await storage.ranks.unlock(earned));
+  await prepare(storage);
+  await storage.close();
+  await seedJourney(phone, journeyOf(NOW - DAYS * MS_PER_DAY));
+  return phone;
+}
+
+let running = false;
+
+// One run of flust, in a new process: nothing is chosen until storage opens.
+async function launch(phone: Phone, url: Href = '/', theme: ThemeName = 'light') {
+  if (running) await screen.unmount();
+  running = true;
+  listeners = [];
+  applyTheme(PHONE_THEME);
+  fakePhoneTheme.change(theme);
+  fakePhoneTheme.forget();
+  mockApp.steps = createEraseSteps();
+  mockApp.service = createStorageService(phone.deps, undefined, mockApp.steps);
+  await renderRouter('./src/app');
+  await pass(0);
+  if (url !== '/') await act(async () => router.push(url));
+  await pass(1_000);
+}
+
+async function press(name: string) {
+  const found = screen.getAllByText(name);
+  await fireEvent.press(found[found.length - 1] as NonNullable<(typeof found)[0]>);
+  await pass(0);
+}
+
+// What is on screen, without the ids that React gives each mount.
+const picture = () => JSON.stringify(screen.toJSON()).replace(/(emblem|_r_|:r)[0-9a-z_]+:?/g, 'id');
+
+// The colors that only one theme has.
+function coloredIn(name: ThemeName): boolean {
+  const values = (theme: ThemeName) => new Set(Object.values(themes[theme].colors));
+  const others = values(name === 'light' ? 'dark' : 'light');
+  const drawn = picture();
+  const own = [...values(name)].some((color) => drawn.includes(color));
+  return own && ![...others].some((color) => !values(name).has(color) && drawn.includes(color));
+}
+
+beforeEach(() => {
+  running = false;
+  mockApp.security = { kind: 'none' };
+  mockApp.eraseFilter = async () => undefined;
+  jest.useFakeTimers({ now: NOW });
+  jest.replaceProperty(Platform, 'OS', 'android');
+  jest.mocked(SplashScreen.hideAsync).mockClear();
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+    listeners.push(listener as (state: string) => void);
+    return { remove: () => void (listeners = listeners.filter((one) => one !== listener)) };
+  });
+});
+afterEach(() => {
+  jest.useRealTimers();
+  jest.restoreAllMocks();
+});
+
+// A screen that kept a color of the theme before would differ from one opened in the new theme.
+describe('a change of the phone on an open screen', () => {
+  const screens: Href[] = [
+    '/',
+    '/journal',
+    '/ranks',
+    '/settings',
+    '/statistics',
+    '/check-in',
+    '/note',
+    '/lapse',
+    '/emergency',
+    '/help',
+    '/reminders',
+    '/lock-settings',
+    '/reasons-and-plans',
+    '/backup',
+    '/restore',
+    '/export',
+    '/erase',
+    '/about',
+  ];
+
+  it.each(screens)('redraws %s as if it had opened in the new theme', async (url) => {
+    const phone = await newPhone();
+    await launch(phone, url, 'dark');
+    const dark = picture();
+    expect(coloredIn('dark')).toBe(true);
+
+    await launch(phone, url, 'light');
+    expect(coloredIn('light')).toBe(true);
+    await phoneBecomes('dark');
+    expect(picture()).toBe(dark);
+  });
+});
+
+it('keeps a note being written, and its screen, at sunset', async () => {
+  await launch(await newPhone(), '/note');
+  const field = screen.getByLabelText('Note text');
+  await fireEvent.changeText(field, 'A long day');
+  await phoneBecomes('dark');
+  expect(coloredIn('dark')).toBe(true);
+  expect(screen.getByDisplayValue('A long day')).toBeOnTheScreen();
+});
+
+describe('the setting', () => {
+  it('names the choice, stores it, and applies it at once', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/settings');
+    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
+    await press('Appearance');
+    expect(screen.getByRole('radio', { name: 'Same as phone' })).toBeChecked();
+    await press('Dark');
+
+    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    expect(coloredIn('dark')).toBe(true);
+    expect(fakePhoneTheme.asked()).toBe('dark');
+
+    await launch(phone, '/settings');
+    expect(coloredIn('dark')).toBe(true);
+    await phoneBecomes('dark');
+    await phoneBecomes('light');
+    expect(coloredIn('dark')).toBe(true);
+
+    await press('Appearance');
+    await press('Same as phone');
+    expect(coloredIn('light')).toBe(true);
+  });
+
+  it('keeps the theme and says so when the choice cannot be stored', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/settings');
+    const raw = await phone.rawDatabase();
+    await raw.exec('ALTER TABLE setting RENAME TO setting_gone');
+    await raw.close();
+    await press('Appearance');
+    await press('Dark');
+
+    expect(screen.getByRole('alert')).toHaveTextContent('The theme could not be saved.');
+    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
+    expect(coloredIn('light')).toBe(true);
+  });
+
+  it('follows the phone when the stored theme is unknown', async () => {
+    await launch(await newPhone((storage) => storage.settings.saveTheme('sepia')), '/settings');
+    expect(screen.getByRole('button', { name: 'Appearance, Same as phone' })).toBeOnTheScreen();
+    expect(coloredIn('light')).toBe(true);
+  });
+
+  it('is applied before the splash screen goes away', async () => {
+    const askedAtHide: string[] = [];
+    jest.mocked(SplashScreen.hideAsync).mockImplementation(async () => {
+      askedAtHide.push(fakePhoneTheme.asked());
+    });
+    await launch(await newPhone((storage) => storage.settings.saveTheme('dark')));
+    expect(askedAtHide[0]).toBe('dark');
+  });
+
+  it("goes back to the phone's theme once everything is erased", async () => {
+    await launch(await newPhone((storage) => storage.settings.saveTheme('dark')), '/erase');
+    expect(coloredIn('dark')).toBe(true);
+    await press('Erase my data');
+    await press('Erase everything');
+    await pass(10_000);
+    expect(coloredIn('light')).toBe(true);
+  });
+
+  // This screen comes before storage opens again, on an iPhone.
+  it("shows the phone's theme when the erase leaves Apple's filter", async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    mockApp.eraseFilter = async () => {
+      throw new Error('test');
+    };
+    await launch(await newPhone((storage) => storage.settings.saveTheme('dark')), '/erase');
+    expect(coloredIn('dark')).toBe(true);
+    await press('Erase my data');
+    await press('Erase everything');
+    await pass(10_000);
+    expect(screen.getByText('Your data has been erased')).toBeOnTheScreen();
+    expect(coloredIn('light')).toBe(true);
+  });
+
+  it('names no choice that could not be read, and reads again on the next visit', async () => {
+    const phone = await newPhone(async (storage) => {
+      unwrap(await storage.settings.saveTheme('dark'));
+      unwrap(await storage.settings.saveLanguage('en'));
+    });
+    await launch(phone);
+    const raw = await phone.rawDatabase();
+    await raw.exec('ALTER TABLE setting RENAME TO setting_gone');
+    await act(async () => router.push('/settings'));
+    await pass(1_000);
+    expect(screen.getByRole('button', { name: 'Appearance' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Language' })).toBeOnTheScreen();
+
+    await raw.exec('ALTER TABLE setting_gone RENAME TO setting');
+    await raw.close();
+    await act(async () => router.push('/about'));
+    await pass(1_000);
+    await act(async () => router.back());
+    await pass(1_000);
+    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Language, English' })).toBeOnTheScreen();
+  });
+});
+
+describe('with the lock on', () => {
+  const isLocked = () => screen.queryByRole('button', { name: 'Enter passcode' }) !== null;
+
+  async function lockedPhone() {
+    mockApp.security = { kind: 'passcode' };
+    return newPhone(async (storage) => {
+      unwrap(await storage.settings.saveTheme('phone'));
+      unwrap(await storage.lock.saveSettings({ enabled: true, delay: 0 }));
+    });
+  }
+
+  it('stays locked when the phone changes theme, and shows nothing behind', async () => {
+    await launch(await lockedPhone());
+    expect(isLocked()).toBe(true);
+    await phoneBecomes('dark');
+    expect(coloredIn('dark')).toBe(true);
+    expect(isLocked()).toBe(true);
+  });
+
+  it('locks as usual when the phone changes theme in the background', async () => {
+    await launch(await lockedPhone());
+    await fireEvent.press(screen.getByRole('button', { name: 'Enter passcode' }));
+    await pass(0);
+    expect(isLocked()).toBe(false);
+
+    await become('background');
+    await phoneBecomes('dark');
+    await pass(MS_PER_HOUR);
+    await become('active');
+    await pass(0);
+    expect(isLocked()).toBe(true);
+    await phoneBecomes('light');
+    expect(isLocked()).toBe(true);
+    expect(coloredIn('light')).toBe(true);
+  });
+});

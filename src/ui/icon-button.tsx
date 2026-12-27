@@ -10,8 +10,8 @@ type IconButtonProps = {
   onPress: () => void;
   children: ReactNode;
   disabled?: boolean;
-  // Accent for the main action of a screen, such as a new note.
-  variant?: 'surface' | 'accent';
+  // Main for the main action of a screen, such as a new note, in the colors of a filled button.
+  variant?: 'surface' | 'main';
 };
 
 // The button is drawn at 40 points; the hit slop brings the touch target to 48.
@@ -33,7 +33,7 @@ export function IconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        variant === 'accent' && styles.accent,
+        variant === 'main' && styles.main,
         controlOpacity(pressed, disabled),
       ]}
     >
@@ -51,7 +51,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  accent: {
-    backgroundColor: colors.accent,
+  main: {
+    backgroundColor: colors.button,
   },
 }));

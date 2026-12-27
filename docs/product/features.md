@@ -82,6 +82,7 @@ The settings show only what works in this version:
 - "Verrouillage": the method, "Désactivé" or "En pause".
 - "Mode discret": "Activé" or "Désactivé", which opens the discreet mode.
 - "Langue": the device language, French or English, applied at once and stored.
+- "Apparence": the phone's theme, light or dark, applied at once and stored.
 - "À propos": the version, the MPL-2.0 license, the privacy promise in one line, what flust is and does not do, fnyx-group, links to the website, the source code, the association and the support page, the licenses and the error report ([About page](#about-page)).
 - "Tout effacer": erases every piece of data and the key after two confirmations, then returns to the onboarding. On Android, the content filter stays on with its YouTube level, which say nothing personal, so that erasing is not a way around the delay to turn it off ([0040](../decisions/0040-filter-delay.md)). On iOS, it also turns the filter off, with no wait, and says so before. If only that fails, flust opens as new and says how to remove the filter ([0057](../decisions/0057-ios-content-filter.md#update-2026-12-22-the-screens)). The discreet mode stays as it was ([0060](../decisions/0060-discreet-mode.md)). A request to turn it off is in the database and is erased with it. Exceptions the person adds, once flust offers them, will be erased too.
 
@@ -176,7 +177,7 @@ The onboarding gets a filter step, with a "Plus tard" choice. On Android it show
 - frequent contexts,
 - risky hours.
 
-They are on Android and iOS, on a screen opened from the Ranks tab by "Voir mes statistiques". The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a faint ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
+They are on Android and iOS, on a screen opened from the Ranks tab by "Voir mes statistiques". The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a grey ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
 
 ### Discreet mode
 

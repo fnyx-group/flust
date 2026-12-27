@@ -1,10 +1,10 @@
 import { err, ok } from '@/domain/result';
-import { chooseLanguage } from '@/features/settings/language-choice';
+import { saveChoice } from '@/features/settings/saved-choice';
 
-describe('chooseLanguage', () => {
+describe('saveChoice', () => {
   it('stores the choice before applying it', async () => {
     const events: string[] = [];
-    const outcome = await chooseLanguage(
+    const outcome = await saveChoice(
       {
         save: async (preference) => {
           events.push(`save ${preference}`);
@@ -22,7 +22,7 @@ describe('chooseLanguage', () => {
 
   it('changes nothing when storing fails', async () => {
     const apply = jest.fn();
-    const outcome = await chooseLanguage(
+    const outcome = await saveChoice(
       { save: async () => err('storage-failed'), apply, isLatest: () => true },
       'device',
     );
@@ -35,10 +35,10 @@ describe('chooseLanguage', () => {
     const apply = jest.fn();
     const stale = { apply, isLatest: () => false };
 
-    expect(await chooseLanguage({ ...stale, save: async () => ok(undefined) }, 'en')).toBe(
+    expect(await saveChoice({ ...stale, save: async () => ok(undefined) }, 'en')).toBe(
       'superseded',
     );
-    expect(await chooseLanguage({ ...stale, save: async () => err('storage-failed') }, 'en')).toBe(
+    expect(await saveChoice({ ...stale, save: async () => err('storage-failed') }, 'en')).toBe(
       'superseded',
     );
     expect(apply).not.toHaveBeenCalled();

@@ -25,7 +25,7 @@ import { DocumentIcon } from '@/ui/icons/document-icon';
 import { TrashIcon } from '@/ui/icons/trash-icon';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { radii, spacing, tint, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice =
@@ -162,7 +162,7 @@ export function RestoreScreen() {
       <Text style={styles.what}>{t('restore.what')}</Text>
       {replacing && (
         <View style={[styles.card, styles.danger]}>
-          <IconTile icon={TrashIcon} color={colors.danger} />
+          <IconTile icon={TrashIcon} color={colors.onDangerSurface} />
           <Text style={styles.warning}>{t('restore.replaces')}</Text>
         </View>
       )}
@@ -208,7 +208,7 @@ export function RestoreScreen() {
   );
 }
 
-const useStyles = makeStyles(({ colors, tints }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.l,
     paddingBottom: spacing.xl,
@@ -225,14 +225,13 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     borderRadius: radii.cardLarge,
   },
   danger: {
-    borderWidth: 1.5,
-    borderColor: tint(colors.danger, tints.border),
+    backgroundColor: colors.dangerSurface,
   },
   warning: {
     ...typography.paragraph,
     flex: 1,
     fontFamily: typography.quote.fontFamily,
-    color: colors.text,
+    color: colors.onDangerSurface,
   },
   fields: {
     gap: spacing.m,

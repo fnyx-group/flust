@@ -32,7 +32,7 @@ const COLUMNS_LARGE_TEXT = 2;
 // re-renders once a day at most. Once every rank is unlocked, the current one, Free soul, carries
 // its yearly seal.
 export function RankGrid({ journey, unlockedRanks, announcedSeal }: RankGridProps) {
-  const { circleTextColors } = useTheme();
+  const { circleColors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const total = useClock((now) => totalCleanDays(journey, now));
@@ -46,7 +46,7 @@ export function RankGrid({ journey, unlockedRanks, announcedSeal }: RankGridProp
         <View key={circle} style={styles.group}>
           <View accessibilityRole="header" accessible style={styles.header}>
             <Text style={[styles.headerText, styles.numeral]}>{romanNumeral(circle)}</Text>
-            <Text style={[styles.headerText, { color: circleTextColors[circle] }]}>
+            <Text style={[styles.headerText, { color: circleColors[circle] }]}>
               {t(`ranks.circles.${circle}`)}
             </Text>
           </View>
