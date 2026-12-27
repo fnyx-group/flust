@@ -13,7 +13,7 @@ Until now only a lapse could change plans, always through the first row, so an u
 - `planToRestore` (`src/domain/lapse.ts`) takes that row as stored now. The previous plan is written back into it only while it still holds the plan the lapse set. A row removed or edited since is the user's newer choice and is left alone; no other row is ever touched. A plan the lapse added, when there was none, is removed only while another plan remains. When another plan already holds the previous one, the row the lapse wrote is removed instead of listing that plan twice.
 - There are at most 10 reasons and 5 plans, and at least one plan, so the emergency screen stays readable and always has a plan to show. The rules live in `src/domain/profile.ts` and run inside each write's transaction, on the rows read in it. Only readable rows count. A reason or a plan identical to another one is refused. Editing stays possible above the limits.
 - Unchecking a risk moment never rewrites a plan that uses it: the plan keeps its trigger, which stays among the editor's options, like on the lapse screen.
-- Plans are listed in two columns, "If" and "Then", with the editor's labels, and read by screen readers as the full plan sentence.
+- Each plan has a card of its own, with its condition then its action, and screen readers read it as the full plan sentence.
 - There is no reordering in this version.
 
 ## Consequences

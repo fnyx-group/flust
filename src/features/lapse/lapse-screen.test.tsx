@@ -15,6 +15,7 @@ import { SessionContext, type Session } from '@/features/session/session-context
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { journeyOf, unwrap } from '@test/arbitraries';
+import { fakePlaces, writeIn } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
 
@@ -153,4 +154,12 @@ it.each([
   await press(name);
   // Only the first outcome of a visit counts.
   expect(finish.mock.calls[0]).toEqual([outcome, expect.any(Number)]);
+});
+
+it('keeps the action being written above the keyboard', async () => {
+  const { scrollTo, shown } = fakePlaces({ y: 1_400, height: 59 });
+  await open();
+  await writeIn(screen.getByLabelText('Something else'), 0);
+  await pass();
+  expect(scrollTo).toHaveBeenLastCalledWith(shown);
 });

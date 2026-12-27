@@ -35,13 +35,14 @@ import { WhenField } from '@/features/lapse/when-field';
 import { useSession } from '@/features/session/session-context';
 import { PlanFields } from '@/features/shared/plan-fields';
 import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
+import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon, CheckIcon } from '@/ui/icons';
 import { OptionSheet } from '@/ui/option-sheet';
-import { KeyboardScreen } from '@/ui/keyboard-screen';
+import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { SectionLabel } from '@/ui/section-label';
 import { NavRow } from '@/ui/nav-row';
@@ -87,6 +88,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const saving = useRef(false);
   const allowRemove = usePreventRemove(busy);
+  const follow = useFollowedScroll(useReduceMotion() !== false);
 
   // The plan editor only shows once the stored plan is known: a plan shown in its place could be
   // saved over the real one.
@@ -179,6 +181,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   return (
     <ClockContext value={clock}>
       <KeyboardScreen
+        follow={follow}
         contentContainerStyle={styles.content}
         header={
           <View style={styles.header}>

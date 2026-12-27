@@ -85,6 +85,8 @@ export function KeyboardScreen({
 // and the length of its text. `sentToEnd` is set while the app moves the cursor to the end.
 type Field = { bottom: number; line: number; cursor: number; length: number; sentToEnd: boolean };
 
+const NO_CURSOR = -1;
+
 // How long a field that takes the focus has to say where its cursor is. iOS tells the focus first,
 // then the place of the tap: until then, the cursor known is the one of the last visit.
 export const CURSOR_SETTLES_MS = 100;
@@ -214,7 +216,10 @@ export function useFollowedField(
     },
     // It can arrive before the new text, so an end past the known length counts as the end.
     onSelectionChange: (event: TextInputSelectionChangeEvent) => {
-      field.current.cursor = event.nativeEvent.selection.end;
+      const { start, end } = event.nativeEvent.selection;
+      // A selection has no cursor. Its end can be the end of the text while the person moves its
+      // start, up in the text.
+      field.current.cursor = start === end ? end : NO_CURSOR;
       showEnd(false);
     },
     onLayout: (event: LayoutChangeEvent) => place(event.nativeEvent.layout),
@@ -229,7 +234,7 @@ export function useFollowedField(
 }
 
 // The height of a line of Inter Tight, for its size, or a little more.
-const LINE_SHARE = 1.3;
+export const LINE_SHARE = 1.3;
 
 export const FollowContext = createContext<FollowedScroll | null>(null);
 

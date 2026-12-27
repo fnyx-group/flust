@@ -8,15 +8,21 @@ import { RISK_MOMENT_IDS, toggleRiskMoment, type RiskMomentId } from '@/domain/p
 import { canAddPlan, canAddReason, MAX_PLANS, MAX_REASONS } from '@/domain/profile';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { EntriesUnavailable } from '@/features/profile/entries-unavailable';
+import { PlanCard } from '@/features/profile/plan-card';
 import { reasonText } from '@/features/profile/labels';
 import { useProfileEntries } from '@/features/profile/use-profile-entries';
-import { planSentence, riskMomentLabel } from '@/features/shared/preset-labels';
+import { riskMomentLabel } from '@/features/shared/preset-labels';
+import { REASON_ICONS } from '@/features/shared/reason-icons';
+import { useWhenFocused } from '@/features/shared/use-when-focused';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
+import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
+import { QuoteIcon, PlusIcon } from '@/ui/icons';
 import { AddRow, NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
+import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { spacing, typography } from '@/ui/theme';
@@ -33,7 +39,7 @@ export function ReasonsAndPlansScreen() {
   return <ReasonsAndPlans entries={state.entries} update={update} />;
 }
 
-type Notice = 'reason-limit' | 'plan-limit' | 'save-failed' | null;
+type NoticeKind = 'reason-limit' | 'plan-limit' | 'save-failed' | null;
 
 type ReasonsAndPlansProps = {
   entries: ProfileEntries;
@@ -41,41 +47,44 @@ type ReasonsAndPlansProps = {
 };
 
 // Reasons and plans open their own screen. Risk moments are saved as they are toggled, like the
-// chips of the onboarding. Adding beyond a limit says so where the user tapped, calmly.
+// chips of the onboarding. Adding beyond a limit says so where the user tapped, calmly, for as long
+// as the list is full. A second tap on a row opens no second editor: each could save over the other.
 function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
+  const whenFocused = useWhenFocused();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   const storage = useStorage();
-  const [notice, setNotice] = useState<Notice>(null);
+  const [notice, setNotice] = useState<NoticeKind>(null);
 
-  function show(next: Exclude<Notice, null>) {
+  function show(next: Exclude<NoticeKind, null>) {
     setNotice(next);
     if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(noticeText(next));
   }
 
-  function noticeText(kind: Exclude<Notice, null>): string {
+  function noticeText(kind: Exclude<NoticeKind, null>): string {
     if (kind === 'reason-limit') return t('profile.reasonLimit', { count: MAX_REASONS });
     if (kind === 'plan-limit') return t('profile.planLimit', { count: MAX_PLANS });
     return t('profile.saveFailed');
   }
 
-  function noticeFor(kind: Exclude<Notice, null>): string | null {
+  function noticeFor(kind: Exclude<NoticeKind, null>): string | null {
+    if (kind === 'reason-limit' && canAddReason(entries.reasons)) return null;
+    if (kind === 'plan-limit' && canAddPlan(entries.plans)) return null;
     return notice === kind ? noticeText(kind) : null;
   }
 
   function addReason() {
     if (!canAddReason(entries.reasons)) return show('reason-limit');
     setNotice(null);
-    router.push('/reason');
+    whenFocused(() => router.push('/reason'));
   }
 
   function addPlan() {
     if (!canAddPlan(entries.plans)) return show('plan-limit');
     setNotice(null);
-    router.push('/plan');
+    whenFocused(() => router.push('/plan'));
   }
 
   // Shown at once and saved after. A failed save puts back what is stored, read again.
@@ -92,30 +101,49 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
 
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('profile.back')} title={t('profile.title')} onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Section
-          label={t('profile.reasons')}
-          color={colors.accentText}
-          notice={noticeFor('reason-limit')}
-        >
+      <BackHeader backLabel={t('profile.back')} onBack={goBack} />
+      <ScrollView
+        titled
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.intro}>
+          <ScreenTitle>{t('profile.title')}</ScreenTitle>
+          <Text style={styles.subtitle}>{t('profile.subtitle')}</Text>
+        </View>
+        <Section label={t('profile.reasons')} notice={noticeFor('reason-limit')}>
           <RowGroup>
             {entries.reasons.map(({ id, reason }) => (
               <NavRow
                 key={id}
+                icon={reason.kind === 'preset' ? REASON_ICONS[reason.id] : QuoteIcon}
                 label={reasonText(t, reason)}
                 accessibilityHint={t('profile.editReasonHint')}
-                onPress={() => router.push({ pathname: '/reason', params: { id: String(id) } })}
+                onPress={() =>
+                  whenFocused(() =>
+                    router.push({ pathname: '/reason', params: { id: String(id) } }),
+                  )
+                }
               />
             ))}
             <AddRow label={t('profile.addReason')} onPress={addReason} />
           </RowGroup>
         </Section>
-        <Section
-          label={t('profile.riskMoments')}
-          color={colors.moment}
-          notice={noticeFor('save-failed')}
-        >
+        <Section label={t('profile.plans')}>
+          <View style={styles.plans}>
+            {entries.plans.map(({ id, plan }) => (
+              <PlanCard
+                key={id}
+                plan={plan}
+                onPress={() =>
+                  whenFocused(() => router.push({ pathname: '/plan', params: { id: String(id) } }))
+                }
+              />
+            ))}
+          </View>
+        </Section>
+        <Section label={t('profile.riskMoments')} notice={noticeFor('save-failed')}>
           <ChipList
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,
@@ -125,51 +153,56 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
             onToggle={(id) => void toggleMoment(id)}
           />
         </Section>
-        <Section label={t('profile.plans')} color={colors.calm} notice={noticeFor('plan-limit')}>
-          <RowGroup>
-            {entries.plans.map(({ id, plan }) => (
-              <NavRow
-                key={id}
-                label={planSentence(t, plan)}
-                accessibilityHint={t('profile.editPlanHint')}
-                onPress={() => router.push({ pathname: '/plan', params: { id: String(id) } })}
-              />
-            ))}
-            <AddRow label={t('profile.addPlan')} onPress={addPlan} />
-          </RowGroup>
-        </Section>
-        <Text style={styles.footer}>{t('profile.footer')}</Text>
       </ScrollView>
+      <View style={styles.footer}>
+        <Notice text={noticeFor('plan-limit')} />
+        <Button icon={PlusIcon} label={t('profile.addPlan')} onPress={addPlan} />
+      </View>
     </Screen>
   );
 }
 
 function Section({
   label,
-  color,
-  notice,
+  notice = null,
   children,
 }: {
   label: string;
-  color: string;
-  notice: string | null;
+  notice?: string | null;
   children: ReactNode;
 }) {
+  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.section}>
-      <SectionLabel color={color}>{label}</SectionLabel>
+      <SectionLabel color={colors.text}>{label}</SectionLabel>
       {children}
-      {notice !== null && (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-          {notice}
-        </Text>
-      )}
+      <Notice text={notice} />
     </View>
   );
 }
 
+function Notice({ text }: { text: string | null }) {
+  const styles = useStyles();
+  if (text === null) return null;
+  return (
+    <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
+      {text}
+    </Text>
+  );
+}
+
 const useStyles = makeStyles(({ colors }) => ({
+  scroll: {
+    flex: 1,
+  },
+  intro: {
+    gap: spacing.s,
+  },
+  subtitle: {
+    ...typography.body,
+    color: colors.textSecondary,
+  },
   content: {
     gap: spacing.xxl,
     paddingBottom: spacing.xl,
@@ -182,8 +215,11 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
     paddingHorizontal: spacing.xs,
   },
+  plans: {
+    gap: spacing.m,
+  },
   footer: {
-    ...typography.body,
-    color: colors.textSecondary,
+    gap: spacing.s,
+    paddingTop: spacing.m,
   },
 }));

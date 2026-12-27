@@ -23,12 +23,13 @@ import {
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
+import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon, CheckIcon } from '@/ui/icons';
-import { KeyboardScreen } from '@/ui/keyboard-screen';
+import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { PrivateLine } from '@/ui/private-line';
 import { ScreenTitle } from '@/ui/screen-title';
 import { SectionLabel } from '@/ui/section-label';
@@ -58,6 +59,7 @@ export function CheckInScreen() {
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const saving = useRef(false);
   const allowRemove = usePreventRemove(busy);
+  const follow = useFollowedScroll(useReduceMotion() !== false);
 
   function change(next: Partial<CheckInDraft>) {
     setError(null);
@@ -96,6 +98,7 @@ export function CheckInScreen() {
   return (
     <ClockContext value={clock}>
       <KeyboardScreen
+        follow={follow}
         contentContainerStyle={styles.content}
         header={
           <View style={styles.header}>

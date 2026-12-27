@@ -53,9 +53,9 @@ Color says what something is about, never only decorates it. [Decision 0034](../
 
 In this document, violet is the accent, green the calm color, gold the moment color, and red the danger color. Their shades differ between the two themes.
 
-- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels are in the text color on the onboarding, the check-in, the urge screen, the lapse screen and the help screen. The label of the plan, on the urge screen, is in accent text, and so are "Si" and "Alors" in the plan editor.
+- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels are in the text color on the onboarding, the reasons and plans, the check-in, the urge screen, the lapse screen and the help screen. The label of the plan, on the urge screen, is in accent text, and so are "Si" and "Alors" in the plan editor.
 - Green is for calm and protection: the lock screen and the round button of a help number.
-- Gold is for moments: the label of the risk moments and bars of the statistics.
+- Gold is for moments: bars of the statistics.
 - Each circle of ranks has its color: green for I (Naissance), violet for II (Passage), gold for III (Mouvement), orange for IV (Horizon) and, for V (Infini), a violet close to the text color. The same shade serves shapes and text.
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
@@ -203,13 +203,13 @@ A small emblem has fewer lines, about one for three points of its size: closer t
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) slowly for 35 seconds each time home comes into view, then rests.
 
-The help screen has the same wave, with 24 lines, always still, and the step of the hard moments has it with 32.
+The help screen has the same wave, with 24 lines, always still. The step of the hard moments has it with 32, and each plan card of "Raisons et plans" with 20, 64 points high, both still too.
 
 The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide, and the empty journal as a shell, in the color of the wave, up to 178. The first one [moves](#motion), the other is still. The loop takes only the height that the texts leave, and goes away under 120 points.
 
 ## Motion
 
-Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the waves of the help screen and of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, the waves of the help screen, of the hard moments and of the plan cards, and the loop of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -497,16 +497,17 @@ On the iPhone, a filter that is on reads "Le filtre est activé.". The card can 
 
 ## Reasons and plans
 
-A screen pushed over the tabs: the back button, then the "Raisons et plans" screen title. Below it, scrolling, with 32 points between sections, each under a section label:
+A screen pushed over the tabs: the back button, then, scrolling, the "Raisons et plans" screen title over "On te les montre quand l'envie arrive." (body, secondary text), and three sections, 32 points apart, each under a section label in the text color:
 
-1. "Pourquoi j'arrête" (accent text): one row per reason with a chevron, then "Ajouter une raison" with a plus, in accent text.
-2. "Mes moments à risque" (gold): the chips of the onboarding, saved as they are toggled.
-3. "Mes plans" (green): one row per plan, showing the full plan sentence ("Si une envie arrive, alors je sors le téléphone de la chambre"), then "Ajouter un plan".
-4. "Ils s'affichent sur l'écran d'urgence." (body, secondary text).
+1. "Pourquoi j'arrête": one row per reason with its icon and a chevron, two quotation marks for a reason in the person's own words, then "Ajouter une raison" with a plus, in accent text.
+2. "Mes plans": one card per plan on the accent surface. It holds the condition, "Si une envie arrive" (20/600), with a pen beside it, then the action (16/400, line height 24, secondary text), over a still wave, 64 points high, that goes away above a text scale of 1.3. Screen readers read the full plan sentence ("Si une envie arrive, alors je sors le téléphone de la chambre").
+3. "Mes moments à risque": the chips of the onboarding, saved as they are toggled.
 
-Adding beyond 10 reasons or 5 plans shows a calm line under that list instead of opening the editor.
+At the bottom, always in view, "Ajouter un plan" (primary) with a plus.
 
-A reason or a plan opens its own screen: the back button, then the title ("Nouvelle raison", "Ta raison", "Nouveau plan", "Ton plan"). A reason is chosen in a list of the presets not already used, with "Écrire la mienne" as the last choice. A plan uses the plan editor of the onboarding; a new one starts from the first moment and action pair no plan holds yet. At the bottom, "Enregistrer" (primary), then "Retirer cette raison" or "Supprimer ce plan" (red text button), which asks for confirmation in a sheet with a red confirm button. The only plan cannot be deleted; a line in secondary text says why instead. Leaving with unsaved changes asks first, like the note screen.
+Adding beyond 10 reasons or 5 plans shows a calm line instead of opening the editor: under the list of the reasons, or over the button of the plans.
+
+A reason or a plan opens its own screen: the back button, then the title ("Nouvelle raison", "Ta raison", "Nouveau plan", "Ton plan"). A reason is chosen in a list of the presets not already used, each with its icon up to a text scale of 1.3, with "Écrire la mienne" as the last choice. A plan uses the plan editor of the onboarding; a new one starts from the first moment and action pair no plan holds yet. At the bottom, "Enregistrer" (primary), then "Retirer cette raison" or "Supprimer ce plan" (red text button), which asks for confirmation in a sheet with a red confirm button. The only plan cannot be deleted; a line in secondary text says why instead. Leaving with unsaved changes asks first, like the note screen. While the person writes at the end of their own reason or action, the last line stays above the keyboard.
 
 The plan editor shows "Si" (Instrument Serif italic, 38 points, accent text) over an outlined field with the moment and a chevron, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors", in the same style, over the list of actions, with "Écrire le mien" as the last choice; then the whole plan sentence on the accent surface (20/600), as the emergency screen will show it.
 

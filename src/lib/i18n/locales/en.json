@@ -391,7 +391,7 @@
     "plans": "My plans",
     "addPlan": "Add a plan",
     "editPlanHint": "Edit or delete this plan",
-    "footer": "They show on the emergency screen.",
+    "subtitle": "We'll show them to you when an urge comes.",
     "reasonLimit": "{{count}} reasons at most. Remove one first.",
     "planLimit": "{{count}} plans at most. Delete one first.",
     "loadFailed": "Your reasons and plans could not be read.",

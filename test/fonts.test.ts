@@ -4,6 +4,7 @@ import fr from '@/lib/i18n/locales/fr.json';
 import { noteListDay } from '@/features/journal/labels';
 import { formatHour, formatMinute } from '@/features/shared/time-picker/format';
 import { accentedText, plainText } from '@/ui/accent';
+import { LINE_SHARE } from '@/ui/keyboard-screen';
 import {
   accentType,
   fonts,
@@ -235,6 +236,14 @@ describe.each(['fr', 'en'] as const)('the labels beside an icon in %s', (languag
     const words = label.split(' ').map((word) => width(word) * largeTextScale);
     expect(Math.max(...words)).toBeLessThanOrEqual(room(320));
   });
+});
+
+it('counts a line of a field at its real height or a little more', () => {
+  for (const { fontFamily } of [typography.row, typography.bodyLarge]) {
+    const { ascent, descent } = fontOf(fontFamily);
+    expect(LINE_SHARE).toBeGreaterThanOrEqual(ascent + descent);
+    expect(LINE_SHARE).toBeLessThan(ascent + descent + 0.15);
+  }
 });
 
 it('draws the italic part from the accent font', () => {

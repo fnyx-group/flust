@@ -4,11 +4,12 @@ import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { CheckIcon } from '@/ui/icons';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { KeyboardScreen } from '@/ui/keyboard-screen';
+import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -48,6 +49,7 @@ export function EditorShell({
   children,
 }: EditorShellProps) {
   const styles = useStyles();
+  const follow = useFollowedScroll(useReduceMotion() !== false);
   const goBack = useGoBack('/reasons-and-plans');
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -94,6 +96,7 @@ export function EditorShell({
 
   return (
     <KeyboardScreen
+      follow={follow}
       contentContainerStyle={styles.content}
       header={<BackHeader backLabel={t('profile.back')} disabled={busy} onBack={goBack} />}
       footer={
