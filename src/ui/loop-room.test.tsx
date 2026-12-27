@@ -32,7 +32,7 @@ it('goes away rather than turn into a flat shape', async () => {
 function movement() {
   const [drawing] = screen.container.queryAll((node) => {
     const style = StyleSheet.flatten<ViewStyle>(node.props.style);
-    return style?.position === 'absolute';
+    return Array.isArray(style?.transform);
   });
   const { transform } = StyleSheet.flatten<ViewStyle>(drawing?.props.style) ?? {};
   return transform ?? null;

@@ -3,16 +3,16 @@ import { Platform, Text, useWindowDimensions, View, type ScrollViewInstance } fr
 import { useTranslation } from 'react-i18next';
 
 import { filterView, isTurnedOn, vpnStatus } from '@/domain/filter-state';
-import { FilterFlower } from '@/features/filter/filter-flower';
 import { filterOffer } from '@/features/filter/filter-offer';
 import { enableProblemText } from '@/features/filter/labels';
 import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
-import { drawingSize } from '@/features/onboarding/drawing-size';
+import { drawingSize } from '@/ui/drawing-size';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { Button } from '@/ui/button';
+import { IconFlower } from '@/ui/icon-flower';
 import { DeviceIcon, FilterIcon, InfoIcon, LockIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
@@ -59,6 +59,7 @@ function Filter({ progress, onBack, onContinue }: FilterStepProps) {
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
   const room = drawingSize(FLOWER, height, useLargeText());
+  // The same whether the filter is on or not: the line under the texts says it.
   const flower = room === null ? null : Math.min(MOST_FLOWER, room);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { status, refresh } = useFilterStatus();
@@ -92,7 +93,13 @@ function Filter({ progress, onBack, onContinue }: FilterStepProps) {
   return (
     <StepLayout
       scrollRef={scrollRef}
-      drawing={flower === null ? null : <FilterFlower size={flower} />}
+      drawing={
+        flower === null ? null : (
+          <View style={styles.flower}>
+            <IconFlower petals={7} icon={FilterIcon} size={flower} />
+          </View>
+        )
+      }
       progress={progress}
       title={t(onboarding.title)}
       subtitle={t(onboarding.subtitle)}
@@ -154,6 +161,9 @@ const FLOWER = { most: 112, least: Platform.OS === 'android' ? 64 : 80 } as cons
 const MOST_FLOWER = Platform.OS === 'android' ? 80 : FLOWER.most;
 
 const useStyles = makeStyles(({ colors }) => ({
+  flower: {
+    alignItems: 'center',
+  },
   section: {
     gap: spacing.m,
   },

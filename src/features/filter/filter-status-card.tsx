@@ -2,7 +2,6 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterView } from '@/domain/filter-state';
-import { FilterFlower } from '@/features/filter/filter-flower';
 import {
   filterStatusLine,
   reasonAction,
@@ -10,6 +9,7 @@ import {
   reasonText,
 } from '@/features/filter/labels';
 import { Button } from '@/ui/button';
+import { IconFlower } from '@/ui/icon-flower';
 import { FilterIcon, FilterOnIcon } from '@/ui/icons';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
@@ -56,7 +56,7 @@ export function FilterStatusCard({
         <Text accessibilityLiveRegion="polite" style={styles.status}>
           {filterStatusLine(t, view)}
         </Text>
-        {!large && <FilterFlower size={FLOWER} outlined={!on} checked={on} />}
+        {!large && <IconFlower petals={7} icon={Shield} size={FLOWER} outlined={!on} />}
       </View>
       {view.state === 'inactive' && (
         <Text accessibilityLiveRegion="polite" style={styles.text}>

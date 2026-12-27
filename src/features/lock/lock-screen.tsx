@@ -1,5 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, Platform, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  Platform,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { NO_ATTEMPTS, recordFailure, type Attempts } from '@/domain/lock';
@@ -11,12 +18,15 @@ import { useLock } from '@/features/lock/lock-context';
 import { whenUnanswered } from '@/features/lock/unanswered';
 import { useStorage } from '@/features/storage/storage-context';
 import { BrandLockup } from '@/ui/brand/brand-lockup';
-import { LockIcon, UnlockedIcon } from '@/ui/icons';
 import { Button } from '@/ui/button';
+import { drawingSize } from '@/ui/drawing-size';
+import { LockIcon, UnlockedIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
+import { StillWave } from '@/ui/wave-drawing';
 
 type LockScreenProps = {
   security: DeviceSecurity;
@@ -30,7 +40,6 @@ type Attempt = { givenUp: boolean };
 // The system prompt offers the device passcode itself. With biometrics, "Enter passcode" opens
 // the same prompt; without them, the passcode is the only way, so it is the main button.
 export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScreenProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const storage = useStorage();
@@ -144,39 +153,37 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
   }
 
   const biometric = security.kind === 'biometric';
-  // Scrolls only when large text no longer fits, so the buttons are never pushed off screen.
+  // The lockup scrolls when large text no longer fits, and the buttons stay in place.
   return (
     <Screen bottomInset>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.center}>
-          <BrandLockup />
-          <View style={styles.statusRow}>
-            <LockIcon color={colors.calm} size={sizes.iconSmall} />
-            <Text style={styles.status}>{t('lock.locked')}</Text>
-          </View>
-        </View>
-        <View style={styles.bottom}>
-          {(waiting || lockout) && (
-            <Text accessibilityLiveRegion="polite" style={styles.message}>
-              {waiting ? waitLabel(t, remaining) : t('lock.lockout')}
-            </Text>
-          )}
+      <ScrollView
+        style={styles.wide}
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
+        <Lockup />
+      </ScrollView>
+      <View style={styles.bottom}>
+        {(waiting || lockout) && (
+          <Text accessibilityLiveRegion="polite" style={styles.message}>
+            {waiting ? waitLabel(t, remaining) : t('lock.lockout')}
+          </Text>
+        )}
+        <Button
+          icon={UnlockedIcon}
+          label={biometric ? t('lock.unlock') : t('lock.usePasscode')}
+          onPress={() => void unlock()}
+          disabled={busy || waiting}
+        />
+        {biometric && (
           <Button
-            icon={UnlockedIcon}
-            label={biometric ? t('lock.unlock') : t('lock.usePasscode')}
+            variant="plain"
+            label={t('lock.usePasscode')}
             onPress={() => void unlock()}
             disabled={busy || waiting}
           />
-          {biometric && (
-            <Button
-              variant="plain"
-              label={t('lock.usePasscode')}
-              onPress={() => void unlock()}
-              disabled={busy || waiting}
-            />
-          )}
-        </View>
-      </ScrollView>
+        )}
+      </View>
     </Screen>
   );
 }
@@ -184,31 +191,68 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
 // Shown the moment the app leaves the foreground, until it is back and has decided whether to
 // ask again. It looks like the lock screen without its buttons, so nothing jumps either way.
 export function LockCover() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Screen bottomInset>
-      <View accessible accessibilityLabel={t('lock.cover')} style={styles.center}>
-        <BrandLockup />
-        <View style={[styles.statusRow, styles.invisible]}>
-          <LockIcon color={colors.calm} size={sizes.iconSmall} />
-          <Text style={styles.status}>{t('lock.locked')}</Text>
-        </View>
+      <View accessible accessibilityLabel={t('lock.cover')} style={styles.cover}>
+        <Lockup covered />
       </View>
     </Screen>
   );
 }
 
+// From the top, so that it is at the same place with buttons under it or without. The wave leaves its
+// room to large text and to the buttons of a low screen.
+function Lockup({ covered = false }: { covered?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { t } = useTranslation();
+  const { height } = useWindowDimensions();
+  const largeText = useLargeText();
+  const wave = drawingSize(WAVE, height, largeText);
+  return (
+    <View style={[styles.lockup, !largeText && { paddingTop: TOP_SHARE * height }]}>
+      <BrandLockup />
+      <View style={[styles.statusRow, covered && styles.invisible]}>
+        <LockIcon color={colors.calm} size={sizes.iconSmall} />
+        <Text style={styles.status}>{t('lock.locked')}</Text>
+      </View>
+      {wave !== null && (
+        <View style={styles.wave}>
+          <StillWave height={wave} lines={36} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const WAVE = { most: 130, least: 56 } as const;
+const TOP_SHARE = 0.1;
+
 const useStyles = makeStyles(({ colors }) => ({
-  scroll: {
-    flexGrow: 1,
-  },
-  center: {
+  // From one edge of the screen to the other, for the wave.
+  wide: {
     flex: 1,
+    marginHorizontal: -spacing.screen,
+  },
+  scroll: {
+    paddingHorizontal: spacing.screen,
+  },
+  // A cover hides its content whatever its height.
+  cover: {
+    flex: 1,
+    marginHorizontal: -spacing.screen,
+    paddingHorizontal: spacing.screen,
+    overflow: 'hidden',
+  },
+  lockup: {
     alignItems: 'center',
-    justifyContent: 'center',
     gap: spacing.xs,
+  },
+  wave: {
+    alignSelf: 'stretch',
+    marginTop: spacing.xl,
   },
   statusRow: {
     flexDirection: 'row',
@@ -224,6 +268,7 @@ const useStyles = makeStyles(({ colors }) => ({
     opacity: 0,
   },
   bottom: {
+    paddingTop: spacing.m,
     gap: spacing.s,
   },
   message: {

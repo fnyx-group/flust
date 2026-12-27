@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { eraseFilter } from '@/data/native';
 import { succeedsInTime } from '@/lib/erase-steps';
 import { Button } from '@/ui/button';
-import { NextIcon } from '@/ui/icons';
-import { Screen } from '@/ui/screen';
-import { ScreenTitle } from '@/ui/screen-title';
-import { ScrollView } from '@/ui/scroll-view';
-import { spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { HintCard } from '@/ui/hint-card';
+import { IconFlower } from '@/ui/icon-flower';
+import { FilterLeftIcon, NextIcon, SystemSettingsIcon } from '@/ui/icons';
+import { MessageScreen, MessageText } from '@/ui/message-screen';
+import { PaleGround } from '@/ui/theme-context';
 
 // After an erase that took everything but the iPhone filter, which lives in Apple's store
 // (docs/decisions/0057-ios-content-filter.md). Nothing is left to protect, so it locks nobody out:
@@ -19,7 +18,14 @@ import { makeStyles } from '@/ui/theme-context';
 // the 20 minutes. The store did not say that it is empty, so the filter may be on or not. Storage
 // is still closed here, so flust has not taken the filter for one the person wants.
 export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
-  const styles = useStyles();
+  return (
+    <PaleGround>
+      <FilterLeft onContinue={onContinue} />
+    </PaleGround>
+  );
+}
+
+function FilterLeft({ onContinue }: { onContinue: () => void }) {
   const { t } = useTranslation();
   const [trying, setTrying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -53,55 +59,32 @@ export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
   }
 
   return (
-    <Screen bottomInset>
-      <ScrollView
-        titled
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenTitle>{t('erase.filterLeft.title')}</ScreenTitle>
-        <Text style={styles.paragraph}>{t('erase.filterLeft.body')}</Text>
-        <Text style={styles.paragraph}>{t('erase.filterLeft.settings')}</Text>
-        <Text style={styles.paragraph}>{t('erase.filterLeft.later')}</Text>
-      </ScrollView>
-      <View style={styles.actions}>
-        {failed && (
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-            {t('erase.filterLeft.failed')}
-          </Text>
-        )}
-        <Button
-          icon={NextIcon}
-          label={t('erase.filterLeft.retry')}
-          disabled={trying}
-          onPress={() => void tryAgain()}
-        />
-        <Button
-          variant="secondary"
-          label={t('erase.filterLeft.continue')}
-          disabled={trying}
-          onPress={onContinue}
-        />
-      </View>
-    </Screen>
+    <MessageScreen
+      drawing={(size) => <IconFlower petals={7} icon={FilterLeftIcon} size={size} />}
+      title={t('erase.filterLeft.title')}
+      paragraphs={[t('erase.filterLeft.body')]}
+      notice={failed ? t('erase.filterLeft.failed') : null}
+      actions={
+        <>
+          <Button
+            icon={NextIcon}
+            label={t('erase.filterLeft.retry')}
+            disabled={trying}
+            onPress={() => void tryAgain()}
+          />
+          <Button
+            variant="plain"
+            label={t('erase.filterLeft.continue')}
+            disabled={trying}
+            onPress={onContinue}
+          />
+        </>
+      }
+    >
+      <HintCard tone="calm" icon={SystemSettingsIcon}>
+        {t('erase.filterLeft.settings')}
+      </HintCard>
+      <MessageText>{t('erase.filterLeft.later')}</MessageText>
+    </MessageScreen>
   );
 }
-
-const useStyles = makeStyles(({ colors }) => ({
-  content: {
-    gap: spacing.l,
-    paddingBottom: spacing.l,
-  },
-  paragraph: {
-    ...typography.bodyLarge,
-    color: colors.textSecondary,
-  },
-  notice: {
-    ...typography.paragraphSmall,
-    color: colors.text,
-  },
-  actions: {
-    gap: spacing.m,
-    paddingTop: spacing.m,
-  },
-}));

@@ -8,10 +8,14 @@ import { EraseView } from '@/features/settings/erase-view';
 import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
 import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
-import { Button } from '@/ui/button';
-import { RestartIcon } from '@/ui/icons';
 import { DeliberateButton } from '@/ui/deliberate-button';
+import { ErrorReportIcon, RestartIcon, TrashIcon } from '@/ui/icons';
 import { MessageScreen } from '@/ui/message-screen';
+import { NavRow } from '@/ui/nav-row';
+import { RowGroup } from '@/ui/row-group';
+import { useDeliberate } from '@/ui/use-deliberate';
+import { useLargeText } from '@/ui/use-large-text';
+import { StillWave } from '@/ui/wave-drawing';
 
 type SafeModeView = 'choices' | 'report' | 'erase' | 'erasing';
 
@@ -38,8 +42,9 @@ type SafeModeScreenProps = {
 
 // Opens neither storage nor the session, and shows no data, so it sits outside the lock: the lock
 // settings live in the database that may be what fails. The error report asks for the phone's
-// own check first; erasing does not, since uninstalling erases the same data. "Erase everything" is
-// where "Open safe mode" was on the screen before, so it does not answer to a double tap. See
+// own check first; erasing does not, since uninstalling erases the same data. "Try again" is where
+// "Open safe mode" was on the screen before, so it does not answer to a double tap, which would close
+// this screen unread. Neither does "Erase everything". See
 // docs/decisions/0028-error-boundaries-and-safe-mode.md.
 export function SafeModeScreen({
   reason,
@@ -49,6 +54,7 @@ export function SafeModeScreen({
   onEraseFailed,
 }: SafeModeScreenProps) {
   const { t } = useTranslation();
+  const largeText = useLargeText();
   const [view, setView] = useState<SafeModeView>('choices');
   const [checking, setChecking] = useState(false);
   const [reportRefused, setReportRefused] = useState(false);
@@ -98,27 +104,37 @@ export function SafeModeScreen({
     case 'choices':
       return (
         <MessageScreen
+          marked
           title={t('errors.safeMode.title')}
           paragraphs={REASONS[reason].map((key) => t(key))}
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
           actions={
-            <>
-              <Button icon={RestartIcon} label={t('errors.safeMode.retry')} onPress={onRetry} />
-              <Button
-                variant="secondary"
-                label={t('errors.safeMode.report')}
-                accessibilityHint={t('errors.safeMode.reportHint')}
-                disabled={checking}
-                onPress={() => void openReport()}
-              />
-              <DeliberateButton
-                variant="plain"
-                label={t('errors.safeMode.erase')}
-                onPress={() => navigate('erase')}
-              />
-            </>
+            <DeliberateButton
+              icon={RestartIcon}
+              label={t('errors.safeMode.retry')}
+              onPress={onRetry}
+            />
           }
-        />
+        >
+          {!largeText && <StillWave height={WAVE.height} lines={WAVE.lines} />}
+          <RowGroup>
+            <NavRow
+              label={t('errors.safeMode.report')}
+              icon={ErrorReportIcon}
+              subtitle={t('errors.safeMode.reportHint')}
+              disabled={checking}
+              onPress={() => void openReport()}
+            />
+            <EraseRow label={t('errors.safeMode.erase')} onPress={() => navigate('erase')} />
+          </RowGroup>
+        </MessageScreen>
       );
   }
+}
+
+const WAVE = { height: 120, lines: 32 } as const;
+
+// It can come under a tap meant for the screen before.
+function EraseRow({ label, onPress }: { label: string; onPress: () => void }) {
+  return <NavRow label={label} icon={TrashIcon} destructive onPress={useDeliberate(onPress)} />;
 }

@@ -19,6 +19,7 @@ type NavRowProps = {
   destructive?: boolean;
   // For a row that opens something under itself, whether it is open.
   expanded?: boolean;
+  disabled?: boolean;
   onPress: () => void;
 } & (
   | {
@@ -42,6 +43,7 @@ export function NavRow({
   mark,
   destructive = false,
   expanded,
+  disabled,
   onPress,
   ...content
 }: NavRowProps) {
@@ -58,9 +60,10 @@ export function NavRow({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={spoken}
       accessibilityHint={accessibilityHint ?? content.subtitle}
-      accessibilityState={expanded === undefined ? undefined : { expanded }}
+      accessibilityState={{ expanded, disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, controlOpacity(pressed, disabled === true)]}
     >
       {RowIcon !== undefined && <RowIcon color={destructive ? colors.danger : colors.text} />}
       {mark}

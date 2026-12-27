@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
-import { NextIcon } from '@/ui/icons';
+import { IconFlower } from '@/ui/icon-flower';
+import { NextIcon, TrashIcon } from '@/ui/icons';
 
 type EraseFailedScreenProps = {
   onRetry: () => void;
@@ -16,6 +17,7 @@ export function EraseFailedScreen({ onRetry, onSafeMode }: EraseFailedScreenProp
   const { t } = useTranslation();
   return (
     <MessageScreen
+      drawing={(size) => <IconFlower petals={4} icon={TrashIcon} size={size} />}
       title={t('erase.failed.title')}
       paragraphs={[t('erase.failed.body')]}
       actions={

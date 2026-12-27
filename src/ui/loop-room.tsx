@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { DrawingRoom } from '@/ui/drawing-room';
 import { LOOP_BOX, LOOP_SHRINK, LOOP_TURN, loopPath, type Loop } from '@/ui/loop';
 import { inDegrees, turning } from '@/ui/motion';
 
@@ -26,58 +26,37 @@ const CORNER = -LOOP_BOX / 2;
 const TURNING = inDegrees(turning((angle) => LOOP_TURN * Math.sin(angle)));
 const SHRINKING = turning((angle) => 1 - (LOOP_SHRINK * (1 - Math.cos(angle))) / 2);
 
-// Takes the height that the texts around it leave, up to its size, and draws the loop as large as
-// it fits there, or not at all. Decoration (docs/decisions/0067-line-drawings.md).
+// The loop in the room that the texts leave it (docs/decisions/0067-line-drawings.md).
 export function LoopRoom({ loop, color, size, phase }: LoopRoomProps) {
-  const [room, setRoom] = useState({ width: 0, height: 0 });
-  const side = Math.floor(Math.min(size, room.width, room.height));
   return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      onLayout={({ nativeEvent }) => {
-        const { width, height } = nativeEvent.layout;
-        setRoom({ width, height });
-      }}
-      style={[styles.room, { maxHeight: size }]}
-    >
-      {side >= LEAST_LOOP && (
+    <DrawingRoom most={size} least={LEAST_LOOP}>
+      {(side) => (
         <Animated.View
-          style={[
-            styles.drawing,
+          style={
             phase !== undefined && {
               transform: [
                 { rotate: phase.interpolate(TURNING) },
                 { scale: phase.interpolate(SHRINKING) },
               ],
-            },
-          ]}
+            }
+          }
         >
-          <Svg
-            width={side}
-            height={side}
-            viewBox={[CORNER, CORNER, LOOP_BOX, LOOP_BOX].join(' ')}
-            accessible={false}
-          >
-            <Path d={loopPath(loop)} fill="none" stroke={color} strokeWidth={LINE_WIDTH} />
-          </Svg>
+          <LoopDrawing loop={loop} color={color} size={side} />
         </Animated.View>
       )}
-    </View>
+    </DrawingRoom>
   );
 }
 
-const styles = StyleSheet.create({
-  // Without a height of its own, so that it never makes the content scroll.
-  room: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // Out of the flow: the drawing never holds the room open once the text needs it.
-  drawing: {
-    position: 'absolute',
-  },
-});
+export function LoopDrawing({ loop, color, size }: Omit<LoopRoomProps, 'phase'>) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox={[CORNER, CORNER, LOOP_BOX, LOOP_BOX].join(' ')}
+      accessible={false}
+    >
+      <Path d={loopPath(loop)} fill="none" stroke={color} strokeWidth={LINE_WIDTH} />
+    </Svg>
+  );
+}

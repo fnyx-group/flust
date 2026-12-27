@@ -1,4 +1,4 @@
-import { drawingSize } from '@/features/onboarding/drawing-size';
+import { drawingSize } from '@/ui/drawing-size';
 
 const WAVE = { most: 125, least: 48 };
 

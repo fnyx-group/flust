@@ -169,6 +169,7 @@ describe.each<[string, Theme]>(Object.entries(paleThemes))(
     it.each<[Color, Color]>([
       ['text', 'background'],
       ['text', 'surface'],
+      ['text', 'accentSurface'],
       ['textSecondary', 'background'],
       ['accentText', 'background'],
       ['danger', 'background'],

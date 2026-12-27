@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { recordError } from '@/features/errors/report-error';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
-import { NextIcon } from '@/ui/icons';
+import { IconFlower } from '@/ui/icon-flower';
+import { NextIcon, RestartIcon } from '@/ui/icons';
 
 type ErrorFallbackProps = {
   onRetry: () => void;
@@ -18,6 +19,7 @@ export function ErrorFallback({ onRetry, onHome }: ErrorFallbackProps) {
   const { t } = useTranslation();
   return (
     <MessageScreen
+      drawing={(size) => <IconFlower petals={4} icon={RestartIcon} size={size} />}
       title={t('errors.fallback.title')}
       paragraphs={[t('errors.fallback.body')]}
       actions={

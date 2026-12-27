@@ -18,7 +18,7 @@ The names of the ranks changed with their drawings: water replaces magic. This t
 
 ### The loop
 
-- It is one ellipse, drawn 72 times as its center goes around a closed path. Two paths give the knot of the welcome screen and the shell of the empty journal.
+- It is one ellipse, drawn 72 times as its center goes around a closed path. Two paths give the knot of the welcome screen and the shell of the empty journal, and a circle gives the two rings of the message screens.
 - `LoopRoom` gives it the height that the texts around it leave, and draws nothing under 120 points, where the lines would melt. It never makes a screen scroll, and never pushes a text or a button away.
 - On the welcome screen, it moves like the wave of home, with the same `useSwell`: the view that holds the drawing turns and changes size, and the drawing stays inside its square. In the empty journal, a screen that comes back often, it is still.
 

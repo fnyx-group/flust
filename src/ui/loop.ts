@@ -1,6 +1,6 @@
-// The drawing of the welcome screen and of the empty journal: one ellipse, drawn again and again as
-// its center goes once around a closed path and it makes half a turn, so that the last one falls on
-// the first.
+// The drawing of the welcome screen, of the empty journal and of a few states: one ellipse, drawn
+// again and again as its center goes once around a closed path and it makes half a turn, so that the
+// last one falls on the first.
 
 // The drawing lies in a square of this side, centered on 0,0. The coordinates are written as whole
 // numbers, ten to a unit of the mock-ups.
@@ -18,16 +18,32 @@ export type Loop = {
   readonly reach: readonly [number, number];
   // How many times it swings across, then up and down, while the ellipse makes its half turn.
   readonly swings: readonly [number, number];
+  // The two radii of the ellipse, in place of those of the first two loops.
+  readonly radii?: Radii;
 };
+
+// They change a little on the way round.
+type Radii = { readonly long: Radius; readonly short: Radius };
+type Radius = { readonly middle: number; readonly change: number };
 
 // A knot, with the first ellipse at its right.
 export const WELCOME_LOOP: Loop = { reach: [540, 380], swings: [1, 2] };
 // A shell, open at the bottom.
 export const JOURNAL_LOOP: Loop = { reach: [460, 550], swings: [2, 1] };
+// A ring, open around what stands in its center, for a screen that is not there.
+export const OPEN_RING: Loop = {
+  reach: [330, 330],
+  swings: [1, 1],
+  radii: { long: { middle: 850, change: 40 }, short: { middle: 800, change: 40 } },
+};
+// A ring that is nearly closed, for the time that data takes to go or to come back.
+export const FULL_RING: Loop = {
+  reach: [590, 590],
+  swings: [1, 1],
+  radii: { long: { middle: 700, change: 40 }, short: { middle: 640, change: 40 } },
+};
 
-// The two radii of the ellipse. They change a little on the way round.
-const LONG = { middle: 690, change: 70 } as const;
-const SHORT = { middle: 350, change: 90 } as const;
+const RADII: Radii = { long: { middle: 690, change: 70 }, short: { middle: 350, change: 90 } };
 
 const FIRST_TURN = 30;
 const HALF_TURN = 180;
@@ -39,14 +55,15 @@ export type LoopLine = {
   readonly turn: number;
 };
 
-export function loopLine({ reach, swings }: Loop, line: number): LoopLine {
+export function loopLine({ reach, swings, radii = RADII }: Loop, line: number): LoopLine {
+  const { long, short } = radii;
   const share = line / (LOOP_LINES - 1);
   const angle = share * 2 * Math.PI;
   return {
     center: [reach[0] * Math.cos(swings[0] * angle), reach[1] * Math.sin(swings[1] * angle)],
     radii: [
-      LONG.middle + LONG.change * Math.cos(angle),
-      SHORT.middle + SHORT.change * Math.sin(angle),
+      long.middle + long.change * Math.cos(angle),
+      short.middle + short.change * Math.sin(angle),
     ],
     turn: FIRST_TURN + HALF_TURN * share,
   };

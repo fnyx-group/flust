@@ -102,9 +102,9 @@ describe('the marks of the italic part', () => {
             : [],
       );
     const keys = [...new Set([...marked(fr), ...marked(en)])];
-    expect(keys.filter((key) => !/([tT]itle(New|Edit)?|\.erasing|\.restoring)$/.test(key))).toEqual(
-      [],
-    );
+    // A title can have one text for each reason.
+    const title = /([tT]itle(New|Edit|\.[a-z-]+)?|\.erasing|\.restoring)$/;
+    expect(keys.filter((key) => !title.test(key))).toEqual([]);
   });
 });
 

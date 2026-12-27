@@ -6,6 +6,9 @@ import type { FailureScreen } from '@/features/storage/storage-failure';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
 import { DeliberateButton } from '@/ui/deliberate-button';
+import { HintCard } from '@/ui/hint-card';
+import { IconFlower } from '@/ui/icon-flower';
+import { CalendarIcon, PassphraseIcon, TrashIcon, WarningIcon } from '@/ui/icons';
 
 type ResetScreenProps = {
   reason: Extract<FailureScreen, { kind: 'reset' }>['reason'];
@@ -23,12 +26,16 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
 
+  const icon = reason === 'journey-corrupted' ? CalendarIcon : PassphraseIcon;
+
   if (confirming) {
     const { erase } = filterOffer();
-    const body = t('storage.reset.confirm.body');
+    // What is lost is said again: with large text, the card of the first step can be out of view.
+    const body = t(erased ? 'storage.reset.confirm.body' : `storage.reset.confirm.loss.${reason}`);
     return (
       <MessageScreen
         key="confirm"
+        drawing={(size) => <IconFlower petals={4} icon={TrashIcon} size={size} />}
         title={t('storage.reset.confirm.title')}
         paragraphs={erase === null ? [body] : [body, t(erase.what)]}
         actions={
@@ -51,12 +58,9 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
   return (
     <MessageScreen
       key="explain"
-      title={t(erased ? 'storage.retry.erasedTitle' : 'storage.reset.title')}
-      paragraphs={
-        erased
-          ? [t('storage.reset.newUnopened')]
-          : [t(`storage.reset.reasons.${reason}`), t('storage.reset.noRecovery')]
-      }
+      drawing={(size) => <IconFlower petals={4} icon={icon} size={size} />}
+      title={t(erased ? 'storage.retry.erasedTitle' : `storage.reset.title.${reason}`)}
+      paragraphs={[t(erased ? 'storage.reset.newUnopened' : `storage.reset.reasons.${reason}`)]}
       actions={
         <>
           <DeliberateButton
@@ -66,6 +70,12 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
           <Button label={t('storage.reset.retry')} variant="secondary" onPress={onRetry} />
         </>
       }
-    />
+    >
+      {!erased && (
+        <HintCard tone="caution" icon={WarningIcon}>
+          {t(`storage.reset.loss.${reason}`)}
+        </HintCard>
+      )}
+    </MessageScreen>
   );
 }
