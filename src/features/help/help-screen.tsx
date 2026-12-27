@@ -14,7 +14,6 @@ import {
 } from '@/domain/help-resources';
 import { deviceRegion } from '@/features/help/device-region';
 import { HelpRows } from '@/features/help/help-row';
-import { HelpWave } from '@/features/help/help-wave';
 import {
   checkedMonth,
   openFailedMessage,
@@ -36,10 +35,14 @@ import { TagButton } from '@/ui/tag';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles, PaleGround, ThemeProvider, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
+import { WaveBand } from '@/ui/wave-band';
 
 type Failure = { key: string; message: string };
 
 const DIRECTORY = 'directory';
+
+// Low, so that the first number to call stays near the top.
+const WAVE = { height: 72, lines: 24 } as const;
 
 export function HelpScreen() {
   return (
@@ -122,7 +125,7 @@ function Help() {
         showsVerticalScrollIndicator={false}
       >
         <Text style={styles.paragraph}>{t('help.intro')}</Text>
-        {!large && <HelpWave />}
+        {!large && <WaveBand height={WAVE.height} lines={WAVE.lines} />}
         {listen.length > 0 && (
           <View style={styles.section}>
             <SectionLabel color={colors.text}>{t('help.listen')}</SectionLabel>

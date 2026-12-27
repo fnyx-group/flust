@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { Dimensions, StyleSheet, TextInput, type TextStyle } from 'react-native';
+import { Animated, Dimensions, StyleSheet, TextInput, type TextStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -285,4 +285,20 @@ describe('the note screen', () => {
     await press('Keep writing');
     expect(screen.getByDisplayValue('A few words')).toBeOnTheScreen();
   });
+});
+
+// The room of the loop is the only view with the height of the drawing as its limit.
+it('has the loop over the text of an empty journal, still', async () => {
+  const timing = jest.spyOn(Animated, 'timing');
+  await open();
+  const drawn = () => (JSON.stringify(screen.toJSON()).match(/"bbWidth":"?178/g) ?? []).length;
+  expect(drawn()).toBe(0);
+  const room = screen.getByText('A few words are enough to keep a trace of your day.').parent
+    ?.children[0];
+  if (room === undefined || typeof room === 'string') throw new Error('No room for the loop.');
+  await fireEvent(room, 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 400 } },
+  });
+  expect(drawn()).toBe(1);
+  expect(timing).not.toHaveBeenCalled();
 });

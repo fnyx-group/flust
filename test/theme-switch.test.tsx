@@ -13,7 +13,7 @@ import { applyTheme } from '@/features/appearance/theme-choice';
 import { PHONE_THEME } from '@/features/appearance/theme-preference';
 import type { DeviceSecurity } from '@/features/lock/local-auth';
 import { createEraseSteps, type EraseSteps } from '@/lib/erase-steps';
-import { seal, themes, type ThemeName } from '@/ui/palettes';
+import { seal, themes, violet, type ThemeName } from '@/ui/palettes';
 
 import { journeyOf, unwrap } from './arbitraries';
 import { fakePhoneTheme } from './fakes/fake-phone-theme';
@@ -307,6 +307,30 @@ describe('the screen of a yearly seal', () => {
   });
 });
 
+describe('the welcome screen', () => {
+  const colorOf = (text: string | RegExp) =>
+    StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
+
+  it('is on the violet of the mark in both themes, and the next step is not', async () => {
+    const phone = createFakeStorage();
+    const storage = unwrap(await openStorage(phone.deps));
+    unwrap(await followsPhone(storage));
+    await storage.close();
+    await launch(phone, '/', 'dark');
+    expect(colorOf(/^No account/)).toBe(violet.colors.textSecondary);
+    expect(picture()).toContain(violet.colors.background);
+    expect(mockApp.darkBars).toBe(false);
+    await phoneBecomes('light');
+    expect(colorOf(/^No account/)).toBe(violet.colors.textSecondary);
+    expect(mockApp.darkBars).toBe(false);
+
+    await phoneBecomes('dark');
+    await press('Start');
+    expect(coloredIn('dark')).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
+  });
+});
+
 it('keeps a note being written, and its screen, at sunset', async () => {
   await launch(await newPhone(followsPhone), '/note');
   const field = screen.getByLabelText('Note text');
@@ -397,6 +421,8 @@ describe('the setting', () => {
     await press('Erase my data');
     await press('Erase everything');
     await pass(10_000);
+    // The welcome screen is violet in both themes, so the theme shows on the next one.
+    await press('Start');
     expect(coloredIn('dark')).toBe(true);
     expect(fakePhoneTheme.asked()).toBe('dark');
   });

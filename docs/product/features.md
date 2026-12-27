@@ -12,7 +12,7 @@ The onboarding runs once, on first launch. Its steps are:
 2. Reasons: why the user wants to quit.
 3. Risk moments: the times and situations where urges are most likely.
 4. First if/then plan: "If this happens, then I will do that."
-5. Start point: now, or a date in the past, with a Protection card: the app lock and the evening check-in reminder, both off until turned on. Turning the lock on asks the device once; turning the reminder on asks for notifications. Both can be changed later in the settings.
+5. Start point: now, or a date in the past, then the protection: the app lock and the evening check-in reminder, both off until turned on. Turning the lock on asks the device once; turning the reminder on asks for notifications. Both can be changed later in the settings.
 
 ### Home
 

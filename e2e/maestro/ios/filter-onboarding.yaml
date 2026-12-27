@@ -33,7 +33,7 @@ appId: org.fnyxgroup.flust
 # Shown before the request too: here, it says that the filter still reads as off.
 - assertVisible: You can turn it on in the settings.
 - tapOn: Not now
-- assertVisible: Last step
+- assertVisible: When do you start\?
 - tapOn: Let's go
 - extendedWaitUntil:
     visible: Current streak.*

@@ -34,7 +34,7 @@ type Colors = {
   // Cards that hold the user's own plan, calm hints, and choices that are made.
   readonly accentSurface: HexColor;
 
-  // The lines of the wave on the home screen.
+  // The lines of the waves and of the loops.
   readonly wave: HexColor;
   // The breathing flower, which shows on the night theme only.
   readonly breath: HexColor;
@@ -144,7 +144,8 @@ const dark: Theme = {
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
 };
 
-// The two themes on a pale violet ground, for the help screen.
+// The two themes on a pale violet ground, for the help screen, the hard moments and the filter step
+// of the onboarding.
 const paleLight: Theme = {
   ...light,
   colors: { ...light.colors, background: '#EDE8FF', surface: '#DFD7FF', separator: '#D2CCE3' },
@@ -175,4 +176,19 @@ export const seal: Theme = {
     textSecondary: '#302449',
   },
   circleColors: { ...light.circleColors, 5: '#36246B' },
+};
+
+// The welcome screen, on the same violet, with the roles of the sheet of languages that opens on it.
+export const violet: Theme = {
+  ...seal,
+  colors: {
+    ...seal.colors,
+    surface: '#B9A6FF',
+    panel: '#C8BAFF',
+    muted: '#302449',
+    outline: '#4A3A78',
+    accent: '#201739',
+    accentText: '#201739',
+    accentSurface: '#C8BAFF',
+  },
 };

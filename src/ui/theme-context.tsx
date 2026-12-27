@@ -1,10 +1,10 @@
 import { createContext, use, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { paleThemes, seal, themes, type Theme, type ThemeName } from '@/ui/palettes';
+import { paleThemes, seal, themes, violet, type Theme, type ThemeName } from '@/ui/palettes';
 
 // The themes of the screens that keep the same colors in every theme.
-const fixedThemes = { dark: themes.dark, seal } as const;
+const fixedThemes = { dark: themes.dark, seal, violet } as const;
 
 export type FixedThemeName = keyof typeof fixedThemes;
 
@@ -13,6 +13,7 @@ export type FixedThemeName = keyof typeof fixedThemes;
 export const fixedBackgrounds: Readonly<Record<FixedThemeName, string>> = {
   dark: fixedThemes.dark.colors.background,
   seal: fixedThemes.seal.colors.background,
+  violet: fixedThemes.violet.colors.background,
 };
 
 // The default is a real theme, for what renders above the provider, such as the root error

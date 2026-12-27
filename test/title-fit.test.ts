@@ -91,7 +91,7 @@ function measured(title: string, font: Font): { word: string; width: number; acc
   let at = 0;
   return wordsOf(title).map((word) => {
     const inAccent = at >= before.length && at < before.length + accent.length;
-    at += word.length + (word.endsWith('-') ? 0 : 1);
+    at += word.length + 1;
     return {
       word,
       accent: inAccent,
@@ -173,8 +173,9 @@ describe('the lines of a title', () => {
   it.each([
     ['Laisse passer <i>la vague.</i>', 390, 1, ['Laisse passer', 'la vague.']],
     ['Laisse passer <i>la vague.</i>', 360, 2, ['Laisse passer', 'la vague.']],
-    ['Reprends <i>le contr\u00f4le.</i>', 360, 1, ['Reprends', 'le contr\u00f4le.']],
-    ['Reprends <i>le contr\u00f4le.</i>', 360, 2, ['Reprends', 'le contr\u00f4le.']],
+    ['Quand est-ce <i>le plus dur\u202f?</i>', 360, 1, ['Quand est-ce', 'le plus dur ?']],
+    ['Quand est-ce <i>le plus dur\u202f?</i>', 360, 2, ['Quand est-ce', 'le plus dur ?']],
+    ['Quand est-ce <i>le plus dur\u202f?</i>', 320, 2, ['Quand', 'est-ce', 'le plus dur ?']],
     [
       'Un filtre pour <i>tout le t\u00e9l\u00e9phone</i>',
       360,
@@ -288,7 +289,7 @@ describe('the width of a word', () => {
       'tu',
       'arrêtes\u202f?',
     ]);
-    expect(wordsOf('Check-in du jour')).toEqual(['Check-', 'in', 'du', 'jour']);
+    expect(wordsOf('Check-in du jour')).toEqual(['Check-in', 'du', 'jour']);
   });
 });
 
@@ -308,11 +309,18 @@ describe('titleScale', () => {
     const caps = {
       screenTitle: maxFontScale.title,
       heading: maxFontScale.heading,
+      planWord: maxFontScale.planWord,
       currentRankName: maxFontScale.currentRankName,
       unlockRankName: maxFontScale.unlockRankName,
     };
     expect(maxFontScale.welcomeTitle).toBe(1);
-    for (const type of ['screenTitle', 'heading', 'currentRankName', 'unlockRankName'] as const) {
+    for (const type of [
+      'screenTitle',
+      'heading',
+      'planWord',
+      'currentRankName',
+      'unlockRankName',
+    ] as const) {
       expect(typography[type].fontSize * caps[type]).toBeLessThanOrEqual(
         typography.welcomeTitle.fontSize,
       );
@@ -368,6 +376,29 @@ describe('accentRoom', () => {
     expect(capital - androidBaseline).toBeLessThanOrEqual(accentRoom.top);
     expect(most('bottom') - (LINE - androidBaseline)).toBeLessThanOrEqual(accentRoom.bottom);
     expect(most('bottom') - (LINE - iosBaseline)).toBeLessThanOrEqual(accentRoom.bottom);
+  });
+
+  // "If" and "then", which are the italic at its own size.
+  it('holds the two words of a plan, on both platforms', () => {
+    const { fontSize, lineHeight } = typography.planWord;
+    const line = lineHeight / fontSize;
+    const baselines = [
+      line - italic.descent,
+      italic.ascent - (italic.ascent + italic.descent - line) / 2,
+    ];
+    for (const language of ['fr', 'en'] as const) {
+      const { t } = createI18n(language);
+      for (const word of [t('onboarding.plan.if'), t('onboarding.plan.then')]) {
+        const inks = [...word].map((letter) => italic.ink(letter));
+        const past = (side: 'top' | 'bottom') => Math.max(...inks.map((ink) => ink?.[side] ?? 0));
+        expect(inks[0]?.left).toBeLessThanOrEqual(accentRoom.left);
+        expect(inks.at(-1)?.right).toBeLessThanOrEqual(accentRoom.right);
+        for (const baseline of baselines) {
+          expect(past('top') - baseline).toBeLessThanOrEqual(accentRoom.top);
+          expect(past('bottom') - (line - baseline)).toBeLessThanOrEqual(accentRoom.bottom);
+        }
+      }
+    }
   });
 
   // Any word can start or end a line. A scroll cuts what goes past titleBleed there.

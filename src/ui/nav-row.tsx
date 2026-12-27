@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
-import { LeaveIcon, OpenIcon, PlusIcon, TrashIcon, type Icon } from '@/ui/icons';
+import { ExpandIcon, LeaveIcon, OpenIcon, PlusIcon, TrashIcon, type Icon } from '@/ui/icons';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -17,6 +17,8 @@ type NavRowProps = {
   mark?: ReactNode;
   // A row that deletes something reads in the danger color.
   destructive?: boolean;
+  // For a row that opens something under itself, whether it is open.
+  expanded?: boolean;
   onPress: () => void;
 } & ({ label: string; value?: string; children?: never } | { children: ReactNode; label?: never });
 
@@ -30,11 +32,13 @@ export function NavRow({
   icon: RowIcon,
   mark,
   destructive = false,
+  expanded,
   onPress,
   ...content
 }: NavRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
+  const End = expanded === true ? ExpandIcon : OpenIcon;
   const spoken =
     accessibilityLabel ??
     (content.label === undefined
@@ -45,6 +49,7 @@ export function NavRow({
       accessibilityRole={accessibilityRole}
       accessibilityLabel={spoken}
       accessibilityHint={accessibilityHint}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
@@ -63,7 +68,7 @@ export function NavRow({
       {accessibilityRole === 'link' ? (
         <LeaveIcon color={colors.textSecondary} size={sizes.chevron} />
       ) : (
-        <OpenIcon color={colors.textSecondary} size={sizes.chevron} />
+        <End color={colors.textSecondary} size={sizes.chevron} />
       )}
     </Pressable>
   );

@@ -1,8 +1,9 @@
 import { Text } from 'react-native';
 
 import { accentedText, plainText } from '@/ui/accent';
+import { accentPadding } from '@/ui/accent-padding';
 import { scaledType } from '@/ui/scaled-type';
-import { accentRoom, accentType, typography } from '@/ui/theme';
+import { accentType, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { keepsAccentWhole } from '@/ui/title-fit';
 import { useTitleScale, type TitleType } from '@/ui/use-title-scale';
@@ -24,29 +25,24 @@ export function Title({ children, type, centered = false, beside = 0 }: TitlePro
   const { room, scale } = useTitleScale(children, type, beside);
   const size = base.fontSize * scale;
   const { before, accent, after } = accentedText(children);
+  // A word is never cut after its hyphen, as in "est-ce". The italic has no such hyphen.
+  const hyphenated = (text: string) => text.replaceAll('-', '\u2011');
   // The font has no narrow no-break space (U+202F): its no-break space is as thin.
   const joined = keepsAccentWhole(accent, size, room) ? /[ \u202f]/g : /\u202f/g;
   return (
     <Text
       accessibilityRole="header"
-      // The sentence of the translation, without the spaces changed below.
+      // The sentence of the translation, without the spaces and hyphens changed below.
       accessibilityLabel={plainText(children)}
       allowFontScaling={false}
       style={[
         styles.title,
         scaledType(base, scale),
-        {
-          paddingTop: size * accentRoom.top,
-          paddingBottom: size * accentRoom.bottom,
-          paddingLeft: size * accentRoom.left,
-          marginLeft: -size * accentRoom.left,
-          paddingRight: size * accentRoom.right,
-          marginRight: -size * accentRoom.right,
-        },
+        accentPadding(size),
         centered && styles.centered,
       ]}
     >
-      {before}
+      {hyphenated(before)}
       {accent !== '' && (
         <Text
           allowFontScaling={false}
@@ -59,15 +55,13 @@ export function Title({ children, type, centered = false, beside = 0 }: TitlePro
           {accent.replace(joined, '\u00a0')}
         </Text>
       )}
-      {after}
+      {hyphenated(after)}
     </Text>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   title: {
-    // Android cuts a text at its own edges by default, and the italic goes past them.
-    overflow: 'visible',
     color: colors.text,
   },
   centered: {

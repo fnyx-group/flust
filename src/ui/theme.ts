@@ -113,6 +113,8 @@ export const typography = {
   bodyLarge: { fontFamily: fonts.regular, fontSize: 16, letterSpacing: tracking(16, -0.01) },
   // The day of a note in the journal.
   entryDay: { fontFamily: fonts.accent, fontSize: 38, lineHeight: 42 },
+  // "If" and "then", over the two parts of a plan.
+  planWord: { fontFamily: fonts.accent, fontSize: 38, lineHeight: 42 },
   // The text of a note, on its own screen.
   prose: {
     fontFamily: fonts.regular,
@@ -251,6 +253,8 @@ export const maxFontScale = {
   // which is a number beside the title of the note and must not be larger than one.
   emptyTitle: (typography.screenTitle.fontSize * TITLE_CAP) / typography.emptyTitle.fontSize,
   entryDay: (typography.screenTitle.fontSize * TITLE_CAP) / typography.entryDay.fontSize,
+  // The same again, for "if" and "then", over what they say.
+  planWord: (typography.screenTitle.fontSize * TITLE_CAP) / typography.planWord.fontSize,
   // The same largest size, for the name of a new rank or seal, above its button.
   unlockRankName:
     (typography.screenTitle.fontSize * TITLE_CAP) / typography.unlockRankName.fontSize,

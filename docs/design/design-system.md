@@ -22,7 +22,7 @@ Both themes have the same roles. The app is in the dark theme, unless the light 
 | Accent          | `#7452DF` | `#A38BFF` | Violet shapes: progress, clean days, choices, switches              |
 | On accent       | `#FFFFFF` | `#0E0A14` | Text and icons on the accent                                        |
 | Accent text     | `#6140C4` | `#B9A6FF` | Violet text and labels                                              |
-| Wave            | `#7451EF` | `#B59BFF` | The lines of the wave on home                                       |
+| Wave            | `#7451EF` | `#B59BFF` | The lines of a wave, and of the loop of the empty journal           |
 | Breath          | `#6A4DCC` | `#C3A8FF` | The breathing flower, on the dark urge screen only                  |
 | Calm            | `#127459` | `#90D7B6` | Calm and protection: privacy, lock, plans, listening                |
 | Moment          | `#945900` | `#FFD479` | Moments and reminders: risk moments, urges, the check-in            |
@@ -53,14 +53,18 @@ Color says what something is about, never only decorates it. [Decision 0034](../
 
 In this document, violet is the accent, green the calm color, gold the moment color, and red the danger color. Their shades differ between the two themes.
 
-- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels are in the text color on the check-in, the urge screen, the lapse screen and the help screen. The label of the plan, on the urge screen, is in accent text.
-- Green is for calm and protection: the lock screen, the "Alors" of a plan and the round button of a help number.
-- Gold is for moments: the label of the risk moments, the "Si" of a plan and bars of the statistics.
+- The violet accent is the color of progress (rank progress), clean days and what is chosen or on, such as the active tab and a filter that protects. A primary button has its own color: black in the light theme, violet in the dark one. Section labels are in the text color on the onboarding, the check-in, the urge screen, the lapse screen and the help screen. The label of the plan, on the urge screen, is in accent text, and so are "Si" and "Alors" in the plan editor.
+- Green is for calm and protection: the lock screen and the round button of a help number.
+- Gold is for moments: the label of the risk moments and bars of the statistics.
 - Each circle of ranks has its color: green for I (Naissance), violet for II (Passage), gold for III (Mouvement), orange for IV (Horizon) and, for V (Infini), a violet close to the text color. The same shade serves shapes and text.
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
 
-The help screen has a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground. The cards that warn have their own surface and text colors, and no border. The icon of a row is in the text color, without a tile: the section labels carry the colors.
+The help screen and two steps of the onboarding, the hard moments and the filter, have a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground.
+
+The welcome screen is on the violet of the mark in both themes, with text close to black, a black button and the dark icons of a light screen in the system bars. Its language sheet has the same colors.
+
+The cards that warn have their own surface and text colors, and no border. The icon of a row is in the text color, without a tile: the section labels carry the colors.
 
 No gradients. No emojis.
 
@@ -70,7 +74,7 @@ A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each cir
 
 - `makeStyles(({ colors }) => ({ ... }))` replaces `StyleSheet.create` for styles that use a color. It returns the `useStyles` hook of the component, and builds one style sheet per theme, once. Styles without a color stay in `StyleSheet.create`.
 - `useTheme()` gives the colors passed as props, such as those of an icon.
-- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, `seal` for a yearly seal. It also asks for the system bars of that theme while the screen is in view. The root error boundary has its own provider, with the same theme.
+- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, `seal` for a yearly seal, `violet` for the welcome screen. It also asks for the system bars of that theme while the screen is in view. The root error boundary has its own provider, with the same theme.
 
 Sizes, spacing and typography are the same in every theme and stay in `src/ui/theme.ts`. A `typography` entry has no color: the style that uses it sets one. The brand mark and the notebook app icon of the discreet mode never change with the theme: their colors are in `src/ui/fixed-colors.ts`.
 
@@ -166,7 +170,7 @@ The number and its unit do not grow with the system text size, since they are al
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets up to 2.15, the name of the current rank up to 1.22, that of an empty list up to 1.65, the day of a note in the journal up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets up to 2.15, the name of the current rank up to 1.22, that of an empty list up to 1.65, the day of a note in the journal, "Si" and "Alors" in the plan editor up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -193,16 +197,19 @@ The emblems of the ranks and the breathing flower are the same drawing, petals m
 | Emblem           | 3, 4, 6, 8, 12, by circle | 6 at 24 points, up to 48 | 0.6 to 1              |
 | Locked emblem    | Those of its circle       | The first and the last   | 1                     |
 | Breathing flower | 8                         | 48                       | 0.87                  |
+| Filter flower    | 7                         | 32                       | 0.4                   |
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) slowly for 35 seconds each time home comes into view, then rests.
 
-The help screen has the same wave, with 24 lines, always still.
+The help screen has the same wave, with 24 lines, always still, and the step of the hard moments has it with 32.
+
+The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide, and the empty journal as a shell, in the color of the wave, up to 178. The first one [moves](#motion), the other is still. The loop takes only the height that the texts leave, and goes away under 120 points.
 
 ## Motion
 
-Three drawings move: the breathing flower, the wave of home, and the flower of a new rank or seal. The welcome screen is the only other place for one. The emblems of home, "Parcours" and the collection, and the waves of the help screen and of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the waves of the help screen and of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -218,7 +225,7 @@ Three drawings move: the breathing flower, the wave of home, and the flower of a
 - What the person came to do never waits for a movement: buttons show and work from the first frame, and screen readers get every text at once.
 - With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background. A movement that is over draws nothing.
 
-The wave of home slides by 12 points on each side, leans by 0.8 degree, and gets lower by a tenth and by 3 points, in two turns: it takes 7 seconds to reach its speed and 7 seconds to leave it. If home is left in the middle, the wave stays where it was, and leaves from there at the return.
+The wave of home slides by 12 points on each side, leans by 0.8 degree, and gets lower by a tenth and by 3 points, in two turns: it takes 7 seconds to reach its speed and 7 seconds to leave it. If home is left in the middle, the wave stays where it was, and leaves from there at the return. The loop of the welcome screen follows the same two turns: it turns by 8 degrees on each side, and gets smaller by 6 percent at most.
 
 ## Icons
 
@@ -243,6 +250,7 @@ The mark of flust, the emblems, the seal, the notebook of the discreet mode, the
 | Row               | Height 57, a separator line under it and above the first of a group, no card. Icon, label, value, then a chevron or a switch                    |
 | Delete row        | A row in the danger color with a trash can, without a chevron: "Supprimer la note"                                                              |
 | Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                |
+| Selection field   | The shape of a field, with a chevron down at its end. It opens a sheet of options: the moment of a plan                                         |
 | Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk              |
 | Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, or the caution or danger surface for a warning                     |
 | Tag               | Height 36, pill, surface color, or accent surface for something that is on, an icon of 16 points. The touch target is 48 when it can be pressed |
@@ -440,7 +448,7 @@ A tab screen. A header row holds the "Journal" screen title on the left and the 
 
 Notes belong to the week or month of the local day they were written on. Weeks start on the first weekday of the device's region. The groups follow the current day, so they move at midnight. Blank lines in a note's text do not show in its row.
 
-With no notes, the list gives way to "Rien d'écrit pour l'instant." (empty title) and "Quelques mots suffisent pour garder une trace de ta journée." (16/400, line height 24, secondary text), centered in the free space, over an "Écrire une note" primary button with a pen. The two texts scroll when large text needs more room, and the button stays. The drawing that the mock-up has above the title comes with the drawings of the redesign. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'a pas pu être actualisé." (body, secondary text) and a "Réessayer" text button.
+With no notes, the list gives way to "Rien d'écrit pour l'instant." (empty title) and "Quelques mots suffisent pour garder une trace de ta journée." (16/400, line height 24, secondary text), centered in the free space under the still [loop](#line-drawings), over an "Écrire une note" primary button with a pen. The two texts scroll when large text needs more room, and the button stays. The loop gets smaller, then goes away, when the texts need its room. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'a pas pu être actualisé." (body, secondary text) and a "Réessayer" text button.
 
 At the bottom, above the tab bar: a 16 point lock and "Chiffré sur ton téléphone" (detail style, secondary text), centered.
 
@@ -500,7 +508,7 @@ Adding beyond 10 reasons or 5 plans shows a calm line under that list instead of
 
 A reason or a plan opens its own screen: the back button, then the title ("Nouvelle raison", "Ta raison", "Nouveau plan", "Ton plan"). A reason is chosen in a list of the presets not already used, with "Écrire la mienne" as the last choice. A plan uses the plan editor of the onboarding; a new one starts from the first moment and action pair no plan holds yet. At the bottom, "Enregistrer" (primary), then "Retirer cette raison" or "Supprimer ce plan" (red text button), which asks for confirmation in a sheet with a red confirm button. The only plan cannot be deleted; a line in secondary text says why instead. Leaving with unsaved changes asks first, like the note screen.
 
-The plan editor shows "Si" (section label, gold) over a row with the moment, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors" (section label, green) over the list of actions, with "Écrire le mien" as the last choice; then the whole plan sentence on the accent surface (20/600), as the emergency screen will show it.
+The plan editor shows "Si" (Instrument Serif italic, 38 points, accent text) over an outlined field with the moment and a chevron, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors", in the same style, over the list of actions, with "Écrire le mien" as the last choice; then the whole plan sentence on the accent surface (20/600), as the emergency screen will show it.
 
 ## About
 
@@ -673,9 +681,17 @@ The boards are drawn at 390 points wide.
 
 ![Onboarding, start](screens/onboarding-5.png)
 
-The welcome screen shows the brand lockup and the language pill at the top, then the first emblem of each circle in its color, the title and the promise. At the bottom, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. It scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side. Reasons and risk moments are chosen as chips. The plan step uses the plan editor. The start step shows "Point de départ" (section label, accent text) over its segmented control, and "Protection" (section label, green) over a switch row for the lock (lock) and one for the evening check-in reminder (bell, "Un rappel discret à 21 h"), both off. Its subtitle reads "Choisis ton point de départ.", and its footer "Tu pourras tout changer dans les réglages."
+The welcome screen is on the violet of the mark. It shows the brand lockup and the language pill at the top, then the black [loop](#line-drawings), the title, "À ton _rythme._", and the promise, "Pas de compte, pas de pub. Tout reste sur ton téléphone, chiffré." At the bottom, always in view, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. The rest scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side.
 
-A filter step comes before the start, with the progress out of five. On Android: "Un filtre pour tout le téléphone", a subtitle, "Ce que fait le filtre" (section label, violet) over a card holding what it blocks and the disclosure in full (16/400, text color), and a line under it saying it can wait. At the bottom, "Accepter et activer" (primary), which opens Android's VPN dialog, and "Plus tard" (text button). Once on, the line reads "Le filtre est activé." and the primary button becomes "Continuer". On the iPhone, the same step reads "Le filtre pour adultes d'Apple", its card holds the notice, what flust sends and the dialog that follows, and the primary button is "Activer", which opens the system's dialog.
+The other steps have a header with the back button, a segment for each step, 26 by 4 points at most, and the step in figures, "2 / 5" (marker). Screen readers read "Étape 2 sur 5". The button that moves on is always in view.
+
+1. Reasons: one card per reason, with its icon, its name and the mark of a choice. The icon goes away above a text scale of 1.3. Several can be chosen, so screen readers announce checkboxes. The field for a reason in the person's own words comes last.
+2. Hard moments, on the pale ground: a still wave, then the chips of the risk moments. The wave is 125 points high, gives up what a screen lower than 844 points lacks, and goes away under 48 points or above a text scale of 1.3.
+3. Plan: the plan editor.
+4. Filter, on the pale ground, where the filter exists. A still flower of seven petals around a shield, 112 points wide on the iPhone, which gives up its room like the wave and goes away under 80. On Android it is 80 points wide at most, and goes away under 64, so that more of the disclosure shows before accepting. Then "Un filtre pour tout le téléphone", its subtitle, and "Ce que fait le filtre" (section label) over two rows between lines, each with an icon: what it blocks, and the disclosure in full (16/400, text color). A line under them says it can wait. The drawing never says whether the filter is on: that line does.
+5. Start: the segmented control, right under the title. Screen readers call it "Point de départ". For a start in the past, two rows, "Début de la série" with the date and "Heure" with the time, each of which opens the calendar or the time steppers under itself, one at a time. Then "Protection" (section label) over a switch row for the lock (lock) and one for the evening check-in reminder (bell, "Un rappel discret à 21 h"), both off.
+
+At the bottom of the filter step on Android, "Accepter et activer" (primary), which opens Android's VPN dialog, and "Plus tard" (text button). Once on, the line reads "Le filtre est activé." and the primary button becomes "Continuer". On the iPhone, the same step reads "Le filtre pour adultes d'Apple", its rows hold the notice, what flust sends and the dialog that follows, and the primary button is "Activer", which opens the system's dialog.
 
 ### Home, first day
 

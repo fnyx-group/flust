@@ -1,4 +1,4 @@
-import { paleThemes, seal, themes, type Theme } from '@/ui/palettes';
+import { paleThemes, seal, themes, violet, type Theme } from '@/ui/palettes';
 
 type Color = keyof Theme['colors'];
 type Rgb = readonly [number, number, number];
@@ -162,7 +162,7 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
   });
 });
 
-// What the help screen draws on its pale ground.
+// What the help screen and two steps of the onboarding draw on their pale ground.
 describe.each<[string, Theme]>(Object.entries(paleThemes))(
   'contrast of the %s theme on the pale ground',
   (_, { colors }) => {
@@ -173,12 +173,22 @@ describe.each<[string, Theme]>(Object.entries(paleThemes))(
       ['danger', 'background'],
       // The phone on the filled round button of a number.
       ['background', 'calm'],
+      // A selected chip, the filled button, and the shield in the middle of the flower.
+      ['background', 'text'],
+      ['onButton', 'button'],
     ])('reads %s on %s at 4.5:1 or more', (foreground, background) => {
       expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
     });
 
-    it('shows the wave at 3:1 or more', () => {
-      expect(contrast(colors.wave, colors.background)).toBeGreaterThanOrEqual(SHAPE);
+    it.each<Color>(['wave', 'accentText', 'button', 'outline'])(
+      'shows %s shapes at 3:1 or more',
+      (shape) => {
+        expect(contrast(colors[shape], colors.background)).toBeGreaterThanOrEqual(SHAPE);
+      },
+    );
+
+    it('shows the check of a selected chip at 3:1 or more', () => {
+      expect(contrast(colors.checkOnText, colors.text)).toBeGreaterThanOrEqual(SHAPE);
     });
   },
 );
@@ -195,5 +205,32 @@ describe('contrast of the yearly seal', () => {
   it('keeps its emblem and its button apart from the violet', () => {
     expect(contrast(circleColors[5], colors.background)).toBeGreaterThanOrEqual(3);
     expect(contrast(colors.button, colors.background)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// The welcome screen, and the sheet of languages that opens on it.
+describe('contrast of the welcome screen', () => {
+  const { colors } = violet;
+
+  it.each<[Color, Color]>([
+    ['text', 'background'],
+    ['text', 'surface'],
+    ['text', 'accentSurface'],
+    ['textSecondary', 'background'],
+    ['onButton', 'button'],
+  ])('reads %s on %s at 4.5:1 or more', (foreground, background) => {
+    expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  it.each<[Color, Color]>([
+    ['button', 'background'],
+    ['outline', 'background'],
+    ['outline', 'surface'],
+    ['outline', 'accentSurface'],
+    // The mark of the chosen language: a disk on its card, then the check on the disk.
+    ['text', 'accentSurface'],
+    ['background', 'text'],
+  ])('shows %s on %s at 3:1 or more', (foreground, background) => {
+    expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(SHAPE);
   });
 });

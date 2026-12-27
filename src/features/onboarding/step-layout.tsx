@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { StepProgress } from '@/domain/onboarding';
 import { handleBackPress } from '@/features/onboarding/back-press';
-
+import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon, NextIcon } from '@/ui/icons';
 import { ProgressBar } from '@/ui/progress-bar';
-import { KeyboardScreen } from '@/ui/keyboard-screen';
+import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -17,13 +17,17 @@ import { makeStyles } from '@/ui/theme-context';
 type StepLayoutProps = {
   progress: StepProgress;
   title: string;
-  subtitle: string;
+  subtitle?: string;
+  // Over the title, and between the texts and the answers.
+  drawing?: ReactNode;
+  band?: ReactNode;
   children: ReactNode;
   action: { label: string; onPress: () => void; disabled?: boolean };
   onBack: () => void;
   // Set while the answers are being saved, so that going back cannot race the final save.
   backDisabled?: boolean;
   footer?: ReactNode;
+  // For a step that scrolls by itself. The others follow the field being written.
   scrollRef?: RefObject<ScrollViewInstance | null>;
 };
 
@@ -31,6 +35,8 @@ export function StepLayout({
   progress,
   title,
   subtitle,
+  drawing,
+  band,
   children,
   action,
   onBack,
@@ -40,6 +46,7 @@ export function StepLayout({
 }: StepLayoutProps) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const follow = useFollowedScroll(useReduceMotion() !== false);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () =>
@@ -50,7 +57,9 @@ export function StepLayout({
 
   return (
     <KeyboardScreen
+      wide
       scrollRef={scrollRef}
+      follow={scrollRef === undefined ? follow : undefined}
       contentContainerStyle={styles.content}
       header={
         <View style={styles.header}>
@@ -79,10 +88,12 @@ export function StepLayout({
         </View>
       }
     >
+      {drawing}
       <View style={styles.intro}>
         <ScreenTitle>{title}</ScreenTitle>
-        <Text style={styles.subtitle}>{subtitle}</Text>
+        {subtitle !== undefined && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
+      {band}
       {children}
     </KeyboardScreen>
   );
@@ -93,7 +104,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.l,
-    marginBottom: spacing.xxl,
+    marginBottom: spacing.xl,
   },
   content: {
     gap: 28,
@@ -107,7 +118,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   footer: {
-    gap: spacing.l,
+    gap: spacing.xs,
     paddingTop: spacing.m,
   },
 }));

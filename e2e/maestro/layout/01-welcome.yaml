@@ -11,5 +11,5 @@ appId: org.fnyxgroup.flust
     timeout: 30000
 - tapOn: '(Language|Langue).*'
 - tapOn: Français
-- assertVisible: Reprends le contrôle.
+- assertVisible: À ton rythme.
 - assertVisible: Commencer

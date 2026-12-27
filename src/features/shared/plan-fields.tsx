@@ -6,14 +6,15 @@ import { CUSTOM_TEXT_MAX_LENGTH, parseCustomText } from '@/domain/custom-text';
 import { DEFAULT_PLAN, type Plan } from '@/domain/onboarding';
 import { ACTION_IDS, type PlanTrigger } from '@/domain/presets';
 import { actionLabel, planCondition, planSentence } from '@/features/shared/preset-labels';
+import { accentPadding } from '@/ui/accent-padding';
 import { ChoiceField } from '@/ui/choice';
-import { NavRow } from '@/ui/nav-row';
 import { OptionSheet } from '@/ui/option-sheet';
 import { RadioGroup } from '@/ui/radio-group';
-import { RowGroup } from '@/ui/row-group';
-import { SectionLabel } from '@/ui/section-label';
-import { radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { scaledType } from '@/ui/scaled-type';
+import { SelectField } from '@/ui/select-field';
+import { maxFontScale, radii, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
+import { useTextScale } from '@/ui/use-text-scale';
 
 type PlanFieldsProps = {
   plan: Plan;
@@ -32,7 +33,6 @@ export function PlanFields({
   onType = onChange,
   onTypingEnd,
 }: PlanFieldsProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const [text, setText] = useState(() => (plan.action.kind === 'custom' ? plan.action.text : ''));
@@ -60,20 +60,18 @@ export function PlanFields({
   return (
     <>
       <View style={styles.field}>
-        <SectionLabel color={colors.moment}>{t('onboarding.plan.if')}</SectionLabel>
-        <RowGroup>
-          <NavRow
-            label={planCondition(t, plan.trigger)}
-            accessibilityLabel={t('onboarding.plan.ifSpoken', {
-              condition: planCondition(t, plan.trigger),
-            })}
-            accessibilityHint={t('onboarding.plan.triggerHint')}
-            onPress={() => setChoosingTrigger(true)}
-          />
-        </RowGroup>
+        <PlanWord>{t('onboarding.plan.if')}</PlanWord>
+        <SelectField
+          value={planCondition(t, plan.trigger)}
+          accessibilityLabel={t('onboarding.plan.ifSpoken', {
+            condition: planCondition(t, plan.trigger),
+          })}
+          accessibilityHint={t('onboarding.plan.triggerHint')}
+          onPress={() => setChoosingTrigger(true)}
+        />
       </View>
       <View style={styles.field}>
-        <SectionLabel color={colors.calm}>{t('onboarding.plan.then')}</SectionLabel>
+        <PlanWord>{t('onboarding.plan.then')}</PlanWord>
         <RadioGroup
           accessibilityLabel={t('onboarding.plan.then')}
           options={ACTION_IDS.map((id) => ({ key: id, label: actionLabel(t, id) }))}
@@ -109,9 +107,31 @@ export function PlanFields({
   );
 }
 
+// "If" and "then", as large as a title at most.
+function PlanWord({ children }: { children: string }) {
+  const styles = useStyles();
+  const scale = useTextScale(maxFontScale.planWord);
+  return (
+    <Text
+      accessibilityRole="header"
+      allowFontScaling={false}
+      style={[
+        scaledType(typography.planWord, scale),
+        accentPadding(typography.planWord.fontSize * scale),
+        styles.word,
+      ]}
+    >
+      {children}
+    </Text>
+  );
+}
+
 const useStyles = makeStyles(({ colors }) => ({
   field: {
-    gap: spacing.m,
+    gap: spacing.s,
+  },
+  word: {
+    color: colors.accentText,
   },
   // The whole plan as it will read on the emergency screen.
   sentence: {

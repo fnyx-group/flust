@@ -90,7 +90,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
   const { width, fontScale } = useWindowDimensions();
   const titleScale = noteTitleScale(note?.title ?? '', width - 2 * spacing.screen, fontScale);
   const bodyLine = typography.prose.lineHeight * useTextScale();
-  const { scroll, ...follow } = useFollowedScroll(useReduceMotion() !== false);
+  const follow = useFollowedScroll(useReduceMotion() !== false);
   const followTitle = useFollowedField(
     follow,
     draft.title,
@@ -190,7 +190,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
   return (
     <ClockContext value={clock}>
       <KeyboardScreen
-        followed={scroll}
+        follow={follow}
         contentContainerStyle={styles.content}
         header={
           <View style={styles.header}>
