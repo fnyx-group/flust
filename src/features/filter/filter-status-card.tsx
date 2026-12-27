@@ -2,63 +2,61 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { FilterView } from '@/domain/filter-state';
+import { FilterFlower } from '@/features/filter/filter-flower';
 import {
   filterStatusLine,
   reasonAction,
   reasonActionLabel,
   reasonText,
-  requestLine,
 } from '@/features/filter/labels';
-import type { PendingRequest } from '@/features/filter/use-filter-request';
 import { Button } from '@/ui/button';
 import { FilterIcon, FilterOnIcon } from '@/ui/icons';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
-type FilterStatusBlockProps = {
+const FLOWER = 104;
+
+type FilterStatusCardProps = {
   view: Exclude<FilterView, { state: 'unavailable' }>;
-  pending: PendingRequest | null;
   busy: boolean;
-  // The request is being saved or applied.
-  applying: boolean;
   onEnable: () => void;
   onCheck: () => void;
   onFinishTurningOff: () => void;
   onNetworkSettings: () => void;
-  onCancelRequest: () => void;
-  onConfirmRequest: () => void;
 };
 
-// The top of the filter screen: whether it protects, why not and what to do, and the request to
-// weaken it while it waits. Nothing here is red: none of it destroys anything. The filter takes
-// the app's violet accent wherever it shows, not green, the color of the first circle.
-export function FilterStatusBlock({
+// Whether the filter protects, why not and what to do. Nothing here is red: none of it destroys
+// anything. The filter takes the app's violet accent wherever it shows, not green, the color of the
+// first circle, and only while it is on.
+export function FilterStatusCard({
   view,
-  pending,
   busy,
-  applying,
   onEnable,
   onCheck,
   onFinishTurningOff,
   onNetworkSettings,
-  onCancelRequest,
-  onConfirmRequest,
-}: FilterStatusBlockProps) {
+}: FilterStatusCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
-  const StatusIcon = view.state === 'on' ? FilterOnIcon : FilterIcon;
+  // Large text takes the place of the flower.
+  const large = useLargeText();
+  const on = view.state === 'on';
+  const Shield = on ? FilterOnIcon : FilterIcon;
   const action = view.state === 'inactive' ? reasonAction(view.reason) : null;
-  const line = pending === null ? null : requestLine(t, pending);
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, on && styles.on]}>
       <View style={styles.header}>
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <StatusIcon color={view.state === 'on' ? colors.accentText : colors.textSecondary} />
-        </View>
+        {large && (
+          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <Shield color={on ? colors.accentText : colors.textSecondary} />
+          </View>
+        )}
         <Text accessibilityLiveRegion="polite" style={styles.status}>
           {filterStatusLine(t, view)}
         </Text>
+        {!large && <FilterFlower size={FLOWER} outlined={!on} checked={on} />}
       </View>
       {view.state === 'inactive' && (
         <Text accessibilityLiveRegion="polite" style={styles.text}>
@@ -102,31 +100,6 @@ export function FilterStatusBlock({
       {view.state === 'unknown' && (
         <Button variant="secondary" label={t('filter.check')} disabled={busy} onPress={onCheck} />
       )}
-      {pending !== null && line !== null && (
-        <View style={styles.request}>
-          <Text accessibilityLiveRegion="polite" style={styles.requestLine}>
-            {line}
-          </Text>
-          {pending.phase === 'waiting' && (
-            <Text style={styles.text}>{t('filter.request.why')}</Text>
-          )}
-          {pending.phase === 'confirm' && (
-            <Button
-              label={t('filter.request.confirmOpen')}
-              variant="secondary"
-              disabled={busy}
-              onPress={onConfirmRequest}
-            />
-          )}
-          <Button
-            label={t('filter.request.cancel')}
-            variant="plain"
-            // Confirmed, the request can no longer be taken back.
-            disabled={applying}
-            onPress={onCancelRequest}
-          />
-        </View>
-      )}
     </View>
   );
 }
@@ -138,25 +111,21 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radii.cardLarge,
     backgroundColor: colors.surface,
   },
+  on: {
+    backgroundColor: colors.accentSurface,
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.rowGap,
   },
   status: {
-    ...typography.row,
+    ...typography.quote,
     flex: 1,
     color: colors.text,
   },
   text: {
     ...typography.paragraph,
     color: colors.textSecondary,
-  },
-  request: {
-    gap: spacing.m,
-  },
-  requestLine: {
-    ...typography.row,
-    color: colors.text,
   },
 }));

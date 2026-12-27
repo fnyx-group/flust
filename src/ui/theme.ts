@@ -84,6 +84,14 @@ export const typography = {
     lineHeight: 80,
     letterSpacing: tracking(72, -0.04),
   },
+  // The time left of a request about the filter.
+  countdownNumber: {
+    fontFamily: fonts.regular,
+    fontSize: 72,
+    lineHeight: 84,
+    letterSpacing: tracking(72, -0.05),
+    fontVariant: ['tabular-nums'],
+  },
   breathingCount: {
     fontFamily: fonts.medium,
     fontSize: 52,
@@ -183,6 +191,9 @@ export const typography = {
 
 // The italic part of a title is larger than the text around it, since its letters are smaller.
 export const accentType = { fontFamily: fonts.accent, scale: 1.14, tracking: -0.025 } as const;
+
+// The units of the time left, inside its text.
+export const countdownUnit = { fontFamily: fonts.accent, fontSize: 32, letterSpacing: 0 } as const;
 
 // What a title with an italic part keeps free around its lines, in shares of its own size: the
 // italic leans past the ends of a line, and its tails and the accents of capitals go past a line

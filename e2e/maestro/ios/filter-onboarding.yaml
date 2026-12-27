@@ -18,7 +18,7 @@ appId: org.fnyxgroup.flust
 - tapOn: Continue
 - assertVisible: Apple's adult filter
 - assertVisible:
-    text: .*While it is on, private browsing is disabled in Safari\..*
+    text: .*While it is on, private browsing in Safari is disabled\..*
     above: Turn on
 - assertVisible: The iPhone may then ask you to give flust access to Screen Time.
 - tapOn: Turn on

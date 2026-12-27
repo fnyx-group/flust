@@ -12,7 +12,6 @@ tags:
 - assertVisible:
     text: Strict YouTube.*
     enabled: false
-# The screen's title is also "Filter": the switch is the one below the status.
 - tapOn:
     text: Filter
     checked: false
@@ -32,7 +31,7 @@ tags:
 - assertVisible:
     text: Strict YouTube.*
     checked: true
-- assertNotVisible: Strict YouTube turns off.*
+- assertNotVisible: You can confirm in.*
 
 # The links to the system and the licenses, below the fold at large font sizes.
 - scrollUntilVisible:

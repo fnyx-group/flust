@@ -7,7 +7,6 @@ appId: org.fnyxgroup.flust
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings
 - tapOn: Filter, Off
-# The screen's title is also "Filter": the switch is the one below the status.
 - tapOn:
     text: Filter
     checked: false
@@ -37,8 +36,8 @@ appId: org.fnyxgroup.flust
 - tapOn:
     text: Filter
     checked: true
-- assertVisible: The filter turns off in (20|19) min.
-- assertVisible: The filter is on.
+- assertVisible: You can confirm in (20|19) min.
+- assertVisible: The filter stays on.
 
 # A new process reads the filter from Screen Time and the request from storage.
 - stopApp
@@ -51,10 +50,10 @@ appId: org.fnyxgroup.flust
     visible: Filter, On
     timeout: 15000
 - tapOn: Filter, On
-- assertVisible: The filter is on.
-- assertVisible: The filter turns off in (20|19|18) min.
+- assertVisible: The filter stays on.
+- assertVisible: You can confirm in (20|19|18) min.
 - tapOn: Cancel the request
-- assertNotVisible: The filter turns off.*
+- assertNotVisible: You can confirm in.*
 - assertVisible: The filter is on.
 
 # Erasing everything turns it off with no wait.

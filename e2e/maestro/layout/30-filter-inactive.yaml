@@ -12,4 +12,6 @@ appId: org.fnyxgroup.flust
 - extendedWaitUntil:
     visible: Le DNS privé contourne le filtre.*
     timeout: 30000
-- assertVisible: Ouvrir les réglages
+# Under the reason, below the fold at the largest text size.
+- scrollUntilVisible:
+    element: Ouvrir les réglages

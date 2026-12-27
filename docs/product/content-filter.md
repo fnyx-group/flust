@@ -40,7 +40,7 @@ DNS has no equivalent of Strict YouTube for X, TikTok, Reddit or Instagram: none
 
 ## In the app
 
-- Settings has a Filter row with its state: on, off or inactive. It opens the filter screen: the state at the top, with the reason and what to do when inactive and the request while it waits, then the two switches, one line on what the filter blocks, one line saying that allowed sites go encrypted through Quad9, DNS.SB or Cloudflare, a help line for Chrome's secure DNS, and links to the always-on VPN setting, with its state and, until it is on, a line saying to tap flust's gear, and to the licenses of the lists. While the filter is on and Android would pause flust when it is not opened for months, a row opens that setting, with one line on why ([0049](../decisions/0049-filter-restart-after-crash.md)).
+- Settings has a Filter row with its state: on, off or inactive. It opens the filter screen: the state at the top, with the reason and what to do when inactive, or the time left of a request while it waits, then the two switches, one line on what the filter blocks, one line saying that allowed sites go encrypted through Quad9, DNS.SB or Cloudflare, the 20 minutes that turning it off takes, a help line for Chrome's secure DNS, and links to the always-on VPN setting, with its state and, until it is on, a line saying to tap flust's gear, and to the licenses of the lists. While the filter is on and Android would pause flust when it is not opened for months, a row opens that setting, with one line on why ([0049](../decisions/0049-filter-restart-after-crash.md)).
 - The onboarding presents the filter in a step of its own before the start point, with the disclosure in full, "Accepter et activer" and "Plus tard" ([0042](../decisions/0042-filter-onboarding-and-disclosure.md)).
 - Turning the filter on from the filter screen shows the same disclosure in a sheet whenever Android's VPN dialog will follow.
 - Home shows a filter that protects with a violet tag, a shield and "Filtre actif", at the end of the header row, by the same rules as the filter screen, and an inactive filter with a neutral one, "Filtre inactif". It shows nothing while the filter is off or being checked. The tag takes no height, so home keeps its fit at 667 points, and it opens the filter screen.
@@ -207,7 +207,7 @@ The Swift of `modules/flust-filter` makes the calls to Apple ([0057](../decision
 | Removed                  | The access is approved, the store holds nothing, and the filter should be on                                                                      | The filter is not protecting, it is no longer in Screen Time. Turn the filter back on, after the notice                   |
 | Not known                | Screen Time does not answer, or the database cannot be read                                                                                       | flust can't tell whether the filter is on. Try again                                                                      |
 
-The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing is disabled in Safari. It stops the impulse, and you can remove it in Settings."
+The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled." The filter screen adds that it can be removed in Settings, with no wait.
 
 ### Known limits
 

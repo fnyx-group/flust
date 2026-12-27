@@ -1206,7 +1206,7 @@
       "channelName": "Service en arrière-plan",
       "text": "Actif en arrière-plan"
     },
-    "title": "Filtre",
+    "title": "Filtre de <i>contenu.</i>",
     "status": {
       "on": "Le filtre protège ce téléphone.",
       "off": "Le filtre est désactivé.",
@@ -1226,14 +1226,17 @@
     "youtubeStrict": "YouTube strict",
     "youtubeStrictHint": "Masque plus de vidéos que le mode restreint de base.",
     "youtubeStrictFailed": "YouTube strict n'a pas pu être activé.",
-    "blocks": "Bloque les sites pour adultes, le porno IA et les contournements. Impose SafeSearch sur les principaux moteurs de recherche.",
+    "how": "Comment ça marche",
+    "blocks": "Bloque les sites pour adultes et le porno IA. Active SafeSearch sur les principaux moteurs de recherche.",
+    "safeSearch": "Active SafeSearch sur les principaux moteurs de recherche.",
     "resolvers": "Les sites autorisés passent chiffrés par Quad9, DNS.SB ou Cloudflare.",
     "chrome": "Chrome ne charge plus ? Dans ses paramètres, mets le DNS sécurisé sur Automatique.",
+    "delay": "Si tu demandes à désactiver le filtre, tu as 20 minutes pour changer d'avis.",
     "alwaysOn": "VPN permanent",
     "alwaysOnGear": "Touche l'engrenage de flust, puis active VPN permanent.",
     "unusedApps": {
       "label": "Ne pas mettre flust en pause",
-      "hint": "Sinon, Android peut couper le filtre après des mois sans ouverture."
+      "hint": "Sinon, Android peut couper le filtre."
     },
     "licenses": "Licences des listes",
     "inactive": {
@@ -1279,19 +1282,35 @@
     },
     "check": "Réessayer",
     "request": {
-      "filter": "Le filtre se désactive dans {{time}}.",
-      "youtube": "YouTube strict se désactive dans {{time}}.",
-      "why": "Ce délai t'aide à laisser passer l'envie.",
+      "stays": {
+        "filterTitle": "Le filtre reste <i>actif.</i>",
+        "youtubeTitle": "YouTube strict reste <i>actif.</i>"
+      },
+      "about": {
+        "filter": "Tu as demandé à désactiver le filtre.",
+        "youtube": "Tu as demandé à désactiver YouTube strict."
+      },
+      "waiting": "Tu pourras confirmer dans {{time}}.",
+      "waitingLast": "Tu pourras confirmer dans moins d'une minute.",
+      "before": {
+        "waiting": "Tu pourras confirmer dans",
+        "confirm": "Tu peux confirmer pendant encore"
+      },
+      "why": "Le temps de laisser passer l'envie.",
+      "unanswered": "Sans réponse, rien ne change.",
       "cancel": "Annuler la demande",
       "ready": "Confirme dans les {{time}}, sinon la demande expire.",
+      "readyLast": "Il reste moins d'une minute pour confirmer, sinon la demande expire.",
       "confirmOpen": "Confirmer",
       "confirmFilterTitle": "Désactiver le filtre ?",
       "confirmYoutubeTitle": "Désactiver YouTube strict ?",
-      "confirmMessage": "Le réactiver est immédiat.",
       "confirm": "Désactiver",
       "keep": "Ne rien changer",
       "minutes": "{{count}} min",
-      "seconds": "{{count}} s",
+      "unit": {
+        "minutes": "min",
+        "seconds": "s"
+      },
       "saveFailed": "La demande n'a pas été enregistrée. Rien n'a changé.",
       "failed": {
         "filter": "Le filtre n'a pas pu être désactivé. Il reste actif.",
@@ -1303,7 +1322,7 @@
       }
     },
     "disclosure": {
-      "title": "Avant d'activer le filtre",
+      "title": "Avant <i>d'activer le filtre</i>",
       "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
       "accept": "Accepter et activer",
       "later": "Plus tard"
@@ -1313,13 +1332,13 @@
     "screenTime": {
       "onboardingTitle": "Le filtre pour adultes <i>d'Apple</i>",
       "onboardingSubtitle": "Bloque des sites pour adultes et certains sites de porno IA, sans compte flust à créer.",
-      "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Tant qu'il est actif, la navigation privée est désactivée dans Safari. Il freine l'impulsion, et tu peux le retirer dans Réglages.",
-      "privacy": "flust n'envoie rien. Le filtre pour adultes est celui d'Apple et fonctionne selon les conditions d'Apple.",
+      "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Quand il est actif, la navigation privée de Safari est désactivée.",
+      "privacy": "flust n'envoie rien. Les conditions d'Apple s'appliquent.",
       "dialog": "L'iPhone peut ensuite te demander de donner à flust l'accès à Temps d'écran.",
       "accept": "Activer",
       "asked": "flust a demandé l'accès à Temps d'écran et attend la réponse.",
-      "limits": "Il n'impose pas SafeSearch. Les apps qui n'utilisent pas le moteur de Safari ne sont peut-être pas couvertes, et certains sites peuvent encore passer.",
-      "removal": "Le retirer dans Réglages ne demande aucune attente, et flust ne peut pas le voir avant sa prochaine ouverture.",
+      "limits": "Le filtre n'impose pas SafeSearch. Les apps qui n'utilisent pas le moteur de Safari ne sont peut-être pas couvertes, et certains sites peuvent encore passer.",
+      "removal": "Retirer le filtre dans Réglages ne demande aucune attente, et flust ne peut pas le voir avant sa prochaine ouverture.",
       "on": "Le filtre est activé.",
       "unconfirmed": {
         "held": "Le réglage du filtre est toujours là, mais flust ne peut pas confirmer son accès à Temps d'écran.",

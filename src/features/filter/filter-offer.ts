@@ -8,11 +8,14 @@ const VPN = {
   // (docs/decisions/0042-filter-onboarding-and-disclosure.md).
   disclosure: { text: ['filter.disclosure.text'], accept: 'filter.disclosure.accept' },
   on: 'filter.status.on',
-  notes: ['filter.blocks', 'filter.resolvers', 'filter.chrome'],
+  notes: ['filter.blocks', 'filter.resolvers'],
+  // What to do when the filter gets in the way of another app.
+  tip: 'filter.chrome',
   onboarding: {
     title: 'onboarding.filter.title',
     subtitle: 'onboarding.filter.subtitle',
-    text: ['filter.blocks', 'filter.disclosure.text'],
+    // The subtitle already says what it blocks.
+    text: ['filter.safeSearch', 'filter.disclosure.text'],
   },
   // Null: the filter stays on, so that erasing is no way around its delay.
   erase: null,
@@ -34,6 +37,7 @@ const SCREEN_TIME = {
     'filter.screenTime.limits',
     'filter.screenTime.removal',
   ],
+  tip: null,
   onboarding: {
     title: 'filter.screenTime.onboardingTitle',
     subtitle: 'filter.screenTime.onboardingSubtitle',

@@ -276,3 +276,7 @@ Until now, flust showed nothing between the tap and Apple's dialog. The switch r
 - It never shows with a message about a failure. One left by an earlier try to turn the filter off is hidden for as long as the request is under way.
 - VoiceOver reads it once, after what it is already saying, and not again on a screen opened later. If the dialog is there by then, the sentence may be read over it. Whether that gets in the way is to be heard on an iPhone.
 - Android does not have it. flust first calls `VpnService.prepare`, which answers at once, then opens the VPN dialog itself. That comes from reading the code: the time it takes was not measured.
+
+## Update, 2026-12-27: shorter texts
+
+The owner approved one voice for the app, with fewer words. The iPhone wording is now "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled." and the privacy claim "flust sends nothing. Apple's terms apply." What the filter does not cover, and that it can be removed in Settings with no wait, are still said on the filter screen. The notice still shows before each turning on.
