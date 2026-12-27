@@ -6,12 +6,13 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { LIST_LICENSES } from '@/features/settings/list-licenses';
 import { THIRD_PARTY_LIBRARIES } from '@/features/settings/third-party-licenses';
 import { BackHeader } from '@/ui/back-header';
-import { MinusIcon, PlusIcon } from '@/ui/icons';
+import { LicenseIcon, MinusIcon, PlusIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { SectionList } from '@/ui/scroll-view';
-import { SectionLabel } from '@/ui/section-label';
+import { SegmentedControl } from '@/ui/segmented-control';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 type Entry = {
   readonly key: string;
@@ -21,7 +22,9 @@ type Entry = {
   readonly text: string;
 };
 
-type Section = { readonly key: string; readonly title: string; readonly data: readonly Entry[] };
+type Kind = 'libraries' | 'lists';
+
+type Section = { readonly key: Kind; readonly data: readonly Entry[] };
 
 // Android ships every list, the iPhone only the names its filter adds, from the sources marked so.
 const LISTS: readonly Entry[] = LIST_LICENSES.filter((entry) =>
@@ -45,10 +48,10 @@ const LIBRARIES: readonly Entry[] = THIRD_PARTY_LIBRARIES.map((library) => ({
 // the lists, the iPhone filter the names it adds (docs/decisions/0057-ios-content-filter.md).
 // Each row opens its text, since a few hundred texts in full would make a list nobody can scroll.
 export function LicensesScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const goBack = useGoBack('/about');
   const { t } = useTranslation();
+  const [shown, setShown] = useState<Kind>(LISTS.length > 0 ? 'lists' : 'libraries');
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const toggle = useCallback((key: string) => {
     setOpen((current) => {
@@ -59,8 +62,7 @@ export function LicensesScreen() {
   }, []);
 
   const sections: readonly Section[] = [
-    ...(LISTS.length > 0 ? [{ key: 'lists', title: t('licenses.lists'), data: LISTS }] : []),
-    { key: 'libraries', title: t('licenses.libraries'), data: LIBRARIES },
+    { key: shown, data: shown === 'lists' ? LISTS : LIBRARIES },
   ];
 
   return (
@@ -72,12 +74,22 @@ export function LicensesScreen() {
         stickySectionHeadersEnabled={false}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
-        ListHeaderComponent={<Text style={styles.intro}>{t('licenses.intro')}</Text>}
-        renderSectionHeader={({ section }) => (
+        ListHeaderComponent={
           <View style={styles.header}>
-            <SectionLabel color={colors.accentText}>{section.title}</SectionLabel>
+            <Text style={styles.intro}>{t('licenses.intro')}</Text>
+            {LISTS.length > 0 && (
+              <SegmentedControl<Kind>
+                accessibilityLabel={t('licenses.title')}
+                options={[
+                  { key: 'libraries', label: t('licenses.libraries') },
+                  { key: 'lists', label: t('licenses.lists') },
+                ]}
+                selected={shown}
+                onSelect={setShown}
+              />
+            )}
           </View>
-        )}
+        }
         renderItem={({ item }) => (
           <LicenseRow entry={item} open={open.has(item.key)} onToggle={toggle} />
         )}
@@ -97,6 +109,9 @@ const LicenseRow = memo(function LicenseRow({ entry, open, onToggle }: LicenseRo
       ? entry.license
       : t('licenses.details', { version: entry.version, license: entry.license });
   const Icon = open ? MinusIcon : PlusIcon;
+  const sign = <Icon color={colors.textSecondary} size={sizes.hintIcon} />;
+  // A name is one long word: with large text, it takes the whole line.
+  const large = useLargeText();
   return (
     <View style={styles.card}>
       <Pressable
@@ -107,11 +122,15 @@ const LicenseRow = memo(function LicenseRow({ entry, open, onToggle }: LicenseRo
         onPress={() => onToggle(entry.key)}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
+        {!large && <LicenseIcon color={colors.text} />}
         <View style={styles.identity}>
           <Text style={styles.name}>{entry.name}</Text>
-          <Text style={styles.details}>{details}</Text>
+          <View style={styles.detailsLine}>
+            <Text style={styles.details}>{details}</Text>
+            {large && sign}
+          </View>
         </View>
-        <Icon color={colors.textSecondary} size={sizes.hintIcon} />
+        {!large && sign}
       </Pressable>
       {open && (
         <Text selectable style={styles.text}>
@@ -128,11 +147,12 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   intro: {
     ...typography.paragraph,
-    color: colors.text,
+    color: colors.textSecondary,
   },
+  // Its line is the one above the first row.
   header: {
-    marginTop: spacing.xl,
-    paddingBottom: spacing.m,
+    gap: spacing.xl,
+    paddingBottom: spacing.xl,
     borderBottomWidth: 1,
     borderColor: colors.separator,
   },
@@ -157,8 +177,14 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.row,
     color: colors.text,
   },
+  detailsLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.rowGap,
+  },
   details: {
     ...typography.detail,
+    flex: 1,
     color: colors.textSecondary,
   },
   text: {

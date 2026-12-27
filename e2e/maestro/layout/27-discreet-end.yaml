@@ -1,7 +1,5 @@
 appId: org.fnyxgroup.flust
 ---
-# "Appliquer" and the line above it end the screen.
 - scrollUntilVisible:
-    element: Appliquer
+    element: Pour masquer les aperçus.*
     direction: DOWN
-- scroll

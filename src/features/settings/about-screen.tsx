@@ -13,10 +13,8 @@ import {
   ErrorReportIcon,
   LanguageIcon,
   LicensesIcon,
-  LockIcon,
   MessageIcon,
   SupportIcon,
-  type Icon,
 } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
@@ -24,13 +22,25 @@ import { scaledType } from '@/ui/scaled-type';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { maxFontScale, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { maxFontScale, spacing, typography } from '@/ui/theme';
+import { makeStyles, PaleGround, useTheme } from '@/ui/theme-context';
 import { useTextScale } from '@/ui/use-text-scale';
+import { StillWave } from '@/ui/wave-drawing';
+
+const MARK = 62;
+const WAVE_HEIGHT = 124;
 
 // Links open outside flust, in the browser or the app that handles the address: flust itself
 // sends nothing. Screen readers hear the address with each link, so it can be checked first.
 export function AboutScreen() {
+  return (
+    <PaleGround>
+      <About />
+    </PaleGround>
+  );
+}
+
+function About() {
   const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
@@ -45,45 +55,29 @@ export function AboutScreen() {
 
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('about.back')} title={t('about.title')} onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.card}>
-          <AppIcon size={64} />
-          <View style={styles.identity}>
+      <BackHeader backLabel={t('about.back')} onBack={goBack} />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.identity}>
+          <View style={styles.brand} accessible accessibilityRole="header">
+            <AppIcon size={MARK} />
             <Text
               allowFontScaling={false}
-              style={[scaledType(typography.brandLockup, brandScale), styles.name]}
+              style={[scaledType(typography.brandStacked, brandScale), styles.name]}
             >
               {t('app.name')}
             </Text>
-            {version !== undefined && (
-              <Text style={styles.version}>{t('about.version', { version })}</Text>
-            )}
-            <Text style={styles.byline}>{t('about.byline')}</Text>
           </View>
+          {version !== undefined && (
+            <Text style={styles.version}>{t('about.version', { version })}</Text>
+          )}
+          <Text style={styles.version}>{t('about.byline')}</Text>
         </View>
-        <View style={styles.facts}>
-          <Fact icon={LockIcon} text={t('about.privacy')} />
-          <Fact icon={CodeIcon} text={t('about.license')} />
-        </View>
-        <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('app.name')}</SectionLabel>
-          <Text style={styles.body}>{t('about.intro')}</Text>
-        </View>
-        <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('about.doesNotTitle')}</SectionLabel>
-          <View style={styles.lines}>
-            <Text style={styles.body}>{t('about.doesNot')}</Text>
-            {/* Only the Android filter uses the network (docs/decisions/0033-android-filter-network-access.md). */}
-            {Platform.OS === 'android' && (
-              <Text style={styles.body}>{t('about.filterNetwork')}</Text>
-            )}
-          </View>
-        </View>
-        <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('about.associationTitle')}</SectionLabel>
-          <Text style={styles.body}>{t('about.association')}</Text>
-        </View>
+        <StillWave height={WAVE_HEIGHT} color={colors.accentText} />
+        <Text style={styles.intro}>{t('about.intro')}</Text>
         <RowGroup>
           <NavRow
             label={t('about.website')}
@@ -125,60 +119,59 @@ export function AboutScreen() {
             onPress={() => router.push('/error-report')}
           />
         </RowGroup>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('about.doesNotTitle')}</SectionLabel>
+          <View style={styles.lines}>
+            <Text style={styles.body}>{t('about.privacy')}</Text>
+            <Text style={styles.body}>{t('about.doesNot')}</Text>
+            {/* Only the Android filter uses the network (docs/decisions/0033-android-filter-network-access.md). */}
+            {Platform.OS === 'android' && (
+              <Text style={styles.body}>{t('about.filterNetwork')}</Text>
+            )}
+          </View>
+        </View>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('about.associationTitle')}</SectionLabel>
+          <Text style={styles.body}>{t('about.association')}</Text>
+        </View>
+        <Text style={styles.license}>{t('about.license')}</Text>
       </ScrollView>
     </Screen>
   );
 }
 
-type FactProps = { icon: Icon; text: string };
-
-function Fact({ icon: FactIcon, text }: FactProps) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={styles.fact}>
-      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <FactIcon color={colors.text} />
-      </View>
-      <Text style={styles.factText}>{text}</Text>
-    </View>
-  );
-}
-
+// With room at the sides for the wave: a scroll cuts at its edges.
 const useStyles = makeStyles(({ colors }) => ({
+  scroll: {
+    marginHorizontal: -spacing.screen,
+  },
   content: {
     gap: spacing.xl,
+    paddingHorizontal: spacing.screen,
     paddingBottom: spacing.xl,
   },
-  card: {
+  identity: {
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  brand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.accentSurface,
-  },
-  identity: {
-    flexShrink: 1,
+    gap: spacing.m,
+    marginBottom: spacing.s,
   },
   name: {
+    includeFontPadding: false,
     color: colors.text,
   },
   version: {
-    ...typography.row,
-    color: colors.accentText,
-  },
-  byline: {
-    ...typography.body,
+    ...typography.bodyLarge,
+    textAlign: 'center',
     color: colors.textSecondary,
   },
-  facts: {
-    gap: spacing.l,
-  },
-  fact: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.rowGap,
+  intro: {
+    ...typography.paragraph,
+    color: colors.textSecondary,
   },
   section: {
     gap: spacing.m,
@@ -187,12 +180,11 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: spacing.l,
   },
   body: {
-    ...typography.body,
+    ...typography.paragraphSmall,
     color: colors.text,
   },
-  factText: {
-    ...typography.paragraph,
-    flex: 1,
-    color: colors.text,
+  license: {
+    ...typography.detail,
+    color: colors.textSecondary,
   },
 }));

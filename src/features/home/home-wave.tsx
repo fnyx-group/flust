@@ -1,5 +1,4 @@
 import { Animated, useWindowDimensions, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import type { Journey } from '@/domain/journey';
 import { rankProgress, type RankId } from '@/domain/ranks';
@@ -9,12 +8,8 @@ import { useSwell } from '@/features/shared/use-swell';
 import { inDegrees, turning } from '@/ui/motion';
 import { boardWidth, spacing } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
-import { WAVE_MARGIN, WAVE_WIDTH, waveLines, wavePath } from '@/ui/wave';
-
-const DRAWN_WIDTH = WAVE_MARGIN.left + WAVE_WIDTH + WAVE_MARGIN.right;
-
-// 0.92 points on a screen as wide as the boards.
-const LINE_WIDTH = 9.2;
+import { waveLines } from '@/ui/wave';
+import { useWaveFrame, WaveDrawing } from '@/ui/wave-drawing';
 
 // The swell slides, leans and sinks by a little, in points on a screen as wide as the boards. The
 // slide and the lean are largest when the wave is halfway down, so that one of them always moves and
@@ -39,11 +34,9 @@ export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
   const ranks = useClock(
     (now) => rankProgress(unlockedRanks, totalCleanDays(journey, now)).unlocked.length,
   );
-  const lines = waveLines(ranks, height);
+  const frame = useWaveFrame();
   const swell = useSwell();
-  const unit = width / WAVE_WIDTH;
   const board = width / boardWidth;
-  const drawnHeight = Math.round(height / unit);
   return (
     <View
       accessibilityElementsHidden
@@ -52,8 +45,7 @@ export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
     >
       <Animated.View
         style={{
-          width: DRAWN_WIDTH * unit,
-          marginLeft: -WAVE_MARGIN.left * unit,
+          ...frame,
           transform: [
             {
               translateX: swell.interpolate(turning((angle) => SLIDE * board * Math.sin(angle))),
@@ -64,19 +56,7 @@ export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
           ],
         }}
       >
-        <Svg
-          width={DRAWN_WIDTH * unit}
-          height={height}
-          viewBox={`${-WAVE_MARGIN.left} 0 ${DRAWN_WIDTH} ${drawnHeight}`}
-          accessible={false}
-        >
-          <Path
-            d={wavePath(lines, drawnHeight)}
-            fill="none"
-            stroke={colors.wave}
-            strokeWidth={LINE_WIDTH}
-          />
-        </Svg>
+        <WaveDrawing lines={waveLines(ranks, height)} height={height} color={colors.wave} />
       </Animated.View>
     </View>
   );

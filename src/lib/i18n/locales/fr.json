@@ -235,7 +235,24 @@
     "backup": "Sauvegarde",
     "restore": "Restaurer une sauvegarde",
     "export": "Exporter mes données",
-    "discreet": "Mode discret"
+    "discreet": "Mode discret",
+    "privacy": "Confidentialité",
+    "resources": "Ressources",
+    "back": "Retour",
+    "data": {
+      "row": "Mes données",
+      "title": "Mes <i>données.</i>",
+      "backup": "Créer un fichier chiffré, à restaurer dans flust.",
+      "restore": "Reprendre un parcours sauvegardé.",
+      "export": "Lire mes données en dehors de flust.",
+      "newPhone": "Pour changer de téléphone, utilise une sauvegarde et garde sa phrase de passe."
+    },
+    "languageScreen": {
+      "title": "Ta <i>langue.</i>"
+    },
+    "themeScreen": {
+      "title": "Clair <i>ou sombre.</i>"
+    }
   },
   "backup": {
     "back": "Retour",
@@ -327,7 +344,6 @@
     }
   },
   "about": {
-    "title": "À <i>propos</i>",
     "back": "Retour",
     "version": "Version {{version}}",
     "license": "flust est open source, sous licence MPL-2.0.",
@@ -815,7 +831,7 @@
     "marcus-aurelius": "Marc Aurèle"
   },
   "reminders": {
-    "title": "Rappels",
+    "title": "Tes <i>rappels.</i>",
     "checkIn": {
       "title": "Check-in du soir"
     },
@@ -874,7 +890,7 @@
     "lockout": "Trop d'essais. Déverrouille le téléphone, puis réessaie.",
     "cover": "Masqué",
     "settings": {
-      "title": "Verrouillage",
+      "title": "Ton espace <i>privé.</i>",
       "toggle": "Verrouiller flust",
       "toggleWith": "Verrouiller avec {{method}}",
       "toggleSubtitle": "Avec le code du téléphone en secours",
@@ -883,7 +899,8 @@
       "paused": "En pause, le téléphone n'a plus de verrouillage d'écran.",
       "notConfirmed": "Non confirmé. Le verrouillage reste désactivé.",
       "saveFailed": "Le réglage n'a pas pu être enregistré. Réessaie.",
-      "back": "Retour"
+      "back": "Retour",
+      "recents": "flust masque son contenu dans les apps récentes."
     },
     "delays": {
       "0": "Immédiatement",
@@ -1159,7 +1176,7 @@
       "erase": "Tout effacer"
     },
     "report": {
-      "title": "Rapport <i>d'erreurs</i>",
+      "title": "Rapport <i>d'erreurs.</i>",
       "back": "Retour",
       "intro": "Les dernières erreurs techniques, sans rien de ce que tu écris.",
       "preview": "Voici exactement ce qui sera partagé.",
@@ -1340,7 +1357,7 @@
     "rowLabel": "{{name}}, {{details}}"
   },
   "discreet": {
-    "title": "Mode <i>discret</i>",
+    "title": "Mode <i>discret.</i>",
     "back": "Retour",
     "choices": "Icône de l'app",
     "intro": {
@@ -1368,7 +1385,7 @@
       "ios": "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
     },
     "previews": "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone.",
-    "closes": "flust se ferme pendant le changement. Rouvre-le ensuite depuis la nouvelle icône, qui peut mettre quelques secondes à apparaître. Si elle n'est pas sur l'écran d'accueil, cherche-la dans la liste des applications.",
+    "closes": "flust va se fermer. Rouvre-le depuis sa nouvelle icône, qui peut mettre quelques secondes à apparaître.",
     "apply": "Appliquer",
     "failed": "L'icône n'a pas pu être changée.",
     "value": {

@@ -33,7 +33,6 @@ Both themes have the same roles. The app is in the dark theme, unless the light 
 | Switch off      | `#85828D` | `#74727B` | Track of a switch that is off                                       |
 | Switch knob     | `#FFFFFF` | `#15141A` | Knob of a switch                                                    |
 | Locked          | `#85828D` | `#7E7C85` | Lines of locked emblems only                                        |
-| Locked fill     | `#E8E6E2` | `#2A2933` | Background of the notification preview                              |
 
 Each circle of ranks has its color, for its emblems and its text:
 
@@ -60,7 +59,7 @@ In this document, violet is the accent, green the calm color, gold the moment co
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide" in the settings, is in the text color, like the other rows.
 
-The help screen and two steps of the onboarding, the hard moments and the filter, have a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground.
+The help and About screens and two steps of the onboarding, the hard moments and the filter, have a pale violet ground: `#EDE8FF`, with `#DFD7FF` for the tag of the country on the first and `#D2CCE3` for the lines, and `#1E182E`, `#302843` and `#443D54` in the dark theme. The button of a help number is filled with green, and its icon is in the color of the ground.
 
 The welcome screen is on the violet of the mark in both themes, with text close to black, a black button and the dark icons of a light screen in the system bars. Its language sheet has the same colors.
 
@@ -82,7 +81,7 @@ Sizes, spacing and typography are the same in every theme and stay in `src/ui/th
 
 The mark of flust is its symbol in black `#000000` on a violet `#A38BFF` square with rounded corners. The owner chose black on violet on 2026-12-26, for the redesign "Ondes". The shape of the symbol did not change.
 
-- Black on this violet reaches 7.69:1. The square reaches 6.71:1 on the dark background, 5.69:1 on its surface and 4.66:1 on its accent surface. On the light ones it reaches 2.59:1, 2.35:1 and 2.23:1: the black symbol carries the shape there, and the name is always beside the mark or under it.
+- Black on this violet reaches 7.69:1. The square reaches 6.71:1 on the dark background, 5.69:1 on its surface and 4.66:1 on its accent surface. On the light ones it reaches 2.59:1, 2.35:1 and 2.23:1: the black symbol carries the shape there, and the name is beside the mark or under it, except in the settings, where the mark is decoration.
 - These two colors belong to the mark alone and stay the same on every background. They are not theme tokens: `src/ui/fixed-colors.ts` holds them.
 - The symbol takes 65.6 percent of the height of the square and is centered in it. The corners have a radius of a quarter of its width.
 - The name "flust" next to the mark or under it is in Inter Tight 700, tightly spaced, in a single color, the text color ([0065](../decisions/0065-ondes-typography.md)). In the lockup files, it is made of outlines from the same font. `flust-lockup.svg` has it for a dark background, `flust-lockup-light.svg` for a light one.
@@ -203,13 +202,13 @@ A small emblem has fewer lines, about one for three points of its size: closer t
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) slowly for 35 seconds each time home comes into view, then rests.
 
-The help screen has the same wave, with 24 lines, always still. The step of the hard moments has it with 32, and each plan card of "Raisons et plans" with 20, 64 points high, both still too.
+The same wave shows on other screens, always still. The help, language, appearance and About screens have one line for three points of its height too: 24 on the help screen, 41 on About, 47 on the two others. The step of the hard moments has 32 lines, and each plan card of "Raisons et plans" 20, 64 points high.
 
 The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide, and the empty journal as a shell, in the color of the wave, up to 178. The first one [moves](#motion), the other is still. The loop takes only the height that the texts leave, and goes away under 120 points.
 
 ## Motion
 
-Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, the waves of the help screen, of the hard moments and of the plan cards, and the loop of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, the waves of every other screen, and the loop of the empty journal, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -235,25 +234,26 @@ The mark of flust, the emblems, the seal, the notebook of the discreet mode, the
 
 ## Controls
 
-| Control           | Shape                                                                                                                                           |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Primary button    | Height 56, radius 17, filled. The icon, when there is one, is 19 points from the right end                                                      |
-| Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                                    |
-| Destructive       | The primary shape in the danger color, or a text button in that color                                                                           |
-| Text button       | Height 48, text color                                                                                                                           |
-| Compact button    | Height 44, pill, accent fill, with its icon before the label: "Enregistrer" of a note                                                           |
-| Round button      | 42 points, a 1 point separator outline: back and close. Filled with the text color for a new note. The touch target is 48                       |
-| Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600                      |
-| Chip              | Height 44, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                  |
-| Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                                    |
-| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text                   |
-| Row               | Height 57, a separator line under it and above the first of a group, no card. Icon, label, value, then a chevron or a switch                    |
-| Delete row        | A row in the danger color with a trash can, without a chevron: "Supprimer la note"                                                              |
-| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                |
-| Selection field   | The shape of a field, with a chevron down at its end. It opens a sheet of options: the moment of a plan                                         |
-| Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk              |
-| Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, or the caution or danger surface for a warning                     |
-| Tag               | Height 36, pill, surface color, or accent surface for something that is on, an icon of 16 points. The touch target is 48 when it can be pressed |
+| Control           | Shape                                                                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Primary button    | Height 56, radius 17, filled. The icon, when there is one, is 19 points from the right end                                                                            |
+| Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                                                          |
+| Destructive       | The primary shape in the danger color, or a text button in that color                                                                                                 |
+| Text button       | Height 48, text color                                                                                                                                                 |
+| Compact button    | Height 44, pill, accent fill, with its icon before the label: "Enregistrer" of a note                                                                                 |
+| Round button      | 42 points, a 1 point separator outline: back and close. Filled with the text color for a new note. The touch target is 48                                             |
+| Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600                                            |
+| Chip              | Height 44, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                                        |
+| Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                                                          |
+| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text                                         |
+| Row               | Height 57, a separator line under it and above the first of a group, no card. Icon, label, value, then a chevron or a switch                                          |
+| Delete row        | A row in the danger color with a trash can, without a chevron: "Supprimer la note"                                                                                    |
+| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                                      |
+| Selection field   | The shape of a field, with a chevron down at its end. It opens a sheet of options: the moment of a plan                                                               |
+| Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end. Chosen: accent surface, and a check on a disk                                    |
+| Radio row         | A row with a mark of 23 points at its end, and an icon first when it has one. Chosen: a ring and a check in the text color                                            |
+| Hint card         | Radius 15, padding 15, an icon of 19 points at the top left: accent surface, surface color for something good to know, or the caution or danger surface for a warning |
+| Tag               | Height 36, pill, surface color, or accent surface for something that is on, an icon of 16 points. The touch target is 48 when it can be pressed                       |
 
 A tap anywhere in a field, or on the card of a choice that is written, opens the keyboard, on its icon or its mark too.
 
@@ -473,14 +473,23 @@ A note that cannot be opened shows the close button and a calm centered message 
 
 ## Settings
 
-A tab screen, scrolling, with 16 points between blocks: the "Réglages" screen title, then three groups of rows. Each row holds an icon, its label (row style), its value (detail style, secondary text) on the right when it has one, and a chevron. The icons are in the text color:
+A tab screen, scrolling, with 24 points between blocks: the "Réglages" screen title with the [mark](#mark), 46 points wide, at the other end of its line, then three groups of rows. The mark is decoration here. Each row holds an icon in the text color, its label (row style), its value (detail style, secondary text) on the right when it has one, and a chevron. A value that flust does not know, such as a setting that cannot be read, is left out.
 
-1. "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Langue" (globe), with "Langue de l'appareil", "Français" or "English", which opens the language sheet, the choice applying at once, each language named in itself; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone", which opens the same kind of sheet, the choice applying at once.
-   "Filtre" (shield, with a check when the filter is on) follows, with "Activé", "Désactivé" or "Inactif", or nothing while the state is not known, which opens the filter screen.
-2. "Besoin d'aide" (heart and two hands), which opens the help screen, and "À propos" (info).
-3. "Sauvegarde" (file with a lock), which opens the backup screen, "Restaurer une sauvegarde" (box with an arrow up), which opens the restore screen, "Exporter mes données" (file with braces), which opens the export screen, then "Tout effacer", in red with a trash can, which opens the erase screen.
+1. Without a label: "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Langue" (globe), with "Langue de l'appareil", "Français" or "English"; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone".
+2. "Confidentialité" (section label, accent text): "Filtre" (shield, with a check when the filter is on), with "Activé", "Désactivé" or "Inactif", or nothing while the state is not known; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Mes données" (box), which opens [the data screen](#data).
+3. "Ressources" (section label, accent text): "Besoin d'aide" (heart and two hands), which opens the help screen, and "À propos" (info).
 
 At the end, a 16 point lock and a line in detail style, both in secondary text: "flust 0.1.0", with the version from the app config.
+
+### Language and appearance
+
+Two screens built alike, pushed over the tabs: the back button, the title ("Ta langue.", "Clair ou sombre."), then the choices as [radio rows](#controls) and a still [wave](#line-drawings), 140 points high, at the bottom of the screen. Large text takes the place of the wave.
+
+A tap applies the choice at once, once it is stored, and the screen stays open. When it cannot be stored, the choice in force stays checked and a line says so. Each language is named in itself. The appearances are "Sombre", the default, with a moon, "Clair", with a sun, then "Comme le téléphone", with a phone. The device language, the first of the languages, has the same phone.
+
+### Data
+
+"Mes données." groups what copies the data and what erases it. Scrolling, with 24 points between blocks: rows with a line under their label (detail style, secondary text): "Sauvegarde" (file with a lock), "Restaurer une sauvegarde" (box with an arrow up) and "Exporter mes données" (file with braces). A calm hint card with a lock says that a change of phone takes a backup and its passphrase. "Tout effacer" follows, alone in its group, in red with a trash can. Each row opens its own screen.
 
 ## Filter
 
@@ -513,20 +522,22 @@ The plan editor shows "Si" (Instrument Serif italic, 38 points, accent text) ove
 
 ## About
 
-A screen pushed over the tabs: the back button and "À propos" title, then, scrolling, with 24 points between blocks:
+A screen pushed over the tabs, on a pale violet ground in both themes ([colors](#colors)). Under the back button, scrolling, with 24 points between blocks:
 
-1. A card on the accent surface: the 64 point app icon, then "flust" (brand lockup style), "Version 0.1.0" (row style, accent text) and "Par fnyx-group" (body, secondary text).
-2. Two lines: a lock with "Sans compte, sans pub, sans pistage.", and a code icon with the license (16/400, line height 24).
-3. Under section labels in accent text, in body text: what flust is, "Ce qu'elle ne fait pas" and "fnyx-group", the association.
+1. Centered, the [mark](#mark), 62 points wide, with "flust" beside it (brand stacked style), then "Version 0.1.0" and "Par fnyx-group" (16/400, secondary text). The mark and the name are the title of the screen.
+2. A still [wave](#line-drawings) in accent text, 124 points high, from one edge of the screen to the other.
+3. What flust is (paragraph, secondary text).
 4. Rows: "Site web" (globe), "Code source" (code), "Association" (heart and two hands) and "Support" (message bubble), each with an arrow to the upper right instead of a chevron, then "Licences" (files), which opens the licenses of the filter's lists and of the app's libraries, and "Rapport d'erreurs" (bug), which opens the error report.
+5. Under section labels in accent text: "Ce qu'elle ne fait pas", which starts with "Sans compte, sans pub, sans pistage.", and "fnyx-group", the association (15/400, line height 22).
+6. The license (detail, secondary text).
 
-The Licenses screen shows the back button and "Licences" title, a line saying these are the projects flust is built on, then its groups under section labels (accent text): on Android, "Listes du filtre", the sources of the filter's lists, and on both platforms "Bibliothèques de l'app", the libraries that platform's app ships. Each row, with a line under it, has the name (row style), its version and license or the license alone, such as "ShadowWhisperer" over "Unlicense" (detail style, secondary text), and a plus that shows the license text under it (caption, secondary text), selectable, and becomes a minus that hides it.
+The Licenses screen shows the back button and "Licences" title, a line saying these are the projects flust is built on, then a segmented control: "Bibliothèques de l'app", the libraries that platform's app ships, and "Listes du filtre", the sources of the filter's lists that it ships. The lists show first. Each row, with a line under it, has a file icon, the name (row style), its version and license or the license alone, such as "ShadowWhisperer" over "Unlicense" (detail style, secondary text), and a plus that shows the license text under it (caption, secondary text), selectable, and becomes a minus that hides it. With large text, the name takes the whole line, without the icon, and the plus goes beside the license.
 
 The links open outside flust, in the browser or the app that handles the address, and screen readers announce them as links, with the address in their hint.
 
 ## Error report
 
-A screen pushed over the others: the back button and "Rapport d'erreurs" title, then, scrolling, with 16 points between blocks: "Les dernières erreurs techniques, sans rien de ce que tu écris." (16/400, line height 24). With entries, "Voici exactement ce qui sera partagé." (section label) over a card (surface color, radius 22, padding 20) holding the report text (15/400, line height 22, IBM Plex Mono, text color), selectable. Without any, "Aucune erreur enregistrée." (row style). Then a lock and "Rien ne part sans toi.". At the bottom, with entries only: "Partager ce rapport" (primary), which opens the system share sheet with that same text, and "Effacer le rapport" (red text button), which asks first in a confirmation sheet. If the share sheet cannot open, a line in text color above the buttons says the text can be selected and copied.
+A screen pushed over the others: the back button and "Rapport d'erreurs." title, then, scrolling, with 24 points between blocks: "Les dernières erreurs techniques, sans rien de ce que tu écris." (paragraph, secondary text). With entries, a card in the colors of the dark theme, in every theme (surface color, radius 22, padding 20): "Voici exactement ce qui sera partagé." (section label) with a bug at the end of its line, over the report text (15/400, line height 22, IBM Plex Mono, secondary text), selectable. Without any, "Aucune erreur enregistrée." (row style). Then a lock and "Rien ne part sans toi.". With entries, two buttons stay at the bottom of the screen, since the report can be long. "Partager ce rapport" (primary) opens the system share sheet with that same text, and "Effacer le rapport" (red text button) asks first in a confirmation sheet. A line in text color above them says when the share sheet cannot open, and that the text can be selected and copied, or when the report could not be cleared.
 
 ## Error screens
 
@@ -606,9 +617,11 @@ Once saved, a message screen: "Export enregistré" (screen title), "Le fichier f
 
 ## Reminders
 
-A screen pushed over the tabs: the back button and "Rappels" title, then, scrolling, with 32 points between blocks:
+A screen pushed over the tabs: the back button and "Tes rappels." title, then, scrolling, with 24 points between blocks:
 
-1. Four switch rows: "Check-in du soir" (moon), "Mot du jour" (quotation mark), "Heures à risque" (clock) and "Rangs et paliers" (orbit, as the tab), each but the check-in with its subtitle (detail style, secondary text). A switch row is one element for screen readers. The check-in and the thought show their time as a chip (surface color, radius 12, reminder time style) between the text and the switch when on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
+1. "Les notifications restent neutres." (paragraph, secondary text).
+2. What a notification looks like: a card on the accent surface (radius 22, padding 20) with the mark, 26 points wide, "flust" (17/600) and "Aperçu" (detail, secondary text) on one line, over "Comment s'est passée ta journée ?" (row style).
+3. Four switch rows: "Check-in du soir" (moon), "Mot du jour" (quotation mark), "Heures à risque" (clock) and "Rangs et paliers" (orbit, as the tab), each but the check-in with its subtitle (detail style, secondary text). A switch row is one element for screen readers. The check-in and the thought show their time as a chip (surface color, radius 12, reminder time style) between the text and the switch when on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
 
    - Two wheels, hours and minutes, in five minute steps. With a 12 hour clock on the device, hours run 12, 1 to 11, with a third wheel for the period, in the language's own words ("AM", "PM"); otherwise 00 to 23.
    - Each wheel shows five rows, 44 points high, and snaps to one with momentum. The middle row sits in a band (surface color, radius 12); the selected row is in the text color, the rows next to it in secondary text, and the outer rows in the muted color, each at 4.5:1 or more.
@@ -616,10 +629,9 @@ A screen pushed over the tabs: the back button and "Rappels" title, then, scroll
    - A time that is not on the wheels, such as 21 h 07, shows as the nearest five minutes and is kept as it is until a wheel moves.
    - For screen readers, each wheel is one adjustable element ("Heures", "Minutes", "Matin ou après-midi"), moved row by row, with its row as value. With Reduce Motion, the wheels move without animation.
 
-2. Without "Le soir au lit" or "Le week-end" among the risk moments, "Heures à risque" is disabled and a line in secondary body text says which to choose, "Choisis un moment comme le soir au lit ou le week-end."
-3. When notifications are not allowed: a line saying so and "Ouvrir les réglages" (secondary button).
-4. "Aperçu" (section label): a notification card, centered on the locked fill color (radius 22): the 44 point app icon, "flust" (15/600) and "Comment s'est passée ta journée ?".
-5. A footer in 15/400 secondary text, 24 points apart: "Les notifications restent neutres." and "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone."
+4. Without "Le soir au lit" or "Le week-end" among the risk moments, "Heures à risque" is disabled and a line in secondary body text says which to choose, "Choisis un moment comme le soir au lit ou le week-end."
+5. When notifications are not allowed: a row with a crossed out bell, "Notifications bloquées pour flust.", and "Ouvrir les réglages" (secondary button, arrow to the upper right).
+6. A quiet hint card with a crossed out eye: "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone."
 
 ## Lock
 
@@ -627,20 +639,19 @@ The lock screen shows the 120 point app icon with "flust" (58/700) under it, cen
 
 When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
 
-The "Verrouillage" settings screen: the back button and title, the "Verrouiller avec Face ID" switch row with a lock (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Demander à nouveau" (section label, accent text) over a list of delays. Under it, notices in body text.
+The settings screen of the lock, "Ton espace privé.": the back button and title, then, scrolling, four petals, 164 points wide, around a closed lock while the lock is on. While it is off or paused, only the outline of the petals shows, around an open lock. This is decoration, left out with large text. Under it, the "Verrouiller avec Face ID" switch row with a lock (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Demander à nouveau" (section label, accent text) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
 
 ## Discreet mode
 
-A screen pushed over the tabs: the back button and "Mode discret" title, then, scrolling, with 32 points between blocks:
+A screen pushed over the tabs: the back button and "Mode discret." title, then, scrolling, with 24 points between blocks:
 
-1. A line in body text: "Change l'icône et le nom de flust sur l'écran d'accueil du téléphone." On iOS, where only the icon can change: "Change l'icône de flust sur l'écran d'accueil du téléphone."
-2. Two choices, each with the 44 point icon as the home screen shows it, its name (row style), its subtitle (detail style, secondary text) and its mark: "flust", "Icône et nom d'origine", then "Carnet", "Icône et nom neutres". On iOS the subtitles read "Icône d'origine" and "Icône neutre, le nom reste flust". The current identity is checked when the screen opens.
-3. "Ce qui change" (section label, accent text) over a line in body text: "L'icône et le nom sur l'écran d'accueil et dans les apps récentes, et la petite icône des notifications dans la barre d'état." On iOS: "L'icône sur l'écran d'accueil."
-4. "Ce qui reste visible" (section label, accent text) over lines in body text, 16 points apart: "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des applications des réglages du téléphone et sur le store." and "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone." On iOS the first reads "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
-5. On Android, a line in secondary body text: "flust se ferme pendant le changement. Rouvre-le ensuite depuis la nouvelle icône, qui peut mettre quelques secondes à apparaître. Si elle n'est pas sur l'écran d'accueil, cherche-la dans la liste des applications."
-6. "Appliquer" (primary), disabled while the checked choice is the current identity or a change runs.
+1. A line in secondary text (paragraph): "Change l'icône et le nom de flust sur l'écran d'accueil du téléphone." On iOS, where only the icon can change: "Change l'icône de flust sur l'écran d'accueil du téléphone."
+2. Two choices side by side, on tiles of the surface color (radius 20), each with the 72 point icon as the home screen shows it, its name (row style), its subtitle (detail style, secondary text) and its mark, outlined: "flust", "Icône et nom d'origine", then "Carnet", "Icône et nom neutres". On iOS the subtitles read "Icône d'origine" and "Icône neutre, le nom reste flust". The chosen tile is on the accent surface with a 1.7 point outline in accent text. The current identity is checked when the screen opens. With large text, the choices are cards one under the other, with the icon at 44 points.
+3. On Android, a calm hint card: "flust va se fermer. Rouvre-le depuis sa nouvelle icône, qui peut mettre quelques secondes à apparaître." Right under it, 12 points below, "Appliquer" (primary), disabled while the checked choice is the current identity or a change runs. The button scrolls with the card, and both fit together on the smallest screen with the largest text: no one reaches the button without passing the warning.
+4. "Ce qui change" (section label, accent text) over a row of text (15/400, line height 22) with an app window: "L'icône et le nom sur l'écran d'accueil et dans les apps récentes, et la petite icône des notifications dans la barre d'état." On iOS: "L'icône sur l'écran d'accueil."
+5. "Ce qui reste visible" (section label, accent text) over two rows of text: with a bell, "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des applications des réglages du téléphone et sur le store.", and with a crossed out eye, "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone." On iOS the first reads "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
 
-On Android the app closes as the change applies, so nothing follows it on the screen. When the change fails, a line in body text under the button, announced: "L'icône n'a pas pu être changée."
+On Android the app closes as the change applies, so nothing follows it on the screen. When the change fails, a line in body text above the button, announced: "L'icône n'a pas pu être changée."
 
 Inside the app, nothing changes: the lock screen, the About page and every screen keep the flust brand.
 

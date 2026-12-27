@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 
 import { LOCK_DELAYS, type LockSettings } from '@/domain/lock';
 import { delayLabel, lockToggleLabel } from '@/features/lock/labels';
+import { LockEmblem } from '@/features/lock/lock-emblem';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { LockIcon } from '@/ui/icons';
-import { RadioGroup } from '@/ui/radio-group';
+import { RadioRows } from '@/ui/radio-rows';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -18,6 +19,7 @@ import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 type Notice = 'not-confirmed' | 'save-failed' | null;
 
@@ -30,6 +32,7 @@ const NOTICES = {
 // off by someone else holding the unlocked phone.
 export function LockSettingsScreen() {
   const { colors } = useTheme();
+  const large = useLargeText();
   const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
@@ -84,6 +87,7 @@ export function LockSettingsScreen() {
         onBack={goBack}
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {!large && <LockEmblem on={settings.enabled && !paused} />}
         <RowGroup>
           <SwitchRow
             title={lockToggleLabel(t, security, Platform.OS)}
@@ -97,7 +101,7 @@ export function LockSettingsScreen() {
         {settings.enabled && (
           <View style={styles.section}>
             <SectionLabel color={colors.accentText}>{t('lock.settings.delay')}</SectionLabel>
-            <RadioGroup
+            <RadioRows
               accessibilityLabel={t('lock.settings.delay')}
               options={LOCK_DELAYS.map((delay) => ({
                 key: String(delay),
@@ -115,6 +119,7 @@ export function LockSettingsScreen() {
               : t(paused ? 'lock.settings.paused' : 'lock.settings.noDeviceLock')}
           </Text>
         )}
+        <Text style={styles.note}>{t('lock.settings.recents')}</Text>
       </ScrollView>
     </Screen>
   );
@@ -127,6 +132,10 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   section: {
     gap: spacing.m,
+  },
+  note: {
+    ...typography.detail,
+    color: colors.textSecondary,
   },
   notice: {
     ...typography.body,

@@ -5,4 +5,4 @@ appId: org.fnyxgroup.flust
     element: Mode discret.*
     direction: DOWN
 - tapOn: Mode discret.*
-- assertVisible: Mode discret
+- assertVisible: Mode discret\.

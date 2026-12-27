@@ -235,7 +235,24 @@
     "backup": "Backup",
     "restore": "Restore a backup",
     "export": "Export my data",
-    "discreet": "Discreet mode"
+    "discreet": "Discreet mode",
+    "privacy": "Privacy",
+    "resources": "Resources",
+    "back": "Back",
+    "data": {
+      "row": "My data",
+      "title": "My <i>data.</i>",
+      "backup": "Make an encrypted file to restore in flust.",
+      "restore": "Pick up a journey you backed up.",
+      "export": "Read my data outside flust.",
+      "newPhone": "To change phones, use a backup and keep its passphrase."
+    },
+    "languageScreen": {
+      "title": "Your <i>language.</i>"
+    },
+    "themeScreen": {
+      "title": "Light <i>or dark.</i>"
+    }
   },
   "backup": {
     "back": "Back",
@@ -327,7 +344,6 @@
     }
   },
   "about": {
-    "title": "About",
     "back": "Back",
     "version": "Version {{version}}",
     "license": "flust is open source, under the MPL-2.0 license.",
@@ -815,7 +831,7 @@
     "marcus-aurelius": "Marcus Aurelius"
   },
   "reminders": {
-    "title": "Reminders",
+    "title": "Your <i>reminders.</i>",
     "checkIn": {
       "title": "Evening check-in"
     },
@@ -874,7 +890,7 @@
     "lockout": "Too many attempts. Unlock the phone, then try again.",
     "cover": "Hidden",
     "settings": {
-      "title": "App <i>lock</i>",
+      "title": "Your <i>private space.</i>",
       "toggle": "Lock flust",
       "toggleWith": "Lock with {{method}}",
       "toggleSubtitle": "With your phone's passcode as a fallback",
@@ -883,7 +899,8 @@
       "paused": "Paused, the phone no longer has a screen lock.",
       "notConfirmed": "Not confirmed. The lock stays off.",
       "saveFailed": "The setting could not be saved. Try again.",
-      "back": "Back"
+      "back": "Back",
+      "recents": "flust hides its content in recent apps."
     },
     "delays": {
       "0": "Immediately",
@@ -1159,7 +1176,7 @@
       "erase": "Erase everything"
     },
     "report": {
-      "title": "Error <i>report</i>",
+      "title": "Error <i>report.</i>",
       "back": "Back",
       "intro": "The last technical errors, with nothing you write.",
       "preview": "This is exactly what will be shared.",
@@ -1340,7 +1357,7 @@
     "rowLabel": "{{name}}, {{details}}"
   },
   "discreet": {
-    "title": "Discreet <i>mode</i>",
+    "title": "Discreet <i>mode.</i>",
     "back": "Back",
     "choices": "App icon",
     "intro": {
@@ -1368,7 +1385,7 @@
       "ios": "The name flust under the icon and at the top of notifications. The phone shows a message each time the icon changes."
     },
     "previews": "To hide previews on the lock screen, go to the phone's settings.",
-    "closes": "flust closes while the icon changes. Open it again from the new icon, which can take a few seconds to appear. If it is not on the home screen, look for it in the app list.",
+    "closes": "flust will close. Open it again from its new icon, which can take a few seconds to appear.",
     "apply": "Apply",
     "failed": "The icon could not be changed.",
     "value": {

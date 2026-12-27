@@ -6,17 +6,21 @@ import { radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type HintCardProps = {
-  // Calm for a reminder, caution for a warning where nothing is erased, danger for a loss.
-  tone: 'calm' | 'caution' | 'danger';
+  // Quiet for something good to know, calm for a reminder, caution for a warning where nothing is
+  // erased, danger for a loss.
+  tone: 'quiet' | 'calm' | 'caution' | 'danger';
   icon: Icon;
   children: ReactNode;
 };
 
 const COLORS = {
+  quiet: 'text',
   calm: 'text',
   caution: 'onCautionSurface',
   danger: 'onDangerSurface',
 } as const;
+
+const WARNS = { quiet: false, calm: false, caution: true, danger: true } as const;
 
 // A short text that must not be missed, on a card of its own. The icon is decoration: the text says
 // it all.
@@ -29,9 +33,7 @@ export function HintCard({ tone, icon: HintIcon, children }: HintCardProps) {
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <HintIcon color={color} size={sizes.hintIcon} />
       </View>
-      <Text
-        style={[tone === 'calm' ? typography.hint : typography.hintStrong, styles.text, { color }]}
-      >
+      <Text style={[WARNS[tone] ? typography.hintStrong : typography.hint, styles.text, { color }]}>
         {children}
       </Text>
     </View>
@@ -45,6 +47,9 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: spacing.hintGap,
     padding: spacing.hint,
     borderRadius: radii.hint,
+  },
+  quiet: {
+    backgroundColor: colors.surface,
   },
   calm: {
     backgroundColor: colors.accentSurface,

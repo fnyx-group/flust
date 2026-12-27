@@ -3,6 +3,8 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings
+- scrollUntilVisible:
+    element: Need help
 - tapOn: Need help
 - assertVisible: Talking to someone can ease a hard moment.
 - tapOn: Country.*

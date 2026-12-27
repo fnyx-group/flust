@@ -1,16 +1,11 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, Text } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView } from '@/domain/filter-state';
 import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/domain/reminders';
-import { applyTheme } from '@/features/appearance/theme-choice';
-import {
-  themePreferences,
-  toThemePreference,
-  type ThemePreference,
-} from '@/features/appearance/theme-preference';
+import { toThemePreference, type ThemePreference } from '@/features/appearance/theme-preference';
 import { readIdentity, type Identity } from '@/features/discreet/identity';
 import { identityValue } from '@/features/discreet/labels';
 import { filterValue } from '@/features/filter/labels';
@@ -20,26 +15,15 @@ import { useLock } from '@/features/lock/lock-context';
 import { useRouter } from '@/features/navigation/use-router';
 import { remindersValue } from '@/features/reminders/labels';
 import { notifier } from '@/features/reminders/notifier';
-import { requestReminderSync } from '@/features/reminders/sync-requests';
 import { deviceCalendar } from '@/features/shared/device-time';
 import { appVersion } from '@/features/settings/app-version';
-import { ChoiceRow } from '@/features/settings/choice-row';
 import { languageLabel, planCountLabel, themeLabel } from '@/features/settings/labels';
-import { useSavedChoice } from '@/features/settings/use-saved-choice';
 import { useStorage } from '@/features/storage/storage-context';
-import { i18n } from '@/lib/i18n';
+import { toPreference, type LanguagePreference } from '@/lib/i18n/language';
+import { AppIcon } from '@/ui/brand/app-icon';
 import {
-  DEVICE_LANGUAGE,
-  getDeviceLanguage,
-  languageOf,
-  supportedLanguages,
-  toPreference,
-  type LanguagePreference,
-} from '@/lib/i18n/language';
-import {
-  BackupIcon,
+  DataIcon,
   DiscreetIcon,
-  ExportIcon,
   FilterIcon,
   FilterOnIcon,
   InfoIcon,
@@ -47,10 +31,8 @@ import {
   LockIcon,
   ReasonsIcon,
   RemindersIcon,
-  RestoreIcon,
   SupportIcon,
   ThemeIcon,
-  TrashIcon,
 } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { PrivateLine } from '@/ui/private-line';
@@ -58,15 +40,14 @@ import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
-import { spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { SectionLabel } from '@/ui/section-label';
+import { sizes, spacing } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
-const LANGUAGES: readonly LanguagePreference[] = [DEVICE_LANGUAGE, ...supportedLanguages];
-
-// Only what works in this version: the filter shows only where it exists. The backup, its restore
-// and the export are on both. The values are read again each time the tab comes into focus, since
-// the screens behind the rows change them.
+// Only what works in this version: the filter shows only where it exists. The values are read again
+// each time the tab comes into focus, since the screens behind the rows change them.
 export function SettingsScreen() {
+  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t, i18n: translation } = useTranslation();
@@ -101,38 +82,18 @@ export function SettingsScreen() {
       void readIdentity().then((read) => {
         if (active) setIdentity(read);
       });
-      // Only this screen changes the language and the theme, so a read never replaces a choice made
-      // here. One that fails leaves the row without a value, until the next time.
+      // A read that fails leaves the row without a value, until the next time.
       void storage.settings.loadLanguage().then((result) => {
-        if (active && result.ok) setLanguage((known) => known ?? toPreference(result.value));
+        if (active && result.ok) setLanguage(toPreference(result.value));
       });
       void storage.settings.loadTheme().then((result) => {
-        if (active && result.ok) setTheme((known) => known ?? toThemePreference(result.value));
+        if (active && result.ok) setTheme(toThemePreference(result.value));
       });
       return () => {
         active = false;
       };
     }, [storage]),
   );
-
-  const languageChoice = useSavedChoice<LanguagePreference>({
-    save: (next) => storage.settings.saveLanguage(next),
-    apply: async (next) => {
-      setLanguage(next);
-      await i18n.changeLanguage(languageOf(next, getDeviceLanguage()));
-      requestReminderSync();
-    },
-    failure: 'settings.languageSaveFailed',
-  });
-  const themeChoice = useSavedChoice({
-    save: (next: ThemePreference) => storage.settings.saveTheme(next),
-    apply: (next) => {
-      setTheme(next);
-      applyTheme(next);
-    },
-    failure: 'settings.themeSaveFailed',
-  });
-  const failures = [languageChoice.failure, themeChoice.failure].filter((key) => key !== null);
 
   return (
     <Screen>
@@ -141,7 +102,14 @@ export function SettingsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <ScreenTitle>{t('tabs.settings')}</ScreenTitle>
+        <View style={styles.header}>
+          <View style={styles.title}>
+            <ScreenTitle beside={sizes.settingsMark + spacing.l}>{t('tabs.settings')}</ScreenTitle>
+          </View>
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <AppIcon size={sizes.settingsMark} />
+          </View>
+        </View>
         <RowGroup>
           <NavRow
             label={t('settings.reasonsAndPlans')}
@@ -160,106 +128,87 @@ export function SettingsScreen() {
             onPress={() => router.push('/reminders')}
           />
           <NavRow
-            label={t('settings.lock')}
-            icon={LockIcon}
-            value={lockValue(t, lock.settings, lock.security, Platform.OS)}
-            onPress={() => router.push('/lock-settings')}
-          />
-          {identity !== null && (
-            <NavRow
-              label={t('settings.discreet')}
-              icon={DiscreetIcon}
-              value={identityValue(t, identity)}
-              onPress={() => router.push('/discreet')}
-            />
-          )}
-          <ChoiceRow
             label={t('settings.language')}
-            accessibilityHint={t('settings.languageHint')}
             icon={LanguageIcon}
-            choices={LANGUAGES}
-            labelOf={(choice) => languageLabel(t, choice)}
-            chosen={language}
-            onChoose={(next) => void languageChoice.choose(next)}
+            value={language === null ? undefined : languageLabel(t, language)}
+            accessibilityHint={t('settings.languageHint')}
+            onPress={() => router.push('/language')}
           />
-          <ChoiceRow
+          <NavRow
             label={t('settings.theme')}
-            accessibilityHint={t('settings.themeHint')}
             icon={ThemeIcon}
-            choices={themePreferences}
-            labelOf={(choice) => themeLabel(t, choice)}
-            chosen={theme}
-            onChoose={(next) => void themeChoice.choose(next)}
+            value={theme === null ? undefined : themeLabel(t, theme)}
+            accessibilityHint={t('settings.themeHint')}
+            onPress={() => router.push('/appearance')}
           />
-          {filter.state !== 'unavailable' && (
+        </RowGroup>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('settings.privacy')}</SectionLabel>
+          <RowGroup>
+            {filter.state !== 'unavailable' && (
+              <NavRow
+                label={t('settings.filter')}
+                icon={filter.state === 'on' ? FilterOnIcon : FilterIcon}
+                value={filterValue(t, filter)}
+                onPress={() => router.push('/filter')}
+              />
+            )}
             <NavRow
-              label={t('settings.filter')}
-              icon={filter.state === 'on' ? FilterOnIcon : FilterIcon}
-              value={filterValue(t, filter)}
-              onPress={() => router.push('/filter')}
+              label={t('settings.lock')}
+              icon={LockIcon}
+              value={lockValue(t, lock.settings, lock.security, Platform.OS)}
+              onPress={() => router.push('/lock-settings')}
             />
-          )}
-        </RowGroup>
-        {failures.map((failure) => (
-          <Text
-            key={failure}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            style={styles.error}
-          >
-            {t(failure)}
-          </Text>
-        ))}
-        <RowGroup>
-          <NavRow
-            label={t('settings.help')}
-            icon={SupportIcon}
-            onPress={() => router.push('/help')}
-          />
-          <NavRow
-            label={t('settings.about')}
-            icon={InfoIcon}
-            onPress={() => router.push('/about')}
-          />
-        </RowGroup>
-        <RowGroup>
-          <NavRow
-            label={t('settings.backup')}
-            icon={BackupIcon}
-            onPress={() => router.push('/backup')}
-          />
-          <NavRow
-            label={t('settings.restore')}
-            icon={RestoreIcon}
-            onPress={() => router.push('/restore')}
-          />
-          <NavRow
-            label={t('settings.export')}
-            icon={ExportIcon}
-            onPress={() => router.push('/export')}
-          />
-          <NavRow
-            label={t('settings.erase')}
-            icon={TrashIcon}
-            destructive
-            accessibilityHint={t('settings.eraseHint')}
-            onPress={() => router.push('/erase')}
-          />
-        </RowGroup>
+            {identity !== null && (
+              <NavRow
+                label={t('settings.discreet')}
+                icon={DiscreetIcon}
+                value={identityValue(t, identity)}
+                onPress={() => router.push('/discreet')}
+              />
+            )}
+            <NavRow
+              label={t('settings.data.row')}
+              icon={DataIcon}
+              onPress={() => router.push('/data')}
+            />
+          </RowGroup>
+        </View>
+        <View style={styles.section}>
+          <SectionLabel color={colors.accentText}>{t('settings.resources')}</SectionLabel>
+          <RowGroup>
+            <NavRow
+              label={t('settings.help')}
+              icon={SupportIcon}
+              onPress={() => router.push('/help')}
+            />
+            <NavRow
+              label={t('settings.about')}
+              icon={InfoIcon}
+              onPress={() => router.push('/about')}
+            />
+          </RowGroup>
+        </View>
         {version !== undefined && <PrivateLine text={t('settings.footer', { version })} />}
       </ScrollView>
     </Screen>
   );
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(() => ({
   content: {
-    gap: spacing.l,
+    gap: spacing.xl,
     paddingBottom: spacing.l,
   },
-  error: {
-    ...typography.body,
-    textAlign: 'center',
-    color: colors.text,
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.l,
+  },
+  title: {
+    flex: 1,
+  },
+  section: {
+    gap: spacing.m,
   },
 }));

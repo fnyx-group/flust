@@ -3,6 +3,6 @@ appId: org.fnyxgroup.flust
 - back
 - scrollUntilVisible:
     element: Filtre.*
-    direction: DOWN
+    direction: UP
 - tapOn: Filtre.*
 - assertVisible: Le filtre est désactivé.

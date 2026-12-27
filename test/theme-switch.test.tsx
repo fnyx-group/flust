@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import * as SplashScreen from 'expo-splash-screen';
+import { isValidElement } from 'react';
 import { AppState, Platform, StyleSheet, type TextStyle, type ViewStyle } from 'react-native';
 
 import type { LaunchMode } from '@/data/launch-guard';
@@ -173,8 +174,12 @@ async function press(name: string) {
   await pass(0);
 }
 
-// What is on screen, without the ids that React gives each mount.
-const picture = () => JSON.stringify(screen.toJSON()).replace(/(emblem|_r_|:r)[0-9a-z_]+:?/g, 'id');
+// What is on screen, without the ids that React gives each mount, nor the elements that a list keeps
+// in its props, whose own drawing is there too.
+const picture = () =>
+  JSON.stringify(screen.toJSON(), (_, value: unknown) =>
+    isValidElement(value) ? undefined : value,
+  ).replace(/(emblem|_r_|:r)[0-9a-z_]+:?/g, 'id');
 
 // The colors that only one theme has.
 function coloredIn(name: ThemeName): boolean {
@@ -222,6 +227,13 @@ const screens: Href[] = [
   '/export',
   '/erase',
   '/about',
+  '/language',
+  '/appearance',
+  '/data',
+  '/discreet',
+  '/licenses',
+  '/error-report',
+  '/filter',
 ];
 
 // A screen that kept a color of the theme before would differ from one opened in the new theme.
@@ -351,6 +363,15 @@ it('keeps a note being written, and its screen, at sunset', async () => {
 });
 
 describe('the setting', () => {
+  async function openAppearance() {
+    await press('Appearance');
+    await pass(1_000);
+  }
+  async function leaveAppearance() {
+    await act(async () => router.back());
+    await pass(1_000);
+  }
+
   it('is dark until one is chosen, whatever the phone does', async () => {
     await launch(await newPhone(), '/settings');
     expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
@@ -359,19 +380,25 @@ describe('the setting', () => {
     await phoneBecomes('dark');
     await phoneBecomes('light');
     expect(coloredIn('dark')).toBe(true);
-    await press('Appearance');
+    await openAppearance();
+    const [first, second, third] = screen.getAllByRole('radio');
+    expect(first).toHaveTextContent('Dark');
+    expect(second).toHaveTextContent('Light');
+    expect(third).toHaveTextContent('Same as phone');
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
   });
 
   it('names the choice, stores it, and applies it at once', async () => {
     const phone = await newPhone();
     await launch(phone, '/settings', 'dark');
-    await press('Appearance');
+    await openAppearance();
     await press('Light');
 
-    expect(screen.getByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
     expect(coloredIn('light')).toBe(true);
     expect(fakePhoneTheme.asked()).toBe('light');
+    await leaveAppearance();
+    expect(screen.getByRole('button', { name: 'Appearance, Light' })).toBeOnTheScreen();
 
     await launch(phone, '/settings', 'dark');
     expect(coloredIn('light')).toBe(true);
@@ -383,7 +410,7 @@ describe('the setting', () => {
   it('follows the phone once "Same as phone" is chosen, after a restart too', async () => {
     const phone = await newPhone();
     await launch(phone, '/settings');
-    await press('Appearance');
+    await openAppearance();
     await press('Same as phone');
     expect(coloredIn('light')).toBe(true);
     await phoneBecomes('dark');
@@ -399,14 +426,15 @@ describe('the setting', () => {
   it('keeps the theme and says so when the choice cannot be stored', async () => {
     const phone = await newPhone();
     await launch(phone, '/settings');
+    await openAppearance();
     const raw = await phone.rawDatabase();
     await raw.exec('ALTER TABLE setting RENAME TO setting_gone');
     await raw.close();
-    await press('Appearance');
     await press('Light');
 
     expect(screen.getByRole('alert')).toHaveTextContent('The theme could not be saved.');
-    expect(screen.getByRole('button', { name: 'Appearance, Dark' })).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
     expect(coloredIn('dark')).toBe(true);
   });
 

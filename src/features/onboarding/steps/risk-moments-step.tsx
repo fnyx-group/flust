@@ -10,7 +10,7 @@ import type { StepProps } from '@/features/onboarding/step-props';
 import { ChipList } from '@/ui/chip-list';
 import { PaleGround } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
-import { WaveBand } from '@/ui/wave-band';
+import { StillWave } from '@/ui/wave-drawing';
 
 const WAVE = { most: 125, least: 48 } as const;
 const WAVE_LINES = 32;
@@ -33,7 +33,7 @@ export function RiskMomentsStep({
   return (
     <PaleGround>
       <StepLayout
-        band={wave === null ? null : <WaveBand height={wave} lines={WAVE_LINES} />}
+        band={wave === null ? null : <StillWave height={wave} lines={WAVE_LINES} />}
         progress={progress}
         title={t('onboarding.riskMoments.title')}
         onBack={onBack}

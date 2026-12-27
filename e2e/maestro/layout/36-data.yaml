@@ -1,0 +1,9 @@
+appId: org.fnyxgroup.flust
+---
+- back
+- back
+- scrollUntilVisible:
+    element: Mes données
+    direction: UP
+- tapOn: Mes données
+- assertVisible: Retour

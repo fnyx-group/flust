@@ -535,10 +535,10 @@ describe('a check that is slow', () => {
     await fireEvent.press(screen.getByText('Try again'));
     await fireEvent.press(screen.getByText('See the error report'));
     await pass(0);
-    expect(screen.getByText('Error report')).toBeOnTheScreen();
+    expect(screen.getByText('Error report.')).toBeOnTheScreen();
 
     await pass(STEP_LIMIT_MS);
-    expect(screen.getByText('Error report')).toBeOnTheScreen();
+    expect(screen.getByText('Error report.')).toBeOnTheScreen();
   });
 
   it("does not open the app under the phone's own check", async () => {
@@ -558,7 +558,7 @@ describe('a check that is slow', () => {
 
     answer({ kind: 'none' });
     await pass(0);
-    expect(screen.getByText('Error report')).toBeOnTheScreen();
+    expect(screen.getByText('Error report.')).toBeOnTheScreen();
   });
 
   it('does not close the erase screen, opened while it ran', async () => {
@@ -833,12 +833,12 @@ describe('storage that does not open', () => {
     jest.mocked(deviceSecurity).mockResolvedValue({ kind: 'passcode' });
     jest.mocked(authenticate).mockResolvedValue('cancelled');
     await press('See the error report');
-    expect(screen.queryByText('Error report')).toBeNull();
+    expect(screen.queryByText('Error report.')).toBeNull();
     expect(screen.getByText("The phone did not confirm it's you.")).toBeOnTheScreen();
 
     jest.mocked(authenticate).mockResolvedValue('success');
     await press('See the error report');
-    expect(screen.getByText('Error report')).toBeOnTheScreen();
+    expect(screen.getByText('Error report.')).toBeOnTheScreen();
   });
 
   it('erases without the key, then opens as new', async () => {
