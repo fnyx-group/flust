@@ -83,7 +83,6 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     ...typography.label,
     color: colors.textSecondary,
-    paddingHorizontal: spacing.xs,
   },
   selected: {
     ...typography.row,

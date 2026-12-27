@@ -20,13 +20,12 @@ import { useRestore } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { IconTile } from '@/ui/icon-tile';
-import { DocumentIcon } from '@/ui/icons/document-icon';
-import { TrashIcon } from '@/ui/icons/trash-icon';
+import { HintCard } from '@/ui/hint-card';
+import { BackupIcon, FolderIcon, RestoreDataIcon, WarningIcon } from '@/ui/icons';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { fonts, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type Notice =
   | Exclude<PickOutcome['kind'], 'picked' | 'cancelled'>
@@ -47,7 +46,6 @@ const NOTICES = {
 // The file comes from the system's dialog; the whole of it is checked before anything changes
 // (docs/decisions/0054-encrypted-backup.md).
 export function RestoreScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const { journey } = useSession();
@@ -143,6 +141,7 @@ export function RestoreScreen() {
           )}
           {file === null ? (
             <Button
+              icon={FolderIcon}
               label={busy ? t('restore.reading') : t('restore.choose')}
               disabled={busy}
               onPress={() => void choose()}
@@ -150,6 +149,7 @@ export function RestoreScreen() {
           ) : (
             <Button
               variant={replacing ? 'danger' : 'primary'}
+              icon={RestoreDataIcon}
               label={busy ? t('restore.restoringButton') : t('restore.restore')}
               disabled={busy || passphrase.length === 0}
               onPress={() => (replacing ? setConfirming(true) : void restoreFile())}
@@ -161,17 +161,15 @@ export function RestoreScreen() {
     >
       <Text style={styles.what}>{t('restore.what')}</Text>
       {replacing && (
-        <View style={[styles.card, styles.danger]}>
-          <IconTile icon={TrashIcon} color={colors.onDangerSurface} />
-          <Text style={styles.warning}>{t('restore.replaces')}</Text>
-        </View>
+        <HintCard tone="danger" icon={WarningIcon}>
+          {t('restore.replaces')}
+        </HintCard>
       )}
       {file !== null && (
         <View style={styles.fields}>
-          <View style={styles.chosen}>
-            <IconTile icon={DocumentIcon} color={colors.accent} />
-            <Text style={styles.chosenText}>{t('restore.chosen')}</Text>
-          </View>
+          <HintCard tone="calm" icon={BackupIcon}>
+            {t('restore.chosen')}
+          </HintCard>
           <PassphraseField
             label={t('restore.passphrase')}
             value={passphrase}
@@ -217,34 +215,8 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.paragraph,
     color: colors.text,
   },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-  },
-  danger: {
-    backgroundColor: colors.dangerSurface,
-  },
-  warning: {
-    ...typography.paragraph,
-    flex: 1,
-    fontFamily: fonts.semiBold,
-    color: colors.onDangerSurface,
-  },
   fields: {
     gap: spacing.m,
-  },
-  chosen: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-  },
-  chosenText: {
-    ...typography.paragraph,
-    flex: 1,
-    color: colors.text,
   },
   notice: {
     ...typography.body,

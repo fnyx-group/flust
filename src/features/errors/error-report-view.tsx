@@ -6,6 +6,7 @@ import { shareReport } from '@/features/errors/share-report';
 import { useErrorReport } from '@/features/errors/use-error-report';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
+import { ShareIcon } from '@/ui/icons';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
@@ -64,6 +65,7 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
             </Text>
           )}
           <Button
+            icon={ShareIcon}
             label={t('errors.report.share')}
             accessibilityHint={t('errors.report.shareHint')}
             onPress={() => void share(report.text)}

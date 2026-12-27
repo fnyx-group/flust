@@ -7,7 +7,7 @@ import { localDayNumber } from '@/domain/local-time';
 import { useClock } from '@/features/clock/clock-context';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
-import { PencilIcon } from '@/ui/icons/pencil-icon';
+import { CheckInIcon } from '@/ui/icons';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -30,7 +30,7 @@ export function CheckInLine() {
       onPress={() => router.push('/check-in')}
       style={({ pressed }) => [styles.line, pressed && styles.pressed]}
     >
-      <PencilIcon color={colors.moment} size={sizes.icon} />
+      <CheckInIcon color={colors.moment} />
       <Text style={styles.text}>{done ? t('home.checkIn.done') : t('home.checkIn.todo')}</Text>
     </Pressable>
   );

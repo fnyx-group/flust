@@ -1,8 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
-import { MinusIcon } from '@/ui/icons/minus-icon';
-import { PlusIcon } from '@/ui/icons/plus-icon';
+import { MinusIcon, PlusIcon } from '@/ui/icons';
 import { radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 

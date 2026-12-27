@@ -46,11 +46,15 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const rank = keptRank(t, summary);
+  const cards = [totalCard(t, summary), endedStreakCard(t, summary)] as const;
+  // Side by side, the two numbers keep one size: that of the longest.
+  const long = cards.some(({ value }) => value.length > SHORT_VALUE);
+  const scale = useTextScale(long ? maxFontScale.lapseSummaryLong : maxFontScale.lapseSummary);
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <Card text={totalCard(t, summary)} kept />
-        <Card text={endedStreakCard(t, summary)} />
+        <Card text={cards[0]} scale={scale} kept />
+        <Card text={cards[1]} scale={scale} />
       </View>
       {rank !== null && summary.rank !== null && (
         <View style={styles.rankCard}>
@@ -73,11 +77,16 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
 const SHORT_VALUE = 6;
 
 // The days kept read in the calm color, never in red: what stays is what matters here.
-function Card({ text, kept = false }: { text: SummaryCardText; kept?: boolean }) {
+function Card({
+  text,
+  scale,
+  kept = false,
+}: {
+  text: SummaryCardText;
+  scale: number;
+  kept?: boolean;
+}) {
   const styles = useStyles();
-  const scale = useTextScale(
-    text.value.length > SHORT_VALUE ? maxFontScale.lapseSummaryLong : maxFontScale.lapseSummary,
-  );
   return (
     <View accessible accessibilityLabel={text.spoken} style={styles.card}>
       <Text

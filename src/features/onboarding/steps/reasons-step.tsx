@@ -8,8 +8,8 @@ import { reasonLabel } from '@/features/shared/preset-labels';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { ChipList } from '@/ui/chip-list';
-import { useTheme } from '@/ui/theme-context';
-import { TextEntryRow } from '@/ui/text-entry-row';
+import { PlusIcon } from '@/ui/icons';
+import { TextField } from '@/ui/text-field';
 
 export function ReasonsStep({
   answers,
@@ -20,7 +20,6 @@ export function ReasonsStep({
   onBack,
   onContinue,
 }: StepProps) {
-  const { colors } = useTheme();
   const { t } = useTranslation();
   const [text, setText] = useState(() => customReason(answers.reasons) ?? '');
   const selected = answers.reasons.flatMap((reason) =>
@@ -45,7 +44,6 @@ export function ReasonsStep({
       action={{ label: t('onboarding.continue'), onPress: onContinue }}
     >
       <ChipList
-        color={colors.accent}
         items={REASON_IDS.map((id) => ({
           key: id,
           label: reasonLabel(t, id),
@@ -53,12 +51,17 @@ export function ReasonsStep({
         }))}
         onToggle={(id) => onChange({ ...answers, reasons: toggleReason(answers.reasons, id) })}
       />
-      <TextEntryRow
-        label={t('onboarding.reasons.custom')}
+      <TextField
+        icon={PlusIcon}
+        accessibilityLabel={t('onboarding.reasons.custom')}
+        placeholder={t('onboarding.reasons.custom')}
         value={text}
         maxLength={CUSTOM_TEXT_MAX_LENGTH}
         onChangeText={changeText}
         onBlur={onTypingEnd}
+        multiline
+        submitBehavior="blurAndSubmit"
+        returnKeyType="done"
       />
     </StepLayout>
   );

@@ -17,16 +17,14 @@ import { useWhenFocused } from '@/features/shared/use-when-focused';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { CloseIcon } from '@/ui/icons/close-icon';
-import { HeartIcon } from '@/ui/icons/heart-icon';
-import { PencilIcon } from '@/ui/icons/pencil-icon';
+import { CheckIcon, CloseIcon, SupportIcon, WriteIcon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 // Everything on this screen runs on the time elapsed since it opened, read on each tick of a
 // one-second clock that follows a monotonic time (see createElapsedClock), so a call, the app in
@@ -34,7 +32,6 @@ import { makeStyles, useTheme } from '@/ui/theme-context';
 // plan and the reasons are read in the background and appear when they are ready:
 // nothing here waits on storage.
 export function EmergencyScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -103,9 +100,11 @@ export function EmergencyScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <IconButton accessibilityLabel={t('emergency.close')} onPress={() => router.back()}>
-              <CloseIcon color={colors.text} />
-            </IconButton>
+            <IconButton
+              accessibilityLabel={t('emergency.close')}
+              icon={CloseIcon}
+              onPress={() => router.back()}
+            />
             <CountdownChip />
           </View>
           <View style={styles.intro}>
@@ -119,18 +118,18 @@ export function EmergencyScreen() {
           <RowGroup>
             <NavRow
               label={t('emergency.writeNote')}
-              icon={{ icon: PencilIcon, color: colors.accent }}
+              icon={WriteIcon}
               onPress={() => whenFocused(() => writeNote(router))}
             />
             <NavRow
               label={t('emergency.darkThoughts')}
-              icon={{ icon: HeartIcon, color: colors.calm }}
+              icon={SupportIcon}
               accessibilityHint={t('emergency.darkThoughtsHint')}
               onPress={() => whenFocused(() => openHelp(router))}
             />
           </RowGroup>
           <View style={styles.actions}>
-            <Button label={t('emergency.held')} onPress={held} />
+            <Button icon={CheckIcon} label={t('emergency.held')} onPress={held} />
             <Button variant="plain" label={t('emergency.lapse')} onPress={lapse} />
           </View>
         </ScrollView>

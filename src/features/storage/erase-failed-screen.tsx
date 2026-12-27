@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
+import { NextIcon } from '@/ui/icons';
 
 type EraseFailedScreenProps = {
   onRetry: () => void;
@@ -19,7 +20,7 @@ export function EraseFailedScreen({ onRetry, onSafeMode }: EraseFailedScreenProp
       paragraphs={[t('erase.failed.body')]}
       actions={
         <>
-          <Button label={t('erase.failed.retry')} onPress={onRetry} />
+          <Button icon={NextIcon} label={t('erase.failed.retry')} onPress={onRetry} />
           {onSafeMode !== undefined && (
             <Button variant="plain" label={t('errors.safeMode.open')} onPress={onSafeMode} />
           )}

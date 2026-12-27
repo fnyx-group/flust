@@ -7,7 +7,7 @@ import { weekStrip, type WeekDayStatus } from '@/domain/week';
 import { useClock } from '@/features/clock/clock-context';
 import { spokenWeek, weekdayInitial } from '@/features/ranks/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
-import { CheckIcon } from '@/ui/icons/check-icon';
+import { CheckIcon } from '@/ui/icons';
 import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -23,7 +23,7 @@ export function WeekStrip({ journey }: { journey: Journey }) {
       {week.map(({ day, status }) => (
         <View key={day} style={styles.day}>
           <View style={[styles.circle, styles[CIRCLE_STYLES[status]]]}>
-            {status === 'clean' && <CheckIcon color={colors.onAccent} size={16} />}
+            {status === 'clean' && <CheckIcon color={colors.onAccent} size={sizes.iconSmall} />}
           </View>
           <Text style={[typography.label, styles[INITIAL_STYLES[status]]]}>
             {weekdayInitial(i18n.language, day)}

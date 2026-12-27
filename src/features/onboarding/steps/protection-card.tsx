@@ -11,8 +11,7 @@ import { formatReminderTime } from '@/features/reminders/labels';
 import { notifier } from '@/features/reminders/notifier';
 import { deviceCalendar } from '@/features/shared/device-time';
 import { RowGroup } from '@/ui/row-group';
-import { BellIcon } from '@/ui/icons/bell-icon';
-import { LockIcon } from '@/ui/icons/lock-icon';
+import { LockIcon, RemindersIcon } from '@/ui/icons';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
@@ -87,7 +86,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
         <SwitchRow
           title={lockToggleLabel(t, lock.security, Platform.OS)}
           subtitle={t('lock.settings.toggleSubtitle')}
-          icon={{ icon: LockIcon, color: colors.calm }}
+          icon={LockIcon}
           value={protection.lock}
           disabled={busy}
           onChange={(on) => void run(() => toggleLock(on))}
@@ -95,7 +94,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
         <SwitchRow
           title={t('reminders.checkIn.title')}
           subtitle={t('onboarding.start.protection.checkInSubtitle', { time })}
-          icon={{ icon: BellIcon, color: colors.moment }}
+          icon={RemindersIcon}
           value={protection.checkInReminder}
           disabled={busy}
           onChange={(on) => void run(() => toggleCheckIn(on))}

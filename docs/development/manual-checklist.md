@@ -254,6 +254,17 @@ Tests measure the fonts, but not how each platform draws them ([0065](../decisio
 3. Home with 9, 99, 100 and 1000 days: the number and its unit stay inside the ring, and the "j" of "jours" is whole.
 4. The French language, at a text scale of 2.0 on a 360 point screen: no title breaks inside a word.
 
+### Icons and controls
+
+Tests check the roles, the states and the contrasts, but not the drawing ([0066](../decisions/0066-lucide-icons.md)). On an Android phone and an iPhone, in both themes:
+
+1. Icons are sharp and have the same stroke in the tab bar, a row, a button, a tag and a chosen chip.
+2. TalkBack and VoiceOver read the label of a button that has an icon, and nothing for the icon. A field with a label above it is read once.
+3. Focus each field of the backup screen, then the note of the check-in: the outline gets thicker and violet, and nothing moves. The keyboard's key goes from the first passphrase to the second. Showing the passphrases keeps the focus and the text.
+4. Choose a chip, a segment, a choice of a list and a mood, with the phone's grayscale mode on: what is chosen can still be told.
+5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows.
+6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and buttons no longer show their icon.
+
 ### Content filter on the emulator
 
 These run on the production APK of [Release](release.md#local-production-build), installed with `adb install -r android/app/build/outputs/apk/release/app-release.apk`. The `adb` commands use `org.fnyxgroup.flust`. Steps 2 and 3 need the development build, which has the measure of the lists and the filter's log. The measurements on a real phone, a network that blocks port 853 and an app that queries a resolver directly belong to the field tests of lot 4.

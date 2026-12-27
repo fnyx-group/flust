@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/ui/button';
+import { WriteIcon } from '@/ui/icons';
 import { spacing } from '@/ui/theme';
 import { Title } from '@/ui/title';
 
@@ -13,7 +14,12 @@ export function EmptyJournal({ onWrite }: { onWrite: () => void }) {
         {t('journal.empty.title')}
       </Title>
       <View style={styles.action}>
-        <Button variant="secondary" label={t('journal.empty.action')} onPress={onWrite} />
+        <Button
+          variant="secondary"
+          icon={WriteIcon}
+          label={t('journal.empty.action')}
+          onPress={onWrite}
+        />
       </View>
     </View>
   );

@@ -6,12 +6,12 @@ import { CUSTOM_TEXT_MAX_LENGTH, parseCustomText } from '@/domain/custom-text';
 import { DEFAULT_PLAN, type Plan } from '@/domain/onboarding';
 import { ACTION_IDS, type PlanTrigger } from '@/domain/presets';
 import { actionLabel, planCondition, planSentence } from '@/features/shared/preset-labels';
+import { ChoiceField } from '@/ui/choice';
 import { NavRow } from '@/ui/nav-row';
 import { OptionSheet } from '@/ui/option-sheet';
 import { RadioGroup } from '@/ui/radio-group';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
-import { TextEntryRow } from '@/ui/text-entry-row';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -80,13 +80,12 @@ export function PlanFields({
           selected={plan.action.kind === 'preset' ? plan.action.id : null}
           onSelect={(id) => update({ action: { kind: 'preset', id } })}
           last={
-            <TextEntryRow
-              embedded
+            <ChoiceField
               label={t('onboarding.plan.custom')}
               accessibilityHint={t('onboarding.plan.customHint')}
               value={text}
               maxLength={CUSTOM_TEXT_MAX_LENGTH}
-              selected={customSelected}
+              checked={customSelected}
               onChangeText={changeText}
               onFocus={selectCustom}
               onBlur={onTypingEnd}

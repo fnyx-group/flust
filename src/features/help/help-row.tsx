@@ -10,8 +10,7 @@ import {
   textRowLabel,
   unbrokenNumber,
 } from '@/features/help/labels';
-import { MessageIcon } from '@/ui/icons/message-icon';
-import { PhoneIcon } from '@/ui/icons/phone-icon';
+import { MessageIcon, PhoneIcon } from '@/ui/icons';
 import { pressedOpacity, sizes, spacing, tint, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
@@ -85,7 +84,7 @@ function ActionIcon({ action }: { action: HelpAction }) {
   const Icon = action === 'call' ? PhoneIcon : MessageIcon;
   return (
     <View style={styles.action}>
-      <Icon color={colors.calm} size={22} />
+      <Icon color={colors.calm} />
     </View>
   );
 }
@@ -103,8 +102,7 @@ function HelpFailure({ message }: { message: string }) {
 const useStyles = makeStyles(({ colors, tints }) => ({
   row: {
     minHeight: sizes.row,
-    gap: spacing.m,
-    paddingHorizontal: spacing.rowHorizontal,
+    gap: spacing.rowGap,
     paddingVertical: spacing.rowVertical,
   },
   inline: {
@@ -134,7 +132,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     color: colors.text,
   },
   detail: {
-    ...typography.paragraphSmall,
+    ...typography.detail,
     color: colors.textSecondary,
   },
   number: {
@@ -151,7 +149,7 @@ const useStyles = makeStyles(({ colors, tints }) => ({
     borderRadius: sizes.callButton / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: tint(colors.calm, tints.chip),
+    backgroundColor: tint(colors.calm, tints.mark),
   },
   otherLabel: {
     ...typography.row,
@@ -160,7 +158,6 @@ const useStyles = makeStyles(({ colors, tints }) => ({
   failure: {
     ...typography.paragraphSmall,
     color: colors.text,
-    paddingHorizontal: spacing.rowHorizontal,
     paddingBottom: spacing.rowVertical,
   },
 }));

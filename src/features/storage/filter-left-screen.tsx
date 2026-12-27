@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { eraseFilter } from '@/data/native';
 import { succeedsInTime } from '@/lib/erase-steps';
 import { Button } from '@/ui/button';
+import { NextIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
@@ -70,6 +71,7 @@ export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
           </Text>
         )}
         <Button
+          icon={NextIcon}
           label={t('erase.filterLeft.retry')}
           disabled={trying}
           onPress={() => void tryAgain()}

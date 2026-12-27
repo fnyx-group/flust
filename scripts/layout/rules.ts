@@ -40,10 +40,21 @@ const BOUNDS = /^\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]$/;
 // A text squashed below this height, in dp, has lost its line.
 const MIN_TEXT_HEIGHT_DP = 8;
 
-// On one line, a text of one word has at most 4.14 letters per line height of width, computed from
-// the font files: "Iris", the method of the lock. The next one, "Italie", has 3.81. Past this limit,
-// the box is too narrow for the word, which broke over lines.
-const MAX_LETTERS_PER_LINE_HEIGHT = 4.2;
+// The height of a text of one word, over the size at which the word would fill the width of its box.
+// The line height of a style is 1.15 to 1.5 times the size of its text, so a word on one line stays
+// under 2, and a word broken over two lines goes past 2.2. rules.test.ts checks both with the font
+// files, for every word of the translations in every style.
+const MAX_HEIGHT_PER_SIZE = 2.1;
+
+// The width of the letters in Inter Tight, about the same in its four weights, in shares of the size
+// of the text. Counting letters instead would take "Iris" on one line for a longer word on two.
+const LETTER_WIDTHS: readonly (readonly [RegExp, number])[] = [
+  [/[iljI.,'!:;|\u2019]/, 0.25],
+  [/[frt]/, 0.35],
+  [/[mwMW\u0153\u0152]/, 0.84],
+  [/\p{Lu}/u, 0.65],
+];
+const LETTER_WIDTH = 0.55;
 
 // Narrow letters, such as the rank numerals I and II, fit more than that: shorter words are not
 // measured.
@@ -328,17 +339,30 @@ function wordsOf(text: string): string[] {
   return text.split(/[\s/-]+/).filter((word) => word !== '');
 }
 
-// A text whose longest word gets fewer line heights of width than its letters need. The line height
-// is not in the hierarchy: a text whose words are all whole has at most one line per word, so its
-// height shared among its words is at most its line height. That estimate can miss a break in a
-// text of several words, never report one that did not happen.
+// An accent does not change the width of a letter.
+function widthOfLetter(character: string): number {
+  const letter = character.normalize('NFD').charAt(0);
+  return LETTER_WIDTHS.find(([letters]) => letters.test(letter))?.[1] ?? LETTER_WIDTH;
+}
+
+function widthInSizes(word: string): number {
+  return [...word].reduce((sum, character) => sum + widthOfLetter(character), 0);
+}
+
+// A text too tall for its widest word to be whole. Neither the size of the text nor its line height
+// is in the hierarchy. A word that is whole is no wider than its box, which gives the largest size
+// the text can have. A text whose words are all whole has at most one line per word, so its height
+// shared among its words is at most its line height. That estimate can miss a break in a text of
+// several words, never report one that did not happen.
 function breaksInsideWord(text: LayoutNode): boolean {
   const words = wordsOf(text.text);
-  const longest = words.reduce((a, b) => (b.length > a.length ? b : a), '');
-  if (longest.length < MIN_MEASURED_WORD || !/\p{L}/u.test(longest)) return false;
+  const widest = words
+    .filter((word) => word.length >= MIN_MEASURED_WORD && /\p{L}/u.test(word))
+    .reduce((a, b) => (widthInSizes(b) > widthInSizes(a) ? b : a), '');
+  if (widest === '') return false;
   const lineHeight = height(text.bounds) / words.length;
-  const room = width(text.bounds);
-  return room > 0 && (longest.length * lineHeight) / room > MAX_LETTERS_PER_LINE_HEIGHT;
+  const largestSize = width(text.bounds) / widthInSizes(widest);
+  return largestSize > 0 && lineHeight / largestSize > MAX_HEIGHT_PER_SIZE;
 }
 
 // A label squeezed into a narrow column by the value beside it, when it is too short to measure

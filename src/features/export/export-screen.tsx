@@ -16,13 +16,13 @@ import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { IconTile } from '@/ui/icon-tile';
-import { ExternalIcon } from '@/ui/icons/external-icon';
+import { HintCard } from '@/ui/hint-card';
+import { ShareIcon, UnlockedIcon } from '@/ui/icons';
 import { MessageScreen } from '@/ui/message-screen';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { fonts, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
 
@@ -42,7 +42,6 @@ const SHEET_GONE_MS = 1500;
 // sheet asks once more, then the app lock, when on, asks before the system's "save as" dialog
 // gives the place of the file (docs/decisions/0055-readable-export.md).
 export function ExportScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const goBack = useGoBack('/settings');
@@ -152,10 +151,9 @@ export function ExportScreen() {
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.what}>{t('export.what')}</Text>
-        <View style={styles.card}>
-          <IconTile icon={ExternalIcon} color={colors.onCautionSurface} />
-          <Text style={styles.warning}>{t('export.warning')}</Text>
-        </View>
+        <HintCard tone="caution" icon={UnlockedIcon}>
+          {t('export.warning')}
+        </HintCard>
       </ScrollView>
       <View style={styles.footer}>
         {notice !== null && (
@@ -164,6 +162,7 @@ export function ExportScreen() {
           </Text>
         )}
         <Button
+          icon={ShareIcon}
           label={saving ? t('export.exporting') : t('export.export')}
           disabled={saving}
           onPress={() => setConfirming(true)}
@@ -205,20 +204,6 @@ const useStyles = makeStyles(({ colors }) => ({
   what: {
     ...typography.paragraph,
     color: colors.text,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.cautionSurface,
-  },
-  warning: {
-    ...typography.paragraph,
-    flex: 1,
-    fontFamily: fonts.semiBold,
-    color: colors.onCautionSurface,
   },
   notice: {
     ...typography.body,

@@ -91,8 +91,11 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['moment', 'accentSurface'],
     ['danger', 'background'],
     ['danger', 'surface'],
-    // The selected segment.
+    // The selected segment, and a field that has the focus, with its placeholder.
     ['text', 'panel'],
+    ['textSecondary', 'panel'],
+    // A selected chip, and the round button of a new note.
+    ['background', 'text'],
     // Filled controls: buttons, clean days and the selected mood, and the breathing disk.
     ['onButton', 'button'],
     ['onAccent', 'accent'],
@@ -105,48 +108,10 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
   });
 
-  it.each<[Color, Color, Color]>([
-    ['text', 'accent', 'background'],
-    ['text', 'accentText', 'background'],
-    ['text', 'calm', 'background'],
-    ['text', 'moment', 'background'],
-    ['text', 'accent', 'surface'],
-    ['text', 'accentText', 'surface'],
-    ['text', 'calm', 'surface'],
-    ['text', 'moment', 'surface'],
-    ['text', 'danger', 'surface'],
-  ])('reads %s text on a tint of %s over %s at 4.5:1 or more', (text, tinted, background) => {
-    for (const alpha of [tints.tile, tints.chip]) {
-      const ratioOnTint = contrastOnTint(colors[text], colors[tinted], colors[background], alpha);
-      expect(ratioOnTint).toBeGreaterThanOrEqual(TEXT);
-    }
-  });
-
-  // The icon of a row or of a card is drawn on a tint of its own color.
-  it.each<[Color, Color]>([
-    ['accent', 'background'],
-    ['accent', 'surface'],
-    ['accent', 'accentSurface'],
-    ['accentText', 'surface'],
-    ['accentText', 'accentSurface'],
-    ['calm', 'background'],
-    ['calm', 'surface'],
-    ['calm', 'accentSurface'],
-    ['moment', 'background'],
-    ['moment', 'surface'],
-    ['moment', 'accentSurface'],
-    ['danger', 'surface'],
-    ['textSecondary', 'surface'],
-    ['onCautionSurface', 'cautionSurface'],
-    ['onDangerSurface', 'dangerSurface'],
-  ])('shows a %s icon on its own tile over %s at 3:1 or more', (color, background) => {
-    const ratioOnTile = contrastOnTint(
-      colors[color],
-      colors[color],
-      colors[background],
-      tints.tile,
-    );
-    expect(ratioOnTile).toBeGreaterThanOrEqual(SHAPE);
+  // The round mark of a help number, on a tint of its own color.
+  it('shows the icon of a help number on its mark at 3:1 or more', () => {
+    const { calm, background } = colors;
+    expect(contrastOnTint(calm, calm, background, tints.mark)).toBeGreaterThanOrEqual(SHAPE);
   });
 
   it.each<[Color, Color]>([
@@ -173,6 +138,11 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['outline', 'surface'],
     ['outline', 'accentSurface'],
     ['outline', 'panel'],
+    // The outline of a field that has the focus, inside and outside.
+    ['accentText', 'panel'],
+    // The check of a selected chip, and the mark of a choice on its card.
+    ['checkOnText', 'text'],
+    ['text', 'accentSurface'],
     // A switch, off then on, and its knob.
     ['switchOff', 'background'],
     ['switchOff', 'surface'],

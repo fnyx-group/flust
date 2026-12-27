@@ -40,7 +40,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { IconButton } from '@/ui/icon-button';
-import { CloseIcon } from '@/ui/icons/close-icon';
+import { CheckIcon, CloseIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowTextEnd } from '@/ui/keyboard-screen';
 import { scaledType } from '@/ui/scaled-type';
 import { maxFontScale, spacing, typography } from '@/ui/theme';
@@ -182,12 +182,13 @@ export function NoteEditor({ note }: { note: Note | null }) {
           <View style={styles.header}>
             <IconButton
               accessibilityLabel={t('journal.note.close')}
+              icon={CloseIcon}
               disabled={busy}
               onPress={closeNote}
-            >
-              <CloseIcon color={colors.text} />
-            </IconButton>
+            />
             <Button
+              variant="compact"
+              icon={CheckIcon}
               label={t('journal.note.save')}
               onPress={() => void save()}
               disabled={busy || !canSave}

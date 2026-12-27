@@ -6,20 +6,18 @@ import { filterOffer } from '@/features/filter/filter-offer';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { IconTile } from '@/ui/icon-tile';
-import { TrashIcon } from '@/ui/icons/trash-icon';
-import { WaveIcon } from '@/ui/icons/wave-icon';
+import { HintCard } from '@/ui/hint-card';
+import { TrashIcon, WarningIcon, WaveIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { fonts, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // Erasing cannot be undone, so it takes two steps: this screen says what goes, then a sheet asks
 // once more, with cancelling as the main choice. Red marks the loss, and a calm card reminds that
 // a lapse never needs it. Shown from the settings, and from safe mode, where storage cannot be
 // opened.
 export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: () => void }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -31,17 +29,20 @@ export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: ()
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.what}>{t('erase.what')}</Text>
         {erase !== null && <Text style={styles.what}>{t(erase.what)}</Text>}
-        <View style={[styles.card, styles.danger]}>
-          <IconTile icon={TrashIcon} color={colors.onDangerSurface} />
-          <Text style={styles.warning}>{t('erase.noRecovery')}</Text>
-        </View>
-        <View style={[styles.card, styles.calm]}>
-          <IconTile icon={WaveIcon} color={colors.calm} />
-          <Text style={styles.hint}>{t('erase.lapseHint')}</Text>
-        </View>
+        <HintCard tone="danger" icon={WarningIcon}>
+          {t('erase.noRecovery')}
+        </HintCard>
+        <HintCard tone="calm" icon={WaveIcon}>
+          {t('erase.lapseHint')}
+        </HintCard>
       </ScrollView>
       <View style={styles.footer}>
-        <Button variant="danger" label={t('erase.continue')} onPress={() => setConfirming(true)} />
+        <Button
+          variant="danger"
+          icon={TrashIcon}
+          label={t('erase.continue')}
+          onPress={() => setConfirming(true)}
+        />
         <Button variant="plain" label={t('erase.cancel')} onPress={onBack} />
       </View>
       <ConfirmSheet
@@ -68,31 +69,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   what: {
     ...typography.paragraph,
-    color: colors.text,
-  },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-  },
-  danger: {
-    backgroundColor: colors.dangerSurface,
-  },
-  calm: {
-    alignItems: 'flex-start',
-    backgroundColor: colors.accentSurface,
-  },
-  warning: {
-    ...typography.paragraph,
-    flex: 1,
-    fontFamily: fonts.semiBold,
-    color: colors.onDangerSurface,
-  },
-  hint: {
-    ...typography.paragraph,
-    flex: 1,
     color: colors.text,
   },
   footer: {

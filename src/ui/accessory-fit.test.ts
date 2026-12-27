@@ -1,15 +1,15 @@
 import { accessoryBeside } from '@/ui/accessory-fit';
 
-// The check-in reminder row: its icon tile, the switch and the time chip, 16 points apart.
-const checkIn = { others: [36, 52], accessory: 80, gap: 16 };
+// The check-in reminder row: its icon, the switch and the time chip, 13 points apart.
+const checkIn = { others: [21, 46], accessory: 80, gap: 13 };
 
 describe('accessoryBeside', () => {
   it('keeps the chip beside the text while its longest word fits', () => {
-    expect(accessoryBeside({ ...checkIn, row: 296, widestWord: 80 })).toBe(true);
+    expect(accessoryBeside({ ...checkIn, row: 320, widestWord: 134 })).toBe(true);
   });
 
   it('moves it under the text when the longest word would break', () => {
-    expect(accessoryBeside({ ...checkIn, row: 296, widestWord: 80.5 })).toBe(false);
+    expect(accessoryBeside({ ...checkIn, row: 320, widestWord: 134.5 })).toBe(false);
   });
 
   it('counts a gap between each part of the row', () => {

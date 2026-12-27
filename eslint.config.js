@@ -227,6 +227,21 @@ const ownedPackages = [
   { name: 'expo-screen-capture', owner: 'src/features/lock/privacy-screen.ios.ts' },
 ];
 
+// The icons come from one file, which imports each drawing by itself and gives them all the same
+// stroke. Not even that file may import the index, which would put every icon in the bundle.
+const iconFile = 'src/ui/icons.tsx';
+const iconImports = {
+  regex: '^lucide-react-native(/|$)',
+  allowTypeImports: true,
+  message: `Use an icon of ${iconFile}, or add one there. See docs/decisions/0066-lucide-icons.md.`,
+};
+const iconIndexImports = {
+  regex: '^lucide-react-native(?!/icons/[a-z0-9-]+$)',
+  allowTypeImports: true,
+  message:
+    'Import each icon from its own file, such as lucide-react-native/icons/house: the index would put every icon in the bundle.',
+};
+
 // Parts of a package that touch privacy, each used from one file, like the packages above.
 const ownedImports = [
   {
@@ -328,6 +343,7 @@ function layer(
     allowNativeScroll = false,
     colorFile = null,
     owner = null,
+    allowIcons = false,
   },
 ) {
   const patterns = [
@@ -336,6 +352,7 @@ function layer(
     ...networkImportPatterns,
     svgCssPattern,
     ...ownedPackagePatterns(owner),
+    allowIcons ? iconIndexImports : iconImports,
   ];
   if (forbidden.length > 0) {
     patterns.push({
@@ -456,6 +473,14 @@ module.exports = defineConfig([
       colorFile: 'fixed-colors',
     }),
     files: ['src/ui/brand/app-icon.tsx'],
+  },
+  {
+    ...layer('ui', {
+      forbidden: except('ui', 'domain'),
+      typesOnly: ['domain'],
+      allowIcons: true,
+    }),
+    files: [iconFile],
   },
   {
     ...layer('features', {

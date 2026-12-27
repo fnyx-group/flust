@@ -26,7 +26,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon } from '@/ui/icons/back-icon';
+import { BackIcon, CheckIcon } from '@/ui/icons';
 import { ScalePicker } from '@/ui/scale-picker';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { PrivateLine } from '@/ui/private-line';
@@ -101,11 +101,10 @@ export function CheckInScreen() {
           <View style={styles.header}>
             <IconButton
               accessibilityLabel={t('checkIn.back')}
+              icon={BackIcon}
               disabled={busy}
               onPress={() => router.back()}
-            >
-              <BackIcon color={colors.text} size={20} />
-            </IconButton>
+            />
             <CheckInDate />
           </View>
         }
@@ -118,6 +117,7 @@ export function CheckInScreen() {
             )}
             <PrivateLine text={t('checkIn.private')} />
             <Button
+              icon={CheckIcon}
               label={t('checkIn.save')}
               onPress={() => void save()}
               disabled={busy || !isComplete(draft)}
@@ -152,7 +152,6 @@ export function CheckInScreen() {
         <View style={styles.field}>
           <SectionLabel color={colors.calm}>{t('checkIn.context')}</SectionLabel>
           <ChipList
-            color={colors.calm}
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,
               label: riskMomentLabel(t, id),

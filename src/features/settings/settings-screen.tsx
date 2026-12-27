@@ -35,25 +35,30 @@ import {
   toPreference,
   type LanguagePreference,
 } from '@/lib/i18n/language';
-import { BellIcon } from '@/ui/icons/bell-icon';
-import { ContrastIcon } from '@/ui/icons/contrast-icon';
-import { DocumentIcon } from '@/ui/icons/document-icon';
-import { GlobeIcon } from '@/ui/icons/globe-icon';
-import { HeartIcon } from '@/ui/icons/heart-icon';
-import { InfoIcon } from '@/ui/icons/info-icon';
-import { LockIcon } from '@/ui/icons/lock-icon';
-import { NotebookIcon } from '@/ui/icons/notebook-icon';
-import { SparkleIcon } from '@/ui/icons/sparkle-icon';
-import { TrashIcon } from '@/ui/icons/trash-icon';
+import {
+  BackupIcon,
+  DiscreetIcon,
+  ExportIcon,
+  FilterIcon,
+  FilterOnIcon,
+  InfoIcon,
+  LanguageIcon,
+  LockIcon,
+  ReasonsIcon,
+  RemindersIcon,
+  RestoreIcon,
+  SupportIcon,
+  ThemeIcon,
+  TrashIcon,
+} from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { PrivateLine } from '@/ui/private-line';
-import { ShieldIcon } from '@/ui/icons/shield-icon';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 const LANGUAGES: readonly LanguagePreference[] = [DEVICE_LANGUAGE, ...supportedLanguages];
 
@@ -61,7 +66,6 @@ const LANGUAGES: readonly LanguagePreference[] = [DEVICE_LANGUAGE, ...supportedL
 // and the export are on both. The values are read again each time the tab comes into focus, since
 // the screens behind the rows change them.
 export function SettingsScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t, i18n: translation } = useTranslation();
@@ -140,13 +144,13 @@ export function SettingsScreen() {
         <RowGroup>
           <NavRow
             label={t('settings.reasonsAndPlans')}
-            icon={{ icon: SparkleIcon, color: colors.accent }}
+            icon={ReasonsIcon}
             value={planCount === null ? undefined : planCountLabel(t, planCount)}
             onPress={() => router.push('/reasons-and-plans')}
           />
           <NavRow
             label={t('settings.reminders')}
-            icon={{ icon: BellIcon, color: colors.moment }}
+            icon={RemindersIcon}
             value={
               reminders === null
                 ? undefined
@@ -156,14 +160,14 @@ export function SettingsScreen() {
           />
           <NavRow
             label={t('settings.lock')}
-            icon={{ icon: LockIcon, color: colors.calm }}
+            icon={LockIcon}
             value={lockValue(t, lock.settings, lock.security, Platform.OS)}
             onPress={() => router.push('/lock-settings')}
           />
           {identity !== null && (
             <NavRow
               label={t('settings.discreet')}
-              icon={{ icon: NotebookIcon, color: colors.calm }}
+              icon={DiscreetIcon}
               value={identityValue(t, identity)}
               onPress={() => router.push('/discreet')}
             />
@@ -171,7 +175,7 @@ export function SettingsScreen() {
           <ChoiceRow
             label={t('settings.language')}
             accessibilityHint={t('settings.languageHint')}
-            icon={GlobeIcon}
+            icon={LanguageIcon}
             choices={LANGUAGES}
             labelOf={(choice) => languageLabel(t, choice)}
             chosen={language}
@@ -180,7 +184,7 @@ export function SettingsScreen() {
           <ChoiceRow
             label={t('settings.theme')}
             accessibilityHint={t('settings.themeHint')}
-            icon={ContrastIcon}
+            icon={ThemeIcon}
             choices={themePreferences}
             labelOf={(choice) => themeLabel(t, choice)}
             chosen={theme}
@@ -189,7 +193,7 @@ export function SettingsScreen() {
           {filter.state !== 'unavailable' && (
             <NavRow
               label={t('settings.filter')}
-              icon={{ icon: ShieldIcon, color: colors.accent }}
+              icon={filter.state === 'on' ? FilterOnIcon : FilterIcon}
               value={filterValue(t, filter)}
               onPress={() => router.push('/filter')}
             />
@@ -208,34 +212,34 @@ export function SettingsScreen() {
         <RowGroup>
           <NavRow
             label={t('settings.help')}
-            icon={{ icon: HeartIcon, color: colors.calm }}
+            icon={SupportIcon}
             onPress={() => router.push('/help')}
           />
           <NavRow
             label={t('settings.about')}
-            icon={{ icon: InfoIcon, color: colors.textSecondary }}
+            icon={InfoIcon}
             onPress={() => router.push('/about')}
           />
         </RowGroup>
         <RowGroup>
           <NavRow
             label={t('settings.backup')}
-            icon={{ icon: DocumentIcon, color: colors.accent }}
+            icon={BackupIcon}
             onPress={() => router.push('/backup')}
           />
           <NavRow
             label={t('settings.restore')}
-            icon={{ icon: DocumentIcon, color: colors.accent }}
+            icon={RestoreIcon}
             onPress={() => router.push('/restore')}
           />
           <NavRow
             label={t('settings.export')}
-            icon={{ icon: DocumentIcon, color: colors.accent }}
+            icon={ExportIcon}
             onPress={() => router.push('/export')}
           />
           <NavRow
             label={t('settings.erase')}
-            icon={{ icon: TrashIcon, color: colors.danger }}
+            icon={TrashIcon}
             destructive
             accessibilityHint={t('settings.eraseHint')}
             onPress={() => router.push('/erase')}

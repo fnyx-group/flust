@@ -3,7 +3,7 @@ import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import type { RadioOption } from '@/ui/radio-group';
 import { segmentColumns } from '@/ui/segment-columns';
-import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 type SegmentedControlProps<K extends string> = {
@@ -74,8 +74,13 @@ export function SegmentedControl<K extends string>({
                 key={option.key}
                 accessibilityRole="radio"
                 accessibilityState={{ checked }}
+                hitSlop={SEGMENT_SLOP}
                 onPress={() => onSelect(option.key)}
-                style={[styles.segment, checked && styles.checkedSegment]}
+                style={({ pressed }) => [
+                  styles.segment,
+                  checked && styles.checkedSegment,
+                  pressed && styles.pressed,
+                ]}
               >
                 <Text style={[styles.label, checked && styles.checkedLabel]}>{option.label}</Text>
               </Pressable>
@@ -96,7 +101,9 @@ function chunks<T>(items: readonly T[], size: number): T[][] {
 }
 
 const SEGMENT_PADDING = spacing.s;
-const SEGMENT_BORDER = 1.5;
+const SEGMENT_BORDER = 1;
+// Brings the touch target to 48 points, inside the padding and the gaps of the control.
+const SEGMENT_SLOP = { top: 2, bottom: 2 };
 
 const useStyles = makeStyles(({ colors }) => ({
   control: {
@@ -122,7 +129,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   segment: {
     flex: 1,
-    minHeight: sizes.touchTarget + 4,
+    minHeight: sizes.touchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: SEGMENT_PADDING,
@@ -131,13 +138,16 @@ const useStyles = makeStyles(({ colors }) => ({
     borderWidth: SEGMENT_BORDER,
     borderColor: 'transparent',
   },
+  pressed: {
+    opacity: pressedOpacity,
+  },
   // The panel is close to the surface around it: the outline shows which segment is chosen.
   checkedSegment: {
     borderColor: colors.outline,
     backgroundColor: colors.panel,
   },
   label: {
-    ...typography.row,
+    ...typography.segment,
     textAlign: 'center',
     color: colors.textSecondary,
   },
@@ -146,7 +156,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   measuredLabel: {
-    ...typography.row,
+    ...typography.segment,
     fontFamily: fonts.semiBold,
   },
 }));

@@ -32,17 +32,14 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { ClockIcon } from '@/ui/icons/clock-icon';
-import { PencilIcon } from '@/ui/icons/pencil-icon';
-import { RanksIcon } from '@/ui/icons/ranks-icon';
-import { SparkleIcon } from '@/ui/icons/sparkle-icon';
+import { ClockIcon, EveningIcon, QuoteIcon, RanksIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type Timed = 'checkIn' | 'thought';
 
@@ -55,7 +52,6 @@ type Loaded = {
 // refusal leaves the reminder off with a way to the system settings. Without the permission,
 // every reminder is off, as the sync stores them, so turning one on never brings back the others.
 export function RemindersScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const storage = useStorage();
@@ -168,7 +164,7 @@ export function RemindersScreen() {
         <RowGroup>
           <SwitchRow
             title={t('reminders.checkIn.title')}
-            icon={{ icon: PencilIcon, color: colors.moment }}
+            icon={EveningIcon}
             accessory={settings.checkIn.on && timeChip('checkIn')}
             value={settings.checkIn.on}
             onChange={(on) =>
@@ -182,7 +178,7 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.thought.title')}
             subtitle={t('reminders.thought.subtitle')}
-            icon={{ icon: SparkleIcon, color: colors.accent }}
+            icon={QuoteIcon}
             accessory={settings.thought.on && timeChip('thought')}
             value={settings.thought.on}
             onChange={(on) =>
@@ -195,7 +191,7 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.riskHours.title')}
             subtitle={t('reminders.riskHours.subtitle')}
-            icon={{ icon: ClockIcon, color: colors.calm }}
+            icon={ClockIcon}
             value={settings.riskHours}
             disabled={!timedMoments && !settings.riskHours}
             onChange={(on) => void toggle((value) => ({ ...settings, riskHours: value }), on)}
@@ -203,7 +199,7 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.ranks.title')}
             subtitle={t('reminders.ranks.subtitle')}
-            icon={{ icon: RanksIcon, color: colors.moment }}
+            icon={RanksIcon}
             value={settings.ranks}
             onChange={(on) => void toggle((value) => ({ ...settings, ranks: value }), on)}
           />
@@ -281,14 +277,14 @@ const useStyles = makeStyles(({ colors }) => ({
     paddingHorizontal: spacing.l,
     // Keeps the time off the edges when large text makes the chip grow.
     paddingVertical: spacing.xs,
-    borderRadius: radii.segment,
-    backgroundColor: colors.background,
+    borderRadius: radii.timeChip,
+    backgroundColor: colors.surface,
   },
   pressed: {
     opacity: pressedOpacity,
   },
   chipText: {
-    ...typography.countdown,
+    ...typography.timeChip,
     color: colors.text,
   },
   hint: {

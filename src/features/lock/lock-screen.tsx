@@ -11,11 +11,11 @@ import { useLock } from '@/features/lock/lock-context';
 import { whenUnanswered } from '@/features/lock/unanswered';
 import { useStorage } from '@/features/storage/storage-context';
 import { BrandLockup } from '@/ui/brand/brand-lockup';
-import { LockIcon } from '@/ui/icons/lock-icon';
+import { LockIcon, UnlockedIcon } from '@/ui/icons';
 import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { spacing, typography } from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type LockScreenProps = {
@@ -151,7 +151,7 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
         <View style={styles.center}>
           <BrandLockup />
           <View style={styles.statusRow}>
-            <LockIcon color={colors.calm} size={18} />
+            <LockIcon color={colors.calm} size={sizes.iconSmall} />
             <Text style={styles.status}>{t('lock.locked')}</Text>
           </View>
         </View>
@@ -162,6 +162,7 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
             </Text>
           )}
           <Button
+            icon={UnlockedIcon}
             label={biometric ? t('lock.unlock') : t('lock.usePasscode')}
             onPress={() => void unlock()}
             disabled={busy || waiting}
@@ -191,7 +192,7 @@ export function LockCover() {
       <View accessible accessibilityLabel={t('lock.cover')} style={styles.center}>
         <BrandLockup />
         <View style={[styles.statusRow, styles.invisible]}>
-          <LockIcon color={colors.calm} size={18} />
+          <LockIcon color={colors.calm} size={sizes.iconSmall} />
           <Text style={styles.status}>{t('lock.locked')}</Text>
         </View>
       </View>

@@ -13,14 +13,14 @@ import { CurrentRankCard } from '@/features/ranks/current-rank-card';
 import { RankGrid } from '@/features/ranks/rank-grid';
 import { WeekStrip } from '@/features/ranks/week-strip';
 import { useSession } from '@/features/session/session-context';
-import { ChartIcon } from '@/ui/icons/chart-icon';
+import { StatisticsIcon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 export function RanksScreen() {
   const { journey, unlockedRanks, announcedSeal } = useSession();
@@ -38,7 +38,6 @@ type RanksProps = {
 // The tab has its own clock, so that the time left to the first rank, the week strip and the grid
 // stay current.
 function Ranks({ journey, unlockedRanks, announcedSeal }: RanksProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
@@ -62,7 +61,7 @@ function Ranks({ journey, unlockedRanks, announcedSeal }: RanksProps) {
           <RowGroup>
             <NavRow
               label={t('statistics.open')}
-              icon={{ icon: ChartIcon, color: colors.accent }}
+              icon={StatisticsIcon}
               onPress={() => router.push('/statistics')}
             />
           </RowGroup>

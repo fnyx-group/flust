@@ -13,7 +13,7 @@ import { useProfileEntries } from '@/features/profile/use-profile-entries';
 import { reasonLabel } from '@/features/shared/preset-labels';
 import { useStorage } from '@/features/storage/storage-context';
 import { RadioGroup } from '@/ui/radio-group';
-import { TextEntryRow } from '@/ui/text-entry-row';
+import { ChoiceField } from '@/ui/choice';
 
 export function ReasonScreen({ idParam }: { idParam: string | string[] | undefined }) {
   const { t } = useTranslation();
@@ -99,13 +99,12 @@ function ReasonEditor({
         selected={choice?.kind === 'preset' ? choice.id : null}
         onSelect={(id) => setChoice({ kind: 'preset', id })}
         last={
-          <TextEntryRow
-            embedded
+          <ChoiceField
             label={t('profile.reason.custom')}
             accessibilityHint={t('profile.reason.customHint')}
             value={text}
             maxLength={CUSTOM_TEXT_MAX_LENGTH}
-            selected={choice?.kind === 'custom'}
+            checked={choice?.kind === 'custom'}
             onChangeText={changeText}
             onFocus={() => setChoice({ kind: 'custom' })}
           />

@@ -1,8 +1,9 @@
 import type { Ref } from 'react';
-import { Platform, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, Text, type TextInputInstance } from 'react-native';
 
-import { radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { TextField } from '@/ui/text-field';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 type PassphraseFieldProps = {
   label: string;
@@ -34,16 +35,15 @@ export function PassphraseField({
   onNext,
   ref,
 }: PassphraseFieldProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const ios = Platform.OS === 'ios';
-  const input = (
-    <TextInput
+  // The same tree whether shown or not, so that showing never takes the focus from the field.
+  return (
+    <TextField
       ref={ref}
+      label={label}
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      placeholder={label}
-      placeholderTextColor={colors.textSecondary}
       value={value}
       onChangeText={onChangeText}
       secureTextEntry={ios || !visible}
@@ -58,42 +58,20 @@ export function PassphraseField({
       returnKeyType={onNext === undefined ? 'done' : 'next'}
       submitBehavior={onNext === undefined ? 'blurAndSubmit' : 'submit'}
       onSubmitEditing={onNext}
-      selectionColor={colors.accent}
-      style={styles.input}
-    />
-  );
-  if (!ios) return input;
-  // The same tree whether shown or not, so that showing never takes the focus from the field.
-  return (
-    <View style={styles.group}>
-      {input}
-      {visible && value.length > 0 && (
+    >
+      {ios && visible && value.length > 0 && (
         <Text selectable={false} style={styles.shown}>
           {value}
         </Text>
       )}
-    </View>
+    </TextField>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  input: {
-    ...typography.bodyLarge,
-    minHeight: sizes.row,
-    paddingHorizontal: spacing.rowHorizontal,
-    paddingVertical: spacing.s,
-    borderRadius: radii.card,
-    borderWidth: 1.5,
-    borderColor: colors.outline,
-    backgroundColor: colors.surface,
-    color: colors.text,
-  },
-  group: {
-    gap: spacing.xs,
-  },
   shown: {
     ...typography.bodyLarge,
-    paddingHorizontal: spacing.rowHorizontal,
+    paddingHorizontal: spacing.fieldHorizontal,
     color: colors.text,
   },
 }));

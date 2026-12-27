@@ -4,7 +4,15 @@ import fr from '@/lib/i18n/locales/fr.json';
 import { noteListDate } from '@/features/journal/labels';
 import { formatHour, formatMinute } from '@/features/shared/time-picker/format';
 import { accentedText, plainText } from '@/ui/accent';
-import { accentType, fonts, maxFontScale, sizes, spacing, typography } from '@/ui/theme';
+import {
+  accentType,
+  fonts,
+  largeTextScale,
+  maxFontScale,
+  sizes,
+  spacing,
+  typography,
+} from '@/ui/theme';
 
 import { fontOf, type FontFamily } from './font-file';
 
@@ -148,6 +156,47 @@ describe('figures', () => {
       expect(text.length > 6).toBe(count >= 10);
       expect(width(text, cap)).toBeLessThanOrEqual(card);
     }
+  });
+});
+
+// The buttons that have an icon. Above the large text scale it is not drawn.
+describe.each(['fr', 'en'] as const)('the labels beside an icon in %s', (language) => {
+  const { t } = createI18n(language);
+  const labels = [
+    t('home.urgeButton'),
+    t('emergency.held'),
+    t('checkIn.save'),
+    t('lapse.save'),
+    t('journal.empty.action'),
+    t('backup.save'),
+    t('restore.choose'),
+    t('restore.restore'),
+    t('restore.restoringButton'),
+    t('export.export'),
+    t('erase.continue'),
+    t('erase.failed.retry'),
+    t('erase.filterLeft.retry'),
+    t('discreet.apply'),
+    t('help.directory'),
+    t('lock.unlock'),
+    t('lock.usePasscode'),
+    t('errors.report.share'),
+    t('errors.fallback.retry'),
+    t('errors.safeMode.retry'),
+    t('errors.notFound.home'),
+    t('onboarding.welcome.start'),
+    t('ranks.unlocked.continue'),
+  ];
+  const { fontFamily, fontSize, letterSpacing } = typography.button;
+  const width = (text: string) =>
+    fontOf(fontFamily).width(text) * fontSize + text.length * letterSpacing;
+  const room = (screenWidth: number) =>
+    screenWidth - 2 * spacing.screen - 2 * (sizes.buttonIconInset + sizes.icon + spacing.xs);
+
+  it.each(labels)('"%s" is on one line, and keeps its words whole as it grows', (label) => {
+    expect(width(label)).toBeLessThanOrEqual(room(360));
+    const words = label.split(' ').map((word) => width(word) * largeTextScale);
+    expect(Math.max(...words)).toBeLessThanOrEqual(room(320));
   });
 });
 

@@ -13,10 +13,9 @@ import { isDaySelectable, selectDay, type TimeBounds } from '@/domain/start-poin
 import type { Timestamp } from '@/domain/time';
 import { formatFullDate, formatMonth, formatWeekdays } from '@/features/shared/time-picker/format';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon } from '@/ui/icons/back-icon';
-import { ForwardIcon } from '@/ui/icons/forward-icon';
+import { NextMonthIcon, PreviousMonthIcon } from '@/ui/icons';
 import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type CalendarProps = {
   selected: Timestamp;
@@ -29,7 +28,6 @@ type CalendarProps = {
 type Month = { year: number; month: number };
 
 export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }: CalendarProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const language = i18n.language;
@@ -53,22 +51,22 @@ export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }:
     <View style={styles.calendar}>
       <View style={styles.header}>
         <IconButton
+          variant="bare"
+          icon={PreviousMonthIcon}
           accessibilityLabel={t('timePicker.previousMonth')}
           disabled={!canGoBack}
           onPress={() => setVisible(addMonths(visible, -1))}
-        >
-          <BackIcon color={colors.text} size={20} />
-        </IconButton>
+        />
         <Text accessibilityRole="header" style={styles.month}>
           {formatMonth(language, visible.year, visible.month)}
         </Text>
         <IconButton
+          variant="bare"
+          icon={NextMonthIcon}
           accessibilityLabel={t('timePicker.nextMonth')}
           disabled={!canGoForward}
           onPress={() => setVisible(addMonths(visible, 1))}
-        >
-          <ForwardIcon color={colors.text} size={20} />
-        </IconButton>
+        />
       </View>
       <View
         style={styles.week}

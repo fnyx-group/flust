@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
+import { CheckIcon } from '@/ui/icons';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { KeyboardScreen } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
@@ -103,6 +104,7 @@ export function EditorShell({
             </Text>
           )}
           <Button
+            icon={CheckIcon}
             label={t('profile.save')}
             disabled={busy || !canSave}
             onPress={() => void perform(save)}

@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { CheckIcon } from '@/ui/icons/check-icon';
-import { fonts, pressedOpacity, radii, sizes, spacing, tint, typography } from '@/ui/theme';
+import { CheckIcon } from '@/ui/icons';
+import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type ChipItem<K extends string> = { key: K; label: string; selected: boolean };
@@ -9,20 +9,13 @@ type ChipItem<K extends string> = { key: K; label: string; selected: boolean };
 type ChipListProps<K extends string> = {
   items: readonly ChipItem<K>[];
   onToggle: (key: K) => void;
-  // The color of a selected chip: its outline, its check and a faint fill.
-  color?: string;
 };
 
 // Chips select several options at once, so screen readers announce them as checkboxes. A check
 // marks the selected ones, so the choice never relies on color alone.
-export function ChipList<K extends string>({ items, onToggle, color }: ChipListProps<K>) {
-  const { colors, tints } = useTheme();
+export function ChipList<K extends string>({ items, onToggle }: ChipListProps<K>) {
+  const { colors } = useTheme();
   const styles = useStyles();
-  const selectedColor = color ?? colors.accent;
-  const selectedStyle = {
-    borderColor: selectedColor,
-    backgroundColor: tint(selectedColor, tints.chip),
-  };
   return (
     <View style={styles.list}>
       {items.map((item) => (
@@ -33,11 +26,11 @@ export function ChipList<K extends string>({ items, onToggle, color }: ChipListP
           onPress={() => onToggle(item.key)}
           style={({ pressed }) => [
             styles.chip,
-            item.selected && selectedStyle,
+            item.selected && styles.selected,
             pressed && styles.pressed,
           ]}
         >
-          {item.selected && <CheckIcon color={selectedColor} size={18} />}
+          {item.selected && <CheckIcon color={colors.checkOnText} size={sizes.iconSmall} />}
           <Text style={[styles.label, item.selected && styles.selectedLabel]}>{item.label}</Text>
         </Pressable>
       ))}
@@ -49,30 +42,33 @@ const useStyles = makeStyles(({ colors }) => ({
   list: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.m,
+    gap: spacing.chipGap,
   },
   chip: {
+    maxWidth: '100%',
     minHeight: sizes.touchTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.s,
+    gap: 7,
     paddingHorizontal: spacing.chipHorizontal,
     paddingVertical: spacing.chipVertical,
     borderRadius: radii.pill,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.outline,
-    backgroundColor: colors.surface,
+  },
+  selected: {
+    borderColor: colors.text,
+    backgroundColor: colors.text,
   },
   pressed: {
     opacity: pressedOpacity,
   },
   label: {
-    ...typography.bodyLarge,
+    ...typography.chip,
     flexShrink: 1,
-    color: colors.textSecondary,
+    color: colors.text,
   },
   selectedLabel: {
-    fontFamily: fonts.medium,
-    color: colors.text,
+    color: colors.background,
   },
 }));
