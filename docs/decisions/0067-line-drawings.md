@@ -2,7 +2,7 @@
 
 ## Context
 
-The redesign "Ondes" ([0064](0064-light-and-dark-themes.md)) draws three things with dozens of fine lines: the emblem of each rank, the flower of the breathing guide and the wave of the home screen. The animated mock-ups draw every line again on each frame. On a phone, that would keep the processor and the battery busy on the two screens that stay open the longest.
+The redesign "Ondes" ([0064](0064-light-and-dark-themes.md)) draws a few things with dozens of fine lines: the emblem of each rank, the flower of the breathing guide, the wave of the home screen, and the loop of the welcome screen and of the empty journal. The animated mock-ups draw every line again on each frame. On a phone, that would keep the processor and the battery busy on the two screens that stay open the longest.
 
 The names of the ranks changed with their drawings: water replaces magic. This text and the [ranks](../product/ranks.md) have the new names, and older decisions keep the old ones.
 
@@ -10,11 +10,17 @@ The names of the ranks changed with their drawings: water replaces magic. This t
 
 ### Drawing
 
-- The shapes are computed by pure functions, `src/ui/petals.ts` and `src/ui/wave.ts`, from the formulas of the mock-ups. They return the path of an SVG. Nothing is stored as an image, so the colors follow the theme and the size is free.
+- The shapes are computed by pure functions, `src/ui/petals.ts`, `src/ui/wave.ts` and `src/ui/loop.ts`, from the formulas of the mock-ups. They return the path of an SVG. Nothing is stored as an image, so the colors follow the theme and the size is free.
 - All the lines of a drawing are one path in one `Svg` of `react-native-svg`, which flust already had. Coordinates are whole numbers in a large box, which keeps the path short.
 - Petals are one closed curve with a number of lobes, repeated from the inside out, each time larger and turned further. The number of lobes says the circle, and the twist says the rank in the circle.
 - An emblem of 24 points has 6 lines, one of 48 has 12 and the largest 48: closer than about a point, lines melt into a flat shape. Paths are kept once built.
 - A locked emblem has only its first and last lines, so that it differs from an unlocked one by its shape and not by its color alone. The mock-ups only turn it grey.
+
+### The loop
+
+- It is one ellipse, drawn 72 times as its center goes around a closed path. Two paths give the knot of the welcome screen and the shell of the empty journal.
+- `LoopRoom` gives it the height that the texts around it leave, and draws nothing under 120 points, where the lines would melt. It never makes a screen scroll, and never pushes a text or a button away.
+- On the welcome screen, it moves like the wave of home, with the same `useSwell`: the view that holds the drawing turns and changes size, and the drawing stays inside its square. In the empty journal, a screen that comes back often, it is still.
 
 ### Movement
 
@@ -29,7 +35,7 @@ The names of the ranks changed with their drawings: water replaces magic. This t
 
 ### Screens with their own theme
 
-The urge screen is dark in both themes, and the screen of a yearly seal violet. `FixedThemeScreen` gives such a screen a nested theme and asks the root of the app for the system bars of that theme for as long as it is in view: the lock and a screen opened over it have the theme of the app. The route also has the background of the screen, for the time it takes to slide in.
+The urge screen is dark in both themes, and the screen of a yearly seal violet. `FixedThemeScreen` gives such a screen a nested theme and asks the root of the app for the system bars of that theme for as long as it is in view: the lock and a screen opened over it have the theme of the app. The route also has the background of the screen, for the time it takes to slide in. The welcome screen is violet too, on a route that keeps the background of the theme: it does not slide in, since the splash gives way to it at once, and the steps after it are not violet.
 
 ### The wave of home
 

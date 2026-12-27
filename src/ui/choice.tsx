@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { CheckIcon } from '@/ui/icons';
+import { useNestedField } from '@/ui/keyboard-screen';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -27,17 +28,25 @@ export function ChoiceList({
 }
 
 type ChoiceCardProps = {
+  // A checkbox where several choices can be made.
+  role?: 'radio' | 'checkbox';
   checked: boolean;
   disabled?: boolean;
   onPress: () => void;
   children: ReactNode;
 };
 
-export function ChoiceCard({ checked, disabled, onPress, children }: ChoiceCardProps) {
+export function ChoiceCard({
+  role = 'radio',
+  checked,
+  disabled,
+  onPress,
+  children,
+}: ChoiceCardProps) {
   const styles = useStyles();
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole={role}
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
       onPress={onPress}
@@ -80,8 +89,10 @@ export function ChoiceField({
   const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const input = useRef<TextInputInstance>(null);
+  const { box, handlers } = useNestedField(value, typography.row.fontSize, spacing.rowVertical);
   return (
     <View
+      {...box}
       style={[
         styles.card,
         styles.fieldCard,
@@ -101,12 +112,15 @@ export function ChoiceField({
         onChangeText={onChangeText}
         onFocus={() => {
           setFocused(true);
+          handlers.onFocus();
           onFocus?.();
         }}
         onBlur={() => {
           setFocused(false);
+          handlers.onBlur();
           onBlur?.();
         }}
+        onSelectionChange={handlers.onSelectionChange}
         multiline
         submitBehavior="blurAndSubmit"
         returnKeyType="done"
@@ -175,6 +189,8 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: sizes.choice - 2 * FOCUSED_BORDER,
     paddingLeft: spacing.choiceHorizontal - FOCUSED_BORDER,
     paddingVertical: spacing.rowVertical,
+    // Android only.
+    textAlignVertical: 'center',
     color: colors.text,
   },
   // iOS starts a text of several lines at the top of its field: this padding centers one line.

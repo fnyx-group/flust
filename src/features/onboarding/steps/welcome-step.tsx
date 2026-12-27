@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { FixedThemeScreen } from '@/features/appearance/fixed-theme-screen';
+import { useSwell } from '@/features/shared/use-swell';
 import { useErasedNotice, useStorage } from '@/features/storage/storage-context';
 import {
   fallbackLanguage,
@@ -13,24 +15,37 @@ import {
 import { BrandHeader } from '@/ui/brand/brand-header';
 import { Button } from '@/ui/button';
 import { LanguageIcon, NextIcon } from '@/ui/icons';
+import { WELCOME_LOOP } from '@/ui/loop';
+import { LoopRoom } from '@/ui/loop-room';
 import { OptionSheet } from '@/ui/option-sheet';
-import { RankEmblem } from '@/ui/rank-emblem';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { TagButton } from '@/ui/tag';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
 
 type WelcomeStepProps = {
   onStart: () => void;
 };
 
+// On the violet of the mark in every theme. The route keeps the background of the theme: it is the
+// first screen, so the splash gives way to it at once, and the next steps are on that background.
 export function WelcomeStep({ onStart }: WelcomeStepProps) {
+  return (
+    <FixedThemeScreen name="violet">
+      <Welcome onStart={onStart} />
+    </FixedThemeScreen>
+  );
+}
+
+function Welcome({ onStart }: WelcomeStepProps) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const router = useRouter();
   const erasedNotice = useErasedNotice();
+  const swell = useSwell();
 
   // Announced once this screen has mounted, so the focus moving to it does not cut it off.
   useEffect(() => {
@@ -43,6 +58,7 @@ export function WelcomeStep({ onStart }: WelcomeStepProps) {
     <Screen bottomInset>
       <ScrollView
         titled
+        style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
@@ -50,52 +66,26 @@ export function WelcomeStep({ onStart }: WelcomeStepProps) {
           <BrandHeader />
           <LanguageChoice />
         </View>
-        <View style={styles.body}>
-          <Emblems />
+        <LoopRoom loop={WELCOME_LOOP} color={colors.text} size={LOOP_SIZE} phase={swell} />
+        <View style={styles.texts}>
           <Title type="welcomeTitle">{t('onboarding.welcome.title')}</Title>
           <Text style={styles.paragraph}>{t('onboarding.welcome.promise')}</Text>
         </View>
-        <View style={styles.footer}>
-          <Button icon={NextIcon} label={t('onboarding.welcome.start')} onPress={onStart} />
-          <Button
-            variant="plain"
-            label={t('onboarding.welcome.restore')}
-            onPress={() => router.push('/restore')}
-          />
-          <Text style={styles.caption}>{t('onboarding.welcome.footer')}</Text>
-        </View>
       </ScrollView>
+      <View style={styles.footer}>
+        <Button icon={NextIcon} label={t('onboarding.welcome.start')} onPress={onStart} />
+        <Button
+          variant="plain"
+          label={t('onboarding.welcome.restore')}
+          onPress={() => router.push('/restore')}
+        />
+      </View>
     </Screen>
   );
 }
 
-// The first emblem of each circle, a glimpse of the ranks ahead. Decoration.
-const EMBLEMS = [
-  { circle: 1, size: 36 },
-  { circle: 2, size: 48 },
-  { circle: 3, size: 62 },
-  { circle: 4, size: 48 },
-  { circle: 5, size: 40 },
-] as const;
-
-// Closer together on a narrow screen.
-const EMBLEMS_WIDTH =
-  EMBLEMS.reduce((width, { size }) => width + size, 0) + (EMBLEMS.length - 1) * spacing.l;
-
-function Emblems() {
-  const styles = useStyles();
-  return (
-    <View
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      style={styles.emblems}
-    >
-      {EMBLEMS.map(({ circle, size }) => (
-        <RankEmblem key={circle} circle={circle} tier={circle === 1 ? 1 : 2} unlocked size={size} />
-      ))}
-    </View>
-  );
-}
+// The size of the mock-up, on a screen that has the room.
+const LOOP_SIZE = 353;
 
 // The choice is applied at once and saved, so the rest of the onboarding is in that language.
 function LanguageChoice() {
@@ -136,11 +126,15 @@ function LanguageChoice() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  scroll: {
+    flex: 1,
+  },
   // Spread over the screen when it fits, and scrolls at large text and display sizes.
   content: {
     flexGrow: 1,
     justifyContent: 'space-between',
-    gap: spacing.xl,
+    gap: spacing.l,
+    paddingBottom: spacing.xl,
   },
   // The language pill wraps under the name when both no longer fit side by side.
   top: {
@@ -150,15 +144,8 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     gap: spacing.l,
   },
-  body: {
-    gap: spacing.l,
-  },
-  emblems: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    maxWidth: EMBLEMS_WIDTH,
-    marginBottom: spacing.l,
+  texts: {
+    gap: spacing.m,
   },
   paragraph: {
     ...typography.paragraph,
@@ -166,12 +153,8 @@ const useStyles = makeStyles(({ colors }) => ({
     lineHeight: 26,
     color: colors.textSecondary,
   },
+  // Always on screen, whatever the text above needs.
   footer: {
-    gap: spacing.l,
-  },
-  caption: {
-    ...typography.caption,
-    textAlign: 'center',
-    color: colors.textSecondary,
+    gap: spacing.xs,
   },
 }));

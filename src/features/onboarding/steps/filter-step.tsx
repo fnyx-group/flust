@@ -1,5 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { Text, View, type ScrollViewInstance } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView, isTurnedOn, vpnStatus } from '@/domain/filter-state';
@@ -8,12 +15,18 @@ import { enableProblemText } from '@/features/filter/labels';
 import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
+import { drawingSize } from '@/features/onboarding/drawing-size';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { Button } from '@/ui/button';
+import { DeviceIcon, FilterIcon, InfoIcon, LockIcon } from '@/ui/icons';
+import { petalsPath, PETALS_BOX } from '@/ui/petals';
+import { PetalsDrawing } from '@/ui/petals-drawing';
+import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
-import { radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles, PaleGround, useTheme } from '@/ui/theme-context';
+import { useLargeText } from '@/ui/use-large-text';
 
 const CAPTIONS = {
   on: 'onboarding.filter.on',
@@ -21,6 +34,15 @@ const CAPTIONS = {
   // Turned on or not, flust could not confirm it.
   unknown: 'filter.status.unknown',
   unconfirmed: 'filter.status.unconfirmed',
+} as const;
+
+// Decoration, beside each text.
+const ICONS = {
+  'filter.blocks': FilterIcon,
+  'filter.disclosure.text': InfoIcon,
+  'filter.screenTime.what': FilterIcon,
+  'filter.screenTime.privacy': LockIcon,
+  'filter.screenTime.dialog': DeviceIcon,
 } as const;
 
 type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
@@ -31,10 +53,21 @@ type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
 // in Safari on iOS (docs/decisions/0057-ios-content-filter.md). Accepting is the
 // affirmative action Google Play asks for; "Later" moves on with the filter off. The filter lives
 // in its own module, apart from the onboarding answers, so it is not part of the draft.
-export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
+export function FilterStep(props: FilterStepProps) {
+  return (
+    <PaleGround>
+      <Filter {...props} />
+    </PaleGround>
+  );
+}
+
+function Filter({ progress, onBack, onContinue }: FilterStepProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
+  const { height } = useWindowDimensions();
+  const room = drawingSize(FLOWER, height, useLargeText());
+  const flower = room === null ? null : Math.min(MOST_FLOWER, room);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { status, refresh } = useFilterStatus();
   const enabling = useEnableFilter(status, refresh);
@@ -67,6 +100,7 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   return (
     <StepLayout
       scrollRef={scrollRef}
+      drawing={flower === null ? null : <FilterFlower size={flower} />}
       progress={progress}
       title={t(onboarding.title)}
       subtitle={t(onboarding.subtitle)}
@@ -100,14 +134,20 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
       }
     >
       <View style={styles.section}>
-        <SectionLabel color={colors.accentText}>{t('onboarding.filter.label')}</SectionLabel>
-        <View style={styles.card}>
-          {onboarding.text.map((key) => (
-            <Text key={key} style={styles.text}>
-              {t(key)}
-            </Text>
-          ))}
-        </View>
+        <SectionLabel color={colors.text}>{t('onboarding.filter.label')}</SectionLabel>
+        <RowGroup>
+          {onboarding.text.map((key) => {
+            const RowIcon = ICONS[key];
+            return (
+              <View key={key} style={styles.row}>
+                <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                  <RowIcon color={colors.text} />
+                </View>
+                <Text style={styles.text}>{t(key)}</Text>
+              </View>
+            );
+          })}
+        </RowGroup>
         <Text accessibilityLiveRegion="polite" style={styles.caption}>
           {awaitingAnswer ? t('filter.screenTime.asked') : caption}
         </Text>
@@ -116,18 +156,64 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   );
 }
 
+// Smaller than in the mock-up: the texts under it must be read before accepting. On Android they
+// hold the disclosure that Google asks for, so it is smaller again there.
+const FLOWER = { most: 112, least: Platform.OS === 'android' ? 64 : 80 } as const;
+const MOST_FLOWER = Platform.OS === 'android' ? 80 : FLOWER.most;
+
+const FLOWER_PATH = petalsPath({
+  lobes: 7,
+  lines: 32,
+  inner: 0.42,
+  outer: 0.96,
+  twist: 0.258,
+  turn: 0,
+});
+
+// A flower around the shield. The same whether the filter is on or not: the line under the texts
+// says it.
+function FilterFlower({ size }: { size: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={styles.flower}
+    >
+      <PetalsDrawing
+        path={FLOWER_PATH}
+        strokeWidth={(0.94 * PETALS_BOX) / 260}
+        color={colors.accentText}
+        size={size}
+      />
+      <View style={styles.shield}>
+        <FilterIcon color={colors.text} />
+      </View>
+    </View>
+  );
+}
+
 const useStyles = makeStyles(({ colors }) => ({
+  flower: {
+    alignItems: 'center',
+  },
+  shield: {
+    ...StyleSheet.absoluteFill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   section: {
     gap: spacing.m,
   },
-  card: {
-    gap: spacing.m,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.surface,
+  row: {
+    flexDirection: 'row',
+    gap: spacing.rowGap,
+    paddingVertical: spacing.rowVertical,
   },
   text: {
     ...typography.paragraph,
+    flex: 1,
     color: colors.text,
   },
   caption: {

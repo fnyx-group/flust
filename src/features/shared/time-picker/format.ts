@@ -22,6 +22,15 @@ export function formatFullDate(language: string, { year, month, day }: LocalDate
   );
 }
 
+// "18 déc. 2026", for the end of a row.
+export function formatShortDate(language: string, { year, month, day }: LocalDate): string {
+  return format(
+    language,
+    { day: 'numeric', month: 'short', year: 'numeric' },
+    Date.UTC(year, month - 1, day),
+  );
+}
+
 // "Vendredi 18 décembre", from a local day number. With a capital, since it stands alone.
 export function formatDay(language: string, day: number): string {
   const date = format(

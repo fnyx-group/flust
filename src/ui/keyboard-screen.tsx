@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -9,11 +17,14 @@ import {
   type ScrollViewInstance,
   type StyleProp,
   type TextInputSelectionChangeEvent,
+  type ViewInstance,
   type ViewStyle,
 } from 'react-native';
 
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
+import { spacing } from '@/ui/theme';
+import { useTextScale } from '@/ui/use-text-scale';
 
 type KeyboardScreenProps = {
   header: ReactNode;
@@ -24,9 +35,12 @@ type KeyboardScreenProps = {
   // Sheets and other modals, outside the area the keyboard resizes.
   overlay?: ReactNode;
   contentContainerStyle?: StyleProp<ViewStyle>;
+  // For a drawing that goes from one edge of the screen to the other: the scroll is as wide as the
+  // screen, and its content keeps its place.
+  wide?: boolean;
   scrollRef?: RefObject<ScrollViewInstance | null>;
   // From useFollowedScroll, in place of scrollRef.
-  followed?: FollowedScroll['scroll'];
+  follow?: FollowedScroll;
 };
 
 // A full screen whose content scrolls between a fixed header and a footer that rises with the
@@ -38,22 +52,27 @@ export function KeyboardScreen({
   footer,
   overlay,
   contentContainerStyle,
+  wide = false,
   scrollRef,
-  followed,
+  follow,
 }: KeyboardScreenProps) {
   return (
     <Screen bottomInset>
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         {header}
         <ScrollView
-          titled
+          titled={!wide}
           ref={scrollRef}
-          style={styles.fill}
-          contentContainerStyle={contentContainerStyle}
+          style={[styles.fill, wide && styles.wide]}
+          contentContainerStyle={[contentContainerStyle, wide && styles.inset]}
           keyboardShouldPersistTaps="handled"
-          {...followed}
+          {...follow?.scroll}
         >
-          {children}
+          {follow === undefined ? (
+            children
+          ) : (
+            <FollowContext value={follow}>{children}</FollowContext>
+          )}
         </ScrollView>
         {footer}
       </KeyboardAvoidingView>
@@ -177,6 +196,13 @@ export function useFollowedField(
     field.current.length = value.length;
   }, [value]);
 
+  // Where the field is in the content.
+  function place({ y, height }: { y: number; height: number }) {
+    field.current.bottom = y + height;
+    field.current.line = line;
+    showEnd(false);
+  }
+
   const handlers = {
     onFocus: () => {
       focusedRef.current = field.current;
@@ -191,12 +217,7 @@ export function useFollowedField(
       field.current.cursor = event.nativeEvent.selection.end;
       showEnd(false);
     },
-    onLayout: (event: LayoutChangeEvent) => {
-      const { y, height } = event.nativeEvent.layout;
-      field.current.bottom = y + height;
-      field.current.line = line;
-      showEnd(false);
-    },
+    onLayout: (event: LayoutChangeEvent) => place(event.nativeEvent.layout),
   };
 
   function sentToEnd() {
@@ -204,11 +225,57 @@ export function useFollowedField(
     settle();
   }
 
-  return { handlers, sentToEnd };
+  return { handlers, sentToEnd, place };
+}
+
+// The height of a line of Inter Tight, for its size, or a little more.
+const LINE_SHARE = 1.3;
+
+export const FollowContext = createContext<FollowedScroll | null>(null);
+
+// Outside a scroll that follows its fields, nothing moves.
+const NOT_FOLLOWED: Omit<FollowedScroll, 'scroll'> = {
+  focusedRef: { current: null },
+  showEnd: () => undefined,
+  settle: () => undefined,
+};
+
+// The same for a field deeper in the content, such as the last card of a list. `box` is for the
+// view that holds it, whose place in the content is measured: its layout only says where it is in
+// its own parent. The size of the text and what is under it in the field give its last line.
+export function useNestedField(value: string, fontSize: number, under: number) {
+  const line = LINE_SHARE * fontSize * useTextScale() + under;
+  const follow = use(FollowContext);
+  const box = useRef<ViewInstance>(null);
+  const { handlers, place } = useFollowedField(follow ?? NOT_FOLLOWED, value, line);
+
+  function measure() {
+    const content = follow?.scroll.ref.current?.getInnerViewRef();
+    if (content === undefined || content === null) return;
+    box.current?.measureLayout(content, (_x, y, _width, height) => place({ y, height }));
+  }
+
+  return {
+    box: { ref: box, onLayout: measure },
+    handlers: {
+      onBlur: handlers.onBlur,
+      onSelectionChange: handlers.onSelectionChange,
+      onFocus: () => {
+        measure();
+        handlers.onFocus();
+      },
+    },
+  };
 }
 
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
+  },
+  wide: {
+    marginHorizontal: -spacing.screen,
+  },
+  inset: {
+    paddingHorizontal: spacing.screen,
   },
 });

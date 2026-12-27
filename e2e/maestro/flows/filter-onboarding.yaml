@@ -34,7 +34,7 @@ tags:
     element: The filter is on.
     timeout: 15000
 - tapOn: Continue
-- assertVisible: Last step
+- assertVisible: When do you start\?
 - tapOn: Let's go
 - extendedWaitUntil:
     visible: Current streak.*

@@ -3,9 +3,11 @@ import { Keyboard, type ScrollViewInstance } from 'react-native';
 
 import {
   CURSOR_SETTLES_MS,
+  FollowContext,
   offsetShowing,
   useFollowedField,
   useFollowedScroll,
+  useNestedField,
 } from '@/ui/keyboard-screen';
 
 describe('offsetShowing', () => {
@@ -188,5 +190,43 @@ describe('the end of the field that has the focus', () => {
     body.onSelectionChange(cursor(4));
     keyboardShown();
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+// A field in the last card of a list, whose place in the content is measured.
+describe('a field deeper in the content', () => {
+  let scroll: ReturnType<typeof useFollowedScroll>['scroll'];
+
+  it('has its last line above the keyboard while its text grows', async () => {
+    jest.useFakeTimers();
+    jest.spyOn(Keyboard, 'addListener').mockReturnValue({ remove: () => undefined });
+    const place = { y: 700, height: 59 };
+    const { result } = await renderHook(() => useNestedField('A walk', 16, 12), {
+      wrapper: function Followed({ children }) {
+        const follow = useFollowedScroll(true);
+        scroll = follow.scroll;
+        return <FollowContext value={follow}>{children}</FollowContext>;
+      },
+    });
+    const scrollTo = jest.fn();
+    scroll.ref.current = { scrollTo, getInnerViewRef: () => 'content' } as never;
+    result.current.box.ref.current = {
+      measureLayout: (_content: unknown, done: (...at: number[]) => void) =>
+        done(0, place.y, 280, place.height),
+    } as never;
+    scroll.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 300 } } } as never);
+
+    result.current.handlers.onFocus();
+    result.current.handlers.onSelectionChange({
+      nativeEvent: { selection: { start: 6, end: 6 } },
+    } as never);
+    await act(async () => jest.advanceTimersByTime(CURSOR_SETTLES_MS));
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 759 - 300, animated: false });
+
+    place.height = 90;
+    result.current.box.onLayout();
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 790 - 300, animated: false });
+    jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 });

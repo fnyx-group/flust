@@ -3,15 +3,30 @@
 appId: org.fnyxgroup.flust
 ---
 - tapOn: Plus tard
-- assertVisible: Dernière étape
+- assertVisible: Tu commences quand.*
 # With large text the second choice is below the fold.
 - scrollUntilVisible:
     element: Choisir une date
     direction: DOWN
     visibilityPercentage: 100
 - tapOn: Choisir une date
-# With large text the calendar opens below the fold.
+# The time once, then the calendar, which the dump at the end is of. With large text the rows are
+# below the fold.
 - scrollUntilVisible:
-    element: Départ le .*
+    element: Heure.*
     direction: DOWN
+    visibilityPercentage: 100
+- tapOn: Heure.*
+- scrollUntilVisible:
+    element: Minute.*
+    direction: DOWN
+- scrollUntilVisible:
+    element: Début de la série.*
+    direction: UP
+    visibilityPercentage: 100
+- tapOn: Début de la série.*
+- scrollUntilVisible:
+    element: Mois précédent
+    direction: DOWN
+    visibilityPercentage: 100
 - assertVisible: C'est parti

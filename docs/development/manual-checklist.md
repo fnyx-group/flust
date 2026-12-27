@@ -235,7 +235,7 @@ TalkBack is in Settings, Accessibility, TalkBack. The font scale can be set with
 
 Tests cover the colors, the setting and a change of theme on each screen. These steps cover what the system draws ([0064](../decisions/0064-light-and-dark-themes.md)). Run them on a recent Android and on an iPhone.
 
-1. A new install on a light phone, then on a dark one: the splash, the onboarding, the icons of the status bar and, on Android, the buttons of the navigation bar are those of the dark theme, with no light flash from the tap on the icon to the first screen. On a light iPhone, note whether the icons of the status bar turn dark over the splash, and for how long.
+1. A new install on a light phone, then on a dark one: the splash is dark, then the welcome screen violet with dark icons in both system bars, with no light flash from the tap on the icon to that screen. The step after it, and the system bars there, have the dark theme. On a light iPhone, note whether the icons of the status bar turn dark over the splash, and for how long.
 2. With "Clair", a cold start on a light then a dark phone: the splash is dark, then the first screen is light, with dark icons in the status bar and no other flash. The same with the lock on, and on Android 12 or 12L, where the system sets the bars again as the splash goes away.
 3. With "Comme le téléphone", a cold start on a light then a dark phone: the splash is dark, then the first screen and both system bars match the phone, with no dark screen of flust before a light one.
 4. With "Comme le téléphone", write a few words in a new note, then change the phone's theme from the quick settings: the screen changes, the words and the keyboard stay, and the note is not saved or lost. On iOS, the keyboard takes the theme too.
@@ -245,7 +245,7 @@ Tests cover the colors, the setting and a change of theme on each screen. These 
 8. With "Clair" on Android, open and close the keyboard in a note, and go through a few screens: the dark window behind flust does not show.
 9. With "Comme le téléphone", let the phone change at sunset, or move its clock with a schedule on, with flust open: flust follows it.
 10. On a light phone, safe mode (see above) is dark, bars included.
-11. Erase everything with "Clair": the onboarding is dark.
+11. Erase everything with "Clair": the welcome screen is violet, and the step after it dark.
 12. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen. Do it again the other way round, then change the theme with flust open.
 
 ### Titles and numbers
@@ -265,7 +265,7 @@ Tests check the roles, the states and the contrasts, but not the drawing ([0066]
 2. TalkBack and VoiceOver read the label of a button that has an icon, and nothing for the icon. A field with a label above it is read once.
 3. Focus each field of the backup screen, then the note of the check-in: the outline gets thicker and violet, and nothing moves. The keyboard's key goes from the first passphrase to the second. Showing the passphrases keeps the focus and the text.
 4. Choose a chip, a segment, a choice of a list and a mood, with the phone's grayscale mode on: what is chosen can still be told.
-5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows.
+5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows. Do the same for the reason of the first steps, under its seven cards, and for the action of the plan, on an iPhone too: the field comes above the keyboard, and with a text of several lines, so does its last line.
 6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and buttons no longer show their icon.
 
 ### Journal and check-in
@@ -454,6 +454,7 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 8. Parcours, "Mes 12 rangs": at 48 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
 9. New rank, on the slowest phone at hand, in a release build, with a date 7 days back for "Rivière", then 365 for "Océan", and on a seal: the flower starts once the screen is in place, its petals unfold without a late frame and come to rest without a jump, and the lines are as sharp as those of "Parcours". "Continuer" works during the movement. Measure the late frames (`gfxinfo`, as above) and the memory with the screen open (`adb shell dumpsys meminfo <package>`): the eight images add about 16 MB at three pixels per point.
 10. New rank, during the movement: leave flust and come back, lock and unlock, change the theme. The flower is open and does not play again. With Remove animations on, everything shows at once. TalkBack and VoiceOver reach the name and the lines from the start, each once.
+11. Welcome screen and empty journal, at the default text size and at the largest: the loop has separate lines, is not cut, and never covers a text. "Commencer" is in view on the smallest phone at the largest text size. On the welcome screen, the loop turns a little and back without a jump, in one piece with sharp lines, and slows down to rest after 35 seconds. It is still with Remove animations on, and always on the empty journal.
 
 ## iOS
 

@@ -1,7 +1,7 @@
 import { Stack, useRouter, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { useEffect, type PropsWithChildren } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Dimensions } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -620,4 +620,21 @@ it('shows the disclosure in full in the onboarding', async () => {
   await settle();
   expect(mockPhone.calls).toEqual(['consent', 'start']);
   expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+});
+
+it('draws the flower at 80 points at most, so that more of the disclosure shows', async () => {
+  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const drawnOn = async (height: number) => {
+    const window = { width: 390, height, scale: 2, fontScale: 1 };
+    Dimensions.set({ window, screen: window });
+    await open('onboarding');
+    const sizes = [...JSON.stringify(screen.toJSON()).matchAll(/"bbWidth":"?(\d+)/g)];
+    await screen.unmount();
+    return Math.max(...sizes.map(([, size]) => Number(size)));
+  };
+  expect(await drawnOn(932)).toBe(80);
+  expect(await drawnOn(800)).toBe(68);
+  // Only the icons are left.
+  expect(await drawnOn(780)).toBeLessThan(40);
+  Dimensions.set(initial);
 });

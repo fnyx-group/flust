@@ -40,7 +40,9 @@ const INTERFACE = [fonts.regular, fonts.medium, fonts.semiBold, fonts.bold];
 // in a title and can change the height of a line.
 describe.each(locales)('the bundled fonts in %s', (language, texts) => {
   it.each(INTERFACE)('%s has every character of the translations', (family) => {
-    expect(missing(family, [...texts.map(plainText), '\u2019\u202f\u00a00123456789'])).toEqual([]);
+    expect(
+      missing(family, [...texts.map(plainText), '\u2019\u202f\u00a0\u20110123456789']),
+    ).toEqual([]);
   });
 
   it('the italic has every character of the marked parts and of the streak units', () => {

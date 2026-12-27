@@ -511,24 +511,22 @@
       "language": "Langue, {{language}}",
       "languageHint": "Ouvre la liste des langues",
       "languageTitle": "Langue",
-      "title": "Reprends <i>le contrôle.</i>",
-      "promise": "Sans compte, sans pub, sans pistage. Tout reste chiffré sur ton téléphone.",
+      "title": "À ton <i>rythme.</i>",
+      "promise": "Pas de compte, pas de pub. Tout reste sur ton téléphone, chiffré.",
       "start": "Commencer",
-      "restore": "Restaurer une sauvegarde",
-      "footer": "Open source"
+      "restore": "Restaurer une sauvegarde"
     },
     "reasons": {
       "title": "Pourquoi <i>tu arrêtes ?</i>",
-      "subtitle": "On te les rappellera dans les moments durs.",
+      "subtitle": "On te le rappellera quand ce sera dur.",
       "custom": "Écrire la mienne"
     },
     "riskMoments": {
-      "title": "Quand est-ce <i>le plus dur ?</i>",
-      "subtitle": "Les connaître aide à les désamorcer."
+      "title": "Quand est-ce <i>le plus dur ?</i>"
     },
     "plan": {
       "title": "Ton <i>premier plan</i>",
-      "subtitle": "Décide maintenant. Au moment de l'envie, suis ton plan.",
+      "subtitle": "Tu fais quoi quand l'envie arrive ?",
       "if": "Si",
       "then": "Alors",
       "triggerHint": "Ouvre la liste des moments",
@@ -538,14 +536,13 @@
       "ifSpoken": "Si {{condition}}"
     },
     "start": {
-      "title": "Dernière <i>étape</i>",
-      "subtitle": "Choisis ton point de départ.",
+      "title": "Tu commences <i>quand ?</i>",
       "label": "Point de départ",
       "now": "Maintenant",
       "pickDate": "Choisir une date",
-      "selected": "Départ le {{date}}",
+      "date": "Début de la série",
+      "time": "Heure",
       "finish": "C'est parti",
-      "footer": "Tu pourras tout changer dans les réglages.",
       "errors": {
         "start-in-future": "Ce point de départ est dans le futur.",
         "invalid-timestamp": "Choisis un autre moment.",
@@ -560,7 +557,7 @@
     },
     "filter": {
       "title": "Un filtre pour <i>tout le téléphone</i>",
-      "subtitle": "Bloque les sites pour adultes et le porno IA dans toutes tes apps, sans compte ni serveur.",
+      "subtitle": "Bloque les sites pour adultes et le porno IA.",
       "label": "Ce que fait le filtre",
       "on": "Le filtre est activé.",
       "later": "Tu pourras l'activer dans les réglages."

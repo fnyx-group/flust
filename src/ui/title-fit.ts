@@ -16,9 +16,10 @@ function characterWidth(character: string): number {
   return REGULAR;
 }
 
-// Lines break at spaces and after hyphens, but not at the no-break spaces before ? and !.
+// Lines break at spaces, but not at the no-break spaces before ? and !, nor after the hyphens, which
+// a title draws as no-break ones.
 export function wordsOf(title: string): string[] {
-  return plainText(title).split(/ |(?<=-)/);
+  return plainText(title).split(' ');
 }
 
 export function wordWidth(word: string): number {

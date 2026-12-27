@@ -511,24 +511,22 @@
       "language": "Language, {{language}}",
       "languageHint": "Opens the list of languages",
       "languageTitle": "Language",
-      "title": "Take back <i>control.</i>",
-      "promise": "No account, no ads, no tracking. Everything stays encrypted on your phone.",
+      "title": "At your <i>own pace.</i>",
+      "promise": "No account, no ads. Everything stays on your phone, encrypted.",
       "start": "Start",
-      "restore": "Restore a backup",
-      "footer": "Open source"
+      "restore": "Restore a backup"
     },
     "reasons": {
       "title": "Why are you <i>quitting?</i>",
-      "subtitle": "We'll remind you of them in hard moments.",
+      "subtitle": "We'll remind you when it gets hard.",
       "custom": "Write my own"
     },
     "riskMoments": {
-      "title": "When is it <i>hardest?</i>",
-      "subtitle": "Knowing them helps defuse them."
+      "title": "When is it <i>hardest?</i>"
     },
     "plan": {
       "title": "Your <i>first plan</i>",
-      "subtitle": "Decide now. When the urge comes, follow your plan.",
+      "subtitle": "What will you do when an urge comes?",
       "if": "If",
       "then": "Then",
       "triggerHint": "Opens the list of moments",
@@ -538,14 +536,13 @@
       "ifSpoken": "If {{condition}}"
     },
     "start": {
-      "title": "Last <i>step</i>",
-      "subtitle": "Choose your starting point.",
+      "title": "When do you <i>start?</i>",
       "label": "Starting point",
       "now": "Now",
       "pickDate": "Pick a date",
-      "selected": "Starting on {{date}}",
+      "date": "Start of the streak",
+      "time": "Time",
       "finish": "Let's go",
-      "footer": "You can change all of this later in the settings.",
       "errors": {
         "start-in-future": "This starting point is in the future.",
         "invalid-timestamp": "Pick another moment.",
@@ -560,7 +557,7 @@
     },
     "filter": {
       "title": "A filter for <i>the whole phone</i>",
-      "subtitle": "Blocks adult sites and AI porn in all your apps, with no account or server.",
+      "subtitle": "Blocks adult sites and AI porn.",
       "label": "What the filter does",
       "on": "The filter is on.",
       "later": "You can turn it on in the settings."

@@ -81,7 +81,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   const time = formatReminderTime(i18n.language, DEFAULT_REMINDER_SETTINGS.checkIn.minute, hour12);
   return (
     <View style={styles.section}>
-      <SectionLabel color={colors.calm}>{t('onboarding.start.protection.label')}</SectionLabel>
+      <SectionLabel color={colors.text}>{t('onboarding.start.protection.label')}</SectionLabel>
       <RowGroup>
         <SwitchRow
           title={lockToggleLabel(t, lock.security, Platform.OS)}

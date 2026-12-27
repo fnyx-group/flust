@@ -9,6 +9,7 @@ import {
 import { Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 
 import type { Icon } from '@/ui/icons';
+import { useNestedField } from '@/ui/keyboard-screen';
 import { radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -32,6 +33,7 @@ export function TextField({
   children,
   onFocus,
   onBlur,
+  onSelectionChange,
   ref,
   ...input
 }: TextFieldProps) {
@@ -39,6 +41,11 @@ export function TextField({
   const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const field = useRef<TextInputInstance>(null);
+  const { box, handlers } = useNestedField(
+    input.value ?? '',
+    typography.bodyLarge.fontSize,
+    spacing.fieldVertical,
+  );
   useImperativeHandle(ref, () => field.current as TextInputInstance);
   return (
     <View style={styles.field}>
@@ -47,7 +54,7 @@ export function TextField({
           {label}
         </Text>
       )}
-      <View style={[styles.box, focused && styles.focused]}>
+      <View {...box} style={[styles.box, focused && styles.focused]}>
         {FieldIcon !== undefined && (
           <Pressable
             importantForAccessibility="no-hide-descendants"
@@ -66,11 +73,17 @@ export function TextField({
           {...input}
           onFocus={(event) => {
             setFocused(true);
+            handlers.onFocus();
             onFocus?.(event);
           }}
           onBlur={(event) => {
             setFocused(false);
+            handlers.onBlur();
             onBlur?.(event);
+          }}
+          onSelectionChange={(event) => {
+            handlers.onSelectionChange(event);
+            onSelectionChange?.(event);
           }}
           style={styles.input}
         />
