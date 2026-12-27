@@ -271,7 +271,12 @@ function Header() {
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   return (
-    <BackHeader backLabel={t('reminders.back')} title={t('reminders.title')} onBack={goBack} />
+    <BackHeader
+      backLabel={t('reminders.back')}
+      title={t('reminders.title')}
+      intro
+      onBack={goBack}
+    />
   );
 }
 

@@ -57,6 +57,7 @@ function Collection({ journey, unlockedRanks, announcedSeal }: CollectionProps) 
         backLabel={t('ranks.collection.back')}
         onBack={goBack}
         title={t('ranks.collection.title')}
+        intro
         action={
           <Tag
             icon={RanksIcon}

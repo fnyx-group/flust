@@ -127,6 +127,7 @@ export function RestoreScreen() {
         <BackHeader
           backLabel={t('restore.back')}
           title={t('restore.title')}
+          intro
           disabled={busy}
           onBack={goBack}
         />

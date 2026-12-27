@@ -146,6 +146,7 @@ export function ExportScreen() {
       <BackHeader
         backLabel={t('export.back')}
         title={t('export.title')}
+        intro
         disabled={saving}
         onBack={goBack}
       />

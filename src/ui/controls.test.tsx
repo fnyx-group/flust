@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { createRef } from 'react';
 
+import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { ChoiceField } from '@/ui/choice';
@@ -307,5 +308,17 @@ describe('Stepper', () => {
     expect(screen.getByRole('adjustable', { name: 'Heure' })).toHaveAccessibilityValue({
       text: '21 h',
     });
+  });
+});
+
+describe('BackHeader', () => {
+  it('leaves less room under its title for the line of text that goes with it', async () => {
+    const under = async (intro: boolean) => {
+      await render(<BackHeader backLabel="Back" title="Licences" intro={intro} onBack={nothing} />);
+      const header = screen.getByRole('header', { name: 'Licences' }).parent;
+      return Number(header === null ? undefined : styleOf(header).marginBottom);
+    };
+    expect(await under(true)).toBe(spacing.s);
+    expect(await under(false)).toBe(spacing.xl);
   });
 });

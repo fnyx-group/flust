@@ -183,6 +183,8 @@ Text grows with the system text size. Above a text scale of 1.3, layouts change 
 
 Heights are minimums everywhere: a control grows with its text.
 
+Under the title of a screen with a back button, there are 24 points before a card, a row or a drawing, and 8 before a line of text, which belongs to the title.
+
 ### Scrolling
 
 Scrolling content never stretches at its ends on Android: the over-scroll effect of Android 12 and later is turned off on every scroll view and list. iOS keeps its default bounce. Every scrolling container uses `ScrollView` from `src/ui/scroll-view.tsx`, which sets this once; ESLint rejects `ScrollView`, `FlatList`, `SectionList` and `VirtualizedList` imported from `react-native` elsewhere. The same file holds `SectionList`, for long lists in sections such as the journal. A list needed later gets its own wrapper in that file.

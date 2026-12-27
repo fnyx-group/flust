@@ -10,15 +10,24 @@ type BackHeaderProps = {
   backLabel: string;
   onBack: () => void;
   title?: string;
+  // The screen starts with a line of text, which belongs to the title: closer to it than a block.
+  intro?: boolean;
   disabled?: boolean;
   // An action on the right, such as a save button.
   action?: ReactNode;
 };
 
 // The back button and any action on one row, the title under them.
-export function BackHeader({ backLabel, onBack, title, disabled, action }: BackHeaderProps) {
+export function BackHeader({
+  backLabel,
+  onBack,
+  title,
+  intro = false,
+  disabled,
+  action,
+}: BackHeaderProps) {
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, intro && styles.withIntro]}>
       <View style={styles.row}>
         <IconButton
           accessibilityLabel={backLabel}
@@ -37,6 +46,9 @@ const styles = StyleSheet.create({
   header: {
     gap: spacing.l,
     marginBottom: spacing.xl,
+  },
+  withIntro: {
+    marginBottom: spacing.s,
   },
   row: {
     flexDirection: 'row',

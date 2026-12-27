@@ -50,7 +50,7 @@ describe.each(['fr', 'en'] as const)('the warning of the discreet mode in %s', (
       sizes.iconButton +
       spacing.l +
       title * screenTitle.lineHeight * titleScale +
-      spacing.xl;
+      spacing.s;
     const hintRoom = room - 2 * spacing.hint - sizes.hintIcon - spacing.hintGap;
     const warning =
       linesOf(t('discreet.closes'), hint, scale, hintRoom) * hint.lineHeight * scale +

@@ -67,7 +67,12 @@ export function LicensesScreen() {
 
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('licenses.back')} title={t('licenses.title')} onBack={goBack} />
+      <BackHeader
+        backLabel={t('licenses.back')}
+        title={t('licenses.title')}
+        intro
+        onBack={goBack}
+      />
       <SectionList<Entry, Section>
         sections={sections}
         keyExtractor={(entry) => entry.key}
