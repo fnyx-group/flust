@@ -370,7 +370,7 @@ With the development build, on the emulator or a phone, with test data that hold
 With the development build, on the emulator or a phone, after an onboarding a few days back, a lapse with a place and a context, a check-in with a context, and a visit to the emergency screen held:
 
 1. Parcours, "Statistiques", then the calendar button beside the title: both open the statistics. The calendar shows the current month, the clean days filled in violet, today with a ring in the text color, the day of the lapse with a grey ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
-2. The previous month arrow goes back to the month of the start, then is disabled; the next one stops at the current month.
+2. The previous month arrow goes back to the month of the start, then is disabled; the next one stops at the current month. On Android, every filled day and every ring stays round from one month to the other, and so does the day chosen in the calendar of a lapse or of the start, after another one was.
 3. "En cours" and "Cumul" give the streak and the total of clean days, the same as home, side by side, then one above the other with the largest font. "Séries": the streak in progress first, in violet, then the one the lapse ended, with its dates.
 4. "Contextes fréquents" and "Heures à risque" say there is not enough data yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.
 5. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
