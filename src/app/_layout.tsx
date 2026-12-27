@@ -25,6 +25,7 @@ import { EraseGate } from '@/features/storage/erase-gate';
 import { StorageGate } from '@/features/storage/storage-gate';
 import { i18n } from '@/lib/i18n';
 import { fonts } from '@/ui/theme';
+import { nightBackground } from '@/ui/theme-context';
 
 // A splash screen that could not be held only hides early.
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -93,7 +94,10 @@ function RootStack() {
           same render, and fails at once if no route has it. */}
       <Stack.Protected guard={started} redirectTo={{ name: 'onboarding' }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="emergency" options={covering} />
+        <Stack.Screen
+          name="emergency"
+          options={{ ...covering, contentStyle: { backgroundColor: nightBackground } }}
+        />
         <Stack.Screen name="check-in" />
         <Stack.Screen name="note" options={covering} />
         <Stack.Screen name="reasons-and-plans" />

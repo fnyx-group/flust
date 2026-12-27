@@ -34,9 +34,11 @@ type Colors = {
   // Cards that hold the user's own progress or plan: the rank card, the plan, the lapse hint.
   readonly accentSurface: HexColor;
 
-  // Calm and protection: privacy, breathing, plans, listening lines.
+  // The breathing flower, which shows on the night theme only.
+  readonly breath: HexColor;
+
+  // Calm and protection: privacy, plans, listening lines.
   readonly calm: HexColor;
-  readonly onCalm: HexColor;
   // Moments and reminders: risk moments, urges, the evening check-in.
   readonly moment: HexColor;
 
@@ -54,14 +56,10 @@ type Colors = {
   readonly switchOff: HexColor;
   readonly switchKnob: HexColor;
 
-  // The outline and the fill of a locked emblem. The outline is too faint for text: see muted.
+  // The lines of a locked emblem, too faint for text: see muted. Under it, the track of the streak
+  // ring and the icon of the notification preview.
   readonly locked: HexColor;
   readonly lockedFill: HexColor;
-  // An unlocked emblem has the color of its circle, a lit facet, a shaded one, and details that
-  // look cut out of it.
-  readonly emblemLight: HexColor;
-  readonly emblemShade: HexColor;
-  readonly emblemDetail: HexColor;
 };
 
 export type Theme = {
@@ -70,14 +68,8 @@ export type Theme = {
   readonly colors: Colors;
   // The color of each circle of ranks, for shapes and for text.
   readonly circleColors: Readonly<Record<Rank['circle'], HexColor>>;
-  // The opacities given to tint(): behind the icon of a help number, and for the faint ring of the
-  // breathing guide and of an unlocked rank.
-  readonly tints: {
-    readonly mark: number;
-    readonly ring: number;
-  };
-  // The opacities of an emblem's lit and shaded facets.
-  readonly facets: { readonly light: number; readonly shade: number };
+  // The opacity given to tint() behind the icon of a help number.
+  readonly markTint: number;
 };
 
 const light: Theme = {
@@ -98,8 +90,8 @@ const light: Theme = {
     onAccent: '#FFFFFF',
     accentText: '#6140C4',
     accentSurface: '#EAE5FE',
+    breath: '#6A4DCC',
     calm: '#127459',
-    onCalm: '#FFFFFF',
     moment: '#945900',
     cautionSurface: '#FDEBC9',
     onCautionSurface: '#533511',
@@ -111,13 +103,9 @@ const light: Theme = {
     switchKnob: '#FFFFFF',
     locked: '#85828D',
     lockedFill: '#E8E6E2',
-    emblemLight: '#FFFFFF',
-    emblemShade: '#131216',
-    emblemDetail: '#FAF9F6',
   },
   circleColors: { 1: '#127459', 2: '#6140C4', 3: '#945900', 4: '#B34318', 5: '#201739' },
-  tints: { mark: 0.22, ring: 0.7 },
-  facets: { light: 0.25, shade: 0.22 },
+  markTint: 0.22,
 };
 
 const dark: Theme = {
@@ -138,8 +126,8 @@ const dark: Theme = {
     onAccent: '#0E0A14',
     accentText: '#B9A6FF',
     accentSurface: '#362E4C',
+    breath: '#C3A8FF',
     calm: '#90D7B6',
-    onCalm: '#0E0A14',
     moment: '#FFD479',
     cautionSurface: '#392E1E',
     onCautionSurface: '#FFE7BD',
@@ -151,13 +139,9 @@ const dark: Theme = {
     switchKnob: '#15141A',
     locked: '#7E7C85',
     lockedFill: '#2A2933',
-    emblemLight: '#FFFFFF',
-    emblemShade: '#15141A',
-    emblemDetail: '#15141A',
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
-  tints: { mark: 0.22, ring: 0.55 },
-  facets: { light: 0.3, shade: 0.22 },
+  markTint: 0.22,
 };
 
 // Every theme of the app. theme.test.ts checks the contrast of each one. Components never import

@@ -1,24 +1,37 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Platform, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Platform,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { breathingStep, type BreathingPhase } from '@/domain/urge';
 import { useClock, useTickClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
-import { nativeClockDeps } from '@/features/clock/native-clock';
+import {
+  diskSize,
+  FLOWER_CLOSED,
+  FLOWER_PATH,
+  FLOWER_STROKE,
+  flowerSize,
+} from '@/features/emergency/breathing-drawing';
 import { breathingLabel } from '@/features/emergency/labels';
-import { useReduceMotion } from '@/features/shared/use-reduce-motion';
-import { maxFontScale, sizes, spacing, tint, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { useMotion } from '@/features/shared/use-motion';
+import { PetalsDrawing } from '@/ui/petals-drawing';
+import { maxFontScale, spacing, typography } from '@/ui/theme';
+import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useTextScale } from '@/ui/use-text-scale';
 
-// The ring around the disk breathes; the disk keeps its size so the text on it always fits. At
-// its smallest the ring still clears the disk.
-const SMALL = sizes.breathingCircle / sizes.breathingRing + 0.04;
-
-const SCALES: Record<BreathingPhase, readonly [number, number]> = {
-  inhale: [SMALL, 1],
+// How open the flower is, from the start to the end of each phase.
+const OPENING: Record<BreathingPhase, readonly [number, number]> = {
+  inhale: [0, 1],
   hold: [1, 1],
-  exhale: [1, SMALL],
+  exhale: [1, 0],
 };
 
 const EASING = Easing.inOut(Easing.sin);
@@ -33,36 +46,24 @@ function phaseIndex(elapsed: number): number {
   return breathingStep(elapsed).index;
 }
 
-// Counts the returns to the foreground, once the screen's clock has read the time again.
-function useForegroundCount(): number {
-  const [count, setCount] = useState(0);
-  useEffect(
-    () =>
-      nativeClockDeps.watchActivity((activity) => {
-        if (activity === 'foreground') queueMicrotask(() => setCount((value) => value + 1));
-      }),
-    [],
-  );
-  return count;
-}
-
-// The ring grows on the inhale, stays on the hold and shrinks on the exhale, on the screen's
-// elapsed clock. With reduce motion on, only the text changes.
+// The flower opens on the inhale, stays open on the hold and closes on the exhale, on the screen's
+// elapsed clock. With reduce motion on, it stays open and only the text changes.
 //
 // Screen readers hear the rhythm once when the screen opens. After that, the phase is the value
 // of the breathing guide, read again as it changes only while the guide has focus: iOS re-reads a
 // focused element that updates frequently, which the progress bar role gives it, and TalkBack
 // re-reads the focused element when its description changes. React Native has no accessibility
 // focus event to do more.
-export function BreathingCircle() {
+export function BreathingFlower() {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
-  const reduceMotion = useReduceMotion();
+  const { width } = useWindowDimensions();
+  const motion = useMotion();
   const clock = useTickClock();
   const shown = useClock(shownStep, sameFields);
   const index = useClock(phaseIndex);
-  const resumes = useForegroundCount();
-  const [scale] = useState(() => new Animated.Value(1));
+  const [open] = useState(() => new Animated.Value(1));
   const [rhythm] = useState(() => t('emergency.breathing.rhythm'));
   const label = breathingLabel(t, shown.phase);
 
@@ -70,17 +71,18 @@ export function BreathingCircle() {
     AccessibilityInfo.announceForAccessibility(rhythm);
   }, [rhythm]);
 
-  // Starts again at each phase and after each return to the foreground, from where the elapsed
-  // time puts it: a native animation paused in the background would otherwise lag behind the text.
+  // Starts again at each phase and each time the screen is back in view, from where the elapsed time
+  // puts it: an animation that was stopped meanwhile would otherwise lag behind the text. The screen
+  // comes back between two ticks, so the time is read then and not taken from the last one.
   useEffect(() => {
-    if (reduceMotion !== false) {
-      scale.setValue(1);
-      return;
-    }
-    const step = breathingStep(clock.now());
-    const [from, to] = SCALES[step.phase];
-    scale.setValue(from + (to - from) * EASING(step.progress));
-    const animation = Animated.timing(scale, {
+    if (motion === 'still') open.setValue(1);
+    if (motion !== 'moving') return;
+    const step = breathingStep(clock.exactNow());
+    const [from, to] = OPENING[step.phase];
+    open.setValue(from + (to - from) * EASING(step.progress));
+    // Nothing moves on the hold.
+    if (from === to) return;
+    const animation = Animated.timing(open, {
       toValue: to,
       duration: step.msLeft,
       easing: EASING,
@@ -88,7 +90,10 @@ export function BreathingCircle() {
     });
     animation.start();
     return () => animation.stop();
-  }, [index, resumes, reduceMotion, scale, clock]);
+  }, [index, motion, open, clock]);
+
+  const size = flowerSize(width);
+  const disk = diskSize(useTextScale(maxFontScale.breathingPhase));
 
   return (
     <View style={styles.container}>
@@ -97,10 +102,17 @@ export function BreathingCircle() {
         accessibilityLabel={t('emergency.breathing.guide')}
         accessibilityValue={{ text: label }}
         accessibilityRole={Platform.OS === 'ios' ? 'progressbar' : undefined}
-        style={styles.area}
+        style={[styles.area, { width: size, height: size }]}
       >
-        <Animated.View style={[styles.ring, { transform: [{ scale }] }]} />
-        <View style={styles.circle}>
+        <Animated.View style={[styles.flower, { transform: openness(open) }]}>
+          <PetalsDrawing
+            path={FLOWER_PATH}
+            strokeWidth={FLOWER_STROKE}
+            color={colors.breath}
+            size={size}
+          />
+        </Animated.View>
+        <View style={[styles.disk, { width: disk, height: disk, borderRadius: disk / 2 }]}>
           <Text maxFontSizeMultiplier={maxFontScale.breathingPhase} style={styles.phase}>
             {label}
           </Text>
@@ -119,42 +131,41 @@ export function BreathingCircle() {
   );
 }
 
-const useStyles = makeStyles(({ colors, tints }) => ({
+function openness(open: Animated.Value) {
+  const between = <T extends number | string>(closed: T, opened: T) =>
+    open.interpolate({ inputRange: [0, 1], outputRange: [closed, opened] });
+  return [
+    { scale: between<number>(FLOWER_CLOSED.scale, 1) },
+    { rotate: between<string>(FLOWER_CLOSED.turn, '0deg') },
+  ];
+}
+
+const useStyles = makeStyles(({ colors }) => ({
   container: {
     alignItems: 'center',
     gap: spacing.l,
   },
   area: {
-    width: sizes.breathingRing,
-    height: sizes.breathingRing,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ring: {
+  flower: {
     position: 'absolute',
-    width: sizes.breathingRing,
-    height: sizes.breathingRing,
-    borderRadius: sizes.breathingRing / 2,
-    borderWidth: sizes.breathingStroke,
-    borderColor: tint(colors.calm, tints.ring),
   },
-  circle: {
-    width: sizes.breathingCircle,
-    height: sizes.breathingCircle,
-    borderRadius: sizes.breathingCircle / 2,
-    padding: spacing.s,
+  // Over the lines, so that the text is always on a plain background.
+  disk: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.calm,
+    backgroundColor: colors.background,
   },
   phase: {
     ...typography.breathingPhase,
     textAlign: 'center',
-    color: colors.onCalm,
+    color: colors.text,
   },
   count: {
     ...typography.breathingCount,
-    color: colors.onCalm,
+    color: colors.text,
   },
   rhythm: {
     ...typography.body,

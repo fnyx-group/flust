@@ -86,7 +86,7 @@ export function rankLineText(t: TFunction, standing: RankStanding): RankLineText
   };
 }
 
-// The circle in the home header, "Cercle de l'Ombre", or "Premier jour" before the first rank.
+// The circle in the home header, "Cercle du Passage", or "Premier jour" before the first rank.
 export function headerCircle(
   t: TFunction,
   standing: RankStanding,
@@ -104,7 +104,7 @@ export function spokenQuote(t: TFunction, text: string, author: string | null): 
 }
 
 export type NextTarget = {
-  // "Mage blanc", or "An III" for the next yearly seal.
+  // "Écume", or "An III" for the next yearly seal.
   readonly name: string;
   readonly spoken: string;
   readonly daysLeft: number;

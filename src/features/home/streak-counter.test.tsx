@@ -8,7 +8,7 @@ import type { TickClock } from '@/features/clock/minute-clock';
 import { StreakCounter } from '@/features/home/streak-counter';
 
 const NOW = Date.UTC(2026, 10, 21, 12);
-const clock: TickClock = { now: () => NOW, subscribe: () => () => undefined };
+const clock: TickClock = { now: () => NOW, exactNow: () => NOW, subscribe: () => () => undefined };
 const created = createJourney(NOW - 5 * MS_PER_DAY, NOW);
 if (!created.ok) throw new Error('The journey fixture is invalid.');
 const journey = created.value;

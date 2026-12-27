@@ -16,8 +16,8 @@ export function useClock<T>(select: (now: Timestamp) => T, isEqual?: (a: T, b: T
   return useSyncExternalStore(selection.subscribe, selection.getSnapshot);
 }
 
-// For code that must read the time at a given moment, such as an animation starting where the
-// elapsed time puts it, rather than re-render on ticks.
+// For code that must read the time at a given moment (exactNow), such as an animation starting where
+// the elapsed time puts it, rather than re-render on ticks.
 export function useTickClock(): TickClock {
   const clock = use(ClockContext);
   if (clock === null) throw new Error('useTickClock must be called below ClockContext.');

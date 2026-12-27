@@ -37,7 +37,7 @@ export type RankProgress = {
   readonly next: { readonly rank: Rank; readonly daysLeft: number } | null;
 };
 
-// After Free soul, every 365 more total clean days add a yearly seal: Free soul is year 1, and the
+// After Ocean, every 365 more total clean days add a yearly seal: Ocean is year 1, and the
 // first seal is year 2, at 730 days (docs/decisions/0061-yearly-seals.md).
 export const DAYS_PER_SEAL = 365;
 export const FIRST_SEAL_YEAR = 2;
@@ -52,7 +52,7 @@ export type SealStanding = {
 };
 
 // Before the first rank, progress is measured in time toward the first clean day. Afterwards it
-// is total clean days over the next threshold, and, from Free soul on, the days of the current
+// is total clean days over the next threshold, and, from Ocean on, the days of the current
 // year toward the next seal.
 export type RankStanding =
   | {
@@ -160,7 +160,7 @@ function sameFlat(a: object, b: object): boolean {
   );
 }
 
-// The year of Free soul that a total reaches: 1 from 365 days, 2 from 730, and so on.
+// The year of Ocean that a total reaches: 1 from 365 days, 2 from 730, and so on.
 export function sealYear(totalCleanDays: number): number {
   return Math.floor(totalCleanDays / DAYS_PER_SEAL);
 }
@@ -217,7 +217,7 @@ export function pendingUnlock(
   return unlock ? { unlock, totalCleanDays: total } : null;
 }
 
-// The year of a seal reached and not announced yet, once Free soul is unlocked. A Free soul
+// The year of a seal reached and not announced yet, once Ocean is unlocked. An Ocean
 // unlocked at the same time is announced by the rank's screen, which records the seal with it.
 export type PendingSeal = { readonly year: number; readonly totalCleanDays: number };
 

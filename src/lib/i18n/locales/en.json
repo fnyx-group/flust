@@ -623,25 +623,25 @@
       "summary_other": "{{count}} clean days in the last 7"
     },
     "names": {
-      "novice": "Novice",
-      "apprentice": "Apprentice",
-      "initiate": "Initiate",
-      "watcher": "Watcher",
-      "black-mage": "Black mage",
-      "sorcerer": "Sorcerer",
-      "white-mage": "White mage",
-      "silver-mage": "Silver mage",
-      "archmage": "Archmage",
-      "sovereign": "Sovereign",
-      "scarlet-mage": "Scarlet mage",
-      "free-soul": "Free soul"
+      "novice": "Source",
+      "apprentice": "Stream",
+      "initiate": "River",
+      "watcher": "Great river",
+      "black-mage": "Estuary",
+      "sorcerer": "Shore",
+      "white-mage": "Foam",
+      "silver-mage": "Wave",
+      "archmage": "Swell",
+      "sovereign": "Tide",
+      "scarlet-mage": "Open sea",
+      "free-soul": "Ocean"
     },
     "circles": {
-      "1": "Awakening",
-      "2": "Shadow",
-      "3": "Light",
-      "4": "Crown",
-      "5": "Absolute"
+      "1": "Beginnings",
+      "2": "Passage",
+      "3": "Movement",
+      "4": "Horizon",
+      "5": "Infinity"
     },
     "screen": {
       "rule": "A lapse never brings your rank down.",
@@ -668,18 +668,18 @@
       "days_other": "{{count}} clean days.",
       "line": "{{days}} {{circle}}",
       "opens": {
-        "1": "The circle of Awakening opens.",
-        "2": "The circle of Shadow opens.",
-        "3": "The circle of Light opens.",
-        "4": "The circle of the Crown opens.",
-        "5": "The circle of the Absolute opens."
+        "1": "The circle of Beginnings opens.",
+        "2": "The circle of Passage opens.",
+        "3": "The circle of Movement opens.",
+        "4": "The circle of the Horizon opens.",
+        "5": "The circle of Infinity opens."
       },
       "advances": {
-        "1": "You move forward in the circle of Awakening.",
-        "2": "You move forward in the circle of Shadow.",
-        "3": "You move forward in the circle of Light.",
-        "4": "You move forward in the circle of the Crown.",
-        "5": "You move forward in the circle of the Absolute."
+        "1": "You move forward in the circle of Beginnings.",
+        "2": "You move forward in the circle of Passage.",
+        "3": "You move forward in the circle of Movement.",
+        "4": "You move forward in the circle of the Horizon.",
+        "5": "You move forward in the circle of Infinity."
       },
       "others_one": "Also unlocked, {{names}}",
       "others_other": "Also unlocked, {{names}}",
@@ -689,11 +689,11 @@
       "seeRanks": "See my ranks"
     },
     "circleNames": {
-      "1": "Circle of Awakening",
-      "2": "Circle of Shadow",
-      "3": "Circle of Light",
-      "4": "Circle of the Crown",
-      "5": "Circle of the Absolute"
+      "1": "Circle of Beginnings",
+      "2": "Circle of Passage",
+      "3": "Circle of Movement",
+      "4": "Circle of the Horizon",
+      "5": "Circle of Infinity"
     },
     "seal": {
       "title": "{{name}}, <i>year {{year}}</i>",

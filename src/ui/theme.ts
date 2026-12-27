@@ -3,8 +3,8 @@ import type { TextStyle } from 'react-native';
 import type { CounterSize } from '@/domain/streak';
 import { scaledType } from '@/ui/scaled-type';
 
-// A color laid at an opacity over what is under it, such as a faint ring. The opacities come from
-// the theme (tints).
+// A color laid at an opacity over what is under it, such as the round mark of a help
+// number. The opacity comes from the theme (markTint).
 export function tint(color: string, alpha: number): string {
   const [r, g, b] = [1, 3, 5].map((start) => parseInt(color.slice(start, start + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
@@ -100,7 +100,7 @@ export const typography = {
     lineHeight: 60,
     fontVariant: ['tabular-nums'],
   },
-  breathingPhase: { fontFamily: fonts.medium, fontSize: 20 },
+  breathingPhase: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 22 },
   timeChip: { fontFamily: fonts.medium, fontSize: 18, fontVariant: ['tabular-nums'] },
   stepperValue: { fontFamily: fonts.medium, fontSize: 28, fontVariant: ['tabular-nums'] },
   helpNumber: { fontFamily: fonts.medium, fontSize: 24, fontVariant: ['tabular-nums'] },
@@ -304,8 +304,8 @@ export const maxFontScale = {
     (typography.screenTitle.fontSize * TITLE_CAP) / typography.unlockRankName.fontSize,
   // Beside or under the mark, which keeps its size.
   brand: 1.3,
-  // On the 170 point disk inside the breathing ring. The phase name is a word or two and wraps
-  // onto a second line on the disk; the 52 point seconds count may not grow.
+  // On the disk at the center of the breathing flower, which grows a little with the phase name. The
+  // 52 point seconds count may not grow.
   breathingPhase: 1.5,
   breathingCount: 1,
   // Two 36 point numbers side by side. "23 h 59" fills its card already.
@@ -372,19 +372,18 @@ export const sizes = {
   // The date of a note in the journal, beside its text.
   entryDate: 44,
   entry: 96,
-  emblem: 48,
   rankCardEmblem: 44,
   // The app icons of the discreet mode screen, as the home screen shows them.
   identityIcon: 44,
   rankLineEmblem: 24,
   currentRankEmblem: 64,
   gridEmblem: 36,
-  unlockEmblem: 120,
+  // The largest; a smaller screen gets a smaller one (src/features/ranks/unlock-reveal.tsx).
+  unlockEmblem: 302,
   // The seal mark after a rank name, beside the 28 point name, and on the unlock emblem.
   sealMark: 16,
   sealMarkLarge: 24,
   sealMarkUnlock: 32,
-  unlockRing: 196,
   currentRankOutline: 2,
   rankProgressHeight: 8,
   weekDay: 28,
@@ -395,9 +394,6 @@ export const sizes = {
   // The bars of the statistics.
   countBarHeight: 8,
   callButton: 40,
-  breathingRing: 220,
-  breathingCircle: 170,
-  breathingStroke: 3,
   streakRing: 280,
   streakRingStroke: 14,
 } as const;

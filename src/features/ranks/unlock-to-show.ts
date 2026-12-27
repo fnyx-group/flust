@@ -17,7 +17,7 @@ export type UnlockToShow =
 
 // No unlock screen in the hours after a lapse is logged: the rank is kept, shown on the badge at
 // once, and announced when that window ends. A seal waits in the same way. A seal reached with a
-// rank, which can only be Free soul, is named on the rank's screen rather than shown after it.
+// rank, which can only be Ocean, is named on the rank's screen rather than shown after it.
 export function unlockToShow(
   journey: Journey,
   unlockedRanks: readonly RankId[],

@@ -623,25 +623,25 @@
       "summary_other": "{{count}} jours propres sur les 7 derniers"
     },
     "names": {
-      "novice": "Novice",
-      "apprentice": "Apprenti",
-      "initiate": "Initié",
-      "watcher": "Veilleur",
-      "black-mage": "Mage noir",
-      "sorcerer": "Sorcier",
-      "white-mage": "Mage blanc",
-      "silver-mage": "Mage d'argent",
-      "archmage": "Archimage",
-      "sovereign": "Souverain",
-      "scarlet-mage": "Mage écarlate",
-      "free-soul": "Âme libre"
+      "novice": "Source",
+      "apprentice": "Ruisseau",
+      "initiate": "Rivière",
+      "watcher": "Fleuve",
+      "black-mage": "Estuaire",
+      "sorcerer": "Rivage",
+      "white-mage": "Écume",
+      "silver-mage": "Vague",
+      "archmage": "Houle",
+      "sovereign": "Marée",
+      "scarlet-mage": "Grand large",
+      "free-soul": "Océan"
     },
     "circles": {
-      "1": "Éveil",
-      "2": "Ombre",
-      "3": "Lumière",
-      "4": "Couronne",
-      "5": "Absolu"
+      "1": "Naissance",
+      "2": "Passage",
+      "3": "Mouvement",
+      "4": "Horizon",
+      "5": "Infini"
     },
     "screen": {
       "rule": "Un écart ne te fait jamais redescendre.",
@@ -668,18 +668,18 @@
       "days_other": "{{count}} jours propres.",
       "line": "{{days}} {{circle}}",
       "opens": {
-        "1": "Le cercle de l'Éveil s'ouvre.",
-        "2": "Le cercle de l'Ombre s'ouvre.",
-        "3": "Le cercle de la Lumière s'ouvre.",
-        "4": "Le cercle de la Couronne s'ouvre.",
-        "5": "Le cercle de l'Absolu s'ouvre."
+        "1": "Le cercle de la Naissance s'ouvre.",
+        "2": "Le cercle du Passage s'ouvre.",
+        "3": "Le cercle du Mouvement s'ouvre.",
+        "4": "Le cercle de l'Horizon s'ouvre.",
+        "5": "Le cercle de l'Infini s'ouvre."
       },
       "advances": {
-        "1": "Tu avances dans le cercle de l'Éveil.",
-        "2": "Tu avances dans le cercle de l'Ombre.",
-        "3": "Tu avances dans le cercle de la Lumière.",
-        "4": "Tu avances dans le cercle de la Couronne.",
-        "5": "Tu avances dans le cercle de l'Absolu."
+        "1": "Tu avances dans le cercle de la Naissance.",
+        "2": "Tu avances dans le cercle du Passage.",
+        "3": "Tu avances dans le cercle du Mouvement.",
+        "4": "Tu avances dans le cercle de l'Horizon.",
+        "5": "Tu avances dans le cercle de l'Infini."
       },
       "others_one": "Aussi débloqué, {{names}}",
       "others_other": "Aussi débloqués, {{names}}",
@@ -689,11 +689,11 @@
       "seeRanks": "Voir mes rangs"
     },
     "circleNames": {
-      "1": "Cercle de l'Éveil",
-      "2": "Cercle de l'Ombre",
-      "3": "Cercle de la Lumière",
-      "4": "Cercle de la Couronne",
-      "5": "Cercle de l'Absolu"
+      "1": "Cercle de la Naissance",
+      "2": "Cercle du Passage",
+      "3": "Cercle du Mouvement",
+      "4": "Cercle de l'Horizon",
+      "5": "Cercle de l'Infini"
     },
     "seal": {
       "title": "{{name}}, <i>an {{year}}</i>",

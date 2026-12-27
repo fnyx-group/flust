@@ -185,7 +185,7 @@ A neutral notebook, "Carnet", in place of flust on the home screen, chosen in th
 
 ### Yearly seals
 
-After Free soul, every additional 365 total clean days adds a seal to the rank: "Âme libre, an II" at 730 days, "an III" at 1095. Home and the Ranks tab count toward the next seal with a bar of the current year, a lighter unlock screen shows each new one, and the rank reminder announces it. See [Ranks](ranks.md#after-free-soul) and [0061](../decisions/0061-yearly-seals.md).
+After Ocean, every additional 365 total clean days adds a seal to the rank: "Océan, an II" at 730 days, "an III" at 1095. Home and the Ranks tab count toward the next seal with a bar of the current year, an unlock screen of its own shows each new one, and the rank reminder announces it. See [Ranks](ranks.md#after-ocean) and [0061](../decisions/0061-yearly-seals.md).
 
 ### Data management
 

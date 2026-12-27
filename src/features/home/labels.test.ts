@@ -198,45 +198,45 @@ describe('rankLineText', () => {
       rank: { id: 'novice' },
       unlocked: false,
       name: 'Premier rang',
-      detail: `Novice dans 16${NBSP}h${NBSP}20`,
-      spokenLabel: 'Premier rang, Novice dans 16 heures 20 minutes',
+      detail: `Source dans 16${NBSP}h${NBSP}20`,
+      spokenLabel: 'Premier rang, Source dans 16 heures 20 minutes',
     });
-    expect(rankLineText(english, firstDay).detail).toBe(`Novice in 16${NBSP}h${NBSP}20`);
+    expect(rankLineText(english, firstDay).detail).toBe(`Source in 16${NBSP}h${NBSP}20`);
   });
 
   it('shows the current rank and the days left to the next one', () => {
     expect(rankLineText(french, sorcerer)).toMatchObject({
       rank: { id: 'sorcerer' },
       unlocked: true,
-      name: 'Sorcier',
-      detail: 'Mage blanc dans 13 jours',
-      spokenLabel: 'Sorcier, Mage blanc dans 13 jours',
+      name: 'Rivage',
+      detail: 'Écume dans 13 jours',
+      spokenLabel: 'Rivage, Écume dans 13 jours',
     });
-    expect(rankLineText(french, almostWhiteMage).detail).toBe('Mage blanc dans 1 jour');
+    expect(rankLineText(french, almostWhiteMage).detail).toBe('Écume dans 1 jour');
     expect(rankLineText(english, sorcerer)).toMatchObject({
-      name: 'Sorcerer',
-      detail: 'White mage in 13 days',
+      name: 'Shore',
+      detail: 'Foam in 13 days',
     });
   });
 
-  it('counts toward the next yearly seal at Free soul', () => {
+  it('counts toward the next yearly seal at Ocean', () => {
     expect(rankLineText(french, freeSoul)).toMatchObject({
-      name: 'Âme libre',
+      name: 'Océan',
       sealed: false,
       detail: 'An II dans 330 jours',
-      spokenLabel: 'Âme libre, An 2 dans 330 jours',
+      spokenLabel: 'Océan, An 2 dans 330 jours',
     });
   });
 
   it('names the yearly seal in Roman numerals, spoken as a number', () => {
     const sealed = rankStanding(journey, [], start + 1094.5 * MS_PER_DAY);
     expect(rankLineText(french, sealed)).toMatchObject({
-      name: 'Âme libre, an II',
+      name: 'Océan, an II',
       sealed: true,
       detail: 'An III dans 1 jour',
-      spokenLabel: 'Âme libre, an 2, An 3 dans 1 jour',
+      spokenLabel: 'Océan, an 2, An 3 dans 1 jour',
     });
-    expect(rankLineText(english, sealed).name).toBe('Free soul, year II');
+    expect(rankLineText(english, sealed).name).toBe('Ocean, year II');
   });
 });
 

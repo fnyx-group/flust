@@ -10,7 +10,7 @@ import {
 export type UnlockParams = { ranks?: string; days: string; seal?: string };
 
 // A rank, named with the yearly seal reached at the same time if any, or a seal alone, which
-// shows the Free soul emblem.
+// shows the Ocean emblem.
 export type UnlockScreenData =
   | {
       readonly kind: 'rank';
@@ -45,7 +45,7 @@ type RawParams = {
 };
 
 // Route parameters can come from a deep link, so anything malformed is refused. A seal goes with
-// Free soul only, and with a total that reaches it.
+// Ocean only, and with a total that reaches it.
 export function fromUnlockParams(params: RawParams): UnlockScreenData | null {
   if (typeof params.days !== 'string' || !/^\d+$/.test(params.days)) return null;
   const totalCleanDays = Number(params.days);

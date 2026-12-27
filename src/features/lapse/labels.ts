@@ -35,7 +35,7 @@ export function endedStreakCard(t: TFunction, { endedStreak }: LapseSummary): Su
   };
 }
 
-// "Ton rang reste Âme libre, an II.", with the year spoken as a number.
+// "Ton rang reste Océan, an II.", with the year spoken as a number.
 export function keptRank(
   t: TFunction,
   { rank, seal }: LapseSummary,

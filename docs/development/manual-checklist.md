@@ -391,13 +391,13 @@ With the development build, on the emulator or a phone, with a reminder on and t
 
 With the development build, on the emulator, a reminder for ranks on, and the date set by hand ([0061](../decisions/0061-yearly-seals.md)):
 
-1. Onboarding with a start 740 days back: one unlock screen, "Nouveau rang", "Âme libre, an II", with sparks. Continue: home reads "Âme libre, an II", the seal mark after it, and "An III dans 355 jours". No second screen follows.
-2. Ranks: the card shows the name with its mark, a bar of the current year, "An III à 1095", and the Free soul cell has the mark.
-3. Move the date forward a year: home opens "Nouveau sceau", "Âme libre, an III", "1105 jours propres. Une année de plus.", without sparks and with the mark on the emblem. Back on home, it does not show again, nor after closing and opening the app.
+1. Onboarding with a start 740 days back: one unlock screen, "Nouveau rang", "Océan, an II". Continue: home reads "Océan, an II", the seal mark after it, and "An III dans 355 jours". No second screen follows.
+2. Ranks: the card shows the name with its mark, a bar of the current year, "An III à 1095", and the Ocean cell has the mark.
+3. Move the date forward a year: home opens "Nouveau sceau", "Océan, an III", "1105 jours propres. Une année de plus.", with the mark at the center of the emblem. Back on home, it does not show again, nor after closing and opening the app.
 4. Log a lapse backdated a few hours, then move the date a year on: no "Nouveau sceau" for six hours after the lapse was logged, then once.
 5. The rank reminder comes on the day of the next seal, between 09:00 and 22:00.
 6. Make a backup, erase everything and restore it: home reads the same year, and no seal screen shows again.
-7. TalkBack: the rank line reads "Âme libre, an 2", never "an I I"; the seal mark is not read; the seal screen announces "Nouveau sceau, Âme libre, an 3".
+7. TalkBack: the rank line reads "Océan, an 2", never "an I I"; the seal mark is not read; the seal screen announces "Nouveau sceau, Océan, an 3".
 
 ### Video recorder
 
@@ -436,6 +436,17 @@ For the player of the video journal, kept as an idea, on a real phone, with the 
 6. A screenshot and a screen recording of a playing video are refused in a production build.
 7. Delete a video while it plays: playback stops, and its file is gone from `no_backup/videos`.
 8. With the lock on, let flust relock during playback: playback stops, and the video shows only after unlocking.
+
+### Line drawings
+
+On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-drawings.md)). The screens are drawn on a computer in the tests, so nothing here has been measured before.
+
+1. Urge screen, for two full breaths: the flower opens, holds and closes without a jump when the phase changes, its lines stay sharp when it is open, and the text at its center does not move.
+2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`) and whether the phone gets warm.
+3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is.
+4. Remove animations on: the flower stays open and still, and the text goes on.
+5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, with dark icons. Back home, the icons are dark.
+6. Ranks: at 36 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
 
 ## iOS
 

@@ -60,7 +60,7 @@ it('gives the two themes the same roles, one light and one dark', () => {
 });
 
 describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme', (_, theme) => {
-  const { colors, circleColors, tints, facets } = theme;
+  const { colors, circleColors, markTint } = theme;
 
   it('writes every color as #RRGGBB, which tint() reads', () => {
     for (const group of [colors, circleColors]) {
@@ -96,10 +96,9 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['textSecondary', 'panel'],
     // A selected chip, and the round button of a new note.
     ['background', 'text'],
-    // Filled controls: buttons, clean days and the selected mood, and the breathing disk.
+    // Filled controls: buttons, clean days and the selected mood.
     ['onButton', 'button'],
     ['onAccent', 'accent'],
-    ['onCalm', 'calm'],
     ['onDanger', 'danger'],
     // Cards that warn.
     ['onCautionSurface', 'cautionSurface'],
@@ -111,7 +110,7 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
   // The round mark of a help number, on a tint of its own color.
   it('shows the icon of a help number on its mark at 3:1 or more', () => {
     const { calm, background } = colors;
-    expect(contrastOnTint(calm, calm, background, tints.mark)).toBeGreaterThanOrEqual(SHAPE);
+    expect(contrastOnTint(calm, calm, background, markTint)).toBeGreaterThanOrEqual(SHAPE);
   });
 
   it.each<[Color, Color]>([
@@ -119,6 +118,7 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['accent', 'surface'],
     ['accent', 'accentSurface'],
     ['accentText', 'background'],
+    ['breath', 'background'],
     ['calm', 'background'],
     ['calm', 'surface'],
     ['calm', 'accentSurface'],
@@ -153,7 +153,6 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['locked', 'background'],
     ['locked', 'surface'],
     ['locked', 'accentSurface'],
-    ['locked', 'lockedFill'],
   ])('shows %s shapes on %s at 3:1 or more', (foreground, background) => {
     expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(SHAPE);
   });
@@ -166,24 +165,6 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
       }
     },
   );
-
-  // The details are cut out of the emblem, on its lit and shaded facets alike.
-  it('shows the details of an emblem in every circle color', () => {
-    for (const color of Object.values(circleColors)) {
-      const lit = contrastOnTint(colors.emblemDetail, colors.emblemLight, color, facets.light);
-      const shaded = contrastOnTint(colors.emblemDetail, colors.emblemShade, color, facets.shade);
-      for (const facet of [contrast(colors.emblemDetail, color), lit, shaded]) {
-        expect(facet).toBeGreaterThanOrEqual(SHAPE);
-      }
-    }
-  });
-
-  // Around the breathing disk and an unlocked rank.
-  it('shows the faint rings at 3:1 or more', () => {
-    for (const color of [colors.calm, ...Object.values(circleColors)]) {
-      expect(contrast(color, colors.background, tints.ring)).toBeGreaterThanOrEqual(SHAPE);
-    }
-  });
 
   // A rank is never drawn in the warning red (decision 0034).
   it('keeps every circle color apart from the danger color', () => {

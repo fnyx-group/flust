@@ -51,7 +51,7 @@ export type LapseSummary = {
   readonly totalCleanDays: number;
   readonly endedStreak: StreakDisplay;
   readonly rank: Rank | null;
-  // The yearly seal of Free soul, kept like the rank, or null before Free soul.
+  // The yearly seal of Ocean, kept like the rank, or null before Ocean.
   readonly seal: number | null;
 };
 

@@ -109,7 +109,7 @@ describe('rankProgress', () => {
     expect(progress.next?.daysLeft).toBe(daysLeft);
   });
 
-  it.each([365, 1000])('has no next rank after Free soul at %p days', (total) => {
+  it.each([365, 1000])('has no next rank after Ocean at %p days', (total) => {
     const progress = rankProgress([], total);
     expect(progress.current?.id).toBe('free-soul');
     expect(progress.next).toBeNull();
@@ -477,7 +477,7 @@ describe('yearly seals', () => {
   const everyRank = RANKS.map((rank) => rank.id);
   const totals = fc.integer({ min: 0, max: 20 * DAYS_PER_SEAL });
 
-  it('give year 1 to Free soul and the first seal at 730 days', () => {
+  it('give year 1 to Ocean and the first seal at 730 days', () => {
     expect([364, 365, 729, 730, 1094, 1095].map(sealYear)).toEqual([0, 1, 1, 2, 2, 3]);
   });
 

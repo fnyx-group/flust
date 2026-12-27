@@ -5,10 +5,11 @@ import { useTranslation } from 'react-i18next';
 
 import type { Profile } from '@/data/profile-repository';
 import { countdownMs } from '@/domain/urge';
+import { NightScreen } from '@/features/appearance/night-screen';
 import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createElapsedClock } from '@/features/clock/elapsed-clock';
 import { nativeElapsedClockDeps } from '@/features/clock/native-clock';
-import { BreathingCircle } from '@/features/emergency/breathing-circle';
+import { BreathingFlower } from '@/features/emergency/breathing-flower';
 import { CountdownChip } from '@/features/emergency/countdown-chip';
 import { PlansCard, ReasonsList } from '@/features/emergency/profile-cards';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
@@ -26,12 +27,21 @@ import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
+// Dark in every theme, for a moment that often comes in the evening.
+export function EmergencyScreen() {
+  return (
+    <NightScreen>
+      <Emergency />
+    </NightScreen>
+  );
+}
+
 // Everything on this screen runs on the time elapsed since it opened, read on each tick of a
 // one-second clock that follows a monotonic time (see createElapsedClock), so a call, the app in
 // the background or a change of the phone's time never breaks the countdown or the breathing. The
 // plan and the reasons are read in the background and appear when they are ready:
 // nothing here waits on storage.
-export function EmergencyScreen() {
+function Emergency() {
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -112,7 +122,7 @@ export function EmergencyScreen() {
             <Text style={styles.subtitle}>{t('emergency.subtitle')}</Text>
             <WaveOver />
           </View>
-          <BreathingCircle />
+          <BreathingFlower />
           {plans.length > 0 && <PlansCard plans={plans} />}
           {reasons.length > 0 && <ReasonsList reasons={reasons} />}
           <RowGroup>
