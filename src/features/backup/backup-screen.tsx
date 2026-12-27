@@ -138,6 +138,7 @@ export function BackupScreen() {
         <BackHeader
           backLabel={t('backup.back')}
           title={t('backup.title')}
+          intro
           disabled={saving}
           onBack={goBack}
         />

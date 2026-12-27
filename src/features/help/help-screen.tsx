@@ -107,6 +107,7 @@ function Help() {
       <BackHeader
         backLabel={t('help.back')}
         title={t('help.title')}
+        intro
         onBack={goBack}
         action={
           <TagButton

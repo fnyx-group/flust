@@ -85,7 +85,12 @@ export function DiscreetScreen() {
 
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('discreet.back')} title={t('discreet.title')} onBack={goBack} />
+      <BackHeader
+        backLabel={t('discreet.back')}
+        title={t('discreet.title')}
+        intro
+        onBack={goBack}
+      />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.intro}>{introText(t, platform)}</Text>
         <View

@@ -33,6 +33,7 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
       <BackHeader
         backLabel={t('errors.report.back')}
         title={t('errors.report.title')}
+        intro
         onBack={onBack}
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
