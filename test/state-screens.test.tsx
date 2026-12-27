@@ -147,40 +147,40 @@ const RESET = {
     'key-missing': [
       "flust can't read your data.",
       'The key that protects it is no longer on this phone. This happens after a restore or a transfer.',
-      'If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.',
-      'Everything flust holds will be deleted. Without a backup, it is gone for good.',
+      'Erasing is permanent. A backup only brings back what it holds.',
+      'Everything flust holds will be deleted. This is permanent. A backup only brings back what it holds.',
     ],
     'database-unreadable': [
       "flust can't read your data.",
       "This phone's key may not match, or the file is damaged.",
-      'If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.',
-      'Everything flust holds will be deleted. Without a backup, it is gone for good.',
+      'Erasing is permanent. A backup only brings back what it holds.',
+      'Everything flust holds will be deleted. This is permanent. A backup only brings back what it holds.',
     ],
     'journey-corrupted': [
       "The dates of your journey don't add up.",
       "flust can't count your streak, and trying again won't change that.",
-      'Erasing deletes everything flust holds, your journal included.',
-      'Everything flust holds will be deleted, your journal included. Without a backup, it is gone for good.',
+      'Erasing is permanent. Everything flust holds will be deleted, your journal included. A backup only brings back what it holds.',
+      'Everything flust holds will be deleted, your journal included. This is permanent. A backup only brings back what it holds.',
     ],
   },
   fr: {
     'key-missing': [
       'flust ne peut pas lire tes données.',
       "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
-      'Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.',
-      "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
+      "Effacer, c'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
+      "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
     ],
     'database-unreadable': [
       'flust ne peut pas lire tes données.',
       'La clé de ce téléphone ne correspond peut-être pas, ou le fichier est abîmé.',
-      'Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.',
-      "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
+      "Effacer, c'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
+      "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
     ],
     'journey-corrupted': [
       'Les dates de ton parcours ne collent pas.',
       "flust ne peut pas calculer ta série, et réessayer n'y changera rien.",
-      'Effacer supprime tout ce que contient flust, ton journal compris.',
-      "Tout ce que contient flust sera supprimé, ton journal compris. Sans sauvegarde, c'est définitif.",
+      "Effacer, c'est définitif. Tout ce que contient flust sera supprimé, ton journal compris. Une sauvegarde ne rend que ce qu'elle contient.",
+      "Tout ce que contient flust sera supprimé, ton journal compris. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
     ],
   },
 } as const;
@@ -206,6 +206,20 @@ it.each(LANGUAGES.flatMap((language) => REASONS.map((reason) => [language, reaso
     expect(button(cancel[language])).toBeOnTheScreen();
   },
 );
+
+// Only what erases is red: the first step says why, and can still be left by trying again.
+it.each(REASONS)('has a red flower on the confirmation alone: %s', async (reason) => {
+  // react-native-svg keeps a color as one number.
+  const draws = (hex: string) =>
+    JSON.stringify(screen.toJSON()).includes(String(parseInt(`ff${hex.slice(1)}`, 16)));
+  const { danger, accentText } = themes.dark.colors;
+  await show(<ResetScreen reason={reason} onRetry={nothing} onReset={nothing} />);
+  expect([draws(accentText), draws(danger)]).toEqual([true, false]);
+  await pass(DELIBERATE_MS);
+  await fireEvent.press(button(startOver.en));
+  await layOut();
+  expect([draws(accentText), draws(danger)]).toEqual([false, true]);
+});
 
 // What is untouched, what may remain, and what to do. A word that says more than flust knows fails.
 it.each([
@@ -266,7 +280,7 @@ it.each([
   [
     'a filter left',
     <FilterLeftScreen key="" onContinue={nothing} />,
-    "flust could not turn off Apple's filter. It may still be on.",
+    "flust couldn't turn off Apple's filter. It may still be on.",
     "flust n'a pas pu désactiver le filtre d'Apple. Il est peut-être encore actif.",
   ],
 ])('says what flust knows of %s, in both languages', async (_, element, inEnglish, inFrench) => {

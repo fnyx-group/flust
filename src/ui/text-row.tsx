@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native';
 
-import type { Icon } from '@/ui/icons';
+import { CheckIcon, type Icon } from '@/ui/icons';
 import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useTextScale } from '@/ui/use-text-scale';
@@ -10,11 +10,19 @@ type TextRowProps = {
   children: string;
   // For a text that can appear while the screen is open: TalkBack reads it then.
   announced?: boolean;
+  // With a check at the end, for what something holds. Screen readers skip it: a label over the rows
+  // must say what they are.
+  checked?: boolean;
 };
 
 // A row of a RowGroup that only says something. The icon is decoration, and stays beside the first
 // line.
-export function TextRow({ icon: RowIcon, children, announced = false }: TextRowProps) {
+export function TextRow({
+  icon: RowIcon,
+  children,
+  announced = false,
+  checked = false,
+}: TextRowProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const scale = useTextScale();
@@ -30,6 +38,15 @@ export function TextRow({ icon: RowIcon, children, announced = false }: TextRowP
       <Text accessibilityLiveRegion={announced ? 'polite' : 'none'} style={styles.text}>
         {children}
       </Text>
+      {checked && (
+        <View
+          style={[styles.icon, { height: typography.paragraphSmall.lineHeight * scale }]}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <CheckIcon color={colors.textSecondary} size={sizes.chevron} />
+        </View>
+      )}
     </View>
   );
 }

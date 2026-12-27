@@ -6,18 +6,27 @@ type Host = ReturnType<typeof screen.getByText>;
 const ROOM = 300;
 
 // Stands in for the native views that say where a field is in the content of its scroll, here with
-// 300 points of room, as over a keyboard. `scrollTo` gets the moves.
+// 300 points of room, as over a keyboard. `scrollTo` and `scrollToEnd` get the moves.
 export function fakePlaces(place: { y: number; height: number }) {
   const scrollTo = jest.fn();
+  const scrollToEnd = jest.fn();
   const native = jest.requireMock<{ default: { prototype: object } }>(
     'react-native/Libraries/Components/ScrollView/ScrollView',
   );
-  Object.assign(native.default.prototype, { scrollTo, getInnerViewRef: () => 'content' });
+  Object.assign(native.default.prototype, {
+    scrollTo,
+    scrollToEnd,
+    getInnerViewRef: () => 'content',
+  });
   Object.assign(View.prototype, {
     measureLayout: (_content: unknown, done: (...at: number[]) => void) =>
       done(0, place.y, 280, place.height),
   });
-  return { scrollTo, shown: { y: place.y + place.height - ROOM, animated: expect.any(Boolean) } };
+  return {
+    scrollTo,
+    scrollToEnd,
+    shown: { y: place.y + place.height - ROOM, animated: expect.any(Boolean) },
+  };
 }
 
 // Lays out the scroll around a field, then gives the field the focus with its cursor at `end`.

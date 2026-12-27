@@ -82,7 +82,7 @@ const CASES: Case[] = [
       await fireEvent.changeText(screen.getByLabelText('Confirm the passphrase'), PASSPHRASE);
       await press('Save the backup');
     },
-    'Not confirmed. No backup was made.',
+    'No backup was made.',
   ],
   [
     'export',
@@ -92,9 +92,9 @@ const CASES: Case[] = [
       const buttons = screen.getAllByRole('button', { name: 'Export' });
       await fireEvent.press(buttons[buttons.length - 1] ?? button('Export'));
     },
-    'Not confirmed. Nothing was exported.',
+    'Nothing was exported.',
   ],
-  ['restore', RestoreScreen, () => press('Choose the file'), 'Not confirmed'],
+  ['restore', RestoreScreen, () => press('Choose the file'), 'Nothing was changed.'],
   [
     'lock settings',
     LockSettingsScreen,

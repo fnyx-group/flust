@@ -156,8 +156,8 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 it.each([
-  ['backup', BackupScreen, askBackup, 'The backup could not be checked.'],
-  ['export', ExportScreen, askExport, 'The export could not be checked.'],
+  ['backup', BackupScreen, askBackup, "flust couldn't check the backup."],
+  ['export', ExportScreen, askExport, "flust couldn't check the export."],
 ] as const)(
   'closes the dialog of the %s under the lock, and tells how it ended once unlocked',
   async (_, Screen, ask, notice) => {
@@ -202,7 +202,7 @@ it('reads what became of the file of a restore only once unlocked', async () => 
   expect(announce).not.toHaveBeenCalled();
   await press('Enter passcode');
   expect(announce).toHaveBeenCalledTimes(1);
-  expect(announce).toHaveBeenCalledWith(expect.stringContaining('not a flust backup'), {
+  expect(announce).toHaveBeenCalledWith(expect.stringContaining("isn't a flust backup"), {
     queue: true,
   });
 });

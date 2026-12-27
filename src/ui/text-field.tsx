@@ -19,6 +19,8 @@ type TextFieldProps = Omit<ComponentProps<typeof TextInput>, 'style' | 'accessib
   // Over the field. A field without one says what it is for in its placeholder.
   label?: string;
   icon?: Icon;
+  // At the end of the field, in its outline, such as a button.
+  end?: ReactNode;
   // Under the field, as part of it.
   children?: ReactNode;
   ref?: Ref<TextInputInstance>;
@@ -30,10 +32,12 @@ export function TextField({
   accessibilityLabel,
   label,
   icon: FieldIcon,
+  end,
   children,
   onFocus,
   onBlur,
   onSelectionChange,
+  onPressIn,
   ref,
   ...input
 }: TextFieldProps) {
@@ -81,12 +85,17 @@ export function TextField({
             handlers.onBlur();
             onBlur?.(event);
           }}
+          onPressIn={(event) => {
+            handlers.onPressIn();
+            onPressIn?.(event);
+          }}
           onSelectionChange={(event) => {
             handlers.onSelectionChange(event);
             onSelectionChange?.(event);
           }}
-          style={styles.input}
+          style={[styles.input, end !== undefined && styles.besideEnd]}
         />
+        {end}
       </View>
       {children}
     </View>
@@ -122,6 +131,9 @@ const useStyles = makeStyles(({ colors }) => ({
     alignSelf: 'stretch',
     justifyContent: 'center',
     paddingLeft: spacing.fieldHorizontal,
+  },
+  besideEnd: {
+    paddingRight: 0,
   },
   // The input fills its outline, but for the icon, which opens the keyboard too.
   input: {

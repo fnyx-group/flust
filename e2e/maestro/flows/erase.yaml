@@ -9,10 +9,10 @@ appId: org.fnyxgroup.flust
     element: Erase everything
 - tapOn: Erase everything
 - scrollUntilVisible:
-    element: Erase my data
-- tapOn: Erase my data
+    element: Erase your data
+- tapOn: Erase your data
 - assertVisible: Erase for good\?
-# The screen title reads the same, so the button is the one in the sheet.
+# The button of the sheet, and not the title of the screen under it.
 - tapOn:
     text: Erase everything
     below: Erase for good\?

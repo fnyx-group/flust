@@ -10,7 +10,7 @@ const mockErase = jest.fn<Promise<void>, []>();
 jest.mock('@/data/native', () => ({ eraseFilter: () => mockErase() }));
 
 const i18n = createI18n('en');
-const FAILED = 'flust still could not turn it off.';
+const FAILED = "flust still couldn't turn it off.";
 
 async function open() {
   const onContinue = jest.fn();

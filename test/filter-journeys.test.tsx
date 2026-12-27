@@ -154,7 +154,7 @@ const ASKED = 'flust asked for access to Screen Time and is waiting for the answ
 const CANNOT_CONFIRM_OFF = "flust can't confirm that the filter is off.";
 const MAY_RETURN = 'It can come back if you give flust access to Screen Time again.';
 const CANNOT_CONFIRM = "flust can't confirm that the filter is protecting.";
-const FILTER_LEFT = "flust could not turn off Apple's filter. It may still be on.";
+const FILTER_LEFT = "flust couldn't turn off Apple's filter. It may still be on.";
 const NOW = Date.UTC(2026, 11, 22, 12);
 
 const pass = (ms: number) =>
@@ -666,7 +666,7 @@ describe('a turning off that flust cannot confirm', () => {
 
 describe('erasing everything', () => {
   async function erase() {
-    await press('Erase my data');
+    await press('Erase your data');
     await press('Erase everything');
     await pass(STEP_LIMIT_MS);
   }
@@ -744,7 +744,7 @@ describe('erasing everything', () => {
     await erase();
     expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
     await press('Try again');
-    expect(screen.getByText('flust still could not turn it off.')).toBeOnTheScreen();
+    expect(screen.getByText("flust still couldn't turn it off.")).toBeOnTheScreen();
     await press('Continue');
     expect(screen.getByText('Start')).toBeOnTheScreen();
 
@@ -801,7 +801,7 @@ describe('the onboarding while a request waits for its answer', () => {
     await turnOnFromTheSwitch();
     await act(async () => router.push('/erase'));
     await pass(0);
-    await press('Erase my data');
+    await press('Erase your data');
     await press('Erase everything');
     await pass(STEP_LIMIT_MS);
     await press('Start');

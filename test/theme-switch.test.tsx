@@ -456,7 +456,7 @@ describe('the setting', () => {
   it('goes back to dark once everything is erased', async () => {
     await launch(await newPhone((storage) => storage.settings.saveTheme('light')), '/erase');
     expect(coloredIn('light')).toBe(true);
-    await press('Erase my data');
+    await press('Erase your data');
     await press('Erase everything');
     await pass(10_000);
     // The welcome screen is violet in both themes, so the theme shows on the next one.
@@ -485,10 +485,10 @@ describe('the setting', () => {
     };
     await launch(await newPhone((storage) => storage.settings.saveTheme('light')), '/erase');
     expect(coloredIn('light')).toBe(true);
-    await press('Erase my data');
+    await press('Erase your data');
     await press('Erase everything');
     await pass(10_000);
-    expect(screen.getByText('Your data has been erased')).toBeOnTheScreen();
+    expect(screen.getByText('Your data has been erased.')).toBeOnTheScreen();
     expect(coloredIn('dark')).toBe(true);
   });
 

@@ -1,6 +1,8 @@
 import type { Ref } from 'react';
-import { Platform, Text, type TextInputInstance } from 'react-native';
+import { Platform, Text, View, type TextInputInstance } from 'react-native';
 
+import { IconButton } from '@/ui/icon-button';
+import { HiddenIcon, ShownIcon } from '@/ui/icons';
 import { TextField } from '@/ui/text-field';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -11,6 +13,8 @@ type PassphraseFieldProps = {
   onChangeText: (text: string) => void;
   // Shown in clear while the person checks what they typed.
   visible: boolean;
+  // The button at the end of the field shows it or hides it, and says which.
+  toggle: { label: string; onPress: () => void };
   accessibilityHint?: string;
   // Set on a field followed by another: the keyboard's key then moves to it.
   onNext?: () => void;
@@ -31,6 +35,7 @@ export function PassphraseField({
   value,
   onChangeText,
   visible,
+  toggle,
   accessibilityHint,
   onNext,
   ref,
@@ -58,6 +63,16 @@ export function PassphraseField({
       returnKeyType={onNext === undefined ? 'done' : 'next'}
       submitBehavior={onNext === undefined ? 'blurAndSubmit' : 'submit'}
       onSubmitEditing={onNext}
+      end={
+        <View style={styles.toggle}>
+          <IconButton
+            variant="bare"
+            icon={visible ? ShownIcon : HiddenIcon}
+            accessibilityLabel={toggle.label}
+            onPress={toggle.onPress}
+          />
+        </View>
+      }
     >
       {ios && visible && value.length > 0 && (
         <Text selectable={false} style={styles.shown}>
@@ -69,6 +84,9 @@ export function PassphraseField({
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  toggle: {
+    paddingRight: spacing.xs,
+  },
   shown: {
     ...typography.bodyLarge,
     paddingHorizontal: spacing.fieldHorizontal,

@@ -4,4 +4,4 @@ appId: org.fnyxgroup.flust
     element: Tout effacer
     direction: DOWN
 - tapOn: Tout effacer
-- assertVisible: Effacer mes données
+- assertVisible: Effacer tes données

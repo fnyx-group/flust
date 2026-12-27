@@ -17,8 +17,9 @@ const VPN = {
     // The subtitle already says what it blocks.
     text: ['filter.safeSearch', 'filter.disclosure.text'],
   },
-  // Null: the filter stays on, so that erasing is no way around its delay.
-  erase: null,
+  // The filter stays on, so that erasing is no way around its delay. The icon of the discreet mode
+  // stays too (docs/decisions/0060-discreet-mode.md).
+  erase: { what: 'erase.stays', confirm: 'erase.confirm.message' },
 } as const;
 
 // The wording of docs/decisions/0057-ios-content-filter.md. The disclosure says that private

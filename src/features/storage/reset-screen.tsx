@@ -10,6 +10,7 @@ import { DeliberateButton } from '@/ui/deliberate-button';
 import { HintCard } from '@/ui/hint-card';
 import { IconFlower } from '@/ui/icon-flower';
 import { CalendarIcon, NextIcon, PassphraseIcon, TrashIcon, WarningIcon } from '@/ui/icons';
+import { useTheme } from '@/ui/theme-context';
 
 type ResetScreenProps = {
   reason: Extract<FailureScreen, { kind: 'reset' }>['reason'];
@@ -26,6 +27,7 @@ type ResetScreenProps = {
 // neither step answers to quick taps. Each step has its key, so that it starts as a new screen.
 export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetScreenProps) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
 
   const icon = reason === 'journey-corrupted' ? CalendarIcon : PassphraseIcon;
@@ -37,9 +39,11 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
     return (
       <MessageScreen
         key="confirm"
-        drawing={(size) => <IconFlower petals={4} icon={TrashIcon} size={size} />}
+        drawing={(size) => (
+          <IconFlower petals={4} icon={TrashIcon} size={size} color={colors.danger} />
+        )}
         title={t('storage.reset.confirm.title')}
-        paragraphs={erase === null ? [body] : [body, t(erase.what)]}
+        paragraphs={[body, t(erase.what)]}
         actions={
           <>
             <Button
@@ -76,7 +80,7 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
       }
     >
       {!erased && (
-        <HintCard tone="caution" icon={WarningIcon}>
+        <HintCard tone="caution" icon={WarningIcon} title={t('storage.reset.final')}>
           {t(`storage.reset.loss.${reason}`)}
         </HintCard>
       )}

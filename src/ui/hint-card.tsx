@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import type { Icon } from '@/ui/icons';
@@ -10,7 +9,9 @@ type HintCardProps = {
   // erased, danger for a loss.
   tone: 'quiet' | 'calm' | 'caution' | 'danger';
   icon: Icon;
-  children: ReactNode;
+  // A first sentence that stands out, over the rest. A card that warns without one stands out whole.
+  title?: string;
+  children?: string;
 };
 
 const COLORS = {
@@ -20,11 +21,13 @@ const COLORS = {
   danger: 'onDangerSurface',
 } as const;
 
+const NEW_LINE = '\n';
+
 const WARNS = { quiet: false, calm: false, caution: true, danger: true } as const;
 
 // A short text that must not be missed, on a card of its own. The icon is decoration: the text says
 // it all.
-export function HintCard({ tone, icon: HintIcon, children }: HintCardProps) {
+export function HintCard({ tone, icon: HintIcon, title, children }: HintCardProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const color = colors[COLORS[tone]];
@@ -33,9 +36,20 @@ export function HintCard({ tone, icon: HintIcon, children }: HintCardProps) {
       <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
         <HintIcon color={color} size={sizes.hintIcon} />
       </View>
-      <Text style={[WARNS[tone] ? typography.hintStrong : typography.hint, styles.text, { color }]}>
-        {children}
-      </Text>
+      {title === undefined ? (
+        <Text
+          style={[WARNS[tone] ? typography.hintStrong : typography.hint, styles.text, { color }]}
+        >
+          {children}
+        </Text>
+      ) : (
+        // One text, which screen readers read at once.
+        <Text style={[typography.hint, styles.text, { color }]}>
+          <Text style={typography.hintStrong}>{title}</Text>
+          {children !== undefined && NEW_LINE}
+          {children}
+        </Text>
+      )}
     </View>
   );
 }

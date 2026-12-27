@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Platform, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, Text, View, type ScrollViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { fileDialogs } from '@/data/native/file-dialogs';
@@ -11,18 +11,34 @@ import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { useAnnounceNotice } from '@/features/lock/use-announce-notice';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useRouter } from '@/features/navigation/use-router';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { HintCard } from '@/ui/hint-card';
-import { ShareIcon, UnlockedIcon } from '@/ui/icons';
+import {
+  BackupIcon,
+  ExportIcon,
+  JournalIcon,
+  RanksIcon,
+  ReasonsIcon,
+  ShareIcon,
+  UnlockedIcon,
+} from '@/ui/icons';
+import { IconFlower } from '@/ui/icon-flower';
 import { MessageScreen } from '@/ui/message-screen';
+import { MoreBelow, useMoreBelow } from '@/ui/more-below';
+import { NavRow } from '@/ui/nav-row';
+import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
+import { SectionLabel } from '@/ui/section-label';
+import { TextRow } from '@/ui/text-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { useNotice } from '@/ui/use-notice';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
 
@@ -42,8 +58,10 @@ const SHEET_GONE_MS = 1500;
 // sheet asks once more, then the app lock, when on, asks before the system's "save as" dialog
 // gives the place of the file (docs/decisions/0055-readable-export.md).
 export function ExportScreen() {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
+  const router = useRouter();
   const goBack = useGoBack('/data');
   const storage = useStorage();
   const lock = useLock();
@@ -59,7 +77,14 @@ export function ExportScreen() {
   // Going back while the file is written would hide how it ends.
   usePreventRemove(saving);
   // The live region reads the notice on Android only.
-  useAnnounceNotice(notice === null ? null : t(NOTICES[notice]));
+  const noticeText = notice === null ? null : t(NOTICES[notice]);
+  useAnnounceNotice(noticeText);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const { more, watch } = useMoreBelow();
+  const showEnd = useCallback((show: boolean) => {
+    if (show) scrollRef.current?.scrollToEnd({ animated: false });
+  }, []);
+  const places = useNotice(noticeText, showEnd);
 
   useEffect(() => {
     mounted.current = true;
@@ -136,6 +161,7 @@ export function ExportScreen() {
       <MessageScreen
         title={t('export.saved.title')}
         paragraphs={[where, t('export.saved.keep')]}
+        drawing={(size) => <IconFlower petals={7} icon={ExportIcon} size={size} />}
         actions={<Button label={t('export.saved.done')} onPress={goBack} />}
       />
     );
@@ -150,18 +176,46 @@ export function ExportScreen() {
         disabled={saving}
         onBack={goBack}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        {...watch}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.what}>{t('export.what')}</Text>
-        <HintCard tone="caution" icon={UnlockedIcon}>
+        {/* First, so that it shows without a scroll. With the largest text on a small screen, only its
+        first words do: the sheet says it again. */}
+        <HintCard tone="caution" icon={UnlockedIcon} title={t('export.clear')}>
           {t('export.warning')}
         </HintCard>
+        <View style={styles.section}>
+          <SectionLabel color={colors.text}>{t('export.holdsLabel')}</SectionLabel>
+          <RowGroup>
+            <TextRow icon={RanksIcon} checked>
+              {t('export.holds.journey')}
+            </TextRow>
+            <TextRow icon={JournalIcon} checked>
+              {t('export.holds.journal')}
+            </TextRow>
+            <TextRow icon={ReasonsIcon} checked>
+              {t('export.holds.profile')}
+            </TextRow>
+          </RowGroup>
+        </View>
+        <RowGroup>
+          <NavRow
+            label={t('export.newPhone')}
+            subtitle={t('export.newPhoneHint')}
+            icon={BackupIcon}
+            disabled={saving}
+            onPress={() => router.push('/backup')}
+          />
+        </RowGroup>
+        {places.inContent}
       </ScrollView>
       <View style={styles.footer}>
-        {notice !== null && (
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-            {t(NOTICES[notice])}
-          </Text>
-        )}
+        <MoreBelow shown={more} />
+        {places.inFooter}
         <Button
           icon={ShareIcon}
           label={saving ? t('export.exporting') : t('export.export')}
@@ -199,17 +253,15 @@ export function ExportScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
-    gap: spacing.l,
+    gap: spacing.xl,
     paddingBottom: spacing.xl,
+  },
+  section: {
+    gap: spacing.m,
   },
   what: {
     ...typography.paragraph,
-    color: colors.text,
-  },
-  notice: {
-    ...typography.body,
-    textAlign: 'center',
-    color: colors.text,
+    color: colors.textSecondary,
   },
   footer: {
     gap: spacing.xs,
