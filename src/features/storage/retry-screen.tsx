@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { mayNeverPass, type FailureScreen } from '@/features/storage/storage-failure';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
+import { ButtonPlace } from '@/ui/button-place';
 import { IconFlower } from '@/ui/icon-flower';
 import { NextIcon, StorageIcon } from '@/ui/icons';
 
@@ -53,31 +54,15 @@ export function RetryScreen({
           {onSafeMode !== undefined && (
             <Button variant="plain" label={t('errors.safeMode.open')} onPress={onSafeMode} />
           )}
-          {onSafeMode === undefined && mayNeverPass(reason) && <SafeModePlace />}
+          {/* Holds the place of "Open safe mode" until a retry has failed: without it, that button
+              would come where "Try again" was, under a second tap meant for it. After a failure that
+              never offers safe mode, "Try again" moves up, and this place comes where it was. */}
+          {onSafeMode === undefined && mayNeverPass(reason) && (
+            <ButtonPlace variant="plain" label={t('errors.safeMode.open')} />
+          )}
         </>
       }
     />
-  );
-}
-
-// Holds the place of "Open safe mode" until a retry has failed: without it, that button would come
-// where "Try again" was, under a second tap meant for it. After a failure that never offers safe
-// mode, "Try again" moves up, and this place, which answers nothing, comes where it was.
-function SafeModePlace() {
-  const { t } = useTranslation();
-  return (
-    <View
-      style={styles.place}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <Button
-        variant="plain"
-        label={t('errors.safeMode.open')}
-        disabled
-        onPress={() => undefined}
-      />
-    </View>
   );
 }
 
@@ -90,9 +75,3 @@ function messageKey(reason: Reason, retried: boolean, erased: boolean) {
   if (erased && reason === 'migration-failed') return 'storage.retry.reasons.storage-unavailable';
   return `storage.retry.reasons.${reason}` as const;
 }
-
-const styles = StyleSheet.create({
-  place: {
-    opacity: 0,
-  },
-});
