@@ -145,9 +145,6 @@ type MockModalProps = {
 const { createStorageService } =
   jest.requireActual<typeof import('@/data/storage-service')>('@/data/storage-service');
 
-// The first test of the file loads every route.
-jest.setTimeout(30_000);
-
 const CERTAIN_MS = DOUBT_READS * DOUBT_STEP_MS;
 const HELD = { authorization: 'approved', policy: 'current' } as const;
 const ASKED = 'flust asked for access to Screen Time and is waiting for the answer.';

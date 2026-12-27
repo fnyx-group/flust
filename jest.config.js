@@ -40,6 +40,10 @@ module.exports = {
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
   },
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
+  // The longest test, which opens every screen from the settings, takes seven seconds on a busy
+  // machine, over the usual five. This leaves room for a busier one: a test cut short can make the
+  // next ones of its file fail too.
+  testTimeout: 120_000,
   // The native adapters only forward to Expo modules, which cannot run outside a device.
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
