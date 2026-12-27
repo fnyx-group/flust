@@ -98,10 +98,17 @@ describe('currentRankText', () => {
     });
   });
 
+  it('leaves out a total of zero, when a kept rank has no whole day left', () => {
+    const late = journeyOf(start, [start + 20 * MS_PER_HOUR]);
+    const text = currentRankText(french, rankStanding(late, ['novice'], start + 25 * MS_PER_HOUR));
+    expect(text).toMatchObject({ total: null, left: 'Encore 3 jours avant Ruisseau.' });
+    expect(text.spokenLabel).not.toMatch(/\b0\b/);
+  });
+
   it('uses the singular for one day left', () => {
     const standing = rankStanding(journey, [], start + 44 * MS_PER_DAY);
     expect(currentRankText(french, standing).left).toBe('Encore 1 jour avant Rivage.');
-    expect(currentRankText(english, standing).left).toBe('1 day left before Shore.');
+    expect(currentRankText(english, standing).left).toBe('1 day to go until Shore.');
   });
 
   it('counts toward the next yearly seal after the last rank', () => {
@@ -112,9 +119,9 @@ describe('currentRankText', () => {
       circle: 'Circle of Infinity',
       total: '35 clean days since Ocean',
       target: '365 days',
-      left: '330 days left before year II.',
+      left: '330 days to go until year II.',
       spokenLabel:
-        'Ocean, circle 5, Infinity, 35 of 365 clean days since Ocean, 330 days left before year 2.',
+        'Ocean, circle 5, Infinity, 35 of 365 clean days since Ocean, 330 days to go until year 2.',
     });
   });
 
@@ -223,13 +230,9 @@ describe('unlockText', () => {
     });
   });
 
-  it('moves forward within a circle on its later ranks', () => {
-    expect(unlockText(french, rankData(unlock('black-mage'), 30)).line).toBe(
-      '30 jours propres. Tu avances dans le cercle du Passage.',
-    );
-    expect(unlockText(english, rankData(unlock('black-mage'), 30)).line).toBe(
-      '30 clean days. You move forward in the circle of Passage.',
-    );
+  it('says only the days on the later ranks of a circle', () => {
+    expect(unlockText(french, rankData(unlock('black-mage'), 30)).line).toBe('30 jours propres.');
+    expect(unlockText(english, rankData(unlock('black-mage'), 30)).line).toBe('30 clean days.');
   });
 
   it('uses the singular on the first clean day', () => {
@@ -272,10 +275,10 @@ describe('spokenWeek', () => {
     expect(spokenWeek(french, week)).toBe('5 jours propres sur les 7 derniers');
   });
 
-  it('follows French plurals, where 0 and 1 are singular', () => {
+  it('never says zero, and uses the singular for one', () => {
     const none = Array.from({ length: 7 }, (_, index) => day('lapse', index));
-    expect(spokenWeek(french, none)).toBe('0 jour propre sur les 7 derniers');
-    expect(spokenWeek(english, none)).toBe('0 clean days in the last 7');
+    expect(spokenWeek(french, none)).toBe('Les 7 derniers jours');
+    expect(spokenWeek(english, none)).toBe('The last 7 days');
     expect(spokenWeek(english, [day('clean', 0)])).toBe('1 clean day in the last 7');
   });
 });
@@ -295,20 +298,20 @@ describe('weekdayInitial', () => {
 describe('unlockText for a yearly seal', () => {
   const freeSoul = unlock('free-soul').highest;
 
-  it('has a label, the name with its year, and one more year', () => {
+  it('has a label, the name with its year, and the days', () => {
     expect(
       unlockText(french, { kind: 'seal', rank: freeSoul, seal: 2, totalCleanDays: 730 }),
     ).toEqual({
       label: 'Nouveau sceau',
       name: 'Océan, <i>an II</i>',
       circle: "Cercle de l'Infini",
-      line: '730 jours propres. Une année de plus.',
+      line: '730 jours propres.',
       others: null,
       announcement: 'Nouveau sceau, Océan, an 2',
     });
     expect(
       unlockText(english, { kind: 'seal', rank: freeSoul, seal: 3, totalCleanDays: 1095 }).line,
-    ).toBe('1095 clean days. One more year.');
+    ).toBe('1095 clean days.');
   });
 
   it('names the seal on the rank screen when both are reached together', () => {

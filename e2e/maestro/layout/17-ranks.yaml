@@ -1,7 +1,7 @@
 appId: org.fnyxgroup.flust
 ---
 - scrollUntilVisible:
-    element: Mes 12 rangs
+    element: Tes 12 rangs
     direction: UP
-- tapOn: Mes 12 rangs
+- tapOn: Tes 12 rangs
 - assertVisible: Tes rangs

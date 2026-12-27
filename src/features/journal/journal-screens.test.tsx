@@ -234,13 +234,10 @@ describe('the note screen', () => {
     expect(below.props.focusable).toBe(false);
   });
 
-  it('keeps the delete row and the encrypted line of a saved note while writing', async () => {
+  it('keeps the delete row of a saved note while writing', async () => {
     await open(walk);
     await press(row);
-    const shown = () => screen.queryAllByText('Encrypted on your phone').length;
-    const before = shown();
     await fireEvent(screen.getByLabelText('Note text'), 'focus', { nativeEvent: {} });
-    expect(shown()).toBe(before);
     expect(screen.getByRole('button', { name: 'Delete note' })).toBeEnabled();
   });
 
@@ -293,8 +290,7 @@ it('has the loop over the text of an empty journal, still', async () => {
   await open();
   const drawn = () => (JSON.stringify(screen.toJSON()).match(/"bbWidth":"?178/g) ?? []).length;
   expect(drawn()).toBe(0);
-  const room = screen.getByText('A few words are enough to keep a trace of your day.').parent
-    ?.children[0];
+  const room = screen.getByText("Write whatever you like. It's just for you.").parent?.children[0];
   if (room === undefined || typeof room === 'string') throw new Error('No room for the loop.');
   await fireEvent(room, 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 400 } },

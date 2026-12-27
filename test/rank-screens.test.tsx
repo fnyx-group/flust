@@ -119,7 +119,7 @@ afterEach(() => {
 });
 
 const after = (days: number) => journeyOf(NOW - days * MS_PER_DAY);
-const COLLECTION = `My ${RANKS.length} ranks`;
+const COLLECTION = `Your ${RANKS.length} ranks`;
 const NEW_RANK = '/rank-unlocked?days=60&ranks=white-mage' as const;
 const hidden = { includeHiddenElements: true };
 
@@ -238,7 +238,7 @@ describe('a new rank', () => {
 
   it('keeps its buttons in place with large text on a small screen', async () => {
     await open(NEW_RANK, { width: 320, fontScale: 2 });
-    for (const name of ['Close', 'Continue', 'See my ranks']) expect(scrolls(name)).toBe(false);
+    for (const name of ['Close', 'Continue', 'See your ranks']) expect(scrolls(name)).toBe(false);
   });
 
   it('has buttons that show and work from the first frame', async () => {
@@ -249,7 +249,7 @@ describe('a new rank', () => {
     await act(async () => router.push(NEW_RANK));
     await pass();
     expect(start).toHaveBeenCalled();
-    for (const name of ['Close', 'Continue', 'See my ranks']) {
+    for (const name of ['Close', 'Continue', 'See your ranks']) {
       let host: ReturnType<typeof button> | null = button(name);
       while (host !== null) {
         expect(styleOf(host).opacity ?? 1).toBe(1);
@@ -262,7 +262,7 @@ describe('a new rank', () => {
 
   it('leads to the collection', async () => {
     await open(NEW_RANK);
-    await press('See my ranks');
+    await press('See your ranks');
     expect(screen).toHavePathname('/ranks');
   });
 });

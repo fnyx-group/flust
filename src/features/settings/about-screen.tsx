@@ -122,7 +122,6 @@ function About() {
         <View style={styles.section}>
           <SectionLabel color={colors.accentText}>{t('about.doesNotTitle')}</SectionLabel>
           <View style={styles.lines}>
-            <Text style={styles.body}>{t('about.privacy')}</Text>
             <Text style={styles.body}>{t('about.doesNot')}</Text>
             {/* Only the Android filter uses the network (docs/decisions/0033-android-filter-network-access.md). */}
             {Platform.OS === 'android' && (

@@ -223,7 +223,7 @@ const become = (state: string) =>
 const comeBack = () => become('active');
 const theSwitch = () => screen.getByRole('switch', { name: 'Filter' });
 const filterRow = () => screen.getByRole('button', { name: /^Filter, / });
-const chip = () => screen.queryByRole('button', { name: /^Filter (inactive|to check)$/ });
+const chip = () => screen.queryByRole('button', { name: /^(Filter inactive|Check the filter)$/ });
 
 async function press(name: string) {
   const found = screen.getAllByText(name);
@@ -306,10 +306,10 @@ describe('after a relaunch', () => {
     const phone = await newPhone(HELD);
     await relaunch(phone, 'never', '/');
     await pass(CERTAIN_MS);
-    expect(chip()).toHaveTextContent('Filter to check');
+    expect(chip()).toHaveTextContent('Check the filter');
     await relaunch(phone, 'never', '/settings');
     await pass(CERTAIN_MS);
-    expect(filterRow()).toHaveTextContent('FilterTo check');
+    expect(filterRow()).toHaveTextContent('FilterNeeds checking');
 
     await relaunch(phone, 'never', '/filter');
     await pass(CERTAIN_MS);
@@ -449,7 +449,7 @@ describe('a request that fails while another screen covers the filter', () => {
     await pass(MS_PER_MINUTE);
     expect(said()).toEqual([expect.stringMatching(OFFLINE)]);
 
-    await press('List licenses');
+    await press('Licenses for the lists');
     await backTo('/filter');
     expect(alerts()).toHaveLength(0);
     expect(said()).toHaveLength(1);
@@ -533,7 +533,7 @@ describe('the access removed in the Settings', () => {
     phone.removeAccess({ seen: 'at-once' });
     await comeBack();
     await pass(CERTAIN_MS);
-    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
     expect(screen.getByText('flust no longer has access to Screen Time.')).toBeOnTheScreen();
 
     await relaunch(phone, 0, '/');
@@ -610,7 +610,7 @@ describe('the access removed in the Settings', () => {
 
     await relaunch(phone, 0, '/filter');
     await pass(CERTAIN_MS);
-    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
   });
 
   it('shows at the next launch when the status does not follow until then', async () => {
@@ -624,7 +624,7 @@ describe('the access removed in the Settings', () => {
 
     await relaunch(phone, 0, '/filter');
     await pass(CERTAIN_MS);
-    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
   });
 });
 

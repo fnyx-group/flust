@@ -31,7 +31,6 @@ import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon, CheckIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
-import { PrivateLine } from '@/ui/private-line';
 import { ScreenTitle } from '@/ui/screen-title';
 import { SectionLabel } from '@/ui/section-label';
 import { SegmentedControl } from '@/ui/segmented-control';
@@ -157,7 +156,6 @@ export function CheckInScreen() {
           />
         </View>
         <NoteField value={draft.note} onChangeText={(note) => change({ note })} />
-        <PrivateLine text={t('checkIn.private')} />
       </KeyboardScreen>
     </ClockContext>
   );

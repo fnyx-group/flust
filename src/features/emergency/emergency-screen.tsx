@@ -19,7 +19,6 @@ import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit'
 import { handOffVisit } from '@/features/emergency/visit-handoff';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
-import { plainText } from '@/ui/accent';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { CheckIcon, CloseIcon } from '@/ui/icons';
@@ -137,7 +136,7 @@ function Emergency() {
           </View>
           <View style={styles.intro}>
             <Text accessibilityRole="header" style={styles.title}>
-              {plainText(t('emergency.title'))}
+              {t('emergency.title')}
             </Text>
             <WaveOver />
           </View>
@@ -146,10 +145,7 @@ function Emergency() {
           {!pinsQuickActions && <WriteAction onWrite={write} />}
           {plans.length > 0 && <PlansCard plans={plans} />}
           {reasons.length > 0 && <ReasonsList reasons={reasons} />}
-          <View style={styles.notes}>
-            <Text style={styles.note}>{t('emergency.subtitle')}</Text>
-            <Text style={styles.note}>{t('emergency.breathing.rhythm')}</Text>
-          </View>
+          <Text style={styles.note}>{t('emergency.subtitle')}</Text>
         </ScrollView>
         <View style={styles.pinned}>
           {pinsQuickActions && <QuickActions onWrite={write} onTalk={talk} />}
@@ -213,9 +209,6 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.row,
     textAlign: 'center',
     color: colors.text,
-  },
-  notes: {
-    gap: spacing.xs,
   },
   note: {
     ...typography.paragraphSmall,

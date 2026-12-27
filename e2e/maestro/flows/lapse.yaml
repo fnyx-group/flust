@@ -2,12 +2,12 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: I had a lapse
-- assertVisible: A lapse, not a reset.
+- assertVisible: It happens. We keep going.
 - scrollUntilVisible:
-    element: Save and start again
-- tapOn: Save and start again
+    element: Save
+- tapOn: Save
 # The undo line stays on screen with the buttons, so it is gone rather than out of view.
-- assertVisible: Lapse noted\.
-- tapOn: Undo the lapse you noted
+- assertVisible: Lapse logged.
+- tapOn: Undo the lapse you logged
 - assertVisible: I had a lapse
-- assertNotVisible: Lapse noted\.
+- assertNotVisible: Lapse logged.

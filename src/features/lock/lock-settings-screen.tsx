@@ -21,10 +21,11 @@ import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
-type Notice = 'not-confirmed' | 'save-failed' | null;
+type Notice = 'stays-off' | 'stays-on' | 'save-failed' | null;
 
 const NOTICES = {
-  'not-confirmed': 'lock.settings.notConfirmed',
+  'stays-off': 'lock.settings.staysOff',
+  'stays-on': 'lock.settings.staysOn',
   'save-failed': 'lock.settings.saveFailed',
 } as const;
 
@@ -75,7 +76,7 @@ export function LockSettingsScreen() {
       authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
     );
     if (outcome === 'success') await save({ ...settings, enabled });
-    else show('not-confirmed');
+    else show(enabled ? 'stays-off' : 'stays-on');
     setBusy(false);
   }
 

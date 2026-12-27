@@ -26,3 +26,7 @@ Android shows the launcher icon and label of the activity or alias the launcher 
 - Android 7.1 and earlier have no adaptive icons: the notebook is then a layered drawable of its background and foreground.
 - The development build gets the aliases too, named after its own package, so the mode can be tried there.
 - No permission and no dependency are added.
+
+## Update, 2026-12-27: shorter texts
+
+Neither this screen nor the reminders screen says any more that the previews on the lock screen are hidden from the phone's settings. The return reminder now says "Comment tu vas en ce moment ?".

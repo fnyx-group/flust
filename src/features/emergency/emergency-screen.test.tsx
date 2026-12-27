@@ -147,9 +147,9 @@ it('hands the visit to the lapse screen, still open', async () => {
   expect(finish.mock.calls.map(([, , ended]) => ended)).toEqual(['lapse']);
 });
 
-it('asks whether the wave has passed once the 20 minutes are over, and says it', async () => {
+it('asks whether it has passed once the 20 minutes are over, and says it', async () => {
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-  const question = 'Has the wave passed?';
+  const question = 'Has it passed?';
   await open(360, 780);
   await pass(1_000);
   // The clock of the phone jumps, rather than 1,200 ticks one by one.
@@ -171,18 +171,27 @@ it('says in the help button itself that it is for dark thoughts', async () => {
   expect(button.getByText('Talk to someone')).toBeOnTheScreen();
 });
 
-it('keeps the title, the plan, the reasons and the rhythm', async () => {
+it('keeps the title, the plan and the reasons', async () => {
   await open(360, 780);
-  expect(screen.getByRole('header', { name: 'Let the wave pass.' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Breathe. This will pass.' })).toBeOnTheScreen();
   expect(screen.getByRole('timer', { name: '20 minutes left' })).toBeOnTheScreen();
   for (const text of [
     'If stress builds up, then Call Camille',
     'My family',
-    'An urge often fades within 15 to 30 minutes.',
-    'Breathe in 4 s, hold 4 s, breathe out 6 s',
+    'It often eases within 15 to 30 minutes.',
   ]) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }
+});
+
+it('says the rhythm to screen readers once, and shows it only in the flower', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+  announce.mockClear();
+  const rhythm = 'Breathe in 4 s, hold 4 s, breathe out 6 s';
+  await open(360, 780);
+  await pass(1_000);
+  expect(announce.mock.calls.filter(([text]) => text === rhythm)).toHaveLength(1);
+  expect(screen.queryByText(rhythm)).toBeNull();
 });
 
 it.each([

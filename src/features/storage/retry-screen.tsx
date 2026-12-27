@@ -71,7 +71,9 @@ function messageKey(reason: Reason, retried: boolean, erased: boolean) {
   if (mayNeverPass(reason) && (retried || (erased && reason === 'key-unavailable'))) {
     return `storage.retry.restart.${reason}` as const;
   }
-  // The database that could not be set up was a new one: there is no data to call intact.
-  if (erased && reason === 'migration-failed') return 'storage.retry.reasons.storage-unavailable';
+  // The storage that does not open is a new one: there is no data in it to open, or to call intact.
+  if (erased && (reason === 'migration-failed' || reason === 'storage-unavailable')) {
+    return 'storage.retry.reasons.new-storage-unavailable';
+  }
   return `storage.retry.reasons.${reason}` as const;
 }

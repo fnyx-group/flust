@@ -5,6 +5,6 @@ appId: org.fnyxgroup.flust
 - tapOn:
     text: Filtre
     below: Le filtre est désactivé.
-- assertVisible: Avant d'activer le filtre
+- assertVisible: Avant d'activer le filtre.
 - assertVisible: Plus tard
 - assertVisible: Accepter et activer

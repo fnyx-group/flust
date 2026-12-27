@@ -49,8 +49,8 @@ export type CurrentRankText = {
   readonly name: string;
   readonly sealed: boolean;
   // Over the bar, its two ends: the days done on the left, what they go toward on the right. They are
-  // the total and the next threshold, or from Ocean on, the days of the current year.
-  readonly total: string;
+  // the total and the next threshold, or from Ocean on, the days of the current year. Null for none.
+  readonly total: string | null;
   readonly target: string;
   // Under the bar.
   readonly left: string;
@@ -106,10 +106,10 @@ function rankProgressText(
   const target = next.threshold;
   const left = t('ranks.screen.left', { count: target - count, name: rankName(t, next) });
   return {
-    total: t('ranks.screen.totalDays', { count }),
+    total: count === 0 ? null : t('ranks.screen.totalDays', { count }),
     target: t('units.day', { count: target }),
     left,
-    spoken: [t('ranks.screen.progressSpoken', { count, target }), left],
+    spoken: count === 0 ? [left] : [t('ranks.screen.progressSpoken', { count, target }), left],
   };
 }
 
@@ -121,11 +121,12 @@ function yearProgress(t: TFunction, seal: SealStanding, ocean: string): Progress
     seal.year < FIRST_SEAL_YEAR ? ocean : t('ranks.screen.sinceYear', { year: year(seal.year) });
   const leftOf = (year: (value: number) => string) =>
     t('ranks.screen.leftSeal', { count: seal.daysLeft, year: year(seal.nextYear) });
+  const spokenYear = t('ranks.screen.yearSpoken', { count, target, since: since(String) });
   return {
-    total: t('ranks.screen.yearDays', { count, since: since(romanNumeral) }),
+    total: count === 0 ? null : t('ranks.screen.yearDays', { count, since: since(romanNumeral) }),
     target: t('units.day', { count: target }),
     left: leftOf(romanNumeral),
-    spoken: [t('ranks.screen.yearSpoken', { count, target, since: since(String) }), leftOf(String)],
+    spoken: count === 0 ? [leftOf(String)] : [spokenYear, leftOf(String)],
   };
 }
 
@@ -212,7 +213,7 @@ export type UnlockText = {
   readonly announcement: string;
 };
 
-// A new rank names its circle; a yearly seal only says that one more year has passed.
+// The first rank of a circle says that the circle opens. The rest is in the name and the marker.
 export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
   const days = t('ranks.unlocked.days', { count: data.totalCleanDays });
   if (data.kind === 'seal') {
@@ -221,22 +222,19 @@ export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
       label: t('ranks.seal.label'),
       name: title.accented,
       circle: circleName(t, data.rank.circle),
-      line: t('ranks.seal.line', { days }),
+      line: days,
       others: null,
       announcement: t('ranks.seal.spoken', { name: title.spoken }),
     };
   }
   const { highest, others } = data.unlock;
   const title = rankTitle(t, highest, data.seal);
-  const circleLine =
-    highest.tier === 1
-      ? t(`ranks.unlocked.opens.${highest.circle}`)
-      : t(`ranks.unlocked.advances.${highest.circle}`);
+  const opens = highest.tier === 1 ? t(`ranks.unlocked.opens.${highest.circle}`) : null;
   return {
     label: t('ranks.unlocked.label'),
     name: title.accented,
     circle: circleName(t, highest.circle),
-    line: t('ranks.unlocked.line', { days, circle: circleLine }),
+    line: opens === null ? days : t('ranks.unlocked.line', { days, circle: opens }),
     others:
       others.length === 0
         ? null
@@ -251,9 +249,10 @@ export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
   };
 }
 
-// "6 clean days in the last 7".
+// "6 clean days in the last 7", or what the strip is when it has none yet.
 export function spokenWeek(t: TFunction, week: readonly WeekDay[]): string {
-  return t('ranks.week.summary', { count: cleanDayCount(week) });
+  const count = cleanDayCount(week);
+  return count === 0 ? t('ranks.week.none') : t('ranks.week.summary', { count });
 }
 
 // Local day numbers count days from 1970-01-01, so formatting the day's start in UTC gives its

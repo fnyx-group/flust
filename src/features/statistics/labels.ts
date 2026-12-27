@@ -6,7 +6,7 @@ import { streakDisplay, type StreakDisplay } from '@/domain/streak';
 import type { Timestamp } from '@/domain/time';
 import { counterParts } from '@/features/home/labels';
 import { formatClockTime } from '@/features/shared/clock-time';
-import { spokenStreak } from '@/features/shared/streak-labels';
+import { isFirstMinute, shortHoursMinutes, spokenStreak } from '@/features/shared/streak-labels';
 
 type LocalDate = { readonly year: number; readonly month: number; readonly day: number };
 
@@ -23,13 +23,14 @@ function formatDate(language: string, { year, month, day }: LocalDate, withYear:
   return language.startsWith('fr') && day === 1 ? text.replace(/^1(?=\s)/, '1er') : text;
 }
 
-// "23 jours propres en novembre 2026".
+// "23 jours propres en novembre 2026", or nothing for a month without one.
 export function monthCountText(
   t: TFunction,
   language: string,
   cleanDays: number,
   { year, month }: { year: number; month: number },
-): string {
+): string | null {
+  if (cleanDays === 0) return null;
   const name = new Intl.DateTimeFormat(language, {
     month: 'long',
     year: 'numeric',
@@ -103,10 +104,9 @@ export function streakRowText(
 
   const display = streakDisplay(streak.ms);
   const length = spokenStreak(t, display);
-  const value =
-    display.unit === 'days'
-      ? String(display.days)
-      : t('statistics.streaks.hoursValue', { hours: display.hours, minutes: pad(display.minutes) });
+  let value = length;
+  if (display.unit === 'days') value = String(display.days);
+  else if (!isFirstMinute(display)) value = shortHoursMinutes(t, display);
   const unit =
     display.unit === 'days' ? t('statistics.streaks.days', { count: display.days }) : null;
   return {
@@ -115,10 +115,6 @@ export function streakRowText(
     unit,
     spokenLabel: t('statistics.streaks.spoken', { dates, length }),
   };
-}
-
-function pad(minutes: number): string {
-  return String(minutes).padStart(2, '0');
 }
 
 // "Le stress, 3 fois".
@@ -131,7 +127,7 @@ export function slotText(t: TFunction, language: string, slot: number, hour12: b
   return t('statistics.hours.range', slotBounds(t, language, slot, hour12));
 }
 
-// "Tes envies et tes écarts arrivent surtout entre 20 h et minuit."
+// "C'est souvent plus dur entre 20 h et minuit."
 export function leadingSlotText(
   t: TFunction,
   language: string,

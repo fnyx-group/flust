@@ -19,32 +19,45 @@
       "hourUnit_other": "hours",
       "minutesRest_one": "and {{count}} min",
       "minutesRest_other": "and {{count}} min",
-      "noBreak": "without a break"
+      "noBreak": "without a break",
+      "minuteUnit_one": "minute",
+      "minuteUnit_other": "minutes",
+      "starting": {
+        "number": "Just",
+        "unit": "starting",
+        "under": "first minute"
+      },
+      "clockBehind": "The phone's time seems wrong. Check it.",
+      "lessThanMinute": {
+        "number": "Under",
+        "unit": "a minute"
+      }
     },
     "rank": {
       "first": "First rank",
       "firstIn": "{{name}} in {{time}}",
-      "shortTime": "{{hours}} h {{minutes}}",
       "progress_one": "{{count}} of {{threshold}} clean days, then {{name}}",
       "progress_other": "{{count}} of {{threshold}} clean days, then {{name}}",
       "spoken": "{{name}}, {{detail}}",
-      "hint": "Opens your journey"
+      "hint": "Opens your journey",
+      "next_one": "{{name}} at {{count}} clean day",
+      "next_other": "{{name}} at {{count}} clean days"
     },
     "lapse": {
       "link": "I had a lapse",
-      "noted": "Lapse noted.",
+      "noted": "Lapse logged.",
       "undo": "Undo",
-      "undoSpoken": "Undo the lapse you noted",
-      "undoFailed": "The lapse could not be undone.",
-      "support": "Thank you for noting it. Take care of yourself."
+      "undoSpoken": "Undo the lapse you logged",
+      "undoFailed": "Couldn't undo it. Try again.",
+      "support": "Thanks for logging it. Take care of yourself."
     },
     "checkIn": {
-      "todo": "Today's check-in",
-      "done": "Check-in done",
-      "hint": "Opens the check-in"
+      "todo": "How are you today?",
+      "done": "Checked in for today",
+      "hint": "Opens today's check-in"
     },
     "lowMood": {
-      "text": "These last few days seem hard. Talking to someone close or to a professional can help.",
+      "text": "Things seem hard right now. Want to talk to someone?",
       "emergency": "If you are in danger, call emergency services.",
       "dismiss": "Hide for today",
       "help": "Help numbers"
@@ -52,15 +65,15 @@
     "firstDay": "First day",
     "filterOn": "Filter active",
     "filterInactive": "Filter inactive",
-    "filterUnconfirmed": "Filter to check",
+    "filterUnconfirmed": "Check the filter",
     "filterHint": "Opens the filter"
   },
   "emergency": {
     "close": "Close",
-    "title": "Let <i>the wave</i> pass.",
-    "subtitle": "An urge often fades within 15 to 30 minutes.",
+    "title": "Breathe. This will pass.",
+    "subtitle": "It often eases within 15 to 30 minutes.",
     "countdownSpoken": "{{time}} left",
-    "waveOver": "Has the wave passed?",
+    "waveOver": "Has it passed?",
     "breathing": {
       "inhale": "Breathe in",
       "hold": "Hold",
@@ -83,15 +96,13 @@
   },
   "lapse": {
     "back": "Back",
-    "skip": "Skip",
-    "title": "A lapse, <i>not a reset.</i>",
-    "total_one": "clean day, kept",
-    "total_other": "clean days, kept",
+    "skip": "Skip the questions",
+    "title": "It happens. <i>We keep going.</i>",
+    "total_one": "clean day, still yours",
+    "total_other": "clean days, still yours",
     "streakDays_one": "day on this streak",
     "streakDays_other": "days on this streak",
-    "streakHours": "on this streak",
-    "streakHoursValue": "{{hours}} h {{minutes}}",
-    "rank": "Your rank stays {{name}}.",
+    "rank": "You're still at {{name}}.",
     "whatHappened": "What happened",
     "where": "Where",
     "whereHint": "Opens the list of places",
@@ -101,17 +112,18 @@
     "now": "Now",
     "earlier": "Earlier",
     "selected": "On {{date}}",
-    "context": "Context",
+    "context": "What played a part",
     "nextTime": "Next time",
-    "save": "Save and start again",
+    "save": "Save",
     "errors": {
       "lapse-in-future": "This time is in the future. Check the phone's time.",
       "lapse-before-last": "This time is before your last lapse.",
-      "lapse-before-start": "This time is before your start.",
+      "lapse-before-start": "This time is before your starting point.",
       "invalid-timestamp": "Choose another moment.",
       "clock-behind": "The phone's time seems wrong. Check it.",
-      "save-failed": "The lapse could not be saved. Try again."
-    }
+      "save-failed": "That wasn't saved. Try again."
+    },
+    "streakShort": "{{time}} on this streak"
   },
   "checkIn": {
     "back": "Back",
@@ -121,38 +133,36 @@
     "moodHigh": "Very good",
     "moodValue": "{{value}} out of 5",
     "moodValueWithLabel": "{{value}} out of 5, {{label}}",
-    "urge": "Urge today",
+    "urge": "Any urge today?",
     "urgeLevels": {
       "none": "None",
       "light": "Light",
       "strong": "Strong",
       "intense": "Intense"
     },
-    "context": "Context",
+    "context": "What weighed on you today",
     "note": "Note",
     "noteSpoken": "Note, optional",
-    "notePlaceholder": "A sentence, if you like",
+    "notePlaceholder": "Anything you want to add?",
     "save": "Save",
-    "private": "Encrypted on your phone.",
     "errors": {
       "note-too-long": "Note too long. Shorten it.",
-      "save-failed": "The check-in could not be saved. Try again."
+      "save-failed": "That wasn't saved. Try again."
     }
   },
   "journal": {
     "title": "Journal",
     "newNote": "New note",
-    "private": "Encrypted on your phone",
     "groups": {
       "thisWeek": "This week",
       "lastWeek": "Last week"
     },
     "empty": {
       "title": "Nothing written <i>yet.</i>",
-      "text": "A few words are enough to keep a trace of your day.",
+      "text": "Write whatever you like. It's just for you.",
       "action": "Write a note"
     },
-    "loadFailed": "The journal could not be read.",
+    "loadFailed": "Couldn't open your journal.",
     "retry": "Try again",
     "note": {
       "close": "Close",
@@ -165,12 +175,10 @@
       "prompts": "To get started",
       "promptLabels": {
         "helped": "What helped you today?",
-        "proud": "Something you're proud of today?",
         "tomorrow": "Tomorrow, I..."
       },
       "promptStarters": {
         "helped": "What helped was ",
-        "proud": "Today I'm proud of ",
         "tomorrow": "Tomorrow, I "
       },
       "delete": "Delete note",
@@ -191,18 +199,18 @@
         "empty": "Write a few words before saving.",
         "title-too-long": "Title too long.",
         "body-too-long": "Note too long.",
-        "save-failed": "The note could not be saved. Try again.",
-        "delete-failed": "The note could not be deleted. Try again.",
+        "save-failed": "Your note wasn't saved. Try again.",
+        "delete-failed": "Couldn't delete it. Try again.",
         "prompt-too-long": "No room left for this line.",
         "note-missing": "This note no longer exists. Save your text as a new note."
       },
       "saveAsNew": "Save as a new note",
       "unavailable": {
         "missing": "This note no longer exists.",
-        "failed": "The note could not be read."
+        "failed": "Couldn't open this note."
       }
     },
-    "refreshFailed": "The journal could not be refreshed."
+    "refreshFailed": "The journal may be out of date."
   },
   "settings": {
     "reasonsAndPlans": "Reasons and plans",
@@ -222,25 +230,25 @@
     "erase": "Erase everything",
     "eraseHint": "Explains what will be erased before asking to confirm",
     "footer": "flust {{version}}",
-    "languageSaveFailed": "The language could not be saved.",
-    "themeSaveFailed": "The theme could not be saved.",
+    "languageSaveFailed": "That wasn't saved. Try again.",
+    "themeSaveFailed": "That wasn't saved. Try again.",
     "reminders": "Reminders",
     "lock": "App lock",
-    "help": "Need help",
+    "help": "Need help?",
     "filter": "Filter",
     "backup": "Backup",
     "restore": "Restore a backup",
-    "export": "Export my data",
+    "export": "Export your data",
     "discreet": "Discreet mode",
     "privacy": "Privacy",
     "resources": "Resources",
     "back": "Back",
     "data": {
-      "row": "My data",
-      "title": "My <i>data.</i>",
+      "row": "Your data",
+      "title": "Your <i>data.</i>",
       "backup": "Make an encrypted file to restore in flust.",
       "restore": "Pick up a journey you backed up.",
-      "export": "Read my data outside flust.",
+      "export": "Read your data outside flust.",
       "newPhone": "To change phones, use a backup and keep its passphrase."
     },
     "languageScreen": {
@@ -343,19 +351,18 @@
     "back": "Back",
     "version": "Version {{version}}",
     "license": "flust is open source, under the MPL-2.0 license.",
-    "privacy": "No account, no ads, no tracking.",
     "website": "Website",
     "source": "Source code",
     "errorReport": "Error report",
     "linkHint": "Opens outside flust, {{address}}",
     "byline": "By fnyx-group",
     "licenses": "Licenses",
-    "intro": "flust is a free app to help people quit porn, including porn made with AI.",
-    "doesNotTitle": "What it does not do",
-    "doesNot": "flust has no account. Everything stays on your phone, encrypted. There are no ads, no analytics and no third-party code that sends data.",
-    "filterNetwork": "The filter uses the Internet only to pass on the phone's web address lookups (DNS), never your data.",
+    "intro": "flust helps you quit porn. It's free.",
+    "doesNotTitle": "Your data",
+    "doesNot": "No account, no ads, no tracking. Your data stays on your phone, encrypted.",
+    "filterNetwork": "When the filter is on, the names of allowed sites leave your phone, encrypted.",
     "associationTitle": "fnyx-group",
-    "association": "fnyx-group is a non-profit association under the French law of 1901. It designs and maintains free software that protects the privacy, digital security and wellbeing of the people who use it. Its members are volunteers and nobody is paid. Nothing is for sale, not the apps and not your data.",
+    "association": "A French non-profit (association loi 1901). Its volunteers make free and open source software.",
     "associationLink": "The association",
     "support": "Support"
   },
@@ -393,22 +400,22 @@
     "cancel": "Cancel"
   },
   "profile": {
-    "title": "Reasons <i>and plans</i>",
+    "title": "Reasons <i>and plans.</i>",
     "back": "Back",
     "save": "Save",
-    "reasons": "Why I'm quitting",
+    "reasons": "Why you're quitting",
     "addReason": "Add a reason",
     "editReasonHint": "Edit or remove this reason",
-    "riskMoments": "My risk moments",
-    "plans": "My plans",
+    "riskMoments": "When it's hardest for you",
+    "plans": "Your plans",
     "addPlan": "Add a plan",
     "editPlanHint": "Edit or delete this plan",
     "subtitle": "We'll show them to you when an urge comes.",
     "reasonLimit": "{{count}} reasons at most. Remove one first.",
     "planLimit": "{{count}} plans at most. Delete one first.",
-    "loadFailed": "Your reasons and plans could not be read.",
+    "loadFailed": "Couldn't open your reasons and plans.",
     "retry": "Try again",
-    "saveFailed": "The change could not be saved.",
+    "saveFailed": "That wasn't saved. Try again.",
     "leave": {
       "title": "Leave without saving?",
       "message": "Your changes will be lost.",
@@ -416,11 +423,11 @@
       "discard": "Don't save"
     },
     "reason": {
-      "titleNew": "New <i>reason</i>",
-      "titleEdit": "Your <i>reason</i>",
+      "titleNew": "New <i>reason.</i>",
+      "titleEdit": "Your <i>reason.</i>",
       "choices": "Reasons",
-      "custom": "Write my own",
-      "customHint": "Writing here chooses this reason.",
+      "custom": "Write another reason",
+      "customHint": "What you write here will be chosen.",
       "remove": "Remove this reason",
       "removeConfirm": {
         "title": "Remove this reason?",
@@ -430,13 +437,13 @@
       "errors": {
         "same-reason": "This reason is already in your list.",
         "not-found": "This reason no longer exists.",
-        "save-failed": "Saving failed. Try again.",
-        "remove-failed": "The reason could not be removed. Try again."
+        "save-failed": "That wasn't saved. Try again.",
+        "remove-failed": "Couldn't remove it. Try again."
       }
     },
     "plan": {
-      "titleNew": "New <i>plan</i>",
-      "titleEdit": "Your <i>plan</i>",
+      "titleNew": "New <i>plan.</i>",
+      "titleEdit": "Your <i>plan.</i>",
       "remove": "Delete this plan",
       "lastPlan": "Keep at least one plan.",
       "removeConfirm": {
@@ -447,8 +454,8 @@
       "errors": {
         "same-plan": "This plan is already in your list.",
         "not-found": "This plan no longer exists.",
-        "save-failed": "Saving failed. Try again.",
-        "remove-failed": "The plan could not be deleted. Try again."
+        "save-failed": "That wasn't saved. Try again.",
+        "remove-failed": "Couldn't delete it. Try again."
       }
     }
   },
@@ -460,7 +467,11 @@
     "minute_one": "{{count}} minute",
     "minute_other": "{{count}} minutes",
     "second_one": "{{count}} second",
-    "second_other": "{{count}} seconds"
+    "second_other": "{{count}} seconds",
+    "lessThanMinute": "less than a minute",
+    "shortTime": "{{hours}}h {{minutes}}m",
+    "shortMinutes": "{{minutes}} min",
+    "shortHours": "{{hours}}h"
   },
   "timePicker": {
     "previousMonth": "Previous month",
@@ -474,28 +485,29 @@
   },
   "storage": {
     "retry": {
-      "title": "flust can't open your data <i>right now</i>",
-      "erasedTitle": "Your data has been <i>erased</i>",
+      "title": "flust can't open your data <i>right now.</i>",
+      "erasedTitle": "Your data has been <i>erased.</i>",
       "action": "Try again",
       "reasons": {
-        "key-unavailable": "Secure storage is not ready yet. Unlock the phone, then try again.",
-        "storage-unavailable": "flust could not reach its storage. Try again.",
-        "cipher-unavailable": "This version of flust cannot encrypt your data. Install the latest version.",
+        "key-unavailable": "Your phone isn't ready yet. Unlock it, then try again.",
+        "storage-unavailable": "flust can't open your data. Try again.",
+        "cipher-unavailable": "This version of flust can't encrypt your data. Install the latest version.",
         "schema-too-new": "Your data comes from a newer version. Update flust.",
-        "migration-failed": "Updating your data didn't work. It is intact. Try again.",
-        "reset-failed": "Erasing didn't get to the end. Try again.",
-        "storage-failed": "flust could not read your data. It is intact. Try again."
+        "migration-failed": "Your data couldn't be updated. Nothing was lost. Try again.",
+        "reset-failed": "Erasing didn't finish. Try again.",
+        "storage-failed": "flust couldn't read your data. It is intact. Try again.",
+        "new-storage-unavailable": "flust can't set up its new storage. Try again."
       },
       "restart": {
-        "key-unavailable": "Secure storage is not available. Restart the phone, then try again.",
-        "storage-unavailable": "flust still could not reach its storage. Check that there is space left, restart the phone, then try again."
+        "key-unavailable": "Secure storage isn't available. Restart the phone, then try again.",
+        "storage-unavailable": "flust still couldn't reach its storage. Check that there is space left, restart the phone, then try again."
       }
     },
     "reset": {
       "title": {
-        "key-missing": "flust can't <i>read your data</i>",
-        "database-unreadable": "flust can't <i>read your data</i>",
-        "journey-corrupted": "The dates of your journey <i>don't add up</i>"
+        "key-missing": "flust can't <i>read your data.</i>",
+        "database-unreadable": "flust can't <i>read your data.</i>",
+        "journey-corrupted": "The dates of your journey <i>don't add up.</i>"
       },
       "reasons": {
         "key-missing": "The key that protects it is no longer on this phone. This happens after a restore or a transfer.",
@@ -507,12 +519,12 @@
         "database-unreadable": "If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.",
         "journey-corrupted": "Erasing deletes everything flust holds, your journal included."
       },
-      "newUnopened": "flust could not set up its new storage. Nothing has been saved in it.",
+      "newUnopened": "flust couldn't set up its new storage. Nothing has been saved in it.",
       "startOver": "Erase and start over",
       "retry": "Try again",
       "confirm": {
         "title": "Erase everything?",
-        "body": "Everything flust holds will be deleted from this phone. This cannot be undone.",
+        "body": "Everything flust holds will be deleted from this phone. This can't be undone.",
         "loss": {
           "key-missing": "Everything flust holds will be deleted. Without a backup, it is gone for good.",
           "database-unreadable": "Everything flust holds will be deleted. Without a backup, it is gone for good.",
@@ -544,20 +556,20 @@
     "reasons": {
       "title": "Why are you <i>quitting?</i>",
       "subtitle": "We'll remind you when it gets hard.",
-      "custom": "Write my own"
+      "custom": "Write another reason"
     },
     "riskMoments": {
       "title": "When is it <i>hardest?</i>"
     },
     "plan": {
-      "title": "Your <i>first plan</i>",
+      "title": "Your <i>first plan.</i>",
       "subtitle": "What will you do when an urge comes?",
       "if": "If",
       "then": "Then",
       "triggerHint": "Opens the list of moments",
       "triggerTitle": "If",
       "custom": "Something else",
-      "customHint": "Writing here chooses this action.",
+      "customHint": "What you write here will be chosen.",
       "ifSpoken": "If {{condition}}"
     },
     "start": {
@@ -571,17 +583,17 @@
       "errors": {
         "start-in-future": "This starting point is in the future.",
         "invalid-timestamp": "Pick another moment.",
-        "save-failed": "Your answers could not be saved. Try again."
+        "save-failed": "That wasn't saved. Try again."
       },
       "protection": {
         "label": "Protection",
         "checkInSubtitle": "A discreet reminder at {{time}}",
         "lockUnavailable": "Add a screen lock to the phone to turn this on.",
-        "lockNotConfirmed": "Not confirmed. The lock stays off."
+        "lockNotConfirmed": "The lock stays off."
       }
     },
     "filter": {
-      "title": "A filter for <i>the whole phone</i>",
+      "title": "A filter for <i>the whole phone.</i>",
       "subtitle": "Blocks adult sites and AI porn.",
       "label": "What the filter does",
       "on": "The filter is on.",
@@ -647,7 +659,8 @@
   "ranks": {
     "week": {
       "summary_one": "{{count}} clean day in the last 7",
-      "summary_other": "{{count}} clean days in the last 7"
+      "summary_other": "{{count}} clean days in the last 7",
+      "none": "The last 7 days"
     },
     "names": {
       "novice": "Source",
@@ -671,7 +684,7 @@
       "5": "Infinity"
     },
     "screen": {
-      "rule": "A lapse never brings your rank down.",
+      "rule": "A lapse doesn't take your rank away.",
       "circleSpoken": "circle {{number}}, {{name}}",
       "spoken": "{{name}}, {{circle}}, {{detail}}",
       "lockedName": "Locked rank",
@@ -685,10 +698,10 @@
       },
       "totalDays_one": "{{count}} clean day in total",
       "totalDays_other": "{{count}} clean days in total",
-      "left_one": "{{count}} day left before {{name}}.",
-      "left_other": "{{count}} days left before {{name}}.",
-      "leftSeal_one": "{{count}} day left before year {{year}}.",
-      "leftSeal_other": "{{count}} days left before year {{year}}.",
+      "left_one": "{{count}} day to go until {{name}}.",
+      "left_other": "{{count}} days to go until {{name}}.",
+      "leftSeal_one": "{{count}} day to go until year {{year}}.",
+      "leftSeal_other": "{{count}} days to go until year {{year}}.",
       "progressSpoken_one": "{{count}} of {{target}} clean days in total",
       "progressSpoken_other": "{{count}} of {{target}} clean days in total",
       "yearDays_one": "{{count}} clean day since {{since}}",
@@ -709,19 +722,12 @@
         "4": "The circle of the Horizon opens.",
         "5": "The circle of Infinity opens."
       },
-      "advances": {
-        "1": "You move forward in the circle of Beginnings.",
-        "2": "You move forward in the circle of Passage.",
-        "3": "You move forward in the circle of Movement.",
-        "4": "You move forward in the circle of the Horizon.",
-        "5": "You move forward in the circle of Infinity."
-      },
       "others_one": "Also unlocked, {{names}}",
       "others_other": "Also unlocked, {{names}}",
       "listSeparator": ", ",
       "spoken": "New rank, {{name}}, {{circle}}",
       "continue": "Continue",
-      "seeRanks": "See my ranks",
+      "seeRanks": "See your ranks",
       "close": "Close"
     },
     "circleNames": {
@@ -735,14 +741,12 @@
       "title": "{{name}}, <i>year {{year}}</i>",
       "year": "Year {{year}}",
       "label": "New seal",
-      "line": "{{days}} One more year.",
       "spoken": "New seal, {{name}}"
     },
     "collection": {
       "back": "Back",
-      "open": "My {{count}} ranks",
+      "open": "Your {{count}} ranks",
       "title": "Your ranks",
-      "kept": "A rank you reach stays yours, even when a new streak begins.",
       "unlocked": "{{count}} of {{total}}",
       "circleSpoken": "{{circle}}, {{unlocked}}",
       "nextRank_one": "Next rank, {{name}} at {{count}} clean day in total.",
@@ -762,7 +766,7 @@
       "count_other": "{{count}} clean days in {{month}}",
       "spoken": {
         "clean": "{{date}}, clean day",
-        "lapse": "{{date}}, lapse noted",
+        "lapse": "{{date}}, lapse logged",
         "today": "{{date}}, today"
       },
       "open": "Calendar of clean days"
@@ -772,34 +776,32 @@
       "since": "Since {{date}}",
       "on": "On {{date}}",
       "range": "From {{start}} to {{end}}",
-      "hoursValue": "{{hours}} h {{minutes}}",
       "days_one": "day",
       "days_other": "days",
       "spoken": "{{dates}}, {{length}}",
       "older": "Show older ones"
     },
     "contexts": {
-      "label": "Frequent contexts",
+      "label": "What often comes up",
       "places": "Places"
     },
     "hours": {
-      "label": "Risky hours",
+      "label": "Harder hours",
       "range": "{{start}} to {{end}}",
       "midnight": "midnight",
-      "leading": "Your urges and lapses mostly come between {{start}} and {{end}}.",
-      "source": "Lapses and visits to the emergency screen, in your phone's time."
+      "leading": "It's often harder between {{start}} and {{end}}.",
+      "source": "Based on your lapses and the times you tapped \"I have an urge\"."
     },
-    "notEnough": "Not enough data yet. Patterns show up over time.",
-    "failed": "The patterns could not be read.",
+    "notEnough": "Not enough yet to see a pattern.",
+    "failed": "Couldn't load the rest.",
     "retry": "Try again",
     "spokenCount_one": "{{label}}, once",
     "spokenCount_other": "{{label}}, {{count}} times",
-    "onDevice": "On this device",
     "figures": {
       "current": "Current",
       "total": "Total",
       "spoken": "{{label}}, {{value}}",
-      "note": "The total counts whole days of 24 hours. The calendar counts the days without a lapse."
+      "note": "The total only counts full 24-hour days."
     }
   },
   "reminders": {
@@ -808,13 +810,12 @@
       "title": "Evening check-in"
     },
     "riskHours": {
-      "title": "Risky hours",
-      "subtitle": "Before your sensitive moments",
-      "unavailable": "Add a night or weekend moment to your risk moments first."
+      "title": "Harder moments",
+      "subtitle": "In the evening or at the weekend, depending on the ones you chose.",
+      "unavailable": "First add \"At night in bed\" or \"The weekend\" under \"When it's hardest for you\", in Reasons and plans."
     },
     "ranks": {
-      "title": "Ranks and milestones",
-      "subtitle": "When you unlock a rank"
+      "title": "New ranks"
     },
     "time": "Reminder time, {{time}}",
     "timeHint": "Opens the time picker",
@@ -827,18 +828,16 @@
     },
     "preview": "Preview",
     "previewLabel": "Preview of a flust notification, {{text}}",
-    "footer": "Notifications stay neutral.",
-    "lockScreenPreviews": "To hide previews on the lock screen, use the phone's settings.",
-    "denied": "Notifications are blocked for flust.",
+    "denied": "Notifications from flust are blocked.",
     "openSettings": "Open settings",
-    "saveFailed": "The reminder could not be saved. Try again.",
-    "loadFailed": "Reminders could not be read.",
+    "saveFailed": "That wasn't saved. Try again.",
+    "loadFailed": "Couldn't open your reminders.",
     "off": "Off",
     "notifications": {
       "check-in": "How was your day?",
-      "risk-hours": "A moment for yourself, if you need it.",
-      "rank": "A new milestone is waiting for you.",
-      "return": "Your space is here whenever you like.",
+      "risk-hours": "How are you?",
+      "rank": "There's something new in your journey.",
+      "return": "How are you doing these days?",
       "channelName": "Reminders",
       "channelDescription": "Your reminders",
       "previewPlaceholder": "Reminder"
@@ -863,11 +862,12 @@
       "toggleSubtitle": "With your phone's passcode as a fallback",
       "delay": "Ask again",
       "noDeviceLock": "Add a screen lock to the phone to turn this on.",
-      "paused": "Paused, the phone no longer has a screen lock.",
-      "notConfirmed": "Not confirmed. The lock stays off.",
-      "saveFailed": "The setting could not be saved. Try again.",
+      "paused": "The lock is paused, your phone no longer has a screen lock.",
+      "saveFailed": "That wasn't saved. Try again.",
       "back": "Back",
-      "recents": "flust hides its content in recent apps."
+      "recents": "flust hides its content in recent apps.",
+      "staysOff": "The lock stays off.",
+      "staysOn": "The lock stays on."
     },
     "delays": {
       "0": "Immediately",
@@ -897,8 +897,8 @@
   },
   "help": {
     "back": "Back",
-    "title": "Need <i>help</i>",
-    "intro": "Talking to someone can ease a hard moment.",
+    "title": "Need <i>help?</i>",
+    "intro": "You can talk to someone, even if you don't know what to say.",
     "country": "Country",
     "countryHint": "Opens the list of countries",
     "regions": {
@@ -1106,54 +1106,51 @@
     "textSpoken": "Text {{number}}, {{name}}. {{detail}}",
     "callHint": "Opens the phone app with this number",
     "textHint": "Opens messages with this number",
-    "directoryIntro": "Other countries. Opens outside flust.",
+    "directoryIntro": "Other countries",
     "directory": "Find a helpline",
-    "callFailed": "The phone app could not open. You can dial {{number}} yourself.",
-    "textFailed": "Messages could not open. You can text {{number}} yourself.",
-    "linkFailed": "The link could not open. The address is {{address}}.",
-    "footer": "flust sends nothing. The call goes from your phone.",
+    "callFailed": "The call didn't start. You can dial {{number}} yourself.",
+    "textFailed": "Messages didn't open. You can text {{number}} yourself.",
+    "linkFailed": "The link didn't open. The address is {{address}}.",
     "checked": "Numbers checked in {{month}}"
   },
   "errors": {
     "fallback": {
-      "title": "This screen <i>won't show</i>",
+      "title": "This screen can't <i>be shown.</i>",
       "body": "This error didn't touch your data.",
       "retry": "Try again",
       "home": "Back to home"
     },
     "root": {
-      "title": "Something <i>went wrong</i>",
+      "title": "Something <i>went wrong.</i>",
       "body": "This error didn't touch your data. Try again.",
       "retry": "Try again"
     },
     "safeMode": {
-      "title": "Safe <i>mode</i>",
+      "title": "Safe <i>mode.</i>",
       "stopped": "flust couldn't start, twice in a row. Here, flust doesn't open your data.",
-      "eraseUnfinished": "Erasing didn't get to the end. Some data may still be here.",
-      "eraseUnchecked": "flust doesn't know if there is an erase left to finish. Your data was not opened.",
-      "storageUnopened": "flust could not open its storage, even after trying again.",
+      "eraseUnfinished": "Erasing didn't finish. Some data may still be here.",
+      "eraseUnchecked": "flust can't tell whether an erase was cut short. Your data wasn't opened.",
+      "storageUnopened": "flust couldn't open its storage, even after trying again.",
       "dataMayRemain": "Your data may still be here. Restart the phone before choosing to erase.",
       "open": "Open safe mode",
       "retry": "Try again",
       "report": "See the error report",
-      "reportHint": "Asks for your phone's unlock first, if it has one.",
+      "reportHint": "You may need to unlock your phone first.",
       "reportPrompt": "Open the error report",
       "reportCancel": "Cancel",
-      "reportRefused": "The phone did not confirm it's you.",
+      "reportRefused": "The phone didn't confirm it's you.",
       "erase": "Erase everything"
     },
     "report": {
       "title": "Error <i>report.</i>",
       "back": "Back",
-      "intro": "The last technical errors, with nothing you write.",
-      "preview": "This is exactly what will be shared.",
+      "intro": "Nothing you write is in it.",
       "empty": "No error has been recorded.",
       "share": "Share this report",
       "shareHint": "Opens the share sheet. You choose where the report goes.",
-      "shareFailed": "The share sheet could not open. Copy the text.",
-      "nothingSent": "Nothing leaves without you.",
+      "shareFailed": "The share sheet didn't open. You can copy the text.",
       "clear": "Clear the report",
-      "clearFailed": "The report could not be cleared. Try again.",
+      "clearFailed": "Couldn't clear it. Try again.",
       "confirm": {
         "title": "Clear the report?",
         "message": "The recorded errors will be deleted from this phone.",
@@ -1162,7 +1159,7 @@
       }
     },
     "notFound": {
-      "title": "This screen <i>does not exist</i>",
+      "title": "This screen <i>doesn't exist.</i>",
       "body": "Nothing has been opened or changed.",
       "home": "Back to home"
     }
@@ -1177,7 +1174,7 @@
     "status": {
       "on": "The filter protects this phone.",
       "off": "The filter is off.",
-      "inactive": "The filter is not protecting.",
+      "inactive": "The filter isn't working right now.",
       "unconfirmed": "flust can't confirm that the filter is protecting.",
       "unconfirmed-off": "flust can't confirm that the filter is off.",
       "checking": "Checking the filter.",
@@ -1187,12 +1184,12 @@
       "on": "On",
       "off": "Off",
       "inactive": "Inactive",
-      "unconfirmed": "To check"
+      "unconfirmed": "Needs checking"
     },
     "filter": "Filter",
     "youtubeStrict": "Strict YouTube",
     "youtubeStrictHint": "Hides more videos than the basic restricted mode.",
-    "youtubeStrictFailed": "Strict YouTube could not be turned on.",
+    "youtubeStrictFailed": "Strict YouTube couldn't be turned on.",
     "how": "How it works",
     "blocks": "Blocks adult sites and AI porn. Turns on SafeSearch on the main search engines.",
     "safeSearch": "Turns on SafeSearch on the main search engines.",
@@ -1200,12 +1197,12 @@
     "chrome": "Chrome not loading? In its settings, set secure DNS to Automatic.",
     "delay": "If you ask to turn the filter off, you have 20 minutes to change your mind.",
     "alwaysOn": "Always-on VPN",
-    "alwaysOnGear": "Tap flust's gear, then turn on Always-on VPN.",
+    "alwaysOnGear": "Tap the gear next to flust, then turn on Always-on VPN.",
     "unusedApps": {
       "label": "Keep flust from pausing",
       "hint": "Otherwise Android may turn off the filter."
     },
-    "licenses": "List licenses",
+    "licenses": "Licenses for the lists",
     "inactive": {
       "private-dns": {
         "text": "Private DNS goes around the filter. Set it to Automatic.",
@@ -1227,7 +1224,7 @@
         "text": "The filter's lists are unreadable. Update flust."
       },
       "boot-deferred": {
-        "text": "The filter did not resume at startup.",
+        "text": "The filter didn't resume at startup.",
         "action": "Turn the filter back on"
       },
       "stopped": {
@@ -1266,8 +1263,8 @@
       "why": "Time to let the urge pass.",
       "unanswered": "With no answer, nothing changes.",
       "cancel": "Cancel the request",
-      "ready": "Confirm within {{time}}, or the request expires.",
-      "readyLast": "Less than a minute left to confirm, or the request expires.",
+      "ready": "Confirm within {{time}}, or you'll have to start again.",
+      "readyLast": "Less than a minute left to confirm, or you'll have to start again.",
       "confirmOpen": "Confirm",
       "confirmFilterTitle": "Turn the filter off?",
       "confirmYoutubeTitle": "Turn Strict YouTube off?",
@@ -1278,27 +1275,27 @@
         "minutes": "min",
         "seconds": "s"
       },
-      "saveFailed": "The request was not saved. Nothing changed.",
+      "saveFailed": "The request wasn't saved. Nothing changed.",
       "failed": {
-        "filter": "The filter could not be turned off. It stays on.",
-        "youtube": "Strict YouTube could not be turned off. It stays on."
+        "filter": "The filter couldn't be turned off. It stays on.",
+        "youtube": "Strict YouTube couldn't be turned off. It stays on."
       },
       "notOff": {
-        "filter": "The filter could not be turned off.",
-        "youtube": "Strict YouTube could not be turned off."
+        "filter": "The filter couldn't be turned off.",
+        "youtube": "Strict YouTube couldn't be turned off."
       }
     },
     "disclosure": {
-      "title": "Before <i>turning the filter on</i>",
+      "title": "Before <i>turning the filter on.</i>",
       "text": "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, as in France. Quad9 does not log IP addresses, DNS.SB says it logs no query, and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare block malware sites, DNS.SB does not. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked.",
       "accept": "Accept and turn on",
       "later": "Not now"
     },
-    "refused": "Without your consent, the filter cannot start.",
-    "failed": "The filter could not start. Try again.",
+    "refused": "Without your consent, the filter can't start.",
+    "failed": "The filter couldn't start. Try again.",
     "screenTime": {
-      "onboardingTitle": "Apple's <i>adult filter</i>",
-      "onboardingSubtitle": "Blocks adult sites and some AI porn sites, with no flust account to create.",
+      "onboardingTitle": "Apple's <i>adult filter.</i>",
+      "onboardingSubtitle": "Blocks adult sites and some AI porn sites.",
       "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled.",
       "privacy": "flust sends nothing. Apple's terms apply.",
       "dialog": "The iPhone may then ask you to give flust access to Screen Time.",
@@ -1317,24 +1314,23 @@
         "no-passcode": "This iPhone has no passcode. Set one in Settings, then try again.",
         "no-account": "This iPhone needs a valid Apple Account. Check it in Settings, then try again.",
         "offline": "The iPhone must be connected to the internet. Check the connection, then try again.",
-        "restricted": "This iPhone does not allow it. A family or an organization may manage it.",
+        "restricted": "This iPhone doesn't allow it. A family or an organization may manage it.",
         "conflict": "Another parental control app uses Screen Time. Remove its access in Settings, then try again.",
-        "not-authorized": "Without access to Screen Time, the filter cannot turn on.",
-        "unavailable": "flust could not turn on the filter. Try again."
+        "not-authorized": "Without access to Screen Time, the filter can't turn on.",
+        "unavailable": "flust couldn't turn on the filter. Try again."
       }
     },
     "measure": "Measure the lists",
     "measured": "{{entries}} domains, {{kilobytes}} KB, loaded in {{load}} ms, {{decide}} µs per name.",
     "measuredStart": "The last start took {{total}} ms in all, lists {{lists}} ms, certificates {{trust}} ms, tunnel {{establish}} ms.",
     "measuredStartCached": "The last start took {{total}} ms in all, lists already loaded ({{lists}} ms), certificates {{trust}} ms, tunnel {{establish}} ms.",
-    "measuredNoStart": "The tunnel has not started since flust opened.",
+    "measuredNoStart": "The tunnel hasn't started since flust opened.",
     "measuredResolver": "Lookups go to {{name}}.",
     "measuredNoResolver": "No resolver in use."
   },
   "licenses": {
     "title": "Licenses",
     "back": "Back",
-    "intro": "The projects flust is built on.",
     "lists": "Filter lists",
     "libraries": "App libraries",
     "details": "{{version}}, {{license}}",
@@ -1370,10 +1366,9 @@
       "android": "The name flust at the top of notifications, with its icon on recent versions of Android, in the app list of the phone's settings and on the store.",
       "ios": "The name flust under the icon and at the top of notifications. The phone shows a message each time the icon changes."
     },
-    "previews": "To hide previews on the lock screen, go to the phone's settings.",
     "closes": "flust will close. Open it again from its new icon, which can take a few seconds to appear.",
     "apply": "Apply",
-    "failed": "The icon could not be changed.",
+    "failed": "The icon didn't change. Try again.",
     "value": {
       "on": "On",
       "off": "Off"

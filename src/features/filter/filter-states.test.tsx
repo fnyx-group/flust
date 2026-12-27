@@ -154,7 +154,7 @@ describe('the state', () => {
   ])('%s says why and what to do', async (_, status, line, reason, action) => {
     await open(status);
     expect(title('Content filter.')).toBeOnTheScreen();
-    expect(screen.getByText(line || 'The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText(line || "The filter isn't working right now.")).toBeOnTheScreen();
     const texts = i18n.getResource('en', 'translation', 'filter.inactive') as object;
     for (const [name, { text }] of Object.entries(texts) as [string, { text: string }][]) {
       expect(screen.queryAllByText(text)).toHaveLength(name === reason ? 1 : 0);
@@ -205,8 +205,10 @@ describe('the state', () => {
     expect(screen.getByRole('link', { name: 'Always-on VPN, Off' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('link', { name: 'Keep flust from pausing' }));
     expect(mockUnusedApps).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Tap flust's gear, then turn on Always-on VPN.")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'List licenses' }));
+    expect(
+      screen.getByText('Tap the gear next to flust, then turn on Always-on VPN.'),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Licenses for the lists' }));
     await pass(0);
     expect(screen).toHavePathname('/licenses');
   });
@@ -244,7 +246,9 @@ describe('a request', () => {
   it('asks to confirm once the wait is over, and says what happens with no answer', async () => {
     await open({}, waiting('filter', 2 * MS_PER_SECOND));
     await pass(2 * MS_PER_SECOND);
-    expect(screen.getByLabelText('Confirm within 10 min, or the request expires.')).toBeTruthy();
+    expect(
+      screen.getByLabelText("Confirm within 10 min, or you'll have to start again."),
+    ).toBeTruthy();
     expect(screen.getByText('You can confirm for another')).toBeOnTheScreen();
     expect(drawn()).toMatch(/"10".*" min {2}".*"00"/);
     expect(screen.getByText('With no answer, nothing changes.')).toBeOnTheScreen();
@@ -286,7 +290,7 @@ describe('a request', () => {
     expect(said()).toEqual(['You asked to turn the filter off. You can confirm in 20 min.']);
     mockPhone.status = { ...ON, strictPrivateDns: true };
     await pass(2_000);
-    expect(said()).toEqual(['The filter is not protecting.']);
+    expect(said()).toEqual(["The filter isn't working right now."]);
     mockPhone.status = ON;
     await pass(2_000);
     expect(said()).toEqual(['The filter protects this phone.']);

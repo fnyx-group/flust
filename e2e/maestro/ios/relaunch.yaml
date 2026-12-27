@@ -2,11 +2,11 @@
 appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
-- tapOn: Today's check-in.*
+- tapOn: How are you today\?
 - tapOn: 4 out of 5
 - tapOn: Light
 - tapOn: Save
-- assertVisible: Check-in done
+- assertVisible: Checked in for today
 - tapOn: Journal
 - tapOn: Write a note
 - tapOn: What helped you today\?
@@ -19,6 +19,6 @@ appId: org.fnyxgroup.flust
 - extendedWaitUntil:
     visible: Current streak.*
     timeout: 30000
-- assertVisible: Check-in done
+- assertVisible: Checked in for today
 - tapOn: Journal
 - assertVisible: .*a walk.*

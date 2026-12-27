@@ -249,9 +249,9 @@ it('logs one lapse after two taps on its row and a save, and home thanks for it'
   const app = await launch(phone, '/');
   await tapTwice(screen.getByRole('button', { name: 'I had a lapse' }));
   expect(app.getPathname()).toBe('/lapse');
-  await tapTwice(screen.getByRole('button', { name: 'Save and start again' }));
+  await tapTwice(screen.getByRole('button', { name: 'Save' }));
   expect(app.getPathname()).toBe('/');
-  const thanks = screen.getByText('Thank you for noting it. Take care of yourself.');
+  const thanks = screen.getByText('Thanks for logging it. Take care of yourself.');
   // Out of the counter that home measures, or the wave would shrink to make room for it.
   let measured = thanks.parent;
   while (measured !== null && typeof measured.props.onLayout !== 'function') {
@@ -294,7 +294,7 @@ describe('over the urge screen', () => {
     const app = await launch(phone, '/emergency');
     await tapTogether(button('I had a lapse'), button('I held on'));
     expect(app.getPathname()).toBe('/lapse');
-    await tapTwice(button('Save and start again'));
+    await tapTwice(button('Save'));
     expect(app.getPathname()).toBe('/');
     expect(await outcomes(phone)).toEqual(['lapse']);
   });

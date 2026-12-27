@@ -12,15 +12,15 @@ The lapse screen opens from the emergency screen ("I had a lapse") or from the d
 
 - shows the message "A lapse, not a reset",
 - shows the total clean days kept and the streak that just ended, and that the rank is kept,
-- restarts the streak, which shows hours and minutes again,
+- restarts the streak, which counts minutes, then hours again,
 - asks optional questions: where it happened (bedroom, bathroom, living room, work, transport, elsewhere), when (now by default, or earlier within the streak that just ended, at least a minute after the last lapse or the start), and the context (the risk moment presets),
 - offers to adjust the if/then plan, prefilled with the current plan.
 
-Every step can be skipped. "Save and start again" and "Skip" both log the lapse; "Skip" stores no place, context or plan change; it keeps an earlier time if one was chosen, and logs the lapse now otherwise. Going back logs nothing. If the user closes the app during or after the lapse screen, no follow-up alert is sent.
+Every step can be skipped. "Save" and "Skip the questions" both log the lapse; "Skip the questions" stores no place, context or plan change; it keeps an earlier time if one was chosen, and logs the lapse now otherwise. Going back logs nothing. If the user closes the app during or after the lapse screen, no follow-up alert is sent.
 
 ## The following hours
 
-- For six hours after the lapse is logged, one short supportive line shows on home, under the wave: "Thank you for noting it. Take care of yourself."
+- For six hours after the lapse is logged, one short supportive line shows on home, under the wave: "Thanks for logging it. Take care of yourself."
 - No rank unlock screen appears during those hours. A rank reached meanwhile shows on the badge at once and is announced when they end.
 - If reminders are on, the app sends at most one gentle reminder. Its text is neutral, like every notification.
 
@@ -30,7 +30,7 @@ The check-in does not mention the lapse.
 
 ## Over time
 
-The statistics screen shows patterns from lapses, visits to the emergency screen and check-ins: the frequent contexts, the places, and the risky hours, in plain words when one part of the day stands out, for example "Your urges and lapses mostly come between 20:00 and midnight." See [Features](features.md#statistics) and [0059](../decisions/0059-statistics.md).
+The statistics screen shows patterns from lapses, visits to the emergency screen and check-ins: the frequent contexts, the places, and the risky hours, in plain words when one part of the day stands out, for example "It's often harder between 20:00 and midnight." See [Features](features.md#statistics) and [0059](../decisions/0059-statistics.md).
 
 flust does not suggest a plan or a reminder from these patterns. That is kept as an idea ([Features](features.md#suggestions-from-patterns)).
 
@@ -51,7 +51,7 @@ The patterns are computed on the device only. Nothing is sent anywhere.
 - Frequent lapses do not lead to any suggestion today: only low moods do, below. A gentle suggestion to talk to someone is kept as an idea ([Features](features.md#suggestions-from-patterns)).
 - When the three most recent check-ins of the last 14 local days all have a mood of 1 or 2, home shows a calm card. It suggests talking to someone close or to a professional, and reminds the user to call the local emergency number if they are in danger. It can be closed for the day, and opens the help page with the numbers of the device's country. See [0018](../decisions/0018-daily-check-in.md) and [0027](../decisions/0027-offline-help-resources.md).
 - The app never reads the journal. The patterns use lapses, visits to the emergency screen and check-ins only, and the calm card the check-ins only.
-- A lapse logged by mistake can be undone from the "Undo the lapse" button under "Lapse noted." on the home screen, until local midnight and never less than an hour after it was logged. The previous streak, the answers and the plan are restored. See [0016](../decisions/0016-lapse-records-and-urge-events.md).
+- A lapse logged by mistake can be undone from the "Undo the lapse" button under "Lapse logged." on the home screen, until local midnight and never less than an hour after it was logged. The previous streak, the answers and the plan are restored. See [0016](../decisions/0016-lapse-records-and-urge-events.md).
 
 ## Related documents
 

@@ -5,10 +5,12 @@ import { Linking, Platform } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { DEFAULT_LOCK_SETTINGS, type LockSettings } from '@/domain/lock';
+import { err } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { DiscreetScreen } from '@/features/discreet/discreet-screen';
 import { ErrorReportScreen } from '@/features/errors/error-report-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { authenticate } from '@/features/lock/local-auth';
 import { LockSettingsScreen } from '@/features/lock/lock-settings-screen';
 import { RemindersScreen } from '@/features/reminders/reminders-screen';
 import { onReminderSyncRequest } from '@/features/reminders/sync-requests';
@@ -39,6 +41,9 @@ jest.mock('@/features/reminders/notifier', () => ({
     },
     clearDelivered: async () => undefined,
   },
+}));
+jest.mock('@/features/lock/local-auth', () => ({
+  authenticate: jest.fn(async () => 'success'),
 }));
 // What opens the share sheet.
 const mockShare = jest.fn(async (_text: string) => true);
@@ -74,11 +79,19 @@ jest.mock('expo-localization', () => ({
 const i18n = createI18n('en');
 let storage: Storage;
 
-type Lock = { settings?: LockSettings; security?: LockApi['security']; paused?: boolean };
+type Lock = {
+  settings?: LockSettings;
+  security?: LockApi['security'];
+  paused?: boolean;
+  profileFails?: boolean;
+};
 
 async function open(route: string, lock: Lock = {}) {
   storage = unwrap(await openStorage(createFakeStorage().deps));
   const security = lock.security ?? { kind: 'none' };
+  if (lock.profileFails === true) {
+    jest.spyOn(storage.profile, 'load').mockResolvedValue(err('storage-failed'));
+  }
   function Wrapper({ children }: PropsWithChildren) {
     const [settings, applySettings] = useState(lock.settings ?? DEFAULT_LOCK_SETTINGS);
     const api: LockApi = {
@@ -151,9 +164,22 @@ describe('the lock', () => {
     });
   });
 
+  it.each([
+    ['on', ON, 'The lock stays on.'],
+    ['off', DEFAULT_LOCK_SETTINGS, 'The lock stays off.'],
+  ])('says that it stays %s when the phone does not confirm', async (_, settings, notice) => {
+    jest.mocked(authenticate).mockResolvedValueOnce('cancelled');
+    await open('/lock', { settings, security: { kind: 'passcode' } });
+    await press('switch', 'Lock with passcode');
+    expect(screen.getByRole('alert')).toHaveTextContent(notice);
+    expect(unwrap(await storage.lock.loadSettings())).toEqual(DEFAULT_LOCK_SETTINGS);
+  });
+
   it('can be turned off while it is paused, with no screen lock to ask', async () => {
     await open('/lock', { settings: ON, paused: true });
-    expect(screen.getByRole('alert')).toHaveTextContent(/^Paused, the phone no longer has/);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /^The lock is paused, your phone no longer has/,
+    );
     await press('switch', 'Lock flust');
     expect(screen.getByRole('switch', { name: 'Lock flust' })).not.toBeChecked();
     expect(unwrap(await storage.lock.loadSettings()).enabled).toBe(false);
@@ -183,8 +209,21 @@ describe('the reminders', () => {
     expect(screen.getByRole('button', { name: 'Reminder time, 22:00' })).toBeOnTheScreen();
   });
 
+  it('name the two moments that have a time, and say when the moments cannot be read', async () => {
+    const hint =
+      'First add "At night in bed" or "The weekend" under "When it\'s hardest for you", in Reasons and plans.';
+    const failed = "Couldn't open your reasons and plans.";
+    await open('/reminders');
+    expect(screen.getByText(hint)).toBeOnTheScreen();
+    expect(screen.queryByText(failed)).toBeNull();
+    await screen.unmount();
+    await open('/reminders', { profileFails: true });
+    expect(screen.getByText(failed)).toBeOnTheScreen();
+    expect(screen.queryByText(hint)).toBeNull();
+  });
+
   const CHECK_IN = 'Evening check-in';
-  const BLOCKED = 'Notifications are blocked for flust.';
+  const BLOCKED = 'Notifications from flust are blocked.';
   const checkIn = () => screen.getByRole('switch', { name: CHECK_IN });
   const stored = async () => unwrap(await storage.reminders.load()).checkIn.on;
 
@@ -259,7 +298,7 @@ describe('the discreet mode', () => {
     await open('/discreet');
     await press('radio', /^Notebook/);
     await press('button', 'Apply');
-    expect(screen.getByRole('alert')).toHaveTextContent('The icon could not be changed.');
+    expect(screen.getByRole('alert')).toHaveTextContent("The icon didn't change. Try again.");
     expect(apply()).toBeEnabled();
   });
 });
@@ -306,7 +345,7 @@ describe('the error report', () => {
     await press('button', 'Clear the report');
     await press('button', 'Clear');
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent(/^The report could not be cleared/);
+    expect(alert).toHaveTextContent(/^Couldn't clear it/);
     expect(inScroll(alert)).toBe(false);
     expect(screen.getByText(/NoteList/)).toBeOnTheScreen();
   });

@@ -1,6 +1,6 @@
 import { rankStanding } from '@/domain/ranks';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
-import { counterParts, homeRankText, spokenCounter } from '@/features/home/labels';
+import { counterParts, currentParts, homeRankText, spokenCounter } from '@/features/home/labels';
 import { createI18n } from '@/lib/i18n';
 import { HEADER_MARK } from '@/ui/brand/brand-header';
 import { sizes, spacing, typography } from '@/ui/theme';
@@ -55,10 +55,30 @@ describe('counterParts', () => {
     });
   });
 
-  it('never says without a break in the first minute', () => {
+  it('counts minutes under an hour, and never shows a zero', () => {
     const none = { unit: 'hours', hours: 0, minutes: 0 } as const;
-    expect(counterParts(french, none).under).toBe(`et 0${NBSP}min`);
-    expect(counterParts(english, none).under).toBe('and 0 min');
+    expect(currentParts(french, { unit: 'starting' })).toEqual({
+      number: 'Ça',
+      unit: 'commence',
+      under: 'première minute',
+    });
+    // After a lapse, nothing starts from scratch.
+    expect(currentParts(french, none)).toMatchObject({ number: 'Moins', unit: "d'une minute" });
+    expect(currentParts(english, { unit: 'starting' })).toEqual({
+      number: 'Just',
+      unit: 'starting',
+      under: 'first minute',
+    });
+    expect(currentParts(english, none)).toMatchObject({ number: 'Under', unit: 'a minute' });
+    expect(counterParts(french, { ...none, minutes: 1 })).toEqual({
+      number: '1',
+      unit: 'minute',
+      under: 'sans interruption',
+    });
+    expect(counterParts(french, { ...none, minutes: 40 })).toMatchObject({
+      number: '40',
+      unit: 'minutes',
+    });
   });
 
   it('leaves out the minutes on the hour', () => {
@@ -102,7 +122,14 @@ describe('homeRankText', () => {
       detail: `Source dans 16${NBSP}h${NBSP}20`,
       spokenLabel: 'Premier rang, Source dans 16 heures 20 minutes',
     });
-    expect(homeRankText(english, firstDay).detail).toBe(`Source in 16${NBSP}h${NBSP}20`);
+    expect(homeRankText(english, firstDay).detail).toBe(`Source in 16h${NBSP}20m`);
+  });
+
+  it('gives the next rank alone when a kept rank has no whole day left', () => {
+    const late = journeyOf(start, [start + 20 * MS_PER_HOUR]);
+    const kept = rankStanding(late, ['novice'], start + 25 * MS_PER_HOUR);
+    expect(homeRankText(french, kept).detail).toBe('Ruisseau à 3 jours cumulés');
+    expect(homeRankText(english, kept).spokenLabel).toMatch(/Stream at 3 clean days$/);
   });
 
   it('shows the current rank, its circle and the total toward the next one', () => {

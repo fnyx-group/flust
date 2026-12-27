@@ -99,7 +99,7 @@ const CASES: Case[] = [
     'lock settings',
     LockSettingsScreen,
     () => fireEvent.press(screen.getByRole('switch')),
-    'Not confirmed',
+    'The lock stays on.',
   ],
 ];
 

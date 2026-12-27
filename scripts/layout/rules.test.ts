@@ -117,7 +117,7 @@ function home(scrolledBy = 0, counter = 'Série en cours'): string {
             ],
           },
         ]),
-        button('Check-in du jour', '[53,1721][1028,1837]', '[266,1748][898,1809]'),
+        button("Comment ça va aujourd'hui\u202f?", '[53,1721][1028,1837]', '[266,1748][898,1809]'),
         button("J'ai une envie", '[53,1857][1028,2009]', '[389,1897][692,1968]'),
         button("J'ai eu un écart", '[53,2030][1028,2156]', '[424,2063][656,2122]'),
       ],
@@ -286,7 +286,7 @@ describe('layoutProblems', () => {
     const behind = (hidden: boolean): Spec => ({
       hidden: true,
       bounds: '[0,0][1080,2400]',
-      children: [{ ...text('Après 5 min', '[210,1254][975,1315]'), hidden }],
+      children: [{ ...text('5\u00a0min', '[210,1254][975,1315]'), hidden }],
     });
     const lock: Spec = {
       bounds: '[53,158][1028,2285]',
@@ -338,7 +338,7 @@ describe('layoutProblems', () => {
             text('Les connaître aide.', '[53,300][1028,360]'),
             button('Le soir au lit', '[53,400][420,520]', '[93,430][380,490]'),
             button('Langue, Français', '[700,560][1028,680]', '[740,590][988,650]'),
-            text('Rien ne part sans toi.', '[160,720][1028,780]'),
+            text('Autres pays', '[160,720][1028,780]'),
           ]),
         ),
       ),

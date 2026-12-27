@@ -102,7 +102,7 @@ it('gives the number to dial when the phone cannot open, and says it', async () 
   jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No phone app'));
   const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
   await open();
-  const failed = "Le téléphone n'a pas pu s'ouvrir. Tu peux composer le 3114 toi-même.";
+  const failed = "L'appel ne s'est pas lancé. Tu peux composer le 3114 toi-même.";
   expect(screen.queryByText(failed)).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: /^Appeler le 3 1 1 4/ }));
   expect(await screen.findByText(failed)).toBeOnTheScreen();

@@ -4,9 +4,9 @@ appId: org.fnyxgroup.flust
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings
 - scrollUntilVisible:
-    element: Need help
-- tapOn: Need help
-- assertVisible: Talking to someone can ease a hard moment.
+    element: Need help\?
+- tapOn: Need help\?
+- assertVisible: You can talk to someone, even if you don't know what to say.
 - tapOn: Country.*
 - tapOn: France
 - assertVisible: Call 3 1 1 4, Suicide prevention.*

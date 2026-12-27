@@ -46,7 +46,6 @@ import { IconButton } from '@/ui/icon-button';
 import { CheckIcon, CloseIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedField, useFollowedScroll } from '@/ui/keyboard-screen';
 import { DeleteRow } from '@/ui/nav-row';
-import { PrivateLine } from '@/ui/private-line';
 import { RowGroup } from '@/ui/row-group';
 import { scaledType } from '@/ui/scaled-type';
 import { sizes, spacing, typography } from '@/ui/theme';
@@ -288,7 +287,6 @@ export function NoteEditor({ note }: { note: Note | null }) {
         />
         {note !== null && (
           <View style={styles.after}>
-            <PrivateLine text={t('journal.private')} />
             <RowGroup>
               <DeleteRow
                 label={t('journal.note.delete')}

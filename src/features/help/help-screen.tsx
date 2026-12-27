@@ -175,10 +175,7 @@ function Help() {
             </Text>
           )}
         </View>
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>{t('help.footer')}</Text>
-          {month !== null && <Text style={styles.checked}>{t('help.checked', { month })}</Text>}
-        </View>
+        {month !== null && <Text style={styles.checked}>{t('help.checked', { month })}</Text>}
       </ScrollView>
       {/* The sheet has the theme of the app, as every other one. */}
       <ThemeProvider name={dark ? 'dark' : 'light'}>
@@ -212,9 +209,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   section: {
     gap: spacing.m,
-  },
-  footer: {
-    gap: spacing.l,
   },
   footerText: {
     ...typography.paragraphSmall,

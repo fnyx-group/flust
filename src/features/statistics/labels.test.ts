@@ -35,9 +35,7 @@ describe('calendar labels', () => {
     expect(monthCountText(french, 'fr', 1, { year: 2026, month: 11 })).toBe(
       '1 jour propre en novembre 2026',
     );
-    expect(monthCountText(english, 'en', 0, { year: 2026, month: 2 })).toBe(
-      '0 clean days in February 2026',
-    );
+    expect(monthCountText(english, 'en', 0, { year: 2026, month: 2 })).toBeNull();
   });
 
   it('reads each day with its date and its state, never as missing', () => {
@@ -77,6 +75,13 @@ describe('streakRowText', () => {
       unit: null,
       spokenLabel: 'Le 12 novembre, 5 heures 20 minutes',
     });
+  });
+
+  it('never starts with a zero under an hour', () => {
+    const row = (ms: number, end: number | null) =>
+      streakRowText(french, 'fr', { start: NOV_12, end, ms }, utc, NOW).value;
+    expect(row(12 * MS_PER_MINUTE, NOV_12 + 12 * MS_PER_MINUTE)).toBe(`12${NBSP}min`);
+    expect(row(0, null)).toBe("moins d'une minute");
   });
 
   it('writes the first day of a month "1er" in French', () => {
@@ -125,10 +130,10 @@ describe('counts and hours', () => {
 
   it('says when urges and lapses mostly come', () => {
     expect(leadingSlotText(french, 'fr', 5, false)).toBe(
-      `Tes envies et tes écarts arrivent surtout entre 20${NBSP}h et minuit.`,
+      `C'est souvent plus dur entre 20${NBSP}h et minuit.`,
     );
     expect(leadingSlotText(english, 'en', 2, false)).toBe(
-      'Your urges and lapses mostly come between 08:00 and 12:00.',
+      "It's often harder between 08:00 and 12:00.",
     );
   });
 });

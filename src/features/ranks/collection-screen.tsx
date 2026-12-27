@@ -57,7 +57,6 @@ function Collection({ journey, unlockedRanks, announcedSeal }: CollectionProps) 
         backLabel={t('ranks.collection.back')}
         onBack={goBack}
         title={t('ranks.collection.title')}
-        intro
         action={
           <Tag
             icon={RanksIcon}
@@ -66,7 +65,6 @@ function Collection({ journey, unlockedRanks, announcedSeal }: CollectionProps) 
         }
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={[typography.paragraph, secondary]}>{t('ranks.collection.kept')}</Text>
         <RowGroup>
           {circleGroups(rankGrid(progress)).map(({ circle, cells }) => (
             <CircleRow key={circle} circle={circle} cells={cells} seal={seal?.year ?? null} />

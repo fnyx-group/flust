@@ -1,5 +1,5 @@
 appId: org.fnyxgroup.flust
 ---
 - scrollUntilVisible:
-    element: Un écart ne te fait jamais redescendre.
+    element: Un écart ne te fait pas perdre ton rang.
     direction: DOWN

@@ -286,7 +286,7 @@ describe('the width of a word', () => {
       'tu',
       'arrêtes\u202f?',
     ]);
-    expect(wordsOf('Check-in du jour')).toEqual(['Check-in', 'du', 'jour']);
+    expect(wordsOf('Est-ce le bon jour')).toEqual(['Est-ce', 'le', 'bon', 'jour']);
   });
 });
 

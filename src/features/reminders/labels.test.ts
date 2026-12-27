@@ -1,4 +1,5 @@
-import { DEFAULT_REMINDER_SETTINGS, REMINDER_KINDS } from '@/domain/reminders';
+import { RISK_MOMENT_IDS } from '@/domain/presets';
+import { DEFAULT_REMINDER_SETTINGS, hasTimedRiskMoment, REMINDER_KINDS } from '@/domain/reminders';
 import {
   formatReminderTime,
   notificationLabels,
@@ -6,6 +7,7 @@ import {
   remindersValue,
   wheelRowLabels,
 } from '@/features/reminders/labels';
+import { riskMomentLabel } from '@/features/shared/preset-labels';
 import { createI18n } from '@/lib/i18n';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -23,7 +25,7 @@ describe('notificationText', () => {
       expect(notificationText(french, kind)).not.toMatch(/flust/i);
     }
     expect(notificationText(french, 'check-in')).toBe("Comment s'est passée ta journée\u202f?");
-    expect(notificationText(english, 'return')).toBe('Your space is here whenever you like.');
+    expect(notificationText(english, 'return')).toBe('How are you doing these days?');
   });
 
   it('names the channel and the hidden preview in each language', () => {
@@ -75,11 +77,14 @@ describe('remindersValue', () => {
 });
 
 describe('risk hours hint', () => {
-  it('names the two timed moments without a capital mid-sentence', () => {
+  it('names the two moments that have a time, as the screen of the moments does', () => {
     for (const language of ['fr', 'en'] as const) {
-      const hint = createI18n(language).t('reminders.riskHours.unavailable');
-      expect(hint.slice(1)).toBe(hint.slice(1).toLowerCase());
+      const { t } = createI18n(language);
+      const hint = t('reminders.riskHours.unavailable');
+      const timed = RISK_MOMENT_IDS.filter((id) => hasTimedRiskMoment([id]));
+      const named = RISK_MOMENT_IDS.filter((id) => hint.includes(`"${riskMomentLabel(t, id)}"`));
+      expect(named).toEqual(timed);
+      expect(hint).toContain(t('settings.reasonsAndPlans'));
     }
-    expect(french('reminders.riskHours.unavailable')).toContain('le soir au lit ou le week-end');
   });
 });

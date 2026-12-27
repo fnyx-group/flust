@@ -32,15 +32,7 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { HintCard } from '@/ui/hint-card';
-import {
-  ClockIcon,
-  EveningIcon,
-  HiddenIcon,
-  LeaveIcon,
-  RanksIcon,
-  RemindersOffIcon,
-} from '@/ui/icons';
+import { ClockIcon, EveningIcon, LeaveIcon, RanksIcon, RemindersOffIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -51,7 +43,8 @@ import { makeStyles } from '@/ui/theme-context';
 
 type Loaded = {
   settings: ReminderSettings;
-  riskMoments: readonly RiskMomentId[];
+  // Null when they could not be read.
+  riskMoments: readonly RiskMomentId[] | null;
 };
 
 // Every reminder is off until it is turned on here. The permission is asked only then, and a
@@ -85,7 +78,7 @@ export function RemindersScreen() {
           }
           setLoaded({
             settings: settings.value,
-            riskMoments: profile.ok ? profile.value.riskMoments : [],
+            riskMoments: profile.ok ? profile.value.riskMoments : null,
           });
         },
       );
@@ -116,7 +109,7 @@ export function RemindersScreen() {
   const riskMoments = loaded.riskMoments;
   const settings = granted ? loaded.settings : allRemindersOff(loaded.settings);
   const denied = permission !== null && !granted;
-  const timedMoments = hasTimedRiskMoment(riskMoments);
+  const timedMoments = riskMoments !== null && hasTimedRiskMoment(riskMoments);
 
   async function save(next: ReminderSettings) {
     const saved = await storage.reminders.save(next);
@@ -166,7 +159,6 @@ export function RemindersScreen() {
     <Screen bottomInset>
       <Header />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.intro}>{t('reminders.footer')}</Text>
         <NotificationPreview text={t('reminders.notifications.check-in')} />
         <RowGroup>
           <SwitchRow
@@ -192,13 +184,16 @@ export function RemindersScreen() {
           />
           <SwitchRow
             title={t('reminders.ranks.title')}
-            subtitle={t('reminders.ranks.subtitle')}
             icon={RanksIcon}
             value={settings.ranks}
             onChange={(on) => void toggle((value) => ({ ...settings, ranks: value }), on)}
           />
         </RowGroup>
-        {!timedMoments && <Text style={styles.hint}>{t('reminders.riskHours.unavailable')}</Text>}
+        {!timedMoments && (
+          <Text style={styles.hint}>
+            {t(riskMoments === null ? 'profile.loadFailed' : 'reminders.riskHours.unavailable')}
+          </Text>
+        )}
         {notice === 'save-failed' && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
             {t('reminders.saveFailed')}
@@ -219,9 +214,6 @@ export function RemindersScreen() {
             />
           </View>
         )}
-        <HintCard tone="quiet" icon={HiddenIcon}>
-          {t('reminders.lockScreenPreviews')}
-        </HintCard>
       </ScrollView>
       {editing !== null && (
         <TimeWheelSheet
@@ -251,12 +243,7 @@ function Header() {
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   return (
-    <BackHeader
-      backLabel={t('reminders.back')}
-      title={t('reminders.title')}
-      intro
-      onBack={goBack}
-    />
+    <BackHeader backLabel={t('reminders.back')} title={t('reminders.title')} onBack={goBack} />
   );
 }
 
@@ -264,10 +251,6 @@ const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.l,
-  },
-  intro: {
-    ...typography.paragraph,
-    color: colors.textSecondary,
   },
   chip: {
     minHeight: sizes.touchTarget,

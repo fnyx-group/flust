@@ -26,3 +26,7 @@ flust has no crash reporter ([0006](0006-no-network-access.md)). A rendering err
 - A crash in native code is not logged, since flust has no native crash handler. It still counts toward safe mode when it happens during startup.
 - A screen that fails on every render keeps showing its fallback; the other tabs, About and its error report stay reachable.
 - The launch counter is not encrypted. It holds one number and nothing else.
+
+## Update, 2026-12-27: its name in French
+
+Safe mode is called "Mode de secours" in French, where it was "Mode sans échec". Nothing else about it changes.

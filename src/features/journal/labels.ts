@@ -5,7 +5,7 @@ import type { LocalDateTime } from '@/domain/local-time';
 import { MS_PER_DAY } from '@/domain/time';
 import { formatClockTime } from '@/features/shared/clock-time';
 
-export const PROMPT_IDS = ['helped', 'proud', 'tomorrow'] as const;
+export const PROMPT_IDS = ['helped', 'tomorrow'] as const;
 export type PromptId = (typeof PROMPT_IDS)[number];
 
 // Creating a formatter costs far more than using one, and each list row formats its date, so

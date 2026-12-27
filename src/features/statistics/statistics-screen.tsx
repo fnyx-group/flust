@@ -27,11 +27,9 @@ import { useStatisticsFacts, type FactsState } from '@/features/statistics/use-s
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { LockIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { Tag } from '@/ui/tag';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
@@ -55,12 +53,7 @@ function Statistics({ journey }: { journey: Journey }) {
 
   return (
     <Screen bottomInset>
-      <BackHeader
-        backLabel={t('statistics.back')}
-        title={t('statistics.title')}
-        onBack={goBack}
-        action={<Tag icon={LockIcon} label={t('statistics.onDevice')} />}
-      />
+      <BackHeader backLabel={t('statistics.back')} title={t('statistics.title')} onBack={goBack} />
       <ClockContext value={clock}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.section}>
@@ -68,10 +61,7 @@ function Statistics({ journey }: { journey: Journey }) {
             <CleanDaysCalendar journey={journey} />
           </View>
           <Figures journey={journey} />
-          <View style={styles.section}>
-            <SectionLabel>{t('statistics.streaks.label')}</SectionLabel>
-            <StreakList journey={journey} />
-          </View>
+          <StreakList journey={journey} />
           <Patterns state={state} retry={retry} />
         </ScrollView>
       </ClockContext>

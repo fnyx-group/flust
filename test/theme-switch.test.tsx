@@ -266,11 +266,11 @@ describe('the urge screen', () => {
 
   it('is dark in both themes, and the system bars with it', async () => {
     await launch(await newPhone(followsPhone), '/emergency');
-    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.textSecondary);
+    expect(titleColor(/^Breathe\. /)).toBe(themes.dark.colors.textSecondary);
     expect(mockApp.darkBars).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
-    expect(titleColor(/^Let the wave/)).toBe(themes.dark.colors.textSecondary);
+    expect(titleColor(/^Breathe\. /)).toBe(themes.dark.colors.textSecondary);
     expect(mockApp.darkBars).toBe(true);
   });
 
@@ -432,7 +432,7 @@ describe('the setting', () => {
     await raw.close();
     await press('Light');
 
-    expect(screen.getByRole('alert')).toHaveTextContent('The theme could not be saved.');
+    expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
     expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Light' })).not.toBeChecked();
     expect(coloredIn('dark')).toBe(true);

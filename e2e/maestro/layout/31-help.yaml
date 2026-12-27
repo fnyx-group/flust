@@ -2,7 +2,7 @@ appId: org.fnyxgroup.flust
 ---
 - back
 - scrollUntilVisible:
-    element: Besoin d'aide
+    element: Besoin d'aide.*
     direction: DOWN
-- tapOn: Besoin d'aide
+- tapOn: Besoin d'aide.*
 - assertVisible: Retour

@@ -48,7 +48,7 @@ describe('delayLabel', () => {
       expect(delayLabel(french, delay)).not.toBe('');
       expect(delayLabel(english, delay)).not.toBe('');
     }
-    expect(delayLabel(french, MS_PER_MINUTE)).toBe('Après 1 min');
+    expect(delayLabel(french, MS_PER_MINUTE)).toBe('1\u00a0min');
     expect(delayLabel(english, 2 * MS_PER_MINUTE)).toBe('');
   });
 });

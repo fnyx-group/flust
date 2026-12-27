@@ -50,8 +50,8 @@ const session: Session = {
 };
 let storage: Storage;
 
-const SAVE = 'Save and start again';
-const FAILED = 'The lapse could not be saved. Try again.';
+const SAVE = 'Save';
+const FAILED = "That wasn't saved. Try again.";
 
 const pass = () =>
   act(async () => {
@@ -101,19 +101,26 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it('saves the place and the context, then closes', async () => {
+it('saves the place, then closes', async () => {
   const record = jest.spyOn(storage.lapses, 'record');
   await open();
   await press('Where, Optional');
   await fireEvent.press(screen.getByRole('radio', { name: 'Bathroom' }));
   await pass();
   expect(screen.getByRole('button', { name: 'Where, Bathroom' })).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('checkbox', { name: 'Stress' }));
   await press(SAVE);
   expect(record).toHaveBeenCalledTimes(1);
-  expect(record.mock.calls[0]?.[0].details).toEqual({ place: 'bathroom', context: ['stress'] });
+  expect(record.mock.calls[0]?.[0].details).toEqual({ place: 'bathroom', context: [] });
   expect(setLapses).toHaveBeenCalledTimes(1);
   expect(screen).toHavePathname('/');
+});
+
+it('saves the context', async () => {
+  const record = jest.spyOn(storage.lapses, 'record');
+  await open();
+  await fireEvent.press(screen.getByRole('checkbox', { name: 'Stress' }));
+  await press(SAVE);
+  expect(record.mock.calls[0]?.[0].details).toEqual({ place: null, context: ['stress'] });
 });
 
 it('says that a save failed, stays open, and saves at the next try', async () => {
@@ -146,7 +153,7 @@ it('saves once when the button is tapped twice at once', async () => {
 });
 
 it.each([
-  ['Skip', 'lapse'],
+  ['Skip the questions', 'lapse'],
   ['Back', 'closed'],
 ])('ends the visit of the urge screen left by "%s" as %s', async (name, outcome) => {
   const finish = jest.fn<Promise<void>, Parameters<UrgeVisit['finish']>>(async () => undefined);

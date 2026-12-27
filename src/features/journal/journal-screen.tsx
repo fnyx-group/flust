@@ -15,7 +15,6 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { PlusIcon } from '@/ui/icons';
-import { PrivateLine } from '@/ui/private-line';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { sizes, spacing, typography } from '@/ui/theme';
@@ -72,9 +71,6 @@ export function JournalScreen() {
           </ClockContext>
         )}
       </View>
-      <View style={styles.footer}>
-        <PrivateLine text={t('journal.private')} />
-      </View>
     </Screen>
   );
 }
@@ -108,8 +104,5 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.body,
     textAlign: 'center',
     color: colors.textSecondary,
-  },
-  footer: {
-    paddingTop: spacing.m,
   },
 }));

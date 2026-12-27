@@ -31,12 +31,12 @@ describe('the filter labels', () => {
     const unconfirmed = { state: 'unconfirmed', held: true } as const;
     expect(filterValue(french, unconfirmed)).toBe('À vérifier');
     expect(filterStatusLine(french, unconfirmed)).toBe(
-      'flust ne peut pas confirmer que le filtre protège.',
+      "flust n'arrive pas à vérifier que le filtre protège.",
     );
     const turnedOff = { state: 'unconfirmed-off' } as const;
     expect(filterValue(french, turnedOff)).toBe('À vérifier');
     expect(filterStatusLine(french, turnedOff)).toBe(
-      'flust ne peut pas confirmer que le filtre est désactivé.',
+      "flust n'arrive pas à vérifier que le filtre est désactivé.",
     );
   });
 
@@ -48,7 +48,7 @@ describe('the filter labels', () => {
     expect(shown({ state: 'off' })).toBeNull();
     expect(shown({ state: 'unconfirmed-off' })).toBeNull();
     expect(requestFailureText(french, 'unconfirmed')).toBe(
-      'flust ne peut pas confirmer que le filtre est désactivé.',
+      "flust n'arrive pas à vérifier que le filtre est désactivé.",
     );
     expect(requestFailureText(english, 'failed.filter')).toMatch(/It stays on/);
   });
@@ -129,7 +129,7 @@ describe('the filter labels', () => {
     );
     expect(
       requestLine(english, { kind: 'filter', phase: 'confirm', confirmMs: 9 * MS_PER_MINUTE }),
-    ).toBe('Confirm within 9 min, or the request expires.');
+    ).toBe("Confirm within 9 min, or you'll have to start again.");
     expect(requestLine(english, { kind: 'filter', phase: 'expired' })).toBeNull();
   });
 
@@ -140,7 +140,7 @@ describe('the filter labels', () => {
         "Tu pourras confirmer dans moins d'une minute.",
       );
       expect(requestLine(english, { kind: 'filter', phase: 'confirm', confirmMs: ms })).toBe(
-        'Less than a minute left to confirm, or the request expires.',
+        "Less than a minute left to confirm, or you'll have to start again.",
       );
     }
   });

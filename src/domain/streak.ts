@@ -14,6 +14,11 @@ import {
 export type StreakDisplay =
   { unit: 'hours'; hours: number; minutes: number } | { unit: 'days'; days: number };
 
+// What the counter of home and the statistics say of the streak in progress. 'clock-behind' is when
+// the phone's time is before the start of the streak: any count would be false. 'starting' is the
+// first minute of a journey without a lapse.
+export type CurrentStreak = StreakDisplay | { unit: 'starting' } | { unit: 'clock-behind' };
+
 export type HoursAndMinutes = { hours: number; minutes: number };
 
 export function streakStart(journey: Journey): Timestamp {
@@ -22,6 +27,17 @@ export function streakStart(journey: Journey): Timestamp {
 
 export function currentStreakMs(journey: Journey, now: Timestamp): number {
   return elapsedMs(streakStart(journey), now);
+}
+
+export function isClockBehind(journey: Journey, now: Timestamp): boolean {
+  return now < streakStart(journey);
+}
+
+export function currentStreak(journey: Journey, now: Timestamp): CurrentStreak {
+  if (isClockBehind(journey, now)) return { unit: 'clock-behind' };
+  const ms = currentStreakMs(journey, now);
+  if (journey.lapses.length === 0 && ms < MS_PER_MINUTE) return { unit: 'starting' };
+  return streakDisplay(ms);
 }
 
 export function longestStreakMs(journey: Journey, now: Timestamp): number {

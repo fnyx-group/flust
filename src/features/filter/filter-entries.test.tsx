@@ -87,8 +87,13 @@ const CASES = [
   ['off', iphone({ state: 'off' }), 'Off', null],
   ['on', iphone({ state: 'on' }), 'On', 'Filter active'],
   ['inactive', iphone({ state: 'inactive', reason: 'removed' }), 'Inactive', 'Filter inactive'],
-  ['unconfirmed', iphone({ state: 'unconfirmed', held: true }), 'To check', 'Filter to check'],
-  ['not confirmed as off', iphone({ state: 'unconfirmed-off' }), 'To check', null],
+  [
+    'unconfirmed',
+    iphone({ state: 'unconfirmed', held: true }),
+    'Needs checking',
+    'Check the filter',
+  ],
+  ['not confirmed as off', iphone({ state: 'unconfirmed-off' }), 'Needs checking', null],
 ] as const;
 
 it.each(CASES)(
@@ -110,7 +115,7 @@ it.each([...CASES, ['unavailable', { available: false }, null, null] as const])(
   'shows the chip on home only for what flust knows of a wanted filter: %s',
   async (_, status, _value, chip) => {
     await open('home', status);
-    const shown = screen.queryAllByText(/^Filter (active|inactive|to check)$/);
+    const shown = screen.queryAllByText(/^(Filter (active|inactive)|Check the filter)$/);
     expect(shown).toHaveLength(chip === null ? 0 : 1);
     if (chip !== null) expect(shown[0]).toHaveTextContent(chip);
   },

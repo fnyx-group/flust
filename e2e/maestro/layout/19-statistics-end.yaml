@@ -2,6 +2,6 @@ appId: org.fnyxgroup.flust
 ---
 # The hours card ends the screen: a scroll more brings its last line into view.
 - scrollUntilVisible:
-    element: Heures à risque
+    element: Heures plus dures
     direction: DOWN
 - scroll
