@@ -121,3 +121,11 @@ A key that is there and never reads again left the person on "Try again" at each
 - The app lock is not weakened. Its settings are in the database, which is closed, and safe mode was already within reach without the lock, by closing flust twice during the splash screen. "Try again" there opens the app through the lock.
 
 Rejected: offering safe mode at the first failure, which would put an erase in front of someone whose phone only needs a moment.
+
+## Update, 2026-12-27: the retry stands out before the erase
+
+The reset screen now has "Try again" first, as the main button, and "Erase and start over" under it, in the red of an erase: the button that stood out was the one that erases.
+
+- Its confirmation keeps "Cancel" first and the erase under it, as the confirmation sheets do. Under them, the place of "Erase and start over" stays empty: it holds that same button, invisible, disabled and hidden from screen readers, so it is as high at any text size (`src/ui/button-place.tsx`, which the retry screen uses too).
+- A tap that goes on at the place of "Erase and start over" then reaches nothing, whatever its rhythm. A tap at any other place of the first step never leads to the confirmation. Both steps still do nothing within a second of showing, or of an earlier tap.
+- `test/reset-places.test.tsx` lays the buttons out from their styles and the width of the bundled fonts, and taps at each height, at several speeds, at the default text size and at 2.0.

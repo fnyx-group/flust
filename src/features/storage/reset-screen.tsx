@@ -5,10 +5,11 @@ import { filterOffer } from '@/features/filter/filter-offer';
 import type { FailureScreen } from '@/features/storage/storage-failure';
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
+import { ButtonPlace } from '@/ui/button-place';
 import { DeliberateButton } from '@/ui/deliberate-button';
 import { HintCard } from '@/ui/hint-card';
 import { IconFlower } from '@/ui/icon-flower';
-import { CalendarIcon, PassphraseIcon, TrashIcon, WarningIcon } from '@/ui/icons';
+import { CalendarIcon, NextIcon, PassphraseIcon, TrashIcon, WarningIcon } from '@/ui/icons';
 
 type ResetScreenProps = {
   reason: Extract<FailureScreen, { kind: 'reset' }>['reason'];
@@ -19,9 +20,10 @@ type ResetScreenProps = {
 };
 
 // Erasing cannot be undone, so it takes two explicit steps: the explanation, then a confirmation.
-// A retry can lead here, with the first step where its "Try again" was. So the confirmation puts
-// "Cancel" there, and taps that go on at the same place never erase, whatever their rhythm. Neither
-// step answers to quick taps. Each step has its key, so that it starts as a new screen.
+// No series of taps at one place ever erases, whatever its rhythm: the confirmation keeps the place
+// of "Erase and start over" empty, as high as that button at any text size, and nothing else on the
+// first step leads to it. That button can come where "Try again" was on the screen before, so
+// neither step answers to quick taps. Each step has its key, so that it starts as a new screen.
 export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetScreenProps) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -49,6 +51,7 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
               variant="destructive"
               onPress={onReset}
             />
+            <ButtonPlace variant="destructive" label={t('storage.reset.startOver')} />
           </>
         }
       />
@@ -63,11 +66,12 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
       paragraphs={[t(erased ? 'storage.reset.newUnopened' : `storage.reset.reasons.${reason}`)]}
       actions={
         <>
+          <Button icon={NextIcon} label={t('storage.reset.retry')} onPress={onRetry} />
           <DeliberateButton
             label={t('storage.reset.startOver')}
+            variant="destructive"
             onPress={() => setConfirming(true)}
           />
-          <Button label={t('storage.reset.retry')} variant="secondary" onPress={onRetry} />
         </>
       }
     >

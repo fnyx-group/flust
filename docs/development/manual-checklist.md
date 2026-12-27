@@ -77,7 +77,7 @@ With the development build, since `run-as` needs a debuggable build. Clearing th
        adb shell run-as org.fnyxgroup.flust.dev grep -c database-key shared_prefs/SecureStore.xml
 
 4. Stop flust and launch it again. The error log has created a new Keystore key meanwhile, so the stored key now fails to decrypt instead of missing its key: the reset screen is the same, and the command above still prints 1.
-5. Tap "Effacer et recommencer" several times quickly, then once a second: it never goes past "Tout effacer ?", where "Annuler" is first and shows in the same place. Erase from there: the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
+5. Tap "Effacer et recommencer" several times quickly, then once a second: it never goes past "Tout effacer ?", where that place is empty, under "Annuler" and "Tout effacer". Do it again at the largest text size, and with taps at the top edge of the button. Erase from there: the onboarding starts. Finish it, stop flust and launch it again: it opens with its data.
 6. Delete both copies from the computer.
 
 ### Key that cannot be read
