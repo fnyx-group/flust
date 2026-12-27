@@ -693,7 +693,9 @@ Notifications are always neutral and never reveal what the app is about. They ha
 
 ## Screens
 
-The boards are drawn at 390 points wide.
+The pictures are 390 points wide, at twice their size, and show each screen whole, even where a phone scrolls. They are in the dark theme, the default. Three are in the light theme, to compare.
+
+They are drawn from the screens of the app, run in its tests over a made-up journey of 54 days, whose styles a browser lays out with the app's fonts: a phone can break a line or draw a letter a little differently.
 
 ### Onboarding
 
@@ -701,11 +703,13 @@ The boards are drawn at 390 points wide.
 
 ![Onboarding, reasons](screens/onboarding-2.png)
 
-![Onboarding, risk moments](screens/onboarding-3.png)
+![Onboarding, hard moments](screens/onboarding-3.png)
 
 ![Onboarding, plan](screens/onboarding-4.png)
 
-![Onboarding, start](screens/onboarding-5.png)
+![Onboarding, filter on Android](screens/onboarding-5.png)
+
+![Onboarding, start](screens/onboarding-6.png)
 
 The welcome screen is on the violet of the mark. It shows the brand lockup and the language pill at the top, then the black [loop](#line-drawings), the title, "À ton _rythme._", and the promise, "Pas de compte, pas de pub. Tout reste sur ton téléphone, chiffré." At the bottom, always in view, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. The rest scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side.
 
@@ -727,9 +731,45 @@ At the bottom of the filter step on Android, "Accepter et activer" (primary), wh
 
 ![Home](screens/home.png)
 
-### Ranks
+![Home, light theme](screens/home-light.png)
 
-![Ranks](screens/ranks.png)
+### Emergency
+
+![Emergency](screens/emergency.png)
+
+### Lapse
+
+![Lapse](screens/lapse.png)
+
+### Help
+
+![Help](screens/help.png)
+
+### Check-in
+
+![Check-in](screens/check-in.png)
+
+### Journal
+
+![Journal](screens/journal.png)
+
+![Journal, light theme](screens/journal-light.png)
+
+![Journal, without a note](screens/journal-empty.png)
+
+### Note
+
+![Note](screens/note.png)
+
+### Journey
+
+![Journey](screens/journey.png)
+
+![Journey, light theme](screens/journey-light.png)
+
+### Collection of the ranks
+
+![Collection of the ranks](screens/ranks.png)
 
 ### Statistics
 
@@ -743,33 +783,11 @@ At the bottom of the filter step on Android, "Accepter et activer" (primary), wh
 
 ![Yearly seal](screens/seal.png)
 
-### Emergency
-
-![Emergency](screens/emergency.png)
-
-### Help
-
-![Help](screens/help.png)
-
-### Check-in
-
-![Check-in](screens/check-in.png)
-
-### Lapse
-
-![Lapse](screens/relapse.png)
-
-### Journal
-
-![Journal](screens/journal.png)
-
-### Note
-
-![Note](screens/note.png)
-
 ### Settings
 
 ![Settings](screens/settings.png)
+
+![Appearance](screens/appearance.png)
 
 ### Reasons and plans
 
@@ -783,6 +801,12 @@ At the bottom of the filter step on Android, "Accepter et activer" (primary), wh
 
 ![Reminders](screens/reminders.png)
 
+### Filter
+
+![Filter on, on Android](screens/filter.png)
+
+![Filter, a request to turn it off](screens/filter-request.png)
+
 ### Lock
 
 ![Lock](screens/lock.png)
@@ -791,13 +815,11 @@ At the bottom of the filter step on Android, "Accepter et activer" (primary), wh
 
 ### Discreet mode
 
-![Discreet mode](screens/discreet.png)
+![Discreet mode on Android](screens/discreet.png)
 
-### About
+### Data
 
-![About](screens/about.png)
-
-![Error report](screens/error-report.png)
+![Data](screens/data.png)
 
 ### Backup
 
@@ -805,7 +827,7 @@ At the bottom of the filter step on Android, "Accepter et activer" (primary), wh
 
 ### Restore
 
-![Restore](screens/restore.png)
+![Restore, once a file is chosen](screens/restore.png)
 
 ### Export
 
@@ -814,3 +836,15 @@ At the bottom of the filter step on Android, "Accepter et activer" (primary), wh
 ### Erase everything
 
 ![Erase everything](screens/erase.png)
+
+### About
+
+![About](screens/about.png)
+
+### Error report
+
+![Error report](screens/error-report.png)
+
+### Error screen
+
+![A screen that cannot be shown](screens/error.png)
