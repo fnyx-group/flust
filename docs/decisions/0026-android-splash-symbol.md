@@ -25,3 +25,7 @@ The owner chose a new mark for the redesign "Ondes": the same symbol, in black o
 ## Update 2026-12-26: a light and a dark splash
 
 The splash follows the phone's theme, with the background of the light or the dark theme and the same image on Android. On iOS, the lockup has a dark word on the light background ([0064](0064-light-and-dark-themes.md)).
+
+## Update 2026-12-27: the word in Inter Tight
+
+On iOS, the word of the lockup is redrawn in the new font of the app, which is narrower ([0065](0065-ondes-typography.md)). The image keeps its size and its 243 points, with the drawing centered in it, so the mark keeps its size and the font size of the word goes from 120 to 125 for a mark of 129.

@@ -4,6 +4,11 @@ appId: org.fnyxgroup.flust
 ---
 - tapOn: Plus tard
 - assertVisible: Dernière étape
+# With large text the second choice is below the fold.
+- scrollUntilVisible:
+    element: Choisir une date
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn: Choisir une date
 # With large text the calendar opens below the fold.
 - scrollUntilVisible:

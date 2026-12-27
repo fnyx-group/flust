@@ -6,8 +6,17 @@ import { counterParts, rankLineText, spokenCounter, spokenQuote } from '@/featur
 import { HOME_RING_MIN } from '@/features/home/home-fit';
 import { createI18n } from '@/lib/i18n';
 import { HEADER_MARK } from '@/ui/brand/brand-header';
-import { counterFontSize, sizes, spacing, streakRingSize, typography } from '@/ui/theme';
+import {
+  counterFontSize,
+  sizes,
+  spacing,
+  streakNumberType,
+  streakRingSize,
+  streakUnitType,
+  typography,
+} from '@/ui/theme';
 import { journeyOf } from '@test/arbitraries';
+import { fontOf } from '@test/font-file';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
@@ -63,9 +72,14 @@ describe('counterParts', () => {
   });
 });
 
-// Advance width in em of the tabular figures of Barlow Condensed SemiBold, read from the hmtx
-// table of the bundled font.
-const DIGIT_EM = 0.475;
+const numberFont = fontOf(typography.streakNumber.fontFamily);
+
+// The width of a number as it is drawn: tabular figures, and the letter spacing after each one,
+// which counts as part of the text on both platforms.
+function numberWidth(number: string, ring: number, display: StreakDisplay): number {
+  const { fontSize, letterSpacing } = streakNumberType(ring, counterSize(display));
+  return numberFont.width(number, { tabular: true }) * fontSize + number.length * letterSpacing;
+}
 
 // The widest number of each size: tabular digits all have the same width.
 const WIDEST: StreakDisplay[] = [
@@ -83,12 +97,48 @@ describe('streak counter width', () => {
     'fits in a %d point ring %o',
     (ring, display) => {
       const { number } = counterParts(english, display);
-      const fontSize = counterFontSize(ring, counterSize(display));
       // Inside the ring, less its stroke and some air on each side.
       const inside = ring - 2 * sizes.streakRingStroke - 2 * spacing.l;
-      expect(number.length * DIGIT_EM * fontSize).toBeLessThanOrEqual(inside);
+      expect(numberWidth(number, ring, display)).toBeLessThanOrEqual(inside);
     },
   );
+
+  // The number sits above the middle, where the ring is narrower: its top corners are the closest.
+  it.each(RING_SIZES.flatMap((ring) => WIDEST.map((display) => [ring, display] as const)))(
+    'keeps the corners of its figures off a %d point ring %o',
+    (ring, display) => {
+      const { number, rest } = counterParts(english, display);
+      const fontSize = counterFontSize(ring, counterSize(display));
+      const under =
+        streakUnitType(ring).lineHeight + (rest === null ? 0 : typography.streakRest.lineHeight);
+      const figureTop = under / 2 + (fontSize * (numberFont.ink('9')?.top ?? 1)) / 2;
+      const corner = Math.hypot(figureTop, numberWidth(number, ring, display) / 2);
+      expect(corner).toBeLessThanOrEqual(ring / 2 - sizes.streakRingStroke - spacing.xs);
+    },
+  );
+
+  it.each([
+    ['fr', french],
+    ['en', english],
+  ] as const)('fits the unit and the minutes under the number in %s', (_, t) => {
+    const { unit, rest } = counterParts(t, { unit: 'hours', hours: 23, minutes: 59 });
+    const ring = HOME_RING_MIN;
+    const height =
+      counterFontSize(ring, 'large') +
+      streakUnitType(ring).lineHeight +
+      typography.streakRest.lineHeight;
+    // Half the width of the ring at the bottom of a line, less its stroke.
+    const halfWidth = (bottom: number) =>
+      Math.sqrt((ring / 2 - sizes.streakRingStroke) ** 2 - (bottom - height / 2) ** 2);
+    const unitWidth =
+      fontOf(typography.streakUnit.fontFamily).width(unit) * streakUnitType(ring).fontSize;
+    const restWidth =
+      fontOf(typography.streakRest.fontFamily).width(rest ?? '') * typography.streakRest.fontSize;
+
+    expect(unitWidth / 2).toBeLessThan(halfWidth(height - typography.streakRest.lineHeight));
+    // The figures and letters of the last line end above its bottom.
+    expect(restWidth / 2).toBeLessThan(halfWidth(height - typography.streakRest.lineHeight / 4));
+  });
 
   // The number, its unit and the minutes are stacked in the middle of the ring.
   it.each(RING_SIZES.flatMap((ring) => WIDEST.map((display) => [ring, display] as const)))(
@@ -97,7 +147,7 @@ describe('streak counter width', () => {
       const { rest } = counterParts(english, display);
       const height =
         counterFontSize(ring, counterSize(display)) +
-        typography.streakUnit.lineHeight +
+        streakUnitType(ring).lineHeight +
         (rest === null ? 0 : typography.streakRest.lineHeight);
       expect(height).toBeLessThanOrEqual(ring - 2 * sizes.streakRingStroke - 2 * spacing.xs);
     },
@@ -107,24 +157,23 @@ describe('streak counter width', () => {
     expect(streakRingSize(390)).toBe(sizes.streakRing);
     expect(streakRingSize(430)).toBe(sizes.streakRing);
     expect(streakRingSize(320)).toBeLessThan(sizes.streakRing);
-    expect(counterFontSize(sizes.streakRing, 'large')).toBe(150);
-    expect(counterFontSize(sizes.streakRing, 'medium')).toBe(130);
-    expect(counterFontSize(sizes.streakRing, 'small')).toBe(100);
+    expect(counterFontSize(sizes.streakRing, 'large')).toBe(121);
+    expect(counterFontSize(sizes.streakRing, 'medium')).toBe(112);
+    expect(counterFontSize(sizes.streakRing, 'small')).toBe(86);
   });
 });
-
-// Advance widths in em, measured with the bundled fonts: the name flust in Manrope ExtraBold, and a
-// little over the mean of a character of the header's texts in Manrope SemiBold, 0.503 at most.
-const NAME_EM = 2.31;
-const CHARACTER_EM = 0.51;
 
 // The narrowest screen on which the home header must hold on one row at the default text size.
 const NARROW_SCREEN = 360;
 
 describe('home header width', () => {
-  const brand = HEADER_MARK + spacing.s + NAME_EM * typography.brandLockup.fontSize;
+  const { fontFamily, fontSize, letterSpacing } = typography.brandLockup;
+  const name = english('app.name');
+  const nameWidth = fontOf(fontFamily).width(name) * fontSize + name.length * letterSpacing;
+  const brand = HEADER_MARK + spacing.s + nameWidth;
   const room = NARROW_SCREEN - 2 * spacing.screen - brand - spacing.m;
-  const textWidth = (text: string) => text.length * CHARACTER_EM * typography.row.fontSize;
+  const textWidth = (text: string) =>
+    fontOf(typography.row.fontFamily).width(text) * typography.row.fontSize;
 
   it.each([
     ['fr', french],

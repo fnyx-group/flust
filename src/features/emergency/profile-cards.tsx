@@ -3,17 +3,21 @@ import { useTranslation } from 'react-i18next';
 
 import type { Plan, Reason } from '@/domain/onboarding';
 import { planSentence, reasonLabel } from '@/features/shared/preset-labels';
+import { Marker } from '@/ui/marker';
 import { SectionLabel } from '@/ui/section-label';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // One sentence per plan, in their order, on the plan card.
 export function PlansCard({ plans }: { plans: readonly Plan[] }) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>{t(plans.length > 1 ? 'emergency.plans' : 'emergency.plan')}</Text>
+      <Marker color={colors.calm}>
+        {t(plans.length > 1 ? 'emergency.plans' : 'emergency.plan')}
+      </Marker>
       {/* The list is only read here, and two plans can read the same, so the index is the key. */}
       {plans.map((plan, index) => (
         <Text key={index} style={styles.plan}>
@@ -49,10 +53,6 @@ const useStyles = makeStyles(({ colors }) => ({
     padding: spacing.card,
     borderRadius: radii.cardLarge,
     backgroundColor: colors.accentSurface,
-  },
-  label: {
-    ...typography.sectionLabel,
-    color: colors.calm,
   },
   plan: {
     ...typography.quote,

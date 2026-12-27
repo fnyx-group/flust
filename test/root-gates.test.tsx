@@ -120,13 +120,12 @@ jest.mock('expo', () => {
 jest.mock('@/features/reminders/notifier', () => ({
   notifier: { replace: async () => undefined, clearDelivered: async () => undefined },
 }));
-jest.mock('@expo-google-fonts/barlow-condensed/500Medium', () => ({}));
-jest.mock('@expo-google-fonts/barlow-condensed/600SemiBold', () => ({}));
-jest.mock('@expo-google-fonts/manrope/400Regular', () => ({}));
-jest.mock('@expo-google-fonts/manrope/500Medium', () => ({}));
-jest.mock('@expo-google-fonts/manrope/600SemiBold', () => ({}));
-jest.mock('@expo-google-fonts/manrope/700Bold', () => ({}));
-jest.mock('@expo-google-fonts/manrope/800ExtraBold', () => ({}));
+jest.mock('@expo-google-fonts/ibm-plex-mono/500Medium', () => ({}));
+jest.mock('@expo-google-fonts/instrument-serif/400Regular_Italic', () => ({}));
+jest.mock('@expo-google-fonts/inter-tight/400Regular', () => ({}));
+jest.mock('@expo-google-fonts/inter-tight/500Medium', () => ({}));
+jest.mock('@expo-google-fonts/inter-tight/600SemiBold', () => ({}));
+jest.mock('@expo-google-fonts/inter-tight/700Bold', () => ({}));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
 jest.mock('expo-splash-screen', () => ({
   preventAutoHideAsync: async () => true,

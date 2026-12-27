@@ -97,6 +97,7 @@ export function EmergencyScreen() {
     <Screen bottomInset>
       <ClockContext value={clock}>
         <ScrollView
+          titled
           style={styles.scroll}
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}

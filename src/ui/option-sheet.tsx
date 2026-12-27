@@ -1,12 +1,13 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/button';
 import { useOverlaysHidden } from '@/ui/overlays';
 import { RadioGroup, type RadioOption } from '@/ui/radio-group';
 import { ScrollView } from '@/ui/scroll-view';
-import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
+import { backdropOpacity, radii, spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { Title } from '@/ui/title';
 
 type OptionSheetProps<K extends string> = {
   visible: boolean;
@@ -47,9 +48,7 @@ export function OptionSheet<K extends string>({
           onAccessibilityEscape={onClose}
           style={[styles.sheet, { paddingBottom: insets.bottom + spacing.screen }]}
         >
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
+          <Title type="heading">{title}</Title>
           <ScrollView style={styles.options}>
             <RadioGroup
               accessibilityLabel={title}
@@ -88,10 +87,6 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.background,
     borderTopWidth: 1,
     borderColor: colors.separator,
-  },
-  title: {
-    ...typography.rankName,
-    color: colors.text,
   },
   options: {
     flexGrow: 0,

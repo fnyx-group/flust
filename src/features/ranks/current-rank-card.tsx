@@ -5,10 +5,16 @@ import type { Journey } from '@/domain/journey';
 import { rankStanding, sameStanding, type RankId } from '@/domain/ranks';
 import { useClock } from '@/features/clock/clock-context';
 import { currentRankText } from '@/features/ranks/labels';
+import { Marker } from '@/ui/marker';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { scaledType } from '@/ui/scaled-type';
 import { SealMark } from '@/ui/seal-mark';
 import { radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { useTitleScale } from '@/ui/use-title-scale';
+
+// The padding of the card, and the emblem with its gap.
+const BESIDE_NAME = 2 * spacing.screen + sizes.currentRankEmblem + spacing.l;
 
 type CurrentRankCardProps = {
   journey: Journey;
@@ -17,7 +23,7 @@ type CurrentRankCardProps = {
 };
 
 export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: CurrentRankCardProps) {
-  const { colors, circleColors } = useTheme();
+  const { circleColors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const standing = useClock(
@@ -25,6 +31,7 @@ export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: Curre
     sameStanding,
   );
   const text = currentRankText(t, standing);
+  const { scale } = useTitleScale(text.name, 'heading', BESIDE_NAME);
   const fill = `${Math.round(Math.min(1, Math.max(0, standing.fraction)) * 100)}%` as const;
   return (
     <View accessible accessibilityLabel={text.spokenLabel} style={styles.card}>
@@ -36,16 +43,14 @@ export function CurrentRankCard({ journey, unlockedRanks, announcedSeal }: Curre
           size={sizes.currentRankEmblem}
         />
         <View style={styles.texts}>
-          <Text
-            style={[
-              styles.circle,
-              { color: text.unlocked ? circleColors[text.rank.circle] : colors.textSecondary },
-            ]}
-          >
+          <Marker color={text.unlocked ? circleColors[text.rank.circle] : undefined}>
             {text.circle}
-          </Text>
+          </Marker>
           {/* Inside the text, so that the seal mark follows the last word when the name wraps. */}
-          <Text style={styles.name}>
+          <Text
+            allowFontScaling={false}
+            style={[scaledType(typography.heading, scale), styles.name]}
+          >
             {text.name}
             {text.sealed && (
               <>
@@ -84,11 +89,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexShrink: 1,
     gap: spacing.xxs,
   },
-  circle: {
-    ...typography.row,
-  },
   name: {
-    ...typography.screenTitle,
     color: colors.text,
   },
   detail: {

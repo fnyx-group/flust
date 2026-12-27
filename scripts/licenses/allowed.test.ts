@@ -41,7 +41,7 @@ describe('the allowed licenses', () => {
   });
 
   it('keeps OFL-1.1 for the font packages', () => {
-    expect(licenseAllowed('MIT AND OFL-1.1', '@expo-google-fonts/manrope')).toBe(true);
+    expect(licenseAllowed('MIT AND OFL-1.1', '@expo-google-fonts/inter-tight')).toBe(true);
     expect(licenseAllowed('MIT AND OFL-1.1', 'some-package')).toBe(false);
   });
 

@@ -1,20 +1,15 @@
-import { Text } from 'react-native';
+import { Title } from '@/ui/title';
 
-import { typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+type ScreenTitleProps = {
+  children: string;
+  // The width that a control takes on the same line, its gap included.
+  beside?: number;
+};
 
-export function ScreenTitle({ children }: { children: string }) {
-  const styles = useStyles();
+export function ScreenTitle({ children, beside }: ScreenTitleProps) {
   return (
-    <Text style={styles.title} accessibilityRole="header">
+    <Title type="screenTitle" beside={beside}>
       {children}
-    </Text>
+    </Title>
   );
 }
-
-const useStyles = makeStyles(({ colors }) => ({
-  title: {
-    ...typography.screenTitle,
-    color: colors.text,
-  },
-}));

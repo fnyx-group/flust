@@ -117,6 +117,7 @@ export function rankCellText(
 
 export type UnlockText = {
   readonly label: string;
+  // The title of the screen, with the year of a seal marked for the italic accent.
   readonly name: string;
   readonly circle: string;
   readonly line: string;
@@ -131,7 +132,7 @@ export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
     const title = rankTitle(t, data.rank, data.seal);
     return {
       label: t('ranks.seal.label'),
-      name: title.name,
+      name: title.accented,
       circle: circleName(t, data.rank.circle),
       line: t('ranks.seal.line', { days }),
       others: null,
@@ -146,7 +147,7 @@ export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
       : t(`ranks.unlocked.advances.${highest.circle}`);
   return {
     label: t('ranks.unlocked.label'),
-    name: title.name,
+    name: title.accented,
     circle: circleName(t, highest.circle),
     line: t('ranks.unlocked.line', { days, circle: circleLine }),
     others:

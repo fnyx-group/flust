@@ -73,7 +73,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: spacing.s,
   },
   name: {
-    ...typography.rankLineName,
+    ...typography.cardTitle,
     color: colors.text,
   },
   detail: {

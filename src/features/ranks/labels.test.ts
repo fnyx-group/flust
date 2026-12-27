@@ -254,7 +254,7 @@ describe('unlockText for a yearly seal', () => {
       unlockText(french, { kind: 'seal', rank: freeSoul, seal: 2, totalCleanDays: 730 }),
     ).toEqual({
       label: 'Nouveau sceau',
-      name: 'Âme libre, an II',
+      name: 'Âme libre, <i>an II</i>',
       circle: "Cercle de l'Absolu",
       line: '730 jours propres. Une année de plus.',
       others: null,
@@ -267,7 +267,7 @@ describe('unlockText for a yearly seal', () => {
 
   it('names the seal on the rank screen when both are reached together', () => {
     const text = unlockText(french, rankData(unlock('scarlet-mage', 'free-soul'), 800, 2));
-    expect(text.name).toBe('Âme libre, an II');
+    expect(text.name).toBe('Âme libre, <i>an II</i>');
     expect(text.announcement).toBe('Nouveau rang, Âme libre, an 2, cercle 5, Absolu');
   });
 });

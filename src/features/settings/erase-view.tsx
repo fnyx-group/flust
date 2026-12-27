@@ -11,7 +11,7 @@ import { TrashIcon } from '@/ui/icons/trash-icon';
 import { WaveIcon } from '@/ui/icons/wave-icon';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { radii, spacing, typography } from '@/ui/theme';
+import { fonts, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // Erasing cannot be undone, so it takes two steps: this screen says what goes, then a sheet asks
@@ -87,7 +87,7 @@ const useStyles = makeStyles(({ colors }) => ({
   warning: {
     ...typography.paragraph,
     flex: 1,
-    fontFamily: typography.quote.fontFamily,
+    fontFamily: fonts.semiBold,
     color: colors.onDangerSurface,
   },
   hint: {

@@ -18,7 +18,7 @@ import { monthCountText, spokenDay } from '@/features/statistics/labels';
 import { IconButton } from '@/ui/icon-button';
 import { BackIcon } from '@/ui/icons/back-icon';
 import { ForwardIcon } from '@/ui/icons/forward-icon';
-import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
+import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 // One month at a time, from the month the journey started to the current one. The current month
@@ -96,7 +96,12 @@ function Day({ cell, label }: { cell: CalendarDay; label: string }) {
   return (
     <View accessible accessibilityLabel={label} style={styles.cell}>
       <View style={[styles.dot, dot && styles[dot]]}>
-        <Text style={[styles.date, date && styles[date]]}>{cell.date}</Text>
+        <Text
+          maxFontSizeMultiplier={maxFontScale.calendarDay}
+          style={[styles.date, date && styles[date]]}
+        >
+          {cell.date}
+        </Text>
       </View>
     </View>
   );
@@ -185,7 +190,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.text,
   },
   cleanDate: {
-    fontFamily: fonts.numberSemiBold,
+    fontFamily: fonts.semiBold,
     color: colors.onAccent,
   },
   lapseDate: {

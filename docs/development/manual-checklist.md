@@ -245,6 +245,15 @@ Tests cover the colors, the setting and a change of theme on each screen. These 
 8. Erase everything with a chosen theme: the onboarding has the phone's theme.
 9. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen, with no flash of the old one. Do it again the other way round, then change the theme with flust open.
 
+### Titles and numbers
+
+Tests measure the fonts, but not how each platform draws them ([0065](../decisions/0065-ondes-typography.md)). On an Android phone and an iPhone, at the default text size and at the largest:
+
+1. Titles with an italic part, such as the urge screen, a lapse, "À propos", a new plan and the welcome screen: no letter is cut at the left, at the right, under "p", "g" or "j", or above "À" and "É". The space between two lines looks even on iOS, with a roman line over an italic one.
+2. TalkBack and VoiceOver read a title as one sentence, and a marker, such as the date of a note or "Nouveau rang", as words rather than letter by letter.
+3. Home with 9, 99, 100 and 1000 days: the number and its unit stay inside the ring, and the "j" of "jours" is whole.
+4. The French language, at a text scale of 2.0 on a 360 point screen: no title breaks inside a word.
+
 ### Content filter on the emulator
 
 These run on the production APK of [Release](release.md#local-production-build), installed with `adb install -r android/app/build/outputs/apk/release/app-release.apk`. The `adb` commands use `org.fnyxgroup.flust`. Steps 2 and 3 need the development build, which has the measure of the lists and the filter's log. The measurements on a real phone, a network that blocks port 853 and an app that queries a resolver directly belong to the field tests of lot 4.
@@ -278,7 +287,7 @@ These run on the production APK of [Release](release.md#local-production-build),
 27. Reboot: `adb reboot`, then, without opening flust, `adb shell ping -c 1 pornhub.com` answers `unknown host` once the phone is up. If Android refused the start, flust reads that the filter resumes when it opens, not an error, and opening it brings the filter back.
 28. Turned off in the system: disconnect the VPN in Settings, Network, VPN. The filter screen reads that it was turned off in Android's settings, with "Réactiver le filtre", which brings it back without a dialog.
 29. Another VPN: install a second VPN app and connect it. The filter screen reads that another VPN took over; "Réactiver le filtre" shows the disclosure, then Android's dialog, and the other VPN disconnects.
-30. Licenses: About, Licences shows two groups. Listes du filtre: ShadowWhisperer (Unlicense), Sinfonietta and 4skinSkywalker (MIT) and aegis (CC0-1.0). Bibliothèques de l'app: the libraries with their version and license, from `@expo-google-fonts/barlow-condensed` to `Zstandard`. A tap on a row shows its text, another hides it, and TalkBack reads whether it is expanded.
+30. Licenses: About, Licences shows two groups. Listes du filtre: ShadowWhisperer (Unlicense), Sinfonietta and 4skinSkywalker (MIT) and aegis (CC0-1.0). Bibliothèques de l'app: the libraries with their version and license, from `@expo-google-fonts/ibm-plex-mono` to `Zstandard`. A tap on a row shows its text, another hides it, and TalkBack reads whether it is expanded.
 31. The release check passes on the production APK: `scripts/check-android-release.sh android/app/build/outputs/apk/release/app-release.apk` lists `INTERNET`, `ACCESS_NETWORK_STATE`, `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SYSTEM_EXEMPTED`, and the filter's VPN service.
 32. Settings that are lost: on the development build, whose files `run-as` can reach, with the filter on, Strict YouTube off and a request to turn the filter off waiting, `adb shell am force-stop org.fnyxgroup.flust.dev`, then `adb shell "run-as org.fnyxgroup.flust.dev sh -c 'head -c 64 /dev/zero > no_backup/filter-config'"`. Open flust: home shows "Filtre inactif", and the filter screen "Le filtre ne protège pas." with "Activer le filtre", never "Le filtre est désactivé.". The request is still there. Turn the filter on: Strict YouTube is on too, and both stay on after a force stop and a new launch.
 33. Settings that are lost, with always-on: with flust as the always-on VPN, damage the file as above and `adb reboot`, without opening flust: `adb shell ping -c 1 pornhub.com` answers `unknown host`. Open flust: the filter and Strict YouTube read as on, and a request to turn Strict YouTube off works after its wait.

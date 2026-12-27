@@ -28,7 +28,7 @@ export function MessageScreen({
   const styles = useStyles();
   return (
     <Screen bottomInset>
-      <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
+      <ScrollView titled contentContainerStyle={styles.content} alwaysBounceVertical={false}>
         <ScreenTitle>{title}</ScreenTitle>
         {paragraphs.map((paragraph) => (
           <Text

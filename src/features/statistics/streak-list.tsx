@@ -85,7 +85,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   value: {
     ...typography.calendarDay,
-    fontFamily: fonts.numberSemiBold,
+    fontFamily: fonts.semiBold,
     color: colors.text,
   },
   unit: {

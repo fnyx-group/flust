@@ -10,7 +10,7 @@ import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { controlOpacity } from '@/ui/control-opacity';
-import { sizes, spacing, typography } from '@/ui/theme';
+import { fonts, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 // One short line at the end of the scrolling content during the hours after a lapse. Plain text:
@@ -130,7 +130,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   undoLabel: {
     ...typography.caption,
-    fontFamily: typography.row.fontFamily,
+    fontFamily: fonts.medium,
     color: colors.text,
     textDecorationLine: 'underline',
   },

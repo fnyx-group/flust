@@ -7,10 +7,12 @@ import { unlockText } from '@/features/ranks/labels';
 import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock-params';
 import { revealTextStyle, UnlockReveal, useRevealProgress } from '@/features/ranks/unlock-reveal';
 import { Button } from '@/ui/button';
+import { Marker } from '@/ui/marker';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
+import { Title } from '@/ui/title';
 
 // The ranks or the seal were stored when this screen was opened (see useRankUnlockTrigger), so it
 // only shows.
@@ -38,14 +40,18 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
 
   return (
     <Screen bottomInset>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        titled
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.middle}>
           <UnlockReveal rank={rank} seal={data.kind === 'seal'} progress={progress} />
           <Animated.View style={[styles.texts, revealTextStyle(progress)]}>
-            <Text style={[styles.label, { color: circleColors[rank.circle] }]}>{text.label}</Text>
-            <Text accessibilityRole="header" style={styles.name}>
+            <Marker color={circleColors[rank.circle]}>{text.label}</Marker>
+            <Title type="unlockRankName" centered>
               {text.name}
-            </Text>
+            </Title>
             <Text style={styles.line}>{text.line}</Text>
             {text.others !== null && <Text style={styles.others}>{text.others}</Text>}
           </Animated.View>
@@ -78,14 +84,6 @@ const useStyles = makeStyles(({ colors }) => ({
   texts: {
     alignItems: 'center',
     gap: spacing.m,
-  },
-  label: {
-    ...typography.unlockLabel,
-  },
-  name: {
-    ...typography.unlockRankName,
-    color: colors.text,
-    textAlign: 'center',
   },
   line: {
     ...typography.paragraph,

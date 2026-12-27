@@ -13,8 +13,10 @@ import {
   type SummaryCardText,
 } from '@/features/lapse/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { scaledType } from '@/ui/scaled-type';
 import { maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { useTextScale } from '@/ui/use-text-scale';
 
 type LapseSummaryCardsProps = {
   // The journey before the lapse.
@@ -67,14 +69,20 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
   );
 }
 
+// "9999" or "3 h 05", but not "23 h 59".
+const SHORT_VALUE = 6;
+
 // The days kept read in the calm color, never in red: what stays is what matters here.
 function Card({ text, kept = false }: { text: SummaryCardText; kept?: boolean }) {
   const styles = useStyles();
+  const scale = useTextScale(
+    text.value.length > SHORT_VALUE ? maxFontScale.lapseSummaryLong : maxFontScale.lapseSummary,
+  );
   return (
     <View accessible accessibilityLabel={text.spoken} style={styles.card}>
       <Text
-        maxFontSizeMultiplier={maxFontScale.lapseSummary}
-        style={[styles.value, kept && styles.kept]}
+        allowFontScaling={false}
+        style={[scaledType(typography.summaryNumber, scale), styles.value, kept && styles.kept]}
       >
         {text.value}
       </Text>
@@ -99,7 +107,6 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.surface,
   },
   value: {
-    ...typography.summaryNumber,
     color: colors.text,
   },
   kept: {
@@ -118,8 +125,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   rank: {
-    ...typography.badgeName,
-    fontSize: 17,
+    ...typography.cardTitle,
     flexShrink: 1,
     color: colors.text,
   },

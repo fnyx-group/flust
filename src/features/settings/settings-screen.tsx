@@ -131,7 +131,11 @@ export function SettingsScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        titled
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <ScreenTitle>{t('tabs.settings')}</ScreenTitle>
         <RowGroup>
           <NavRow

@@ -1,5 +1,7 @@
 # 0007 Typography
 
+Superseded by [0065](0065-ondes-typography.md).
+
 ## Context
 
 The interface needs a readable typeface for text and a distinctive one for the large streak counter. The fonts must be free to bundle and must not be loaded from the network (see [0006 No network access](0006-no-network-access.md)).

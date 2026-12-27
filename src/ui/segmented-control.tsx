@@ -142,11 +142,11 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   checkedLabel: {
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
     color: colors.text,
   },
   measuredLabel: {
     ...typography.row,
-    fontFamily: fonts.extraBold,
+    fontFamily: fonts.semiBold,
   },
 }));

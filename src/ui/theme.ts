@@ -1,6 +1,7 @@
 import type { TextStyle } from 'react-native';
 
 import type { CounterSize } from '@/domain/streak';
+import { scaledType } from '@/ui/scaled-type';
 
 // A color laid at an opacity over what is under it: icon tiles, selected chips, danger cards. The
 // opacities come from the theme (tints).
@@ -11,77 +12,157 @@ export function tint(color: string, alpha: number): string {
 
 // Each weight is a separate family because Android ignores fontWeight on custom fonts.
 export const fonts = {
-  regular: 'Manrope_400Regular',
-  medium: 'Manrope_500Medium',
-  semiBold: 'Manrope_600SemiBold',
-  bold: 'Manrope_700Bold',
-  extraBold: 'Manrope_800ExtraBold',
-  numberMedium: 'BarlowCondensed_500Medium',
-  numberSemiBold: 'BarlowCondensed_600SemiBold',
+  regular: 'InterTight_400Regular',
+  medium: 'InterTight_500Medium',
+  semiBold: 'InterTight_600SemiBold',
+  bold: 'InterTight_700Bold',
+  // The italic part of a title, and the unit of the streak.
+  accent: 'InstrumentSerif_400Regular_Italic',
+  // Small uppercase markers, and the text of the error report.
+  mono: 'IBMPlexMono_500Medium',
 } as const;
 
-// Sizes and fonts only. The color comes from the theme, where the text is styled.
+// Letter spacing is drawn in shares of the text size, and React Native takes points.
+function tracking(fontSize: number, share: number): number {
+  return Math.round(fontSize * share * 100) / 100;
+}
+
+// Sizes and fonts only. The color comes from the theme, where the text is styled. The styles
+// of the titles, the brand, the streak and the lapse summary are tightly spaced: scaledType makes
+// them follow the system text size (src/ui/scaled-type.ts).
 export const typography = {
-  // The size comes from counterFontSizes.
-  streakNumber: { fontFamily: fonts.numberSemiBold, fontVariant: ['tabular-nums'] },
-  streakUnit: { fontFamily: fonts.bold, fontSize: 24, lineHeight: 32 },
+  // The size and the letter spacing come from streakNumberType.
+  streakNumber: { fontFamily: fonts.medium, fontVariant: ['tabular-nums'] },
+  streakUnit: {
+    fontFamily: fonts.accent,
+    fontSize: 40,
+    lineHeight: 44,
+    letterSpacing: tracking(40, -0.025),
+  },
   streakRest: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
-  sectionLabel: { fontFamily: fonts.bold, fontSize: 14 },
-  quote: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 26 },
-  welcomeTitle: { fontFamily: fonts.extraBold, fontSize: 40, lineHeight: 46 },
-  brandLockup: { fontFamily: fonts.extraBold, fontSize: 36 },
-  screenTitle: { fontFamily: fonts.extraBold, fontSize: 28 },
-  rankName: { fontFamily: fonts.extraBold, fontSize: 22 },
-  unlockRankName: { fontFamily: fonts.extraBold, fontSize: 40, lineHeight: 46 },
-  unlockLabel: { fontFamily: fonts.bold, fontSize: 14 },
-  countdown: { fontFamily: fonts.numberSemiBold, fontSize: 22, fontVariant: ['tabular-nums'] },
+  welcomeTitle: {
+    fontFamily: fonts.medium,
+    fontSize: 57,
+    lineHeight: 68,
+    letterSpacing: tracking(57, -0.04),
+  },
+  unlockRankName: {
+    fontFamily: fonts.medium,
+    fontSize: 50,
+    lineHeight: 60,
+    letterSpacing: tracking(50, -0.04),
+  },
+  // iOS sets a line without italic about 5 points closer to an italic one under it. This line
+  // height is the least that keeps their letters apart (test/title-fit.test.ts), and the other
+  // titles have the same share.
+  screenTitle: {
+    fontFamily: fonts.medium,
+    fontSize: 42,
+    lineHeight: 50,
+    letterSpacing: tracking(42, -0.04),
+  },
+  // The title of a sheet or of an empty screen, and the name of the current rank.
+  heading: {
+    fontFamily: fonts.semiBold,
+    fontSize: 26,
+    lineHeight: 31,
+    letterSpacing: tracking(26, -0.035),
+  },
+  // The word flust beside the mark, then under it.
+  brandLockup: {
+    fontFamily: fonts.bold,
+    fontSize: 33,
+    lineHeight: 40,
+    letterSpacing: tracking(33, -0.055),
+  },
+  brandStacked: {
+    fontFamily: fonts.bold,
+    fontSize: 58,
+    lineHeight: 70,
+    letterSpacing: tracking(58, -0.055),
+  },
+  summaryNumber: {
+    fontFamily: fonts.medium,
+    fontSize: 36,
+    lineHeight: 44,
+    letterSpacing: tracking(36, -0.04),
+  },
   breathingCount: {
-    fontFamily: fonts.numberSemiBold,
-    fontSize: 56,
+    fontFamily: fonts.medium,
+    fontSize: 52,
     lineHeight: 60,
     fontVariant: ['tabular-nums'],
   },
-  summaryNumber: {
-    fontFamily: fonts.numberSemiBold,
-    fontSize: 48,
-    lineHeight: 52,
-    fontVariant: ['tabular-nums'],
+  breathingPhase: { fontFamily: fonts.medium, fontSize: 20 },
+  countdown: { fontFamily: fonts.medium, fontSize: 18, fontVariant: ['tabular-nums'] },
+  stepperValue: { fontFamily: fonts.medium, fontSize: 28, fontVariant: ['tabular-nums'] },
+  helpNumber: { fontFamily: fonts.medium, fontSize: 24, fontVariant: ['tabular-nums'] },
+  calendarDay: { fontFamily: fonts.regular, fontSize: 15, fontVariant: ['tabular-nums'] },
+  wheelSelected: { fontFamily: fonts.medium, fontSize: 28, fontVariant: ['tabular-nums'] },
+  wheelRow: { fontFamily: fonts.regular, fontSize: 19, fontVariant: ['tabular-nums'] },
+  // The sentence of a plan.
+  quote: {
+    fontFamily: fonts.semiBold,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: tracking(20, -0.028),
   },
-  breathingPhase: { fontFamily: fonts.semiBold, fontSize: 20 },
-  stepperValue: { fontFamily: fonts.numberSemiBold, fontSize: 32, fontVariant: ['tabular-nums'] },
-  calendarDay: { fontFamily: fonts.numberMedium, fontSize: 18, fontVariant: ['tabular-nums'] },
-  wheelSelected: { fontFamily: fonts.numberSemiBold, fontSize: 30, fontVariant: ['tabular-nums'] },
-  wheelRow: { fontFamily: fonts.numberMedium, fontSize: 22, fontVariant: ['tabular-nums'] },
-  row: { fontFamily: fonts.semiBold, fontSize: 15 },
-  badgeName: { fontFamily: fonts.extraBold, fontSize: 15 },
-  rankCardName: { fontFamily: fonts.extraBold, fontSize: 18 },
-  rankLineName: { fontFamily: fonts.extraBold, fontSize: 17 },
-  quoteAuthor: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18 },
-  helpNumber: {
-    fontFamily: fonts.numberSemiBold,
-    fontSize: 30,
-    fontVariant: ['tabular-nums'],
-  },
-  body: { fontFamily: fonts.regular, fontSize: 15 },
-  bodyLarge: { fontFamily: fonts.regular, fontSize: 16 },
+  // The name of what a card or a line holds: a note, a rank, a month of notes.
+  cardTitle: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.023) },
+  badgeName: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  sectionLabel: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  row: { fontFamily: fonts.medium, fontSize: 16, letterSpacing: tracking(16, -0.01) },
+  body: { fontFamily: fonts.regular, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  bodyLarge: { fontFamily: fonts.regular, fontSize: 16, letterSpacing: tracking(16, -0.01) },
   // Body text that can run over several lines.
-  paragraph: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24 },
-  paragraphSmall: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
+  paragraph: {
+    fontFamily: fonts.regular,
+    fontSize: 16,
+    lineHeight: 24,
+    letterSpacing: tracking(16, -0.01),
+  },
+  paragraphSmall: {
+    fontFamily: fonts.regular,
+    fontSize: 15,
+    lineHeight: 22,
+    letterSpacing: tracking(15, -0.01),
+  },
+  quoteAuthor: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   label: { fontFamily: fonts.semiBold, fontSize: 13 },
-  caption: { fontFamily: fonts.regular, fontSize: 12 },
-  weekdayInitial: { fontFamily: fonts.semiBold, fontSize: 14 },
-  primaryButton: { fontFamily: fonts.extraBold, fontSize: 17 },
-  secondaryButton: { fontFamily: fonts.semiBold, fontSize: 15 },
-  tabLabel: { fontFamily: fonts.semiBold, fontSize: 11 },
+  caption: { fontFamily: fonts.regular, fontSize: 13 },
+  // Uppercase by style: the translations keep their own case, and Marker gives it to screen
+  // readers.
+  marker: {
+    fontFamily: fonts.mono,
+    fontSize: 12,
+    lineHeight: 18,
+    letterSpacing: tracking(12, 0.085),
+    textTransform: 'uppercase',
+  },
+  primaryButton: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.015) },
+  secondaryButton: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  tabLabel: { fontFamily: fonts.medium, fontSize: 11.5 },
 } as const satisfies Record<string, TextStyle>;
+
+// The italic part of a title is larger than the text around it, since its letters are smaller.
+export const accentType = { fontFamily: fonts.accent, scale: 1.14, tracking: -0.025 } as const;
+
+// What a title with an italic part keeps free around its lines, in shares of its own size: the
+// italic leans past the ends of a line, and its tails and the accents of capitals go past a line
+// height this tight. Android cuts nothing more once the text overflows, but iOS cuts at the edges
+// of the text, padding included. iOS also sets the tight lines lower in the font: it is what asks
+// for this much at the top. test/title-fit.test.ts measures the four sides on the bundled fonts.
+export const accentRoom = { top: 0.12, bottom: 0.04, left: 0.13, right: 0.18 } as const;
 
 // The number inside the streak ring, by its digits: 2 or fewer (hours always), 3, then 4 or more.
 // Each keeps the widest number of its group inside the ring (home/labels.test.ts measures it).
 const counterFontSizes: Record<CounterSize, number> = {
-  large: 150,
-  medium: 130,
-  small: 100,
+  large: 121,
+  medium: 112,
+  small: 86,
 };
+
+const STREAK_NUMBER_TRACKING = -0.048;
 
 // The boards are drawn for a screen 390 points wide.
 const BOARD_WIDTH = 390;
@@ -95,6 +176,21 @@ export function streakRingSize(windowWidth: number): number {
 // The number shrinks with the ring, so it fits the ring at every size.
 export function counterFontSize(ring: number, counter: CounterSize): number {
   return Math.round((counterFontSizes[counter] * ring) / sizes.streakRing);
+}
+
+// The unit under the number shrinks with the ring too, and leaves its width to the number.
+export function streakUnitType(ring: number) {
+  return scaledType(typography.streakUnit, ring / sizes.streakRing);
+}
+
+export function streakNumberType(ring: number, counter: CounterSize) {
+  const fontSize = counterFontSize(ring, counter);
+  return {
+    ...typography.streakNumber,
+    fontSize,
+    lineHeight: fontSize,
+    letterSpacing: tracking(fontSize, STREAK_NUMBER_TRACKING),
+  };
 }
 
 export const spacing = {
@@ -115,8 +211,14 @@ export const spacing = {
   rowVertical: 14,
 } as const;
 
+// How far the italic of the largest title leans out of its line: what a scroll leaves it on each
+// side (src/ui/scroll-view.tsx).
+export const titleBleed = spacing.m;
+
 // Above this text scale, rows that put two texts side by side stack them, and grids lose a column.
 export const largeTextScale = 1.3;
+
+const TITLE_CAP = 4 / 3;
 
 // The only texts that do not grow freely with the system text size, each capped because its
 // place has a fixed size. Screen readers read each of them in full. See
@@ -124,14 +226,32 @@ export const largeTextScale = 1.3;
 export const maxFontScale = {
   // Inside the fixed size streak ring, and already the largest text on screen.
   streakCounter: 1,
+  // Above the content, where most titles stay while it scrolls: 56 points for a screen title, twice
+  // the size of the text of a button. A title also stops where its longest word fills the line.
+  title: TITLE_CAP,
+  // Already as large as a screen title gets. On a small screen at a text scale of 2.0, a larger one
+  // pushes the button that starts the app out of sight.
+  welcomeTitle: 1,
+  // The title of a sheet of options stays in place while they scroll. It stops at the largest size
+  // of a screen title, so it is never larger than one at the same text size.
+  heading: (typography.screenTitle.fontSize * TITLE_CAP) / typography.heading.fontSize,
+  // The same largest size, for the name of a new rank or seal, above its button.
+  unlockRankName:
+    (typography.screenTitle.fontSize * TITLE_CAP) / typography.unlockRankName.fontSize,
+  // Beside or under the mark, which keeps its size.
+  brand: 1.3,
   // On the 170 point disk inside the breathing ring. The phase name is a word or two and wraps
-  // onto a second line on the disk; the 56 point seconds count may not grow.
+  // onto a second line on the disk; the 52 point seconds count may not grow.
   breathingPhase: 1.5,
   breathingCount: 1,
-  // Two 48 point numbers side by side.
+  // Two 36 point numbers side by side. "23 h 59" fills its card already.
   lapseSummary: 1.2,
+  lapseSummaryLong: 1,
   // In the header row, next to the close button.
   countdown: 1.5,
+  // Seven cells share the width of a calendar, 45 points each on a 360 point screen, and the ring of
+  // today leaves the date 35 of them.
+  calendarDay: 1.8,
   // Rows are 44 points high, the interval the wheel snaps to.
   wheel: 1.2,
   // The tab bar has a fixed height. iOS shows the label large on a long press.
