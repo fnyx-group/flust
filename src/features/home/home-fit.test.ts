@@ -10,18 +10,16 @@ import {
   type HomeHeights,
   type PinnedHeights,
 } from '@/features/home/home-fit';
-import { largeTextScale, sizes } from '@/ui/theme';
+import { sizes } from '@/ui/theme';
 import { waveLines } from '@/ui/wave';
 
-// Computed from the styles at font scale 1.0, with a two line quote without an author: the date and
-// the line under the number take 44 points, and the rows 128 with their lines.
-const HEIGHTS: HomeHeights = { counter: 44 + 121, quote: 48, rows: 128, notices: 0 };
-// The same quote with its author's line: a 4 point gap and an 18 point line.
-const WITH_AUTHOR: HomeHeights = { ...HEIGHTS, quote: 48 + 4 + 18 };
+// Computed from the styles at font scale 1.0: the date and the line under the number take 44 points,
+// and the rows 128 with their lines.
+const HEIGHTS: HomeHeights = { counter: 44 + 121, rows: 128, notices: 0 };
 
 // The number follows the height of the window (counter-type.ts).
-const onWindow = (height: number, heights = HEIGHTS): HomeHeights => ({
-  ...heights,
+const onWindow = (height: number): HomeHeights => ({
+  ...HEIGHTS,
   counter: 44 + Math.min(121, Math.floor(0.145 * height)),
 });
 
@@ -33,102 +31,53 @@ const ANDROID_CHROME = 60 + 44 + PINNED + 73;
 // The iPhone SE: a 20 point status bar under the 60 point top padding, and a 49 point tab bar.
 const IPHONE_SE_CHROME = 60 + 44 + PINNED + 49;
 
-// Without the wave: the padding, the counter and its gap, the rows, and the quote with its gap.
-const WITHOUT_QUOTE =
+// Without the wave: the padding, the counter and its gap, and the rows.
+const WITHOUT_WAVE =
   2 * homeSpacing.middlePadding + HEIGHTS.counter + homeSpacing.middleGap + HEIGHTS.rows;
-const WITH_QUOTE = WITHOUT_QUOTE + homeSpacing.middleGap + HEIGHTS.quote;
 
-// The result and whether the content it lays out is taller than the space, so that it scrolls.
-function fit(available: number, fontScale = 1, heights: HomeHeights = HEIGHTS) {
-  const { wave, quote } = fitHome({
-    available,
-    fontScale,
-    waveMax: sizes.wave,
-    heights,
-  });
+// The wave, and whether the content it lays out is taller than the space, so that it scrolls.
+function fit(available: number, heights: HomeHeights = HEIGHTS) {
+  const wave = fitHome({ available, waveMax: sizes.wave, heights });
   const content =
     2 * homeSpacing.middlePadding +
     heights.counter +
     homeSpacing.middleGap +
     wave +
-    (quote ? homeSpacing.middleGap + heights.quote : 0) +
     heights.rows +
     heights.notices;
-  return { wave, quote, scrolls: content > available };
+  return { wave, scrolls: content > available };
 }
 
 describe('fitHome', () => {
-  it('shows the full wave and the quote when they fit', () => {
-    expect(fit(WITH_QUOTE + sizes.wave + 50)).toEqual({
-      wave: sizes.wave,
-      quote: true,
-      scrolls: false,
-    });
+  it('shows the full wave when it fits', () => {
+    expect(fit(WITHOUT_WAVE + sizes.wave + 50)).toEqual({ wave: sizes.wave, scrolls: false });
   });
 
-  it('flattens the wave first, down to its lowest', () => {
+  it('flattens the wave, down to its lowest', () => {
     for (const wave of [100, HOME_WAVE_MIN]) {
-      expect(fit(WITH_QUOTE + wave)).toEqual({ wave, quote: true, scrolls: false });
+      expect(fit(WITHOUT_WAVE + wave)).toEqual({ wave, scrolls: false });
     }
-  });
-
-  it('then hides the quote, and the wave takes the height it frees', () => {
-    expect(fit(WITH_QUOTE + HOME_WAVE_MIN - 1)).toEqual({
-      wave: HOME_WAVE_MIN - 1 + homeSpacing.middleGap + HEIGHTS.quote,
-      quote: false,
-      scrolls: false,
-    });
   });
 
   it('scrolls only when even the lowest wave does not fit', () => {
-    expect(fit(WITHOUT_QUOTE + HOME_WAVE_MIN - 1)).toEqual({
-      wave: HOME_WAVE_MIN,
-      quote: false,
-      scrolls: true,
-    });
-  });
-
-  it('keeps the quote with large text and scrolls instead', () => {
-    const large = largeTextScale + 0.1;
-    expect(fit(WITH_QUOTE + HOME_WAVE_MIN - 1, large)).toEqual({
-      wave: HOME_WAVE_MIN,
-      quote: true,
-      scrolls: true,
-    });
-    expect(fit(WITH_QUOTE + 100, large)).toEqual({ wave: 100, quote: true, scrolls: false });
+    expect(fit(WITHOUT_WAVE + HOME_WAVE_MIN - 1)).toEqual({ wave: HOME_WAVE_MIN, scrolls: true });
   });
 
   it('makes room for the low mood card', () => {
-    expect(fit(WITH_QUOTE + sizes.wave, 1, { ...HEIGHTS, notices: 60 })).toEqual({
+    expect(fit(WITHOUT_WAVE + sizes.wave, { ...HEIGHTS, notices: 60 })).toEqual({
       wave: sizes.wave - 60,
-      quote: true,
       scrolls: false,
     });
   });
 
-  it('does not scroll on a 667 point tall phone, with or without an author', () => {
-    for (const heights of [HEIGHTS, WITH_AUTHOR]) {
-      for (const chrome of [IPHONE_SE_CHROME, ANDROID_CHROME]) {
-        expect(fit(667 - chrome, 1, onWindow(667, heights))).toMatchObject({
-          quote: false,
-          scrolls: false,
-        });
-      }
+  it('does not scroll on a 667 point tall phone', () => {
+    for (const chrome of [IPHONE_SE_CHROME, ANDROID_CHROME]) {
+      expect(fit(667 - chrome, onWindow(667)).scrolls).toBe(false);
     }
   });
 
-  it('keeps the quote on a 731 point tall phone, and one with an author from 757', () => {
-    const at = (height: number, heights: HomeHeights) =>
-      fit(height - ANDROID_CHROME, 1, onWindow(height, heights));
-    expect(at(731, HEIGHTS)).toMatchObject({ quote: true, scrolls: false });
-    expect(at(731, WITH_AUTHOR)).toMatchObject({ quote: false, scrolls: false });
-    expect(at(757, WITH_AUTHOR)).toMatchObject({ quote: true, scrolls: false });
-  });
-
   it('never makes the wave higher than it is for the screen width', () => {
-    expect(fitHome({ available: 2000, fontScale: 1, waveMax: 127, heights: HEIGHTS }).wave).toBe(
-      127,
-    );
+    expect(fitHome({ available: 2000, waveMax: 127, heights: HEIGHTS })).toBe(127);
   });
 });
 
@@ -140,23 +89,15 @@ const PHONES = [
 ] as const;
 
 describe.each(PHONES)('after a lapse, at %d by %d points', (width, height) => {
-  const fitWith = (heights: HomeHeights, lapsed: boolean, fontScale = 1) => {
+  const waveWith = (lapsed: boolean) => {
     const pinned = { urge: sizes.button, lapse: sizes.textButton, undo: lapsed ? 44 : 0 };
     const available = availableBeforeLapse(height - 60 - 44 - 73, pinned, height);
-    const input = { fontScale, waveMax: homeWaveHeight(width), heights: onWindow(height, heights) };
-    return fitHome({ ...input, available });
+    return fitHome({ available, waveMax: homeWaveHeight(width), heights: onWindow(height) });
   };
 
-  it.each([
-    ['without an author', HEIGHTS],
-    ['with an author', WITH_AUTHOR],
-  ])('keeps the height and the lines of the wave, with a quote %s', (_, heights) => {
-    for (const fontScale of [1, largeTextScale + 0.1]) {
-      const before = fitWith(heights, false, fontScale);
-      const after = fitWith(heights, true, fontScale);
-      expect(after.wave).toBe(before.wave);
-      expect(waveLines(6, after.wave)).toBe(waveLines(6, before.wave));
-    }
+  it('keeps the height and the lines of the wave', () => {
+    expect(waveWith(true)).toBe(waveWith(false));
+    expect(waveLines(6, waveWith(true))).toBe(waveLines(6, waveWith(false)));
   });
 });
 

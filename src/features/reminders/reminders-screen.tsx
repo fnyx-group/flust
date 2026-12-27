@@ -38,7 +38,6 @@ import {
   EveningIcon,
   HiddenIcon,
   LeaveIcon,
-  QuoteIcon,
   RanksIcon,
   RemindersOffIcon,
 } from '@/ui/icons';
@@ -49,8 +48,6 @@ import { SwitchRow } from '@/ui/switch-row';
 import { TextRow } from '@/ui/text-row';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
-
-type Timed = 'checkIn' | 'thought';
 
 type Loaded = {
   settings: ReminderSettings;
@@ -68,7 +65,7 @@ export function RemindersScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [notice, setNotice] = useState<'save-failed' | 'load-failed' | null>(null);
-  const [editing, setEditing] = useState<{ kind: Timed; minute: MinuteOfDay } | null>(null);
+  const [editing, setEditing] = useState<MinuteOfDay | null>(null);
   const [{ hour12 }] = useState(deviceCalendar);
 
   const readPermission = useCallback(() => {
@@ -150,15 +147,14 @@ export function RemindersScreen() {
     await save(change(on));
   }
 
-  function timeChip(kind: Timed) {
-    const minute = settings[kind].minute;
+  function timeChip(minute: MinuteOfDay) {
     const time = formatReminderTime(i18n.language, minute, hour12);
     return (
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('reminders.time', { time })}
         accessibilityHint={t('reminders.timeHint')}
-        onPress={() => setEditing({ kind, minute })}
+        onPress={() => setEditing(minute)}
         style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
       >
         <Text style={styles.chipText}>{time}</Text>
@@ -176,25 +172,12 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.checkIn.title')}
             icon={EveningIcon}
-            accessory={settings.checkIn.on && timeChip('checkIn')}
+            accessory={settings.checkIn.on && timeChip(settings.checkIn.minute)}
             value={settings.checkIn.on}
             onChange={(on) =>
               void toggle(
                 (value) =>
                   setCheckInReminder(settings, value, localDayNumber(Date.now(), deviceOffsetAt)),
-                on,
-              )
-            }
-          />
-          <SwitchRow
-            title={t('reminders.thought.title')}
-            subtitle={t('reminders.thought.subtitle')}
-            icon={QuoteIcon}
-            accessory={settings.thought.on && timeChip('thought')}
-            value={settings.thought.on}
-            onChange={(on) =>
-              void toggle(
-                (value) => ({ ...settings, thought: { ...settings.thought, on: value } }),
                 on,
               )
             }
@@ -242,10 +225,8 @@ export function RemindersScreen() {
       </ScrollView>
       {editing !== null && (
         <TimeWheelSheet
-          title={t(
-            editing.kind === 'checkIn' ? 'reminders.checkIn.title' : 'reminders.thought.title',
-          )}
-          minute={editing.minute}
+          title={t('reminders.checkIn.title')}
+          minute={editing}
           language={i18n.language}
           hour12={hour12}
           labels={{
@@ -256,9 +237,8 @@ export function RemindersScreen() {
             cancel: t('reminders.sheet.cancel'),
           }}
           onSave={(minute) => {
-            const { kind } = editing;
             setEditing(null);
-            void save({ ...settings, [kind]: { ...settings[kind], minute } });
+            void save({ ...settings, checkIn: { ...settings.checkIn, minute } });
           }}
           onCancel={() => setEditing(null)}
         />

@@ -249,7 +249,6 @@ describe('finishOnboarding', () => {
     expect(result.lock).toEqual({ ...DEFAULT_LOCK_SETTINGS, enabled: true });
     expect(result.reminders.checkIn).toEqual({ on: true, minute: 21 * 60 });
     expect(result.reminders.checkInSince).toBe(TODAY);
-    expect(result.reminders.thought.on).toBe(false);
   });
 
   it('refuses an invalid start', () => {

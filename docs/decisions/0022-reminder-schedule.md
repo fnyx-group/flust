@@ -26,3 +26,11 @@ Nothing runs in the background to decide whether to remind someone today ([0021]
 - A risk moment right after the check-in, such as 22:30 after 21:00, gives two reminders that evening.
 - Each open plans again from that day, so regular use keeps the full rhythm.
 - A wall time skipped by a clock change moves forward by the gap, as in [0013](0013-local-time-to-utc.md).
+
+## Update, 2026-12-27: no more quotes
+
+The quote of the day, called the thought above, was removed with the quotes of home. The spacing of the other reminders does not change.
+
+- The cap of routine reminders a day and the two hours between them are gone with it: the check-in is the only routine reminder left, and it comes once an evening at most. Where a clock change skips the hour before midnight, as in Nuuk, one set at 23:30 comes at 00:30 the next day.
+- The quotes already planned on a phone are cancelled with no code of their own the first time flust opens after the update: it plans everything again, and a plan replaces the one before as a whole. With the lock on, nothing is planned before the first unlock, and Android sets the old alarms again after the update. Until then the phone can still show quotes, for seven days at most, as no plan goes further. When the quote was the only reminder on, the plan is empty, and the return message goes with it.
+- There is no migration. The settings are one JSON value: the quote is left out as it is read, and is gone from the value the next time a reminder is changed. Until then, the version before still finds it on, there or in a backup ([0054](0054-encrypted-backup.md#update-2026-12-27-no-more-quotes)).

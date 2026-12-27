@@ -3,7 +3,7 @@ import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
-import { canUndo, type LapseRecord } from '@/domain/lapse';
+import { canUndo, inSupportWindow, type LapseRecord } from '@/domain/lapse';
 import { useClock } from '@/features/clock/clock-context';
 import { undoLapse } from '@/features/lapse/undo-lapse';
 import { useSession } from '@/features/session/session-context';
@@ -13,11 +13,13 @@ import { controlOpacity } from '@/ui/control-opacity';
 import { fonts, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-// One short line in the place of the quote, in its style, during the hours after a lapse. Plain
-// text: no color, no record, no animation.
-export function SupportLine() {
+// One short line under the wave during the hours after a lapse, read without scrolling. Plain text: no
+// color, no record, no animation.
+export function SupportLine({ latestLapse }: { latestLapse: LapseRecord | null }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const supports = useClock((now) => inSupportWindow(latestLapse, now));
+  if (!supports) return null;
   return <Text style={styles.support}>{t('home.lapse.support')}</Text>;
 }
 

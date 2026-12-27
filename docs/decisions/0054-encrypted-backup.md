@@ -62,3 +62,7 @@ The chosen theme joins the settings of a backup, beside the language ([0064](006
 ## Update 2026-12-27: a backup without a theme
 
 The dark theme is now the default ([0064](0064-light-and-dark-themes.md#update-2026-12-27-dark-by-default)). After the restore of a backup without a theme, flust is dark, and no longer follows the phone. A backup made with "Comme le téléphone" chosen holds that choice, and flust follows the phone after its restore.
+
+## Update, 2026-12-27: no more quotes
+
+The reminders of a backup made before can hold the quote of the day ([0022](0022-reminder-schedule.md#update-2026-12-27-no-more-quotes)). A restore leaves it out and keeps the others as they were. The format and the version of the schema do not change, so the flust before this one still opens a backup made now. A backup copies the reminders as they are stored: until one of them is changed, they still hold the quote, and the flust before this one plans it again if it was on, at its time. Once a reminder has been changed, it finds no quote there, and reads that reminder as off.

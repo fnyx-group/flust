@@ -18,3 +18,7 @@ flust is developed in French and English. Adding languages later is easier if no
 - Layouts must allow longer strings, such as German, without truncation.
 - Missing translations fall back to English instead of showing a key.
 - Daily quotes must be written or translated in both languages.
+
+## Update, 2026-12-27: no more quotes
+
+The daily quotes were removed from home and from the reminders. There is nothing left to write or translate for them.

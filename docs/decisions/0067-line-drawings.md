@@ -59,3 +59,7 @@ The urge screen is dark in both themes, and the screen of a yearly seal violet. 
 - The eight images of a new rank take 15.6 MB at three pixels per point, and one would take 3.3 MB. Each one is cut to the size of its lines. They are freed with the screen, which opens twelve times and then once a year.
 - The path of the wave has at most 300 points and 2.7 kB of text, built in about 0.03 ms. Its image takes about 2.4 MB at three pixels per point.
 - The cost on a phone has not been measured yet. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps.
+
+## Update, 2026-12-27: no more quotes
+
+The supportive line that follows a lapse now goes under the wave, where the quote was. The wave still keeps its height: the content scrolls by what that line and the undo line take beyond the free space.

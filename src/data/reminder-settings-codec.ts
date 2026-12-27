@@ -10,14 +10,14 @@ export function encodeReminderSettings(settings: ReminderSettings): string {
 }
 
 // Corrupted settings fall back to their defaults field by field, so a damaged value turns a
-// reminder off rather than blocking the app.
+// reminder off rather than blocking the app. Anything else is left out, such as the quote of the day,
+// a reminder that flust had until December 2026: settings and backups from before still hold it.
 export function decodeReminderSettings(text: string | null): ReminderSettings {
   const value = parseJson(text);
   const defaults = DEFAULT_REMINDER_SETTINGS;
   if (!isRecord(value)) return defaults;
   return {
     checkIn: decodeTimed(value.checkIn, defaults.checkIn),
-    thought: decodeTimed(value.thought, defaults.thought),
     riskHours: value.riskHours === true,
     ranks: value.ranks === true,
     checkInSince: Number.isSafeInteger(value.checkInSince) ? Number(value.checkInSince) : null,

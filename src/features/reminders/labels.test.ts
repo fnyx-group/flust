@@ -63,18 +63,10 @@ describe('wheelRowLabels', () => {
 describe('remindersValue', () => {
   const on = { on: true, minute: 21 * 60 };
 
-  it('shows the check-in time, then the thought time, then nothing, then off', () => {
+  it('shows the check-in time, then nothing, then off', () => {
     expect(
       remindersValue(english, { ...DEFAULT_REMINDER_SETTINGS, checkIn: on }, 'en', false),
     ).toBe('21:00');
-    expect(
-      remindersValue(
-        english,
-        { ...DEFAULT_REMINDER_SETTINGS, thought: { on: true, minute: 480 } },
-        'en',
-        false,
-      ),
-    ).toBe('08:00');
     expect(
       remindersValue(english, { ...DEFAULT_REMINDER_SETTINGS, ranks: true }, 'en', false),
     ).toBeUndefined();

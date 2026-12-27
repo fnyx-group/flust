@@ -18,3 +18,7 @@ The home screen shows values that change with time: the streak counter, in hours
 - The screen around the time-driven components never re-renders on a tick.
 - The quote and the week strip can change up to a minute after local midnight, since ticks follow the streak's minutes rather than the wall clock.
 - Other screens that show elapsed time can reuse the clock with their own anchor. The ranks tab does, and Home's clock also drives the rank unlock check ([0015](0015-rank-unlock-announcement.md)).
+
+## Update, 2026-12-27: no more quotes
+
+The daily quote was removed from home. The supportive line in the hours after a lapse reads the same clock, and still shows and goes away by itself.

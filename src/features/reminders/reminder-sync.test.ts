@@ -23,8 +23,8 @@ function fakeNotifier(granted = true) {
   return { notifier, planned };
 }
 
-async function setUp(started = true) {
-  const storage = unwrap(await openStorage(createFakeStorage().deps));
+async function setUp(started = true, fake = createFakeStorage()) {
+  const storage = unwrap(await openStorage(fake.deps));
   if (started) {
     unwrap(
       await storage.onboarding.complete({
@@ -67,6 +67,34 @@ describe('syncReminders', () => {
     const { notifier, planned } = fakeNotifier();
     expect(await sync(storage, notifier)).toBe('off');
     expect(planned).toEqual([[]]);
+  });
+
+  // The quote of the day is gone: what the version before had planned for it must go too.
+  it.each([
+    ['alone', false, 'off', []],
+    ['beside the check-in', true, 'planned', ['check-in', 'return']],
+  ] as const)('cancels an old quote of the day that was on %s', async (_, checkIn, end, kinds) => {
+    const fake = createFakeStorage();
+    const storage = await setUp(true, fake);
+    const older = {
+      checkIn: { on: checkIn, minute: 21 * 60 },
+      thought: { on: true, minute: 8 * 60 },
+      riskHours: false,
+      ranks: false,
+      checkInSince: checkIn ? localDayNumber(NOW, paris) : null,
+    };
+    const raw = await fake.rawDatabase();
+    await raw.run("INSERT OR REPLACE INTO setting (key, value) VALUES ('reminders', ?)", [
+      JSON.stringify(older),
+    ]);
+    await raw.close();
+    const { notifier, planned } = fakeNotifier();
+    expect(await sync(storage, notifier)).toBe(end);
+    // One plan, which replaces the whole of the one before.
+    expect(planned).toHaveLength(1);
+    expect(new Set(planned[0]?.map((n) => n.body))).toEqual(
+      new Set(kinds.map((kind) => `text ${kind}`)),
+    );
   });
 
   it('cancels everything while notifications are not allowed', async () => {

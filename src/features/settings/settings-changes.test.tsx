@@ -161,6 +161,28 @@ describe('the lock', () => {
 });
 
 describe('the reminders', () => {
+  it('save the time chosen on the wheels, and nothing after a cancel', async () => {
+    await open('/reminders');
+    await press('switch', /^Evening check-in/);
+    const before = unwrap(await storage.reminders.load());
+    const chooseHour = async (answer: 'Save' | 'Cancel') => {
+      await press('button', /^Reminder time, /);
+      await fireEvent(screen.getByLabelText('Hours'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'increment' },
+      });
+      await press('button', answer);
+    };
+    await chooseHour('Cancel');
+    expect(unwrap(await storage.reminders.load())).toEqual(before);
+    await chooseHour('Save');
+    const { checkIn } = before;
+    expect(unwrap(await storage.reminders.load())).toEqual({
+      ...before,
+      checkIn: { ...checkIn, minute: checkIn.minute + 60 },
+    });
+    expect(screen.getByRole('button', { name: 'Reminder time, 22:00' })).toBeOnTheScreen();
+  });
+
   const CHECK_IN = 'Evening check-in';
   const BLOCKED = 'Notifications are blocked for flust.';
   const checkIn = () => screen.getByRole('switch', { name: CHECK_IN });
