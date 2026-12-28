@@ -123,6 +123,17 @@ describe('planReminders', () => {
     expect(daysOf(plan, 'check-in')).toEqual([1, 2, 3, 5]);
   });
 
+  // A flight to the west: the check-in of this morning is dated tomorrow here.
+  it('skips a day to come that already has a check-in', () => {
+    const settings = only({ checkIn: { on: true, minute: 21 * 60 }, checkInSince: TODAY - 30 });
+    const plan = planReminders(
+      input({ settings, checkInDays: [TODAY + 1, TODAY - 1] }),
+      NOW,
+      paris,
+    );
+    expect(daysOf(plan, 'check-in')).toEqual([0, 2, 4, 6]);
+  });
+
   it('starts the check-in spacing again once it ran out, so an open reminds again', () => {
     const settings = only({ checkIn: { on: true, minute: 21 * 60 }, checkInSince: TODAY - 30 });
     const plan = planReminders(input({ settings, checkInDays: [TODAY - 10] }), NOW, paris);

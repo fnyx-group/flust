@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
+import type { CheckIn } from '@/domain/check-in';
 import { anyReminderOn, DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
 import { MS_PER_DAY } from '@/domain/time';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
@@ -29,6 +30,7 @@ const mockPhone = {
   give: (_answer: NotificationPermission) => undefined as void,
   requests: 0,
   plans: [] as number[],
+  cleared: 0,
 };
 
 jest.mock('@/data/native', () => ({ errorLog: { record: async () => undefined } }));
@@ -47,7 +49,7 @@ jest.mock('@/features/reminders/notifier', () => ({
     },
     describe: async () => undefined,
     replace: async (plan: unknown[]) => void mockPhone.plans.push(plan.length),
-    clearDelivered: async () => undefined,
+    clearDelivered: async () => void (mockPhone.cleared += 1),
   },
 }));
 
@@ -55,7 +57,7 @@ const NOW = Date.UTC(2026, 11, 28, 9);
 const JOURNEY = journeyOf(NOW - 3 * MS_PER_DAY);
 const ON = { ...DEFAULT_REMINDER_SETTINGS, checkIn: { on: true, minute: 20 * 60 }, ranks: true };
 
-const SESSION = {
+const SESSION: Session = {
   journey: JOURNEY,
   latestLapse: null,
   checkIns: [],
@@ -74,10 +76,14 @@ const settle = () =>
 
 // Mounted under the providers of the root layout, which the test can change.
 async function mount(locked = false) {
-  let change: { setLocked: (locked: boolean) => void } | null = null;
+  let change: {
+    setLocked: (locked: boolean) => void;
+    setSession: (session: Session) => void;
+  } | null = null;
   function Providers({ children }: { children: ReactNode }) {
     const [isLocked, setLocked] = useState(locked);
-    change = { setLocked };
+    const [session, setSession] = useState(SESSION);
+    change = { setLocked, setSession };
     const lock = {
       locked: isLocked,
       withSystemScreen: (task: () => Promise<unknown>) => {
@@ -88,7 +94,7 @@ async function mount(locked = false) {
     return (
       <LockContext value={lock}>
         <StorageContext value={storage}>
-          <SessionContext value={SESSION}>{children}</SessionContext>
+          <SessionContext value={session}>{children}</SessionContext>
         </StorageContext>
       </LockContext>
     );
@@ -97,6 +103,10 @@ async function mount(locked = false) {
   await settle();
   return {
     ...hook,
+    setSession: async (next: Partial<Session>) => {
+      await act(async () => change?.setSession({ ...SESSION, ...next }));
+      await settle();
+    },
     setLocked: async (next: boolean) => {
       await act(async () => change?.setLocked(next));
       await settle();
@@ -109,7 +119,13 @@ const storedOn = async () => anyReminderOn(unwrap(await storage.reminders.load()
 beforeEach(async () => {
   jest.useFakeTimers({ now: NOW });
   Object.assign(AppState, { currentState: 'active' });
-  Object.assign(mockPhone, { permission: GRANTED, answer: GRANTED, requests: 0, plans: [] });
+  Object.assign(mockPhone, {
+    permission: GRANTED,
+    answer: GRANTED,
+    requests: 0,
+    plans: [],
+    cleared: 0,
+  });
   systemScreens = 0;
   phone = createFakeStorage();
   storage = unwrap(await openStorage(phone.deps));
@@ -248,6 +264,75 @@ describe('reminders on, on a phone that was never asked', () => {
     await settle();
     expect(resumed).toBe(true);
   });
+});
+
+// Nothing runs in the background: a plan made before one of these would remind of what is done, or
+// miss what is new.
+describe('plans the reminders again', () => {
+  const at = NOW - 1000;
+  const CHECK_IN: CheckIn = {
+    day: 20_815,
+    recordedAt: at,
+    updatedAt: at,
+    mood: 3,
+    urge: 'none',
+    context: [],
+    note: null,
+  };
+
+  it.each<[string, Partial<Session>]>([
+    ['a lapse', { journey: journeyOf(NOW - 3 * MS_PER_DAY, [at]) }],
+    ['the undo of a lapse', { latestLapse: { id: 1, at, recordedAt: at } }],
+    ['a check-in', { checkIns: [CHECK_IN] }],
+    ['a new rank', { unlockedRanks: ['novice'] }],
+    ['a new yearly seal', { announcedSeal: 2 }],
+  ])('after %s', async (_, change) => {
+    const { setSession } = await mount();
+    const before = mockPhone.plans.length;
+    await setSession({});
+    expect(mockPhone.plans).toHaveLength(before);
+    await setSession(change);
+    expect(mockPhone.plans).toHaveLength(before + 1);
+  });
+
+  it('on each return to the app, and clears the ones delivered', async () => {
+    const listeners: ((state: AppStateStatus) => void)[] = [];
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+      listeners.push(listener);
+      return { remove: () => void listeners.splice(listeners.indexOf(listener), 1) };
+    });
+    const { unmount } = await mount();
+    const plans = mockPhone.plans.length;
+    const { cleared } = mockPhone;
+    const go = async (state: AppStateStatus) => {
+      for (const listener of [...listeners]) listener(state);
+      await settle();
+    };
+
+    await go('background');
+    expect(mockPhone.plans).toHaveLength(plans);
+    await go('active');
+    expect(mockPhone.plans).toHaveLength(plans + 1);
+    expect(mockPhone.cleared).toBe(cleared + 1);
+
+    await unmount();
+    expect(listeners).toHaveLength(0);
+  });
+
+  it('when a screen asks for it', async () => {
+    await mount();
+    const before = mockPhone.plans.length;
+    requestReminderSync();
+    await settle();
+    expect(mockPhone.plans).toHaveLength(before + 1);
+  });
+});
+
+it('plans nothing before the journey has started', async () => {
+  const { setSession } = await mount();
+  const before = mockPhone.plans.length;
+  await setSession({ journey: null });
+  expect(mockPhone.plans).toHaveLength(before);
 });
 
 it('never asks a phone where it was refused, and stores the reminders as off', async () => {
