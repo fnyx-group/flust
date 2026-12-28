@@ -13,12 +13,18 @@ export type Motion = 'unknown' | 'moving' | 'paused' | 'still';
 // Whether a drawing may move now.
 export function useMotion(): Motion {
   const reduceMotion = useReduceMotion();
+  const inView = useInView();
+  if (reduceMotion === null) return 'unknown';
+  if (reduceMotion) return 'still';
+  return inView ? 'moving' : 'paused';
+}
+
+// Whether the person sees the screen: not under another one, under the lock, or in the background.
+export function useInView(): boolean {
   const focused = useIsFocused();
   const { locked } = useLock();
   const away = useAway();
-  if (reduceMotion === null) return 'unknown';
-  if (reduceMotion) return 'still';
-  return focused && !locked && !away ? 'moving' : 'paused';
+  return focused && !locked && !away;
 }
 
 function useAway(): boolean {

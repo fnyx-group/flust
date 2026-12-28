@@ -90,6 +90,7 @@
 - [0065 Typography of the redesign](decisions/0065-ondes-typography.md): Inter Tight alone, with weight, size and space for the hierarchy, and titles that grow until their longest word fills the line.
 - [0066 Icons and controls of the redesign](decisions/0066-lucide-icons.md): the icons of Lucide, imported one by one in a single file with one stroke, only where they help to act or to find, and the shapes of the mock-ups for buttons, rows, chips and fields.
 - [0067 Line drawings of the redesign](decisions/0067-line-drawings.md): emblems, breathing flower and wave computed as one path each, moved as still images by the native driver, on the few screens where they mean something, the new names of the ranks, and the screens that keep one theme.
+- [0068 The screen stays on while breathing](decisions/0068-screen-on-while-breathing.md): `expo-keep-awake` while the breathing guide is seen, until the end of the 20 minute countdown, without a permission, and the phone's own sleep everywhere else.
 
 ## Development
 
