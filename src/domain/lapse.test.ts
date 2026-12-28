@@ -193,6 +193,8 @@ describe('a rank reached in the hours after a lapse', () => {
     const kept = ranksKeptByLapse(journeyOf(start), NOW - 2 * MS_PER_HOUR, all, 0, NOW);
     expect(kept).toEqual({ ranks: [], seal: 2 });
     expect(ranksKeptByLapse(journeyOf(start), NOW - 2 * MS_PER_HOUR, all, 2, NOW).seal).toBeNull();
+    // The total still reaches it: stored, its screen would never open.
+    expect(ranksKeptByLapse(journeyOf(start), NOW, all, 0, NOW).seal).toBeNull();
   });
 
   it('never goes down, whatever was stored and whenever the lapse was', async () => {

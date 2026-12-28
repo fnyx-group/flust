@@ -87,10 +87,14 @@ type Lock = {
   profileFails?: boolean;
   // The first read of their settings.
   remindersFail?: boolean;
+  // The database of the test, as it was left.
+  keepStorage?: boolean;
 };
 
 async function open(route: string, lock: Lock = {}) {
-  storage = unwrap(await openStorage(createFakeStorage().deps));
+  if (lock.keepStorage !== true) {
+    storage = unwrap(await openStorage(createFakeStorage().deps));
+  }
   const security = lock.security ?? { kind: 'none' };
   if (lock.profileFails === true) {
     jest.spyOn(storage.profile, 'load').mockResolvedValue(err('storage-failed'));
@@ -303,6 +307,28 @@ describe('the reminders', () => {
     await press('switch', CHECK_IN);
     expect(save.mock.calls).toEqual([[true], [true], [false]]);
     expect(mockPhone.asked).toBe(1);
+  });
+
+  // The sync stores them as off at the next return to the app: until then, the screen must not say
+  // that one will come.
+  it('show as off while notifications are not allowed, whatever is stored', async () => {
+    mockPhone.permission = { granted: false, canAskAgain: false };
+    await open('/reminders');
+    unwrap(
+      await storage.reminders.save({
+        checkIn: { on: true, minute: 21 * 60 },
+        riskHours: true,
+        ranks: true,
+        checkInSince: 1,
+      }),
+    );
+    await screen.unmount();
+    await open('/reminders', { keepStorage: true });
+
+    expect(await stored()).toBe(true);
+    for (const reminder of screen.getAllByRole('switch')) expect(reminder).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: /^Reminder time, / })).toBeNull();
+    expect(screen.getByText(BLOCKED)).toBeOnTheScreen();
   });
 
   it('stay off when the permission is refused, with the way to the settings', async () => {
