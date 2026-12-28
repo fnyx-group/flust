@@ -23,6 +23,7 @@ import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { EraseGate } from '@/features/storage/erase-gate';
 import { StorageGate } from '@/features/storage/storage-gate';
 import { i18n } from '@/lib/i18n';
+import { ignoreLateTaps } from '@/ui/late-taps';
 import { fonts } from '@/ui/theme';
 import { fixedBackgrounds } from '@/ui/theme-context';
 
@@ -72,6 +73,9 @@ export default function RootLayout() {
 const COVERING = { animation: 'slide_from_bottom', gestureEnabled: false } as const;
 const COVERING_STILL = { animation: 'fade', gestureEnabled: false } as const;
 
+// A screen that opens, or that another one uncovers as it closes, whatever closed it.
+const LISTENERS = { focus: ignoreLateTaps };
+
 // Until a journey exists, the onboarding is the only reachable screen. Finishing it sets the
 // journey, and the router then moves to the first screen that became available: the home tab.
 function RootStack() {
@@ -85,7 +89,10 @@ function RootStack() {
   useHeldNavigation(isCurrentRoot);
   useFilterResume();
   return (
-    <Stack screenOptions={{ headerShown: false, ...(reduceMotion && { animation: 'fade' }) }}>
+    <Stack
+      screenListeners={LISTENERS}
+      screenOptions={{ headerShown: false, ...(reduceMotion && { animation: 'fade' }) }}
+    >
       {/* Without a journey, the restore screen is open too: the onboarding is named so that a
           guarded screen never falls back to it. A route name replaces the guarded screens in the
           same render, and fails at once if no route has it. */}

@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
 import type { Icon } from '@/ui/icons';
+import { Pressable } from '@/ui/pressable';
 import { fonts, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';

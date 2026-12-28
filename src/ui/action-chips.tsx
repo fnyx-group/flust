@@ -1,5 +1,6 @@
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
+import { Pressable } from '@/ui/pressable';
 import { ScrollView } from '@/ui/scroll-view';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';

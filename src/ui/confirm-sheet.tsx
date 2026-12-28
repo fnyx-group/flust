@@ -1,8 +1,10 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/button';
+import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { useOverlaysHidden } from '@/ui/overlays';
+import { Pressable } from '@/ui/pressable';
 import { ScrollView } from '@/ui/scroll-view';
 import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -27,7 +29,8 @@ type ConfirmSheetProps = {
 // the safe choice, so it is the primary button and comes first; confirming is a plain button.
 // Screen readers skip the backdrop: the cancel button and the escape gesture already cancel, and
 // a second "Cancel" would read as another choice. A long text, such as Google Play's disclosure at
-// a large font size, scrolls between the title and the buttons, which always stay on screen.
+// a large font size, scrolls between the title and the buttons, which always stay on screen. Its
+// buttons open over the one just tapped, so a double tap there must not reach them.
 export function ConfirmSheet({
   visible,
   title,
@@ -42,9 +45,11 @@ export function ConfirmSheet({
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
+  const open = visible && !hidden;
+  useIgnoreLateTaps(open);
   return (
     <Modal
-      visible={visible && !hidden}
+      visible={open}
       transparent
       animationType="fade"
       onRequestClose={onCancel}

@@ -1,4 +1,4 @@
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { HelpAction, HelpEntry } from '@/domain/help-resources';
@@ -11,6 +11,7 @@ import {
 } from '@/features/help/labels';
 import { NUMBER_COLUMN, rowLayout } from '@/features/help/row-layout';
 import { MessageIcon, PhoneIcon } from '@/ui/icons';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 

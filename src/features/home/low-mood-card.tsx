@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { showLowMoodCard } from '@/domain/check-in';
@@ -10,6 +10,7 @@ import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 

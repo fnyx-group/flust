@@ -266,6 +266,16 @@ const plainRouter = {
     'Use useRouter from @/features/navigation/use-router: a double tap would open a screen twice with this one.',
 };
 
+// A press that began before what it lands on had time to be read does nothing. The tab bar stays in
+// place, so its buttons never wait.
+const plainPressable = {
+  name: 'react-native',
+  importNames: ['Pressable'],
+  owners: ['src/ui/pressable.tsx', 'src/ui/tab-bar-button.tsx'],
+  message:
+    'Use Pressable from @/ui/pressable: the second tap of a double tap would press what the first one has opened.',
+};
+
 // Local notifications only: nothing that registers the device with a push service.
 const pushFunctions = {
   name: 'expo-notifications',
@@ -340,14 +350,14 @@ function ownedPackagePatterns(owner) {
 }
 
 function ownedImportPaths(owner) {
-  return [...ownedImports, plainRouter]
+  return [...ownedImports, plainRouter, plainPressable]
     .filter((owned) => !owned.owners.includes(owner))
     .map(({ name, importNames, message }) => ({ name, importNames, message }));
 }
 
 const owners = [
   ...ownedPackages.map((owned) => owned.owner),
-  ...[...ownedImports, plainRouter].flatMap((owned) => owned.owners),
+  ...[...ownedImports, plainRouter, plainPressable].flatMap((owned) => owned.owners),
 ];
 
 function layer(
@@ -461,11 +471,16 @@ module.exports = defineConfig([
   layer('domain', { forbidden: except('domain'), packages: true }),
   layer('data', { forbidden: except('data', 'domain', 'lib') }),
   layer('features', { forbidden: except('features', 'domain', 'data', 'ui', 'lib') }),
+  layer('ui', { forbidden: except('ui', 'domain'), typesOnly: ['domain'] }),
   ...owners.map((owner) => ({
-    ...layer('features', { forbidden: except('features', 'domain', 'data', 'ui', 'lib'), owner }),
+    ...(owner.startsWith('src/ui/')
+      ? layer('ui', { forbidden: except('ui', 'domain'), typesOnly: ['domain'], owner })
+      : layer('features', {
+          forbidden: except('features', 'domain', 'data', 'ui', 'lib'),
+          owner,
+        })),
     files: [owner],
   })),
-  layer('ui', { forbidden: except('ui', 'domain'), typesOnly: ['domain'] }),
   {
     ...layer('ui', {
       forbidden: except('ui', 'domain'),

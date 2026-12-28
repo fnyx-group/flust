@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Text, View, type LayoutChangeEvent } from 'react-native';
 
+import { Pressable } from '@/ui/pressable';
 import type { RadioOption } from '@/ui/radio-group';
 import { segmentColumns } from '@/ui/segment-columns';
 import { fonts, pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';

@@ -284,6 +284,8 @@ The emergency screen is not a tab. It is reached from the emergency button on th
 
 The home header shows the [mark](#mark), 34 points wide, with the name next to it in the text color. The lock screen shows the mark with the name under it, centered.
 
+What has just come answers no tap for 400 ms: a new screen, the one uncovered under it, a sheet, a step of the onboarding. The second tap of a double tap then does nothing ([0048](../decisions/0048-router-per-root.md#update-2026-12-28-a-late-tap-does-nothing)). Scrolling, writing and the tab bar never wait. Everything that is pressed uses `Pressable` from `src/ui/pressable.tsx`, which sees to it; ESLint rejects the one of `react-native` elsewhere.
+
 Full screens shown over the others (emergency, note, lapse, rank unlocked) slide up from the bottom as cards, without the swipe to dismiss. They are not native modals, which would sit above the lock cover. With Reduce Motion on, every screen fades in instead of sliding.
 
 ## Home

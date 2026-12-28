@@ -1,4 +1,4 @@
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -8,6 +8,7 @@ import { sameFields } from '@/features/clock/minute-clock';
 import { COUNTER_GAP, counterHeight, counterType, phraseType } from '@/features/home/counter-type';
 import { currentParts, spokenCounter, type CounterParts } from '@/features/home/labels';
 import { useRouter } from '@/features/navigation/use-router';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';

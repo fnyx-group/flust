@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Platform,
-  Pressable,
   Text,
   TextInput,
   type TextInputInstance,
@@ -46,6 +45,7 @@ import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedField, useFollowedScroll } from '@/ui/keyboard-screen';
 import { DeleteRow } from '@/ui/nav-row';
+import { Pressable } from '@/ui/pressable';
 import { RowGroup } from '@/ui/row-group';
 import { scaledType } from '@/ui/scaled-type';
 import { sizes, spacing, typography } from '@/ui/theme';

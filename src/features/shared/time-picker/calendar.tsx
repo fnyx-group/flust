@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -15,6 +15,7 @@ import { formatFullDate, formatMonth, formatWeekdays } from '@/features/shared/t
 import { IconButton } from '@/ui/icon-button';
 import { NextMonthIcon, PreviousMonthIcon } from '@/ui/icons';
 import { KeptView } from '@/ui/kept-view';
+import { Pressable } from '@/ui/pressable';
 import { fonts, maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 

@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -7,6 +7,7 @@ import { LIST_LICENSES } from '@/features/settings/list-licenses';
 import { THIRD_PARTY_LIBRARIES } from '@/features/settings/third-party-licenses';
 import { BackHeader } from '@/ui/back-header';
 import { LicenseIcon, MinusIcon, PlusIcon } from '@/ui/icons';
+import { Pressable } from '@/ui/pressable';
 import { Screen } from '@/ui/screen';
 import { SectionList } from '@/ui/scroll-view';
 import { SegmentedControl } from '@/ui/segmented-control';
