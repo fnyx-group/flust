@@ -271,7 +271,9 @@
     "cancel": "Annuler",
     "notConfirmed": "Aucune sauvegarde n'a été faite.",
     "encryptionFailed": "Le chiffrement n'a pas marché. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
+    "tooLarge": "La sauvegarde serait trop grande pour être restaurée. Exporte tes données pour en garder une copie, supprime de longues notes du journal, puis réessaie.",
     "failed": "La sauvegarde n'a pas été enregistrée. Réessaie, ou choisis un autre dossier.",
+    "olderFileLost": "La sauvegarde n'a pas été enregistrée. Si elle remplaçait un fichier, il est perdu aussi. Réessaie, ou choisis un autre dossier.",
     "leftUnchecked": "flust n'a pas pu vérifier la sauvegarde. Un fichier est peut-être resté dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier.",
     "saved": {
       "title": "Sauvegarde enregistrée",
@@ -300,6 +302,7 @@
     "tooNew": "Cette sauvegarde vient d'une version plus récente de flust. Mets flust à jour, puis réessaie.",
     "wrongPassphrase": "La phrase de passe ne correspond pas, ou le fichier est abîmé. Rien n'a été changé.",
     "decryptionFailed": "Le déchiffrement n'a pas marché. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
+    "outOfMemory": "Ton téléphone n'a plus assez de mémoire pour lire ce fichier. Ferme d'autres apps, puis réessaie.",
     "refused": "flust ne peut pas lire cette sauvegarde. Rien n'a été changé.",
     "failed": "La restauration n'a pas marché. Rien n'a été changé. Réessaie.",
     "confirm": {
@@ -329,6 +332,7 @@
     "notConfirmed": "Rien n'a été exporté.",
     "readFailed": "flust n'a pas pu lire tes données. Rien n'a été écrit. Réessaie.",
     "failed": "L'export n'a pas été enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier.",
+    "olderFileLost": "L'export n'a pas été enregistré. S'il remplaçait un fichier, il est perdu aussi. Réessaie, ou choisis un autre dossier.",
     "leftUnchecked": "flust n'a pas pu vérifier l'export. Le fichier est peut-être resté dans le dossier choisi, en clair. Regarde s'il y est, et supprime-le s'il ne s'ouvre pas. Réessaie, ou choisis un autre dossier.",
     "confirm": {
       "title": "Exporter sans chiffrement ?",

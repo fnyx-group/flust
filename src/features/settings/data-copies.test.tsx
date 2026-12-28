@@ -15,7 +15,7 @@ import { openStorage } from '@/data/open-storage';
 import { err, ok, type Result } from '@/domain/result';
 import type { RestoreError } from '@/data/restore-database';
 import { BackupScreen } from '@/features/backup/backup-screen';
-import { checkPassphrase } from '@/domain/backup';
+import { checkPassphrase, MAX_BACKUP_BYTES } from '@/domain/backup';
 import { ExportScreen } from '@/features/export/export-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { useRouter } from '@/features/navigation/use-router';
@@ -256,6 +256,12 @@ describe('the backup', () => {
     ['is not encrypted', { seal: failsWith('derivation-failed') }, /^The encryption didn't work\./],
     ['is not saved', { save: failsWith('write-failed') }, /^The backup wasn't saved\./],
     ['is not checked', { save: failsWith('left-unchecked') }, /A file may still be in the/],
+    ['costs an older file', { save: failsWith('older-file-lost') }, /that file is lost too\./],
+    [
+      'is too large to restore',
+      { seal: async () => new Uint8Array(MAX_BACKUP_BYTES + 1) },
+      /^The backup would be too large to restore\. Export your data/,
+    ],
   ])('says so when it %s, and can be tried again', async (_, phone, text) => {
     Object.assign(mockPhone, phone);
     await open('/backup');
@@ -350,6 +356,11 @@ describe('the restore', () => {
     ['another file', () => (mockPhone.open = failsWith('not-a-backup')), /isn't a flust backup/],
     ['a newer flust', () => (mockPhone.open = failsWith('unknown-version')), /Update flust/],
     ['no memory left', () => (mockPhone.open = failsWith('derivation-failed')), /free some memory/],
+    [
+      'no memory left for the file',
+      () => (mockPhone.open = failsWith('out-of-memory')),
+      /^Your phone doesn't have enough memory left/,
+    ],
     ['a refused content', () => restored.mockResolvedValue(err('refused')), /can't read this/],
     [
       'a failure of the phone',
@@ -456,6 +467,7 @@ describe('the export', () => {
     ['is not confirmed', { confirms: false }, /^Nothing was exported\.$/],
     ['is not saved', { save: failsWith('write-failed') }, /no file was kept/],
     ['is not checked', { save: failsWith('left-unchecked') }, /may still be in the chosen/],
+    ['costs an older file', { save: failsWith('older-file-lost') }, /that file is lost too\./],
   ])('says so when it %s', async (_, phone, text) => {
     Object.assign(mockPhone, phone);
     await open('/export');

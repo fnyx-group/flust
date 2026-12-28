@@ -1,5 +1,6 @@
 import type { SaveOutcome } from '@/data/native/backup-native-types';
-import { codeOf } from '@/data/native/native-error';
+import { saveFailureOf, type SaveFailure } from '@/data/native/native-error';
+import { MAX_BACKUP_BYTES } from '@/domain/backup';
 import type { Result } from '@/domain/result';
 import { canOpenReport } from '@/features/errors/report-access';
 
@@ -12,11 +13,11 @@ export type BackupOutcome =
   | { readonly kind: 'not-confirmed' }
   // Argon2id or the encryption failed, such as for want of memory: nothing was created.
   | { readonly kind: 'encryption-failed' }
-  // The data could not be read, or the file not written as it should: it has been deleted.
-  | { readonly kind: 'failed' }
-  // The saved file could not be read back as written, on iOS: it may still be in the chosen folder,
-  // encrypted, and may not open.
-  | { readonly kind: 'left-unchecked' };
+  // Larger than what flust can restore: no dialog opened, and nothing was created.
+  | { readonly kind: 'too-large' }
+  // The data could not be read, or the file not written as it should: it has been deleted, or on iOS
+  // it may still be in the chosen folder, encrypted, and may not open.
+  | { readonly kind: SaveFailure };
 
 export type BackupDeps = {
   confirmOwner(): Promise<boolean>;
@@ -35,6 +36,12 @@ export async function makeBackup(deps: BackupDeps, passphrase: string): Promise<
   const snapshot = await deps.snapshot();
   if (!snapshot.ok) return { kind: 'failed' };
   const plain = snapshot.value;
+  // The file is never smaller than its content: the derivation is spared, which could fail for want
+  // of memory and hide the reason.
+  if (plain.length > MAX_BACKUP_BYTES) {
+    plain.fill(0);
+    return { kind: 'too-large' };
+  }
   let file: Uint8Array;
   try {
     file = await deps.seal(passphrase, plain);
@@ -43,11 +50,12 @@ export async function makeBackup(deps: BackupDeps, passphrase: string): Promise<
   } finally {
     plain.fill(0);
   }
+  if (file.length > MAX_BACKUP_BYTES) return { kind: 'too-large' };
   let saved: SaveOutcome;
   try {
     saved = await deps.saveAs(deps.fileName(), file);
   } catch (error) {
-    return codeOf(error) === 'left-unchecked' ? { kind: 'left-unchecked' } : { kind: 'failed' };
+    return { kind: saveFailureOf(error) };
   }
   return saved.saved ? { kind: 'saved', fileName: saved.name } : { kind: 'cancelled' };
 }

@@ -25,10 +25,15 @@ interface Documents<D> {
 
 class ReadBackDiffersException : IOException("The backup read back differs from the one written")
 
+// The write failed once it had begun over a file that was not known to be new: that file is gone too,
+// if there was one.
+class OlderFileLostException(cause: Exception) : IOException("The write failed over an older file", cause)
+
 // Writes the backup, then reads it back and compares, so a write the provider cut or changed is
 // known at once. A failure deletes what was written, since it would not open. A file the person
 // chose to replace is deleted only once writing to it started, so a failure before leaves the old
-// backup as it was.
+// backup as it was. A failure after tells so, since the older file is lost whether or not what is left
+// of it could be deleted.
 fun <D> writeVerified(
   documents: Documents<D>,
   document: D,
@@ -53,7 +58,7 @@ fun <D> writeVerified(
     }
   } catch (failed: Exception) {
     deleteAfter(failed, documents, document)
-    throw failed
+    throw if (replacing) OlderFileLostException(failed) else failed
   }
 }
 

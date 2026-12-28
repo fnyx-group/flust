@@ -1,7 +1,8 @@
 import { requireNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import { closeFileDialog } from '@/data/native/file-dialogs';
+import { closeFileDialog, fileDialogs } from '@/data/native/file-dialogs';
+import { MAX_BACKUP_BYTES } from '@/domain/backup';
 
 jest.mock('expo', () => ({ requireNativeModule: jest.fn() }));
 
@@ -33,4 +34,12 @@ it('never holds back the lock, without the module or when it fails', async () =>
   await expect(closeFileDialog()).resolves.toBeUndefined();
   closeDialog.mockRejectedValueOnce(new Error());
   await expect(closeFileDialog()).resolves.toBeUndefined();
+});
+
+// Were the two limits apart, a backup could be saved that no restore opens.
+it('opens a backup up to the largest one that flust saves', async () => {
+  const pickBackup = jest.fn(async () => null);
+  jest.mocked(requireNativeModule).mockReturnValue({ pickBackup });
+  await fileDialogs.pickBackup();
+  expect(pickBackup.mock.calls).toEqual([[MAX_BACKUP_BYTES]]);
 });

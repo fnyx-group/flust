@@ -119,4 +119,11 @@ describe('makeExport', () => {
 
     expect(await makeExport(deps)).toEqual({ kind: 'left-unchecked' });
   });
+
+  it('says when the write failed over an older file', async () => {
+    const lost = Object.assign(new Error('lost'), { code: 'older-file-lost' });
+    const { deps } = setUp({ saveAs: () => Promise.reject(lost) });
+
+    expect(await makeExport(deps)).toEqual({ kind: 'older-file-lost' });
+  });
 });

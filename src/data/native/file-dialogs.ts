@@ -2,6 +2,7 @@ import { requireNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
 import type { FileDialogs, SavedKind, SaveOutcome } from '@/data/native/backup-native-types';
+import { MAX_BACKUP_BYTES } from '@/domain/backup';
 
 // modules/flust-backup, on Android and iOS.
 type FlustBackupDialogs = {
@@ -10,7 +11,7 @@ type FlustBackupDialogs = {
     file: Uint8Array,
     kind: SavedKind,
   ): Promise<{ saved: boolean; name: string | null }>;
-  pickBackup(): Promise<Uint8Array | null>;
+  pickBackup(maxBytes: number): Promise<Uint8Array | null>;
   // iOS only.
   closeDialog(): Promise<void>;
 };
@@ -25,7 +26,7 @@ export const fileDialogs: FileDialogs = {
     const outcome = await native().saveAs(name, file, kind);
     return outcome.saved ? { saved: true, name: outcome.name } : { saved: false };
   },
-  pickBackup: () => native().pickBackup(),
+  pickBackup: () => native().pickBackup(MAX_BACKUP_BYTES),
 };
 
 // Closes the dialog that is open, if any, on iOS, where it shows inside flust, over the lock screen.

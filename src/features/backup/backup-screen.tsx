@@ -36,7 +36,9 @@ type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
 const NOTICES = {
   'not-confirmed': 'backup.notConfirmed',
   'encryption-failed': 'backup.encryptionFailed',
+  'too-large': 'backup.tooLarge',
   failed: 'backup.failed',
+  'older-file-lost': 'backup.olderFileLost',
   'left-unchecked': 'backup.leftUnchecked',
 } as const satisfies Record<Exclude<Notice, null>, string>;
 

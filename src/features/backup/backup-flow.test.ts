@@ -1,3 +1,4 @@
+import { MAX_BACKUP_BYTES } from '@/domain/backup';
 import { err, ok } from '@/domain/result';
 import { confirmOwner, makeBackup, type BackupDeps } from '@/features/backup/backup-flow';
 
@@ -92,6 +93,47 @@ describe('makeBackup', () => {
     const { deps } = setUp({ saveAs: () => Promise.reject(new Error('read-back differs')) });
 
     expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'failed' });
+  });
+
+  // One was saved, then refused by the restore.
+  it.each([
+    ['content', MAX_BACKUP_BYTES + 1, 0, ['confirm', 'snapshot']],
+    ['file', 3, MAX_BACKUP_BYTES + 1, ['confirm', 'snapshot', 'seal']],
+  ])('opens no dialog for a %s too large to restore', async (_, plain, file, expected) => {
+    const steps: string[] = [];
+    const content = new Uint8Array(plain).fill(1);
+    const { deps } = setUp({
+      confirmOwner: async () => steps.push('confirm') > 0,
+      snapshot: async () => {
+        steps.push('snapshot');
+        return ok(content);
+      },
+      seal: async () => {
+        steps.push('seal');
+        return new Uint8Array(file);
+      },
+      saveAs: async () => {
+        steps.push('save');
+        return { saved: true, name: null };
+      },
+    });
+
+    expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'too-large' });
+    expect(steps).toEqual(expected);
+    expect(content.every((byte) => byte === 0)).toBe(true);
+  });
+
+  it('saves the largest file that a restore opens', async () => {
+    const { deps } = setUp({ seal: async () => new Uint8Array(MAX_BACKUP_BYTES) });
+
+    expect(await makeBackup(deps, 'un éléphant rose')).toMatchObject({ kind: 'saved' });
+  });
+
+  it('says when the write failed over an older file', async () => {
+    const lost = Object.assign(new Error('lost'), { code: 'older-file-lost' });
+    const { deps } = setUp({ saveAs: () => Promise.reject(lost) });
+
+    expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'older-file-lost' });
   });
 
   it('says when the saved file could not be checked, on iOS', async () => {

@@ -45,6 +45,7 @@ const NOTICES = {
   'too-new': 'restore.tooNew',
   'wrong-passphrase': 'restore.wrongPassphrase',
   'decryption-failed': 'restore.decryptionFailed',
+  'out-of-memory': 'restore.outOfMemory',
   refused: 'restore.refused',
   failed: 'restore.failed',
 } as const satisfies Record<Notice, string>;

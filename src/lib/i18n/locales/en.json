@@ -271,7 +271,9 @@
     "cancel": "Cancel",
     "notConfirmed": "No backup was made.",
     "encryptionFailed": "The encryption didn't work. Close other apps to free some memory, then try again.",
+    "tooLarge": "The backup would be too large to restore. Export your data to keep a copy, delete some long journal notes, then try again.",
     "failed": "The backup wasn't saved. Try again, or choose another folder.",
+    "olderFileLost": "The backup wasn't saved. If it was replacing a file, that file is lost too. Try again, or choose another folder.",
     "leftUnchecked": "flust couldn't check the backup. A file may still be in the chosen folder, but it may not open. Try again, or choose another folder.",
     "saved": {
       "title": "Backup saved",
@@ -300,6 +302,7 @@
     "tooNew": "This backup comes from a newer version of flust. Update flust, then try again.",
     "wrongPassphrase": "The passphrase doesn't match, or the file is damaged. Nothing was changed.",
     "decryptionFailed": "The decryption didn't work. Close other apps to free some memory, then try again.",
+    "outOfMemory": "Your phone doesn't have enough memory left to read this file. Close other apps, then try again.",
     "refused": "flust can't read this backup. Nothing was changed.",
     "failed": "The restore didn't work. Nothing was changed. Try again.",
     "confirm": {
@@ -329,6 +332,7 @@
     "notConfirmed": "Nothing was exported.",
     "readFailed": "flust couldn't read your data. Nothing was written. Try again.",
     "failed": "The export wasn't saved, and no file was kept. Try again, or choose another folder.",
+    "olderFileLost": "The export wasn't saved. If it was replacing a file, that file is lost too. Try again, or choose another folder.",
     "leftUnchecked": "flust couldn't check the export. The file may still be in the chosen folder, in clear. Look for it, and delete it if it doesn't open. Try again, or choose another folder.",
     "confirm": {
       "title": "Export without encryption?",
