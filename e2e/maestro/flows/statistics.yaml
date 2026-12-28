@@ -9,29 +9,29 @@ appId: org.fnyxgroup.flust
 - assertVisible: Since .*
 - assertVisible: '.*, today'
 - scrollUntilVisible:
-    element: Risky hours
-- assertVisible: Not enough data yet\..*
+    element: Harder hours
+- assertVisible: Not enough yet to see a pattern\.
 - runFlow: ../common/back.yaml
 - tapOn: Home
 - repeat:
     times: 3
     commands:
       - tapOn: I had a lapse
-      - assertVisible: A lapse, not a reset.
+      - assertVisible: It happens. We keep going.
       - scrollUntilVisible:
           element: Stress
       - tapOn: Stress
       - scrollUntilVisible:
-          element: Save and start again
-      - tapOn: Save and start again
-      - assertVisible: Lapse noted\.
+          element: Save
+      - tapOn: Save
+      - assertVisible: Lapse logged.
 - tapOn: Journey
 - scrollUntilVisible:
     element: Statistics
 - tapOn: Statistics
 # A day with a lapse is read as such, never as a failure.
-- assertVisible: '.*, lapse noted'
+- assertVisible: '.*, lapse logged'
 - scrollUntilVisible:
     element: Stress, 3 times
 - scrollUntilVisible:
-    element: Your urges and lapses mostly come between .*
+    element: It's often harder between .*

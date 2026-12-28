@@ -193,7 +193,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
               disabled={busy}
               onPress={() => router.back()}
             />
-            <View>
+            <View style={styles.skip}>
               <Button
                 variant="plain"
                 label={t('lapse.skip')}
@@ -290,6 +290,10 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.xl,
+  },
+  // On two lines with large text, rather than past the edge.
+  skip: {
+    flexShrink: 1,
   },
   content: {
     gap: spacing.xl,

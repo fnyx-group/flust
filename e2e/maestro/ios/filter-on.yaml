@@ -59,8 +59,8 @@ appId: org.fnyxgroup.flust
 # Erasing everything turns it off with no wait.
 - tapOn: Back
 - scrollUntilVisible:
-    element: My data
-- tapOn: My data
+    element: Your data
+- tapOn: Your data
 - scrollUntilVisible:
     element: Erase everything
 - tapOn: Erase everything

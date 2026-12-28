@@ -19,32 +19,45 @@
       "hourUnit_other": "heures",
       "minutesRest_one": "et {{count}} min",
       "minutesRest_other": "et {{count}} min",
-      "noBreak": "sans interruption"
+      "noBreak": "sans interruption",
+      "minuteUnit_one": "minute",
+      "minuteUnit_other": "minutes",
+      "starting": {
+        "number": "Ça",
+        "unit": "commence",
+        "under": "première minute"
+      },
+      "clockBehind": "L'heure du téléphone semble fausse. Vérifie-la.",
+      "lessThanMinute": {
+        "number": "Moins",
+        "unit": "d'une minute"
+      }
     },
     "rank": {
       "first": "Premier rang",
       "firstIn": "{{name}} dans {{time}}",
-      "shortTime": "{{hours}} h {{minutes}}",
       "progress_one": "{{count}} jour cumulé sur {{threshold}}, puis {{name}}",
       "progress_other": "{{count}} jours cumulés sur {{threshold}}, puis {{name}}",
       "spoken": "{{name}}, {{detail}}",
-      "hint": "Ouvre ton parcours"
+      "hint": "Ouvre ton parcours",
+      "next_one": "{{name}} à {{count}} jour cumulé",
+      "next_other": "{{name}} à {{count}} jours cumulés"
     },
     "lapse": {
       "link": "J'ai eu un écart",
       "noted": "Écart noté.",
       "undo": "Annuler l'écart",
       "undoSpoken": "Annuler l'écart noté",
-      "undoFailed": "L'écart n'a pas pu être annulé.",
+      "undoFailed": "L'annulation n'a pas marché. Réessaie.",
       "support": "Merci de l'avoir noté. Prends soin de toi."
     },
     "checkIn": {
-      "todo": "Check-in du jour",
-      "done": "Check-in fait",
-      "hint": "Ouvre le check-in"
+      "todo": "Comment ça va aujourd'hui ?",
+      "done": "C'est noté pour aujourd'hui",
+      "hint": "Ouvre le bilan du jour"
     },
     "lowMood": {
-      "text": "Ces derniers jours ont l'air durs. En parler à un proche ou à un professionnel peut aider.",
+      "text": "Ça n'a pas l'air facile en ce moment. Tu veux en parler à quelqu'un ?",
       "emergency": "Si tu es en danger, appelle les urgences.",
       "dismiss": "Masquer pour aujourd'hui",
       "help": "Numéros d'aide"
@@ -57,10 +70,10 @@
   },
   "emergency": {
     "close": "Fermer",
-    "title": "Laisse passer <i>la vague.</i>",
-    "subtitle": "Une envie retombe souvent en 15 à 30 minutes.",
+    "title": "Respire. Ça va passer.",
+    "subtitle": "Souvent, ça retombe en 15 à 30 minutes.",
     "countdownSpoken": "Encore {{time}}",
-    "waveOver": "La vague est passée ?",
+    "waveOver": "C'est passé ?",
     "breathing": {
       "inhale": "Inspire",
       "hold": "Retiens",
@@ -83,35 +96,34 @@
   },
   "lapse": {
     "back": "Retour",
-    "skip": "Passer",
-    "title": "Un écart, pas un retour <i>à zéro.</i>",
+    "skip": "Passer les questions",
+    "title": "Ça arrive. <i>On continue.</i>",
     "total_one": "jour propre, conservé",
     "total_other": "jours propres, conservés",
     "streakDays_one": "jour sur cette série",
     "streakDays_other": "jours sur cette série",
-    "streakHours": "sur cette série",
-    "streakHoursValue": "{{hours}} h {{minutes}}",
     "rank": "Ton rang reste {{name}}.",
     "whatHappened": "Ce qui s'est passé",
     "where": "Où",
     "whereHint": "Ouvre la liste des lieux",
     "whereTitle": "Où",
-    "notSet": "Facultatif",
+    "notSet": "Si tu veux",
     "when": "Quand",
     "now": "Maintenant",
     "earlier": "Plus tôt",
     "selected": "Le {{date}}",
-    "context": "Contexte",
+    "context": "Ce qui a joué",
     "nextTime": "La prochaine fois",
-    "save": "Enregistrer et repartir",
+    "save": "Enregistrer",
     "errors": {
       "lapse-in-future": "Ce moment est dans le futur. Vérifie l'heure du téléphone.",
       "lapse-before-last": "Ce moment est avant ton dernier écart.",
-      "lapse-before-start": "Ce moment est avant ton départ.",
+      "lapse-before-start": "Ce moment est avant ton point de départ.",
       "invalid-timestamp": "Choisis un autre moment.",
       "clock-behind": "L'heure du téléphone semble fausse. Vérifie-la.",
-      "save-failed": "L'écart n'a pas pu être enregistré. Réessaie."
-    }
+      "save-failed": "Ça n'a pas été enregistré. Réessaie."
+    },
+    "streakShort": "{{time}} sur cette série"
   },
   "checkIn": {
     "back": "Retour",
@@ -121,56 +133,52 @@
     "moodHigh": "Très bien",
     "moodValue": "{{value}} sur 5",
     "moodValueWithLabel": "{{value}} sur 5, {{label}}",
-    "urge": "Envie aujourd'hui",
+    "urge": "Une envie aujourd'hui ?",
     "urgeLevels": {
       "none": "Aucune",
       "light": "Légère",
       "strong": "Forte",
       "intense": "Intense"
     },
-    "context": "Contexte",
+    "context": "Ce qui a pesé aujourd'hui",
     "note": "Note",
-    "noteSpoken": "Note, facultatif",
-    "notePlaceholder": "Une phrase, si tu veux",
+    "noteSpoken": "Note, si tu veux",
+    "notePlaceholder": "Tu veux ajouter quelque chose ?",
     "save": "Enregistrer",
-    "private": "Chiffré sur ton téléphone.",
     "errors": {
       "note-too-long": "Note trop longue. Raccourcis-la.",
-      "save-failed": "Le check-in n'a pas pu être enregistré. Réessaie."
+      "save-failed": "Ça n'a pas été enregistré. Réessaie."
     }
   },
   "journal": {
     "title": "Journal",
     "newNote": "Nouvelle note",
-    "private": "Chiffré sur ton téléphone",
     "groups": {
       "thisWeek": "Cette semaine",
       "lastWeek": "Semaine dernière"
     },
     "empty": {
       "title": "Rien d'écrit <i>pour l'instant.</i>",
-      "text": "Quelques mots suffisent pour garder une trace de ta journée.",
+      "text": "Écris ce que tu veux, c'est pour toi.",
       "action": "Écrire une note"
     },
-    "loadFailed": "Le journal n'a pas pu être lu.",
+    "loadFailed": "Impossible d'ouvrir le journal.",
     "retry": "Réessayer",
     "note": {
       "close": "Fermer",
       "save": "Enregistrer",
-      "titlePlaceholder": "Titre (facultatif)",
-      "titleSpoken": "Titre, facultatif",
+      "titlePlaceholder": "Titre, si tu veux",
+      "titleSpoken": "Titre, si tu veux",
       "dateTime": "{{date}}, {{time}}",
       "bodyPlaceholder": "Écris ce que tu veux.",
       "bodySpoken": "Texte de la note",
       "prompts": "Pour commencer",
       "promptLabels": {
         "helped": "Qu'est-ce qui t'a fait du bien ?",
-        "proud": "Une fierté du jour ?",
         "tomorrow": "Demain, je..."
       },
       "promptStarters": {
         "helped": "Ce qui m'a fait du bien, c'est ",
-        "proud": "Ma fierté du jour, c'est ",
         "tomorrow": "Demain, je "
       },
       "delete": "Supprimer la note",
@@ -191,18 +199,18 @@
         "empty": "Écris quelques mots avant d'enregistrer.",
         "title-too-long": "Titre trop long.",
         "body-too-long": "Note trop longue.",
-        "save-failed": "La note n'a pas pu être enregistrée. Réessaie.",
-        "delete-failed": "La note n'a pas pu être supprimée. Réessaie.",
+        "save-failed": "Ta note n'a pas été enregistrée. Réessaie.",
+        "delete-failed": "La suppression n'a pas marché. Réessaie.",
         "prompt-too-long": "Plus de place pour cette phrase.",
         "note-missing": "Cette note n'existe plus. Enregistre ton texte comme nouvelle note."
       },
       "saveAsNew": "Enregistrer comme nouvelle note",
       "unavailable": {
         "missing": "Cette note n'existe plus.",
-        "failed": "La note n'a pas pu être lue."
+        "failed": "Impossible d'ouvrir cette note."
       }
     },
-    "refreshFailed": "Le journal n'a pas pu être actualisé."
+    "refreshFailed": "Le journal n'est peut-être pas à jour."
   },
   "settings": {
     "reasonsAndPlans": "Raisons et plans",
@@ -222,25 +230,25 @@
     "erase": "Tout effacer",
     "eraseHint": "Explique ce qui sera effacé avant de demander confirmation",
     "footer": "flust {{version}}",
-    "languageSaveFailed": "La langue n'a pas pu être enregistrée.",
-    "themeSaveFailed": "Le thème n'a pas pu être enregistré.",
+    "languageSaveFailed": "Ça n'a pas été enregistré. Réessaie.",
+    "themeSaveFailed": "Ça n'a pas été enregistré. Réessaie.",
     "reminders": "Rappels",
     "lock": "Verrouillage",
-    "help": "Besoin d'aide",
+    "help": "Besoin d'aide ?",
     "filter": "Filtre",
     "backup": "Sauvegarde",
     "restore": "Restaurer une sauvegarde",
-    "export": "Exporter mes données",
+    "export": "Exporter tes données",
     "discreet": "Mode discret",
     "privacy": "Confidentialité",
     "resources": "Ressources",
     "back": "Retour",
     "data": {
-      "row": "Mes données",
-      "title": "Mes <i>données.</i>",
+      "row": "Tes données",
+      "title": "Tes <i>données.</i>",
       "backup": "Créer un fichier chiffré, à restaurer dans flust.",
       "restore": "Reprendre un parcours sauvegardé.",
-      "export": "Lire mes données en dehors de flust.",
+      "export": "Lire tes données en dehors de flust.",
       "newPhone": "Pour changer de téléphone, utilise une sauvegarde et garde sa phrase de passe."
     },
     "languageScreen": {
@@ -343,19 +351,18 @@
     "back": "Retour",
     "version": "Version {{version}}",
     "license": "flust est open source, sous licence MPL-2.0.",
-    "privacy": "Sans compte, sans pub, sans pistage.",
     "website": "Site web",
     "source": "Code source",
     "errorReport": "Rapport d'erreurs",
     "linkHint": "Ouvre en dehors de flust, {{address}}",
     "byline": "Par fnyx-group",
     "licenses": "Licences",
-    "intro": "flust est une application gratuite pour aider à décrocher du porno, y compris celui généré par IA.",
-    "doesNotTitle": "Ce qu'elle ne fait pas",
-    "doesNot": "flust ne demande aucun compte. Tout reste sur ton téléphone, chiffré. Il n'y a ni publicité, ni mesure d'audience, ni code tiers qui transmet des données.",
-    "filterNetwork": "Le filtre utilise Internet uniquement pour transmettre les recherches d'adresses web (DNS) du téléphone, jamais tes données.",
+    "intro": "flust t'aide à arrêter le porno. C'est gratuit.",
+    "doesNotTitle": "Tes données",
+    "doesNot": "Pas de compte, pas de pub, pas de pistage. Tes données restent sur ton téléphone, chiffrées.",
+    "filterNetwork": "Quand le filtre est actif, les noms des sites autorisés sortent du téléphone, chiffrés.",
     "associationTitle": "fnyx-group",
-    "association": "fnyx-group est une association loi 1901, à but non lucratif. Elle conçoit et maintient des logiciels libres qui protègent la vie privée, la sécurité numérique et le bien-être de ceux qui les utilisent. Ses membres sont bénévoles et personne n'est rémunéré. Rien n'est à vendre, ni les applications ni tes données.",
+    "association": "Une association loi 1901 à but non lucratif. Des bénévoles y font des logiciels libres.",
     "associationLink": "Association",
     "support": "Support"
   },
@@ -393,22 +400,22 @@
     "cancel": "Annuler"
   },
   "profile": {
-    "title": "Raisons <i>et plans</i>",
+    "title": "Raisons <i>et plans.</i>",
     "back": "Retour",
     "save": "Enregistrer",
-    "reasons": "Pourquoi j'arrête",
+    "reasons": "Pourquoi tu arrêtes",
     "addReason": "Ajouter une raison",
     "editReasonHint": "Modifie ou retire cette raison",
-    "riskMoments": "Mes moments à risque",
-    "plans": "Mes plans",
+    "riskMoments": "Tes moments à risque",
+    "plans": "Tes plans",
     "addPlan": "Ajouter un plan",
     "editPlanHint": "Modifie ou supprime ce plan",
     "subtitle": "On te les montre quand l'envie arrive.",
     "reasonLimit": "{{count}} raisons au plus. Retires-en une d'abord.",
     "planLimit": "{{count}} plans au plus. Supprimes-en un d'abord.",
-    "loadFailed": "Tes raisons et plans n'ont pas pu être lus.",
+    "loadFailed": "Impossible d'ouvrir tes raisons et tes plans.",
     "retry": "Réessayer",
-    "saveFailed": "Le changement n'a pas pu être enregistré.",
+    "saveFailed": "Ça n'a pas été enregistré. Réessaie.",
     "leave": {
       "title": "Quitter sans enregistrer ?",
       "message": "Tes changements seront perdus.",
@@ -416,11 +423,11 @@
       "discard": "Ne pas enregistrer"
     },
     "reason": {
-      "titleNew": "Nouvelle <i>raison</i>",
-      "titleEdit": "Ta <i>raison</i>",
+      "titleNew": "Nouvelle <i>raison.</i>",
+      "titleEdit": "Ta <i>raison.</i>",
       "choices": "Raisons",
-      "custom": "Écrire la mienne",
-      "customHint": "Écrire ici choisit cette raison.",
+      "custom": "Écrire une autre raison",
+      "customHint": "Ce que tu écris ici sera choisi.",
       "remove": "Retirer cette raison",
       "removeConfirm": {
         "title": "Retirer cette raison ?",
@@ -430,13 +437,13 @@
       "errors": {
         "same-reason": "Cette raison est déjà dans ta liste.",
         "not-found": "Cette raison n'existe plus.",
-        "save-failed": "L'enregistrement a échoué. Réessaie.",
-        "remove-failed": "La raison n'a pas pu être retirée. Réessaie."
+        "save-failed": "Ça n'a pas été enregistré. Réessaie.",
+        "remove-failed": "Ta raison n'a pas été retirée. Réessaie."
       }
     },
     "plan": {
-      "titleNew": "Nouveau <i>plan</i>",
-      "titleEdit": "Ton <i>plan</i>",
+      "titleNew": "Nouveau <i>plan.</i>",
+      "titleEdit": "Ton <i>plan.</i>",
       "remove": "Supprimer ce plan",
       "lastPlan": "Garde au moins un plan.",
       "removeConfirm": {
@@ -447,8 +454,8 @@
       "errors": {
         "same-plan": "Ce plan est déjà dans ta liste.",
         "not-found": "Ce plan n'existe plus.",
-        "save-failed": "L'enregistrement a échoué. Réessaie.",
-        "remove-failed": "Le plan n'a pas pu être supprimé. Réessaie."
+        "save-failed": "Ça n'a pas été enregistré. Réessaie.",
+        "remove-failed": "La suppression n'a pas marché. Réessaie."
       }
     }
   },
@@ -460,7 +467,11 @@
     "minute_one": "{{count}} minute",
     "minute_other": "{{count}} minutes",
     "second_one": "{{count}} seconde",
-    "second_other": "{{count}} secondes"
+    "second_other": "{{count}} secondes",
+    "lessThanMinute": "moins d'une minute",
+    "shortTime": "{{hours}} h {{minutes}}",
+    "shortMinutes": "{{minutes}} min",
+    "shortHours": "{{hours}} h"
   },
   "timePicker": {
     "previousMonth": "Mois précédent",
@@ -474,17 +485,18 @@
   },
   "storage": {
     "retry": {
-      "title": "Impossible d'ouvrir tes données <i>pour l'instant</i>",
-      "erasedTitle": "Tes données ont été <i>effacées</i>",
+      "title": "Impossible d'ouvrir tes données <i>pour l'instant.</i>",
+      "erasedTitle": "Tes données ont été <i>effacées.</i>",
       "action": "Réessayer",
       "reasons": {
-        "key-unavailable": "Le stockage sécurisé n'est pas encore prêt. Déverrouille le téléphone, puis réessaie.",
-        "storage-unavailable": "flust n'a pas pu accéder à son stockage. Réessaie.",
+        "key-unavailable": "Ton téléphone n'est pas encore prêt. Déverrouille-le, puis réessaie.",
+        "storage-unavailable": "flust n'arrive pas à ouvrir tes données. Réessaie.",
         "cipher-unavailable": "Cette version de flust ne peut pas chiffrer tes données. Installe la dernière version.",
         "schema-too-new": "Tes données viennent d'une version plus récente. Mets flust à jour.",
         "migration-failed": "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
         "reset-failed": "L'effacement n'est pas allé jusqu'au bout. Réessaie.",
-        "storage-failed": "flust n'a pas pu lire tes données. Elles sont intactes. Réessaie."
+        "storage-failed": "flust n'a pas pu lire tes données. Elles sont intactes. Réessaie.",
+        "new-storage-unavailable": "flust n'arrive pas à préparer son nouveau stockage. Réessaie."
       },
       "restart": {
         "key-unavailable": "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.",
@@ -493,9 +505,9 @@
     },
     "reset": {
       "title": {
-        "key-missing": "flust ne peut pas <i>lire tes données</i>",
-        "database-unreadable": "flust ne peut pas <i>lire tes données</i>",
-        "journey-corrupted": "Les dates de ton parcours <i>ne collent pas</i>"
+        "key-missing": "flust ne peut pas <i>lire tes données.</i>",
+        "database-unreadable": "flust ne peut pas <i>lire tes données.</i>",
+        "journey-corrupted": "Les dates de ton parcours <i>ne collent pas.</i>"
       },
       "reasons": {
         "key-missing": "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
@@ -544,20 +556,20 @@
     "reasons": {
       "title": "Pourquoi <i>tu arrêtes ?</i>",
       "subtitle": "On te le rappellera quand ce sera dur.",
-      "custom": "Écrire la mienne"
+      "custom": "Écrire une autre raison"
     },
     "riskMoments": {
       "title": "Quand est-ce <i>le plus dur ?</i>"
     },
     "plan": {
-      "title": "Ton <i>premier plan</i>",
+      "title": "Ton <i>premier plan.</i>",
       "subtitle": "Tu fais quoi quand l'envie arrive ?",
       "if": "Si",
       "then": "Alors",
       "triggerHint": "Ouvre la liste des moments",
       "triggerTitle": "Si",
       "custom": "Autre chose",
-      "customHint": "Écrire ici choisit cette action.",
+      "customHint": "Ce que tu écris ici sera choisi.",
       "ifSpoken": "Si {{condition}}"
     },
     "start": {
@@ -571,17 +583,17 @@
       "errors": {
         "start-in-future": "Ce point de départ est dans le futur.",
         "invalid-timestamp": "Choisis un autre moment.",
-        "save-failed": "Tes réponses n'ont pas pu être enregistrées. Réessaie."
+        "save-failed": "Ça n'a pas été enregistré. Réessaie."
       },
       "protection": {
         "label": "Protection",
         "checkInSubtitle": "Un rappel discret à {{time}}",
         "lockUnavailable": "Ajoute un verrouillage d'écran au téléphone pour l'activer.",
-        "lockNotConfirmed": "Non confirmé. Le verrouillage reste désactivé."
+        "lockNotConfirmed": "Le verrouillage reste désactivé."
       }
     },
     "filter": {
-      "title": "Un filtre pour <i>tout le téléphone</i>",
+      "title": "Un filtre pour <i>tout le téléphone.</i>",
       "subtitle": "Bloque les sites pour adultes et le porno IA.",
       "label": "Ce que fait le filtre",
       "on": "Le filtre est activé.",
@@ -647,7 +659,8 @@
   "ranks": {
     "week": {
       "summary_one": "{{count}} jour propre sur les 7 derniers",
-      "summary_other": "{{count}} jours propres sur les 7 derniers"
+      "summary_other": "{{count}} jours propres sur les 7 derniers",
+      "none": "Les 7 derniers jours"
     },
     "names": {
       "novice": "Source",
@@ -671,7 +684,7 @@
       "5": "Infini"
     },
     "screen": {
-      "rule": "Un écart ne te fait jamais redescendre.",
+      "rule": "Un écart ne te fait pas perdre ton rang.",
       "circleSpoken": "cercle {{number}}, {{name}}",
       "spoken": "{{name}}, {{circle}}, {{detail}}",
       "lockedName": "Rang verrouillé",
@@ -709,19 +722,12 @@
         "4": "Le cercle de l'Horizon s'ouvre.",
         "5": "Le cercle de l'Infini s'ouvre."
       },
-      "advances": {
-        "1": "Tu avances dans le cercle de la Naissance.",
-        "2": "Tu avances dans le cercle du Passage.",
-        "3": "Tu avances dans le cercle du Mouvement.",
-        "4": "Tu avances dans le cercle de l'Horizon.",
-        "5": "Tu avances dans le cercle de l'Infini."
-      },
       "others_one": "Aussi débloqué, {{names}}",
       "others_other": "Aussi débloqués, {{names}}",
       "listSeparator": ", ",
       "spoken": "Nouveau rang, {{name}}, {{circle}}",
       "continue": "Continuer",
-      "seeRanks": "Voir mes rangs",
+      "seeRanks": "Voir tes rangs",
       "close": "Fermer"
     },
     "circleNames": {
@@ -735,14 +741,12 @@
       "title": "{{name}}, <i>an {{year}}</i>",
       "year": "An {{year}}",
       "label": "Nouveau sceau",
-      "line": "{{days}} Une année de plus.",
       "spoken": "Nouveau sceau, {{name}}"
     },
     "collection": {
       "back": "Retour",
-      "open": "Mes {{count}} rangs",
+      "open": "Tes {{count}} rangs",
       "title": "Tes rangs",
-      "kept": "Un rang atteint reste à toi, même quand une nouvelle série commence.",
       "unlocked": "{{count}} sur {{total}}",
       "circleSpoken": "{{circle}}, {{unlocked}}",
       "nextRank_one": "Prochain rang, {{name}} à {{count}} jour cumulé.",
@@ -772,49 +776,46 @@
       "since": "Depuis le {{date}}",
       "on": "Le {{date}}",
       "range": "Du {{start}} au {{end}}",
-      "hoursValue": "{{hours}} h {{minutes}}",
       "days_one": "jour",
       "days_other": "jours",
       "spoken": "{{dates}}, {{length}}",
       "older": "Voir les plus anciennes"
     },
     "contexts": {
-      "label": "Contextes fréquents",
+      "label": "Ce qui revient souvent",
       "places": "Lieux"
     },
     "hours": {
-      "label": "Heures à risque",
+      "label": "Heures plus dures",
       "range": "{{start}} à {{end}}",
       "midnight": "minuit",
-      "leading": "Tes envies et tes écarts arrivent surtout entre {{start}} et {{end}}.",
-      "source": "Écarts et visites de l'écran d'urgence, à l'heure de ton téléphone."
+      "leading": "C'est souvent plus dur entre {{start}} et {{end}}.",
+      "source": "D'après tes écarts et les fois où tu as touché \"J'ai une envie\"."
     },
-    "notEnough": "Pas encore assez de données. Les tendances apparaissent avec le temps.",
-    "failed": "Les tendances n'ont pas pu être lues.",
+    "notEnough": "Pas encore assez pour y voir clair.",
+    "failed": "Impossible d'afficher la suite.",
     "retry": "Réessayer",
     "spokenCount_one": "{{label}}, {{count}} fois",
     "spokenCount_other": "{{label}}, {{count}} fois",
-    "onDevice": "Sur cet appareil",
     "figures": {
       "current": "En cours",
       "total": "Cumul",
       "spoken": "{{label}}, {{value}}",
-      "note": "Le cumul compte des jours entiers de 24 heures. Le calendrier compte les jours sans écart."
+      "note": "Le cumul compte des jours entiers de 24 heures."
     }
   },
   "reminders": {
     "title": "Tes <i>rappels.</i>",
     "checkIn": {
-      "title": "Check-in du soir"
+      "title": "Bilan du soir"
     },
     "riskHours": {
-      "title": "Heures à risque",
-      "subtitle": "Avant tes moments sensibles",
-      "unavailable": "Choisis un moment comme le soir au lit ou le week-end."
+      "title": "Moments à risque",
+      "subtitle": "Le soir ou le week-end, selon ceux que tu as choisis.",
+      "unavailable": "Ajoute d'abord \"Le soir au lit\" ou \"Le week-end\" à tes moments à risque, dans Raisons et plans."
     },
     "ranks": {
-      "title": "Rangs et paliers",
-      "subtitle": "Quand tu débloques un rang"
+      "title": "Nouveaux rangs"
     },
     "time": "Heure du rappel, {{time}}",
     "timeHint": "Ouvre le choix de l'heure",
@@ -827,18 +828,16 @@
     },
     "preview": "Aperçu",
     "previewLabel": "Aperçu d'une notification de flust, {{text}}",
-    "footer": "Les notifications restent neutres.",
-    "lockScreenPreviews": "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone.",
-    "denied": "Notifications bloquées pour flust.",
+    "denied": "Les notifications de flust sont bloquées.",
     "openSettings": "Ouvrir les réglages",
-    "saveFailed": "Le rappel n'a pas pu être enregistré. Réessaie.",
-    "loadFailed": "Les rappels n'ont pas pu être lus.",
+    "saveFailed": "Ça n'a pas été enregistré. Réessaie.",
+    "loadFailed": "Impossible d'ouvrir tes rappels.",
     "off": "Désactivés",
     "notifications": {
       "check-in": "Comment s'est passée ta journée ?",
-      "risk-hours": "Un moment pour toi, si tu en as besoin.",
-      "rank": "Un nouveau palier t'attend.",
-      "return": "Ton espace est là quand tu veux.",
+      "risk-hours": "Comment ça va ?",
+      "rank": "Il y a du nouveau dans ton parcours.",
+      "return": "Comment tu vas en ce moment ?",
       "channelName": "Rappels",
       "channelDescription": "Tes rappels",
       "previewPlaceholder": "Rappel"
@@ -861,20 +860,21 @@
       "toggle": "Verrouiller flust",
       "toggleWith": "Verrouiller avec {{method}}",
       "toggleSubtitle": "Avec le code du téléphone en secours",
-      "delay": "Demander à nouveau",
+      "delay": "Redemander après",
       "noDeviceLock": "Ajoute un verrouillage d'écran au téléphone pour l'activer.",
-      "paused": "En pause, le téléphone n'a plus de verrouillage d'écran.",
-      "notConfirmed": "Non confirmé. Le verrouillage reste désactivé.",
-      "saveFailed": "Le réglage n'a pas pu être enregistré. Réessaie.",
+      "paused": "Le verrouillage est en pause, ton téléphone n'a plus de verrouillage d'écran.",
+      "saveFailed": "Ça n'a pas été enregistré. Réessaie.",
       "back": "Retour",
-      "recents": "flust masque son contenu dans les apps récentes."
+      "recents": "flust masque son contenu dans les apps récentes.",
+      "staysOff": "Le verrouillage reste désactivé.",
+      "staysOn": "Le verrouillage reste activé."
     },
     "delays": {
       "0": "Immédiatement",
-      "60000": "Après 1 min",
-      "300000": "Après 5 min",
-      "900000": "Après 15 min",
-      "3600000": "Après 1 h"
+      "60000": "1 min",
+      "300000": "5 min",
+      "900000": "15 min",
+      "3600000": "1 h"
     },
     "methods": {
       "faceId": "Face ID",
@@ -897,8 +897,8 @@
   },
   "help": {
     "back": "Retour",
-    "title": "Besoin <i>d'aide</i>",
-    "intro": "Parler à quelqu'un peut alléger un moment difficile.",
+    "title": "Besoin <i>d'aide ?</i>",
+    "intro": "Tu peux en parler, même si tu ne sais pas quoi dire.",
     "country": "Pays",
     "countryHint": "Ouvre la liste des pays",
     "regions": {
@@ -921,7 +921,7 @@
       "CO": "Colombie",
       "other": "Autre pays"
     },
-    "listen": "Écoute",
+    "listen": "Quelqu'un à qui parler",
     "emergencies": "Urgences",
     "entries": {
       "fr3114": {
@@ -1106,37 +1106,36 @@
     "textSpoken": "Envoyer un SMS au {{number}}, {{name}}. {{detail}}",
     "callHint": "Ouvre le téléphone avec ce numéro",
     "textHint": "Ouvre les messages avec ce numéro",
-    "directoryIntro": "Autres pays. S'ouvre hors de flust.",
+    "directoryIntro": "Autres pays",
     "directory": "Trouver une ligne d'écoute",
-    "callFailed": "Le téléphone n'a pas pu s'ouvrir. Tu peux composer le {{number}} toi-même.",
-    "textFailed": "Les messages n'ont pas pu s'ouvrir. Tu peux écrire au {{number}} toi-même.",
-    "linkFailed": "Le lien n'a pas pu s'ouvrir. L'adresse est {{address}}.",
-    "footer": "flust n'envoie rien. L'appel part de ton téléphone.",
+    "callFailed": "L'appel ne s'est pas lancé. Tu peux composer le {{number}} toi-même.",
+    "textFailed": "Les messages ne se sont pas ouverts. Tu peux écrire au {{number}} toi-même.",
+    "linkFailed": "Le lien ne s'est pas ouvert. L'adresse est {{address}}.",
     "checked": "Numéros vérifiés en {{month}}"
   },
   "errors": {
     "fallback": {
-      "title": "Cet écran <i>ne s'affiche pas</i>",
+      "title": "Cet écran <i>ne s'affiche pas.</i>",
       "body": "Cette erreur n'a pas touché à tes données.",
       "retry": "Réessayer",
       "home": "Retour à l'accueil"
     },
     "root": {
-      "title": "Il y a eu <i>un problème</i>",
+      "title": "Il y a eu <i>un problème.</i>",
       "body": "Cette erreur n'a pas touché à tes données. Réessaie.",
       "retry": "Réessayer"
     },
     "safeMode": {
-      "title": "Mode <i>sans échec</i>",
+      "title": "Mode <i>de secours.</i>",
       "stopped": "flust n'a pas réussi à démarrer, deux fois de suite. Ici, flust n'ouvre pas tes données.",
       "eraseUnfinished": "L'effacement n'est pas allé jusqu'au bout. Des données sont peut-être encore là.",
-      "eraseUnchecked": "flust ne sait pas s'il reste un effacement à finir. Tes données n'ont pas été ouvertes.",
+      "eraseUnchecked": "flust ne sait pas si un effacement s'est arrêté en route. Tes données n'ont pas été ouvertes.",
       "storageUnopened": "flust n'a pas pu ouvrir son stockage, même en réessayant.",
       "dataMayRemain": "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.",
-      "open": "Ouvrir le mode sans échec",
+      "open": "Ouvrir le mode de secours",
       "retry": "Réessayer",
       "report": "Voir le rapport d'erreurs",
-      "reportHint": "Demande d'abord le déverrouillage du téléphone, s'il en a un.",
+      "reportHint": "Ton téléphone peut d'abord te demander de le déverrouiller.",
       "reportPrompt": "Ouvrir le rapport d'erreurs",
       "reportCancel": "Annuler",
       "reportRefused": "Le téléphone n'a pas confirmé que c'est toi.",
@@ -1145,15 +1144,13 @@
     "report": {
       "title": "Rapport <i>d'erreurs.</i>",
       "back": "Retour",
-      "intro": "Les dernières erreurs techniques, sans rien de ce que tu écris.",
-      "preview": "Voici exactement ce qui sera partagé.",
+      "intro": "Rien de ce que tu écris n'apparaît ici.",
       "empty": "Aucune erreur enregistrée.",
       "share": "Partager ce rapport",
       "shareHint": "Ouvre le menu de partage. Tu choisis où part le rapport.",
-      "shareFailed": "Le partage n'a pas pu s'ouvrir. Copie le texte.",
-      "nothingSent": "Rien ne part sans toi.",
+      "shareFailed": "Le partage ne s'est pas ouvert. Tu peux copier le texte.",
       "clear": "Effacer le rapport",
-      "clearFailed": "Le rapport n'a pas pu être effacé. Réessaie.",
+      "clearFailed": "L'effacement n'a pas marché. Réessaie.",
       "confirm": {
         "title": "Effacer le rapport ?",
         "message": "Les erreurs enregistrées seront supprimées de ce téléphone.",
@@ -1162,7 +1159,7 @@
       }
     },
     "notFound": {
-      "title": "Cet écran <i>n'existe pas</i>",
+      "title": "Cet écran <i>n'existe pas.</i>",
       "body": "Rien n'a été ouvert ni modifié.",
       "home": "Retour à l'accueil"
     }
@@ -1178,8 +1175,8 @@
       "on": "Le filtre protège ce téléphone.",
       "off": "Le filtre est désactivé.",
       "inactive": "Le filtre ne protège pas.",
-      "unconfirmed": "flust ne peut pas confirmer que le filtre protège.",
-      "unconfirmed-off": "flust ne peut pas confirmer que le filtre est désactivé.",
+      "unconfirmed": "flust n'arrive pas à vérifier que le filtre protège.",
+      "unconfirmed-off": "flust n'arrive pas à vérifier que le filtre est désactivé.",
       "checking": "Vérification du filtre.",
       "unknown": "flust ne sait pas si le filtre est actif."
     },
@@ -1200,7 +1197,7 @@
     "chrome": "Chrome ne charge plus ? Dans ses paramètres, mets le DNS sécurisé sur Automatique.",
     "delay": "Si tu demandes à désactiver le filtre, tu as 20 minutes pour changer d'avis.",
     "alwaysOn": "VPN permanent",
-    "alwaysOnGear": "Touche l'engrenage de flust, puis active VPN permanent.",
+    "alwaysOnGear": "Touche la roue dentée à côté de flust, puis active VPN permanent.",
     "unusedApps": {
       "label": "Ne pas mettre flust en pause",
       "hint": "Sinon, Android peut couper le filtre."
@@ -1266,8 +1263,8 @@
       "why": "Le temps de laisser passer l'envie.",
       "unanswered": "Sans réponse, rien ne change.",
       "cancel": "Annuler la demande",
-      "ready": "Confirme dans les {{time}}, sinon la demande expire.",
-      "readyLast": "Il reste moins d'une minute pour confirmer, sinon la demande expire.",
+      "ready": "Confirme dans les {{time}}, sinon, il faudra recommencer.",
+      "readyLast": "Il reste moins d'une minute pour confirmer, sinon, il faudra recommencer.",
       "confirmOpen": "Confirmer",
       "confirmFilterTitle": "Désactiver le filtre ?",
       "confirmYoutubeTitle": "Désactiver YouTube strict ?",
@@ -1289,7 +1286,7 @@
       }
     },
     "disclosure": {
-      "title": "Avant <i>d'activer le filtre</i>",
+      "title": "Avant <i>d'activer le filtre.</i>",
       "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
       "accept": "Accepter et activer",
       "later": "Plus tard"
@@ -1297,8 +1294,8 @@
     "refused": "Sans ton accord, le filtre ne peut pas démarrer.",
     "failed": "Le filtre n'a pas pu démarrer. Réessaie.",
     "screenTime": {
-      "onboardingTitle": "Le filtre pour adultes <i>d'Apple</i>",
-      "onboardingSubtitle": "Bloque des sites pour adultes et certains sites de porno IA, sans compte flust à créer.",
+      "onboardingTitle": "Le filtre pour adultes <i>d'Apple.</i>",
+      "onboardingSubtitle": "Bloque des sites pour adultes et certains sites de porno IA.",
       "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Quand il est actif, la navigation privée de Safari est désactivée.",
       "privacy": "flust n'envoie rien. Les conditions d'Apple s'appliquent.",
       "dialog": "L'iPhone peut ensuite te demander de donner à flust l'accès à Temps d'écran.",
@@ -1334,7 +1331,6 @@
   "licenses": {
     "title": "Licences",
     "back": "Retour",
-    "intro": "Les projets sur lesquels flust repose.",
     "lists": "Listes du filtre",
     "libraries": "Bibliothèques de l'app",
     "details": "{{version}}, {{license}}",
@@ -1367,13 +1363,12 @@
     },
     "stays": "Ce qui reste visible",
     "staysText": {
-      "android": "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des applications des réglages du téléphone et sur le store.",
+      "android": "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des apps des réglages du téléphone et sur le store.",
       "ios": "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
     },
-    "previews": "Pour masquer les aperçus sur l'écran verrouillé, passe par les réglages du téléphone.",
     "closes": "flust va se fermer. Rouvre-le depuis sa nouvelle icône, qui peut mettre quelques secondes à apparaître.",
     "apply": "Appliquer",
-    "failed": "L'icône n'a pas pu être changée.",
+    "failed": "L'icône n'a pas changé. Réessaie.",
     "value": {
       "on": "Activé",
       "off": "Désactivé"

@@ -34,6 +34,7 @@ export function CleanDaysCalendar({ journey }: { journey: Journey }) {
   const { firstWeekday } = deviceCalendar();
   const month = calendarMonth(journey, visible, firstWeekday, today, deviceOffsetAt);
   const weeks = chunk(month.cells, 7);
+  const count = monthCountText(t, language, month.cleanDays, visible);
 
   // Back on the current month, the calendar follows it again across midnight.
   function choose(next: YearMonth) {
@@ -83,7 +84,7 @@ export function CleanDaysCalendar({ journey }: { journey: Journey }) {
           )}
         </View>
       ))}
-      <Text style={styles.count}>{monthCountText(t, language, month.cleanDays, visible)}</Text>
+      {count !== null && <Text style={styles.count}>{count}</Text>}
     </View>
   );
 }

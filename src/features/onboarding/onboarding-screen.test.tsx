@@ -168,7 +168,7 @@ describe('an answer in the own words of the person', () => {
       ...EMPTY_DRAFT.answers,
       reasons: [{ kind: 'preset', id: 'energy' }],
     });
-    await type('Write my own', 'Read at night');
+    await type('Write another reason', 'Read at night');
     expect((await saved()).reasons).toEqual([
       { kind: 'preset', id: 'energy' },
       { kind: 'custom', text: 'Read at night' },
@@ -182,7 +182,7 @@ describe('an answer in the own words of the person', () => {
   });
 
   it.each([
-    ['reasons', 'Write my own'],
+    ['reasons', 'Write another reason'],
     ['plan', 'Something else'],
   ] as const)('stays above the keyboard in the step of the %s', async (step, label) => {
     const { scrollTo, shown } = fakePlaces({ y: 700, height: 55 });

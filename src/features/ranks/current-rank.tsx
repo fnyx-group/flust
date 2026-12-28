@@ -52,8 +52,8 @@ export function CurrentRank({ journey, unlockedRanks, announcedSeal }: CurrentRa
       </View>
       <View style={styles.progress}>
         <View style={styles.ends}>
-          <Text style={styles.total}>{text.total}</Text>
-          <Text style={styles.target}>{text.target}</Text>
+          {text.total !== null && <Text style={styles.total}>{text.total}</Text>}
+          <Text style={[styles.target, text.total === null && styles.alone]}>{text.target}</Text>
         </View>
         <GraduatedBar
           {...graduationOf(standing)}
@@ -91,6 +91,10 @@ const useStyles = makeStyles(({ colors }) => ({
   target: {
     ...typography.detail,
     color: colors.textSecondary,
+  },
+  // Still at the end of the bar.
+  alone: {
+    marginLeft: 'auto',
   },
   left: {
     ...typography.detail,

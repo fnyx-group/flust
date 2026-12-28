@@ -1,13 +1,14 @@
 import type { TFunction } from 'i18next';
 
 import type { Rank, RankStanding } from '@/domain/ranks';
-import { remainingParts, type StreakDisplay } from '@/domain/streak';
+import { remainingParts, type CurrentStreak, type StreakDisplay } from '@/domain/streak';
 import { rankName, rankTitle, sealYearText } from '@/features/shared/rank-labels';
-import { spokenHoursMinutes, spokenStreak } from '@/features/shared/streak-labels';
-
-function twoDigits(value: number): string {
-  return String(value).padStart(2, '0');
-}
+import {
+  isFirstMinute,
+  shortHoursMinutes,
+  spokenHoursMinutes,
+  spokenStreak,
+} from '@/features/shared/streak-labels';
 
 export type CounterParts = {
   readonly number: string;
@@ -16,8 +17,19 @@ export type CounterParts = {
   readonly under: string;
 };
 
-// The counter as it is drawn: "7", "heures", then "et 40 min" or "sans interruption". Just
-// after a lapse it says "et 0 min": nothing has gone on yet.
+// The counter as it is drawn: "7", "heures", then "et 40 min" or "sans interruption". Under an hour
+// it counts minutes, and never shows a zero: the first one says "Moins", "d'une minute", or "Ça",
+// "commence" when nothing came before. Null when the phone's time is too wrong to count.
+export function currentParts(t: TFunction, streak: CurrentStreak): CounterParts | null {
+  if (streak.unit === 'clock-behind') return null;
+  if (streak.unit !== 'starting') return counterParts(t, streak);
+  return {
+    number: t('home.streak.starting.number'),
+    unit: t('home.streak.starting.unit'),
+    under: t('home.streak.starting.under'),
+  };
+}
+
 export function counterParts(t: TFunction, display: StreakDisplay): CounterParts {
   if (display.unit === 'days') {
     return {
@@ -26,19 +38,36 @@ export function counterParts(t: TFunction, display: StreakDisplay): CounterParts
       under: t('home.streak.noBreak'),
     };
   }
+  if (display.hours === 0) {
+    if (isFirstMinute(display)) {
+      return {
+        number: t('home.streak.lessThanMinute.number'),
+        unit: t('home.streak.lessThanMinute.unit'),
+        // Its line stays, so that nothing moves a minute later.
+        under: ' ',
+      };
+    }
+    return {
+      number: String(display.minutes),
+      unit: t('home.streak.minuteUnit', { count: display.minutes }),
+      under: t('home.streak.noBreak'),
+    };
+  }
   return {
     number: String(display.hours),
     unit: t('home.streak.hourUnit', { count: display.hours }),
     under:
-      display.minutes === 0 && display.hours > 0
+      display.minutes === 0
         ? t('home.streak.noBreak')
         : t('home.streak.minutesRest', { count: display.minutes }),
   };
 }
 
 // What a screen reader says for the counter: "Current streak, 7 hours 40 minutes".
-export function spokenCounter(t: TFunction, display: StreakDisplay): string {
-  return t('home.streak.spoken', { value: spokenStreak(t, display) });
+export function spokenCounter(t: TFunction, streak: CurrentStreak): string {
+  if (streak.unit === 'clock-behind') return t('home.streak.clockBehind');
+  const value = streak.unit === 'starting' ? t('units.lessThanMinute') : spokenStreak(t, streak);
+  return t('home.streak.spoken', { value });
 }
 
 export type FirstRankText = {
@@ -64,7 +93,7 @@ export function firstRankText(
     name,
     detail: t('home.rank.firstIn', {
       name: firstName,
-      time: t('home.rank.shortTime', { hours: left.hours, minutes: twoDigits(left.minutes) }),
+      time: shortHoursMinutes(t, left),
     }),
     spokenLabel: t('home.rank.spoken', { name, detail: spokenDetail }),
   };
@@ -95,12 +124,15 @@ export function homeRankText(t: TFunction, standing: RankStanding): HomeRankText
   const title = rankTitle(t, standing.current, standing.seal?.year ?? null);
   const target = nextTarget(t, standing);
   const circle = t(`ranks.circleNames.${standing.current.circle}`);
+  // A rank can be kept without a whole day left, after a lapse earlier than the last days.
   const detailOf = (name: string) =>
-    t('home.rank.progress', {
-      count: standing.totalCleanDays,
-      threshold: target.threshold,
-      name,
-    });
+    standing.totalCleanDays === 0
+      ? t('home.rank.next', { name, count: target.threshold })
+      : t('home.rank.progress', {
+          count: standing.totalCleanDays,
+          threshold: target.threshold,
+          name,
+        });
   return {
     rank: standing.current,
     unlocked: true,

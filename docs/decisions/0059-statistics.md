@@ -25,3 +25,9 @@ V0.3 adds statistics: a calendar of clean days, the history of streaks, frequent
 ## Update
 
 With the redesign "Ondes", the screen also shows the streak in progress and the total clean days, between the calendar and the streaks. The total and the calendar's count can then be read together. A line under the two figures says why they can differ: the total counts whole days of 24 hours, the calendar the days without a lapse.
+
+## Update, 2026-12-27: no zero
+
+The total waits for the first whole day, and the count of a month for its first clean day. A streak shorter than an hour is written in minutes, and one in its first minute shows in the list alone. While the phone's time is before the start of the streak in progress, the screen says that the time seems wrong instead of a count.
+
+The risky hours are now called "Heures plus dures", and the frequent contexts "Ce qui revient souvent". The line under the hours names what they count: the lapses and the visits to the emergency screen, not the check-ins.

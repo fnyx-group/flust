@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
+import type { RankId } from '@/domain/ranks';
 import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
 import { ClockContext } from '@/features/clock/clock-context';
 import type { TickClock } from '@/features/clock/minute-clock';
@@ -16,9 +17,17 @@ const NOW = Date.UTC(2026, 11, 18, 12);
 const clock: TickClock = { now: () => NOW, exactNow: () => NOW, subscribe: () => () => undefined };
 const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 
-type Shown = { fontScale?: number; at?: number; announcedSeal?: number };
+type Shown = {
+  fontScale?: number;
+  at?: number;
+  announcedSeal?: number;
+  unlockedRanks?: readonly RankId[];
+};
 
-async function show(sinceMs: number, { fontScale = 1, at, announcedSeal = 0 }: Shown = {}) {
+async function show(
+  sinceMs: number,
+  { fontScale = 1, at, announcedSeal = 0, unlockedRanks = [] }: Shown = {},
+) {
   const window = { width: 320, height: 711, scale: 2, fontScale };
   Dimensions.set({ window, screen: window });
   await render(
@@ -27,7 +36,7 @@ async function show(sinceMs: number, { fontScale = 1, at, announcedSeal = 0 }: S
         <LapseSummaryCards
           journey={journeyOf(NOW - sinceMs)}
           at={at ?? null}
-          unlockedRanks={[]}
+          unlockedRanks={unlockedRanks}
           announcedSeal={announcedSeal}
         />
       </ClockContext>
@@ -52,8 +61,21 @@ it('says what is kept, then the streak that ended', async () => {
 
 it('says a streak shorter than a day in hours, without a rank before the first one', async () => {
   await show(3 * MS_PER_HOUR);
-  expect(screen.getByText('3 h 00 sur cette série')).toBeOnTheScreen();
+  expect(screen.getByText('3\u00a0h sur cette série')).toBeOnTheScreen();
   expect(screen.queryByText(/^Ton rang/)).toBeNull();
+  // Nor a card for no day at all.
+  expect(screen.queryByText(/propre/)).toBeNull();
+});
+
+it('shows nothing at the very start, where there is nothing to keep', async () => {
+  await show(20_000);
+  expect(screen.toJSON()).toBeNull();
+});
+
+it('shows the rank kept without a total of zero', async () => {
+  await show(3 * MS_PER_HOUR, { unlockedRanks: ['novice'] });
+  expect(screen.getByText('Ton rang reste Source.')).toBeOnTheScreen();
+  expect(screen.queryByText(/propre/)).toBeNull();
 });
 
 it('puts the days over the emblem with large text or four digits', async () => {
@@ -78,5 +100,5 @@ it('counts up to the time chosen, not to now', async () => {
   await show(54 * MS_PER_DAY, { at: NOW - 2 * MS_PER_DAY });
   expect(screen.getByText('52 jours sur cette série')).toBeOnTheScreen();
   await show(5 * MS_PER_HOUR, { at: NOW - 3 * MS_PER_HOUR });
-  expect(screen.getByText('2 h 00 sur cette série')).toBeOnTheScreen();
+  expect(screen.getByText('2\u00a0h sur cette série')).toBeOnTheScreen();
 });

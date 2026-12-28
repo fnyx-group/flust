@@ -11,9 +11,9 @@ appId: org.fnyxgroup.flust
     direction: DOWN
 - tapOn: J'ai eu un écart
 - scrollUntilVisible:
-    element: Enregistrer et repartir
+    element: Enregistrer
     direction: DOWN
-- tapOn: Enregistrer et repartir
+- tapOn: Enregistrer
 # With the largest text and display, the undo line no longer lets the actions stay pinned: it
 # scrolls with them, under the fold.
 - scrollUntilVisible:

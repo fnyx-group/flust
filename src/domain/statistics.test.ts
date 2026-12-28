@@ -224,10 +224,9 @@ describe('streakHistory', () => {
     expect(streakHistory(journeyOf(start, [at, minute]), now)).toHaveLength(3);
   });
 
-  it('caps every streak at now when the clock moved back', () => {
+  it('caps every streak at now when the clock moved back, and leaves out the one to come', () => {
     const later = parisTime(3, 1, 9);
     expect(streakHistory(journeyOf(start, [later]), now)).toEqual([
-      { start: now, end: null, ms: 0 },
       { start, end: now, ms: now - start },
     ]);
   });

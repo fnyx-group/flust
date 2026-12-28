@@ -35,8 +35,8 @@ tags:
 
 # The links to the system and the licenses, below the fold at large font sizes.
 - scrollUntilVisible:
-    element: List licenses
-- tapOn: List licenses
+    element: Licenses for the lists
+- tapOn: Licenses for the lists
 - assertVisible: Licenses
 - assertVisible: ShadowWhisperer, Unlicense
 - tapOn: Back

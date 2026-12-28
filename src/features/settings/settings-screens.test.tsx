@@ -111,7 +111,7 @@ afterEach(async () => {
 it.each([
   ['Backup', 'backup'],
   ['Restore a backup', 'restore'],
-  ['Export my data', 'export'],
+  ['Export your data', 'export'],
   ['Erase everything', 'erase'],
 ])('opens %s from the data screen', async (name, route) => {
   await open('/data');
@@ -136,12 +136,14 @@ it.each([
   ['Filter', 'filter'],
   ['App lock', 'lock-settings'],
   ['Discreet mode', 'discreet'],
-  ['My data', 'data'],
-  ['Need help', 'help'],
+  ['Your data', 'data'],
+  ['Need help?', 'help'],
   ['About', 'about'],
 ])('opens the screen of %s from the settings', async (name, route) => {
   await open('/settings');
-  const row = screen.getByRole('button', { name: new RegExp(`^${name}(, |$)`) });
+  const row = screen.getByRole('button', {
+    name: new RegExp(`^${name.replace('?', '\\?')}(, |$)`),
+  });
   await act(async () => fireEvent.press(row));
   expect(screen).toHavePathname(`/${route}`);
 });

@@ -7,12 +7,11 @@ import { useErrorReport } from '@/features/errors/use-error-report';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { ErrorReportIcon, ShareIcon } from '@/ui/icons';
-import { PrivateLine } from '@/ui/private-line';
+import { ShareIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { fonts, radii, spacing, typography } from '@/ui/theme';
-import { makeStyles, ThemeProvider, useTheme } from '@/ui/theme-context';
+import { makeStyles, ThemeProvider } from '@/ui/theme-context';
 
 // Shows the exact text the share sheet would carry before it opens, so the person can see that
 // it holds nothing personal. Opened from About, and from safe mode.
@@ -47,7 +46,6 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
             <ReportCard text={report.text} />
           </ThemeProvider>
         )}
-        <PrivateLine text={t('errors.report.nothingSent')} />
       </ScrollView>
       {/* Out of the scroll: the report can be long. */}
       {hasEntries && (
@@ -94,17 +92,9 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
 }
 
 function ReportCard({ text }: { text: string }) {
-  const { colors } = useTheme();
   const styles = useStyles();
-  const { t } = useTranslation();
   return (
     <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <Text style={styles.label}>{t('errors.report.preview')}</Text>
-        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-          <ErrorReportIcon color={colors.text} />
-        </View>
-      </View>
       <Text selectable style={styles.report}>
         {text}
       </Text>
@@ -123,16 +113,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   empty: {
     ...typography.row,
-    color: colors.text,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.m,
-  },
-  label: {
-    ...typography.sectionLabel,
-    flex: 1,
     color: colors.text,
   },
   card: {

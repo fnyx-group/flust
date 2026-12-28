@@ -2,6 +2,7 @@ import * as fc from 'fast-check';
 
 import { addLapse, removeLapse, type Journey } from '@/domain/journey';
 import {
+  currentStreak,
   currentStreakMs,
   longestStreakMs,
   remainingParts,
@@ -61,6 +62,34 @@ describe('current streak', () => {
 
   it('is zero when the clock moved back before the latest lapse', () => {
     expect(currentStreakMs(withLapses(days(4)), start + days(2))).toBe(0);
+  });
+});
+
+describe('currentStreak', () => {
+  const SECOND = 1_000;
+
+  it('starts, then counts', () => {
+    expect(currentStreak(withLapses(), start)).toEqual({ unit: 'starting' });
+    expect(currentStreak(withLapses(), start + 59 * SECOND)).toEqual({ unit: 'starting' });
+    expect(currentStreak(withLapses(), start + 60 * SECOND)).toEqual({
+      unit: 'hours',
+      hours: 0,
+      minutes: 1,
+    });
+    expect(currentStreak(withLapses(), start + days(3))).toEqual({ unit: 'days', days: 3 });
+  });
+
+  it('does not start again after a lapse', () => {
+    expect(currentStreak(withLapses(days(2)), start + days(2) + 20 * SECOND)).toEqual({
+      unit: 'hours',
+      hours: 0,
+      minutes: 0,
+    });
+  });
+
+  it('counts nothing while the clock is behind the start or the latest lapse', () => {
+    expect(currentStreak(withLapses(), start - 1)).toEqual({ unit: 'clock-behind' });
+    expect(currentStreak(withLapses(days(4)), start + days(2))).toEqual({ unit: 'clock-behind' });
   });
 });
 

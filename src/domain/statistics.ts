@@ -8,7 +8,7 @@ import {
   type Weekday,
 } from '@/domain/local-time';
 import { PLACE_IDS, RISK_MOMENT_IDS, type PlaceId, type RiskMomentId } from '@/domain/presets';
-import { streakSegments } from '@/domain/streak';
+import { isClockBehind, streakSegments } from '@/domain/streak';
 import { elapsedMs, MS_PER_DAY, MS_PER_MINUTE, type Timestamp } from '@/domain/time';
 import type { UrgeOutcome } from '@/domain/urge';
 import { dayStatus, journeyDays, type WeekDayStatus } from '@/domain/week';
@@ -104,8 +104,8 @@ export type PastStreak = {
 };
 
 // The streak in progress first, then the earlier ones, latest first. An earlier streak shorter
-// than a minute, between two lapses logged one after the other, says nothing and is left out:
-// it would read "0 h 00".
+// than a minute, between two lapses logged one after the other, says nothing and is left out. So is
+// the one in progress while the phone's time is before its start.
 export function streakHistory(journey: Journey, now: Timestamp): PastStreak[] {
   const segments = streakSegments(journey, now);
   const last = segments.length - 1;
@@ -115,7 +115,7 @@ export function streakHistory(journey: Journey, now: Timestamp): PastStreak[] {
       end: index === last ? null : segment.end,
       ms: elapsedMs(segment.start, segment.end),
     }))
-    .filter((streak) => streak.end === null || streak.ms >= MS_PER_MINUTE)
+    .filter(({ end, ms }) => (end === null ? !isClockBehind(journey, now) : ms >= MS_PER_MINUTE))
     .reverse();
 }
 

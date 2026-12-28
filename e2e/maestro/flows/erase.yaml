@@ -3,8 +3,8 @@ appId: org.fnyxgroup.flust
 - runFlow: ../common/onboard.yaml
 - tapOn: Settings
 - scrollUntilVisible:
-    element: My data
-- tapOn: My data
+    element: Your data
+- tapOn: Your data
 - scrollUntilVisible:
     element: Erase everything
 - tapOn: Erase everything

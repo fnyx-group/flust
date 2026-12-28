@@ -9,6 +9,7 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 const COUNTERS: StreakDisplay[] = [
   { unit: 'hours', hours: 0, minutes: 0 },
+  { unit: 'hours', hours: 0, minutes: 59 },
   { unit: 'hours', hours: 7, minutes: 40 },
   { unit: 'hours', hours: 23, minutes: 59 },
   ...[1, 9, 24, 99, 100, 999, 1000, 9999].map((days) => ({ unit: 'days' as const, days })),

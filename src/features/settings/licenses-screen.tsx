@@ -67,12 +67,7 @@ export function LicensesScreen() {
 
   return (
     <Screen bottomInset>
-      <BackHeader
-        backLabel={t('licenses.back')}
-        title={t('licenses.title')}
-        intro
-        onBack={goBack}
-      />
+      <BackHeader backLabel={t('licenses.back')} title={t('licenses.title')} onBack={goBack} />
       <SectionList<Entry, Section>
         sections={sections}
         keyExtractor={(entry) => entry.key}
@@ -81,7 +76,6 @@ export function LicensesScreen() {
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.intro}>{t('licenses.intro')}</Text>
             {LISTS.length > 0 && (
               <SegmentedControl<Kind>
                 accessibilityLabel={t('licenses.title')}
@@ -149,10 +143,6 @@ const LicenseRow = memo(function LicenseRow({ entry, open, onToggle }: LicenseRo
 const useStyles = makeStyles(({ colors }) => ({
   content: {
     paddingBottom: spacing.xl,
-  },
-  intro: {
-    ...typography.paragraph,
-    color: colors.textSecondary,
   },
   // Its line is the one above the first row.
   header: {

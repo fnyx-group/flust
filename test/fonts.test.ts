@@ -108,6 +108,33 @@ describe('the marks of the italic part', () => {
   });
 });
 
+describe('the end of a title', () => {
+  const textsOf = (value: object, path = ''): [string, string][] =>
+    Object.entries(value).flatMap(([key, child]) =>
+      typeof child === 'object' && child !== null
+        ? textsOf(child as object, `${path}${key}.`)
+        : [[path + key, String(child)]],
+    );
+
+  // The name of the rank Ocean with its year is a name, not a sentence.
+  const NAMES = ['ranks.seal.title'];
+  const DATA_SCREENS = /^(backup|restore|export|erase)\./;
+
+  it.each([
+    ['French', fr],
+    ['English', en],
+  ])('has a full stop or a question mark after an italic part, in %s', (_, texts) => {
+    const wrong = textsOf(texts).filter(
+      ([key, text]) =>
+        text.includes('<i>') &&
+        !NAMES.includes(key) &&
+        !DATA_SCREENS.test(key) &&
+        !/[.?]<\/i>$/.test(text),
+    );
+    expect(wrong).toEqual([]);
+  });
+});
+
 const LARGEST = 2;
 
 describe('figures', () => {

@@ -9,14 +9,14 @@ appId: org.fnyxgroup.flust
 - tapOn: Current streak.*
 # Under the fold with the larger font.
 - scrollUntilVisible:
-    element: A lapse never brings your rank down.
+    element: A lapse doesn't take your rank away.
 - tapOn: Settings
 - tapOn: Filter, Off
 # The larger font pushes the row below the fold.
 - scrollUntilVisible:
-    element: List licenses
-- tapOn: List licenses
+    element: Licenses for the lists
+- tapOn: Licenses for the lists
 - assertVisible: Licenses
 - tapOn: Back
-- assertVisible: List licenses
+- assertVisible: Licenses for the lists
 - assertNotVisible: Licenses

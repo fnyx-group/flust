@@ -20,7 +20,7 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { HintCard } from '@/ui/hint-card';
-import { CheckIcon, DiscreetIcon, HiddenIcon, InfoIcon, RemindersIcon } from '@/ui/icons';
+import { CheckIcon, DiscreetIcon, InfoIcon, RemindersIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -140,7 +140,6 @@ export function DiscreetScreen() {
           <SectionLabel color={colors.accentText}>{t('discreet.stays')}</SectionLabel>
           <RowGroup>
             <TextRow icon={RemindersIcon}>{staysText(t, platform)}</TextRow>
-            <TextRow icon={HiddenIcon}>{t('discreet.previews')}</TextRow>
           </RowGroup>
         </View>
       </ScrollView>

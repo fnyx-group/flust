@@ -293,7 +293,7 @@ describe('the filter screen on an iPhone', () => {
     await fireEvent.press(screen.getByText('Turn on'));
     await pass(5000);
     expect(phone.calls).not.toContain('requestAuthorization');
-    expect(screen.getByText('flust could not turn on the filter. Try again.')).toBeOnTheScreen();
+    expect(screen.getByText("flust couldn't turn on the filter. Try again.")).toBeOnTheScreen();
     expect(theSwitch()).toBeEnabled();
   });
 
@@ -313,7 +313,7 @@ describe('the filter screen on an iPhone', () => {
     ['offline', /Check the connection/],
     ['restricted', /may manage it/],
     ['conflict', /Another parental control app/],
-    ['unavailable', /could not turn on the filter. Try again/],
+    ['unavailable', /couldn't turn on the filter. Try again/],
   ] as const)('says what to do after %s, and reads it out', async (code, text) => {
     const { phone } = await open('filter');
     phone.broken = { requestAuthorization: code };
@@ -346,9 +346,9 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.getByText('Checking the filter.')).toBeOnTheScreen();
     expect(theSwitch()).toBeDisabled();
     await pass(CERTAIN_MS);
-    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
     expect(screen.getByText('flust no longer has access to Screen Time.')).toBeOnTheScreen();
-    expect(said()).toEqual(['The filter is not protecting.']);
+    expect(said()).toEqual(["The filter isn't working right now."]);
     expect(new Set(phone.calls)).toEqual(new Set(['getState']));
 
     await fireEvent.press(screen.getByText('Turn the filter back on'));
@@ -375,7 +375,7 @@ describe('the filter screen on an iPhone', () => {
     await comeBack();
     await pass(CERTAIN_MS);
     expect(screen.getByText('The filter is no longer in Screen Time.')).toBeOnTheScreen();
-    expect(said()).toEqual(['The filter is not protecting.']);
+    expect(said()).toEqual(["The filter isn't working right now."]);
   });
 
   it('offers to read again when Screen Time does not answer', async () => {
@@ -414,7 +414,7 @@ describe('the filter screen on an iPhone', () => {
     await fireEvent.press(theSwitch());
     await pass(0);
     await accept();
-    expect(screen.getByText('flust could not turn on the filter. Try again.')).toBeOnTheScreen();
+    expect(screen.getByText("flust couldn't turn on the filter. Try again.")).toBeOnTheScreen();
 
     phone.policy = 'current';
     await comeBack();
@@ -440,7 +440,7 @@ describe('the filter screen on an iPhone', () => {
     await comeBack();
     await pass(0);
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'The filter could not be turned off. It stays on.',
+      "The filter couldn't be turned off. It stays on.",
     );
   });
 
@@ -585,7 +585,7 @@ describe('the filter screen on an iPhone', () => {
   });
 
   describe('a turning off that fails once the screen was left', () => {
-    const STAYS_ON = 'The filter could not be turned off. It stays on.';
+    const STAYS_ON = "The filter couldn't be turned off. It stays on.";
 
     async function confirmAndLeave() {
       const opened = await open('filter', HELD, requested(FILTER_CONFIRM_MS / 2));
@@ -650,7 +650,7 @@ describe('the filter screen on an iPhone', () => {
   });
 
   it('says that a request was not saved when the screen was left before', async () => {
-    const lost = 'The request was not saved. Nothing changed.';
+    const lost = "The request wasn't saved. Nothing changed.";
     const { storage } = await open('filter', HELD);
     let fail: () => void = () => undefined;
     jest
@@ -780,7 +780,7 @@ describe('the filter screen on an iPhone', () => {
         (storage) => storage.filter.saveWanted(true),
       );
       await pass(CERTAIN_MS);
-      expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+      expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
       phone.calls.length = 0;
       await pass(4 * LATE_MS);
       expect(readings(phone)).toBe(4);
@@ -886,7 +886,7 @@ describe('the filter screen on an iPhone', () => {
 
   describe('while flust is locked', () => {
     const lockIt = (locked: boolean) => act(async () => setLocked(locked));
-    const inactive = 'The filter is not protecting.';
+    const inactive = "The filter isn't working right now.";
 
     it('reads nothing over the lock screen, then once what shows after it', async () => {
       const comeBack = foreground();

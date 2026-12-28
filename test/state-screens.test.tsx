@@ -145,19 +145,19 @@ it.each([
 const RESET = {
   en: {
     'key-missing': [
-      "flust can't read your data",
+      "flust can't read your data.",
       'The key that protects it is no longer on this phone. This happens after a restore or a transfer.',
       'If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.',
       'Everything flust holds will be deleted. Without a backup, it is gone for good.',
     ],
     'database-unreadable': [
-      "flust can't read your data",
+      "flust can't read your data.",
       "This phone's key may not match, or the file is damaged.",
       'If you have a backup, you can restore it afterwards. Otherwise, erasing deletes this data for good.',
       'Everything flust holds will be deleted. Without a backup, it is gone for good.',
     ],
     'journey-corrupted': [
-      "The dates of your journey don't add up",
+      "The dates of your journey don't add up.",
       "flust can't count your streak, and trying again won't change that.",
       'Erasing deletes everything flust holds, your journal included.',
       'Everything flust holds will be deleted, your journal included. Without a backup, it is gone for good.',
@@ -165,19 +165,19 @@ const RESET = {
   },
   fr: {
     'key-missing': [
-      'flust ne peut pas lire tes données',
+      'flust ne peut pas lire tes données.',
       "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
       'Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.',
       "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
     ],
     'database-unreadable': [
-      'flust ne peut pas lire tes données',
+      'flust ne peut pas lire tes données.',
       'La clé de ce téléphone ne correspond peut-être pas, ou le fichier est abîmé.',
       'Si tu as une sauvegarde, tu pourras la restaurer après. Sinon, effacer supprime ces données pour de bon.',
       "Tout ce que contient flust sera supprimé. Sans sauvegarde, c'est définitif.",
     ],
     'journey-corrupted': [
-      'Les dates de ton parcours ne collent pas',
+      'Les dates de ton parcours ne collent pas.',
       "flust ne peut pas calculer ta série, et réessayer n'y changera rien.",
       'Effacer supprime tout ce que contient flust, ton journal compris.',
       "Tout ce que contient flust sera supprimé, ton journal compris. Sans sauvegarde, c'est définitif.",
@@ -218,19 +218,19 @@ it.each([
   [
     'storage not ready',
     <RetryScreen key="" reason="key-unavailable" onRetry={nothing} />,
-    'Secure storage is not ready yet. Unlock the phone, then try again.',
-    "Le stockage sécurisé n'est pas encore prêt. Déverrouille le téléphone, puis réessaie.",
+    "Your phone isn't ready yet. Unlock it, then try again.",
+    "Ton téléphone n'est pas encore prêt. Déverrouille-le, puis réessaie.",
   ],
   [
     'an update of the data that failed',
     <RetryScreen key="" reason="migration-failed" onRetry={nothing} />,
-    "Updating your data didn't work. It is intact. Try again.",
+    "Your data couldn't be updated. Nothing was lost. Try again.",
     "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
   ],
   [
     'an erase to finish',
     <RetryScreen key="" reason="reset-failed" onRetry={nothing} />,
-    "Erasing didn't get to the end. Try again.",
+    "Erasing didn't finish. Try again.",
     "L'effacement n'est pas allé jusqu'au bout. Réessaie.",
   ],
   [
@@ -248,14 +248,14 @@ it.each([
   [
     'safe mode after an erase cut short',
     safeMode({ reason: 'unfinished' }),
-    "Erasing didn't get to the end. Some data may still be here.",
+    "Erasing didn't finish. Some data may still be here.",
     "L'effacement n'est pas allé jusqu'au bout. Des données sont peut-être encore là.",
   ],
   [
     'safe mode without a check',
     safeMode({ reason: 'unchecked' }),
-    "flust doesn't know if there is an erase left to finish. Your data was not opened.",
-    "flust ne sait pas s'il reste un effacement à finir. Tes données n'ont pas été ouvertes.",
+    "flust can't tell whether an erase was cut short. Your data wasn't opened.",
+    "flust ne sait pas si un effacement s'est arrêté en route. Tes données n'ont pas été ouvertes.",
   ],
   [
     'safe mode for storage that does not open',
@@ -304,7 +304,7 @@ it('says that the whole app failed, from nothing at all', async () => {
     </SafeAreaProvider>,
   );
   await layOut();
-  expect(screen.getByRole('header', { name: 'Something went wrong' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Something went wrong.' })).toBeOnTheScreen();
   expect(screen.getByText("This error didn't touch your data. Try again.")).toBeOnTheScreen();
   expect(drawings()).toHaveLength(1);
   await fireEvent.press(button('Try again'));
@@ -351,12 +351,12 @@ describe('safe mode', () => {
     await show(safeMode());
     expect(button('See the error report')).toHaveProp(
       'accessibilityHint',
-      "Asks for your phone's unlock first, if it has one.",
+      'You may need to unlock your phone first.',
     );
     await fireEvent.press(button('See the error report'));
     expect(button('See the error report')).toBeDisabled();
     await act(async () => mockAnswer(false));
-    expect(screen.getByRole('alert')).toHaveTextContent("The phone did not confirm it's you.");
+    expect(screen.getByRole('alert')).toHaveTextContent("The phone didn't confirm it's you.");
     expect(button('See the error report')).toBeEnabled();
   });
 });

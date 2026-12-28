@@ -16,9 +16,11 @@ describe('spokenStreak', () => {
     expect(spokenStreak(english, { unit: 'hours', hours: 1, minutes: 1 })).toBe('1 hour 1 minute');
   });
 
-  it('follows French plurals, where 0 and 1 are singular', () => {
+  it('follows French plurals, and never says zero', () => {
     expect(spokenStreak(french, { unit: 'hours', hours: 1, minutes: 1 })).toBe('1 heure 1 minute');
-    expect(spokenStreak(french, { unit: 'hours', hours: 0, minutes: 0 })).toBe('0 minute');
+    expect(spokenStreak(french, { unit: 'hours', hours: 0, minutes: 0 })).toBe(
+      "moins d'une minute",
+    );
     expect(spokenStreak(french, { unit: 'hours', hours: 7, minutes: 40 })).toBe(
       '7 heures 40 minutes',
     );

@@ -38,7 +38,7 @@ export function counterHeight(windowHeight: number): number {
   return Math.floor(Math.min(LARGEST, windowHeight * HEIGHT_SHARE));
 }
 
-// The largest number that stays on one line with its unit, from "0 heures" to "1000 jours". It does
+// The largest number that stays on one line with its unit, from "Ça commence" to "1000 jours". It does
 // not follow the system text size: it is already the largest text on screen.
 export function counterType({ number, unit, room, windowHeight, largest = LARGEST }: Counter) {
   const width = number.length * FIGURE_WIDTH + accentWidth(`${COUNTER_GAP}${unit}`) * UNIT_SHARE;

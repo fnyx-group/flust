@@ -110,7 +110,7 @@ it('saves a moment as it is toggled, and puts it back when the save fails', asyn
   expect((await stored()).riskMoments).toEqual(['boredom']);
   jest.spyOn(storage.profile, 'saveRiskMoments').mockResolvedValueOnce(err('storage-failed'));
   await press('Stress', 'checkbox');
-  expect(screen.getByRole('alert')).toHaveTextContent('The change could not be saved.');
+  expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
   expect(screen.getByRole('checkbox', { name: 'Stress' })).not.toBeChecked();
 });
 
@@ -174,19 +174,22 @@ describe('with two plans', () => {
     unwrap(await storage.profile.savePlan(null, { trigger: 'stress', action }));
   });
 
-  it('opens each plan and each reason on its own editor', async () => {
+  it.each([
+    [PLAN, 'I go out for a ten-minute walk'],
+    ['Sleep better', 'Sleep better'],
+  ])('opens on its own editor: %s', async (row, choice) => {
     await open();
-    await press(PLAN);
-    expect(screen.getByRole('radio', { name: 'I go out for a ten-minute walk' })).toBeChecked();
-    await press('Back');
-    await press(OTHER);
-    expect(screen.getByDisplayValue('Call Camille')).toBeOnTheScreen();
-    await press('Back');
-    await press('Sleep better');
-    expect(screen.getByRole('radio', { name: 'Sleep better' })).toBeChecked();
-    await press('Back');
-    await press('Read at night');
-    expect(screen.getByDisplayValue('Read at night')).toBeOnTheScreen();
+    await press(row);
+    expect(screen.getByRole('radio', { name: choice })).toBeChecked();
+  });
+
+  it.each([
+    [OTHER, 'Call Camille'],
+    ['Read at night', 'Read at night'],
+  ])('opens on its own editor, with its text: %s', async (row, text) => {
+    await open();
+    await press(row);
+    expect(screen.getByDisplayValue(text)).toBeOnTheScreen();
   });
 
   it('removes the plan that is open, once it is confirmed', async () => {
@@ -245,10 +248,10 @@ it('leaves without saving when the person says so', async () => {
 it('keeps the editor and the text when a save fails, and saves at the next try', async () => {
   await open();
   await press('Read at night');
-  await fireEvent.changeText(screen.getByLabelText('Write my own'), 'Read in bed');
+  await fireEvent.changeText(screen.getByLabelText('Write another reason'), 'Read in bed');
   jest.spyOn(storage.profile, 'saveReason').mockResolvedValueOnce(err('storage-failed'));
   await press('Save');
-  expect(screen.getByRole('alert')).toHaveTextContent('Saving failed. Try again.');
+  expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
   expect(screen).toHavePathname('/reason');
   expect(screen.getByDisplayValue('Read in bed')).toBeOnTheScreen();
   await press('Save');
@@ -310,7 +313,7 @@ describe('the drawings', () => {
 });
 
 describe('a reason being written', () => {
-  const field = () => screen.getByLabelText('Write my own');
+  const field = () => screen.getByLabelText('Write another reason');
 
   async function write(place: { y: number; height: number }) {
     const places = fakePlaces(place);

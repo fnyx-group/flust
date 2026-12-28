@@ -4,7 +4,7 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow:
     when:
-      visible: Before turning the filter on
+      visible: Before turning the filter on.
     commands:
       - tapOn: Accept and turn on
 # Android's own dialog, in the system's language: the emulator runs in English.

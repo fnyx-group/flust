@@ -16,7 +16,7 @@ appId: org.fnyxgroup.flust
 - tapOn: Continue
 - tapOn: Continue
 - tapOn: Continue
-- assertVisible: Apple's adult filter
+- assertVisible: Apple's adult filter.
 - assertVisible:
     text: .*While it is on, private browsing in Safari is disabled\..*
     above: Turn on

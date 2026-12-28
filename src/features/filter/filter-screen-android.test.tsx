@@ -185,8 +185,8 @@ it('shows both switches and what only Android has, and nothing of the iPhone', a
     'Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.',
     'Chrome not loading? In its settings, set secure DNS to Automatic.',
     'Always-on VPN',
-    "Tap flust's gear, then turn on Always-on VPN.",
-    'List licenses',
+    'Tap the gear next to flust, then turn on Always-on VPN.',
+    'Licenses for the lists',
   ]) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }
@@ -302,7 +302,7 @@ describe('a failure that comes once the screen is covered', () => {
 
       await show(where);
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Without your consent, the filter cannot start.',
+        "Without your consent, the filter can't start.",
       );
       await seen();
       await show('elsewhere');
@@ -330,7 +330,7 @@ describe('a failure that comes once the screen is covered', () => {
     await act(async () => goBack());
     await settle();
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Without your consent, the filter cannot start.',
+      "Without your consent, the filter can't start.",
     );
   });
 
@@ -365,7 +365,7 @@ describe('a failure that comes once the screen is covered', () => {
     await show('filter');
     if (on) expect(screen.queryByRole('alert')).toBeNull();
     else {
-      expect(screen.getByRole('alert')).toHaveTextContent('The filter could not start. Try again.');
+      expect(screen.getByRole('alert')).toHaveTextContent("The filter couldn't start. Try again.");
     }
   });
 
@@ -376,13 +376,13 @@ describe('a failure that comes once the screen is covered', () => {
     await settle();
     await fireEvent.press(screen.getByText('Accept and turn on'));
     await settle();
-    expect(screen.getByRole('alert')).toHaveTextContent('The filter could not start. Try again.');
+    expect(screen.getByRole('alert')).toHaveTextContent("The filter couldn't start. Try again.");
     mockPhone.running = true;
     await act(async () => filterStatusChanged());
     expect(screen.queryByRole('alert')).toBeNull();
     mockPhone.strictPrivateDns = true;
     await act(async () => filterStatusChanged());
-    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -403,10 +403,10 @@ describe('a failure that comes once the screen is covered', () => {
   });
 
   it.each([
-    ['filter', 'on', 'The filter could not be turned off. It stays on.'],
-    ['youtube', 'on', 'Strict YouTube could not be turned off. It stays on.'],
-    ['filter', 'not protecting', 'The filter could not be turned off.'],
-    ['youtube', 'not protecting', 'Strict YouTube could not be turned off.'],
+    ['filter', 'on', "The filter couldn't be turned off. It stays on."],
+    ['youtube', 'on', "Strict YouTube couldn't be turned off. It stays on."],
+    ['filter', 'not protecting', "The filter couldn't be turned off."],
+    ['youtube', 'not protecting', "Strict YouTube couldn't be turned off."],
   ] as const)(
     'to turn off shows the next time it opens, once: %s, %s',
     async (kind, state, text) => {
@@ -438,7 +438,7 @@ describe('a failure that comes once the screen is covered', () => {
 });
 
 describe('Strict YouTube that could not be turned on', () => {
-  const FAILED = 'Strict YouTube could not be turned on.';
+  const FAILED = "Strict YouTube couldn't be turned on.";
   const youtube = () => {
     const switches = screen.getAllByRole('switch', { name: 'Strict YouTube' });
     return switches[switches.length - 1] as (typeof switches)[0];
@@ -523,7 +523,7 @@ describe('settings that cannot be read', () => {
   // The screen said "The filter is off." and deleted the request.
   it.each(['filter', 'youtube'] as const)('keep a request about %s', async (kind) => {
     const storage = await openUnread(kind);
-    expect(screen.getByText('The filter is not protecting.')).toBeOnTheScreen();
+    expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
     expect(screen.getByText(UNREAD)).toBeOnTheScreen();
     expect(screen.queryByText('The filter is off.')).toBeNull();
     expect(youtubeSwitch()).toBeDisabled();
@@ -614,7 +614,7 @@ it('leaves the announcements to the live regions of Android', async () => {
 
 it('shows the disclosure in full in the onboarding', async () => {
   await open('onboarding');
-  expect(screen.getByText('A filter for the whole phone')).toBeOnTheScreen();
+  expect(screen.getByText('A filter for the whole phone.')).toBeOnTheScreen();
   expect(screen.getByText(i18n.t('filter.disclosure.text'))).toBeOnTheScreen();
   expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
   await fireEvent.press(screen.getByText('Accept and turn on'));

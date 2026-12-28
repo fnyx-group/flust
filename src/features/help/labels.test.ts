@@ -122,10 +122,10 @@ describe('unbrokenNumber', () => {
 describe('openFailedMessage', () => {
   it('gives the number to dial or text by hand, on one line', () => {
     expect(openFailedMessage(french, entryOf('GB', 0), 'call')).toBe(
-      "Le téléphone n'a pas pu s'ouvrir. Tu peux composer le 116\u00a0123 toi-même.",
+      "L'appel ne s'est pas lancé. Tu peux composer le 116\u00a0123 toi-même.",
     );
     expect(openFailedMessage(english, entryOf('CA', 0), 'text')).toBe(
-      'Messages could not open. You can text 988 yourself.',
+      "Messages didn't open. You can text 988 yourself.",
     );
   });
 });

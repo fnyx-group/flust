@@ -41,7 +41,8 @@ export function LapseSummaryCards({
 // Four digits leave no room for the emblem beside them.
 const DIGITS_BESIDE_EMBLEM = 3;
 
-// What the lapse keeps, in one card, then the streak it ends, in one line. Never the record streak.
+// What the lapse keeps, in one card, then the streak it ends, in one line. Never the record streak, and
+// never a zero: on the first day there may be nothing to show.
 function SummaryCards({ summary }: { summary: LapseSummary }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -51,42 +52,49 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
   const rank = keptRank(t, summary);
   const total = totalCard(t, summary);
   const ended = endedStreakLine(t, summary);
-  const stacked = large || total.value.length > DIGITS_BESIDE_EMBLEM;
+  if (total === null && rank === null && ended === null) return null;
+  const stacked = large || (total !== null && total.value.length > DIGITS_BESIDE_EMBLEM);
   return (
     <View style={styles.container}>
-      <View style={styles.card}>
-        <View style={stacked ? styles.column : styles.row}>
-          <View
-            accessible
-            accessibilityLabel={total.spoken}
-            style={[styles.total, !stacked && styles.fill]}
-          >
-            <Marker color={colors.text}>{total.caption}</Marker>
-            <Text
-              allowFontScaling={false}
-              style={[scaledType(typography.summaryNumber, scale), styles.value]}
-            >
-              {total.value}
-            </Text>
+      {(total !== null || rank !== null) && (
+        <View style={styles.card}>
+          <View style={stacked ? styles.column : styles.row}>
+            {total !== null && (
+              <View
+                accessible
+                accessibilityLabel={total.spoken}
+                style={[styles.total, !stacked && styles.fill]}
+              >
+                <Marker color={colors.text}>{total.caption}</Marker>
+                <Text
+                  allowFontScaling={false}
+                  style={[scaledType(typography.summaryNumber, scale), styles.value]}
+                >
+                  {total.value}
+                </Text>
+              </View>
+            )}
+            {summary.rank !== null && (
+              <RankEmblem
+                circle={summary.rank.circle}
+                tier={summary.rank.tier}
+                unlocked
+                size={sizes.lapseEmblem}
+              />
+            )}
           </View>
-          {summary.rank !== null && (
-            <RankEmblem
-              circle={summary.rank.circle}
-              tier={summary.rank.tier}
-              unlocked
-              size={sizes.lapseEmblem}
-            />
+          {rank !== null && (
+            <Text accessibilityLabel={rank.spoken} style={styles.rank}>
+              {rank.text}
+            </Text>
           )}
         </View>
-        {rank !== null && (
-          <Text accessibilityLabel={rank.spoken} style={styles.rank}>
-            {rank.text}
-          </Text>
-        )}
-      </View>
-      <Text accessibilityLabel={ended.spoken} style={styles.ended}>
-        {ended.text}
-      </Text>
+      )}
+      {ended !== null && (
+        <Text accessibilityLabel={ended.spoken} style={styles.ended}>
+          {ended.text}
+        </Text>
+      )}
     </View>
   );
 }

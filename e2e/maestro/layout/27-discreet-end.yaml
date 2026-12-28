@@ -1,5 +1,6 @@
 appId: org.fnyxgroup.flust
 ---
 - scrollUntilVisible:
-    element: Pour masquer les aperçus.*
+    element: Le nom flust .*
     direction: DOWN
+- scroll

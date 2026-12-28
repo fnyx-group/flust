@@ -5,4 +5,4 @@
 # them.
 appId: org.fnyxgroup.flust
 ---
-- assertNotVisible: .*(has no passcode|valid Apple Account|connected to the internet|does not allow it|parental control app|Without access to Screen Time|could not turn on the filter|Without your consent|filter could not start).*
+- assertNotVisible: .*(has no passcode|valid Apple Account|connected to the internet|doesn't allow it|parental control app|Without access to Screen Time|couldn't turn on the filter|Without your consent|filter couldn't start).*

@@ -6,23 +6,23 @@ This document lists edge cases and the expected behavior of flust for each of th
 
 Rule: store UTC timestamps and recompute durations on display. Never count with a running timer.
 
-| Case                           | Expected behavior                                                                                                      |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Daylight saving time change    | The streak stays correct. Durations come from UTC timestamps, so no hour is gained or lost.                            |
-| Time zone travel               | The streak duration does not change. Dates and times are displayed in the current time zone.                           |
-| Leap years                     | February 29 counts as a normal day.                                                                                    |
-| Midnight                       | The day counter changes on elapsed time since the start point, not on calendar midnight.                               |
-| Clock moved backwards          | The counter is never negative and never jumps forward when the clock is corrected again.                               |
-| Clock moved forwards           | Ranks unlocked while the clock is ahead stay unlocked after it is corrected. See below.                                |
-| Lapse logged while clock ahead | The lapse keeps its recorded time. After the clock is corrected, the streak shows 0 until real time reaches it.        |
-| Start date in the future       | Refused. The date picker does not allow it and the value is validated before saving.                                   |
-| App closed for weeks           | On next launch, the streak and total clean days are recomputed from timestamps, and pending rank unlocks are shown.    |
-| Counter reaches 3 and 4 digits | The counter font shrinks so the number fits on one line.                                                               |
-| Check-in and time zone travel  | A check-in stays on the local day it was first saved on. Today's check-in is the one stored for the current local day. |
-| Check-in open at midnight      | Saving after midnight stores a check-in for the new day. The previous day's check-in is not changed.                   |
-| Journal and time zone travel   | A note stays on the local day it was written on, and shows the time it was written at, with the offset of that moment. |
-| Journal week start             | "This week" and "Last week" start on the first weekday of the device's region, such as Monday in France.               |
-| Journal and clock set back     | A note dated after today shows under "This week". Editing a note never changes its date.                               |
+| Case                           | Expected behavior                                                                                                                                                               |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daylight saving time change    | The streak stays correct. Durations come from UTC timestamps, so no hour is gained or lost.                                                                                     |
+| Time zone travel               | The streak duration does not change. Dates and times are displayed in the current time zone.                                                                                    |
+| Leap years                     | February 29 counts as a normal day.                                                                                                                                             |
+| Midnight                       | The day counter changes on elapsed time since the start point, not on calendar midnight.                                                                                        |
+| Clock moved backwards          | The counter is never negative and never jumps forward when the clock is corrected again. Before the start of the streak, it says that the phone's time seems wrong.             |
+| Clock moved forwards           | Ranks unlocked while the clock is ahead stay unlocked after it is corrected. See below.                                                                                         |
+| Lapse logged while clock ahead | The lapse keeps its recorded time. After the clock is corrected, home and the statistics say that the phone's time seems wrong, instead of a count, until real time reaches it. |
+| Start date in the future       | Refused. The date picker does not allow it and the value is validated before saving.                                                                                            |
+| App closed for weeks           | On next launch, the streak and total clean days are recomputed from timestamps, and pending rank unlocks are shown.                                                             |
+| Counter reaches 3 and 4 digits | The counter font shrinks so the number fits on one line.                                                                                                                        |
+| Check-in and time zone travel  | A check-in stays on the local day it was first saved on. Today's check-in is the one stored for the current local day.                                                          |
+| Check-in open at midnight      | Saving after midnight stores a check-in for the new day. The previous day's check-in is not changed.                                                                            |
+| Journal and time zone travel   | A note stays on the local day it was written on, and shows the time it was written at, with the offset of that moment.                                                          |
+| Journal week start             | "This week" and "Last week" start on the first weekday of the device's region, such as Monday in France.                                                                        |
+| Journal and clock set back     | A note dated after today shows under "This week". Editing a note never changes its date.                                                                                        |
 
 A clock set forwards can unlock ranks early. This is accepted: the app is personal, with no competition, and guarding against it by keeping the latest time ever seen would freeze or distort the counter once the clock is corrected.
 
@@ -44,14 +44,14 @@ A clock set forwards can unlock ranks early. This is accepted: the app is person
 
 ## Unresponsive user
 
-| Case                               | Expected behavior                                                                                                     |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Several reminders ignored in a row | Reminders space out automatically, then one a day at most from the third day without opening the app.                 |
-| App not opened for 7 days          | One kind message is sent, "Your space is here whenever you like", then the app stays silent until it is opened again. |
-| Missed check-ins                   | Never shown as failures, in the check-in, the journal or the statistics.                                              |
-| Notification permission refused    | Everything works without it. The reminder stays off, and the reminders screen offers the system settings.             |
-| Onboarding interrupted             | The onboarding resumes at the same step on next launch.                                                               |
-| Onboarding steps skipped           | Skipped steps get default values, which can be changed later in the settings.                                         |
+| Case                               | Expected behavior                                                                                              |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Several reminders ignored in a row | Reminders space out automatically, then one a day at most from the third day without opening the app.          |
+| App not opened for 7 days          | One kind message is sent, "How are you doing these days?", then the app stays silent until it is opened again. |
+| Missed check-ins                   | Never shown as failures, in the check-in, the journal or the statistics.                                       |
+| Notification permission refused    | Everything works without it. The reminder stays off, and the reminders screen offers the system settings.      |
+| Onboarding interrupted             | The onboarding resumes at the same step on next launch.                                                        |
+| Onboarding steps skipped           | Skipped steps get default values, which can be changed later in the settings.                                  |
 
 ## Journal
 
@@ -194,7 +194,7 @@ Notification text is always neutral and never reveals what the app is about.
 | Phone call or app in background  | The timer counts the time elapsed since the screen opened, so it shows the correct remaining time when the user comes back.       |
 | Phone time changed on the screen | The timer and the breathing follow a monotonic clock in the foreground: changing the phone's time neither freezes nor skips them. |
 | Reduced motion enabled           | Breathing guidance and transitions use no large movement.                                                                         |
-| Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether the wave has passed.                                         |
+| Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether it has passed.                                               |
 | App killed on the screen         | The visit stays recorded with its start, without an end or an outcome.                                                            |
 
 ## Help resources

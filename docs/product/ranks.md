@@ -61,7 +61,7 @@ The unlock screen appears on the home screen: when it opens, within the minute a
 
 A rank is stored as unlocked when its unlock screen opens, so the screen is never shown twice for the same rank. If storing fails, the screen is shown again on the next launch.
 
-The unlock screen shows "Nouveau rang", the emblem, the rank name, the total clean days and one line about the circle: "Le cercle du Mouvement s'ouvre." for the first rank of a circle, "Tu avances dans le cercle du Passage." for the others. "Continuer" returns home, "Voir mes rangs" opens the collection of the ranks.
+The unlock screen shows "Nouveau rang", the emblem, the rank name, the total clean days and, for the first rank of a circle, "Le cercle du Mouvement s'ouvre.". "Continuer" returns home, "Voir tes rangs" opens the collection of the ranks.
 
 ## Journey tab and collection
 

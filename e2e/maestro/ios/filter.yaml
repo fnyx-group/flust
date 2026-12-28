@@ -13,12 +13,12 @@ appId: org.fnyxgroup.flust
     below: The filter is off.
 
 # Private browsing is announced before the button.
-- assertVisible: Before turning the filter on
+- assertVisible: Before turning the filter on.
 - assertVisible:
     text: .*While it is on, private browsing in Safari is disabled\..*
     above: Turn on
 - tapOn: Not now
-- assertNotVisible: Before turning the filter on
+- assertNotVisible: Before turning the filter on.
 - assertVisible: The filter is off.
 
 - tapOn:

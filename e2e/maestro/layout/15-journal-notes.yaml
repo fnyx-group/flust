@@ -10,12 +10,12 @@ appId: org.fnyxgroup.flust
 - repeat:
     times: 5
     while:
-      notVisible: Titre, facultatif
+      notVisible: Titre, si tu veux
     commands:
       - swipe:
           start: 50%, 25%
           end: 50%, 40%
-- tapOn: Titre, facultatif
+- tapOn: Titre, si tu veux
 - inputText: Une marche
 - tapOn: Enregistrer
 - extendedWaitUntil:
