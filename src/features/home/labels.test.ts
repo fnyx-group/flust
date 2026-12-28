@@ -1,7 +1,6 @@
-import { QUOTES } from '@/domain/quotes';
 import { rankStanding } from '@/domain/ranks';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
-import { counterParts, homeRankText, spokenCounter, spokenQuote } from '@/features/home/labels';
+import { counterParts, homeRankText, spokenCounter } from '@/features/home/labels';
 import { createI18n } from '@/lib/i18n';
 import { HEADER_MARK } from '@/ui/brand/brand-header';
 import { sizes, spacing, typography } from '@/ui/theme';
@@ -154,25 +153,5 @@ describe('homeRankText', () => {
       spokenLabel: "Océan, an 2, Cercle de l'Infini, 1094 jours cumulés sur 1095, puis An 3",
     });
     expect(homeRankText(english, sealed).name).toBe('Ocean, year II');
-  });
-});
-
-describe('spokenQuote', () => {
-  it('starts with the quote of the day and ends with the author when there is one', () => {
-    expect(spokenQuote(french, 'A', 'Sénèque')).toBe('Mot du jour, A, Sénèque');
-    expect(spokenQuote(english, 'A', null)).toBe('Quote of the day, A');
-  });
-});
-
-describe('quotes', () => {
-  it.each([
-    ['en', english],
-    ['fr', french],
-  ] as const)('have a text and an author name in %s for every quote', (_, t) => {
-    for (const quote of QUOTES) {
-      expect(t(`quotes.${quote.id}`, { defaultValue: '' })).not.toBe('');
-      if (quote.author)
-        expect(t(`quoteAuthors.${quote.author}`, { defaultValue: '' })).not.toBe('');
-    }
   });
 });

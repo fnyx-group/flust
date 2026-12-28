@@ -116,13 +116,6 @@ export function homeRankText(t: TFunction, standing: RankStanding): HomeRankText
   };
 }
 
-// "Quote of the day, text, Seneca".
-export function spokenQuote(t: TFunction, text: string, author: string | null): string {
-  return author === null
-    ? t('home.quote.spoken', { text })
-    : t('home.quote.spokenWithAuthor', { text, author });
-}
-
 type NextTarget = {
   // "Écume", or "An III" for the next yearly seal.
   readonly name: string;

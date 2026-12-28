@@ -56,7 +56,6 @@ const ZONES = ['Europe/Paris', 'America/New_York', 'Australia/Lord_Howe', 'Asia/
 
 const settingsArb: fc.Arbitrary<ReminderSettings> = fc.record({
   checkIn: fc.record({ on: fc.boolean(), minute: fc.nat({ max: MINUTES_PER_DAY - 1 }) }),
-  thought: fc.record({ on: fc.boolean(), minute: fc.nat({ max: MINUTES_PER_DAY - 1 }) }),
   riskHours: fc.boolean(),
   ranks: fc.boolean(),
   checkInSince: fc.option(fc.integer({ min: -10, max: 0 }), { nil: null }),
@@ -144,16 +143,6 @@ describe('planReminders', () => {
     expect(localDayNumber(plan[0]?.at ?? 0, paris)).toBe(TODAY + RETURN_GAP_DAYS);
   });
 
-  it('spaces the thought on the days after the app was opened', () => {
-    const plan = planReminders(
-      input({ settings: only({ thought: { on: true, minute: 8 * 60 } }) }),
-      NOW,
-      paris,
-    );
-    // Today at 08:00 has passed.
-    expect(daysOf(plan, 'thought')).toEqual([1, 2, 4]);
-  });
-
   it('reminds before the night and on the next Saturday for timed risk moments only', () => {
     const settings = only({ riskHours: true });
     const plan = planReminders(
@@ -183,20 +172,9 @@ describe('planReminders', () => {
     expect(plan.map((reminder) => reminder.kind)).toEqual(['return']);
   });
 
-  it('keeps the check-in when a day has too many, two hours apart at least', () => {
-    const settings = only({
-      checkIn: { on: true, minute: 21 * 60 },
-      thought: { on: true, minute: 21 * 60 + 30 },
-    });
-    const plan = planReminders(input({ settings }), NOW, paris);
-    const today = plan.filter((reminder) => localDayNumber(reminder.at, paris) === TODAY);
-    expect(today.map((reminder) => reminder.kind)).toEqual(['check-in']);
-  });
-
   it('reminds before the night even right after the check-in, on its own spacing', () => {
     const settings = only({
       checkIn: { on: true, minute: 21 * 60 },
-      thought: { on: true, minute: 20 * 60 },
       riskHours: true,
     });
     const plan = planReminders(input({ settings, riskMoments: ['in-bed-at-night'] }), NOW, paris);
@@ -303,27 +281,6 @@ describe('planReminders', () => {
       );
     });
 
-    it('caps routine reminders per day', async () => {
-      await fc.assert(
-        fc.property(planArb, (arb) => {
-          const { plan, offsetAt, today } = planFrom(arb);
-          const routine = plan.filter((r) => r.kind === 'check-in' || r.kind === 'thought');
-          const byDay = new Map<number, PlannedReminder[]>();
-          for (const reminder of routine) {
-            const day = localDayNumber(reminder.at, offsetAt);
-            byDay.set(day, [...(byDay.get(day) ?? []), reminder]);
-          }
-          for (const [day, reminders] of byDay) {
-            expect(reminders.length).toBeLessThanOrEqual(day - today >= 3 ? 1 : 2);
-            if (reminders.length === 2) {
-              const [a, b] = reminders;
-              expect(Math.abs((a?.at ?? 0) - (b?.at ?? 0))).toBeGreaterThanOrEqual(2 * MS_PER_HOUR);
-            }
-          }
-        }),
-      );
-    });
-
     it('reminds of each timed risk moment on its own spacing, whatever else is planned', async () => {
       await fc.assert(
         fc.property(planArb, (arb) => {
@@ -344,14 +301,16 @@ describe('planReminders', () => {
       );
     });
 
-    it('never reminds of a check-in on a day that has one', async () => {
+    it('reminds of a check-in once an evening at most, never on a day that has one', async () => {
       await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, offsetAt, today } = planFrom(arb);
           const checkInDays = arb.checkInBack.map((back) => today - back);
-          for (const reminder of plan.filter((r) => r.kind === 'check-in')) {
-            expect(checkInDays).not.toContain(localDayNumber(reminder.at, offsetAt));
-          }
+          const days = plan
+            .filter((r) => r.kind === 'check-in')
+            .map((reminder) => localDayNumber(reminder.at, offsetAt));
+          expect(new Set(days).size).toBe(days.length);
+          for (const day of days) expect(checkInDays).not.toContain(day);
         }),
       );
     });
@@ -374,15 +333,12 @@ describe('planReminders', () => {
       );
     });
 
-    it('keeps each chosen time on the wall clock, unless a clock change skipped it', async () => {
+    it('keeps the chosen time on the wall clock, unless a clock change skipped it', async () => {
       await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, settings } = planFrom(arb);
-          for (const reminder of plan.filter(
-            (r) => r.kind === 'check-in' || r.kind === 'thought',
-          )) {
-            const chosen =
-              reminder.kind === 'check-in' ? settings.checkIn.minute : settings.thought.minute;
+          for (const reminder of plan.filter((r) => r.kind === 'check-in')) {
+            const chosen = settings.checkIn.minute;
             const wall = reminder.local.hour * 60 + reminder.local.minute;
             // A skipped time moves forward by the size of the gap, at most an hour.
             expect(wall - chosen).toBeGreaterThanOrEqual(0);
@@ -407,34 +363,32 @@ describe('setCheckInReminder', () => {
 });
 
 describe('allRemindersOff', () => {
-  it('turns every reminder off and keeps the chosen times', () => {
+  it('turns every reminder off and keeps the chosen time', () => {
     const on: ReminderSettings = {
       checkIn: { on: true, minute: 20 * 60 },
-      thought: { on: true, minute: 7 * 60 },
       riskHours: true,
       ranks: true,
       checkInSince: 100,
     };
     const off = allRemindersOff(on);
     expect(anyReminderOn(off)).toBe(false);
-    expect(off).toMatchObject({ checkIn: { minute: 20 * 60 }, thought: { minute: 7 * 60 } });
+    expect(off).toMatchObject({ checkIn: { minute: 20 * 60 } });
     expect(setCheckInReminder(off, true, 120).checkInSince).toBe(120);
   });
 });
 
 describe('reminder settings', () => {
-  it('starts with everything off, at 21:00 and 08:00', () => {
+  it('starts with everything off, at 21:00', () => {
     expect(anyReminderOn(DEFAULT_REMINDER_SETTINGS)).toBe(false);
     expect(hourAndMinute(DEFAULT_REMINDER_SETTINGS.checkIn.minute)).toEqual({
       hour: 21,
       minute: 0,
     });
-    expect(hourAndMinute(DEFAULT_REMINDER_SETTINGS.thought.minute)).toEqual({ hour: 8, minute: 0 });
   });
 
   it('knows its kinds and minutes', () => {
     for (const kind of REMINDER_KINDS) expect(isReminderKind(kind)).toBe(true);
-    expect(isReminderKind('after-lapse')).toBe(false);
+    expect(isReminderKind('thought')).toBe(false);
     expect(isMinuteOfDay(0)).toBe(true);
     expect(isMinuteOfDay(MINUTES_PER_DAY - 1)).toBe(true);
     expect(isMinuteOfDay(MINUTES_PER_DAY)).toBe(false);

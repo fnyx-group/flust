@@ -26,3 +26,7 @@ On iOS, `expo-notifications` only uses the system's `UNUserNotificationCenter` f
 - Android reminders can arrive a few minutes late, and Doze can batch them. That is fine for a check-in or a thought.
 - The module has its own code to maintain, and Kotlin tests that need a JDK to run.
 - A future feature that needs push would need a new decision, not just a flag.
+
+## Update, 2026-12-27: no more quotes
+
+The quote of the day is no longer a reminder ([0022](0022-reminder-schedule.md#update-2026-12-27-no-more-quotes)). Nothing changes in the notifier or in the Android module: each plan still replaces the one before as a whole.

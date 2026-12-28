@@ -12,7 +12,6 @@ import { formatClockTime } from '@/features/shared/clock-time';
 
 const NOTIFICATION_TEXT = {
   'check-in': 'reminders.notifications.check-in',
-  thought: 'reminders.notifications.thought',
   'risk-hours': 'reminders.notifications.risk-hours',
   rank: 'reminders.notifications.rank',
   return: 'reminders.notifications.return',
@@ -37,8 +36,8 @@ export function formatReminderTime(language: string, minute: MinuteOfDay, hour12
   return formatClockTime(language, time.hour, time.minute, hour12);
 }
 
-// The value of the settings row: the evening check-in's time, else the morning thought's, else
-// nothing when another reminder is on, and "Off" when none is.
+// The value of the settings row: the evening check-in's time, else nothing when another reminder is
+// on, and "Off" when none is.
 export function remindersValue(
   t: TFunction,
   settings: ReminderSettings,
@@ -46,7 +45,6 @@ export function remindersValue(
   hour12: boolean,
 ): string | undefined {
   if (settings.checkIn.on) return formatReminderTime(language, settings.checkIn.minute, hour12);
-  if (settings.thought.on) return formatReminderTime(language, settings.thought.minute, hour12);
   if (settings.riskHours || settings.ranks) return undefined;
   return t('reminders.off');
 }

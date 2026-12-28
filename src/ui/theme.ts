@@ -163,7 +163,6 @@ export const typography = {
     lineHeight: 21,
     letterSpacing: tracking(15, -0.012),
   },
-  quoteAuthor: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20 },
   label: { fontFamily: fonts.semiBold, fontSize: 13 },
   caption: { fontFamily: fonts.regular, fontSize: 13 },
   // Uppercase by style: the translations keep their own case, and Marker gives it to screen

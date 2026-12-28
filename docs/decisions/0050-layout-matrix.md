@@ -41,3 +41,7 @@ Home pins the check-in line, the urge button and the lapse link under its scroll
 ## Update
 
 With the redesign "Ondes" ([0067](0067-line-drawings.md)), the check-in is a row of the scrolling content, under the row of the rank, and no longer in the pinned block. The block is lower by that line, so its share went from 35 % to 30 % of the window: after a lapse at the largest sizes, only the urge button stays pinned, as before. The wave takes the place of the ring as the part that gets lower when home does not fit.
+
+## Update, 2026-12-27: no more quotes
+
+Home has no quote any more. `fitHome` only gives the height of the wave, down to 60 points, and the content scrolls when that is not enough, at any text scale.

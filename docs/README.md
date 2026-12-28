@@ -7,7 +7,6 @@
 - [Ranks](product/ranks.md): circles, ranks, emblems and unlock rules.
 - [Relapse](product/relapse.md): how the app responds to a lapse.
 - [Scenarios](product/scenarios.md): edge cases and expected behavior.
-- [Quotes](product/quotes.md): the daily quotes, their order and their sources.
 - [Content filter](product/content-filter.md): the V0.2 filter on Android and iPhone, its lists, limits, delivery and test plan.
 
 ## Design

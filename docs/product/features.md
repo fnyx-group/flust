@@ -20,7 +20,6 @@ The home screen shows:
 
 - whether the content filter protects, when flust knows it,
 - the date and the current streak, which opens the "Parcours" tab, over a wave that gets denser with the first ranks and that a lapse never changes,
-- a daily quote, on one or two lines,
 - the current rank, its circle and the total of clean days out of those of the next rank, or the time left to the first one, which also opens that tab,
 - the check-in,
 - the emergency button that opens the emergency screen, always on screen, then the lapse link.
@@ -57,7 +56,7 @@ The check-in records:
 - context chips,
 - an optional note.
 
-There is one check-in per local day, editable until local midnight. It never mentions a lapse. Home shows "Check-in du jour" or "Check-in fait" under the quote, and a calm card after several low mood check-ins, which opens the help resources (see [Relapse](relapse.md#special-cases)).
+There is one check-in per local day, editable until local midnight. It never mentions a lapse. Home shows "Check-in du jour" or "Check-in fait" under the row of the rank, and a calm card after several low mood check-ins, which opens the help resources (see [Relapse](relapse.md#special-cases)).
 
 ### Journal
 
@@ -78,7 +77,7 @@ The user can edit their reasons, their risk moments and their if/then plans at a
 The settings show only what works in this version:
 
 - "Raisons et plans", with the number of plans.
-- "Rappels": the check-in time, else the thought time, else "Désactivés" when none is on.
+- "Rappels": the check-in time, else nothing when another reminder is on, else "Désactivés" when none is on.
 - "Langue": the device language, French or English, applied at once and stored.
 - "Apparence": dark, the default, light or the phone's theme, applied at once and stored.
 
@@ -101,7 +100,6 @@ Under "Ressources":
 Local reminders, all off until turned on, each with a switch:
 
 - Evening check-in, at a chosen time (21 h by default). Opens the check-in.
-- Quote of the day, at a chosen time (08:00 by default).
 - Risk hours: before "In bed at night" (22:30) and on "The weekend" (Saturday 10:00), when those risk moments are chosen. Other risk moments have no time. They come at their moment even on a day that already has other reminders.
 - Ranks and milestones: when the next rank is reached, in the daytime, never in the six hours after a lapse is logged.
 

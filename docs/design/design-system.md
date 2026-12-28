@@ -144,7 +144,6 @@ Counters use tabular numbers so digits do not shift as they change.
 | Body                 | 15-16     | 400    | -0.01   |                                                 |
 | Section label        | 15        | 600    | -0.01   | Secondary text, or the color of its section     |
 | Calendar day         | 15        | 400    |         | 600 on a fill, in 44 by 44 cells                |
-| Quote author         | 14        | 400    |         | Line height 20, muted color                     |
 | Label                | 13        | 600    |         | Secondary text color, also the weekday initials |
 | Caption              | 13        | 400    |         |                                                 |
 | Marker               | 12        | 500    | +0.085  | IBM Plex Mono, uppercase                        |
@@ -283,23 +282,23 @@ Full screens shown over the others (emergency, note, lapse, rank unlocked) slide
 From top to bottom, with the screen padding of 20:
 
 1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android) and, on the right, a tag for the content filter with a shield. "Filtre actif", on the accent surface, shows only when the filter screen says that the filter protects. "Filtre inactif", or "Filtre à vérifier" on the iPhone while flust cannot confirm it, is on the surface color, neutral since red is for destructive actions. There is no tag while the filter is off or its state is not known yet. The tag opens the filter screen and reads as a button. When large text or a narrow screen leaves too little room beside the lockup, it goes under it.
-2. One block, without a card, centered vertically in the free space above the rows, with at least 12 points above and below it and 8 between its parts: the date ("Mardi 22 décembre", row style), the streak counter, the wave, then the daily quote. The free space goes above and below the block, never between its parts.
+2. One block, without a card, centered vertically in the free space above the rows, with at least 12 points above and below it and 8 between its parts: the date ("Mardi 22 décembre", row style), the streak counter and the wave. The free space goes above and below the block, never between its parts.
 3. Two rows: the current rank, then the check-in.
 4. Pinned at the bottom, above the tab bar and outside the scrolling content: the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
 
 The week strip is not on home: it is on the "Parcours" tab, under the current rank.
 
-The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the content does not fit, the wave gets lower, from 155 points on a 390 point wide screen down to 60, then the quote is hidden and the wave takes the height it frees. On a 667 point phone the quote is hidden; on Android it shows from about 731 points tall, or 757 with an author's line. Below 667 points, such as at 640, the content may scroll. After a lapse the wave keeps its height, since a lower one would look like a loss: the supportive line takes the place of the quote, and the content scrolls by what the undo line takes, while it shows.
+The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the content does not fit, the wave gets lower, from 155 points on a 390 point wide screen down to 60, then the content above the pinned buttons scrolls, and the header and the buttons stay in place. Below 667 points, such as at 640, the content may scroll. After a lapse the wave keeps its height, since a lower one would look like a loss: the supportive line goes into the free space under it, and the content scrolls by what that line and the undo line take beyond it, while they show.
 
-Above a text scale of 1.3, the quote stays, since losing text would hurt more than scrolling: the wave still gets lower, down to 60 points, then the content above the pinned buttons scrolls, and the header and the buttons stay in place. `fitHome` in `src/features/home/home-fit.ts` makes the choice from the height measured between the header and the pinned buttons, the measured heights of the texts and the rows, and the text scale, and its tests cover each case.
+`fitHome` in `src/features/home/home-fit.ts` gives the height of the wave from the height measured between the header and the pinned buttons and the measured heights of the texts and the rows, at any text scale, and its tests cover each case.
 
-Beyond the default text and display size, nothing is cut. When the pinned block, the urge button, the lapse link and, after a lapse, the undo line, with their gaps, takes more than 30 % of the window height, only the urge button stays pinned: the lapse link and the undo line move to the end of the scrolling content, under the notices, in the same order, and the wave and the quote keep the room they had. At the largest sizes, the undo line can be what moves the block, for the hours it shows ([0050](../decisions/0050-layout-matrix.md)).
+Beyond the default text and display size, nothing is cut. When the pinned block, the urge button, the lapse link and, after a lapse, the undo line, with their gaps, takes more than 30 % of the window height, only the urge button stays pinned: the lapse link and the undo line move to the end of the scrolling content, under the notices, in the same order, and the wave keeps the room it had. At the largest sizes, the undo line can be what moves the block, for the hours it shows ([0050](../decisions/0050-layout-matrix.md)).
 
 The row of the check-in has a pen and one line: "Check-in du jour", or "Check-in fait" once today's check-in is saved. It opens the check-in and is read as one button. A missed check-in never looks like a failure.
 
 After several low mood check-ins, a card sits at the end of the scrolling content, under the block so the counter stays in place: surface color, radius 22, the suggestion in text color and the emergency line in secondary text (15/400, line height 22), then "Numéros d'aide", a text button (text button style, text color, 44 points tall) that opens the help screen, and a close button on the right. No red, no accent, no animation. Closing it hides it until the next local day.
 
-For six hours after a lapse is logged, one supportive line takes the place of the quote, under the wave and in the same style, so that it is read without scrolling. It shows even where the quote is hidden for lack of height. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. Neither uses red, the record streak or an animation.
+For six hours after a lapse is logged, one supportive line shows under the wave, "Merci de l'avoir noté. Prends soin de toi." (16/400, line height 24, secondary text, centered), so that it is read without scrolling. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. Neither uses red, the record streak or an animation.
 
 ### Rank row
 
@@ -313,10 +312,6 @@ The 24 point emblem of the rank in the place of an icon, its name (row style) an
 | With a yearly seal | "Océan, an II", then the seal mark | Cercle de l'Infini | "740 jours cumulés sur 1095, puis An III" |
 
 The total is the real one. Each streak counts its own whole days, so a lapse can take one from the total and leave it under the days of the rank, which is kept. Before day one, the emblem is the first rank's, locked. Screen readers read the row as one button, such as "Rivage, Cercle du Passage, 54 jours cumulés sur 60, puis Écume", and the year of a seal as a number.
-
-### Daily quote
-
-One discreet centered line under the wave, two at most (16/400, line height 24, secondary text), with no label and no quotation marks. When the quote has an author, the name follows on its own line, 4 points below (quote author style). The two line limit is for the quote text; the author's line comes in addition, and it is hidden together with the quote when home needs the height. Screen readers read the whole quote and its author as one label, starting with "Mot du jour".
 
 ## Ranks
 
@@ -480,7 +475,7 @@ A note that cannot be opened shows the close button and a calm centered message 
 
 A tab screen, scrolling, with 24 points between blocks: the "Réglages" screen title with the [mark](#mark), 46 points wide, at the other end of its line, then three groups of rows. The mark is decoration here. Each row holds an icon in the text color, its label (row style), its value (detail style, secondary text) on the right when it has one, and a chevron. A value that flust does not know, such as a setting that cannot be read, is left out.
 
-1. Without a label: "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else the thought time, else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Langue" (globe), with "Langue de l'appareil", "Français" or "English"; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone".
+1. Without a label: "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Langue" (globe), with "Langue de l'appareil", "Français" or "English"; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone".
 2. "Confidentialité" (section label, accent text): "Filtre" (shield, with a check when the filter is on), with "Activé", "Désactivé" or "Inactif", or nothing while the state is not known; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Mes données" (box), which opens [the data screen](#data).
 3. "Ressources" (section label, accent text): "Besoin d'aide" (heart and two hands), which opens the help screen, and "À propos" (info).
 
@@ -645,7 +640,7 @@ A screen pushed over the tabs: the back button and "Tes rappels." title, then, s
 
 1. "Les notifications restent neutres." (paragraph, secondary text).
 2. What a notification looks like: a card on the accent surface (radius 22, padding 20) with the mark, 26 points wide, "flust" (17/600) and "Aperçu" (detail, secondary text) on one line, over "Comment s'est passée ta journée ?" (row style).
-3. Four switch rows: "Check-in du soir" (moon), "Mot du jour" (quotation mark), "Heures à risque" (clock) and "Rangs et paliers" (orbit, as the tab), each but the check-in with its subtitle (detail style, secondary text). A switch row is one element for screen readers. The check-in and the thought show their time as a chip (surface color, radius 12, reminder time style) between the text and the switch when on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
+3. Three switch rows: "Check-in du soir" (moon), "Heures à risque" (clock) and "Rangs et paliers" (orbit, as the tab), each but the check-in with its subtitle (detail style, secondary text). A switch row is one element for screen readers. The check-in shows its time as a chip (surface color, radius 12, reminder time style) between the text and the switch when it is on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
 
    - Two wheels, hours and minutes, in five minute steps. With a 12 hour clock on the device, hours run 12, 1 to 11, with a third wheel for the period, in the language's own words ("AM", "PM"); otherwise 00 to 23.
    - Each wheel shows five rows, 44 points high, and snaps to one with momentum. The middle row sits in a band (surface color, radius 12); the selected row is in the text color, the rows next to it in secondary text, and the outer rows in the muted color, each at 4.5:1 or more.
@@ -685,18 +680,12 @@ The notebook icon is drawn for flust, from simple shapes, and looks like no exis
 
 Notifications are always neutral and never reveal what the app is about. They have no title: the app name and the text only. On Android, they use the symbol as their small icon, in the violet of the mark, and the lock screen shows only that flust sent something. In discreet mode, the small icon is the notebook's outline, in a neutral grey. On iOS, a hidden preview reads "Rappel".
 
-## Daily quotes
-
-Daily quotes are either original lines written for flust or lines from public domain authors such as Epictetus, Seneca and Marcus Aurelius. Every quote is available in French and English.
-
-Quotes from living authors are not used without their permission.
-
 ## Voice and wording
 
 - Sentences are calm, plain and non-judgmental. They state what happened and what the user can do, without blame, alarm or pressure. They are short: one idea per sentence, and no explanation the screen already makes.
 - French addresses the user with "tu".
 - French text never assumes the user's gender. Use neutral nouns and phrasings instead of gendered adjectives and participles: "Le stress" rather than "Stressé", "La fatigue" rather than "Fatigué", "La solitude à la maison" rather than "Seul à la maison", "Retrouver l'estime de moi" rather than "Être fier de moi", "Être là pour mes proches" rather than "Être présent pour mes proches".
-- No separator signs in text: no middle dot (U+00B7), no quotation marks such as guillemets (U+00AB, U+00BB) or curly quotes (U+201C, U+201D), no em or en dashes (U+2014, U+2013), and no colon or semicolon inside a sentence. Parts are joined with a comma or split into sentences, screen reader labels included: "Série en cours, 12 jours". Quotes of the day are shown without quotation marks. A test checks every string of both languages.
+- No separator signs in text: no middle dot (U+00B7), no quotation marks such as guillemets (U+00AB, U+00BB) or curly quotes (U+201C, U+201D), no em or en dashes (U+2014, U+2013), and no colon or semicolon inside a sentence. Parts are joined with a comma or split into sentences, screen reader labels included: "Série en cours, 12 jours". A test checks every string of both languages.
 - French punctuation follows French typography: a narrow no-break space (U+202F) before "?" and "!", so the sign never wraps alone onto the next line. A test checks every French string.
 - Times on a 24 hour clock are written the French way in French: "21 h", "21 h 14", with no-break spaces. A date and a time are joined with a comma: "Jeudi 13 novembre, 22 h 14". Other languages, and 12 hour clocks, use the platform's format.
 - A lapse is "lapse" in English and "écart" in French. The interface never says "relapse" or "rechute".

@@ -17,14 +17,12 @@ import {
   homeSpacing,
   homeWaveHeight,
   pinsAllActions,
-  type HomeFit,
   type HomeFitInput,
 } from '@/features/home/home-fit';
 import { HomeWave } from '@/features/home/home-wave';
-import { UndoLine } from '@/features/home/lapse-lines';
+import { SupportLine, UndoLine } from '@/features/home/lapse-lines';
 import { LowMoodCard } from '@/features/home/low-mood-card';
 import { measuring } from '@/features/home/measuring';
-import { QuotePlace } from '@/features/home/quote-place';
 import { RankLine } from '@/features/home/rank-line';
 import { StreakCounter } from '@/features/home/streak-counter';
 import { TodayLine } from '@/features/home/today-line';
@@ -61,7 +59,7 @@ type HomeProps = {
 };
 
 // This component never reads the clock: only the date, the counter, the wave, the rank row, the
-// quote, the check-in row and the low mood card subscribe to it, so a tick re-renders them and
+// support line, the check-in row and the low mood card subscribe to it, so a tick re-renders them and
 // nothing else. A lapse moves the streak start, which the clock's ticks are aligned to, so it
 // gets a new clock.
 function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps) {
@@ -69,7 +67,7 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
   const { t } = useTranslation();
   const anchor = streakStart(journey);
   const clock = useMemo(() => createMinuteClock(anchor, nativeClockDeps), [anchor]);
-  const { width, height: windowHeight, fontScale } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const waveMax = homeWaveHeight(width);
   const [measured, setMeasured] = useState<Measured>({});
   const record = useCallback((part: MeasuredPart, height: number) => {
@@ -81,9 +79,9 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
     record(part, event.nativeEvent.layout.height);
   // Stable, since the undo line reports its height from an effect.
   const measureUndo = useCallback((height: number) => record('undo', height), [record]);
-  const fit = fitOf(measured, { fontScale, windowHeight, waveMax });
+  const wave = fitOf(measured, { windowHeight, waveMax });
   const pinsAll = pinsAllOf(measured, windowHeight);
-  const contentMeasuring = measuring(fit === null);
+  const contentMeasuring = measuring(wave === null);
   const actionsMeasuring = measuring(pinsAll === null);
   const lapse = (
     <>
@@ -122,17 +120,8 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
                 <TodayLine />
                 <StreakCounter journey={journey} />
               </View>
-              <HomeWave
-                journey={journey}
-                unlockedRanks={unlockedRanks}
-                height={fit?.wave ?? waveMax}
-              />
-              <QuotePlace
-                shown={fit?.quote ?? true}
-                start={journey.start}
-                latestLapse={latestLapse}
-                onQuoteLayout={measure('quote')}
-              />
+              <HomeWave journey={journey} unlockedRanks={unlockedRanks} height={wave ?? waveMax} />
+              <SupportLine latestLapse={latestLapse} />
             </View>
             <View onLayout={measure('rows')}>
               <RowGroup>
@@ -165,19 +154,18 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
   );
 }
 
-type MeasuredPart = 'body' | 'counter' | 'quote' | 'rows' | 'notices' | 'urge' | 'lapse' | 'undo';
+type MeasuredPart = 'body' | 'counter' | 'rows' | 'notices' | 'urge' | 'lapse' | 'undo';
 
 type Measured = Partial<Record<MeasuredPart, number>>;
 
-type FitOptions = Pick<HomeFitInput, 'fontScale' | 'waveMax'> & { readonly windowHeight: number };
+type FitOptions = Pick<HomeFitInput, 'waveMax'> & { readonly windowHeight: number };
 
 // null until every part has been measured once.
-function fitOf(measured: Measured, { windowHeight, ...options }: FitOptions): HomeFit | null {
-  const { body, counter, quote, rows, notices, urge, lapse, undo = 0 } = measured;
+function fitOf(measured: Measured, { windowHeight, waveMax }: FitOptions): number | null {
+  const { body, counter, rows, notices, urge, lapse, undo = 0 } = measured;
   if (
     body === undefined ||
     counter === undefined ||
-    quote === undefined ||
     rows === undefined ||
     notices === undefined ||
     urge === undefined ||
@@ -186,9 +174,9 @@ function fitOf(measured: Measured, { windowHeight, ...options }: FitOptions): Ho
     return null;
   }
   return fitHome({
-    ...options,
+    waveMax,
     available: availableBeforeLapse(body, { urge, lapse, undo }, windowHeight),
-    heights: { counter, quote, rows, notices },
+    heights: { counter, rows, notices },
   });
 }
 
@@ -226,7 +214,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: spacing.screen,
   },
-  // The counter, the wave and the quote are one block: the free space goes above and below it,
+  // The counter and the wave are one block: the free space goes above and below it,
   // never between its parts. The padding is the least space left around it.
   middle: {
     flexGrow: 1,

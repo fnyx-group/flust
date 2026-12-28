@@ -83,6 +83,22 @@ describe('restore', () => {
     expect(unwrap(await restored.settings.loadTheme())).toBeNull();
   });
 
+  it('keeps the reminders of an older backup, less the quote of the day that is gone', async () => {
+    const snapshot = await backedUp();
+    const reminders = {
+      checkIn: { on: true, minute: 20 * 60 },
+      riskHours: true,
+      ranks: true,
+      checkInSince: 20_400,
+    };
+    const older = JSON.stringify({ ...reminders, thought: { on: true, minute: 450 } });
+    const settings = { ...(snapshot.settings as object), reminders: older };
+
+    const restored = unwrap(await restoreOn(await setUp(), encode({ ...snapshot, settings })));
+
+    expect(unwrap(await restored.reminders.load())).toEqual(reminders);
+  });
+
   it('starts the attempts of the lock and a request to stop the filter again', async () => {
     const snapshot = await backedUp();
     const phone = await setUp();

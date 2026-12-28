@@ -29,7 +29,7 @@ export function weekStrip(journey: Journey, today: number, offsetAt: UtcOffsetAt
 }
 
 // A past day is clean from the journey's first local day on, unless a lapse was logged that day;
-// the day the journey starts counts, like the first quote. Today is still in progress until a
+// the day the journey starts counts. Today is still in progress until a
 // lapse is logged. Days before the first local day are kept apart from lapses, so the first week
 // fills up day by day instead of looking lapsed; a clock set before the start puts today there
 // too. The statistics calendar uses the same rule for the days up to today.

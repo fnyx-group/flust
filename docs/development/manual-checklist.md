@@ -176,6 +176,8 @@ Taps on a notification ([0021](../decisions/0021-local-notifications.md)), with 
 1. Tap the reminder when it comes: flust opens on the check-in, through the lock when it is on.
 2. Then leave flust and reopen it from the recent apps: it opens where it was, not on the check-in again.
 
+An update from a version that still had the quote of the day, with that reminder and the evening check-in on: launch flust once after the update. Its alarm at 08:00 is no longer listed (`adb shell dumpsys alarm | grep flust`), the one of the check-in still is, and the settings still show the time of the check-in.
+
 ### Reboot
 
 1. With the evening check-in reminder on, reboot the emulator: the reminder still comes at its time.

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 
 import { router, type Href } from 'expo-router';
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { AppState, Linking, Platform, TextInput } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -244,13 +244,21 @@ it.each(routes)('opens a screen once from %s', async (route) => {
 });
 
 // The lapse screen itself saves once, whatever the taps (src/features/lapse/lapse-screen.test.tsx).
-it('logs one lapse after two taps on its row and a save', async () => {
+it('logs one lapse after two taps on its row and a save, and home thanks for it', async () => {
   const phone = await phoneWith(true);
   const app = await launch(phone, '/');
   await tapTwice(screen.getByRole('button', { name: 'I had a lapse' }));
   expect(app.getPathname()).toBe('/lapse');
   await tapTwice(screen.getByRole('button', { name: 'Save and start again' }));
   expect(app.getPathname()).toBe('/');
+  const thanks = screen.getByText('Thank you for noting it. Take care of yourself.');
+  // Out of the counter that home measures, or the wave would shrink to make room for it.
+  let measured = thanks.parent;
+  while (measured !== null && typeof measured.props.onLayout !== 'function') {
+    measured = measured.parent;
+  }
+  if (measured === null) throw new Error('Home measures nothing.');
+  expect(within(measured).getByRole('button', { name: 'I have an urge' })).toBeOnTheScreen();
   const raw = await phone.rawDatabase();
   expect(await raw.all('SELECT count(*) AS lapses FROM lapse')).toEqual([{ lapses: 1 }]);
   await raw.close();

@@ -1,14 +1,12 @@
-import { boardWidth, largeTextScale, sizes, spacing } from '@/ui/theme';
+import { boardWidth, sizes, spacing } from '@/ui/theme';
 
-// The lowest the wave gets before the home screen hides the quote.
+// The lowest the wave gets before the home screen scrolls.
 export const HOME_WAVE_MIN = 60;
 
-// Measured with onLayout, in points. The quote is measured even while it is hidden.
+// Measured with onLayout, in points.
 export type HomeHeights = {
   // The date, the number and the line under it.
   readonly counter: number;
-  // The quote block: its text, two lines at most, and the author's line when there is one.
-  readonly quote: number;
   // The rank and the check-in.
   readonly rows: number;
   // The low mood card, 0 when it does not show.
@@ -18,24 +16,17 @@ export type HomeHeights = {
 export type HomeFitInput = {
   // From availableBeforeLapse.
   readonly available: number;
-  readonly fontScale: number;
   // The wave for the screen width (homeWaveHeight).
   readonly waveMax: number;
   readonly heights: HomeHeights;
 };
 
-// When even the lowest wave does not fit, the content scrolls above the pinned buttons.
-export type HomeFit = {
-  readonly wave: number;
-  readonly quote: boolean;
-};
-
 // Spacing of the home screen, which HomeScreen uses too, so the sum below matches the layout.
 export const homeSpacing = {
-  // The least space above and below the block of counter, wave and quote, which is centered in
-  // whatever height is left above the rows.
+  // The least space above and below the block of counter and wave, which is centered in whatever
+  // height is left above the rows.
   middlePadding: spacing.m,
-  // Between the counter, the wave and the quote.
+  // Between the counter, the wave and the line that shows after a lapse.
   middleGap: spacing.s,
   // Above the pinned block, and between its parts.
   actionsPadding: spacing.l,
@@ -47,15 +38,11 @@ export function homeWaveHeight(windowWidth: number): number {
   return Math.round(sizes.wave * Math.min(1.25, windowWidth / boardWidth));
 }
 
-// The wave gets lower, down to HOME_WAVE_MIN, then the quote is hidden. Above largeTextScale the
-// quote stays, since losing text would hurt more than scrolling.
-export function fitHome({ available, fontScale, waveMax, heights }: HomeFitInput): HomeFit {
-  const steps = fontScale > largeTextScale ? [true] : [true, false];
-  for (const quote of steps) {
-    const room = Math.floor(available - heightWithoutWave(quote, heights));
-    if (room >= HOME_WAVE_MIN) return { wave: Math.min(waveMax, room), quote };
-  }
-  return { wave: HOME_WAVE_MIN, quote: steps.at(-1) ?? true };
+// The height of the wave, which gets lower, down to HOME_WAVE_MIN, so that the rest fits. When even
+// that does not, the content scrolls above the pinned buttons.
+export function fitHome({ available, waveMax, heights }: HomeFitInput): number {
+  const room = Math.floor(available - heightWithoutWave(heights));
+  return Math.min(waveMax, Math.max(HOME_WAVE_MIN, room));
 }
 
 // The block pinned under the scrolling content: the urge button, the lapse link and, after a lapse,
@@ -83,7 +70,7 @@ export function pinsAllActions(heights: PinnedHeights, windowHeight: number): bo
 
 // The height between the header and the pinned buttons, as if the undo line did not show: `body` is
 // the height under the header. A wave that got lower after a lapse would look like a loss, so the
-// content scrolls for the height of that line instead.
+// content scrolls for the height of that line instead, and for the one of the support line.
 export function availableBeforeLapse(
   body: number,
   pinned: PinnedHeights,
@@ -95,12 +82,11 @@ export function availableBeforeLapse(
     : body - homeSpacing.actionsPadding - before.urge;
 }
 
-function heightWithoutWave(quote: boolean, heights: HomeHeights): number {
+function heightWithoutWave(heights: HomeHeights): number {
   return (
     2 * homeSpacing.middlePadding +
     heights.counter +
     homeSpacing.middleGap +
-    (quote ? homeSpacing.middleGap + heights.quote : 0) +
     heights.rows +
     heights.notices
   );
