@@ -82,7 +82,7 @@ afterEach(() => jest.useRealTimers());
 const iphone = (screenTime: Extract<AppFilterStatus, { screenTime: unknown }>['screenTime']) =>
   ({ available: true, screenTime }) as const;
 
-const android = (silence: FilterSilence) =>
+const android = (silence: FilterSilence | null, lockdown = false) =>
   ({
     available: true,
     consent: true,
@@ -94,10 +94,11 @@ const android = (silence: FilterSilence) =>
     otherVpn: false,
     silence,
     alwaysOn: null,
+    lockdown,
     pausedIfUnused: null,
   }) as const;
 
-const CHIPS = /^(Filter (active|inactive|gets no answer)|Check the filter)$/;
+const CHIPS = /^(Filter (active|inactive|gets no answer)|Check the filter|Fix the filter)$/;
 
 const CASES = [
   ['checking', iphone({ state: 'checking' }), null, null],
@@ -114,6 +115,7 @@ const CASES = [
   ['not confirmed as off', iphone({ state: 'unconfirmed-off' }), 'Needs checking', null],
   ['without an answer', android('no-answer'), 'No answer', 'Filter gets no answer'],
   ['without a network', android('offline'), 'No network', null],
+  ['cutting the internet', android(null, true), 'Needs fixing', 'Fix the filter'],
 ] as const;
 
 it.each(CASES)(
@@ -145,7 +147,7 @@ it.each([...CASES, ['unavailable', { available: false }, null, null] as const])(
 it('says on home that the resolvers answer again, without leaving it', async () => {
   await open('home', android('no-answer'));
   expect(screen.getByText('Filter gets no answer')).toBeOnTheScreen();
-  mockFilter.status = { ...android('no-answer'), silence: null };
+  mockFilter.status = android(null);
   await act(async () => jest.advanceTimersByTimeAsync(5_000));
   expect(screen.getByText('Filter active')).toBeOnTheScreen();
 });

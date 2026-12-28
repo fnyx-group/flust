@@ -1,6 +1,6 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { PropsWithChildren } from 'react';
-import { AccessibilityInfo, Dimensions, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, Linking, Text } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage } from '@/data/open-storage';
@@ -30,6 +30,7 @@ const ON: VpnFilterStatus = {
   otherVpn: false,
   silence: null,
   alwaysOn: true,
+  lockdown: false,
   pausedIfUnused: false,
 };
 const mockPhone = {
@@ -184,6 +185,26 @@ describe('the state', () => {
     expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
   });
 
+  it('says how to get the internet back when Android refuses what is not the VPN', async () => {
+    const settings = jest.spyOn(Linking, 'sendIntent').mockResolvedValue();
+    await open({ lockdown: true });
+    expect(screen.getByText('Android cuts off the internet on this phone.')).toBeOnTheScreen();
+    expect(screen.getByText(/turn that option off\./)).toBeOnTheScreen();
+    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open the settings' }));
+    expect(settings).toHaveBeenCalledWith('android.settings.VPN_SETTINGS');
+  });
+
+  it('says to leave that option off until always-on is on, and what is not filtered', async () => {
+    const leave = 'Leave "Block connections without VPN" off, or nothing will load.';
+    await open({ alwaysOn: false });
+    expect(screen.getByText(leave)).toBeOnTheScreen();
+    expect(screen.getByText(/^A second profile on this phone,/)).toBeOnTheScreen();
+    await screen.unmount();
+    await open();
+    expect(screen.queryByText(leave)).toBeNull();
+  });
+
   // The full flower and the check say that it protects, without a word.
   it.each([1, 2])('looks on only while it is on, at a text scale of %s', async (fontScale) => {
     setWindow(390, 844, fontScale);
@@ -199,6 +220,7 @@ describe('the state', () => {
       { strictPrivateDns: true },
       { silence: 'no-answer' } as const,
       { silence: 'offline' } as const,
+      { lockdown: true },
       { ...STOPPED, enabled: null, youtubeStrict: null },
     ]) {
       await screen.unmount();

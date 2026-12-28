@@ -55,6 +55,7 @@ jest.mock('expo', () => {
         otherVpn: false,
         silence: null,
         alwaysOn: null,
+        lockdown: null,
         pausedIfUnused: null,
       };
     },

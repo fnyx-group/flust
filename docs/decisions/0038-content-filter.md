@@ -59,3 +59,10 @@ DuckDuckGo documents the rewrite for `duckduckgo.com` alone. Its certificate cov
 `safe-noai.duckduckgo.com` is strict by itself. `ddg.gg`, `duck.com` and the other short names only redirect to `duckduckgo.com`, so none of these is rewritten. `links`, `icons`, `external-content` and `proxy` are not either.
 
 These names were found by trying likely ones, so others may serve the search too, which the [known limits](../product/content-filter.md#known-limits) say.
+
+## Update, 2026-12-28: more names of Google, Bing and the secure DNS providers
+
+- SafeSearch also rewrites `ipv4.google.com` and `ipv6.google.com`, and `www2`, `www4` and `edgeservices` under `bing.com`. Microsoft documents the last one, for the sidebar of Edge. On 2026-12-28 the restricted servers answered for each of them with a valid certificate. `cn`, `m`, `global`, `www1` and `www3` under `bing.com`, and `images.google.com`, only redirect to the main site.
+- The bypass list gains 39 names. It had the names that browsers use for Cloudflare and NextDNS, but not `cloudflare-dns.com` and `dns.nextdns.io`, which their guides give, nor any of AdGuard DNS. Most come from their provider's own pages or code, read the same day. The three of DNSPod and the former names of AdGuard were not found there: DNSPod's answered as secure DNS servers, and AdGuard's three lead to the addresses of its current servers. Each serves DNS, and no site or app that we know needs one for anything else. `dns0.eu` was left out, since the service has closed.
+- The [known limits](../product/content-filter.md#known-limits) said that secure DNS set by hand never goes around the filter. It does with a provider that is not on the list.
+- Startpage's restricted name is still not used: its help page refused to be read, so nothing from Startpage itself says what to rewrite.

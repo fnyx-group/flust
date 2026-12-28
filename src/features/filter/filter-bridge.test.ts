@@ -16,6 +16,7 @@ function native(overrides: Partial<NativeFilter> = {}): NativeFilter {
       otherVpn: false,
       silence: null,
       alwaysOn: true,
+      lockdown: false,
       pausedIfUnused: true,
     }),
     takePlace: async () => true,
@@ -55,6 +56,15 @@ describe('the filter bridge', () => {
     },
   );
 
+  it.each([true, false, null])(
+    'reads whether Android refuses what is not the VPN: %s',
+    (lockdown) => {
+      const fields = native().getStatus() as object;
+      const getStatus = () => ({ ...fields, lockdown });
+      expect(createFilterBridge(native({ getStatus })).status()).toMatchObject({ lockdown });
+    },
+  );
+
   it('reads the status, the setting and what it sees of the networks', () => {
     expect(createFilterBridge(native()).status()).toEqual({
       available: true,
@@ -67,6 +77,7 @@ describe('the filter bridge', () => {
       otherVpn: false,
       silence: null,
       alwaysOn: true,
+      lockdown: false,
       pausedIfUnused: true,
     });
   });
@@ -102,6 +113,7 @@ describe('the filter bridge', () => {
       otherVpn: false,
       silence: null,
       alwaysOn: null,
+      lockdown: null,
       pausedIfUnused: null,
     });
   });

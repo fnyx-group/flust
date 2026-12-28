@@ -69,6 +69,7 @@
     "filterInactive": "Filter inactive",
     "filterUnconfirmed": "Check the filter",
     "filterNoAnswer": "Filter gets no answer",
+    "filterLockdown": "Fix the filter",
     "filterHint": "Opens the filter"
   },
   "emergency": {
@@ -1164,6 +1165,7 @@
       "inactive": "The filter isn't working right now.",
       "no-answer": "The filter gets no answer.",
       "offline": "No network.",
+      "lockdown": "Android cuts off the internet on this phone.",
       "unconfirmed": "flust can't confirm that the filter is protecting.",
       "unconfirmed-off": "flust can't confirm that the filter is off.",
       "checking": "Checking the filter.",
@@ -1175,6 +1177,7 @@
       "inactive": "Inactive",
       "no-answer": "No answer",
       "offline": "No network",
+      "lockdown": "Needs fixing",
       "unconfirmed": "Needs checking"
     },
     "filter": "Filter",
@@ -1185,10 +1188,12 @@
     "blocks": "Blocks adult sites and AI porn. Turns on SafeSearch on the main search engines.",
     "safeSearch": "Turns on SafeSearch on the main search engines.",
     "resolvers": "Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.",
+    "profiles": "A second profile on this phone, such as a work profile or Secure Folder, isn't filtered.",
     "chrome": "Chrome not loading? In its settings, set secure DNS to Automatic.",
     "delay": "If you ask to turn the filter off, you have 20 minutes to change your mind.",
     "alwaysOn": "Always-on VPN",
     "alwaysOnGear": "Tap the gear next to flust, then turn on Always-on VPN.",
+    "alwaysOnAlone": "Leave \"Block connections without VPN\" off, or nothing will load.",
     "unusedApps": {
       "label": "Keep flust from pausing",
       "hint": "Otherwise Android may turn off the filter."
@@ -1237,6 +1242,7 @@
     },
     "no-answer": "Quad9, DNS.SB and Cloudflare aren't answering, so sites don't open. If the Wi-Fi asks you to sign in, do that first. Otherwise, try another network. flust keeps trying on its own.",
     "offline": "The filter picks up again once the connection is back.",
+    "lockdown": "\"Block connections without VPN\" is on. flust's VPN only carries the names of sites, so nothing loads. In the VPN settings, tap the gear next to flust and turn that option off.",
     "check": "Try again",
     "request": {
       "stays": {

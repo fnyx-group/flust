@@ -24,6 +24,7 @@ const RUNNING: FilterStatus = {
   otherVpn: false,
   silence: null,
   alwaysOn: null,
+  lockdown: null,
   pausedIfUnused: null,
 };
 
@@ -89,6 +90,17 @@ describe('the filter state', () => {
       state: 'inactive',
       reason: 'stopped',
     });
+  });
+
+  // The internet was cut, and flust said that the filter protected the phone.
+  it('says so when Android refuses what does not go through the VPN', () => {
+    const cut = filterView({ ...RUNNING, alwaysOn: true, lockdown: true, silence: 'no-answer' });
+    expect(cut).toEqual({ state: 'lockdown' });
+    expect(filterWarning(cut)).toBe('lockdown');
+    expect(isFilterWanted(cut)).toBe(true);
+    expect(isFilterRunning(cut)).toBe(true);
+    expect(filterView({ ...RUNNING, alwaysOn: true, lockdown: false })).toEqual({ state: 'on' });
+    expect(filterView({ ...STOPPED, lockdown: null })).toMatchObject({ state: 'inactive' });
   });
 
   // It read as off, and the screen then dropped the request to turn it off.

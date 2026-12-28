@@ -225,6 +225,7 @@ class FilterVpnService : VpnService() {
         ResolverSilence.of(chain.silent, offline = watched?.offline == true)
       }
       FilterStatus.alwaysOn = { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isAlwaysOn else null }
+      FilterStatus.lockdown = { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isLockdownEnabled else null }
       reader.start()
       previous?.let(::close)
     } catch (error: Exception) {
@@ -303,6 +304,7 @@ class FilterVpnService : VpnService() {
     FilterStatus.activeResolver = { null }
     FilterStatus.silence = { null }
     FilterStatus.alwaysOn = { null }
+    FilterStatus.lockdown = { null }
     close(running)
     FilterStatus.tunnel = null
     if (reason != null) {

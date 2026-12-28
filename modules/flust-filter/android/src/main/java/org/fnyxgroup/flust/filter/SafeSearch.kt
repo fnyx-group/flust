@@ -11,7 +11,12 @@ object SafeSearch {
   const val YOUTUBE_MODERATE = "restrictmoderate.youtube.com"
   const val YOUTUBE_STRICT = "restrict.youtube.com"
 
-  private val BING_NAMES = setOf("bing.com", "www.bing.com")
+  // Bing documents www.bing.com, and edgeservices.bing.com for the search of Edge's sidebar. www2 and
+  // www4 serve the same search, and the restricted server answers for both.
+  private val BING_NAMES = setOf("bing.com", "www.bing.com", "www2.bing.com", "www4.bing.com", "edgeservices.bing.com")
+
+  // Google's search over IPv4 or IPv6 alone, outside its list of domains.
+  private val GOOGLE_NAMES = setOf("ipv4.google.com", "ipv6.google.com")
 
   // DuckDuckGo documents duckduckgo.com alone. The other names serve the same search, and its
   // restricted server answers for each of them. They were found by trying likely names, so there
@@ -61,7 +66,7 @@ object SafeSearch {
       name == BRAVE_NAME -> BRAVE
       name == ECOSIA_NAME -> ECOSIA
       name in YOUTUBE_NAMES -> if (youtube == YouTubeLevel.STRICT) YOUTUBE_STRICT else YOUTUBE_MODERATE
-      isGoogleDomain(name.removePrefix("www.")) -> GOOGLE
+      name in GOOGLE_NAMES || isGoogleDomain(name.removePrefix("www.")) -> GOOGLE
       else -> null
     }
 }

@@ -54,6 +54,20 @@ class FilterPolicyTest {
     )
   }
 
+  // Each served its search without SafeSearch.
+  @Test
+  fun rewritesTheOtherNamesOfTheGoogleAndBingSearches() {
+    for (name in listOf("ipv4.google.com", "ipv6.google.com")) {
+      assertEquals(name, Decision.Rewrite("forcesafesearch.google.com"), decide(name))
+    }
+    for (name in listOf("www2.bing.com", "www4.bing.com", "edgeservices.bing.com", "EdgeServices.Bing.com.")) {
+      assertEquals(name, Decision.Rewrite("strict.bing.com"), decide(name))
+    }
+    for (name in listOf("strict.bing.com", "th.bing.com", "www2.google.com.example")) {
+      assertEquals(name, Decision.Forward, decide(name))
+    }
+  }
+
   @Test
   fun rewritesTheDuckDuckGoNamesKnownToServeTheSearch() {
     val excepted = FilterConfig(exceptions = setOf("duckduckgo.com"))
