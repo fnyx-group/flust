@@ -73,10 +73,4 @@ class EraseMarkerTest {
     val unreadable = EraseMarker(File(folder.root, "missing")) {}
     assertThrows(IOException::class.java) { unreadable.exists() }
   }
-
-  @Test
-  fun isNotAVideo() {
-    marker.write()
-    assertEquals(emptyList<String>(), VideoFiles(File(folder.root, "videos")).list())
-  }
 }

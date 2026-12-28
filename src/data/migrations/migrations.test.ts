@@ -375,8 +375,8 @@ describe('migrations', () => {
 
       const after = unwrap(await openStorage(fake.deps));
       expect(await after.journal.get(note.id)).toEqual(ok(note));
-      expect(await after.videos.list()).toEqual(ok([]));
       await after.close();
+      expect(fake.disk.query(DATABASE_NAME, 'SELECT id FROM video')).toEqual([]);
     });
 
     it.each([

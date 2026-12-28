@@ -38,7 +38,7 @@ The content filter of V0.2 needs platform APIs that Expo does not expose ([0038]
 
 `modules/flust-backup`, in Swift and Kotlin, writes and reads the encrypted backup, with Argon2id and AES-256-GCM ([0054](../decisions/0054-encrypted-backup.md), [0062](../decisions/0062-ios-argon2id.md)). It also shows the system's dialogs: "save as" for the backup and the readable export ([0055](../decisions/0055-readable-export.md)), and "open" for the restore of a backup.
 
-`modules/flust-video`, in Swift and Kotlin, keeps the marker that lets the next launch finish an erase cut short. On Android, it also holds the encrypted video format, which no screen uses: the video journal is kept as an idea ([0053](../decisions/0053-video-journal-encryption.md)).
+`modules/flust-video`, in Swift and Kotlin, keeps the marker that lets the next launch finish an erase cut short, and nothing else. Its name comes from the video journal, an idea whose code was removed ([0053](../decisions/0053-video-journal-encryption.md)).
 
 They live in `modules/` as local Expo modules. Any native code requires a development build, Expo Go cannot load it.
 

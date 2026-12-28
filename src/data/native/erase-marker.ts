@@ -2,7 +2,7 @@ import { requireNativeModule } from 'expo';
 
 import type { EraseMarker } from '@/data/erase-marker';
 
-// modules/flust-video, on Android and iOS.
+// modules/flust-video, on Android and iOS. It holds nothing else.
 type FlustVideo = {
   writeEraseMarker(): Promise<void>;
   eraseMarkerExists(): Promise<boolean>;

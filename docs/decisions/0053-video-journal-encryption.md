@@ -2,7 +2,7 @@
 
 ## Context
 
-In December 2026, after the format and the storage were built, the video journal was taken off the roadmap and kept as an idea ([Features](../product/features.md#video-journal)). The recorder and the player are not built. The format, the video table, the cleanup at launch and the erase marker stay in the app. This record still holds if the journal comes back.
+In December 2026, after the format and the storage were built, the video journal was taken off the roadmap and kept as an idea ([Features](../product/features.md#video-journal)). The recorder and the player are not built. Since 28 December 2026, the code of the format and of the storage is no longer in the app either: only the erase marker and an empty table stay ([update](#update-2026-12-28-the-video-code-is-removed)). This record still holds if the journal comes back.
 
 The video journal stores videos encrypted on the device. A video is too large to encrypt in one piece, must be playable from any point, and must be kept, encrypted, when a call or full storage stops the recording ([Scenarios](../product/scenarios.md#video-journal-idea)).
 
@@ -82,3 +82,25 @@ On iOS, an erase also clears Apple's store, which holds the filter ([0057](0057-
 - When everything else is gone, the marker is removed even if the store was not cleared, or did not answer within 3 seconds. Left in place, it would erase the new journey at a later launch. flust then says that the filter may still be on, and opens as new.
 - Clearing the store is not one of the steps that keep the database closed while they are late. A late clear ends before any other call to Apple's store, so it can only act on the filter that the erase was to clear.
 - Every other failure, alone or with this one, keeps the rules above. The paths and their ends are in [0057](0057-ios-content-filter.md#every-end-of-an-erase).
+
+## Update, 2026-12-28: the video code is removed
+
+The app shipped code that encrypts videos, and nothing called it. It was still there to review, to test, to list among the algorithms of the app, and to run at each launch and at each erase over a folder that was always empty.
+
+What is removed, on Android and in TypeScript:
+
+- The format, its cipher, the recovery of a recording cut short and the folder of the videos (`ChunkReader`, `ChunkSource`, `ChunkWriter`, `VideoCipher`, `VideoFormat`, `VideoRecovery`, `VideoFiles`), with their tests and the vectors of `test/fixtures/video-format.tsv`.
+- The rows of the videos and their keys (`src/domain/video.ts`, `src/data/video-repository.ts`), the cleanup at launch (`src/data/video-cleanup.ts`), and the steps of an erase that stopped a recorder and a player and deleted the video files.
+
+What stays:
+
+- The erase marker, on Android and iOS, with the same file, the same functions and the same place in an erase. `modules/flust-video` holds nothing else and keeps its name: a new one would change the iOS pod, its tests and the build for no gain to the person.
+- The table `video`, which migration 7 creates. Phones with a build of flust have already run it, so it does not change, and dropping the table would take a new one. It is empty on every phone, and stays out of the backup.
+
+No phone holds a video or the key of one. No version had a recorder, no function of the module wrote a video file, and no screen or service created a row. What can be left on an Android phone is the folder `no_backup/videos`, which each launch created to list it: it is empty, takes no room that counts, and goes when the app is uninstalled or its data cleared. An erase does not remove it, and never did.
+
+If the video journal comes back, the code is in the history, last in the parent of the commit that removes it. It came with the pull requests 62, for the format, and 63, for the storage. The journal would need again:
+
+- the format and its vectors, the folder, the rows, the cleanup at launch once per process, and the steps of the erase, in the order of this record, with their tests;
+- a line in the declaration of the cryptology ([Release](../development/release.md#encryption-export));
+- what was never built: the recovery at launch, the recorder and the player.
