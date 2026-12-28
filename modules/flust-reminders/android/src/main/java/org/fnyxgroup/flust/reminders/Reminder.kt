@@ -22,22 +22,18 @@ fun upcoming(reminders: List<Reminder>, now: Long, offsetAt: OffsetAt): List<Pai
 fun instantOf(reminder: Reminder, offsetAt: OffsetAt): Long =
   if (reminder.floating) reminder.wall.toInstant(offsetAt) else reminder.at
 
-// The stored list after one reminder was delivered: it and anything already past are removed.
-fun afterDelivery(reminders: List<Reminder>, deliveredId: Int, now: Long, offsetAt: OffsetAt): List<Reminder> =
-  upcoming(reminders.filter { it.id != deliveredId }, now, offsetAt).map { (reminder, _) -> reminder }
-
 // The delivered reminder, taken off the stored list. It is returned even when the list cannot be
 // written, so its notification is still shown: it is past, and the next plan or restore drops it.
+// Only that one goes: alarms are inexact and Doze batches them, so another one already past may still
+// be on its way, and needs its text.
 fun deliver(
   reminders: List<Reminder>,
   id: Int,
-  now: Long,
-  offsetAt: OffsetAt,
   write: (List<Reminder>) -> Unit,
 ): Reminder? {
   val reminder = reminders.find { it.id == id } ?: return null
   try {
-    write(afterDelivery(reminders, id, now, offsetAt))
+    write(reminders.filter { it.id != id })
   } catch (error: Exception) {
     // An exception would crash the app in the background, and the notification would be lost.
   }

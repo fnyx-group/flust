@@ -13,10 +13,10 @@ const paris = zoneOffsetAt('Europe/Paris');
 const NOW = Date.UTC(2026, 2, 2, 9);
 const LABELS = { channelName: 'Reminders', channelDescription: 'd', previewPlaceholder: 'p' };
 
-function fakeNotifier(granted = true) {
+function fakeNotifier(granted = true, neverAsked = false) {
   const planned: ScheduledNotification[][] = [];
   const notifier: Pick<Notifier, 'getPermission' | 'describe' | 'replace'> = {
-    getPermission: async () => ({ granted, canAskAgain: true }),
+    getPermission: async () => ({ granted, canAskAgain: true, neverAsked }),
     describe: jest.fn(async () => undefined),
     replace: async (notifications) => void planned.push([...notifications]),
   };
@@ -103,6 +103,64 @@ describe('syncReminders', () => {
     const { notifier, planned } = fakeNotifier(false);
     expect(await sync(storage, notifier)).toBe('not-allowed');
     expect(planned).toEqual([[]]);
+  });
+
+  // As after the restore of a backup made on another phone.
+  it('leaves the reminders as they are on a phone that was never asked, for the caller to ask', async () => {
+    const storage = await setUp();
+    unwrap(await storage.reminders.save(CHECK_IN_ON));
+    const { notifier, planned } = fakeNotifier(false, true);
+
+    expect(await sync(storage, notifier, () => true)).toBe('paused');
+    expect(await sync(storage, notifier)).toBe('unanswered');
+    expect(planned).toEqual([]);
+    expect(unwrap(await storage.reminders.load())).toEqual(CHECK_IN_ON);
+  });
+
+  // Android reads as refused from the moment the prompt opens.
+  it('leaves the reminders as they are while the prompt has no answer', async () => {
+    const storage = await setUp();
+    unwrap(await storage.reminders.save(CHECK_IN_ON));
+    unwrap(await storage.reminders.savePromptOpen(true));
+    const { notifier, planned } = fakeNotifier(false);
+
+    expect(await sync(storage, notifier)).toBe('unanswered');
+    expect(planned).toEqual([]);
+    expect(unwrap(await storage.reminders.load())).toEqual(CHECK_IN_ON);
+  });
+
+  it.each([
+    ['opens', false],
+    ['is answered', true],
+  ])('does the same when the prompt %s while the permission is read', async (_, before) => {
+    const storage = await setUp();
+    unwrap(await storage.reminders.save(CHECK_IN_ON));
+    unwrap(await storage.reminders.savePromptOpen(before));
+    const { notifier } = fakeNotifier(false);
+    const during = {
+      ...notifier,
+      getPermission: async () => {
+        unwrap(await storage.reminders.savePromptOpen(!before));
+        return notifier.getPermission();
+      },
+    };
+
+    expect(await sync(storage, during)).toBe('unanswered');
+    expect(unwrap(await storage.reminders.load())).toEqual(CHECK_IN_ON);
+  });
+
+  it('takes a refusal for one once the permission was given', async () => {
+    const storage = await setUp();
+    unwrap(await storage.reminders.save(CHECK_IN_ON));
+    unwrap(await storage.reminders.savePromptOpen(true));
+
+    expect(await sync(storage, fakeNotifier(true).notifier)).toBe('planned');
+    expect(await sync(storage, fakeNotifier(false).notifier)).toBe('not-allowed');
+  });
+
+  it('asks nothing while every reminder is off', async () => {
+    const storage = await setUp();
+    expect(await sync(storage, fakeNotifier(false, true).notifier)).toBe('off');
   });
 
   it('stores every reminder as off once notifications are no longer allowed', async () => {

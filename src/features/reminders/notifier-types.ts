@@ -6,6 +6,8 @@ export type NotificationPermission = {
   readonly granted: boolean;
   // False once the system will no longer show its prompt: only the settings can allow them.
   readonly canAskAgain: boolean;
+  // True while this phone has never shown that prompt for flust. A refusal ends it for good.
+  readonly neverAsked: boolean;
 };
 
 export type ScheduledNotification = {

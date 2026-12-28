@@ -41,7 +41,7 @@ class ReminderScheduler(private val context: Context) {
   // Null when the reminder is no longer planned, such as after a new plan replaced it.
   fun takeDelivered(id: Int): Reminder? = synchronized(ReminderStore.LOCK) {
     val contents = store.read()
-    deliver(contents.reminders, id, System.currentTimeMillis(), currentOffsets()) { rest ->
+    deliver(contents.reminders, id) { rest ->
       store.write(contents.copy(reminders = rest))
     }
   }

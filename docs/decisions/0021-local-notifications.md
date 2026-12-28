@@ -16,9 +16,9 @@ On iOS, `expo-notifications` only uses the system's `UNUserNotificationCenter` f
   - One channel, "Reminders", with default importance and `VISIBILITY_PRIVATE`. The text is hidden on a secure lock screen only when the device hides sensitive content there, which most do not by default, so it is neutral wording that can be seen.
   - The planned list is a JSON file in `noBackupFilesDir`, written by atomic rename, under one lock shared by the module and both receivers, which run on different threads. A receiver that cannot write it leaves the alarms as they are rather than crashing in the background.
   - On `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`, `TIMEZONE_CHANGED` and `TIME_SET`, every reminder is set again. Floating reminders are converted from their stored wall time with the current zone, read from the broadcast on a zone change (`WallTime.kt`, ported from `localToUtc`, [0013](0013-local-time-to-utc.md)). Fixed ones keep their instant.
-  - The permission state, the `POST_NOTIFICATIONS` request on Android 13 and later, and taps are exposed to JS. A tap carries only a route, checked against `NOTIFICATION_ROUTES` before use. A launch from recents, which brings back the original intent, is not a tap.
+  - The permission state, with whether the prompt was ever shown on this phone, the `POST_NOTIFICATIONS` request on Android 13 and later, and taps are exposed to JS. A tap carries only a route, checked against `NOTIFICATION_ROUTES` before use. A launch from recents, which brings back the original intent, is not a tap.
   - Both receivers are not exported.
-- Kotlin unit tests cover the wall-time conversion and the rescheduling rules. The conversion cases in `test/fixtures/local-to-utc.tsv` are checked by both the Kotlin and the JS tests. CI runs the Kotlin tests on the JVM, without the Android SDK (`modules/flust-reminders/jvm-test`).
+- Kotlin unit tests cover the wall-time conversion, the rescheduling rules and what is said of the permission. The conversion cases in `test/fixtures/local-to-utc.tsv` are checked by both the Kotlin and the JS tests. CI runs the Kotlin tests on the JVM, without the Android SDK (`modules/flust-reminders/jvm-test`).
 
 ## Consequences
 

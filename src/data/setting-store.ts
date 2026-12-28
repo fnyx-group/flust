@@ -21,6 +21,7 @@ export const SETTING_KEYS = {
   theme: 'theme',
   lowMoodDismissedDay: 'low-mood-dismissed-day',
   reminders: 'reminders',
+  reminderPrompt: 'reminder-prompt',
   lock: 'lock',
   lockAttempts: 'lock-attempts',
   filterRequest: 'filter-request',

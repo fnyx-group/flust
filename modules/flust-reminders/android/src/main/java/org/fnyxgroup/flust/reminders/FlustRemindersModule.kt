@@ -39,19 +39,21 @@ class FlustRemindersModule : Module() {
 
     AsyncFunction("getPermission") { promise: Promise ->
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        promise.resolve(permission(ReminderNotifier(context).canPost(), false))
+        promise.resolve(permissionAnswer(ReminderNotifier(context).canPost(), canAskAgain = false, neverAsked = false))
         return@AsyncFunction
       }
-      val permissions = appContext.permissions ?: return@AsyncFunction promise.resolve(permission(false, false))
+      val permissions = appContext.permissions
+        ?: return@AsyncFunction promise.resolve(permissionAnswer(granted = false, canAskAgain = false, neverAsked = false))
       permissions.getPermissions({ result -> promise.resolve(fromResult(result)) }, NOTIFICATIONS)
     }
 
     AsyncFunction("requestPermission") { promise: Promise ->
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        promise.resolve(permission(ReminderNotifier(context).canPost(), false))
+        promise.resolve(permissionAnswer(ReminderNotifier(context).canPost(), canAskAgain = false, neverAsked = false))
         return@AsyncFunction
       }
-      val permissions = appContext.permissions ?: return@AsyncFunction promise.resolve(permission(false, false))
+      val permissions = appContext.permissions
+        ?: return@AsyncFunction promise.resolve(permissionAnswer(granted = false, canAskAgain = false, neverAsked = false))
       permissions.askForPermissions({ result -> promise.resolve(fromResult(result)) }, NOTIFICATIONS)
     }
 
@@ -92,11 +94,10 @@ class FlustRemindersModule : Module() {
   private fun fromResult(result: Map<String, PermissionsResponse>): Map<String, Boolean> {
     val response = result[NOTIFICATIONS]
     val granted = response?.status == PermissionsStatus.GRANTED && ReminderNotifier(context).canPost()
-    return permission(granted, response?.canAskAgain ?: false)
+    // Expo notes that it asked before it shows the prompt, so this is true at most once.
+    val neverAsked = response?.status == PermissionsStatus.UNDETERMINED
+    return permissionAnswer(granted, response?.canAskAgain ?: false, neverAsked)
   }
-
-  private fun permission(granted: Boolean, canAskAgain: Boolean) =
-    mapOf("granted" to granted, "canAskAgain" to (!granted && canAskAgain))
 
   companion object {
     private const val TAP_EVENT = "onTap"

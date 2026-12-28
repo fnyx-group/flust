@@ -356,6 +356,7 @@ With the development build, on the emulator or a phone, with the backup of the p
 4. Change the language after the backup, then restore with a wrong passphrase: refused, nothing changed. With the right one, a sheet asks "Remplacer tes données ?"; "Remplacer" shows "Restauration en cours", then home with the backup's streak and language.
 5. `adb shell run-as org.fnyxgroup.flust.dev ls files/SQLite` lists `flust.db` only.
 6. Tout effacer: the welcome screen appears with "Restaurer une sauvegarde". Restore from there: no sheet, and home opens.
+   With a backup made with a reminder on, on Android 13 or later: uninstall flust, install it again and restore. Android asks for the notifications once home is open, after the unlock when the lock is on. Allowed, the reminder is on in the settings and its alarm is listed. Do it again and refuse: every reminder is off, and a relaunch does not ask again. Do the same on an iPhone.
 7. `adb shell dumpsys activity permissions` shows no persisted access for the chosen file.
 8. At the largest text size, with the keyboard open, restore with a wrong passphrase: the line that says why is in view, and stays there if the keyboard closes and comes back, until the field is touched.
 9. Delete the test files from Documents.

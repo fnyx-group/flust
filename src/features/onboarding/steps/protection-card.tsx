@@ -7,9 +7,11 @@ import { DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
 import { lockToggleHint, lockToggleLabel } from '@/features/lock/labels';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
+import { askForNotifications } from '@/features/reminders/ask-for-notifications';
 import { formatReminderTime } from '@/features/reminders/labels';
 import { notifier } from '@/features/reminders/notifier';
 import { deviceCalendar } from '@/features/shared/device-time';
+import { useStorage } from '@/features/storage/storage-context';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
@@ -21,11 +23,12 @@ type ProtectionCardProps = {
   onChange: (protection: Protection) => void;
 };
 
-type Notice = 'lock-not-confirmed' | 'denied' | null;
+type Notice = 'lock-not-confirmed' | 'denied' | 'save-failed' | null;
 
 const NOTICES = {
   'lock-not-confirmed': 'onboarding.start.protection.lockNotConfirmed',
   denied: 'reminders.denied',
+  'save-failed': 'reminders.saveFailed',
 } as const;
 
 // Both start off. Each asks the device when turned on, so what is chosen here is known to work:
@@ -34,6 +37,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const lock = useLock();
+  const storage = useStorage();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [{ hour12 }] = useState(deviceCalendar);
@@ -73,9 +77,8 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
     if (!on) return onChange({ ...protection, checkInReminder: false });
     const current = await notifier.getPermission();
     const permission =
-      current.granted || !current.canAskAgain
-        ? current
-        : await lock.withSystemScreen(() => notifier.requestPermission());
+      current.granted || !current.canAskAgain ? current : await askForNotifications(storage, lock);
+    if (permission === null) return show('save-failed');
     if (permission.granted) onChange({ ...protection, checkInReminder: true });
     else show('denied');
   }

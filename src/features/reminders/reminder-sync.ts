@@ -32,12 +32,23 @@ export type ReminderSyncDeps = {
 };
 
 export type ReminderSyncOutcome =
-  'planned' | 'off' | 'not-allowed' | 'storage-failed' | 'notifier-failed' | 'paused';
+  | 'planned'
+  | 'off'
+  | 'unanswered'
+  | 'not-allowed'
+  | 'storage-failed'
+  | 'notifier-failed'
+  | 'paused';
 
 // Plans every reminder again from now. When storage cannot be read, the reminders already
 // planned stay as they are rather than being lost. Once notifications are no longer allowed,
-// every reminder is stored as off, so allowing them again never turns one back on unasked. A
-// notifier that fails, which can leave part of a plan, is reported: every sync plans everything
+// every reminder is stored as off, so allowing them again never turns one back on unasked.
+//
+// 'unanswered' changes nothing, and the caller asks. Either this phone was never asked though a
+// reminder is on, as once a backup made on another one was restored, or flust asked and has no answer
+// yet: Android counts the question as asked, and so as refused, as soon as the prompt opens.
+//
+// A notifier that fails, which can leave part of a plan, is reported: every sync plans everything
 // again, so the next one repairs it.
 export async function syncReminders(deps: ReminderSyncDeps): Promise<ReminderSyncOutcome> {
   try {
@@ -56,13 +67,21 @@ async function plan(deps: ReminderSyncDeps): Promise<ReminderSyncOutcome> {
     await notifier.replace([]);
     return 'off';
   }
+  // Read on both sides of the permission, since the prompt can open or be answered in between.
+  const openBefore = await storage.reminders.loadPromptOpen();
   const permission = await notifier.getPermission();
+  if (!openBefore.ok) return 'storage-failed';
   if (!permission.granted) {
+    const openAfter = await storage.reminders.loadPromptOpen();
+    if (!openAfter.ok) return 'storage-failed';
     if (paused()) return 'paused';
+    if (permission.neverAsked || openBefore.value || openAfter.value) return 'unanswered';
     await notifier.replace([]);
     const saved = await storage.reminders.save(allRemindersOff(settings.value));
     return saved.ok ? 'not-allowed' : 'storage-failed';
   }
+  // Allowed in the settings, or just before flust was killed: a later refusal is one.
+  if (openBefore.value) await storage.reminders.savePromptOpen(false);
   const today = localDayNumber(now, offsetAt);
   const [journey, unlockedRanks, announcedSeal, latestLapse, profile, checkIns] = await Promise.all(
     [

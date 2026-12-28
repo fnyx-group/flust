@@ -1,5 +1,6 @@
 // Runs the module's plain Kotlin tests on the JVM, without the Android SDK: the wall time
-// conversion and the rescheduling rules use only java.util. CI runs it (.github/workflows/ci.yml).
+// conversion, the rescheduling rules and the answer about the permission use only java.util. CI
+// runs it (.github/workflows/ci.yml).
 plugins {
   kotlin("jvm") version "2.2.0"
 }
@@ -16,7 +17,7 @@ kotlin {
   sourceSets {
     main {
       kotlin.setSrcDirs(listOf("../android/src/main/java"))
-      kotlin.include("**/WallTime.kt", "**/Reminder.kt")
+      kotlin.include("**/WallTime.kt", "**/Reminder.kt", "**/PermissionAnswer.kt")
     }
     test {
       kotlin.setSrcDirs(listOf("../android/src/test/java"))
