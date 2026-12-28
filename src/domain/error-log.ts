@@ -5,6 +5,7 @@ export type ErrorKind =
   | 'unhandled-rejection'
   | 'storage-failure'
   | 'backup-discarded'
+  | 'lapse-left-out'
   | 'screen-privacy-failed'
   | 'notifier-failed';
 
@@ -48,6 +49,7 @@ const KINDS: readonly ErrorKind[] = [
   'unhandled-rejection',
   'storage-failure',
   'backup-discarded',
+  'lapse-left-out',
   'screen-privacy-failed',
   'notifier-failed',
 ];

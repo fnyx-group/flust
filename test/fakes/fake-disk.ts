@@ -197,6 +197,18 @@ function damaged(bytes: Uint8Array, damage: Damage): Uint8Array {
   return copy;
 }
 
+// Node gives SQLite's code beside the message, expo-sqlite in it.
+function asExpo<T>(run: () => T): T {
+  try {
+    return run();
+  } catch (error) {
+    // Not an Error of this realm, under Jest.
+    const { errcode, message } = error as { errcode?: number; message: string };
+    if (errcode === undefined) throw error;
+    throw new Error(`Error code ${errcode}: ${message}`);
+  }
+}
+
 type FakeConnectionOptions = {
   db: DatabaseSync;
   readable: boolean;
@@ -223,7 +235,7 @@ function fakeConnection({
   }
 
   function guard() {
-    if (!readable) throw new Error('file is not a database');
+    if (!readable) throw new Error('Error code 26: file is not a database');
     refresh();
   }
 
@@ -242,7 +254,7 @@ function fakeConnection({
       const cipher = cipherVersion(sql);
       if (cipher) return cipher;
       guard();
-      const rows = db.prepare(sql).all(...(params as SqlValue[])) as Row[];
+      const rows = asExpo(() => db.prepare(sql).all(...(params as SqlValue[])) as Row[]);
       return rows.map((row) => ({ ...row }));
     },
     async close() {

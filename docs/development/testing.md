@@ -143,7 +143,7 @@ The adapters in `src/data/native/` only forward to Expo modules and are excluded
 2. Relaunch: the data is still there.
 3. Key missing, Android: expo-secure-store keeps its entries in the app's shared preferences. Delete them with `adb shell run-as org.fnyxgroup.flust.dev rm -r shared_prefs`, keeping `files/SQLite`, then relaunch. The reset screen appears, and erasing starts fresh.
 4. Stale key, iOS: delete the app and install it again. It starts fresh without an error.
-5. Damaged file: overwrite `files/SQLite/flust.db` with random bytes through `run-as`. The reset screen appears.
+5. Damaged file: overwrite `files/SQLite/flust.db` with random bytes through `run-as`. The reset screen appears. Do it again on a database with data, with one page alone replaced (`dd if=/dev/urandom of=files/SQLite/flust.db bs=4096 seek=3 count=1 conv=notrunc`): the reset screen appears too. Page 4 is the root of a table. Most other pages give the reset screen, but in a larger database some give the retry screen instead, then safe mode, since SQLCipher does not say why it stopped, and a page that holds nothing any more changes nothing ([0011](../decisions/0011-encrypted-sqlite-storage.md#update-2026-12-28-an-error-that-may-pass-is-never-taken-for-damage)).
 6. Migration: install a build at schema 1 and add data, then a build with a test migration 2. The data is kept. With a test migration that throws, the data is kept and the retry screen appears.
 7. Migration interrupted: kill the app during a test migration that waits. The next launch restores the backup.
 8. Backup, Android: `adb shell bmgr backupnow org.fnyxgroup.flust.dev` reports the app as not eligible, and the merged manifest has `allowBackup="false"` and `@xml/data_extraction_rules`.

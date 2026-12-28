@@ -36,6 +36,8 @@ export type StorageDeps = {
   stopPlayer?: () => Promise<void>;
   // Told when a backup left by an interrupted migration could not be read and was deleted.
   onBackupDiscarded?: () => void;
+  // Told each time the journey is read without a lapse that its dates rule out.
+  onLapseLeftOut?: () => void;
   // Told what SQLCipher runs on, each time a database is opened.
   onCipherLibrary?: (library: string | null) => void;
 };

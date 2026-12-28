@@ -18,12 +18,12 @@
   | Database but no key                     | `key-missing`: a reset is offered.                                                                 |
   | Key but no database                     | The stale key is replaced and the app starts fresh.                                                |
   | Backup but no database                  | Restored if it passes the checks, otherwise `storage-unavailable`, or `key-missing` without a key. |
-  | Wrong key or damaged file               | `database-unreadable`: a reset is offered.                                                         |
+  | Wrong key or damaged file               | `database-unreadable`: a reset is offered, only once SQLite says so (update of 2026-12-28).        |
   | Keystore not readable yet               | `key-unavailable`: retry only. A reset here could erase good data.                                 |
   | Database from a newer app version       | `schema-too-new`: retry only, the data is kept for the update.                                     |
   | Migration failed                        | `migration-failed`: the backup is restored, retry only.                                            |
   | File system or keystore error otherwise | `storage-unavailable`: retry only.                                                                 |
-  | Journey stored but invalid              | `journey-corrupted`: a reset is offered, after storage is closed.                                  |
+  | Start of the journey invalid            | `journey-corrupted`: a reset is offered, after storage is closed.                                  |
 
 Each step is ordered so that a process killed at any point leads to one of these cases on next launch.
 
@@ -129,3 +129,28 @@ The reset screen now has "Try again" first, as the main button, and "Erase and s
 - Its confirmation keeps "Cancel" first and the erase under it, as the confirmation sheets do. Under them, the place of "Erase and start over" stays empty: it holds that same button, invisible, disabled and hidden from screen readers, so it is as high at any text size (`src/ui/button-place.tsx`, which the retry screen uses too).
 - A tap that goes on at the place of "Erase and start over" then reaches nothing, whatever its rhythm. A tap at any other place of the first step never leads to the confirmation. Both steps still do nothing within a second of showing, or of an earlier tap.
 - `test/reset-places.test.tsx` lays the buttons out from their styles and the width of the bundled fonts, and taps at each height, at several speeds, at the default text size and at 2.0.
+
+## Update, 2026-12-28: an error that may pass is never taken for damage
+
+Any error of SQLite while the database opened, such as a full disk, a lock or a lack of memory, was reported as `database-unreadable`, and flust offered to erase intact data.
+
+- `database-unreadable` now needs proof: SQLite's code 11, a damaged file, or 26, a file that the key does not open, or a `quick_check` that finds something wrong. Every other error, known or not, is `storage-unavailable`: "Try again", then safe mode once that has failed too.
+- A `quick_check` also gives a row for a page that the phone could not read: "unable to get the page. error code=10", or "failed to get page 34" with no code at all for a page of a long text or of the free list. Neither is proof of damage.
+- That proof is asked for twice, on two connections. When the read of the first 16 bytes of the file fails, SQLCipher takes a random salt, derives another key and answers 26 over an intact file. Bytes that fail at every read still end on the reset screen.
+- expo-sqlite gives the code in the text of its error only, "Error code 11: ...". `src/data/sqlite-error.ts` reads it there, and an expo-sqlite that words it otherwise would lead to "Try again", never to an erase. An error of `execAsync`, which the migrations use, has no code at all, only SQLite's own words, such as "database or disk is full": those of the errors that may pass are known too.
+- The check is now `quick_check(1)`, which stops at the first thing it finds, and the version is read only from a sound file. SQLCipher refuses every read after a page that it cannot decrypt, with a code that says nothing: going on would hide the damage behind it.
+- Some damaged pages still give no proof. Checked with SQLCipher's source on a file of 63 pages, one of them overwritten: 46 were called damaged, 12 gave "unable to get the page. error code=1", which leads to "Try again" and then safe mode when it is the database, and 5 held nothing any more and changed nothing.
+- The copy made before a migration, or by a restore, was deleted when its check failed for any reason. It now goes only when it is proven damaged or has a version this build does not know, and only once the database itself opens. When the phone could not read it this time, nothing is deleted and nothing opens: "Try again".
+- For the copy alone, `cipher_integrity_check` completes the proof. A damaged page of a long text can give "failed to get page 34" at every launch, as a page the phone could not read does, and the copy would then keep an intact database closed for good. Reading further does not tell them apart: after a read that fails, SQLCipher tries to decrypt what it did not get, then answers every read as if the file were damaged. This check reads each page from the file again. It says "HMAC verification failed" for a page that was read and does not match its seal, and "error reading" for one that was not read. A copy goes when the first is all it says, on two connections. The database itself is not asked, since the answer would lead to an erase while most of it may still be read.
+- Checked with the source of SQLCipher 4.17.0 that expo-sqlite ships, with stand-in ciphers, on a copy of 58 pages made by flust. With any one page overwritten, or cut at 233 lengths, storage opened every time. With a read that fails or memory that runs out while the copy is checked, the copy was kept and restored at the next launch, or restored at once, but for the case below.
+- What remains: a copy with a page that the disk never gives again keeps the database closed, and safe mode is the way out. When the read of the first 16 bytes of the copy fails on both connections, while the database itself opens, a good copy still looks damaged and goes.
+- A backup that a restore could not write because the phone was full or busy is no longer called unreadable. The screen says that the restore did not work and to try again.
+
+## Update, 2026-12-28: one impossible lapse no longer takes the journey down
+
+One lapse dated before the start made the whole journey `journey-corrupted`, and flust offered to erase everything, the journal included. flust never writes such a row, so it can only come from a bug, a file edited by hand or damage that no check saw.
+
+- The journey goes without that lapse, and without one whose date is no date. The streak, the total, the calendar and the ranks count from the start and the lapses that remain. The statistics leave it out too, with its place and its context, and so do the undo and the line of support on home.
+- Its row is not touched. It stays in the backup and in the readable export, as stored, and a backup that holds one can be restored.
+- The error log keeps one `lapse-left-out` entry, its kind only ([0029](0029-local-error-log.md)).
+- An invalid start still leads to the reset screen, which offers only to try again or to erase: without it, there is nothing to count from. No path of the app is known to create one. Offering the readable export there first was considered and left for later, since storage is closed and the lock is not above that screen.

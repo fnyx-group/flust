@@ -1,8 +1,15 @@
 import { latestVersion } from '@/data/migrate';
 import { MIGRATIONS } from '@/data/migrations';
+import type { Migration } from '@/data/migrations/migration';
 import { openStorage } from '@/data/open-storage';
 import { commitRestore, prepareRestore } from '@/data/restore-database';
-import { BACKUP_NAME, BACKUP_TEMP_NAME, DATABASE_NAME } from '@/data/storage-deps';
+import {
+  BACKUP_NAME,
+  BACKUP_TEMP_NAME,
+  DATABASE_NAME,
+  type DatabaseDriver,
+} from '@/data/storage-deps';
+import { err } from '@/domain/result';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
@@ -212,6 +219,64 @@ describe('restore', () => {
     });
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
     expect(unwrap(await phone.storage.journey.load())?.start).toBe(Date.UTC(2026, 11, 1));
+  });
+
+  it('restores a backup with a lapse before the start, and keeps that lapse in its row', async () => {
+    const snapshot = await backedUp();
+    const lapses = [
+      { id: 4, at: START - 1 },
+      { id: 5, at: START + 1 },
+    ];
+    const phone = await setUp();
+
+    const restored = unwrap(await restoreOn(phone, encode(withRows(snapshot, 'lapse', lapses))));
+
+    expect(unwrap(await restored.journey.load())).toEqual(journeyOf(START, [START + 1]));
+    expect(unwrap(await restored.journal.list())).toHaveLength(1);
+    expect(phone.disk.query(DATABASE_NAME, 'SELECT id, at FROM lapse ORDER BY id')).toEqual(lapses);
+  });
+
+  it('does not blame the backup when the phone is full', async () => {
+    const snapshot = await backedUp();
+    const phone = await setUp();
+    const driver: DatabaseDriver = {
+      async open(name, key) {
+        const connection = await phone.deps.driver.open(name, key);
+        return {
+          ...connection,
+          run: async (sql, params) => {
+            if (sql.includes('INTO journal_note')) {
+              throw new Error('Error code 13: database or disk is full');
+            }
+            return connection.run(sql, params);
+          },
+        };
+      },
+    };
+
+    expect(await prepareRestore({ ...phone.deps, driver }, encode(snapshot), MIGRATIONS)).toEqual(
+      err('storage-failed'),
+    );
+    expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
+  });
+
+  // The migrations go through execAsync, whose errors have no code in expo-sqlite.
+  it.each([
+    ['blames the phone when it is full', 'database or disk is full', 'storage-failed'],
+    ['blames the backup when its rows do not fit', 'NOT NULL constraint failed: x.y', 'refused'],
+  ])('%s during the migrations of an older backup', async (_, words, error) => {
+    const snapshot = await backedUp();
+    const phone = await setUp();
+    const version = latestVersion(MIGRATIONS);
+    const later: Migration = {
+      version: version + 1,
+      up: () => Promise.reject(new Error(`Calling 'execAsync' has failed\nCaused by: ${words}`)),
+    };
+
+    expect(await prepareRestore(phone.deps, encode(snapshot), [...MIGRATIONS, later])).toEqual(
+      err(error),
+    );
+    expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
   });
 
   it('fails without the key of the phone', async () => {

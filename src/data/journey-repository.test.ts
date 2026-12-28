@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 
 import { openStorage, type Storage } from '@/data/open-storage';
+import { DATABASE_NAME } from '@/data/storage-deps';
 import { err, ok } from '@/domain/result';
 import { journeyFrom, journeyInput, journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -10,8 +11,11 @@ const START = Date.UTC(2026, 0, 1);
 
 async function setUp() {
   const fake = createFakeStorage();
-  const storage: Storage = unwrap(await openStorage(fake.deps));
-  return { ...fake, storage };
+  const leftOut = jest.fn();
+  const storage: Storage = unwrap(
+    await openStorage({ ...fake.deps, onLapseLeftOut: () => leftOut() }),
+  );
+  return { ...fake, storage, leftOut };
 }
 
 describe('journey repository', () => {
@@ -41,14 +45,32 @@ describe('journey repository', () => {
     expect(await fake.storage.journey.load()).toEqual(ok(journeyOf(START, [START + 10])));
   });
 
-  it('reports a lapse stored before the start as corrupted', async () => {
-    const { storage, rawDatabase } = await setUp();
-    await seedJourney({ rawDatabase }, journeyOf(START));
+  // One such row used to make the whole app offer an erase, journal included.
+  it.each([
+    ['before the start', START - 1],
+    ['before 1970', -5],
+    ['at no date', Number.MAX_SAFE_INTEGER],
+  ])('leaves out a lapse %s, keeps its row, and tells so', async (_, at) => {
+    const { storage, rawDatabase, disk, leftOut } = await setUp();
+    await seedJourney({ rawDatabase }, journeyOf(START, [START + 10]));
     const raw = await rawDatabase();
-    await raw.run('INSERT INTO lapse (at) VALUES (?)', [START - 1]);
+    await raw.run('INSERT INTO lapse (at) VALUES (?)', [at]);
     await raw.close();
 
-    expect(await storage.journey.load()).toEqual(err('journey-corrupted'));
+    expect(await storage.journey.load()).toEqual(ok(journeyOf(START, [START + 10])));
+    expect(leftOut).toHaveBeenCalledTimes(1);
+    expect(disk.query(DATABASE_NAME, 'SELECT at FROM lapse ORDER BY id')).toEqual([
+      { at: START + 10 },
+      { at },
+    ]);
+  });
+
+  it('tells nothing when every lapse counts', async () => {
+    const { storage, rawDatabase, leftOut } = await setUp();
+    await seedJourney({ rawDatabase }, journeyOf(START, [START]));
+
+    expect(await storage.journey.load()).toEqual(ok(journeyOf(START, [START])));
+    expect(leftOut).not.toHaveBeenCalled();
   });
 
   it('reports an invalid stored timestamp as corrupted', async () => {
@@ -60,14 +82,13 @@ describe('journey repository', () => {
     expect(await storage.journey.load()).toEqual(err('journey-corrupted'));
   });
 
-  it('reports a value of the wrong type as corrupted', async () => {
+  it('reports a start of the wrong type as corrupted', async () => {
     const { storage, rawDatabase } = await setUp();
     const raw = await rawDatabase();
     await raw.exec(`
-      DROP TABLE lapse;
-      CREATE TABLE lapse (id INTEGER PRIMARY KEY, at ANY NOT NULL) STRICT;
-      INSERT INTO journey (id, start_at) VALUES (1, ${START});
-      INSERT INTO lapse (at) VALUES ('yesterday');
+      DROP TABLE journey;
+      CREATE TABLE journey (id INTEGER PRIMARY KEY, start_at ANY NOT NULL) STRICT;
+      INSERT INTO journey (id, start_at) VALUES (1, 'yesterday');
     `);
     await raw.close();
 
