@@ -103,9 +103,7 @@ const filterAllowances: Record<string, readonly string[]> = {
   'SystemTrust.kt': ['javax.net'],
   'Resolvers.kt': ['java.net', 'InetAddress'],
   'FilterVpnService.kt': ['VpnService'],
-  'FilterBootReceiver.kt': ['VpnService'],
-  'FilterRestartJob.kt': ['VpnService'],
-  'FlustFilterModule.kt': ['VpnService'],
+  'VpnConsent.kt': ['VpnService'],
 };
 
 function allowedNative(file: string): readonly string[] | 'all' {
@@ -320,6 +318,115 @@ describe('the Android filter', () => {
       `${filterSource}ResolverTransport.kt`,
       `${filterSource}Resolvers.kt`,
     ]);
+  });
+
+  // VpnService.prepare() disconnects another VPN when flust still has the consent. Reading the status
+  // called it, and so did each launch, each run of the periodic job and each boot
+  // (docs/decisions/0047-filter-foreground-service.md). Only a tap may, or VpnPlace once no other VPN
+  // is up.
+  describe('asks Android for the VPN place', () => {
+    const code = (file: string) => nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8'));
+    const using = (pattern: RegExp) =>
+      sources.filter((file) => pattern.test(code(file))).map((file) => path.basename(file));
+    // The calls of the bridge, each with its code.
+    const calls = code(`${filterSource}FlustFilterModule.kt`)
+      .split(/\n {4}(?=(?:Async)?Function\()/)
+      .slice(1)
+      .map((part) => ({ name: /Function\("(\w+)"\)/.exec(part)?.[1], part }));
+    const callsUsing = (pattern: RegExp) =>
+      calls.filter(({ part }) => pattern.test(part)).map(({ name }) => name);
+
+    it('in VpnConsent.kt alone', () => {
+      expect(using(/\bVpnService\s*\.\s*prepare\b|\bprepare\((context|this|app\w*)\)/)).toEqual([
+        'VpnConsent.kt',
+      ]);
+    });
+
+    it('on a tap that turns the filter on, or through VpnPlace', () => {
+      expect(using(/\bVpnConsent\.request\b/)).toEqual(['FlustFilterModule.kt']);
+      expect(callsUsing(/\bVpnConsent\.request\b/)).toEqual(['takePlace', 'requestConsent']);
+      expect(using(/\btakeBack\b/).sort()).toEqual([
+        'FlustFilterModule.kt',
+        'RestartDecision.kt',
+        'VpnPlace.kt',
+      ]);
+      expect(callsUsing(/\btakeBack\b/)).toEqual(['start']);
+      expect(using(/\bRestartDecision\.of\b/).sort()).toEqual([
+        'FilterRestartJob.kt',
+        'FlustFilterModule.kt',
+      ]);
+      expect(callsUsing(/\bRestartDecision\.of\b/)).toEqual(['resume']);
+    });
+
+    it('never to read the status', () => {
+      const status = calls.find(({ name }) => name === 'getStatus')?.part ?? '';
+      expect(status).toContain('VpnConsent.holds(');
+      expect(status).not.toMatch(/\b(prepare|takeBack|request|place|RestartDecision|restart\w*)\b/);
+    });
+  });
+
+  // What the service tells Android's side of the app, which no test runs.
+  describe('is wired', () => {
+    const code = (file: string) =>
+      nativeCode(file, fs.readFileSync(path.join(root, filterSource, file), 'utf8'));
+    const service = code('FilterVpnService.kt');
+    const module = code('FlustFilterModule.kt');
+    const status = module.slice(module.indexOf('Function("getStatus")'));
+
+    it('gives the app each part of the status that it reads', () => {
+      const given = [...status.slice(0, status.indexOf('\n    }')).matchAll(/"(\w+)" to /g)];
+      const bridge = fs.readFileSync(
+        path.join(root, 'src/features/filter/filter-bridge.ts'),
+        'utf8',
+      );
+      const reads = bridge.slice(bridge.indexOf('status() {'), bridge.indexOf('takePlace: () =>'));
+      const read = [...reads.matchAll(/\(fields, '(\w+)'|\(fields\.(\w+)\)|fields\.(available)/g)];
+      const names = (found: RegExpMatchArray[]) =>
+        [
+          ...new Set(found.map(([, ...groups]) => groups.find((name) => name !== undefined))),
+        ].sort();
+      expect(names(read)).toContain('silence');
+      expect(names(given)).toEqual(names(read));
+    });
+
+    it('tells the app that no resolver answers', () => {
+      expect(status).toContain('"silence" to FilterStatus.silence()?.code');
+      const told = service.slice(service.indexOf('FilterStatus.silence = {'));
+      const block = told.slice(0, told.indexOf('\n      }'));
+      expect(block).toContain('chain.recheck()');
+      expect(block).toMatch(
+        /ResolverSilence\.of\(chain\.silent, offline = watched\?\.offline == true\)/,
+      );
+    });
+
+    it('tells the app that Android refuses what is not the VPN', () => {
+      expect(status).toContain('"lockdown" to FilterStatus.lockdown()');
+      expect(service).toMatch(
+        /FilterStatus\.lockdown = \{ if \([^{}]*\bQ\) isLockdownEnabled else null \}/,
+      );
+    });
+
+    it('asks for the restart job when the tunnel ends by itself, and cancels it when revoked', () => {
+      const ended = service.slice(
+        service.indexOf('engine.run('),
+        service.indexOf('"flust-filter")'),
+      );
+      expect(ended).toMatch(/tunnelEnds\.failed\([\s\S]*FilterRestartJob\.scheduleSoon\(/);
+      const revoked = service.slice(service.indexOf('fun onRevoke()'));
+      const body = revoked.slice(0, revoked.indexOf('\n  }'));
+      expect(body).toMatch(/tunnelEnds\.revoked\([\s\S]*FilterRestartJob\.cancelSoon\(/);
+    });
+  });
+
+  // DNS stayed down for up to an hour after a clock set back during an outage: the waits of the chain
+  // counted on the date.
+  it('counts no wait on the date of the phone', () => {
+    const dated = sources.filter((file) =>
+      /\bcurrentTimeMillis\b|\bjava\.time\b|\bjava\.util\.Date\b/.test(
+        nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8')),
+      ),
+    );
+    expect(dated).toEqual([]);
   });
 
   // Logcat ends up in bug reports and is read by any tool with adb access: only FilterLog.kt

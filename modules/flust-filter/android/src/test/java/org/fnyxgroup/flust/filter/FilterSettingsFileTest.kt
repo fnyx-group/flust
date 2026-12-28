@@ -340,7 +340,9 @@ class FilterSettingsFileTest {
     assertEquals(2, stops)
   }
 
-  private fun decide(settings: FilterSettingsFile) = RestartDecision.of(settings.read(), consent = true, running = false)
+  private val freePlace = VpnPlace(consents = { true }, activeNetwork = { null }, prepare = { true })
+
+  private fun decide(settings: FilterSettingsFile) = RestartDecision.of(settings.read(), running = false, freePlace)
 
   // The stored settings still said on: the job asked for as flust is left brought the filter back.
   @Test

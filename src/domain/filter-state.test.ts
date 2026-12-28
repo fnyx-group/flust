@@ -3,6 +3,7 @@ import {
   alwaysOnValue,
   filterView,
   filterWarning,
+  isFilterRunning,
   isFilterWanted,
   isTurnedOn,
   mayBeLate,
@@ -21,7 +22,9 @@ const RUNNING: FilterStatus = {
   stopReason: null,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: null,
+  lockdown: null,
   pausedIfUnused: null,
 };
 
@@ -64,6 +67,40 @@ describe('the filter state', () => {
 
     expect(view).toEqual({ state: 'inactive', reason });
     expect(filterWarning(view)).toBe('inactive');
+  });
+
+  // It read as protecting on a network that blocks the resolvers, where no site opened.
+  it('never says that it protects while no resolver answers', () => {
+    const silent = filterView({ ...RUNNING, silence: 'no-answer' });
+    expect(silent).toEqual({ state: 'no-answer' });
+    expect(filterWarning(silent)).toBe('no-answer');
+    const offline = filterView({ ...RUNNING, silence: 'offline' });
+    expect(offline).toEqual({ state: 'offline' });
+    expect(filterWarning(offline)).toBeNull();
+    for (const view of [silent, offline, { state: 'on' } as const]) {
+      expect(isFilterWanted(view)).toBe(true);
+      expect(isFilterRunning(view)).toBe(true);
+    }
+    expect(isFilterRunning(filterView(STOPPED))).toBe(false);
+    expect(filterView({ ...RUNNING, silence: 'no-answer', strictPrivateDns: true })).toEqual({
+      state: 'inactive',
+      reason: 'private-dns',
+    });
+    expect(filterView({ ...STOPPED, silence: 'no-answer' })).toEqual({
+      state: 'inactive',
+      reason: 'stopped',
+    });
+  });
+
+  // The internet was cut, and flust said that the filter protected the phone.
+  it('says so when Android refuses what does not go through the VPN', () => {
+    const cut = filterView({ ...RUNNING, alwaysOn: true, lockdown: true, silence: 'no-answer' });
+    expect(cut).toEqual({ state: 'lockdown' });
+    expect(filterWarning(cut)).toBe('lockdown');
+    expect(isFilterWanted(cut)).toBe(true);
+    expect(isFilterRunning(cut)).toBe(true);
+    expect(filterView({ ...RUNNING, alwaysOn: true, lockdown: false })).toEqual({ state: 'on' });
+    expect(filterView({ ...STOPPED, lockdown: null })).toMatchObject({ state: 'inactive' });
   });
 
   // It read as off, and the screen then dropped the request to turn it off.
@@ -148,7 +185,7 @@ describe('the filter of either platform', () => {
     expect(isTurnedOn(iphone({ state: 'unconfirmed', held: true }))).toBe(false);
   });
 
-  it('may only be late on the iPhone, while it is neither on, off nor being checked', () => {
+  it('may be late on the iPhone while it is neither on, off nor being checked, and on Android in silence', () => {
     for (const late of [
       { state: 'unknown' },
       { state: 'inactive', reason: 'screen-time' },
@@ -161,6 +198,8 @@ describe('the filter of either platform', () => {
       expect(mayBeLate(iphone({ state }))).toBe(false);
     }
     expect(mayBeLate(STOPPED)).toBe(false);
+    expect(mayBeLate(RUNNING)).toBe(false);
+    expect(mayBeLate({ ...RUNNING, silence: 'no-answer' })).toBe(true);
     expect(mayBeLate({ available: false })).toBe(false);
   });
 

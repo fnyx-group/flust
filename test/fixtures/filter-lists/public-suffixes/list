@@ -1,0 +1,6 @@
+// ===BEGIN ICANN DOMAINS===
+example
+gob.example
+*.city.example
+!own.city.example
+// ===END ICANN DOMAINS===

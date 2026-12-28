@@ -11,4 +11,12 @@ enum class StopReason(val code: String) {
   // Android refused to start the service after a reboot. Not a failure: flust resumes the filter
   // when it is opened, and the always-on setting avoids it.
   BOOT_DEFERRED("boot-deferred"),
+  ;
+
+  companion object {
+    // Whether the filter gives the VPNs that start with the phone some time after a reboot. Only when
+    // another one had the place, or the person disconnected flust's: a filter that ran until the phone
+    // went down starts at once.
+    fun waitsAfterReboot(last: String?): Boolean = last == REVOKED.code
+  }
 }

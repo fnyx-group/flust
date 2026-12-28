@@ -2,7 +2,12 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { filterView, mayBeLate, type AppFilterStatus } from '@/domain/filter-state';
+import {
+  filterView,
+  isFilterRunning,
+  mayBeLate,
+  type AppFilterStatus,
+} from '@/domain/filter-state';
 import { watchFilterStatus } from '@/features/filter/filter-changes';
 import { filterFailures } from '@/features/filter/filter-failures';
 import { useAppFilter } from '@/features/filter/use-app-filter';
@@ -21,7 +26,8 @@ export const isAway = (state: string | null | undefined) =>
 // On iOS that is what the last check found, and a new check says so once it ends.
 //
 // What the iPhone shows may only be late, such as an access that settles long after a launch, so it
-// is read again every five seconds while it shows. The checks of the filter wait for one another.
+// is read again every five seconds while it shows. The checks of the filter wait for one another. So is
+// an Android filter whose resolvers do not answer: each reading has them tried again.
 export function useFilterStatus({ poll = false }: { poll?: boolean } = {}) {
   const filter = useAppFilter();
   const { enabling } = filterFailures(useStorage().filter);
@@ -30,7 +36,7 @@ export function useFilterStatus({ poll = false }: { poll?: boolean } = {}) {
   // again if the filter stops protecting later.
   const read = useCallback(() => {
     const now = filter.status();
-    if (filterView(now).state === 'on') enabling.forget();
+    if (isFilterRunning(filterView(now))) enabling.forget();
     setStatus(now);
   }, [filter, enabling]);
   const refresh = useCallback(() => {
@@ -66,13 +72,13 @@ export function useFilterStatus({ poll = false }: { poll?: boolean } = {}) {
         away = isAway(state);
       });
       const timer = setInterval(() => {
-        if (!away) filter.check();
+        if (!away) refresh();
       }, LATE_MS);
       return () => {
         subscription.remove();
         clearInterval(timer);
       };
-    }, [late, filter]),
+    }, [late, refresh]),
   );
 
   return { status, refresh, checkAgain };

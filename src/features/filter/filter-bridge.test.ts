@@ -14,9 +14,12 @@ function native(overrides: Partial<NativeFilter> = {}): NativeFilter {
       youtubeStrict: true,
       strictPrivateDns: true,
       otherVpn: false,
+      silence: null,
       alwaysOn: true,
+      lockdown: false,
       pausedIfUnused: true,
     }),
+    takePlace: async () => true,
     requestConsent: async () => true,
     start: async () => true,
     stop: async () => undefined,
@@ -41,6 +44,27 @@ describe('the filter bridge', () => {
     await expect(bridge.openUnusedAppSettings()).resolves.toBe(false);
   });
 
+  it.each(['no-answer', 'offline'] as const)(
+    'reads the silence of the resolvers: %s',
+    (silence) => {
+      const fields = native().getStatus() as object;
+      const read = (value: unknown) =>
+        createFilterBridge(native({ getStatus: () => ({ ...fields, silence: value }) })).status();
+      expect(read(silence)).toMatchObject({ silence });
+      expect(read('unexpected')).toMatchObject({ silence: null });
+      expect(read(undefined)).toMatchObject({ silence: null });
+    },
+  );
+
+  it.each([true, false, null])(
+    'reads whether Android refuses what is not the VPN: %s',
+    (lockdown) => {
+      const fields = native().getStatus() as object;
+      const getStatus = () => ({ ...fields, lockdown });
+      expect(createFilterBridge(native({ getStatus })).status()).toMatchObject({ lockdown });
+    },
+  );
+
   it('reads the status, the setting and what it sees of the networks', () => {
     expect(createFilterBridge(native()).status()).toEqual({
       available: true,
@@ -51,7 +75,9 @@ describe('the filter bridge', () => {
       stopReason: null,
       strictPrivateDns: true,
       otherVpn: false,
+      silence: null,
       alwaysOn: true,
+      lockdown: false,
       pausedIfUnused: true,
     });
   });
@@ -85,7 +111,9 @@ describe('the filter bridge', () => {
       stopReason: null,
       strictPrivateDns: false,
       otherVpn: false,
+      silence: null,
       alwaysOn: null,
+      lockdown: null,
       pausedIfUnused: null,
     });
   });

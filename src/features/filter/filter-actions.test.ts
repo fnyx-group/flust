@@ -15,13 +15,16 @@ const ON: FilterStatus = {
   stopReason: null,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: null,
+  lockdown: null,
   pausedIfUnused: null,
 };
 
 function bridge(status: FilterStatus, overrides: Partial<FilterBridge> = {}) {
   return {
     status: () => status,
+    takePlace: jest.fn(async () => true),
     requestConsent: jest.fn(async () => true),
     start: jest.fn(async () => true),
     stop: jest.fn(async () => true),
@@ -38,8 +41,19 @@ describe('enableFilter', () => {
     const fake = bridge({ ...ON, enabled: false, running: false });
 
     await expect(enableFilter(fake, true, false)).resolves.toBe('started');
+    expect(fake.takePlace).toHaveBeenCalled();
     expect(fake.requestConsent).not.toHaveBeenCalled();
     expect(fake.start).toHaveBeenCalledWith({ youtubeStrict: true });
+  });
+
+  // Another app is the always-on VPN: the consent holds, and Android still has something to say.
+  it('shows the disclosure when Android has to ask although the consent holds', async () => {
+    const fake = bridge({ ...ON, running: false }, { takePlace: jest.fn(async () => false) });
+
+    await expect(enableFilter(fake, false, false)).resolves.toBe('needs-disclosure');
+    expect(fake.start).not.toHaveBeenCalled();
+    await expect(enableFilter(fake, false, true)).resolves.toBe('started');
+    expect(fake.requestConsent).toHaveBeenCalledTimes(1);
   });
 
   it('leaves the level to the module when it is not known', async () => {
@@ -85,6 +99,14 @@ describe('turnYoutubeStrictOn', () => {
 
     await expect(turnYoutubeStrictOn(fake)).resolves.toBe(true);
     expect(fake.start).toHaveBeenCalledWith({ youtubeStrict: true });
+  });
+
+  // It disconnected the VPN that had taken the place of the filter.
+  it('leaves another VPN alone', async () => {
+    const fake = bridge({ ...ON, running: false, otherVpn: true });
+
+    await expect(turnYoutubeStrictOn(fake)).resolves.toBe(true);
+    expect(fake.takePlace).not.toHaveBeenCalled();
   });
 
   it('does nothing while the filter is off', async () => {

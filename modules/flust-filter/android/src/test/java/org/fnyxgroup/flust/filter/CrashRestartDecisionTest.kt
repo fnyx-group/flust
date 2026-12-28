@@ -66,4 +66,12 @@ class CrashRestartDecisionTest {
     assertEquals(CrashRestartDecision.INACTIVE, decision)
     assertEquals(emptyList<String>(), calls)
   }
+
+  // It waited for the periodic job, up to 15 minutes.
+  @Test
+  fun bringsATunnelThatFailedBackInSecondsAndOnceAMinuteIfItFailsAgain() {
+    assertEquals(3_000L, CrashRestartDecision.afterTunnelFailure(lastScheduled = null, now = 500_000))
+    assertEquals(60_000L, CrashRestartDecision.afterTunnelFailure(lastScheduled = 500_000, now = 510_000))
+    assertEquals(3_000L, CrashRestartDecision.afterTunnelFailure(lastScheduled = 500_000, now = 600_000))
+  }
 }

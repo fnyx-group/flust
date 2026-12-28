@@ -53,10 +53,13 @@ jest.mock('expo', () => {
         youtubeStrict: mockPhone.unread ? mockPhone.running || null : mockPhone.youtubeStrict,
         strictPrivateDns: mockPhone.strictPrivateDns,
         otherVpn: false,
+        silence: null,
         alwaysOn: null,
+        lockdown: null,
         pausedIfUnused: null,
       };
     },
+    takePlace: async () => true,
     requestConsent: async () => {
       mockPhone.calls.push('consent');
       await mockPhone.consenting();

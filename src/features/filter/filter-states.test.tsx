@@ -1,6 +1,6 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { PropsWithChildren } from 'react';
-import { AccessibilityInfo, Dimensions, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, Linking, Text } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage } from '@/data/open-storage';
@@ -28,7 +28,9 @@ const ON: VpnFilterStatus = {
   youtubeStrict: true,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: true,
+  lockdown: false,
   pausedIfUnused: false,
 };
 const mockPhone = {
@@ -45,6 +47,7 @@ jest.mock('expo', () => {
   const actual = jest.requireActual<typeof import('expo')>('expo');
   const mockFilter: NativeFilter = {
     getStatus: () => mockPhone.status,
+    takePlace: async () => true,
     requestConsent: async () => true,
     start: () => mockPhone.start(),
     stop: async () => undefined,
@@ -164,6 +167,44 @@ describe('the state', () => {
     expect(button('Cancel the request')).toBeNull();
   });
 
+  it('says that no resolver answers, what to do, and never that it protects', async () => {
+    await open({ silence: 'no-answer' });
+    expect(screen.getByText('The filter gets no answer.')).toBeOnTheScreen();
+    expect(screen.getByText(/try another network\. flust keeps trying/)).toBeOnTheScreen();
+    expect(button('Open the settings')).toBeOnTheScreen();
+    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Filter' })).toBeChecked();
+
+    mockPhone.status = { ...ON, silence: 'offline' };
+    await pass(2_000);
+    expect(screen.getByText('No network.')).toBeOnTheScreen();
+    expect(button('Open the settings')).toBeNull();
+
+    mockPhone.status = ON;
+    await pass(2_000);
+    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+  });
+
+  it('says how to get the internet back when Android refuses what is not the VPN', async () => {
+    const settings = jest.spyOn(Linking, 'sendIntent').mockResolvedValue();
+    await open({ lockdown: true });
+    expect(screen.getByText('Android cuts off the internet on this phone.')).toBeOnTheScreen();
+    expect(screen.getByText(/turn that option off\./)).toBeOnTheScreen();
+    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Open the settings' }));
+    expect(settings).toHaveBeenCalledWith('android.settings.VPN_SETTINGS');
+  });
+
+  it('says to leave that option off until always-on is on, and what is not filtered', async () => {
+    const leave = 'Leave "Block connections without VPN" off, or nothing will load.';
+    await open({ alwaysOn: false });
+    expect(screen.getByText(leave)).toBeOnTheScreen();
+    expect(screen.getByText(/^A second profile on this phone,/)).toBeOnTheScreen();
+    await screen.unmount();
+    await open();
+    expect(screen.queryByText(leave)).toBeNull();
+  });
+
   // The full flower and the check say that it protects, without a word.
   it.each([1, 2])('looks on only while it is on, at a text scale of %s', async (fontScale) => {
     setWindow(390, 844, fontScale);
@@ -177,6 +218,9 @@ describe('the state', () => {
       { ...STOPPED, enabled: false },
       STOPPED,
       { strictPrivateDns: true },
+      { silence: 'no-answer' } as const,
+      { silence: 'offline' } as const,
+      { lockdown: true },
       { ...STOPPED, enabled: null, youtubeStrict: null },
     ]) {
       await screen.unmount();
@@ -307,6 +351,7 @@ describe('a request', () => {
   it.each<[string, Partial<VpnFilterStatus>, FilterRequest['kind']]>([
     ['the filter does not protect', { strictPrivateDns: true }, 'filter'],
     ['the filter stopped', { running: false }, 'youtube'],
+    ['no resolver answers', { silence: 'no-answer' }, 'filter'],
     ['Strict YouTube cannot be read', { youtubeStrict: null }, 'youtube'],
   ])('never says that something stays on while %s', async (_, status, kind) => {
     await open(status, waiting(kind, MS_PER_MINUTE));

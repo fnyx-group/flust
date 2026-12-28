@@ -102,7 +102,13 @@ describe('home header width', () => {
     ['fr', french],
     ['en', english],
   ] as const)('holds the brand and the filter chip on one row in %s', (_, t) => {
-    const chips = [t('home.filterOn'), t('home.filterInactive'), t('home.filterUnconfirmed')];
+    const chips = [
+      t('home.filterOn'),
+      t('home.filterInactive'),
+      t('home.filterNoAnswer'),
+      t('home.filterLockdown'),
+      t('home.filterUnconfirmed'),
+    ];
     // The shield of the chip, its gap and its padding.
     const chipExtra = sizes.iconSmall + 6 + 2 * 14;
 

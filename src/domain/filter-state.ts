@@ -13,6 +13,11 @@ export const FILTER_STOP_REASONS = [
 ] as const;
 export type FilterStopReason = (typeof FILTER_STOP_REASONS)[number];
 
+// Why a running filter gets no answer from its resolvers: none answers on the network, or the phone
+// has no network at all.
+export const FILTER_SILENCES = ['no-answer', 'offline'] as const;
+export type FilterSilence = (typeof FILTER_SILENCES)[number];
+
 // The Android filter.
 export type FilterStatus =
   | { readonly available: false }
@@ -28,8 +33,13 @@ export type FilterStatus =
       readonly stopReason: FilterStopReason | null;
       readonly strictPrivateDns: boolean;
       readonly otherVpn: boolean;
+      // Null while a resolver answers, or before flust can tell.
+      readonly silence: FilterSilence | null;
       // Whether Android's always-on VPN names flust, or null when only a running filter can tell.
       readonly alwaysOn: boolean | null;
+      // Whether Android refuses every connection outside the VPN, or null when only a running
+      // filter can tell. flust's VPN carries the names of sites alone, so nothing loads.
+      readonly lockdown: boolean | null;
       // Whether Android pauses flust when it is not opened for months, which stops the filter, or
       // null where Android has no such pause.
       readonly pausedIfUnused: boolean | null;
@@ -70,18 +80,24 @@ export type FilterView =
   | Extract<ScreenTimeView, { state: 'off' }>
   | { readonly state: 'on' }
   | { readonly state: 'inactive'; readonly reason: FilterInactiveReason }
+  | { readonly state: FilterSilence }
+  | { readonly state: 'lockdown' }
   | Extract<ScreenTimeView, { state: 'checking' | 'unknown' | 'unconfirmed' | 'unconfirmed-off' }>;
 
 // The Android filter is inactive whenever it is wanted and does not protect: stopped, or running
-// while strict Private DNS sends the lookups around it. The reasons follow what the person can do,
-// most specific first. When the settings cannot be read, only the tunnel is known: without one,
-// nothing protects, whether the filter is wanted or not.
+// while strict Private DNS sends the lookups around it. One that runs without an answer from its
+// resolvers still blocks, but then opens no site either: flust does not say that it protects. Nor
+// of one whose VPN Android makes the only way out, which cuts the internet. The reasons follow what
+// the person can do, most specific first. When the settings cannot be read, only the tunnel is
+// known: without one, nothing protects, whether the filter is wanted or not.
 export function filterView(status: AppFilterStatus): FilterView {
   if (!status.available) return { state: 'unavailable' };
   if ('screenTime' in status) return status.screenTime;
   if (status.enabled === false) return { state: 'off' };
   if (status.running) {
-    return status.strictPrivateDns ? { state: 'inactive', reason: 'private-dns' } : { state: 'on' };
+    if (status.lockdown === true) return { state: 'lockdown' };
+    if (status.strictPrivateDns) return { state: 'inactive', reason: 'private-dns' };
+    return { state: status.silence ?? 'on' };
   }
   if (status.enabled === null) return { state: 'inactive', reason: 'settings' };
   return { state: 'inactive', reason: stoppedReason(status) };
@@ -103,25 +119,33 @@ export function isTurnedOn(status: AppFilterStatus): boolean {
   return vpn === null ? filterView(status).state === 'on' : vpn.enabled === true;
 }
 
+// Whether the filter does its work, whatever keeps the sites from opening.
+export function isFilterRunning({ state }: FilterView): boolean {
+  return state === 'on' || state === 'no-answer' || state === 'offline' || state === 'lockdown';
+}
+
 // Whether the person asked for the filter and it is still so, whether it protects or not. Settings
 // that cannot be read do not tell.
 export function isFilterWanted(view: FilterView): boolean {
   if (view.state === 'inactive' && view.reason === 'settings') return false;
-  return view.state === 'on' || filterWarning(view) !== null;
+  return isFilterRunning(view) || filterWarning(view) !== null;
 }
 
-// What home says of a filter that is wanted, or may be: that it does not protect, or that flust
-// cannot tell.
-export type FilterWarning = 'inactive' | 'unconfirmed';
+// What home says of a filter that is wanted, or may be: that it does not protect, that no resolver
+// answers it, that Android cuts the internet with it, or that flust cannot tell. Nothing of a phone
+// without a network, which says so itself.
+const FILTER_WARNINGS = ['inactive', 'unconfirmed', 'no-answer', 'lockdown'] as const;
+export type FilterWarning = (typeof FILTER_WARNINGS)[number];
 
 export function filterWarning(view: FilterView): FilterWarning | null {
-  return view.state === 'inactive' || view.state === 'unconfirmed' ? view.state : null;
+  return FILTER_WARNINGS.find((warning) => warning === view.state) ?? null;
 }
 
-// Whether what an iPhone shows may only be late, and is worth reading again while it shows. Never
-// on Android, which answers at once.
+// Whether what shows may soon be out of date by itself, and is worth reading again while it shows: on
+// the iPhone, whose answers may only be late, and on Android while no resolver answers.
 export function mayBeLate(status: AppFilterStatus): boolean {
-  if (!status.available || !('screenTime' in status)) return false;
+  if (!status.available) return false;
+  if (!('screenTime' in status)) return status.running && status.silence !== null;
   const { state } = status.screenTime;
   return (
     state === 'unknown' ||

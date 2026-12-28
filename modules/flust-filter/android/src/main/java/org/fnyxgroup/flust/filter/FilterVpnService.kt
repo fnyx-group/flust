@@ -30,6 +30,7 @@ class FilterVpnService : VpnService() {
     val thread: Thread,
     val config: FilterConfig,
     val networks: ConnectivityManager.NetworkCallback?,
+    val chain: ResolverChain,
   )
 
   // What a start reads off the main thread, before any tunnel exists.
@@ -119,6 +120,11 @@ class FilterVpnService : VpnService() {
 
   override fun onRevoke() {
     starts.cancel()
+    FilterStatus.tunnelEnds.revoked(
+      running = tunnel != null,
+      cancelRestart = { FilterRestartJob.cancelSoon(this) },
+      record = { reason -> FilterStatus.recordStop(this, reason) },
+    )
     stopTunnel(StopReason.REVOKED)
     super.onRevoke()
   }
@@ -186,10 +192,13 @@ class FilterVpnService : VpnService() {
       val trust = SystemTrust.context()
       val clients = Resolvers.CHAIN.map { endpoint ->
         val transport = ResolverTransport(endpoint, { socket -> protect(socket) }, trust)
-        DotClient(transport::connect, System::currentTimeMillis, transport::close)
+        DotClient(transport::connect, SystemClock::elapsedRealtime, transport::close)
       }
-      val chain = ResolverChain(clients, BackgroundThreads(clients.size), System::currentTimeMillis)
-      val engine = FilterEngine(prepared.lists, config, chain, chain::stop)
+      // A probe can wait up to 22 seconds on a network that says nothing: those of the next network
+      // need threads of their own meanwhile.
+      val threads = BackgroundThreads(clients.size * NETWORKS_AT_ONCE)
+      val chain = ResolverChain(clients, threads, SystemClock::elapsedRealtime, tunnel?.chain?.silent == true)
+      val engine = FilterEngine(prepared.lists, config, chain, chain::stop, SystemClock::elapsedRealtime)
       started = engine
       val reader = Thread({
         engine.run(FileInputStream(established.fileDescriptor), FileOutputStream(established.fileDescriptor))
@@ -198,15 +207,25 @@ class FilterVpnService : VpnService() {
         main.post {
           if (tunnel?.engine === engine) {
             stopTunnel(StopReason.FAILED)
+            FilterStatus.tunnelEnds.failed(SystemClock.elapsedRealtime()) { delay ->
+              FilterRestartJob.scheduleSoon(this, "tunnel-failed", delay)
+            }
             stopSelf()
           }
         }
       }, "flust-filter")
       val previous = tunnel
-      networks = watchNetworks(chain)
-      tunnel = Tunnel(established, engine, reader, config, networks)
+      val tracker = trackNetworks(chain)
+      networks = tracker?.let(::watchNetworks)
+      val watched = tracker.takeIf { networks != null }
+      tunnel = Tunnel(established, engine, reader, config, networks, chain)
       FilterStatus.activeResolver = { chain.active()?.let(Resolvers.NAMES::get) }
+      FilterStatus.silence = {
+        chain.recheck()
+        ResolverSilence.of(chain.silent, offline = watched?.offline == true)
+      }
       FilterStatus.alwaysOn = { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isAlwaysOn else null }
+      FilterStatus.lockdown = { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isLockdownEnabled else null }
       reader.start()
       previous?.let(::close)
     } catch (error: Exception) {
@@ -283,7 +302,9 @@ class FilterVpnService : VpnService() {
     val running = tunnel ?: return
     tunnel = null
     FilterStatus.activeResolver = { null }
+    FilterStatus.silence = { null }
     FilterStatus.alwaysOn = { null }
+    FilterStatus.lockdown = { null }
     close(running)
     FilterStatus.tunnel = null
     if (reason != null) {
@@ -292,35 +313,30 @@ class FilterVpnService : VpnService() {
     }
   }
 
-  // A resolver that fails on one network may answer on the next, and the other way round. The
-  // chain is probed once at the start: the callback first reports the networks already there.
-  private fun watchNetworks(chain: ResolverChain): ConnectivityManager.NetworkCallback? {
-    val connectivity = getSystemService(ConnectivityManager::class.java)
-    if (connectivity == null) {
-      chain.start()
-      return null
-    }
+  // A resolver that fails on one network may answer on the next, and the other way round, and none
+  // answers on a Wi-Fi that waits for a sign-in. The chain is probed once at the start: the callback
+  // first reports the networks already there. Null when Android does not tell the networks: the chain
+  // is then probed at the start and after failures only.
+  private fun trackNetworks(chain: ResolverChain): NetworkTracker? {
+    val initial = currentNetworks()
+    chain.start(initial?.keys)
+    return initial?.let { NetworkTracker(it, chain::networksChanged, chain::networkWorks) }
+  }
+
+  private fun watchNetworks(tracker: NetworkTracker): ConnectivityManager.NetworkCallback? {
+    val connectivity = getSystemService(ConnectivityManager::class.java) ?: return null
     val request = NetworkRequest.Builder()
       .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
       .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
       .build()
-    val initial = currentNetworks(connectivity)
-    val present = initial.orEmpty().toMutableSet()
     val callback = object : ConnectivityManager.NetworkCallback() {
-      override fun onAvailable(network: Network) = changed { present += network.networkHandle }
+      override fun onAvailable(network: Network) = tracker.available(network.networkHandle)
 
-      override fun onLost(network: Network) = changed { present -= network.networkHandle }
+      override fun onLost(network: Network) = tracker.lost(network.networkHandle)
 
-      private fun changed(update: () -> Unit) {
-        val networks = synchronized(present) {
-          update()
-          present.toSet()
-        }
-        chain.networksChanged(networks)
-      }
+      override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) =
+        tracker.works(network.networkHandle, facts(capabilities).works)
     }
-    chain.start(initial)
-    // Without ACCESS_NETWORK_STATE the chain is probed at the start and after failures only.
     return try {
       connectivity.registerNetworkCallback(request, callback)
       callback
@@ -329,19 +345,26 @@ class FilterVpnService : VpnService() {
     }
   }
 
-  // The networks the request above matches, read synchronously as in NetworkState.
-  private fun currentNetworks(connectivity: ConnectivityManager): Set<Long>? =
+  // Android 8 and earlier say neither whether a network is on hold nor whether apps may use it.
+  private fun facts(capabilities: NetworkCapabilities): NetworkFacts {
+    val recent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+    return NetworkFacts(
+      internet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+      vpn = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN),
+      foreground = !recent || capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_FOREGROUND),
+      validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+      suspended = recent && !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED),
+    )
+  }
+
+  // The networks that the callback above reports, read synchronously as in NetworkState.
+  private fun currentNetworks(): Map<Long, Boolean>? =
     try {
+      val connectivity = getSystemService(ConnectivityManager::class.java)
       @Suppress("DEPRECATION")
-      connectivity.allNetworks
-        .filter { network ->
-          val capabilities = connectivity.getNetworkCapabilities(network)
-          capabilities != null &&
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-        }
-        .map { it.networkHandle }
-        .toSet()
+      connectivity?.allNetworks?.mapNotNull { network ->
+        connectivity.getNetworkCapabilities(network)?.let { network.networkHandle to facts(it) }
+      }?.let(NetworkTracker::initial)
     } catch (refused: SecurityException) {
       null
     }
@@ -374,6 +397,7 @@ class FilterVpnService : VpnService() {
     private const val TRIGGER_ALWAYS_ON = "always-on"
     private const val TRIGGER_UNKNOWN = "unknown"
     private const val READ_AGAIN_MILLIS = 60_000L
+    private const val NETWORKS_AT_ONCE = 3
 
     // A foreground start, so that Android 8 and later accept it from the background: the
     // consent to the VPN exempts it from the background start limits of Android 12 and later.

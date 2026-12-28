@@ -10,13 +10,16 @@ const ON = {
   stopReason: null,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: null,
+  lockdown: null,
   pausedIfUnused: null,
 } as const;
 
 function vpn(works: boolean) {
   const bridge = {
     status: jest.fn(() => ON),
+    takePlace: jest.fn(async () => true),
     requestConsent: jest.fn(async () => true),
     start: jest.fn(async () => works),
     stop: jest.fn(async () => works),

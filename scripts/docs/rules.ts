@@ -30,6 +30,7 @@ export const FORBIDDEN: ReadonlyMap<number, string> = new Map([
 // from the license texts, which copy them.
 export const UNSCANNED = [
   'lists/sources/',
+  'lists/public-suffixes/',
   'licenses/',
   'src/features/settings/third-party-licenses.android.json',
   'src/features/settings/third-party-licenses.ios.json',

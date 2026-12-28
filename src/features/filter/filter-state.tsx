@@ -24,6 +24,7 @@ type FilterStateProps = {
   onCheck: () => void;
   onFinishTurningOff: () => void;
   onNetworkSettings: () => void;
+  onVpnSettings: () => void;
 };
 
 // Whether the filter protects, why not and what to do. Nothing here is red: none of it destroys
@@ -35,6 +36,7 @@ export function FilterState({
   onCheck,
   onFinishTurningOff,
   onNetworkSettings,
+  onVpnSettings,
 }: FilterStateProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -68,6 +70,19 @@ export function FilterState({
           label={reasonActionLabel(t, view.reason)}
           disabled={busy}
           onPress={action === 'enable' ? onEnable : onNetworkSettings}
+        />
+      )}
+      {(view.state === 'no-answer' || view.state === 'offline' || view.state === 'lockdown') && (
+        <Text accessibilityLiveRegion="polite" style={styles.text}>
+          {t(`filter.${view.state}`)}
+        </Text>
+      )}
+      {(view.state === 'no-answer' || view.state === 'lockdown') && (
+        <Button
+          variant="secondary"
+          label={t('filter.inactive.private-dns.action')}
+          disabled={busy}
+          onPress={view.state === 'lockdown' ? onVpnSettings : onNetworkSettings}
         />
       )}
       {view.state === 'off' && view.held === true && (

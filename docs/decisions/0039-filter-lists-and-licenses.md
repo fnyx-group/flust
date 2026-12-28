@@ -21,3 +21,12 @@ The filter needs large lists of adult domains ([0038](0038-content-filter.md)). 
 - A domain copied by hand from an excluded list without naming it cannot be detected. Review of `lists/` changes covers it.
 - The license texts of every source, MIT, Unlicense and CC0, are shown on a Licenses screen in About from lot 2, on the platforms that ship the lists. A copy in `src/features/settings/list-licenses.ts` is tested against each `LICENSE`. Its URLs are text to read, which the source scan of [0030](0030-production-android-permissions.md) allows in that file.
 - Before the store release, the Licenses screen also covers the JavaScript and native dependencies shipped in the APK ([0043](0043-third-party-licenses.md)).
+
+## Update, 2026-12-28: ordinary sites that the sources list
+
+An audit found ordinary sites among the sources, 4skinSkywalker above all: every site of the Mexican government through `gob.mx`, newspapers, universities, software, and services that the links of other sites go through.
+
+- 88 exceptions take out names that are plainly not adult, each with its reason. A name that is not plain stays blocked until it is decided: this filter would rather block too much than open an adult site.
+- `lists/flust/exceptions-alone.txt` holds the names taken out alone. An exception opens every name under it, which is wrong for a name under which other people have their sites, or that has adult pages under it: `cfcd.duckdns.org` stays blocked, and `duckdns.org` does not.
+- The build fails on a public suffix that stays blocked, and on one in `exceptions.txt`. It reads them from the Public Suffix List, committed in `lists/public-suffixes` under MPL-2.0, the license of flust. That list is no source of names: nothing of it is compiled into the app, so it needs no place on the Licenses screen, and the rule of MIT, the Unlicense or CC0 for the sources does not change. `sex.hu`, `sex.pl` and `szex.hu` stay blocked. The wildcards of its private part are not read, since they stand for single rented machines.
+- A test fails when the lists block a common site. The sites are the official websites, in Wikidata, of the 8,818 names whose subjects at least 60 Wikimedia projects cover, people left out. Wikidata is under CC0. The rankings of visited sites that we looked at do not fit: Majestic is under CC BY, Chrome's is under CC BY-SA, Cloudflare's allows no commercial use, and Tranco mixes such sources. One of them, Tranco, was read to review the names, and nothing of it is committed.

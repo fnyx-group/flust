@@ -8,12 +8,15 @@ import { TagButton } from '@/ui/tag';
 const LABELS = {
   on: 'home.filterOn',
   inactive: 'home.filterInactive',
+  'no-answer': 'home.filterNoAnswer',
+  lockdown: 'home.filterLockdown',
   unconfirmed: 'home.filterUnconfirmed',
 } as const;
 
 // At the end of the home header. It says that the filter is on only when the filter screen says so
-// too, and shows a wanted filter that does not protect, or that flust cannot confirm. In every
-// other case, such as a filter that is off or still being checked, home says nothing of it.
+// too, and shows a wanted filter that does not protect, that no resolver answers, or that flust
+// cannot confirm. In every other case, such as a filter that is off or still being checked, home says
+// nothing of it.
 export function FilterChip() {
   const router = useRouter();
   const { t } = useTranslation();

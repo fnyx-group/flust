@@ -73,9 +73,12 @@ jest.mock('expo', () => {
       youtubeStrict: false,
       strictPrivateDns: false,
       otherVpn: false,
+      silence: null,
       alwaysOn: null,
+      lockdown: null,
       pausedIfUnused: null,
     }),
+    takePlace: async () => true,
     requestConsent: async () => true,
     start: async () => {
       mockFilter.on = true;

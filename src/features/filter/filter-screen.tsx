@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   alwaysOnValue,
   filterView,
+  isFilterRunning,
   isFilterWanted,
   showsAlwaysOnGear,
   showsUnusedAppsRow,
@@ -179,6 +180,7 @@ export function FilterScreen() {
             onCheck={tryAgain}
             onFinishTurningOff={finishTurningOff}
             onNetworkSettings={() => open(NETWORK_SETTINGS)}
+            onVpnSettings={() => open(VPN_SETTINGS)}
           />
         )}
         {pending !== null && (
@@ -233,7 +235,7 @@ export function FilterScreen() {
               {t(note)}
             </Text>
           ))}
-          {view.state === 'on' && pending === null && (
+          {isFilterRunning(view) && pending === null && (
             <Text style={styles.note}>{t('filter.delay')}</Text>
           )}
           {offer.tip !== null && <Text style={styles.note}>{t(offer.tip)}</Text>}
@@ -258,7 +260,10 @@ export function FilterScreen() {
           <NavRow label={t('filter.licenses')} onPress={() => router.push('/licenses')} />
         </RowGroup>
         {vpn !== null && showsAlwaysOnGear(vpn) && (
-          <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
+          <>
+            <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
+            <Text style={styles.note}>{t('filter.alwaysOnAlone')}</Text>
+          </>
         )}
         {vpn !== null && filterMeasureOn() && <FilterMeasure />}
       </ScrollView>

@@ -3,7 +3,9 @@
 // unexpected, reads as an unavailable filter rather than a crash.
 
 import {
+  FILTER_SILENCES,
   FILTER_STOP_REASONS,
+  type FilterSilence,
   type FilterStatus,
   type FilterStopReason,
 } from '@/domain/filter-state';
@@ -44,6 +46,7 @@ export type FilterMeasure = {
 
 export type NativeFilter = {
   getStatus(): unknown;
+  takePlace(): Promise<unknown>;
   requestConsent(): Promise<unknown>;
   start(settings: FilterSettings & { notification?: FilterNotificationWords }): Promise<unknown>;
   stop(): Promise<unknown>;
@@ -55,6 +58,9 @@ export type NativeFilter = {
 
 export type FilterBridge = {
   status(): FilterStatus;
+  // Only for a tap that turns the filter on: Android has one VPN place, and this takes it, from
+  // another VPN too. False when Android has to ask first, with requestConsent.
+  takePlace(): Promise<boolean>;
   requestConsent(): Promise<boolean>;
   start(settings: FilterSettings): Promise<boolean>;
   // False when the filter could not be turned off, for example when its settings cannot be read:
@@ -84,6 +90,10 @@ function optionalFlag(fields: Fields, key: string): boolean | null {
 
 function readStopReason(value: unknown): FilterStopReason | null {
   return FILTER_STOP_REASONS.find((reason) => reason === value) ?? null;
+}
+
+function readSilence(value: unknown): FilterSilence | null {
+  return FILTER_SILENCES.find((silence) => silence === value) ?? null;
 }
 
 function isNumber(value: unknown): value is number {
@@ -157,10 +167,20 @@ export function createFilterBridge(
         stopReason: readStopReason(fields.stopReason),
         strictPrivateDns: flag(fields, 'strictPrivateDns', false),
         otherVpn: flag(fields, 'otherVpn', false),
+        silence: readSilence(fields.silence),
         alwaysOn: optionalFlag(fields, 'alwaysOn'),
+        lockdown: optionalFlag(fields, 'lockdown'),
         pausedIfUnused: optionalFlag(fields, 'pausedIfUnused'),
       };
     },
+    takePlace: () =>
+      native === null
+        ? Promise.resolve(false)
+        : settle(
+            () => native.takePlace(),
+            (value) => value === true,
+            false,
+          ),
     requestConsent: () =>
       native === null
         ? Promise.resolve(false)

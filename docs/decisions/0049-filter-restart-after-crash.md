@@ -25,3 +25,11 @@ A field test on a Xiaomi Poco F4 (HyperOS, Android 14) showed three gaps in how 
 - Turning always-on off in Android's settings stops the VPN; the filter comes back with the jobs or when flust opens.
 - The pause row adds no permission: the check and the intent need none.
 - Manufacturers can kill or pause apps in their own ways. Guidance for them comes with the final test on the phone.
+
+## Update, 2026-12-28: always-on, without the switch beside it
+
+The page of always-on has a second switch, "Block connections without VPN". Android then refuses every connection that does not go through the VPN ([Android's VPN guide](https://developer.android.com/develop/connectivity/vpn)), and flust's tunnel carries lookups alone. On the Android 17 emulator, with both on, every connection was cut. Someone who follows flust to always-on and turns both on loses the internet, while flust said that the filter protects.
+
+- The filter screen says to leave that switch off, under the line about the gear.
+- The running service reads it with `VpnService.isLockdownEnabled()`, from Android 10, and the app shows it as a state of its own, before any other of a running filter, with the way to the VPN settings.
+- Carrying all the traffic through the tunnel, which would make the switch usable, stays rejected ([Content filter](../product/content-filter.md#rejected)).

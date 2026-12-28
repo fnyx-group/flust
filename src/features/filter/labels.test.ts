@@ -63,7 +63,9 @@ describe('the filter labels', () => {
       stopReason: null,
       strictPrivateDns: false,
       otherVpn: false,
+      silence: null,
       alwaysOn: null,
+      lockdown: null,
       pausedIfUnused: null,
     } as const;
     for (const failure of ['failed.filter', 'failed.youtube'] as const) {

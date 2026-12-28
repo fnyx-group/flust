@@ -31,19 +31,23 @@ kotlin {
         "**/FilterSettingsFile.kt",
         "**/KeystoreSeal.kt",
         "**/NetworkChecks.kt",
+        "**/NetworkTracker.kt",
         "**/PacketHandler.kt",
         "**/Packets.kt",
         "**/QueryProcessor.kt",
         "**/RestartDecision.kt",
         "**/RequestedStart.kt",
+        "**/ResolverSilence.kt",
         "**/Resolvers.kt",
         "**/ResolverTransport.kt",
         "**/SafeSearch.kt",
         "**/StartDecision.kt",
         "**/StopReason.kt",
         "**/TcpDnsResponder.kt",
+        "**/TunnelEnds.kt",
         "**/TunnelRoutes.kt",
         "**/TunnelStarts.kt",
+        "**/VpnPlace.kt",
       )
     }
     test {
