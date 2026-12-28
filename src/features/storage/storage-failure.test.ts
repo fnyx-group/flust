@@ -14,7 +14,6 @@ describe('failureScreen', () => {
     'schema-too-new',
     'migration-failed',
     'storage-unavailable',
-    'reset-failed',
     'storage-failed',
   ] as const)('never offers a reset for %s', (failure) => {
     expect(failureScreen(failure)).toEqual({ kind: 'retry', reason: failure });

@@ -492,7 +492,6 @@
         "cipher-unavailable": "Cette version de flust ne peut pas chiffrer tes données. Installe la dernière version.",
         "schema-too-new": "Tes données viennent d'une version plus récente. Mets flust à jour.",
         "migration-failed": "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
-        "reset-failed": "L'effacement n'est pas allé jusqu'au bout. Réessaie.",
         "storage-failed": "flust n'a pas pu lire tes données. Elles sont intactes. Réessaie.",
         "new-storage-unavailable": "flust n'arrive pas à préparer son nouveau stockage. Réessaie."
       },

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { eraseFilter, storageService } from '@/data/native';
+import { storageService } from '@/data/native';
 import type { Storage } from '@/data/open-storage';
 import {
   useFirstScreenShown,
@@ -32,7 +32,6 @@ import {
   type StorageFailure,
 } from '@/features/storage/storage-failure';
 import { pauseReminderSync } from '@/features/reminders/sync-requests';
-import { succeedsInTime } from '@/lib/erase-steps';
 
 type GateState =
   | { status: 'opening' }
@@ -63,6 +62,11 @@ export function StorageGate({ children }: { children: ReactNode }) {
   const firstScreenShown = useFirstScreenShown();
   const onEraseFailed = useLaunchEraseFailed();
   const [eraseFlow] = useState(() => createAppEraseFlow(showErase));
+  // The erase of data that cannot be read is the same as any other. Nothing else is within reach
+  // there, so one that fails goes to the gate above, whose screen offers safe mode too.
+  const [recoveryErase] = useState(() =>
+    createAppEraseFlow((step) => (step === 'erase-failed' ? onEraseFailed() : showErase(step))),
+  );
 
   const [restoreSwap] = useState(() =>
     createRestoreSwap({
@@ -152,23 +156,6 @@ export function StorageGate({ children }: { children: ReactNode }) {
     void closeThenShow(storage, failure, (shown) => setState({ status: 'failed', failure: shown }));
   }
 
-  async function reset() {
-    setRetriedFrom(null);
-    setState({ status: 'opening' });
-    const result = await storageService.reset(null);
-    if (!result.ok) {
-      setState({ status: 'failed', failure: result.error });
-      return;
-    }
-    setErased(true);
-    // Not the whole erase flow: the error log stays, since it may say why the data could not be
-    // read (docs/decisions/0029-local-error-log.md). Apple's store goes, as with any erase
-    // (docs/decisions/0057-ios-content-filter.md), and one that stays is said, without keeping
-    // flust from opening as new.
-    if (await succeedsInTime(eraseFilter)) setAttempt((count) => count + 1);
-    else setState({ status: 'filter-left' });
-  }
-
   if (state.status === 'opening') return null;
   if (state.status === 'ready') {
     const { storage } = state;
@@ -210,7 +197,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
       <ResetScreen
         reason={screen.reason}
         onRetry={() => retry(failure)}
-        onReset={() => void reset()}
+        onReset={() => void recoveryErase.eraseWithoutStorage()}
         erased={erased}
       />
     );

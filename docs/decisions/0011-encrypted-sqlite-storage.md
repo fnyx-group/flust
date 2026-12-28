@@ -76,7 +76,7 @@ The patch now replaces the key when a write fails with a Keystore or cipher erro
 What remains:
 
 - While an item is stored, a key broken for good is never replaced, and flust cannot tell it from a passing error.
-- The reset that the storage screen offers removes the item of the database only. If the error log's item is still stored, a broken key stays. Erasing everything removes both.
+- The reset that the storage screen offers removed the item of the database only, and a broken key stayed with the error log's item. Since 28 December 2026, it removes both, as erasing everything does ([0029](0029-local-error-log.md#update-2026-12-28-the-reset-erases-the-log-too)).
 - A preferences file damaged for good, with a key that is broken too, needs an erase that removes the file itself ([next update](#update-2026-12-25-a-file-of-keys-that-cannot-be-read)).
 - An error that is neither a Keystore nor a cipher error for Java, such as a `ProviderException` when the Keystore cannot make a key, replaces nothing.
 
@@ -111,7 +111,7 @@ A key that is there and never reads again left the person on "Try again" at each
 
 - A retry is a press of "Try again", on the retry screen or in safe mode, whose new attempt fails. Time, a return from the background and the attempt of a launch do not count, so a phone that was only locked never leads there.
 - It is not kept across launches: after each one, the first failure offers "Try again" alone, and one more press that fails offers safe mode. Nothing is stored for this.
-- It holds for `key-unavailable` and `storage-unavailable`, which may never pass. The other reasons keep "Try again" alone: `cipher-unavailable`, `schema-too-new` and `migration-failed` wait for an update of flust, `storage-failed` comes after a database that opened and passed its check, and `reset-failed` never comes from a retry.
+- It holds for `key-unavailable` and `storage-unavailable`, which may never pass. The other reasons keep "Try again" alone: `cipher-unavailable`, `schema-too-new` and `migration-failed` wait for an update of flust, and `storage-failed` comes after a database that opened and passed its check.
 - `storage-unavailable` can come with intact data: the copy before a migration failed, as on a full phone, a migrated database is ready but its backup cannot be removed, or `secure_delete` could not be set. It also covers a backup that is the only copy left and never opens. Freeing space or restarting the phone may be enough, so the screen says to do both, and safe mode says that the data may still be here and to restart the phone before choosing to erase.
 - With safe mode offered for `key-unavailable`, the screen no longer asks to unlock the phone, since the person has just used it. It says that secure storage is not available, and to restart the phone. No screen says that the data is lost, which flust does not know. Screen readers read the new message, as the screen otherwise looks the same.
 - "Try again" does not move between the first of these failures and the next: "Open safe mode" already holds its place under it, invisible, disabled and hidden from screen readers. It moves up only when a failure that never offers safe mode, such as `migration-failed`, gives way to one of these. That invisible place is then where "Try again" was, and does nothing. Repeated taps meant for "Try again" never open safe mode.
