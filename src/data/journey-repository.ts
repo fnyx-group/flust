@@ -28,15 +28,24 @@ export function createJourneyRepository(
       const read = await attempt(async () => ok(await db.transaction(readJourney)));
       if (!read.ok) return read;
       if (read.value === null) return ok(null);
-      const { start, lapses } = read.value;
-      if (typeof start !== 'number') return err('journey-corrupted');
-      const counted = countableLapses(start, lapses);
-      const journey = restoreJourney(start, counted);
-      if (!journey.ok) return err('journey-corrupted');
-      if (counted.length < lapses.length) onLapseLeftOut?.();
-      return journey;
+      const journey = countedJourney(read.value);
+      if (journey === null) return err('journey-corrupted');
+      if (journey.lapses.length < read.value.lapses.length) onLapseLeftOut?.();
+      return ok(journey);
     },
   };
+}
+
+// The journey as the app counts it, inside a transaction, or null when there is none to count.
+export async function readCountedJourney(tx: Executor): Promise<Journey | null> {
+  const stored = await readJourney(tx);
+  return stored === null ? null : countedJourney(stored);
+}
+
+function countedJourney({ start, lapses }: NonNullable<StoredJourney>): Journey | null {
+  if (typeof start !== 'number') return null;
+  const journey = restoreJourney(start, countableLapses(start, lapses));
+  return journey.ok ? journey.value : null;
 }
 
 async function readJourney(tx: Executor): Promise<StoredJourney> {

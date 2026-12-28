@@ -42,10 +42,16 @@
     "lapse": {
       "link": "J'ai eu un écart",
       "noted": "Écart noté.",
+      "dated": "Écart du {{date}}.",
       "undo": "Annuler l'écart",
       "undoSpoken": "Annuler l'écart noté",
       "undoFailed": "L'annulation n'a pas marché. Réessaie.",
-      "support": "C'est bien de l'avoir noté."
+      "support": "C'est bien de l'avoir noté.",
+      "confirm": {
+        "title": "Annuler cet écart ?",
+        "message": "C'est celui du {{date}}. Il sera supprimé avec tes réponses, et la série d'avant reprendra.",
+        "keep": "Garder l'écart"
+      }
     },
     "checkIn": {
       "todo": "Comment ça va aujourd'hui ?",

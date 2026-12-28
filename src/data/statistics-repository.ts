@@ -21,8 +21,9 @@ export function createStatisticsRepository(db: Database): StatisticsRepository {
   };
 }
 
-// A row whose time cannot be read is left out, and so is a lapse that the journey leaves out; a place or a risk moment this build does not
-// know is dropped and the rest of the row kept, since it only adds to a count.
+// A row whose time cannot be read is left out, and so is a lapse that the journey leaves out. A place
+// or a risk moment this build does not know is dropped and the rest of the row kept, since it only
+// adds to a count.
 async function readFacts(tx: Executor): Promise<StatisticsFacts> {
   const lapses = await tx.all(
     `SELECT lapse.at, lapse_detail.place_id, lapse_detail.context

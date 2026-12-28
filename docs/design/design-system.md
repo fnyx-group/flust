@@ -315,7 +315,7 @@ After several low mood check-ins, a card comes first in the scrolling content, o
 
 Someone who is not well must see it without looking for it. It is whole without scrolling on a phone from 375 by 667 or 360 by 780 points, at the default text size. The wave goes away while the card shows and leaves it less than 60 points: only a large phone keeps both. The rows then scroll on the lower phones. Above a text scale of 1.3, "Numéros d'aide" comes first in the card, beside the close button, so that it is in view on a screen of 320 by 711 points at 2.0.
 
-For six hours after a lapse is logged, one supportive line shows under the wave, "C'est bien de l'avoir noté." (16/400, line height 24, secondary text, centered), so that it is read without scrolling. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. Neither uses red, the record streak or an animation.
+For six hours after a lapse is logged, one supportive line shows under the wave, "C'est bien de l'avoir noté." (16/400, line height 24, secondary text, centered), so that it is read without scrolling. Until local midnight after a lapse is logged, and at least an hour, a caption line "Écart noté." sits under the text button, pinned with it, followed by the "Annuler l'écart" text button. When the lapse is later than the phone's time, they stay, the line gives its date, "Écart du mardi 17 novembre 2026, 21 h 14.", and the button opens a sheet, "Annuler cet écart ?", with "Garder l'écart" first. Neither uses red, the record streak or an animation.
 
 ### Rank row
 

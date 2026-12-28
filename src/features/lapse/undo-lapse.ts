@@ -6,8 +6,8 @@ import { err, ok, type Result } from '@/domain/result';
 export type UndoneLapse = { readonly journey: Journey; readonly latestLapse: LapseRecord | null };
 
 // The streak, the total and the week strip come back on their own once the lapse is gone from
-// the journey: they are computed from its timestamps. Ranks are left as they are, since logging
-// a lapse never changes them. A lapse already gone from storage, after a second tap, counts as
+// the journey: they are computed from its timestamps. Ranks are left as they are, those the lapse
+// stored included, since a rank is never lost. A lapse already gone from storage, after a second tap, counts as
 // undone.
 export async function undoLapse(
   lapses: Pick<LapseRepository, 'undo' | 'latest'>,
