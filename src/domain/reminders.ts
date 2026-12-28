@@ -136,7 +136,7 @@ export function planReminders(
   if (back === null) return [];
   const beforeReturn = (reminder: PlannedReminder) => reminder.at > now && reminder.at < back.at;
   const checkIns = checkInReminders(input, today, offsetAt).filter(beforeReturn);
-  const risk = riskReminders(input, today, offsetAt).filter(beforeReturn);
+  const risk = riskReminders(input, today, now, offsetAt).filter(beforeReturn);
   const rank = rankReminder(input, now, offsetAt);
   const extra = rank !== null && rank.at < back.at ? [rank] : [];
   return [...checkIns, ...risk, ...extra, back].sort((a, b) => a.at - b.at);
@@ -148,7 +148,8 @@ function checkInReminders(
   offsetAt: UtcOffsetAt,
 ): PlannedReminder[] {
   if (!settings.checkIn.on) return [];
-  const since = (settings.checkInSince ?? today) - 1;
+  // Turned on while the clock was ahead, it would wait for a day still to come.
+  const since = Math.min(settings.checkInSince ?? today, today) - 1;
   const latest = Math.max(since, ...checkInDays.filter((day) => day <= today));
   // Once the spacing from the last check-in has run out, an open starts it again from today, so
   // someone who opens the app without checking in still gets the evening reminder.
@@ -159,29 +160,33 @@ function checkInReminders(
 }
 
 // A daily moment comes on the days spaced from today. A weekly one is already sparse: it comes once,
-// on its next day before the return message.
+// the next time it is still to come.
 function riskReminders(
   { settings, riskMoments }: ReminderPlanInput,
   today: number,
+  now: Timestamp,
   offsetAt: UtcOffsetAt,
 ): PlannedReminder[] {
   if (!settings.riskHours) return [];
   return riskMoments.flatMap((moment) => {
     const timed = TIMED_RISK_MOMENTS[moment];
     if (timed === undefined) return [];
-    const days =
-      timed.weekday === null
-        ? OPENED_GAPS.map((gap) => today + gap)
-        : nextWeekday(today, timed.weekday);
-    return days.flatMap((day) => present(at(day, timed.minute, 'risk-hours', true, offsetAt)));
+    const { weekday, minute } = timed;
+    const on = (day: number) => present(at(day, minute, 'risk-hours', true, offsetAt));
+    if (weekday === null) return OPENED_GAPS.flatMap((gap) => on(today + gap));
+    return nextDays(today, weekday)
+      .flatMap(on)
+      .filter((reminder) => reminder.at > now)
+      .slice(0, 1);
   });
 }
 
-function nextWeekday(today: number, weekday: Weekday): number[] {
-  for (let day = today; day < today + RETURN_GAP_DAYS; day++) {
-    if (weekdayOf(day) === weekday) return [day];
-  }
-  return [];
+// Up to the day of the return message, which is today's weekday again: once today's time has
+// passed, that one is next.
+function nextDays(today: number, weekday: Weekday): number[] {
+  return Array.from({ length: RETURN_GAP_DAYS + 1 }, (_, gap) => today + gap).filter(
+    (day) => weekdayOf(day) === weekday,
+  );
 }
 
 // No rank reminder in the hours after a lapse, when home holds the unlock screen too, nor at

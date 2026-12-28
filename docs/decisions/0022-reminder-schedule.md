@@ -38,3 +38,13 @@ The quote of the day, called the thought above, was removed with the quotes of h
 ## Update, 2026-12-27: plainer texts
 
 The return message now says "How are you doing these days?", and the one before a risk moment "How are you?". They say nothing more about the app than before, and their schedule does not change. The reminder of the risk moments is now called "Moments à risque", since the statistics speak of hours, and its line names the evening and the weekend, the only two with a time.
+
+## Update, 2026-12-28: reminders that follow
+
+- A backup restored on another phone brings its reminders, but not the permission, and they went off without a word. When a reminder is on and this phone has never shown the system's prompt for flust, flust now asks for the permission once, as soon as the restored data is open and flust is unlocked. A refusal turns every reminder off, as before. A phone where it was refused earlier is never asked again, and its restored reminders go off as when the permission is taken back.
+- The prompt is not part of the sync: an erase waits for the sync, and a prompt can stay without an answer. Until it has one, the settings keep the reminders on and nothing is planned.
+- Android counts the question as asked from the moment the prompt opens, and then reads as if it had been refused. So flust stores that its prompt waits for an answer, under `reminder-prompt` in the settings, before it opens it, and no sync turns a reminder off meanwhile. This holds wherever flust asks: after a restore, from the switch of a reminder and in the onboarding, which all go through `src/features/reminders/ask-for-notifications.ts`. If it cannot be stored, flust does not ask. When flust is killed with the prompt up, the next launch asks again rather than take that for a refusal. This setting stays on the phone: a backup does not hold it.
+- Changing the risk moments in "Raisons et plans" plans the reminders again at once, not at the next return to the app.
+- A check-in reminder turned on while the phone's date was ahead counts from today once the date is corrected, instead of waiting for the day it was turned on.
+- On a Saturday after 10:00, the reminder of the weekend is planned for the next Saturday. It was looked for on that day only, and left out. It still never comes after the return message.
+- On Android, delivering a reminder takes only that one off the stored list. Doze can hold two alarms and let them through together: the first one delivered took the other, already past, with it, and that one never showed.

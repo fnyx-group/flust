@@ -49,12 +49,14 @@ describe('backup repository', () => {
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.lockAttempts);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.filterRequest);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.filterWanted);
+    expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.reminderPrompt);
     expect(
       [
         ...BACKUP_SETTINGS,
         SETTING_KEYS.lockAttempts,
         SETTING_KEYS.filterRequest,
         SETTING_KEYS.filterWanted,
+        SETTING_KEYS.reminderPrompt,
       ].sort(),
     ).toEqual(Object.values(SETTING_KEYS).sort());
   });

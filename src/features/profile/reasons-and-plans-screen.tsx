@@ -10,6 +10,7 @@ import { useRouter } from '@/features/navigation/use-router';
 import { EntriesUnavailable } from '@/features/profile/entries-unavailable';
 import { reasonText } from '@/features/profile/labels';
 import { useProfileEntries } from '@/features/profile/use-profile-entries';
+import { requestReminderSync } from '@/features/reminders/sync-requests';
 import {
   riskMomentLabel,
   planActionLabel,
@@ -87,13 +88,14 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
     router.push('/plan');
   }
 
-  // Shown at once and saved after. A failed save puts back what is stored, read again.
+  // Shown at once and saved after. The evening and the weekend have a reminder of their own, so
+  // reminders are planned again. A failed save puts back what is stored, read again.
   async function toggleMoment(id: RiskMomentId) {
     setNotice(null);
     const next = toggleRiskMoment(entries.riskMoments, id);
     update((previous) => ({ ...previous, riskMoments: next }));
     const saved = await storage.profile.saveRiskMoments(next);
-    if (saved.ok) return;
+    if (saved.ok) return requestReminderSync();
     show('save-failed');
     const stored = await storage.profile.loadEntries();
     if (stored.ok) update((previous) => ({ ...previous, riskMoments: stored.value.riskMoments }));

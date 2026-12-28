@@ -1,6 +1,6 @@
 import { requireNativeModule, type EventSubscription } from 'expo';
 
-import type { Notifier } from '@/features/reminders/notifier-types';
+import type { NotificationPermission, Notifier } from '@/features/reminders/notifier-types';
 import { isNotificationRoute } from '@/features/reminders/notification-route';
 
 type NativeReminder = {
@@ -17,8 +17,8 @@ type NativeReminder = {
 };
 
 type FlustReminders = {
-  getPermission(): Promise<{ granted: boolean; canAskAgain: boolean }>;
-  requestPermission(): Promise<{ granted: boolean; canAskAgain: boolean }>;
+  getPermission(): Promise<NotificationPermission>;
+  requestPermission(): Promise<NotificationPermission>;
   setChannel(name: string, description: string): void;
   replace(reminders: NativeReminder[]): Promise<void>;
   clearDelivered(): void;

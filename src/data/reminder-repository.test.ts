@@ -32,6 +32,15 @@ describe('reminder repository', () => {
     expect(await storage.reminders.load()).toEqual(ok(DEFAULT_REMINDER_SETTINGS));
   });
 
+  it('keeps that a prompt waits for its answer, until it has one', async () => {
+    const { storage } = await setUp();
+    expect(await storage.reminders.loadPromptOpen()).toEqual(ok(false));
+    unwrap(await storage.reminders.savePromptOpen(true));
+    expect(await storage.reminders.loadPromptOpen()).toEqual(ok(true));
+    unwrap(await storage.reminders.savePromptOpen(false));
+    expect(await storage.reminders.loadPromptOpen()).toEqual(ok(false));
+  });
+
   it('reports storage failures', async () => {
     const { storage } = await setUp();
     await storage.close();

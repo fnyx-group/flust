@@ -290,6 +290,21 @@ describe('the reminders', () => {
     stop();
   });
 
+  // Android reads as refused from the moment the prompt shows, and a sync would turn them off.
+  it('store that the prompt waits for an answer, and ask nothing when they cannot', async () => {
+    mockPhone.permission = { granted: false, canAskAgain: true };
+    await open('/reminders');
+    const save = jest.spyOn(storage.reminders, 'savePromptOpen');
+    save.mockResolvedValueOnce(err('storage-failed'));
+    await press('switch', CHECK_IN);
+    expect(mockPhone.asked).toBe(0);
+    expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
+
+    await press('switch', CHECK_IN);
+    expect(save.mock.calls).toEqual([[true], [true], [false]]);
+    expect(mockPhone.asked).toBe(1);
+  });
+
   it('stay off when the permission is refused, with the way to the settings', async () => {
     mockPhone.permission = { granted: false, canAskAgain: true };
     mockPhone.answer = { granted: false, canAskAgain: false };

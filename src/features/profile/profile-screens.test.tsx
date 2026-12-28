@@ -11,6 +11,7 @@ import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { PlanScreen } from '@/features/profile/plan-screen';
 import { ReasonScreen } from '@/features/profile/reason-screen';
 import { ReasonsAndPlansScreen } from '@/features/profile/reasons-and-plans-screen';
+import { onReminderSyncRequest } from '@/features/reminders/sync-requests';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { LINE_SHARE } from '@/ui/keyboard-screen';
@@ -105,13 +106,19 @@ it('shows each reason and each plan, whose card reads as its whole sentence', as
 });
 
 it('saves a moment as it is toggled, and puts it back when the save fails', async () => {
+  const planned = jest.fn();
+  const stop = onReminderSyncRequest(planned);
   await open();
   await press('Boredom', 'checkbox');
   expect((await stored()).riskMoments).toEqual(['boredom']);
+  // Some moments have a reminder: it follows at once, not at the next return to the app.
+  expect(planned).toHaveBeenCalledTimes(1);
   jest.spyOn(storage.profile, 'saveRiskMoments').mockResolvedValueOnce(err('storage-failed'));
   await press('Stress', 'checkbox');
   expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
   expect(screen.getByRole('checkbox', { name: 'Stress' })).not.toBeChecked();
+  expect(planned).toHaveBeenCalledTimes(1);
+  stop();
 });
 
 async function fill() {

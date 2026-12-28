@@ -6,6 +6,7 @@ import {
   getAllScheduledNotificationsAsync,
   getLastNotificationResponse,
   getPermissionsAsync,
+  PermissionStatus,
   requestPermissionsAsync,
   scheduleNotificationAsync,
   SchedulableTriggerInputTypes,
@@ -15,7 +16,7 @@ import {
 } from 'expo-notifications';
 
 import { MS_PER_MINUTE } from '@/domain/time';
-import type { Notifier } from '@/features/reminders/notifier-types';
+import type { NotificationPermission, Notifier } from '@/features/reminders/notifier-types';
 import {
   isNotificationRoute,
   type NotificationRoute,
@@ -39,16 +40,26 @@ function routeOf(response: NotificationResponse | null): NotificationRoute | nul
   return isNotificationRoute(route) ? route : null;
 }
 
+type Answer = Awaited<ReturnType<typeof getPermissionsAsync>>;
+
+function answerOf({ granted, canAskAgain, status }: Answer): NotificationPermission {
+  return {
+    granted,
+    canAskAgain: !granted && canAskAgain,
+    neverAsked: !granted && status === PermissionStatus.UNDETERMINED,
+  };
+}
+
 export const notifier: Notifier = {
   async getPermission() {
-    const { granted, canAskAgain } = await getPermissionsAsync();
-    return { granted, canAskAgain: !granted && canAskAgain };
+    return answerOf(await getPermissionsAsync());
   },
   async requestPermission() {
-    const { granted, canAskAgain } = await requestPermissionsAsync({
-      ios: { allowAlert: true, allowSound: true, allowBadge: false },
-    });
-    return { granted, canAskAgain: !granted && canAskAgain };
+    return answerOf(
+      await requestPermissionsAsync({
+        ios: { allowAlert: true, allowSound: true, allowBadge: false },
+      }),
+    );
   },
   // iOS has no setting an app can use to hide previews; this text replaces the body when the
   // person has chosen to hide them.

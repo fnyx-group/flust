@@ -5,12 +5,15 @@ import type { ScheduledNotification } from '@/features/reminders/notifier-types'
 // Named mock* so that jest.mock may read it. The test does not import expo-notifications, which
 // only notifier.ios.ts may.
 const mockListScheduled = jest.fn();
+const mockPermission = jest.fn();
 
 jest.mock('expo-notifications', () => ({
   cancelAllScheduledNotificationsAsync: jest.fn(async () => undefined),
   scheduleNotificationAsync: jest.fn(async () => ''),
   getAllScheduledNotificationsAsync: () => mockListScheduled(),
   setNotificationHandler: jest.fn(),
+  getPermissionsAsync: () => mockPermission(),
+  PermissionStatus: { UNDETERMINED: 'undetermined', DENIED: 'denied', GRANTED: 'granted' },
   SchedulableTriggerInputTypes: { CALENDAR: 'calendar', DATE: 'date' },
 }));
 
@@ -39,6 +42,16 @@ describe('iOS notifier', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['undetermined', false, { granted: false, canAskAgain: true, neverAsked: true }],
+    ['denied', false, { granted: false, canAskAgain: false, neverAsked: false }],
+    ['granted', true, { granted: true, canAskAgain: false, neverAsked: false }],
+  ])('tells whether the permission was ever asked when it is %s', async (status, granted, told) => {
+    mockPermission.mockResolvedValue({ status, granted, canAskAgain: status !== 'denied' });
+
+    expect(await notifier.getPermission()).toEqual(told);
   });
 
   it('accepts a plan that is listed in full', async () => {

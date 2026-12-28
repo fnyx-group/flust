@@ -14,6 +14,7 @@ import {
 } from '@/domain/reminders';
 import { useLock } from '@/features/lock/lock-context';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { askForNotifications } from '@/features/reminders/ask-for-notifications';
 import { formatReminderTime } from '@/features/reminders/labels';
 import { NotificationPreview } from '@/features/reminders/notification-preview';
 import { notifier } from '@/features/reminders/notifier';
@@ -125,14 +126,15 @@ export function RemindersScreen() {
   const denied = permission !== null && !granted;
   const timedMoments = riskMoments !== null && hasTimedRiskMoment(riskMoments);
 
+  function saySaveFailed() {
+    setNotice('save-failed');
+    if (Platform.OS === 'ios')
+      AccessibilityInfo.announceForAccessibility(t('reminders.saveFailed'));
+  }
+
   async function save(next: ReminderSettings) {
     const saved = await storage.reminders.save(next);
-    if (!saved.ok) {
-      setNotice('save-failed');
-      if (Platform.OS === 'ios')
-        AccessibilityInfo.announceForAccessibility(t('reminders.saveFailed'));
-      return;
-    }
+    if (!saved.ok) return saySaveFailed();
     setNotice(null);
     setLoaded({ settings: next, riskMoments });
     requestReminderSync();
@@ -142,9 +144,11 @@ export function RemindersScreen() {
   async function allowed(): Promise<boolean> {
     if (granted) return true;
     const asked =
-      permission?.canAskAgain === false
-        ? permission
-        : await lock.withSystemScreen(() => notifier.requestPermission());
+      permission?.canAskAgain === false ? permission : await askForNotifications(storage, lock);
+    if (asked === null) {
+      saySaveFailed();
+      return false;
+    }
     setPermission(asked);
     return asked.granted;
   }

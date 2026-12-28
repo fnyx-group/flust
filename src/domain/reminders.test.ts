@@ -20,7 +20,7 @@ import {
   type ReminderSettings,
 } from '@/domain/reminders';
 import { RANKS } from '@/domain/ranks';
-import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
 import { journeyOf } from '@test/arbitraries';
 import { zoneOffsetAt } from '@test/zones';
 
@@ -58,7 +58,7 @@ const settingsArb: fc.Arbitrary<ReminderSettings> = fc.record({
   checkIn: fc.record({ on: fc.boolean(), minute: fc.nat({ max: MINUTES_PER_DAY - 1 }) }),
   riskHours: fc.boolean(),
   ranks: fc.boolean(),
-  checkInSince: fc.option(fc.integer({ min: -10, max: 0 }), { nil: null }),
+  checkInSince: fc.option(fc.integer({ min: -10, max: 10 }), { nil: null }),
 });
 
 // A year of "now" values, so plans cross every clock change of each zone.
@@ -161,6 +161,37 @@ describe('planReminders', () => {
       [5, 10],
     ]);
     expect(weekdayOf(TODAY + 5)).toBe(7);
+  });
+
+  it.each([
+    ['before 10:00', 9 * 60, 0],
+    ['at 10:00', 10 * 60, 7],
+    ['after 10:00', 11 * 60, 7],
+  ])('reminds before the weekend on a Saturday %s', (_, minute, gap) => {
+    // Saturday 7 March 2026, in Paris.
+    const now = Date.UTC(2026, 2, 6, 23) + minute * MS_PER_MINUTE;
+    const plan = planReminders(
+      input({ settings: only({ riskHours: true }), riskMoments: ['weekend'] }),
+      now,
+      paris,
+    );
+    expect(plan.map((reminder) => reminder.kind)).toEqual(['risk-hours', 'return']);
+    expect(plan[0]?.local).toMatchObject({ day: 7 + gap, hour: 10, minute: 0 });
+  });
+
+  it('never sends the weekend reminder after the return message', () => {
+    const now = Date.UTC(2026, 2, 7, 10);
+    const settings = only({ checkIn: { on: true, minute: 8 * 60 }, riskHours: true });
+    const plan = planReminders(input({ settings, riskMoments: ['weekend'] }), now, paris);
+    expect(plan.at(-1)?.kind).toBe('return');
+    expect(plan.map((reminder) => reminder.kind)).not.toContain('risk-hours');
+  });
+
+  // Turned on while the phone's date was a month ahead, then corrected.
+  it('reminds of the check-in this evening when it was turned on at a date still to come', () => {
+    const settings = only({ checkIn: { on: true, minute: 21 * 60 }, checkInSince: TODAY + 30 });
+    const plan = planReminders(input({ settings }), NOW, paris);
+    expect(daysOf(plan, 'check-in')).toEqual([0, 1, 2, 4, 6]);
   });
 
   it('has no risk reminders without a timed risk moment', () => {
