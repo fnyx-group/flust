@@ -19,15 +19,10 @@ export const RECORD_LAPSE_ERROR_MESSAGES = {
 export type LapseAnswers = {
   // Null for now.
   readonly at: Timestamp | null;
-  // Null when the questions were skipped.
-  readonly details: LapseDetails | null;
+  readonly details: LapseDetails;
+  // Null while the stored plan is not known.
   readonly plan: { readonly current: Plan; readonly adjusted: Plan } | null;
 };
-
-// Skipping leaves out the place, the context and the plan change, but keeps a time the user chose.
-export function skippedAnswers(at: Timestamp | null): LapseAnswers {
-  return { at, details: null, plan: null };
-}
 
 export type RecordedLapse = { readonly journey: Journey; readonly record: LapseRecord };
 

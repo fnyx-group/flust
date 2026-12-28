@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import type { Profile } from '@/data/profile-repository';
 import type { Journey } from '@/domain/journey';
 import { defaultEarlierLapse, lapseBounds } from '@/domain/lapse';
-import { DEFAULT_PLAN, type Plan } from '@/domain/onboarding';
+import { DEFAULT_PLAN, sameAction, type Plan } from '@/domain/onboarding';
 import {
   PLACE_IDS,
   RISK_MOMENT_IDS,
@@ -26,7 +26,6 @@ import { createLapseExit } from '@/features/lapse/lapse-exit';
 import {
   recordLapse,
   RECORD_LAPSE_ERROR_MESSAGES,
-  skippedAnswers,
   type LapseAnswers,
   type RecordLapseError,
 } from '@/features/lapse/record-lapse';
@@ -36,12 +35,12 @@ import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { PlanFields } from '@/features/shared/plan-fields';
 import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
+import { useLeaveTyped } from '@/features/shared/use-leave-typed';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
+import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
-import { IconButton } from '@/ui/icon-button';
-import { BackIcon } from '@/ui/icons';
 import { OptionSheet } from '@/ui/option-sheet';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
@@ -58,9 +57,9 @@ export function LapseScreen() {
   return <Lapse journey={journey} />;
 }
 
-// Every question is optional. "Skip" and "Save" both log the lapse; skipping keeps only the time,
-// and going back logs nothing. The screen closes only once the lapse is stored, and cannot be
-// removed while it is being stored.
+// Every question is optional: "Save" is always in view, and logs the lapse with what is filled in.
+// Going back logs nothing, and asks first when an action was written. The screen closes only once the
+// lapse is stored, and cannot be removed while it is being stored.
 //
 // The journey is the one from before the lapse, kept for the screen's whole life: the session
 // gets the new one while the screen is still closing, and the summary must not show it.
@@ -88,7 +87,6 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   const [error, setError] = useState<RecordLapseError | null>(null);
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const saving = useRef(false);
-  const allowRemove = usePreventRemove(busy);
   const follow = useFollowedScroll(useReduceMotion() !== false);
 
   // The plan editor only shows once the stored plan is known: a plan shown in its place could be
@@ -114,6 +112,11 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
 
   const bounds = lapseBounds(journey, now);
   const currentPlan = profile?.plans[0] ?? DEFAULT_PLAN;
+  const leaving = useLeaveTyped({
+    typed: plan?.action.kind === 'custom' && !sameAction(plan.action, currentPlan.action),
+    busy,
+    saving,
+  });
 
   function chooseNow() {
     setError(null);
@@ -155,12 +158,12 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
     setBusy(true);
     setError(null);
     const result = await recordLapse(storage.lapses, journey, answers, Date.now());
-    // busy drives usePreventRemove: it turns false in the same handler as allowRemove, so the
+    // busy keeps the screen from leaving: it turns false in the same handler as letGo, so the
     // prop and the prevention state stay in sync. saving stays set, so no second save starts.
     if (result.ok) {
       const close = () => {
         setBusy(false);
-        allowRemove();
+        leaving.letGo();
         savedRouter.back();
       };
       exit.saved(result.value, Date.now(), { setLapses, close });
@@ -185,22 +188,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
         follow={follow}
         contentContainerStyle={styles.content}
         header={
-          <View style={styles.header}>
-            <IconButton
-              accessibilityLabel={t('lapse.back')}
-              icon={BackIcon}
-              disabled={busy}
-              onPress={() => router.back()}
-            />
-            <View style={styles.skip}>
-              <Button
-                variant="plain"
-                label={t('lapse.skip')}
-                disabled={busy}
-                onPress={() => void save(skippedAnswers(earlier))}
-              />
-            </View>
-          </View>
+          <BackHeader backLabel={t('lapse.back')} disabled={busy} onBack={() => router.back()} />
         }
         footer={
           <View style={styles.footer}>
@@ -213,15 +201,18 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
           </View>
         }
         overlay={
-          <OptionSheet
-            visible={choosingPlace}
-            title={t('lapse.whereTitle')}
-            closeLabel={t('onboarding.close')}
-            options={PLACE_IDS.map((id) => ({ key: id, label: placeLabel(t, id) }))}
-            selected={place}
-            onSelect={setPlace}
-            onClose={() => setChoosingPlace(false)}
-          />
+          <>
+            <OptionSheet
+              visible={choosingPlace}
+              title={t('lapse.whereTitle')}
+              closeLabel={t('onboarding.close')}
+              options={PLACE_IDS.map((id) => ({ key: id, label: placeLabel(t, id) }))}
+              selected={place}
+              onSelect={setPlace}
+              onClose={() => setChoosingPlace(false)}
+            />
+            {leaving.sheet}
+          </>
         }
       >
         <ScreenTitle>{t('lapse.title')}</ScreenTitle>
@@ -279,18 +270,6 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.s,
-  },
-  // On two lines with large text, rather than past the edge.
-  skip: {
-    flexShrink: 1,
-    // Its label ends where the text of the screen does.
-    marginRight: -spacing.l,
-  },
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.xl,

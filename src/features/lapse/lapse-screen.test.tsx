@@ -18,6 +18,7 @@ import { journeyOf, unwrap } from '@test/arbitraries';
 import { fakePlaces, writeIn } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
+import { systemBack, withSystemBack } from '@test/system-back';
 
 // The lapse screen over the real database and navigation: what it saves, and when.
 
@@ -82,7 +83,7 @@ async function open(visit?: string) {
     {
       _layout: { unstable_settings: { anchor: 'index' }, default: Root },
       index: () => null,
-      lapse: LapseScreen,
+      lapse: withSystemBack(LapseScreen),
     },
     { initialUrl: visit === undefined ? '/lapse' : `/lapse?visit=${visit}` },
   );
@@ -153,7 +154,7 @@ it('saves once when the button is tapped twice at once', async () => {
 });
 
 it.each([
-  ['Skip the questions', 'lapse'],
+  [SAVE, 'lapse'],
   ['Back', 'closed'],
 ])('ends the visit of the urge screen left by "%s" as %s', async (name, outcome) => {
   const finish = jest.fn<Promise<void>, Parameters<UrgeVisit['finish']>>(async () => undefined);
@@ -169,4 +170,88 @@ it('keeps the action being written above the keyboard', async () => {
   await writeIn(screen.getByLabelText('Something else'), 0);
   await pass();
   expect(scrollTo).toHaveBeenLastCalledWith(shown);
+});
+
+describe('an action that was written', () => {
+  const ACTION = 'I call my brother';
+  const write = async (text: string) => {
+    const field = screen.getByLabelText('Something else');
+    await fireEvent(field, 'focus', { nativeEvent: {} });
+    await fireEvent.changeText(field, text);
+    await pass();
+  };
+  const asks = () => screen.queryByText('Leave without saving?') !== null;
+
+  it('is not lost without asking', async () => {
+    const finish = jest.fn<Promise<void>, Parameters<UrgeVisit['finish']>>(async () => undefined);
+    await open(handOffVisit({ finish }));
+    await write(ACTION);
+    await press('Back');
+    expect(asks()).toBe(true);
+    expect(screen.getByText('What you wrote will be lost.')).toBeOnTheScreen();
+    await press('Keep writing');
+    expect(asks()).toBe(false);
+    expect(screen).toHavePathname('/lapse');
+    expect(screen.getByLabelText('Something else')).toHaveProp('value', ACTION);
+    expect(finish).not.toHaveBeenCalled();
+    // The back of the system, by its button or its gesture.
+    await systemBack();
+    await pass();
+    await press("Don't save");
+    expect(screen).toHavePathname('/');
+    expect(finish.mock.calls).toEqual([['closed', expect.any(Number)]]);
+    expect(setLapses).not.toHaveBeenCalled();
+  });
+
+  it('is saved without a question', async () => {
+    const record = jest.spyOn(storage.lapses, 'record');
+    await open();
+    await write(ACTION);
+    await press(SAVE);
+    expect(asks()).toBe(false);
+    expect(screen).toHavePathname('/');
+    expect(record.mock.calls[0]?.[0].plan?.action).toEqual({ kind: 'custom', text: ACTION });
+  });
+
+  // Whether something was written or not.
+  it.each([null, ACTION])('cannot be left while the save runs (%s)', async (text) => {
+    let saved: () => void = () => undefined;
+    const { record } = storage.lapses;
+    jest.spyOn(storage.lapses, 'record').mockImplementation(async (lapse) => {
+      await new Promise<void>((resolve) => (saved = resolve));
+      return record(lapse);
+    });
+    await open();
+    if (text !== null) await write(text);
+    await press(SAVE);
+    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled();
+    await systemBack();
+    await pass();
+    expect(screen).toHavePathname('/lapse');
+    expect(asks()).toBe(false);
+    saved();
+    await pass();
+    expect(screen).toHavePathname('/');
+    expect(setLapses).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['nothing was written', async () => undefined],
+    [
+      'the text was erased again',
+      async () => {
+        await write(ACTION);
+        await write('');
+      },
+    ],
+    [
+      'only choices were made',
+      async () => fireEvent.press(screen.getByRole('checkbox', { name: 'Stress' })),
+    ],
+  ])('asks nothing when %s', async (_, answer) => {
+    await open();
+    await answer();
+    await press('Back');
+    expect(screen).toHavePathname('/');
+  });
 });

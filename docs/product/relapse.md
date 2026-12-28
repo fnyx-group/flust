@@ -16,7 +16,7 @@ The lapse screen opens from the emergency screen ("I had a lapse") or from the d
 - asks optional questions: where it happened (bedroom, bathroom, living room, work, transport, elsewhere), when (now by default, or earlier within the streak that just ended, at least a minute after the last lapse or the start), and the context (the risk moment presets),
 - offers to adjust the if/then plan, prefilled with the current plan.
 
-Every step can be skipped. "Save" and "Skip the questions" both log the lapse; "Skip the questions" stores no place, context or plan change; it keeps an earlier time if one was chosen, and logs the lapse now otherwise. Going back logs nothing. If the user closes the app during or after the lapse screen, no follow-up alert is sent.
+Every question can be left without an answer. "Save", always in view, logs the lapse with what was filled in, and with nothing filled in, logs it now without any detail. It is the only button that does. Going back logs nothing. If the user closes the app during or after the lapse screen, no follow-up alert is sent.
 
 ## The following hours
 
