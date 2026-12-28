@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +11,7 @@ import { filterValue } from '@/features/filter/labels';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { lockValue } from '@/features/lock/labels';
 import { useLock } from '@/features/lock/lock-context';
+import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 import { useRouter } from '@/features/navigation/use-router';
 import { remindersValue } from '@/features/reminders/labels';
 import { notifier } from '@/features/reminders/notifier';

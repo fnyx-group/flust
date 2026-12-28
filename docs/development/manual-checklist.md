@@ -361,6 +361,7 @@ These run on the production APK of [Release](release.md#local-production-build),
 40. Battery: on a phone, on a network that blocks port 853, for an evening with the screen off, note what Android's battery screen says of flust, next to an evening on another network.
 41. SafeSearch on the other names: in Chrome, search for images on `https://www2.bing.com`, `https://www4.bing.com`, `https://ipv4.google.com` and, on an IPv6 network, `https://ipv6.google.com`: the SafeSearch setting is locked or absent, as on `www.bing.com` and `www.google.com`. On a phone with Edge, note whether its search still works.
 42. Second profile: on a phone with a work profile or Secure Folder, open a blocked name in a browser of that profile: it opens, as the filter screen says.
+43. Home after the onboarding: a fresh install, the filter turned on in the onboarding, "Commencer". Without leaving home, connect another VPN and come back to flust: home reads "Filtre inactif" within two seconds. Erase everything, go through the onboarding and do it again.
 
 ### Backup key
 

@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
@@ -11,6 +10,7 @@ import {
 import { watchFilterStatus } from '@/features/filter/filter-changes';
 import { filterFailures } from '@/features/filter/filter-failures';
 import { useAppFilter } from '@/features/filter/use-app-filter';
+import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 import { useStorage } from '@/features/storage/storage-context';
 
 const POLL_MS = 2000;

@@ -1,8 +1,8 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
 import type { JournalRepository } from '@/data/journal-repository';
 import type { NoteSummary } from '@/domain/journal';
+import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 
 // `refreshFailed` is set when reading again failed while notes were already on screen: they stay,
 // since they are most likely still right.

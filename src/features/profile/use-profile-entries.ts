@@ -1,7 +1,7 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 
 import type { ProfileEntries, ProfileRepository } from '@/data/profile-repository';
+import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 
 export type EntriesState =
   | { readonly status: 'loading' }

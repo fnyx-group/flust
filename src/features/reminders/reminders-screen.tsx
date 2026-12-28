@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { AccessibilityInfo, AppState, Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +12,7 @@ import {
   type ReminderSettings,
 } from '@/domain/reminders';
 import { useLock } from '@/features/lock/lock-context';
+import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { askForNotifications } from '@/features/reminders/ask-for-notifications';
 import { formatReminderTime } from '@/features/reminders/labels';

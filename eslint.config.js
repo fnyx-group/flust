@@ -315,6 +315,14 @@ const globalRouter = {
   message: 'Use useRouter(): the global router breaks after the activity is recreated.',
 };
 
+// Misses the focus of a screen that takes the place of another one as a guard changes.
+const libraryFocusEffect = {
+  name: 'expo-router',
+  importNames: ['useFocusEffect'],
+  message:
+    'Use useFocusEffect from @/features/navigation/use-focus-effect: this one does not run on home when the onboarding ends.',
+};
+
 // The methods of useRouter() that still read the navigation reference shared by every container,
 // which the old one clears as it unmounts. A namespace import of expo-router is already refused
 // with the global router above.
@@ -403,6 +411,7 @@ function layer(
     ...networkImportPaths,
     touchables,
     globalRouter,
+    libraryFocusEffect,
     ...(allowNativeScroll ? [] : [nativeScrollViews]),
     ...ownedImportPaths(owner),
   ];
