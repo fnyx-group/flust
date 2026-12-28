@@ -32,3 +32,8 @@ CI checked the JavaScript and the Kotlin JVM tests only. The production APK was 
 - `audit` can fail on a day a new advisory is published, without any change in the repository. It is then triaged: an update, or an ignore with its reason.
 - Dependabot does not update the gitleaks binary: its version and hash are changed together by hand.
 - The Maestro flows, reproducible builds and an SBOM are not in CI yet. Since 23 December 2026, the flows run on an iOS simulator in the `ios-e2e` job of `native.yml`, on the same manual dispatch, and the job uploads its logs and screenshots when it fails ([0031](0031-end-to-end-tests.md#update-2026-12-23-the-flows-on-ios-in-ci)); the Android ones still run locally.
+
+## Update, 2026-12-28: runs that a release can count on
+
+- A new push cancels the run before it on a pull request only. On `main`, two merges in a row cancelled the runs of the first, and a release commit could be left without its own. The concurrency group of `ci.yml`, `codeql.yml` and `native.yml` now holds the commit outside pull requests, so a run started by hand is not cancelled either.
+- Java 17 is the one of the runner image, through `.github/actions/java`, as `ios-e2e` already did: `actions/setup-java` downloaded the same version. An image without it fails the job and says so.

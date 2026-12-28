@@ -9,6 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "org.fnyxgroup.flust",
+      "buildNumber": "1",
       "infoPlist": {
         "NSFaceIDUsageDescription": "flust uses Face ID to keep your space private.",
         "UIStatusBarStyle": "UIStatusBarStyleLightContent"

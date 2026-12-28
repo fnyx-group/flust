@@ -37,3 +37,7 @@ Play reads crash reports with the R8 mapping and the native symbol tables, which
 - Forgetting to raise `versionCode` is caught by Play, not by the check. The check only makes sure the build carries the number written in `app.json`.
 - CI builds the native code of four ABIs instead of one, which about doubles the `android-release` job.
 - An upload build needs the pnpm store to hold every package of the lockfile, since the install runs offline.
+
+## Update, 2026-12-28: only a commit that has passed
+
+`scripts/build-android-bundle.sh --upload` now refuses a commit that is not on `origin/main`, and one whose jobs on GitHub have not all passed, before it asks for a password. It reads them with `gh`, whose sign-in it uses. A build without `--upload` checks neither.

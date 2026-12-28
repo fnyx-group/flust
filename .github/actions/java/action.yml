@@ -1,0 +1,15 @@
+name: Java of the runner
+description: >
+  Puts the Java 17 of the Ubuntu image on the PATH, for Gradle and the Android tools. Nothing is
+  downloaded, so the job does not depend on the server of a Java distribution. Expects the
+  repository checked out.
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        java_home="${JAVA_HOME_17_X64:?The Ubuntu image has no Java 17}"
+        "$java_home/bin/java" -version
+        echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
+        echo "$java_home/bin" >> "$GITHUB_PATH"

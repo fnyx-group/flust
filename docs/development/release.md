@@ -3,7 +3,7 @@
 The checks before each store release, in order. A release that fails one is not submitted.
 
 1. `main` is green in CI, every job of `ci.yml` and `codeql.yml` ([Testing](testing.md#ci)). A manual `both` run of the native builds on the release commit has passed ([Native builds](#native-builds)): the Android check, on the release APK and on the bundle, the iOS checks on a production build of that commit, its URL types and its third-party notices among them, and, on an iOS simulator, the Swift unit tests and the Maestro flows.
-2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`.
+2. The version is raised in `app.json`: `expo.version` for the user, and for Android `expo.android.versionCode`, a whole number greater than the one of the last upload to Google Play, at most 2,100,000,000. The release check fails on a build whose version differs from `app.json`. For the iPhone, `expo.ios.buildNumber`, a whole number written as text, is greater than the one of the last build sent to App Store Connect for the same version: Apple refuses a number it has already received. EAS builds with the one of `app.json` (`appVersionSource` in `eas.json`), and no check compares it.
 3. The Android bundle for Google Play is built and checked locally from the release commit, signed with the upload key: see [Android bundle](#android-bundle). The iPhone build comes from the `production` profile on EAS (see [Setup](setup.md#development-build)), under the rule of [iPhone entitlement](#iphone-entitlement).
 4. The Android bundle passes the release check, which `scripts/build-android-bundle.sh` runs:
    - The build contains no Firebase, Google Play services or Install Referrer code, and no manifest entries for them ([0021](../decisions/0021-local-notifications.md)).
@@ -31,7 +31,7 @@ The checks before each store release, in order. A release that fails one is not 
 
 The Android build of `native.yml` runs on every pull request that touches native code, and the native builds run by hand, never on pushes or a schedule ([0037](../decisions/0037-ci-native-builds.md), [0052](../decisions/0052-android-build-on-pull-requests.md)):
 
-- A pull request gets an `android` run when it touches `modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices, the dependencies, the pinned OpenSSL and its build, the release checks or `.github/actions/`.
+- A pull request gets an `android` run when it touches `modules/`, `plugins/`, `app.json`, `app.config.ts`, `assets/`, the filter lists, the third-party notices, the dependencies, the pinned OpenSSL and its build, the release checks or `.github/actions/`.
 - Every release gets a `both` run on the release commit (step 1 above).
 
 To start one:
@@ -40,6 +40,8 @@ To start one:
 - With the GitHub CLI:
 
       gh workflow run native.yml --ref <branch> -f platform=android
+
+GitHub starts it on a branch or a tag only, at its last commit: for a release commit that `main` has moved past, push a branch at that commit, run it there, then delete the branch.
 
 The jobs are `android-release`, `ios-build`, `ios-test`, the Swift unit tests on a simulator ([Testing](testing.md#swift-on-ios), [0063](../decisions/0063-ios-unit-tests.md)), and `ios-e2e`, the Maestro flows on a simulator ([Testing](testing.md#on-ios)). The three iOS jobs run next to each other on every `ios` or `both` run. A change to the iOS app or to a screen the flows cross is worth an `ios` run before it is merged. None is a required check: check the run before merging. A job that fails with "The job was not acquired by Runner" never started: run the workflow again. No build is uploaded: the builds are checked, then dropped. `ios-build` uploads only the iOS third-party notices it generates, as the `ios-licenses` artifact ([Local iOS build](#local-ios-build)). `ios-test` and `ios-e2e` upload their logs when they fail.
 
@@ -155,6 +157,7 @@ It needs the [Android build tools](setup.md#android-build-tools), bundletool inc
        scripts/build-android-bundle.sh --upload --field-apk
 
    It asks for the keystore and key passwords (Enter for the key when it shares the keystore's), then:
+   - refuses a commit that is not on `origin/main`, which it fetches, and one whose runs on GitHub are not all green, which it reads with `gh`: every job of `ci.yml` and `codeql.yml` and `android-release` must have passed, and so must any other job that ran on the commit, such as those of iOS and the weekly ones, but for the search for updates of Dependabot. A job that ran again counts by its last run;
    - refuses a working tree with changes, and any `.env*` file at the root of the repository, which Git ignores and Expo loads into the build: move it out for the release;
    - runs `pnpm install --frozen-lockfile --offline`, so that `node_modules` is what `pnpm-lock.yaml` says, and refuses a working tree the install changed;
    - builds OpenSSL if it is not there yet ([OpenSSL](#openssl));
