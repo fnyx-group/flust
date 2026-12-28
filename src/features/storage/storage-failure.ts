@@ -13,9 +13,9 @@ export type FailureScreen =
   | { kind: 'retry'; reason: Exclude<StorageFailure, PermanentFailure> };
 
 // Only data that can never be read correctly again offers a reset: a database that cannot be
-// decrypted, or a journey that decrypts but fails validation, which a retry would read the same
-// way. Every other failure may be temporary or fixed by an update, and erasing the data there
-// would destroy what is still intact.
+// decrypted, or a journey whose start is no date, which a retry would read the same way. Every
+// other failure may be temporary or fixed by an update, and erasing the data there would destroy
+// what is still intact.
 export function failureScreen(failure: StorageFailure): FailureScreen {
   switch (failure) {
     case 'key-missing':

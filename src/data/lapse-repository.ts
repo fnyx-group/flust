@@ -1,4 +1,5 @@
 import { lastInsertId, type Database, type Executor } from '@/data/database';
+import { COUNTED_LAPSE } from '@/data/journey-repository';
 import { decodePlan, parseJson } from '@/data/json-codec';
 import {
   deletePlan,
@@ -57,7 +58,9 @@ export function createLapseRepository(db: Database): LapseRepository {
     // logged now is the one an undo is about.
     latest: () =>
       attempt(async () => {
-        const rows = await db.all('SELECT id, at, recorded_at FROM lapse ORDER BY id DESC LIMIT 1');
+        const rows = await db.all(
+          `SELECT id, at, recorded_at FROM lapse WHERE ${COUNTED_LAPSE} ORDER BY id DESC LIMIT 1`,
+        );
         const row = rows[0];
         if (row === undefined) return ok(null);
         const { id, at, recorded_at: recordedAt } = row;

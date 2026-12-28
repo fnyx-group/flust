@@ -1,4 +1,5 @@
 import type { Database, Executor } from '@/data/database';
+import { COUNTED_LAPSE } from '@/data/journey-repository';
 import { arrayOf, parseJson } from '@/data/json-codec';
 import { attempt, type StorageError } from '@/data/storage-error';
 import { isPlaceId, isRiskMomentId, type RiskMomentId } from '@/domain/presets';
@@ -20,12 +21,13 @@ export function createStatisticsRepository(db: Database): StatisticsRepository {
   };
 }
 
-// A row whose time cannot be read is left out; a place or a risk moment this build does not
+// A row whose time cannot be read is left out, and so is a lapse that the journey leaves out; a place or a risk moment this build does not
 // know is dropped and the rest of the row kept, since it only adds to a count.
 async function readFacts(tx: Executor): Promise<StatisticsFacts> {
   const lapses = await tx.all(
     `SELECT lapse.at, lapse_detail.place_id, lapse_detail.context
      FROM lapse LEFT JOIN lapse_detail ON lapse_detail.lapse_id = lapse.id
+     WHERE ${COUNTED_LAPSE}
      ORDER BY lapse.at, lapse.id`,
   );
   const urges = await tx.all('SELECT started_at, outcome FROM urge_event ORDER BY started_at, id');

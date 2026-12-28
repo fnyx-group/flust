@@ -12,6 +12,7 @@ import { createRankRepository } from '@/data/rank-repository';
 import { createReminderRepository } from '@/data/reminder-repository';
 import { createSettingsRepository } from '@/data/settings-repository';
 import { parseSnapshot, type SnapshotError } from '@/data/snapshot-codec';
+import { mayPass } from '@/data/sqlite-error';
 import { BACKUP_NAME, BACKUP_TEMP_NAME, type StorageDeps } from '@/data/storage-deps';
 import { readKey } from '@/data/storage-key';
 import { err, ok, type Result } from '@/domain/result';
@@ -21,6 +22,11 @@ import { err, ok, type Result } from '@/domain/result';
 export type RestoreError = SnapshotError | 'refused' | 'storage-failed';
 
 class Refused extends Error {}
+
+// A full or busy phone fails here as well, and says nothing against the backup.
+function refusal(error: unknown): unknown {
+  return mayPass(error) ? error : new Refused(String(error));
+}
 
 // Builds the restored database next to the one in use, which nothing here touches: under the
 // name of a migration's backup cut short, which the next open deletes. It gets the schema of the
@@ -48,7 +54,7 @@ export async function prepareRestore(
     );
     await db.transaction((tx) => insertSnapshot(tx, snapshot.value));
     await applyMigrations(db, migrations, schemaVersion).catch((error: unknown) => {
-      throw new Refused(String(error));
+      throw refusal(error);
     });
     await checkReadable(db);
     const toClose = db;
@@ -90,14 +96,16 @@ async function insertSnapshot(tx: Executor, snapshot: BackupSnapshot): Promise<v
           names.map((name) => row[name] ?? null),
         )
         .catch((error: unknown) => {
-          throw new Refused(String(error));
+          throw refusal(error);
         });
     }
   }
   for (const [key, value] of Object.entries(snapshot.settings)) {
-    await tx.run('INSERT INTO setting (key, value) VALUES (?, ?)', [key, value]).catch(() => {
-      throw new Refused(`The setting ${key} cannot be stored.`);
-    });
+    await tx
+      .run('INSERT INTO setting (key, value) VALUES (?, ?)', [key, value])
+      .catch((error: unknown) => {
+        throw refusal(error);
+      });
   }
 }
 

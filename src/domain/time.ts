@@ -6,10 +6,10 @@ export const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
 
 // The largest timestamp a JavaScript Date can represent.
-const MAX_DATE_MS = 8.64e15;
+export const MAX_TIMESTAMP = 8.64e15;
 
 export function isValidTimestamp(value: number): boolean {
-  return Number.isSafeInteger(value) && value >= 0 && value <= MAX_DATE_MS;
+  return Number.isSafeInteger(value) && value >= 0 && value <= MAX_TIMESTAMP;
 }
 
 // Narrows a value read back from storage.

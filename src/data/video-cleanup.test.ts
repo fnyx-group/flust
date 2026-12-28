@@ -214,7 +214,7 @@ describe('a database that fails to open', () => {
       (fake) => fake.disk.damage(DATABASE_NAME, 'freelist'),
     ],
     'the file cannot be opened': [
-      'database-unreadable',
+      'storage-unavailable',
       (fake) => fake.disk.failNext('open', DATABASE_NAME),
     ],
     'the disk cannot be read': [

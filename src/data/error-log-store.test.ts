@@ -84,6 +84,22 @@ describe('createErrorLog', () => {
     expect(stored[0]).toEqual(entry(3));
   });
 
+  it('records what lasts once, across launches, and again when the log is cleared', async () => {
+    const { deps, log } = setUp();
+    const lasting = (at: number): ErrorEntry => ({ ...entry(at), kind: 'lapse-left-out' });
+
+    await log.recordOnce(lasting(1));
+    await log.recordOnce(lasting(2));
+    const later = createErrorLog(deps);
+    await later.record(entry(3));
+    await later.recordOnce(lasting(4));
+    expect(await createErrorLog(deps).entries()).toEqual([lasting(1), entry(3)]);
+
+    await later.clear();
+    await later.recordOnce(lasting(5));
+    expect(await createErrorLog(deps).entries()).toEqual([lasting(5)]);
+  });
+
   it('keeps entries in memory while the keystore cannot be read, and writes them once it can', async () => {
     const { keyStore, file, deps, log } = setUp();
     await log.record(entry(1));

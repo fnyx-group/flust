@@ -17,6 +17,7 @@ import { createProfileRepository, type ProfileRepository } from '@/data/profile-
 import { createRankRepository, type RankRepository } from '@/data/rank-repository';
 import { createReminderRepository, type ReminderRepository } from '@/data/reminder-repository';
 import { createSettingsRepository, type SettingsRepository } from '@/data/settings-repository';
+import { checkVerdict, failsItsSeal, saysDamaged } from '@/data/sqlite-error';
 import {
   createStatisticsRepository,
   type StatisticsRepository,
@@ -117,7 +118,10 @@ async function open(deps: StorageDeps, migrations: readonly Migration[]): Promis
 // Writes only happen once storage is open, and the backup is gone by then, so a backup found at
 // startup holds the latest data. It replaces the database only once it opens with the key,
 // passes quick_check and has a schema version this build knows: a backup damaged by a crash or
-// the disk must never replace an intact database. Without a database, as after a restore cut
+// the disk must never replace an intact database, nor keep it closed. It is deleted, but only once
+// the database is known to open: until then, no copy goes. One that the phone could not read this
+// time is kept, with the database closed: it may be a restore just made, and opening without it
+// would leave it to replace what is written since. Without a database, as after a restore cut
 // short, the backup may be the only copy: a check that fails, perhaps for a passing reason,
 // keeps every file and the key for the next launch to try again.
 async function restoreInterruptedMigration(
@@ -135,8 +139,16 @@ async function restoreInterruptedMigration(
       return ok(undefined);
     }
   }
-  if (!checked.ok && checked.error === 'cipher-unavailable') return checked;
+  if (!checked.ok && checked.error === 'cipher-unavailable') return err(checked.error);
   if (!hasDatabase) return err('storage-unavailable');
+  if (!checked.ok && checked.error === 'storage-unavailable') return err(checked.error);
+  const current = await connect(deps, key);
+  if (!current.ok) {
+    // A backup of a version this build does not know can still be read by another.
+    const lost = current.error === 'database-unreadable' && checked.ok;
+    return err(lost ? 'storage-unavailable' : current.error);
+  }
+  await closeQuietly(current.value.db);
   await deps.files.remove(BACKUP_NAME);
   deps.onBackupDiscarded?.();
   return ok(undefined);
@@ -177,18 +189,40 @@ async function openWithKey(
 
 type Connected = { db: Database; version: number };
 
+type ConnectError = 'database-unreadable' | 'cipher-unavailable' | 'storage-unavailable';
+
 // SQLCipher reads nothing when the key is set: a wrong key or a damaged file only shows when
-// pages are read, which quick_check does for the whole file.
+// pages are read, which quick_check does for the whole file. It stops at the first thing it finds:
+// SQLCipher refuses every read after a page it cannot decrypt, and going on would end on an error
+// that no longer says why. For the same reason, the version is read only from a sound file.
+//
+// 'database-unreadable' offers to erase everything, so it takes proof: SQLite saying that the file
+// is damaged or that the key does not open it. A phone that is full, busy or short of memory fails
+// here too, over intact data. Even that proof is asked for twice, on two connections: a read of the
+// first bytes of the file that fails makes SQLCipher derive another key, and then say that the key
+// does not open an intact file.
 async function connect(
   deps: StorageDeps,
   key: StorageKey,
   name: string = DATABASE_NAME,
-): Promise<Result<Connected, OpenStorageError>> {
+): Promise<Result<Connected, ConnectError>> {
+  const first = await connectOnce(deps, key, name);
+  if (first.ok || first.error === 'cipher-unavailable' || first.error === 'storage-unavailable') {
+    return first;
+  }
+  return connectOnce(deps, key, name);
+}
+
+async function connectOnce(
+  deps: StorageDeps,
+  key: StorageKey,
+  name: string,
+): Promise<Result<Connected, ConnectError>> {
   let db: Database;
   try {
     db = createDatabase(await deps.driver.open(name, key));
-  } catch {
-    return err('database-unreadable');
+  } catch (error) {
+    return err(saysDamaged(error) ? 'database-unreadable' : 'storage-unavailable');
   }
   try {
     const cipher = await db.all('PRAGMA cipher_version');
@@ -197,16 +231,34 @@ async function connect(
       return err('cipher-unavailable');
     }
     deps.onCipherLibrary?.(await readCipherLibrary(db));
-    const check = await db.all('PRAGMA quick_check');
-    const version = await readUserVersion(db);
-    if (check[0]?.quick_check !== 'ok' || version === null) {
-      await closeQuietly(db);
-      return err('database-unreadable');
-    }
-    return ok({ db, version });
+    const check = await db.all('PRAGMA quick_check(1)');
+    const verdict = checkVerdict(check[0]?.quick_check);
+    const version = verdict === 'sound' ? await readUserVersion(db) : null;
+    if (version !== null) return ok({ db, version });
+    return await refuse(db, name, verdict === 'damaged');
+  } catch (error) {
+    return refuse(db, name, saysDamaged(error));
+  }
+}
+
+// A damaged page can leave no proof in what SQLite says. For the backup, which would then hold an
+// intact database closed for good, SQLCipher is asked too. Not for the database itself: that would
+// lead to an erase, and most of it may still be read.
+async function refuse(
+  db: Database,
+  name: string,
+  proven: boolean,
+): Promise<Result<never, ConnectError>> {
+  const damaged = proven || (name === BACKUP_NAME && (await hasBrokenSeal(db)));
+  await closeQuietly(db);
+  return err(damaged ? 'database-unreadable' : 'storage-unavailable');
+}
+
+async function hasBrokenSeal(db: Database): Promise<boolean> {
+  try {
+    return failsItsSeal(await db.all('PRAGMA cipher_integrity_check'));
   } catch {
-    await closeQuietly(db);
-    return err('database-unreadable');
+    return false;
   }
 }
 
@@ -277,7 +329,7 @@ async function ready(db: Database): Promise<OpenResult> {
 
 function toStorage(deps: StorageDeps, db: Database): Storage {
   return {
-    journey: createJourneyRepository(db),
+    journey: createJourneyRepository(db, deps.onLapseLeftOut),
     lapses: createLapseRepository(db),
     urges: createUrgeRepository(db),
     checkIns: createCheckInRepository(db),

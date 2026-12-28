@@ -1,12 +1,13 @@
 import { MIGRATIONS } from '@/data/migrations';
 import type { Migration } from '@/data/migrations/migration';
 import { openStorage } from '@/data/open-storage';
-import { createDatabase } from '@/data/database';
+import { createDatabase, type Row } from '@/data/database';
 import {
   BACKUP_NAME,
   BACKUP_TEMP_NAME,
   DATABASE_NAME,
   type DatabaseDriver,
+  type StorageDeps,
 } from '@/data/storage-deps';
 import { isStorageKey } from '@/data/storage-key';
 import { parseNoteContent } from '@/domain/journal';
@@ -230,11 +231,128 @@ describe('openStorage', () => {
       },
     );
 
-    it('reports a file that cannot be opened', async () => {
+    // An error that may pass used to be reported like a damaged file, with an offer to erase intact
+    // data.
+    it('never calls the data unreadable when the file cannot be opened for now', async () => {
       const fake = await installed();
       fake.disk.failNext('open', DATABASE_NAME);
 
-      expect(await openStorage(fake.deps)).toEqual(err('database-unreadable'));
+      expect(await openStorage(fake.deps)).toEqual(err('storage-unavailable'));
+      expect(unwrap(await unwrap(await openStorage(fake.deps)).journey.load())).toEqual(JOURNEY);
+    });
+
+    // The same phone, whose database answers `sql` as given.
+    function answering(
+      fake: ReturnType<typeof createFakeStorage>,
+      sql: string,
+      answer: () => Promise<Row[]>,
+    ): StorageDeps {
+      const driver: DatabaseDriver = {
+        async open(name, key) {
+          const connection = await fake.deps.driver.open(name, key);
+          return {
+            ...connection,
+            all: (asked, params) =>
+              asked.startsWith(sql) ? answer() : connection.all(asked, params),
+          };
+        },
+      };
+      return { ...fake.deps, driver };
+    }
+
+    const PASSING = [
+      'Error code 5: database is locked',
+      'Error code 7: out of memory',
+      'Error code 10: disk I/O error',
+      'Error code 13: database or disk is full',
+      'Error code 14: unable to open database file',
+      'an error of another kind',
+    ];
+
+    it.each(
+      ['PRAGMA cipher_version', 'PRAGMA quick_check', 'PRAGMA user_version'].flatMap((sql) =>
+        PASSING.map((message) => [sql, message] as const),
+      ),
+    )('never calls the data unreadable when %s fails with: %s', async (sql, message) => {
+      const fake = await installed();
+      const file = fake.disk.stored.get(DATABASE_NAME);
+      const deps = answering(fake, sql, () =>
+        Promise.reject(new Error(`Call to function has been rejected. Caused by: ${message}`)),
+      );
+
+      expect(await openStorage(deps)).toEqual(err('storage-unavailable'));
+      expect(fake.disk.stored.get(DATABASE_NAME)).toBe(file);
+      expect(fake.disk.openConnections()).toBe(0);
+      expect(unwrap(await unwrap(await openStorage(fake.deps)).journey.load())).toEqual(JOURNEY);
+    });
+
+    it.each([
+      ['no answer', []],
+      [
+        'a page the phone could not read',
+        [
+          {
+            quick_check:
+              '*** in database main ***\nTree 5 page 5: unable to get the page. error code=10',
+          },
+        ],
+      ],
+    ])('never calls the data unreadable when quick_check gives %s', async (_, rows) => {
+      const fake = await installed();
+      const deps = answering(fake, 'PRAGMA quick_check', async () => rows);
+
+      expect(await openStorage(deps)).toEqual(err('storage-unavailable'));
+    });
+
+    // A read of the first bytes that fails gives SQLCipher another key.
+    it.each([
+      ['an error', () => Promise.reject(new Error('Error code 26: file is not a database'))],
+      ['a row', async () => [{ quick_check: 'row 3 missing from index name' }]],
+    ])('checks once more before it calls the data unreadable after %s', async (_, answer) => {
+      const fake = await installed();
+      let checks = 0;
+      const once = answering(fake, 'PRAGMA quick_check', () => {
+        checks += 1;
+        return checks === 1 ? answer() : Promise.resolve([{ quick_check: 'ok' }]);
+      });
+
+      const storage = unwrap(await openStorage(once));
+      expect(unwrap(await storage.journey.load())).toEqual(JOURNEY);
+      expect(fake.disk.openConnections()).toBe(1);
+
+      const always = answering(fake, 'PRAGMA quick_check', answer);
+      expect(await openStorage(always)).toEqual(err('database-unreadable'));
+    });
+
+    it('never offers a reset for a page that SQLCipher could not decrypt', async () => {
+      const fake = await installed();
+      const checked = answering(fake, 'PRAGMA quick_check', async () => [
+        { quick_check: 'Tree 2 page 17: unable to get the page. error code=1' },
+      ]);
+      const deps = answering(
+        { ...fake, deps: checked },
+        'PRAGMA cipher_integrity_check',
+        async () => [{ cipher_integrity_check: 'HMAC verification failed for page 17' }],
+      );
+
+      expect(await openStorage(deps)).toEqual(err('storage-unavailable'));
+    });
+
+    // SQLCipher refuses every read after a page it cannot decrypt, with a code that says nothing.
+    it('reports a damaged page even when nothing more can be read after it', async () => {
+      const fake = await installed();
+      const rows = [
+        {
+          quick_check:
+            '*** in database main ***\nTree 5 page 5: btreeInitPage() returns error code 11',
+        },
+      ];
+      const checked = answering(fake, 'PRAGMA quick_check', async () => rows);
+      const deps = answering({ ...fake, deps: checked }, 'PRAGMA user_version', () =>
+        Promise.reject(new Error('Error code 1: SQL logic error')),
+      );
+
+      expect(await openStorage(deps)).toEqual(err('database-unreadable'));
     });
 
     it('reports a build without SQLCipher instead of reading the file as plain SQLite', async () => {
@@ -401,6 +519,108 @@ describe('openStorage', () => {
       expect(unwrap(await storage.journey.load())).toEqual(JOURNEY);
       expect(fake.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
       expect(fake.disk.stored.has(BACKUP_NAME)).toBe(false);
+    });
+
+    // It may be a restore just made: deleted, the person would find the data from before.
+    it('keeps a backup that cannot be read for now, opens nothing, and restores it next', async () => {
+      const { fake, discarded, deps } = await withBackup();
+      await addHalfDoneTable(fake);
+      const backup = fake.disk.stored.get(BACKUP_NAME);
+      fake.disk.failNext('open', BACKUP_NAME);
+
+      expect(await openStorage(deps)).toEqual(err('storage-unavailable'));
+      expect(fake.disk.stored.get(BACKUP_NAME)).toBe(backup);
+      expect(hasHalfDoneTable(fake)).toBe(true);
+      expect(fake.disk.openConnections()).toBe(0);
+      expect(discarded).not.toHaveBeenCalled();
+
+      unwrap(await openStorage(deps));
+      expect(hasHalfDoneTable(fake)).toBe(false);
+    });
+
+    // What SQLCipher answers for a damaged page of a table, of a long text or of the free list, and
+    // for one that the phone could not read.
+    const UNPROVEN = [
+      'Tree 2 page 17: unable to get the page. error code=1',
+      'Tree 9 page 17 cell 3: failed to get page 60',
+      'Freelist: failed to get page 18',
+    ];
+
+    // The same phone, whose backup answers its two checks as given.
+    function checking(deps: StorageDeps, quick: string, seal: readonly string[]): StorageDeps {
+      const driver: DatabaseDriver = {
+        async open(name, key) {
+          const connection = await deps.driver.open(name, key);
+          if (name !== BACKUP_NAME) return connection;
+          return {
+            ...connection,
+            all: async (sql, params) => {
+              if (sql.startsWith('PRAGMA quick_check')) {
+                return [{ quick_check: `*** in database main ***\n${quick}` }];
+              }
+              if (sql !== 'PRAGMA cipher_integrity_check') return connection.all(sql, params);
+              return seal.map((row) => ({ cipher_integrity_check: row }));
+            },
+          };
+        },
+      };
+      return { ...deps, driver };
+    }
+
+    // Kept, it would hold an intact database closed for good.
+    it.each(UNPROVEN)('deletes a backup with a page that fails its seal (%s)', async (row) => {
+      const { fake, discarded, deps } = await withBackup();
+      const damaged = checking(deps, row, ['HMAC verification failed for page 60']);
+
+      const storage = unwrap(await openStorage(damaged));
+      expect(unwrap(await storage.journey.load())).toEqual(JOURNEY);
+      expect(fake.disk.stored.has(BACKUP_NAME)).toBe(false);
+      expect(discarded).toHaveBeenCalledTimes(1);
+      expect(fake.disk.openConnections()).toBe(1);
+    });
+
+    it.each(
+      UNPROVEN.flatMap((row): [string, string, string[]][] => [
+        [row, 'no page fails its seal', []],
+        [row, 'a page cannot be read', ['error reading 4096 bytes from file page 60']],
+      ]),
+    )('keeps a backup that says "%s" when %s', async (row, _, seal) => {
+      const { fake, discarded, deps } = await withBackup();
+      await addHalfDoneTable(fake);
+
+      expect(await openStorage(checking(deps, row, seal))).toEqual(err('storage-unavailable'));
+      expect(discarded).not.toHaveBeenCalled();
+      expect(fake.disk.openConnections()).toBe(0);
+
+      unwrap(await openStorage(deps));
+      expect(hasHalfDoneTable(fake)).toBe(false);
+    });
+
+    it('keeps a damaged backup until the database itself opens', async () => {
+      const { fake, discarded, deps } = await withBackup();
+      fake.disk.damage(BACKUP_NAME, 'truncated');
+      const backup = fake.disk.stored.get(BACKUP_NAME);
+      fake.disk.failNext('open', DATABASE_NAME);
+
+      expect(await openStorage(deps)).toEqual(err('storage-unavailable'));
+      expect(fake.disk.stored.get(BACKUP_NAME)).toBe(backup);
+      expect(discarded).not.toHaveBeenCalled();
+
+      unwrap(await openStorage(deps));
+      expect(fake.disk.stored.has(BACKUP_NAME)).toBe(false);
+      expect(discarded).toHaveBeenCalledTimes(1);
+    });
+
+    it('offers a reset over a damaged database only when its backup is damaged too', async () => {
+      const { fake, deps } = await withBackup();
+      fake.disk.damage(DATABASE_NAME, 'pages');
+      await setBackupVersion(fake, CURRENT + 1);
+      expect(await openStorage(deps)).toEqual(err('storage-unavailable'));
+      expect(fake.disk.stored.has(BACKUP_NAME)).toBe(true);
+
+      fake.disk.damage(BACKUP_NAME, 'pages');
+      expect(await openStorage(deps)).toEqual(err('database-unreadable'));
+      expect(fake.disk.openConnections()).toBe(0);
     });
 
     it('deletes a backup made with another key', async () => {

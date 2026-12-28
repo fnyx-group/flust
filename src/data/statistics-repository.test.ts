@@ -102,6 +102,24 @@ describe('statistics repository', () => {
     );
   });
 
+  it('leaves out a lapse before the start or at no date, as the journey does', async () => {
+    const { storage, rawDatabase } = await setUp();
+    const raw = await rawDatabase();
+    await raw.exec(`
+      INSERT INTO lapse (id, at) VALUES (90, ${START - 1});
+      INSERT INTO lapse_detail (lapse_id, place_id, context) VALUES (90, 'work', '["stress"]');
+      INSERT INTO lapse (id, at) VALUES (91, ${START});
+      INSERT INTO lapse (id, at) VALUES (92, ${Number.MAX_SAFE_INTEGER});
+    `);
+    await raw.close();
+
+    expect(unwrap(await storage.statistics.read()).lapses).toEqual([
+      { at: START, place: null, context: [] },
+    ]);
+    // Nor is one at no date the last one, which would hide the undo of the real one.
+    expect(unwrap(await storage.lapses.latest())?.id).toBe(91);
+  });
+
   it('reports storage errors', async () => {
     const { storage } = await setUp();
     await storage.close();

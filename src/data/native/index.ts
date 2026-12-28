@@ -32,6 +32,10 @@ export const storageService = createStorageService(
     onBackupDiscarded: () => {
       void errorLog.record(toEntry({ at: Date.now(), kind: 'backup-discarded' }));
     },
+    // The kind alone here too: neither the date of the lapse nor that of the start.
+    onLapseLeftOut: () => {
+      void errorLog.recordOnce(toEntry({ at: Date.now(), kind: 'lapse-left-out' }));
+    },
     onCipherLibrary: (library) => {
       openedCipherLibrary = library;
     },

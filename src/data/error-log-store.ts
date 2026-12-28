@@ -34,6 +34,9 @@ export type ClearErrorLogError = 'clear-failed';
 
 export type ErrorLog = {
   record(entry: ErrorEntry): Promise<void>;
+  // For what stays true from one launch to the next: recorded only while the log holds no entry of
+  // that kind, so that it never pushes the others out.
+  recordOnce(entry: ErrorEntry): Promise<void>;
   entries(): Promise<readonly ErrorEntry[]>;
   clear(): Promise<Result<void, ClearErrorLogError>>;
   // Erasing everything pauses the log, so an error during the erase cannot create a new key or
@@ -94,19 +97,25 @@ export function createErrorLog(deps: ErrorLogDeps): ErrorLog {
     }
   }
 
+  async function add(entry: ErrorEntry): Promise<void> {
+    entries = appendEntries(entries, [entry]);
+    if (pauses > 0) return;
+    try {
+      const current = await load();
+      if (current !== null) {
+        await deps.file.write(await deps.box.seal(encodeLog(entries), current));
+      }
+    } catch {
+      // The entry stays in memory; recording an error must never raise another one.
+    }
+  }
+
   return {
-    record: (entry) =>
+    record: (entry) => enqueue(() => add(entry)),
+    recordOnce: (entry) =>
       enqueue(async () => {
-        entries = appendEntries(entries, [entry]);
-        if (pauses > 0) return;
-        try {
-          const current = await load();
-          if (current !== null) {
-            await deps.file.write(await deps.box.seal(encodeLog(entries), current));
-          }
-        } catch {
-          // The entry stays in memory; recording an error must never raise another one.
-        }
+        if (pauses === 0) await load().catch(() => null);
+        if (!entries.some((held) => held.kind === entry.kind)) await add(entry);
       }),
     entries: () =>
       enqueue(async () => {

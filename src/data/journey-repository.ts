@@ -1,7 +1,8 @@
 import type { Database, Executor } from '@/data/database';
 import { attempt, type StorageError } from '@/data/storage-error';
-import { restoreJourney, type Journey } from '@/domain/journey';
+import { countableLapses, restoreJourney, type Journey } from '@/domain/journey';
 import { err, ok, type Result } from '@/domain/result';
+import { MAX_TIMESTAMP } from '@/domain/time';
 
 export type LoadJourneyError = StorageError | 'journey-corrupted';
 
@@ -9,20 +10,31 @@ export type JourneyRepository = {
   load(): Promise<Result<Journey | null, LoadJourneyError>>;
 };
 
+// A condition on the rows of `lapse`: those that the journey counts. What reads lapses beside the
+// journey uses it too, so that nothing counts or offers to undo one that the journey leaves out.
+export const COUNTED_LAPSE = `lapse.at BETWEEN (SELECT start_at FROM journey WHERE id = 1) AND ${MAX_TIMESTAMP}`;
+
 type StoredJourney = { start: unknown; lapses: unknown[] } | null;
 
-export function createJourneyRepository(db: Database): JourneyRepository {
+// A lapse that the dates rule out, such as one before the start, stays in its row, in the backup and
+// in the export: only the journey goes without it, and `onLapseLeftOut` is told. A start that cannot
+// be read leaves nothing to count from.
+export function createJourneyRepository(
+  db: Database,
+  onLapseLeftOut?: () => void,
+): JourneyRepository {
   return {
     async load() {
       const read = await attempt(async () => ok(await db.transaction(readJourney)));
       if (!read.ok) return read;
       if (read.value === null) return ok(null);
       const { start, lapses } = read.value;
-      if (typeof start !== 'number' || !lapses.every((lapse) => typeof lapse === 'number')) {
-        return err('journey-corrupted');
-      }
-      const journey = restoreJourney(start, lapses);
-      return journey.ok ? journey : err('journey-corrupted');
+      if (typeof start !== 'number') return err('journey-corrupted');
+      const counted = countableLapses(start, lapses);
+      const journey = restoreJourney(start, counted);
+      if (!journey.ok) return err('journey-corrupted');
+      if (counted.length < lapses.length) onLapseLeftOut?.();
+      return journey;
     },
   };
 }

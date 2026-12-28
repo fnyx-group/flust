@@ -211,12 +211,24 @@ describe('loadSession', () => {
   // that reads the same data again.
   it('reports a corrupted journey as such, so that a reset is offered', async () => {
     const { storage, rawDatabase } = await setUp();
-    await seedJourney({ rawDatabase }, journeyOf(START));
     const raw = await rawDatabase();
-    await raw.run('INSERT INTO lapse (at) VALUES (?)', [START - 1]);
+    await raw.run('INSERT INTO journey (id, start_at) VALUES (1, -5)');
     await raw.close();
 
     expect(await loadSession(storage, TODAY)).toEqual(err('journey-corrupted'));
+  });
+
+  // A lapse the journey leaves out has no undo, which would fail, and no support line.
+  it('opens with everything when a lapse comes before the start', async () => {
+    const { storage, rawDatabase } = await setUp();
+    await seedJourney({ rawDatabase }, journeyOf(START, [START + 10]));
+    const raw = await rawDatabase();
+    await raw.run('INSERT INTO lapse (at, recorded_at) VALUES (?, ?)', [START - 1, START + 20]);
+    await raw.close();
+
+    const { journey, latestLapse } = unwrap(await loadSession(storage, TODAY));
+    expect(journey).toEqual(journeyOf(START, [START + 10]));
+    expect(latestLapse).toEqual({ id: 1, at: START + 10, recordedAt: null });
   });
 
   it('reports a draft that cannot be read as a storage failure, instead of starting over', async () => {

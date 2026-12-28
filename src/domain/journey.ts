@@ -1,5 +1,5 @@
 import { err, ok, type Result } from '@/domain/result';
-import { isValidTimestamp, type Timestamp } from '@/domain/time';
+import { isTimestamp, isValidTimestamp, type Timestamp } from '@/domain/time';
 
 declare const journeyBrand: unique symbol;
 
@@ -41,6 +41,12 @@ export function restoreJourney(
       [...lapses].sort((a, b) => a - b),
     ),
   );
+}
+
+// The lapses that a journey can count. One dated before the start, or at no time at all, would make
+// every streak and total false, so it is left out of the journey rather than taking it down.
+export function countableLapses(start: Timestamp, lapses: readonly unknown[]): Timestamp[] {
+  return lapses.filter((lapse): lapse is Timestamp => isTimestamp(lapse) && lapse >= start);
 }
 
 export function addLapse(
