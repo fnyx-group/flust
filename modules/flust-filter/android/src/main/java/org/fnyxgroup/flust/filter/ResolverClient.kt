@@ -13,22 +13,32 @@ import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
-// One TLS connection to the resolver. DNS over TLS frames each message with its length
-// (RFC 7858). A connection carries one query at a time. `readTimeout` sets how long a read may
-// wait, since a kept connection serves probes and queries, which have different budgets.
+// One TLS connection to a resolver, over DNS over TLS or DNS over HTTPS. It carries one query at a
+// time. A kept connection serves probes and queries, which wait `readMillis` for their answer at most.
+interface ResolverConnection : Closeable {
+  var lastUsed: Long
+
+  // False once the resolver said that it takes no other query on this connection.
+  val reusable: Boolean
+
+  fun exchange(query: ByteArray, readMillis: Int = Timeouts.PROBE.readMillis): ByteArray
+}
+
+// DNS over TLS frames each message with its length (RFC 7858).
 class DotConnection(
   input: InputStream,
   output: OutputStream,
   private val closeable: Closeable,
   private val readTimeout: (Int) -> Unit = {},
-) : Closeable {
+) : ResolverConnection {
   private val input = DataInputStream(input)
   private val output = DataOutputStream(output)
-  var lastUsed = 0L
+  override var lastUsed = 0L
+  override val reusable = true
 
-  fun exchange(query: ByteArray, readMillis: Int? = null): ByteArray {
+  override fun exchange(query: ByteArray, readMillis: Int): ByteArray {
     if (query.size > 0xffff) throw IOException("The query is too long")
-    readMillis?.let(readTimeout)
+    readTimeout(readMillis)
     output.writeShort(query.size)
     output.write(query)
     output.flush()
@@ -51,15 +61,15 @@ class DotConnection(
 // slow, and the chain moves on. `closeTransport` ends the sockets still
 // connecting when the client closes. `now` is a clock that the date settings do not move, and that
 // runs while the phone sleeps.
-class DotClient(
-  private val connect: (Timeouts) -> DotConnection,
+class ResolverClient(
+  private val connect: (Timeouts) -> ResolverConnection,
   private val now: () -> Long,
   private val closeTransport: () -> Unit = {},
   private val maxIdle: Int = 4,
   private val idleMillis: Long = 20_000,
 ) {
-  private val idle = ArrayDeque<DotConnection>()
-  private val busy = mutableSetOf<DotConnection>()
+  private val idle = ArrayDeque<ResolverConnection>()
+  private val busy = mutableSetOf<ResolverConnection>()
   private var closed = false
 
   fun exchange(query: ByteArray, timeouts: Timeouts): ByteArray {
@@ -94,44 +104,44 @@ class DotClient(
         busy.clear()
       }
     }
-    connections.forEach(DotConnection::close)
+    connections.forEach(ResolverConnection::close)
     closeTransport()
   }
 
   // After a change of network the kept connections run over the old one.
   fun closeIdle() {
     val connections = synchronized(this) { idle.toList().also { idle.clear() } }
-    connections.forEach(DotConnection::close)
+    connections.forEach(ResolverConnection::close)
   }
 
   private fun isClosed() = synchronized(this) { closed }
 
-  private fun take(): DotConnection? {
-    val stale = mutableListOf<DotConnection>()
+  private fun take(): ResolverConnection? {
+    val stale = mutableListOf<ResolverConnection>()
     val connection = synchronized(this) {
-      var found: DotConnection? = null
+      var found: ResolverConnection? = null
       while (found == null && idle.isNotEmpty()) {
         val candidate = idle.removeLast()
         if (now() - candidate.lastUsed > idleMillis) stale += candidate else found = candidate
       }
       found?.also { busy += it }
     }
-    stale.forEach(DotConnection::close)
+    stale.forEach(ResolverConnection::close)
     return connection
   }
 
-  private fun adopt(connection: DotConnection): Boolean = synchronized(this) { !closed && busy.add(connection) }
+  private fun adopt(connection: ResolverConnection): Boolean = synchronized(this) { !closed && busy.add(connection) }
 
-  private fun release(connection: DotConnection) {
+  private fun release(connection: ResolverConnection) {
     connection.lastUsed = now()
     val kept = synchronized(this) {
       busy -= connection
-      !closed && idle.size < maxIdle && idle.add(connection)
+      !closed && connection.reusable && idle.size < maxIdle && idle.add(connection)
     }
     if (!kept) connection.close()
   }
 
-  private fun discard(connection: DotConnection) {
+  private fun discard(connection: ResolverConnection) {
     synchronized(this) { busy -= connection }
     connection.close()
   }
@@ -188,43 +198,66 @@ class BackgroundThreads(threads: Int) : Background {
 // that answers everything with errors is found out. When every resolver failed, the query fails
 // and gets SERVFAIL: there is no other way out, plain DNS included. It then has the resolvers tried
 // again, so that DNS comes back soon after the signal, at no cost while no app asks for anything.
+//
+// `https` has the same resolvers over DNS over HTTPS, for a network that blocks DNS over TLS
+// (docs/decisions/0069-filter-through-https.md). They get a query or a probe only while every resolver
+// has failed over DNS over TLS on this network, and are forgotten as soon as one passes a probe there:
+// the planned probes of DNS over TLS go on meanwhile. Empty where Android cannot do it.
+//
 // `now` is a clock that the date settings do not move, and that runs while the phone sleeps.
 // `silent`: what the chain that this one replaces last found.
 class ResolverChain(
-  private val resolvers: List<DotClient>,
+  tls: List<ResolverClient>,
   private val background: Background,
   private val now: () -> Long,
   silent: Boolean = false,
+  https: List<ResolverClient> = emptyList(),
 ) : Upstream {
   private enum class State { UNKNOWN, PASSED, FAILED }
 
   private class Resolver {
     var state = State.UNKNOWN
-    // The network a probe is running on, so that a second one does not start beside it.
+    // Bumped when what was found no longer counts, a probe that still runs included.
+    var round = 0
+    // The round a probe is running for, so that a second one does not start beside it.
     var probing: Int? = null
     // Probes failed in a row, which set the wait before the next one.
     var failures = 0
     // Bumped by every newer plan, so that an older scheduled probe does nothing.
     var plan = 0
+
+    fun forget() {
+      state = State.UNKNOWN
+      again()
+    }
+
+    // A new probe can start beside one that still runs, and the waits start over.
+    fun again() {
+      round++
+      plan++
+      failures = 0
+    }
   }
 
+  private val resolvers = tls + https
+  private val overTls = tls.indices
+  private val overHttps = tls.size until resolvers.size
   private val states = List(resolvers.size) { Resolver() }
-  private var network = 0
   private var networks: Set<Long>? = null
   private var lastRetry: Long? = null
   private var downSince: Long? = null
 
-  // Whether no resolver answers: every one failed its last probe, and none passed one since. A query
-  // that failed on all of them is not enough, since the probes that follow at once may well pass.
+  // Whether no resolver answers, either way: every one failed its last probe, and none passed one since.
+  // A query that failed on all of them is not enough, since the probes that follow at once may well pass.
   @Volatile
   var silent = silent
     private set
 
-  // Probes every resolver. `networks` are the phone's networks as the tunnel starts, so that the
-  // network callback reporting them again does not count as a change.
+  // Probes every resolver over DNS over TLS. `networks` are the phone's networks as the tunnel starts,
+  // so that the network callback reporting them again does not count as a change.
   fun start(networks: Set<Long>? = null) {
     synchronized(this) { this.networks = networks }
-    resolvers.indices.forEach(::probeNow)
+    overTls.forEach(::probeNow)
   }
 
   // What passed or failed on the previous network says nothing of this one: every resolver is
@@ -236,18 +269,19 @@ class ResolverChain(
       this.networks = networks
       forget()
     }
-    background.run { resolvers.forEach(DotClient::closeIdle) }
-    resolvers.indices.forEach(::probeNow)
+    background.run { resolvers.forEach(ResolverClient::closeIdle) }
+    overTls.forEach(::probeNow)
   }
 
-  // A network that was there works again. Nothing to do when a resolver answers. Otherwise the probes
-  // that wait on the silence of before no longer count, and new ones start beside them.
+  // A network that was there works again. Nothing to do when a resolver answers over DNS over TLS.
+  // Otherwise the probes that wait on the silence of before no longer count, and new ones start beside
+  // them. A resolver that answers over HTTPS keeps the queries until one of these passes.
   fun networkWorks() {
     synchronized(this) {
-      if (states.any { it.state == State.PASSED }) return
-      forget()
+      if (overTls.any { states[it].state == State.PASSED }) return
+      if (overHttps.any { states[it].state == State.PASSED }) overTls.forEach { states[it].again() } else forget()
     }
-    resolvers.indices.forEach(::probeNow)
+    overTls.forEach(::probeNow)
   }
 
   // For the screens, which read the state of the filter: no app may be asking for a name meanwhile.
@@ -256,51 +290,63 @@ class ResolverChain(
   }
 
   private fun forget() {
-    network++
     lastRetry = null
     downSince = null
-    states.forEach { resolver ->
-      resolver.state = State.UNKNOWN
-      resolver.failures = 0
-    }
+    states.forEach(Resolver::forget)
   }
 
   fun stop() {
     background.stop()
-    resolvers.forEach(DotClient::close)
+    resolvers.forEach(ResolverClient::close)
   }
 
-  // The index of the resolver queries go to first, or null when none passed a probe.
+  // The index of the resolver queries go to first, those over HTTPS after the others, or null when
+  // none passed a probe.
   fun active(): Int? = synchronized(this) { states.indexOfFirst { it.state == State.PASSED }.takeIf { it >= 0 } }
 
   // The resolvers that passed, in order, then the ones not probed yet, in order, all with the
-  // short query budgets. Never one that failed.
+  // short query budgets. Never one that failed. Then the same over HTTPS, when each has failed.
   override fun exchange(query: ByteArray): ByteArray {
+    val answer = askInOrder(overTls, query) ?: if (tlsFailed()) askInOrder(overHttps, query) else null
+    if (answer != null) return answer
+    retryAll()
+    throw IOException("No resolver answers")
+  }
+
+  private fun askInOrder(indices: IntRange, query: ByteArray): ByteArray? {
     val order = synchronized(this) {
-      resolvers.indices.filter { states[it].state == State.PASSED } +
-        resolvers.indices.filter { states[it].state == State.UNKNOWN }
+      (indices.filter { states[it].state == State.PASSED } + indices.filter { states[it].state == State.UNKNOWN })
+        .map { it to states[it].round }
     }
-    for (index in order) {
+    for ((index, round) in order) {
       val answer = ask(index, query, Timeouts.QUERY)
       if (answer != null) {
         if (rcode(answer) == Dns.SERVFAIL) probeNow(index)
         return answer
       }
-      failedQuery(index)
+      failedQuery(index, round)
     }
-    retryAll()
-    throw IOException("No resolver answers")
+    return null
   }
 
+  private fun tlsFailed() = synchronized(this) { overTls.all { states[it].state == State.FAILED } }
+
   // One failed query takes the resolver out of the order only until a probe passes again: the
-  // first one starts at once.
-  private fun failedQuery(index: Int) {
+  // first one starts at once. A query that started before the last change says nothing of now.
+  private fun failedQuery(index: Int, round: Int) {
     synchronized(this) {
       val resolver = states[index]
+      if (resolver.round != round) return
       resolver.state = State.FAILED
       resolver.failures = 0
     }
     probeNow(index)
+    probeHttps()
+  }
+
+  // Once every resolver has failed over DNS over TLS. One that failed over HTTPS too has its own plan.
+  private fun probeHttps() {
+    synchronized(this) { overHttps.filter { states[it].state == State.UNKNOWN } }.forEach(::probeNow)
   }
 
   // Every resolver failed: an outage would otherwise leave the filter without DNS until the next
@@ -329,14 +375,15 @@ class ResolverChain(
 
   // A probe asks for the root's name servers, which every working resolver knows: it passes on
   // NOERROR with at least one NS record, and fails on anything else, SERVFAIL, NXDOMAIN, REFUSED
-  // or an empty answer included.
+  // or an empty answer included. None goes over HTTPS while DNS over TLS may still work.
   private fun probeNow(index: Int) {
     val started = synchronized(this) {
+      if (index in overHttps && !tlsFailed()) return
       val resolver = states[index]
-      if (resolver.probing == network) return
-      resolver.probing = network
+      if (resolver.probing == resolver.round) return
+      resolver.probing = resolver.round
       resolver.plan++
-      network
+      resolver.round
     }
     background.run {
       var passed = false
@@ -352,28 +399,40 @@ class ResolverChain(
     }
   }
 
-  // A failed probe plans the next one: after 30 s, 2 min and 10 min, then every hour.
+  // A failed probe plans the next one: after 30 s, 2 min and 10 min, then every hour. One that passes
+  // over DNS over TLS ends the way through HTTPS. The first one that passes over HTTPS has DNS over TLS
+  // tried again now: after a long outage, its next probe may be planned an hour away.
   private fun probed(index: Int, passed: Boolean, started: Int) {
-    val next = synchronized(this) {
+    var next: Pair<Long, Int>? = null
+    var tlsAgain = false
+    synchronized(this) {
       val resolver = states[index]
       if (resolver.probing == started) resolver.probing = null
-      if (started != network) return
+      if (started != resolver.round) return
       if (passed) {
+        tlsAgain = index in overHttps && overHttps.none { states[it].state == State.PASSED }
+        if (tlsAgain) overTls.forEach { states[it].failures = 0 }
+        if (index in overTls) overHttps.forEach { states[it].forget() }
         resolver.state = State.PASSED
         resolver.failures = 0
         silent = false
         downSince = null
         lastRetry = null
-        return
+      } else {
+        resolver.state = State.FAILED
+        val delay = RETRY_DELAYS.getOrElse(resolver.failures) { HOUR }
+        resolver.failures++
+        if (states.all { it.state == State.FAILED && it.failures > 0 }) silent = true
+        next = delay to ++resolver.plan
       }
-      resolver.state = State.FAILED
-      val delay = RETRY_DELAYS.getOrElse(resolver.failures) { HOUR }
-      resolver.failures++
-      if (states.all { it.state == State.FAILED && it.failures > 0 }) silent = true
-      delay to ++resolver.plan
     }
-    background.schedule(next.first) {
-      if (synchronized(this) { states[index].plan == next.second }) probeNow(index)
+    if (tlsAgain) overTls.forEach(::probeNow)
+    if (passed && index in overTls) overHttps.forEach { resolvers[it].closeIdle() }
+    next?.let { (delay, plan) ->
+      background.schedule(delay) {
+        if (synchronized(this) { states[index].plan == plan }) probeNow(index)
+      }
+      probeHttps()
     }
   }
 

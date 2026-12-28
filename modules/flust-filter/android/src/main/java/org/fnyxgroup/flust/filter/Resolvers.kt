@@ -2,12 +2,13 @@ package org.fnyxgroup.flust.filter
 
 import java.net.InetAddress
 
-// The resolvers, in the order the filter prefers them, each over DNS over TLS and reached by its
+// The resolvers, in the order the filter prefers them, each over DNS over TLS first and reached by its
 // fixed addresses, so that flust never looks up their names, which strict mode blocks for every
 // app. Each certificate must be valid for the resolver's name. Addresses and names checked against
 // each operator's documentation on 2026-11-28. See docs/decisions/0051-resolver-chain-dns-sb.md.
 object Resolvers {
   const val PORT = 853
+  const val HTTPS_PORT = 443
 
   private val IPV4 = Regex("^(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])(\\.(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])){3}$")
   private val IPV6 = Regex("^[0-9a-f]*(:[0-9a-f]*){2,7}$")
@@ -34,7 +35,17 @@ object Resolvers {
   private val NAMED = listOf(QUAD9 to "Quad9", DNSSB to "DNS.SB", CLOUDFLARE to "Cloudflare")
 
   val CHAIN = NAMED.map { it.first }
-  val NAMES = NAMED.map { it.second }
+
+  // The same resolvers in the same order, for a network that blocks port 853, at the same addresses, so
+  // with the same blocking. DNS.SB documents another of its names for HTTPS. Checked against each
+  // operator's documentation on 2026-12-28. See docs/decisions/0069-filter-through-https.md.
+  val HTTPS_CHAIN = listOf(overHttps(QUAD9), overHttps(DNSSB, "doh.sb"), overHttps(CLOUDFLARE))
+
+  // The names of the two chains, one after the other, as ResolverChain.active counts them.
+  val NAMES = NAMED.map { it.second }.let { names -> names + names.map { "$it (HTTPS)" } }
+
+  private fun overHttps(resolver: ResolverEndpoint, host: String = resolver.host) =
+    ResolverEndpoint(host, HTTPS_PORT, resolver.addresses, https = true)
 
   private fun endpoint(host: String, vararg addresses: String) =
     ResolverEndpoint(host, PORT, addresses.map(::literal))

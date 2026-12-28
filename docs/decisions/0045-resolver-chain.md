@@ -29,7 +29,7 @@ A plain fallback to the system's resolver would send the names in clear and let 
 - When every resolver failed, the query gets `SERVFAIL` at once, and the chain is probed again in the background, at most every 30 seconds. Otherwise an outage longer than the first waits would leave the filter without DNS until the hourly probe.
 - The connections to the resolvers are kept open and reused, as before ([0033](0033-android-filter-network-access.md)). Stopping the filter closes every socket of the chain at once, kept, in use or still connecting.
 - There is no fallback to plain DNS or to the system's resolver. The sockets stay protected, the probes run off the main thread, and no query is logged.
-- The code stays where [0033](0033-android-filter-network-access.md) put it: the endpoints in `Resolvers.kt`, formerly `Quad9.kt`, the sockets and the budgets in `ResolverTransport.kt`, the chain in `DotClient.kt`.
+- The code stays where [0033](0033-android-filter-network-access.md) put it: the endpoints in `Resolvers.kt`, formerly `Quad9.kt`, the sockets and the budgets in `ResolverTransport.kt`, the chain in `ResolverClient.kt`.
 
 ## Consequences
 

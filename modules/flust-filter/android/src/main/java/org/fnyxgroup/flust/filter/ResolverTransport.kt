@@ -6,15 +6,19 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLSocket
 
-// The only place the filter opens sockets. Production builds the endpoints of Resolvers.CHAIN; the
-// tests build local ones. A test checks that no other file opens a socket.
-class ResolverEndpoint(val host: String, val port: Int, val addresses: List<InetAddress>)
+// The only place the filter opens sockets. Production builds the endpoints of Resolvers; the tests
+// build local ones. A test checks that no other file opens a socket. `https`: DNS over HTTPS rather than
+// DNS over TLS.
+class ResolverEndpoint(val host: String, val port: Int, val addresses: List<InetAddress>, val https: Boolean = false)
 
 // Keeps a socket out of the tunnel: VpnService.protect in the service.
 fun interface SocketProtector {
@@ -23,11 +27,45 @@ fun interface SocketProtector {
 
 // How long each step of an exchange may take. `connectMillis` covers every address of the
 // resolver together. A query must not wait long on a resolver that may not answer: it gets short
-// budgets and tries the next resolver. A probe runs in the background and can wait.
+// budgets and tries the next resolver. A probe runs in the background and can wait. Each one is for
+// the step as a whole, which TimeLimit sees to for the handshake and the exchange.
 class Timeouts(val connectMillis: Int, val handshakeMillis: Int, val readMillis: Int) {
   companion object {
     val QUERY = Timeouts(connectMillis = 1_000, handshakeMillis = 2_000, readMillis = 3_000)
     val PROBE = Timeouts(connectMillis = 12_000, handshakeMillis = 5_000, readMillis = 5_000)
+  }
+}
+
+// Closes what a task waits on when the task goes past its time. A write has no timeout of its own, and
+// that of a read starts again at each byte, so a resolver that reads nothing, or sends one byte at a
+// time, would hold a worker of the tunnel for ever, and the workers answer the blocked names too. One
+// thread for every resolver, away from the probes, which could all be waiting. It ends when idle.
+internal object TimeLimit {
+  private val clock = ScheduledThreadPoolExecutor(1) { task ->
+    Thread(task, "flust-filter-clock").apply { isDaemon = true }
+  }.apply {
+    removeOnCancelPolicy = true
+    setKeepAliveTime(30, TimeUnit.SECONDS)
+    allowCoreThreadTimeOut(true)
+  }
+
+  // A task cut short fails with the timeout that its caller expects from a slow resolver.
+  fun <T> of(millis: Int, socket: Socket, task: () -> T): T {
+    val late = AtomicBoolean()
+    val alarm = clock.schedule({
+      late.set(true)
+      try {
+        socket.close()
+      } catch (ignored: IOException) {
+      }
+    }, millis.toLong(), TimeUnit.MILLISECONDS)
+    try {
+      return task()
+    } catch (error: Exception) {
+      throw if (late.get()) SocketTimeoutException("The resolver took too long") else error
+    } finally {
+      alarm.cancel(false)
+    }
   }
 }
 
@@ -47,7 +85,7 @@ class ResolverTransport(
 
   // A connection to the first address that answers, starting with the last one that did. Each
   // address gets the usual connect timeout, and all of them together no more than the budget.
-  fun connect(timeouts: Timeouts = Timeouts.PROBE): DotConnection {
+  fun connect(timeouts: Timeouts = Timeouts.PROBE): ResolverConnection {
     val deadline = System.nanoTime() + timeouts.connectMillis * 1_000_000L
     var failure: IOException? = null
     for (step in endpoint.addresses.indices) {
@@ -67,7 +105,7 @@ class ResolverTransport(
     address: InetAddress,
     timeouts: Timeouts = Timeouts.PROBE,
     connectMillis: Int = minOf(connectTimeoutMillis, timeouts.connectMillis),
-  ): DotConnection {
+  ): ResolverConnection {
     require(address in endpoint.addresses) { "Not an address of the resolver: $address" }
     val socket = newSocket()
     if (!track(socket)) {
@@ -84,29 +122,35 @@ class ResolverTransport(
         endpointIdentificationAlgorithm = "HTTPS"
         serverNames = listOf(SNIHostName(endpoint.host))
         protocols = modernProtocols(protocols)
+        if (endpoint.https) applicationProtocols = arrayOf(DohConnection.PROTOCOL)
       }
-      secure.startHandshake()
+      TimeLimit.of(timeouts.handshakeMillis, socket) { secure.startHandshake() }
       if (!CertificateCheck.names(secure.session.peerCertificates, endpoint.host)) {
         throw SSLPeerUnverifiedException("The certificate does not name ${endpoint.host}")
       }
-      secure.soTimeout = timeouts.readMillis
-      return DotConnection(
-        secure.inputStream,
-        secure.outputStream,
-        Closeable {
-          try {
-            secure.close()
-          } finally {
-            untrack(socket)
-          }
-        },
-        readTimeout = { millis -> secure.soTimeout = millis },
-      )
+      // Closing says goodbye to the resolver first, which is a write too.
+      val closeable = Closeable {
+        try {
+          TimeLimit.of(CLOSE_MILLIS, socket) { secure.close() }
+        } finally {
+          untrack(socket)
+        }
+      }
+      val readTimeout = { millis: Int -> secure.soTimeout = millis }
+      if (!endpoint.https) return Limited(DotConnection(secure.inputStream, secure.outputStream, closeable, readTimeout), socket)
+      if (secure.applicationProtocol != DohConnection.PROTOCOL) throw SSLException("${endpoint.host} does not speak HTTP/2")
+      return Limited(DohConnection(secure.inputStream, secure.outputStream, endpoint.host, closeable, readTimeout), socket)
     } catch (error: Exception) {
       socket.close()
       untrack(socket)
       throw error
     }
+  }
+
+  // The query and its whole answer within the time of one read.
+  private class Limited(private val connection: ResolverConnection, private val socket: Socket) : ResolverConnection by connection {
+    override fun exchange(query: ByteArray, readMillis: Int) =
+      TimeLimit.of(readMillis, socket) { connection.exchange(query, readMillis) }
   }
 
   // Closes every socket of the resolver, and refuses new ones: the filter has stopped.
@@ -130,6 +174,7 @@ class ResolverTransport(
   }
 
   companion object {
+    private const val CLOSE_MILLIS = 1_000
     private val MODERN_PROTOCOLS = setOf("TLSv1.2", "TLSv1.3")
 
     // TLS 1.2 and later only. Older Android versions still enable 1.0 and 1.1 by default.

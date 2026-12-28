@@ -91,6 +91,7 @@
 - [0066 Icons and controls of the redesign](decisions/0066-lucide-icons.md): the icons of Lucide, imported one by one in a single file with one stroke, only where they help to act or to find, and the shapes of the mock-ups for buttons, rows, chips and fields.
 - [0067 Line drawings of the redesign](decisions/0067-line-drawings.md): emblems, breathing flower and wave computed as one path each, moved as still images by the native driver, on the few screens where they mean something, the new names of the ranks, and the screens that keep one theme.
 - [0068 The screen stays on while breathing](decisions/0068-screen-on-while-breathing.md): `expo-keep-awake` while the breathing guide is seen, until the end of the 20 minute countdown, without a permission, and the phone's own sleep everywhere else.
+- [0069 DNS over HTTPS where port 853 is blocked](decisions/0069-filter-through-https.md): the same three resolvers over HTTP/2 on port 443, once DNS over TLS has failed on the network, from Android 10, with a small client of flust's own.
 
 ## Development
 

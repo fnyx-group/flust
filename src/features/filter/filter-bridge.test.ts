@@ -238,7 +238,7 @@ describe('the filter bridge', () => {
     });
   });
 
-  it.each(['Quad9', 'DNS.SB', 'Cloudflare'])(
+  it.each(['Quad9', 'DNS.SB', 'Cloudflare', 'DNS.SB (HTTPS)'])(
     'reads %s as the resolver in use',
     async (resolver) => {
       const bridge = createFilterBridge(

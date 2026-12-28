@@ -11,6 +11,8 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketAddress
 import java.net.SocketTimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.SSLSocket
 import kotlin.concurrent.thread
 
 class ResolverTransportTest {
@@ -21,15 +23,19 @@ class ResolverTransportTest {
     server: TestTls.Server,
     host: String = Resolvers.QUAD9.host,
     addresses: List<InetAddress> = listOf(TestTls.loopback),
+    https: Boolean = false,
+    port: Int = server.port,
+    sendBuffer: Int? = null,
   ) =
     ResolverTransport(
-      ResolverEndpoint(host, server.port, addresses),
+      ResolverEndpoint(host, port, addresses, https),
       { socket ->
         protected += socket
         protects
       },
       TestTls.clientContext,
       connectTimeoutMillis = 2_000,
+      newSocket = { Socket().apply { sendBuffer?.let(::setSendBufferSize) } },
     )
 
   // A socket whose connection never answers: each attempt takes its whole timeout, then fails.
@@ -76,9 +82,35 @@ class ResolverTransportTest {
   }
 
   @Test
+  fun exchangesAQueryOverHttpsWithTheResolver() {
+    TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host), protocols = listOf("h2", "http/1.1")).use { server ->
+      val query = TestData.query("example.org")
+      val connection = transport(server, https = true).connect()
+
+      repeat(3) { assertTrue(Dns.matches(query, connection.exchange(query))) }
+      assertEquals(1, protected.size)
+      assertEquals(1, server.accepted.get())
+      connection.close()
+    }
+  }
+
+  // A server that speaks HTTP/1.1 only gets no request at all.
+  @Test
+  fun refusesAResolverThatDoesNotSpeakHttp2() {
+    for (protocols in listOf(emptyList(), listOf("http/1.1"))) {
+      TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host), protocols = protocols).use { server ->
+        assertThrows(IOException::class.java) { transport(server, https = true).connect() }
+      }
+    }
+  }
+
+  @Test
   fun refusesACertificateForAnotherName() {
     TestTls.Server(TestTls.signedFor("other.example")).use { server ->
       assertThrows(IOException::class.java) { transport(server).connect() }
+    }
+    TestTls.Server(TestTls.signedFor("other.example"), protocols = listOf("h2")).use { server ->
+      assertThrows(IOException::class.java) { transport(server, https = true).connect() }
     }
   }
 
@@ -86,6 +118,9 @@ class ResolverTransportTest {
   fun refusesACertificateNoTrustedAuthoritySigned() {
     TestTls.Server(TestTls.selfSigned).use { server ->
       assertThrows(IOException::class.java) { transport(server).connect() }
+    }
+    TestTls.Server(TestTls.selfSigned, protocols = listOf("h2")).use { server ->
+      assertThrows(IOException::class.java) { transport(server, https = true).connect() }
     }
   }
 
@@ -154,6 +189,18 @@ class ResolverTransportTest {
     assertTrue(Resolvers.CHAIN.flatMap { it.addresses }.all { it.hostAddress in routed })
   }
 
+  // The same services, never another one: the notice before the VPN consent names three.
+  @Test
+  fun reachesTheSameResolversOverHttpsAtTheSameAddresses() {
+    assertEquals(
+      listOf("dns.quad9.net", "doh.sb", "security.cloudflare-dns.com"),
+      Resolvers.HTTPS_CHAIN.map { it.host },
+    )
+    assertTrue(Resolvers.HTTPS_CHAIN.all { it.https && it.port == 443 })
+    assertTrue(Resolvers.CHAIN.none { it.https })
+    assertEquals(Resolvers.CHAIN.map { it.addresses }, Resolvers.HTTPS_CHAIN.map { it.addresses })
+  }
+
   @Test
   fun givesUpOnceTheConnectBudgetIsSpent() {
     val attempts = mutableListOf<Int>()
@@ -214,6 +261,126 @@ class ResolverTransportTest {
     }
   }
 
+  // Forwards to the server, one byte each `gap` milliseconds once `slow` is set.
+  private fun dribbling(server: TestTls.Server, slow: AtomicBoolean, gap: Long = 50, use: (Int) -> Unit) {
+    ServerSocket(0, 8, TestTls.loopback).use { relay ->
+      thread(isDaemon = true) {
+        try {
+          relay.accept().use { client ->
+            client.tcpNoDelay = true
+            Socket(TestTls.loopback, server.port).use { upstream ->
+              thread(isDaemon = true) {
+                try {
+                  client.getInputStream().copyTo(upstream.getOutputStream())
+                } catch (closed: IOException) {
+                }
+              }
+              while (true) {
+                val byte = upstream.getInputStream().read()
+                if (byte < 0) break
+                if (slow.get()) Thread.sleep(gap)
+                client.getOutputStream().write(byte)
+              }
+            }
+          }
+        } catch (closed: IOException) {
+        }
+      }
+      use(relay.localPort)
+    }
+  }
+
+  private val bothWays = listOf(null, listOf("h2"))
+
+  // Each byte comes well within the time of a read, and the whole does not.
+  @Test(timeout = 20_000)
+  fun waitsForTheWholeAnswerNoLongerThanTheBudget() {
+    for (protocols in bothWays) {
+      TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host), protocols = protocols).use { server ->
+        val slow = AtomicBoolean()
+        dribbling(server, slow) { port ->
+          val connection = transport(server, https = protocols != null, port = port).connect()
+          val query = TestData.query("example.org")
+          assertTrue(Dns.matches(query, connection.exchange(query)))
+          slow.set(true)
+          val started = System.nanoTime()
+
+          assertThrows(SocketTimeoutException::class.java) { connection.exchange(query, readMillis = 500) }
+          assertTrue(millisSince(started) in 400..2_000)
+          connection.close()
+        }
+      }
+    }
+  }
+
+  @Test(timeout = 20_000)
+  fun waitsForTheWholeHandshakeNoLongerThanItsBudget() {
+    TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host)).use { server ->
+      dribbling(server, AtomicBoolean(true)) { port ->
+        val started = System.nanoTime()
+
+        assertThrows(SocketTimeoutException::class.java) { transport(server, port = port).connect(Timeouts(1_000, 500, 5_000)) }
+        assertTrue(millisSince(started) in 400..2_000)
+      }
+    }
+  }
+
+  // It asks for an answer to each ping and reads none of them.
+  @Test(timeout = 20_000)
+  fun leavesAResolverThatFloodsAndNeverReads() {
+    for (payload in listOf(8, 16_000)) {
+      val flood: (SSLSocket) -> Unit = { client ->
+        val output = client.outputStream
+        output.write(TestHttp2.frame(TestHttp2.SETTINGS))
+        while (true) output.write(TestHttp2.frame(TestHttp2.PING, payload = ByteArray(payload)))
+      }
+      TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host), protocols = listOf("h2"), talk = flood).use { server ->
+        val connection = transport(server, https = true, sendBuffer = 4_096).connect()
+        val started = System.nanoTime()
+
+        assertThrows(IOException::class.java) { connection.exchange(TestData.query("example.org")) }
+        connection.close()
+        assertTrue(millisSince(started) < 2_000)
+      }
+    }
+  }
+
+  // A query too long for what the resolver leaves unread waits in the write, which has no timeout.
+  @Test(timeout = 20_000)
+  fun waitsNoLongerThanTheBudgetForAResolverThatNeverReads() {
+    for (protocols in bothWays) {
+      TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host), protocols = protocols, talk = { Thread.sleep(15_000) }).use { server ->
+        val connection = transport(server, https = protocols != null, sendBuffer = 4_096).connect()
+        val started = System.nanoTime()
+
+        assertThrows(SocketTimeoutException::class.java) { connection.exchange(LONGEST, readMillis = 500) }
+        connection.close()
+        assertTrue(millisSince(started) in 400..2_000)
+      }
+    }
+  }
+
+  // Closing says goodbye to the resolver, behind the query that it does not read.
+  @Test(timeout = 20_000)
+  fun closesAConnectionThatWaitsInAWrite() {
+    TestTls.Server(TestTls.signedFor(Resolvers.QUAD9.host), talk = { Thread.sleep(15_000) }).use { server ->
+      val connection = transport(server, sendBuffer = 4_096).connect()
+      val query = thread {
+        try {
+          connection.exchange(LONGEST, readMillis = 15_000)
+        } catch (closed: IOException) {
+        }
+      }
+      Thread.sleep(300)
+      val started = System.nanoTime()
+
+      connection.close()
+      query.join(5_000)
+      assertFalse(query.isAlive)
+      assertTrue(millisSince(started) < 3_000)
+    }
+  }
+
   // Stopping the filter ends a connection still in its handshake, and opens no new one.
   @Test
   fun closesItsSocketsAndRefusesNewOnes() {
@@ -250,7 +417,9 @@ class ResolverTransportTest {
   @Test
   fun blocksTheNamesOfEveryResolverOfTheChainInStrictMode() {
     val bypass = TestData.compiled(TestData.ownListNames("lists/flust/bypass.txt").associateWith { Categories.BYPASS })
-    val names = Resolvers.CHAIN.map { it.host } + listOf("dns.sb", "dot.sb", "doh.sb", "doq.sb", "doh.dns.sb", "de-dus.doh.sb")
+    val names =
+      (Resolvers.CHAIN + Resolvers.HTTPS_CHAIN).map { it.host } +
+        listOf("dns.sb", "dot.sb", "doh.sb", "doq.sb", "doh.dns.sb", "de-dus.doh.sb")
 
     for (name in names) {
       assertEquals(name, Decision.Block, FilterPolicy(bypass, FilterConfig(enabled = true)).decide(name))
@@ -291,5 +460,10 @@ class ResolverTransportTest {
       ResolverTransport.modernProtocols(arrayOf("TLSv1.3", "TLSv1.2", "TLSv1.1", "TLSv1")).toList(),
     )
     assertThrows(IOException::class.java) { ResolverTransport.modernProtocols(arrayOf("TLSv1.1", "TLSv1")) }
+  }
+
+  private companion object {
+    // The longest there is, as an app may send over TCP.
+    val LONGEST = TestData.query("example.org").copyOf(0xffff)
   }
 }

@@ -52,4 +52,4 @@ What it costs: a try goes to the three resolvers, each over its addresses in tur
 
 In the simulation, with an app that asks every second, DNS comes back within 4 seconds after an outage of up to 50 seconds, and within 11 seconds after a longer one that Android did not report. When Android reports that the network works again, the probes start at once.
 
-The resolvers, their order, the budgets of the lookups and the absence of any fallback to plain DNS do not change. A network that blocks port 853 for good still leaves the filter without DNS. DNS over HTTPS on port 443 would be the way out there, and is not decided.
+The resolvers, their order, the budgets of the lookups and the absence of any fallback to plain DNS do not change. A network that blocks port 853 for good still leaves the filter without DNS. DNS over HTTPS on port 443 is the way out there, decided the same day in [0069](0069-filter-through-https.md), which also changes the times and the number of tries given here.

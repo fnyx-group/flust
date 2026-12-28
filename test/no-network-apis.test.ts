@@ -94,7 +94,7 @@ const nativeNetworkApis: Record<string, readonly RegExp[]> = {
 
 // The Android content filter is the only native code allowed to reach the network
 // (docs/decisions/0033-android-filter-network-access.md), and each of its files only for its part:
-// sockets in ResolverTransport.kt alone, which connects to the resolver's addresses and nothing
+// sockets in ResolverTransport.kt alone, which connects to the resolvers' addresses and nothing
 // else. Its tests run a local TLS server.
 const filterSource = 'modules/flust-filter/android/src/main/java/org/fnyxgroup/flust/filter/';
 const filterTests = 'modules/flust-filter/android/src/test/';
@@ -399,6 +399,17 @@ describe('the Android filter', () => {
       );
     });
 
+    // Android 7 to 9 have no way to ask for HTTP/2, and the class they lack would end the filter.
+    it('goes through HTTPS from Android 10, once DNS over TLS failed', () => {
+      expect(service).toMatch(
+        /val https = if \([^{}\n]*>= [\w.]*\bQ\) Resolvers\.HTTPS_CHAIN else emptyList\(\)/,
+      );
+      const chain = service.slice(service.indexOf('val chain = ResolverChain('));
+      const built = chain.slice(0, chain.indexOf('\n      )'));
+      expect(built).toMatch(/\(\s*Resolvers\.CHAIN\.map\(client\),/);
+      expect(built).toContain('https = https.map(client)');
+    });
+
     it('tells the app that Android refuses what is not the VPN', () => {
       expect(status).toContain('"lockdown" to FilterStatus.lockdown()');
       expect(service).toMatch(
@@ -445,10 +456,13 @@ describe('the Android filter', () => {
 
   it('is the only native code that may use the network', () => {
     expect(allowedNative('modules/flust-reminders/android/src/main/java/a/A.kt')).toEqual([]);
-    expect(allowedNative(`${filterSource}DotClient.kt`)).toEqual([]);
+    expect(allowedNative(`${filterSource}ResolverClient.kt`)).toEqual([]);
     expect(
-      disallowedNativeReferences(`${filterSource}DotClient.kt`, 'val s = java.net.Socket()'),
-    ).toEqual([`${filterSource}DotClient.kt java.net`, `${filterSource}DotClient.kt Socket`]);
+      disallowedNativeReferences(`${filterSource}ResolverClient.kt`, 'val s = java.net.Socket()'),
+    ).toEqual([
+      `${filterSource}ResolverClient.kt java.net`,
+      `${filterSource}ResolverClient.kt Socket`,
+    ]);
   });
 });
 
