@@ -3,7 +3,15 @@ import path from 'node:path';
 
 import { checkLists } from './check.ts';
 import { normalizeDomain, ownLine, sourceLineName, withParents } from './domains.ts';
-import { Category, OWN_LISTS, SOURCES, type CategoryName } from './layout.ts';
+import {
+  ADULT_SUFFIXES,
+  Category,
+  OWN_LISTS,
+  PUBLIC_SUFFIXES,
+  SOURCES,
+  type CategoryName,
+} from './layout.ts';
+import { readPublicSuffixes } from './suffixes.ts';
 
 const BLOCKING = Category.adult | Category.aiNudify | Category.bypass;
 
@@ -75,7 +83,9 @@ function countOnlyIn(adultSources: Map<string, Set<string>>): Record<string, num
 }
 
 // Reads, normalizes and merges every list, after checking the layout and the licenses. An exception
-// removes a domain and every name under it from the blocking categories. Fails on an exception that a blocked parent would cancel.
+// removes a domain and every name under it from the blocking categories, or the domain alone. Fails on
+// an exception that a blocked parent would cancel, and on a public suffix that stays blocked, which
+// would block every site under it.
 export function buildLists(root: string): BuiltLists {
   const problems = checkLists(root);
   if (problems.length > 0) throw new Error(`The lists cannot be built:\n${problems.join('\n')}`);
@@ -111,9 +121,10 @@ export function buildLists(root: string): BuiltLists {
   add(entries, ownNames(root, OWN_LISTS.google), Category.google);
 
   const exceptions = ownNames(root, OWN_LISTS.exceptions);
+  const alone = ownNames(root, OWN_LISTS.exceptionsAlone);
   let removedByExceptions = 0;
   for (const [name, bits] of entries) {
-    if (!withParents(name).some((parent) => exceptions.has(parent))) continue;
+    if (!alone.has(name) && !withParents(name).some((parent) => exceptions.has(parent))) continue;
     const kept = bits & ~BLOCKING;
     if ((bits & BLOCKING) !== 0) removedByExceptions += 1;
     if (kept === 0) entries.delete(name);
@@ -122,13 +133,31 @@ export function buildLists(root: string): BuiltLists {
 
   // The filter also matches a name's parents (Blocklist.kt): an exception under a parent that
   // stays blocked would unblock nothing.
-  const shadowed = [...exceptions].filter((exception) =>
+  const shadowed = [...exceptions, ...alone].filter((exception) =>
     withParents(exception)
       .slice(1)
       .some((parent) => ((entries.get(parent) ?? 0) & BLOCKING) !== 0),
   );
   if (shadowed.length > 0) {
     throw new Error(`Exceptions under a name that stays blocked: ${shadowed.join(', ')}`);
+  }
+
+  const suffixes = readPublicSuffixes(
+    fs.readFileSync(path.join(root, PUBLIC_SUFFIXES, 'list'), 'utf8'),
+  );
+  const blockedSuffixes = [...entries]
+    .filter(([name, bits]) => (bits & BLOCKING) !== 0 && suffixes.has(name))
+    .map(([name]) => name)
+    .filter((name) => !ADULT_SUFFIXES.includes(name));
+  if (blockedSuffixes.length > 0) {
+    throw new Error(`Public suffixes that stay blocked: ${blockedSuffixes.join(', ')}`);
+  }
+  // It would also open the adult names that other people have under it.
+  const wholeSuffixes = [...exceptions].filter(suffixes.has);
+  if (wholeSuffixes.length > 0) {
+    throw new Error(
+      `Public suffixes that belong in ${OWN_LISTS.exceptionsAlone}: ${wholeSuffixes.join(', ')}`,
+    );
   }
 
   const categories = Object.fromEntries(

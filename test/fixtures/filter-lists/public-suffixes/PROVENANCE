@@ -1,0 +1,5 @@
+url: https://example.org/public_suffix_list.dat
+commit: 0123456789abcdef0123456789abcdef01234567
+date: 2026-12-28
+license: MPL-2.0
+file: public_suffix_list.dat list sha256:a1de9aafb1d5e18d63532c8da9fbfdb1967698ce34d7a904a432ba28e9706bcb

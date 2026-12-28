@@ -34,6 +34,7 @@ export const OWN_LISTS = {
   bypass: 'bypass.txt',
   google: 'google-domains.txt',
   exceptions: 'exceptions.txt',
+  exceptionsAlone: 'exceptions-alone.txt',
 } as const;
 
 // The reviewed candidates of the iPhone filter, in lists/ios/: each name of the AI nudify category
@@ -42,13 +43,25 @@ export const IOS_CANDIDATES = 'candidates.txt';
 
 export const SOURCE_METADATA = ['LICENSE', 'PROVENANCE'] as const;
 
-export const ROOT_ENTRIES = ['README.md', 'sources', 'flust', 'ios'] as const;
+// The public suffix list, against which the build checks what stays blocked. Nothing of it goes into
+// the app.
+export const PUBLIC_SUFFIXES = 'public-suffixes';
+
+// Public suffixes that stay blocked: the registry keeps each for adult sites, as its name says.
+export const ADULT_SUFFIXES: readonly string[] = ['sex.hu', 'sex.pl', 'szex.hu'];
+
+export const ROOT_ENTRIES = ['README.md', 'sources', 'flust', 'ios', PUBLIC_SUFFIXES] as const;
 
 // SPDX identifier, and a sentence its license text always contains.
 export const PERMISSIVE_LICENSES: Readonly<Record<string, RegExp>> = {
   MIT: /Permission is hereby granted, free of charge, to any person obtaining a copy/,
   Unlicense: /This is free and unencumbered software released into the public domain/,
   'CC0-1.0': /CC0 1\.0 Universal/,
+};
+
+// For the public suffix list alone, which is no source of names: flust's own license.
+export const SUFFIX_LICENSES: Readonly<Record<string, RegExp>> = {
+  'MPL-2.0': /Mozilla Public License Version 2\.0/,
 };
 
 // Copyleft and share-alike terms, which the lists may never carry.

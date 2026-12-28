@@ -261,11 +261,17 @@ Permissive licenses only, committed in this repository and compiled at build. Th
 | flust AI list                      | AI nudify and deepfake sites no source covers. The known ones, such as Clothoff and DeepNude, come from aegis | Empty to start                                            | MPL-2.0   |
 | flust bypass list                  | DoH and DoT providers from Chromium's and Firefox's provider lists, and the Firefox canary domain             | 37 names                                                  | MPL-2.0   |
 
-Together 304,083 domains, 2.7 MB once compiled. The 20 large sites tested while designing the filter are all blocked. What is missing is mostly the long tail of small sites and mirrors, filled over time by our own lists and user reports. Sizes measured on 19 November 2026 by the build step.
+Together 303,868 domains, 2.7 MB once compiled. The 20 large sites tested while designing the filter are all blocked. What is missing is mostly the long tail of small sites and mirrors, filled over time by our own lists and user reports. The sizes in the table were measured on 19 November 2026 by the build step, the total on 28 December 2026.
 
 Sinfonietta and 4skinSkywalker do not document their sources. They stay in, since their MIT license is explicit and without them two large sites tested get through.
 
-The lists block sites whose main purpose is adult content, not general platforms that hold some, as with Reddit and X. The exceptions therefore take out `vk.com`, `ok.ru`, `4chan.org`, `9gag.com` and `deviantart.com`, which the MIT sources list. They also take out domains that aegis's VPN category lists but that carry far more than a VPN: antivirus vendors, whose updates and accounts use them, and `proton.me`, shared by Proton Mail, Drive and Pass. `protonvpn.com` stays blocked. The same rule takes out 16 general AI chat and companion apps that aegis's AI category lists, such as `character.ai`, `replika.com` and `novelai.net`: their main purpose is not sexual. Together the 33 exceptions remove 43 names.
+The lists block sites whose main purpose is adult content, not general platforms that hold some, as with Reddit and X. The exceptions therefore take out `vk.com`, `ok.ru`, `4chan.org`, `9gag.com` and `deviantart.com`, which the MIT sources list. They also take out domains that aegis's VPN category lists but that carry far more than a VPN: antivirus vendors, whose updates and accounts use them, and `proton.me`, shared by Proton Mail, Drive and Pass. `protonvpn.com` stays blocked. The same rule takes out 16 general AI chat and companion apps that aegis's AI category lists, such as `character.ai`, `replika.com` and `novelai.net`: their main purpose is not sexual. Those first 33 exceptions remove 43 names.
+
+On 28 December 2026, 88 more took out ordinary sites that a source lists, most of them 4skinSkywalker alone: governments, universities, newspapers, shops, software, and services that links, forms or sign-ins of other sites go through, such as `qualtrics.com` or `branch.io`. They were found by comparing the lists with the official websites that Wikidata gives, and by reading the names of the most visited sites that only one source blocks. No site was opened. What was not plain stays blocked: forums, dating, image and file hosts, betting, health, and companies whose only part is advertising or measurement.
+
+Fourteen names are removed alone, and the names under them stay as the sources give them. Some give names under them to shops, artists or members, such as `booth.pm`, or have adult pages there, such as `softonic.com`. Four are public suffixes, under which anyone registers, or every body of a government: `gob.mx`, `bologna.it`, `tochigi.jp` and `duckdns.org`. A blocked one blocks every site under it, so the build fails when a public suffix stays blocked, except `sex.hu`, `sex.pl` and `szex.hu`, which are there for adult sites. The list of public suffixes is the one of [publicsuffix.org](https://publicsuffix.org/list/), under MPL-2.0, which only the build reads. Together the 135 exceptions remove 261 names.
+
+`pnpm test` also fails when the lists block one of the 8,818 common sites of `test/fixtures/common-sites.txt`, from Wikidata, under CC0, apart from `playboy.com` and `torproject.org`.
 
 AI chat built for sex, such as JanitorAI and chub.ai, stays blocked under AI porn. Lot 1 had a separate AI companions category, off by default. Lot 2 removed it with its list and its strings, and its domains became exceptions.
 
@@ -296,9 +302,11 @@ lists/
     ai-nudify.txt
     bypass.txt
     exceptions.txt
+    exceptions-alone.txt
     google-domains.txt
   ios/
     candidates.txt
+  public-suffixes/     list, LICENSE, PROVENANCE
 ```
 
 `PROVENANCE` holds the source URL, the commit, the date, the license and, for each file, its path upstream and its SHA-256. Our own lists hold one domain per line, with its source and the date it was checked in a comment.
@@ -307,7 +315,7 @@ lists/
 cloth-off.io    # aegis ai-adult, checked 2026-11-19
 ```
 
-An exception removes a domain and every name under it from the blocking categories. Since the filter also matches a name's parents, the build fails on an exception under a name that stays blocked: it would unblock nothing.
+An exception removes a domain and every name under it from the blocking categories, or the domain alone when it is in `exceptions-alone.txt`. Since the filter also matches a name's parents, the build fails on an exception under a name that stays blocked: it would unblock nothing.
 
 `ios/candidates.txt` holds one line per candidate of the iPhone filter: the name, its group, the files that bring it, the day it was classified, and what Apple's filter does with it by itself, with the iOS version of the test. A line at the top records whether blocking a name blocks its subdomains.
 
@@ -329,7 +337,7 @@ cloth-off.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth o
 `scripts/build-lists.ts`, run by the filter module's Gradle build in the builds that ship the filter:
 
 1. Check the layout, the licenses and the provenance, and fail if a source has no permissive license file, or if anything comes from an excluded list.
-2. Read every list, lowercase it, convert it to Punycode, drop invalid entries and duplicates, and remove the exceptions.
+2. Read every list, lowercase it, convert it to Punycode, drop invalid entries and duplicates, and remove the exceptions. Fail on a public suffix that stays blocked, or that `exceptions.txt` would open with every name under it.
 3. Sort each domain into its category.
 4. Write one compact file into the APK: the first 8 bytes of each domain's SHA-256, with a byte of categories, sorted for a binary search. The domains themselves are not readable in the app.
 5. With `--ios`, select the 45 iPhone domains by the rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains), in `scripts/lists/ios.ts`, and write them as readable names into `modules/flust-filter/ios/FilterDomains.swift`, a Swift array of the filter's pod that the iPhone app alone compiles. The file is committed, so a change of the 45 shows in review. The step fails on a candidate of the AI nudify category without a line or a group in `lists/ios/candidates.txt`, on a line that is no longer a candidate, on sources that are not the files bringing the name, and on more than 45 names. Free places go only to the adult and AI nudify sites of the test set that Apple's filter lets through, never to its most visited sites, which are there to catch false positives and are never blocked. The selection itself leaves those out, from the category each site of the test set carries. The repository has no file of the test set yet, so no free place is filled.

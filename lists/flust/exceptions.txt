@@ -1,34 +1,122 @@
 # Names removed from every list, with every name under them, and why.
+123greetings.com                         # 4skinskywalker, general online shop or price comparison, checked 2026-12-28
 4chan.org                                # sinfonietta, 4skinskywalker, general platform whose main purpose is not adult content, checked 2026-11-19
+4gamers.com.tw                           # 4skinskywalker, magazine or newspaper, checked 2026-12-28
 9gag.com                                 # 4skinskywalker, general platform whose main purpose is not adult content, checked 2026-11-19
+addtoany.com                             # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
 aidungeon.com                            # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 aisekai.com                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+amway.com                                # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
+apartmentratings.com                     # 4skinskywalker, reviews, surveys or offers, checked 2026-12-28
+appsflyer.com                            # 4skinskywalker, links between sites and apps go through it, checked 2026-12-28
+ask.com                                  # 4skinskywalker, web portal or search engine, checked 2026-12-28
 avast.com                                # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 avg.com                                  # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 avira.com                                # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+awin1.com                                # 4skinskywalker, links to shops go through it, checked 2026-12-28
 bitdefender.com                          # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+bizrate.com                              # 4skinskywalker, general online shop or price comparison, checked 2026-12-28
 botify.ai                                # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+branch.io                                # 4skinskywalker, links between sites and apps go through it, checked 2026-12-28
 c.ai                                     # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+cafepress.com                            # shadowwhisperer, general online shop, checked 2026-12-28
 chai.ml                                  # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 character.ai                             # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+choosemyplate.gov                        # 4skinskywalker, nutrition advice of the United States government, checked 2026-12-28
+clck.ru                                  # 4skinskywalker, short links of Yandex, checked 2026-12-28
+codecguide.com                           # 4skinskywalker, software or its downloads, checked 2026-12-28
+complex.com                              # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+crossout.net                             # 4skinskywalker, video games, checked 2026-12-28
 deviantart.com                           # sinfonietta, 4skinskywalker, general platform whose main purpose is not adult content, checked 2026-11-19
 dopple.ai                                # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+downloadhelper.net                       # 4skinskywalker, software or its downloads, checked 2026-12-28
+ekstrabladet.dk                          # sinfonietta, 4skinskywalker, magazine or newspaper, checked 2026-12-28
+elvenar.com                              # 4skinskywalker, video games, checked 2026-12-28
+emarketer.com                            # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+eonline.com                              # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+exacttarget.com                          # 4skinskywalker, links of newsletters and customer messages go through it, checked 2026-12-28
 f-secure.com                             # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+faberlic.com                             # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
+filmweb.pl                               # 4skinskywalker, film and television site, checked 2026-12-28
+foreverliving.com                        # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
+freepik.com                              # 4skinskywalker, images and templates for designers, checked 2026-12-28
+gamehouse.com                            # 4skinskywalker, video games, checked 2026-12-28
+getfirefox.com                           # 4skinskywalker, software or its downloads, checked 2026-12-28
+getresponse.com                          # 4skinskywalker, links of newsletters and customer messages go through it, checked 2026-12-28
+gmpg.org                                 # sinfonietta, vocabulary that many sites link to in their pages, checked 2026-12-28
+hamilton.ca                              # 4skinskywalker, city government in Canada, checked 2026-12-28
+hmv.co.jp                                # shadowwhisperer, general online shop, checked 2026-12-28
+hollywoodlife.com                        # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+iesnare.com                              # 4skinskywalker, fraud checks at sign-in, banks included, checked 2026-12-28
+ifmo.ru                                  # 4skinskywalker, university, checked 2026-12-28
+iovation.com                             # 4skinskywalker, fraud checks at sign-in, banks included, checked 2026-12-28
+ipapi.co                                 # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
+jdownloader.org                          # 4skinskywalker, software or its downloads, checked 2026-12-28
 joyland.ai                               # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+jpcycles.com                             # 4skinskywalker, general online shop or price comparison, checked 2026-12-28
+juiceplus.com                            # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
+justjared.com                            # 4skinskywalker, magazine or newspaper, checked 2026-12-28
 kaspersky.com                            # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+keepersecurity.com                       # 4skinskywalker, software or its downloads, checked 2026-12-28
 kindroid.ai                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+kinopoisk.ru                             # sinfonietta, film and television site, checked 2026-12-28
+list.ru                                  # 4skinskywalker, mail domain and statistics of Mail.ru, checked 2026-12-28
+liveperson.com                           # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
 malwarebytes.com                         # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+maxthon.com                              # 4skinskywalker, software or its downloads, checked 2026-12-28
 mcafee.com                               # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+menshealth.com                           # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+moxo.com                                 # 4skinskywalker, software or its downloads, checked 2026-12-28
 myanima.ai                               # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+mywot.com                                # 4skinskywalker, software or its downloads, checked 2026-12-28
+nate.com                                 # 4skinskywalker, web portal or search engine, checked 2026-12-28
 nomi.ai                                  # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 norton.com                               # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 novelai.net                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+nuskin.com                               # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
 ok.ru                                    # 4skinskywalker, general platform whose main purpose is not adult content, checked 2026-11-19
 pandasecurity.com                        # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+pepperjamnetwork.com                     # 4skinskywalker, links to shops go through it, checked 2026-12-28
+perezhilton.com                          # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+phatthalung.go.th                        # 4skinskywalker, provincial government in Thailand, checked 2026-12-28
+plarium.com                              # 4skinskywalker, video games, checked 2026-12-28
+podimo.com                               # shadowwhisperer, podcasts and audio books, checked 2026-12-28
 proton.me                                # aegis vpn, Proton Mail, Drive and Pass share it, protonvpn.com stays blocked, checked 2026-11-19
+qip.ru                                   # 4skinskywalker, web portal or search engine, checked 2026-12-28
+qualtrics.com                            # 4skinskywalker, forms and surveys of companies and public bodies, checked 2026-12-28
+refinery29.com                           # sinfonietta, 4skinskywalker, magazine or newspaper, checked 2026-12-28
 replika.ai                               # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 replika.com                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+resellerclub.com                         # 4skinskywalker, hosting, site monitoring or site security, checked 2026-12-28
+rsms.me                                  # 4skinskywalker, software or its downloads, checked 2026-12-28
+securitymetrics.com                      # 4skinskywalker, hosting, site monitoring or site security, checked 2026-12-28
+segob.gob.mx                             # 4skinskywalker, Mexican government, checked 2026-12-28
+sexpistolsofficial.com                   # 4skinskywalker, music group or music sharing, checked 2026-12-28
+showtv.com.tr                            # 4skinskywalker, film and television site, checked 2026-12-28
+skimresources.com                        # 4skinskywalker, links to shops go through it, checked 2026-12-28
+sugarsync.com                            # 4skinskywalker, software or its downloads, checked 2026-12-28
+swagbucks.com                            # 4skinskywalker, reviews, surveys or offers, checked 2026-12-28
 talkie-ai.com                            # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+tarteaucitron.io                         # 4skinskywalker, cookie choices of French sites, checked 2026-12-28
 tavern.ai                                # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
+tealiumiq.com                            # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
+thehollywoodgossip.com                   # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+tradedoubler.com                         # 4skinskywalker, links to shops go through it, checked 2026-12-28
 trendmicro.com                           # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
+tvpassport.com                           # 4skinskywalker, film and television site, checked 2026-12-28
+ultimateclassicrock.com                  # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+unece.org                                # 4skinskywalker, United Nations body, checked 2026-12-28
+unex.es                                  # shadowwhisperer, university, checked 2026-12-28
+universalmusic.fr                        # shadowwhisperer, record label, checked 2026-12-28
+updatestar.com                           # 4skinskywalker, software or its downloads, checked 2026-12-28
+uptime.com                               # 4skinskywalker, hosting, site monitoring or site security, checked 2026-12-28
+viglink.com                              # 4skinskywalker, links to shops go through it, checked 2026-12-28
+visualwebsiteoptimizer.com               # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
 vk.com                                   # sinfonietta, 4skinskywalker, general platform whose main purpose is not adult content, checked 2026-11-19
+walkme.com                               # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
+webgains.com                             # 4skinskywalker, links to shops go through it, checked 2026-12-28
+wnycstudios.org                          # shadowwhisperer, public radio, checked 2026-12-28
+xinpianchang.com                         # 4skinskywalker, film and television site, checked 2026-12-28
+zanox.com                                # 4skinskywalker, links to shops go through it, checked 2026-12-28
+zaobao.com.sg                            # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+zinzino.com                              # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
