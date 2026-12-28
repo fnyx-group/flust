@@ -48,7 +48,8 @@ jest.mock('@/data/native', () => ({
   storageService: {
     open: () => mockApp.service?.open(),
     reset: (storage: Storage | null) => mockApp.service?.reset(storage),
-    prepareRestore: (plain: Uint8Array) => mockApp.service?.prepareRestore(plain),
+    prepareRestore: (storage: Parameters<StorageService['prepareRestore']>[0], plain: Uint8Array) =>
+      mockApp.service?.prepareRestore(storage, plain),
     commitRestore: (storage: Storage) => mockApp.service?.commitRestore(storage),
   },
   eraseMarker: {

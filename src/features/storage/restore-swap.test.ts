@@ -1,7 +1,10 @@
+import { openStorage } from '@/data/open-storage';
 import { err, ok } from '@/domain/result';
 import { createRestoreSwap, type RestoreStep } from '@/features/storage/restore-swap';
+import { unwrap } from '@test/arbitraries';
+import { createFakeStorage } from '@test/fakes/fake-storage';
 
-function setUp({
+async function setUp({
   prepared = ok(undefined),
   committed = ok(undefined),
 }: {
@@ -9,9 +12,11 @@ function setUp({
   committed?: Awaited<ReturnType<Parameters<typeof createRestoreSwap>[0]['commitRestore']>>;
 } = {}) {
   const events: string[] = [];
-  const storage = { close: jest.fn(async () => undefined) };
+  const { lock } = unwrap(await openStorage(createFakeStorage().deps));
+  const storage = { lock, close: jest.fn(async () => undefined) };
   const swap = createRestoreSwap({
-    prepareRestore: async () => {
+    prepareRestore: async (inUse) => {
+      expect(inUse.lock).toBe(lock);
       events.push('prepare');
       return prepared;
     },
@@ -32,7 +37,7 @@ const PLAIN = new Uint8Array([1]);
 
 describe('restore swap', () => {
   it('prepares, then lets the screens go, closes storage and opens it on the restored data', async () => {
-    const { restore, swap, storage, events } = setUp();
+    const { restore, swap, storage, events } = await setUp();
 
     expect(await restore(storage, PLAIN)).toEqual(ok(undefined));
     expect(events).toEqual([
@@ -47,14 +52,14 @@ describe('restore swap', () => {
   });
 
   it('leaves the screens and the data as they were when the backup is refused', async () => {
-    const { restore, storage, events } = setUp({ prepared: err('refused') });
+    const { restore, storage, events } = await setUp({ prepared: err('refused') });
 
     expect(await restore(storage, PLAIN)).toEqual(err('refused'));
     expect(events).toEqual(['prepare']);
   });
 
   it('says so when storage cannot close or the database cannot move', async () => {
-    const { restore, storage, events } = setUp({ committed: err('storage-failed') });
+    const { restore, storage, events } = await setUp({ committed: err('storage-failed') });
 
     expect(await restore(storage, PLAIN)).toEqual(err('storage-failed'));
     expect(events).toEqual([
@@ -68,7 +73,7 @@ describe('restore swap', () => {
   });
 
   it('refuses a second restore while one runs', async () => {
-    const { restore, storage } = setUp();
+    const { restore, storage } = await setUp();
 
     const first = restore(storage, PLAIN);
     expect(await restore(storage, PLAIN)).toEqual(err('storage-failed'));

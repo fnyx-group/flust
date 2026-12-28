@@ -63,3 +63,10 @@ No iPhone has shown this yet: the steps are in the [manual checklist](../develop
 - The time in that sheet counts as time in a system screen that flust opened, as for the file dialogs, so sharing no longer locks flust on the way back with "Immédiatement". React Native says on Android that the report is shared as soon as it asks for the sheet, before flust leaves the front, so flust waits for its own return.
 - On iOS, `expo-local-authentication` gives the same answer for a phone without a passcode and for any other reason that keeps iOS from asking, such as a passing error, and the lock was paused for all of them. When it says that there is none, `modules/flust-privacy` asks iOS why, and only `passcodeNotSet` pauses the lock. Any other reason reads as unknown: the lock stays on and offers the passcode. Nothing changes on Android, whose answer comes from the system's own check of the screen lock.
 - The Swift has unit tests over stand-ins. What iOS really answers, and the sheet closing, are in the [manual checklist](../development/manual-checklist.md#ios).
+
+## Update, 2026-12-28: what weakens the lock asks first
+
+Turning the lock off asked for the phone's own check, but two other ways around it asked nothing.
+
+- A longer delay in the settings now asks for the check too. Refused, cancelled or left without an answer, the delay stays the same and the screen says so. A shorter delay asks nothing. On a phone without a screen lock the lock is paused and nothing can ask: the delay changes at once, as for turning the lock off.
+- A restore never changes a lock that is on: it keeps the lock and the delay of the phone, whatever the backup says ([0054](0054-encrypted-backup.md#update-2026-12-28-the-lock-of-the-phone-stays)).

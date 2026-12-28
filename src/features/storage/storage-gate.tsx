@@ -70,7 +70,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
 
   const [restoreSwap] = useState(() =>
     createRestoreSwap({
-      prepareRestore: (plain) => storageService.prepareRestore(plain),
+      prepareRestore: (storage, plain) => storageService.prepareRestore(storage, plain),
       commitRestore: (storage) => storageService.commitRestore(storage),
       pauseReminders: pauseReminderSync,
       show: (step: RestoreStep) => {

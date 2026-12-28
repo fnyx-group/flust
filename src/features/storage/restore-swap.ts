@@ -21,13 +21,13 @@ export function createRestoreSwap(deps: RestoreSwapDeps) {
   let closing = false;
 
   async function restore(
-    storage: Pick<Storage, 'close'>,
+    storage: Pick<Storage, 'close' | 'lock'>,
     plain: Uint8Array,
   ): Promise<Result<void, RestoreError>> {
     if (running) return { ok: false, error: 'storage-failed' };
     running = true;
     try {
-      const prepared = await deps.prepareRestore(plain);
+      const prepared = await deps.prepareRestore(storage, plain);
       if (!prepared.ok) return prepared;
       const resume = await deps.pauseReminders();
       closing = true;

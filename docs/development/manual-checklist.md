@@ -190,6 +190,10 @@ A prompt that is slow, or never answers ([0023](../decisions/0023-app-lock.md#up
 7. Settings, Tes données, Sauvegarde: tap "Enregistrer la sauvegarde" and go to the home screen at once, a few times. Back in flust, "Aucune sauvegarde n'a été faite." shows, after about 5 seconds when no prompt does, no file is created, and going back works.
 8. With "Immédiatement", share the error report from About to a notes app, then come back in less than a minute: flust does not ask to unlock. Do it again and close the sheet without choosing: the same. Then leave flust by the home button and come back: it asks.
 
+What weakens the lock ([0023](../decisions/0023-app-lock.md#update-2026-12-28-what-weakens-the-lock-asks-first)), with the lock on and the delay on "1 min":
+
+9. Settings, "Verrouillage", "5 min": the phone asks. Cancel: "Le délai reste le même." shows and "1 min" stays chosen. Do it again and unlock: "5 min" is chosen. "Immédiatement": chosen at once, nothing asks.
+
 ### Reminders
 
 Taps on a notification ([0021](../decisions/0021-local-notifications.md)), with the evening check-in reminder on:
@@ -391,7 +395,7 @@ With the development build, on the emulator or a phone, with the backup of the p
 2. The "open" dialog lists every file. Close it: the screen comes back as it was.
 3. Push a text file, `adb push notes.txt /sdcard/Documents/`, and a cut backup, `adb shell "head -c 400 /sdcard/Documents/flust-AAAA-MM-JJ.flustbackup > /sdcard/Documents/cut.flustbackup"`. The text file reads "Ce fichier n'est pas une sauvegarde flust", the cut file "La phrase de passe ne correspond pas, ou le fichier est abîmé", and nothing changed.
 4. Change the language after the backup, then restore with a wrong passphrase: refused, nothing changed. With the right one, a sheet asks "Remplacer tes données ?"; "Remplacer" shows "Restauration en cours", then home with the backup's streak and language.
-5. `adb shell run-as org.fnyxgroup.flust.dev ls files/SQLite` lists `flust.db` only.
+5. `adb shell run-as org.fnyxgroup.flust.dev ls files/SQLite` lists `flust.db` only. Then, with a backup made with the lock off, turn the lock on with "Immédiatement" and restore it: the lock is still on in the settings, with "Immédiatement".
 6. Tout effacer: the welcome screen appears with "Restaurer une sauvegarde". Restore from there: no sheet, and home opens.
    With a backup made with a reminder on, on Android 13 or later: uninstall flust, install it again and restore. Android asks for the notifications once home is open, after the unlock when the lock is on. Allowed, the reminder is on in the settings and its alarm is listed. Do it again and refuse: every reminder is off, and a relaunch does not ask again. Do the same on an iPhone.
 7. `adb shell dumpsys activity permissions` shows no persisted access for the chosen file.

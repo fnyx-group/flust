@@ -855,7 +855,8 @@
       "back": "Back",
       "recents": "flust hides its content in recent apps.",
       "staysOff": "The lock stays off.",
-      "staysOn": "The lock stays on."
+      "staysOn": "The lock stays on.",
+      "sameDelay": "The delay stays the same."
     },
     "delays": {
       "0": "Immediately",

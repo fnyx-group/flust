@@ -14,7 +14,10 @@ export type StorageService = {
   reset(storage: Pick<Storage, 'close'> | null): Promise<Result<void, ResetStorageError>>;
   // Builds the database of a backup's decrypted content, next to the open one, which it leaves as
   // it is.
-  prepareRestore(plain: Uint8Array): Promise<Result<void, RestoreError>>;
+  prepareRestore(
+    storage: Pick<Storage, 'lock'>,
+    plain: Uint8Array,
+  ): Promise<Result<void, RestoreError>>;
   // Takes the open storage, which it closes, then puts the prepared database where the next open
   // finds it. Fails when storage could not close or the database could not be moved: the data in
   // use is still there then.
@@ -125,8 +128,8 @@ export function createStorageService(
     },
     // Both run in the chain of resets, so an open waits for them and a reset never deletes a
     // database they are writing.
-    prepareRestore(plain) {
-      return afterOpenAttempt(() => prepareRestore(deps, plain, migrations));
+    prepareRestore(storage, plain) {
+      return afterOpenAttempt(() => prepareRestore(deps, storage.lock, plain, migrations));
     },
     // Another storage still open would go on writing to the database the restored one replaces at
     // the next launch: the restore is given up, and the data in use stays.

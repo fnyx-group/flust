@@ -855,7 +855,8 @@
       "back": "Retour",
       "recents": "flust masque son contenu dans les apps récentes.",
       "staysOff": "Le verrouillage reste désactivé.",
-      "staysOn": "Le verrouillage reste activé."
+      "staysOn": "Le verrouillage reste activé.",
+      "sameDelay": "Le délai reste le même."
     },
     "delays": {
       "0": "Immédiatement",

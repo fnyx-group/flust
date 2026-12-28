@@ -281,7 +281,7 @@ describe('storage service restore', () => {
     const service = createStorageService(fake.deps);
     const storage = unwrap(await service.open());
 
-    unwrap(await service.prepareRestore(plain));
+    unwrap(await service.prepareRestore(storage, plain));
     expect(await service.commitRestore(storage)).toEqual(ok(undefined));
     const reopened = unwrap(await service.open());
 
@@ -298,7 +298,7 @@ describe('storage service restore', () => {
     const hold = holding.holdNextOpen();
     const opening = service.open();
     await hold.reached;
-    const prepared = service.prepareRestore(plain);
+    const prepared = service.prepareRestore(first, plain);
     const committed = service.commitRestore(first);
     await new Promise((resolve) => setImmediate(resolve));
     expect(fake.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
@@ -317,14 +317,14 @@ describe('storage service restore', () => {
     const first = unwrap(await service.open());
     const second = unwrap(await service.open());
 
-    unwrap(await service.prepareRestore(plain));
+    unwrap(await service.prepareRestore(first, plain));
     expect(await service.commitRestore(first)).toEqual(err('storage-failed'));
     expect(fake.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
     expect(unwrap(await second.journey.load())).toBeNull();
     await second.close();
 
     const third = unwrap(await service.open());
-    unwrap(await service.prepareRestore(plain));
+    unwrap(await service.prepareRestore(third, plain));
     expect(await service.commitRestore(third)).toEqual(ok(undefined));
   });
 });
