@@ -120,6 +120,19 @@ describe('makeExport', () => {
     expect(await makeExport(deps)).toEqual({ kind: 'left-unchecked' });
   });
 
+  it('says that flust locked before the dialog could open, and clears the file', async () => {
+    let bytes: Uint8Array | null = null;
+    const { deps } = setUp({
+      saveAs: async (_, file) => {
+        bytes = file;
+        return 'locked';
+      },
+    });
+
+    expect(await makeExport(deps)).toEqual({ kind: 'locked' });
+    expect(new Set(bytes ?? [])).toEqual(new Set([0]));
+  });
+
   it('says when the write failed over an older file', async () => {
     const lost = Object.assign(new Error('lost'), { code: 'older-file-lost' });
     const { deps } = setUp({ saveAs: () => Promise.reject(lost) });

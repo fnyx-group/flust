@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { shareReport } from '@/features/errors/share-report';
 import { useErrorReport } from '@/features/errors/use-error-report';
+import type { LockApi } from '@/features/lock/lock-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
@@ -13,9 +14,15 @@ import { ScrollView } from '@/ui/scroll-view';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, ThemeProvider } from '@/ui/theme-context';
 
+type ErrorReportViewProps = {
+  onBack: () => void;
+  systemScreen?: LockApi['withSystemScreen'];
+};
+
 // Shows the exact text the share sheet would carry before it opens, so the person can see that
-// it holds nothing personal. Opened from About, and from safe mode.
-export function ErrorReportView({ onBack }: { onBack: () => void }) {
+// it holds nothing personal. Opened from About, and from safe mode, which is outside the lock and
+// gives no `systemScreen`.
+export function ErrorReportView({ onBack, systemScreen = (task) => task() }: ErrorReportViewProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { report, clearFailed, clear } = useErrorReport();
@@ -24,7 +31,8 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
   const hasEntries = report.status === 'ready' && report.count > 0;
 
   async function share(text: string) {
-    setShareFailed(!(await shareReport(text)));
+    setShareFailed(false);
+    if (!(await systemScreen(() => shareReport(text)))) setShareFailed(true);
   }
 
   return (

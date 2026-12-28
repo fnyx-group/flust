@@ -10,6 +10,7 @@ import {
   type LockSettings,
 } from '@/domain/lock';
 import { useFirstScreenShown } from '@/features/errors/launch-context';
+import { closeShareSheet } from '@/features/errors/share-report';
 import { setLocked } from '@/features/lock/held-navigation';
 import { deviceSecurity, type DeviceSecurity } from '@/features/lock/local-auth';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
@@ -74,7 +75,10 @@ async function load(storage: Storage): Promise<Loaded> {
       { settings: effective(stored, security), locked: true },
       lockClockDeps,
       whenUnanswered,
-      () => void closeFileDialog(),
+      () => {
+        void closeFileDialog();
+        void closeShareSheet();
+      },
     ),
   };
 }
@@ -145,7 +149,7 @@ function Gate({ loaded, children }: GateProps) {
       return next;
     },
     withSystemScreen: (task) => controller.withSystemScreen(task),
-    withFileDialog: (open, closed) => controller.withFileDialog(open, closed),
+    withFileDialog: (open) => controller.withFileDialog(open),
   };
 
   // The screen lock may have been added or removed while the app was away: read it again before

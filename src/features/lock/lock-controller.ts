@@ -28,8 +28,8 @@ export type LockController = {
   // ends stops counting as one once flust has been back in front for a while.
   withSystemScreen<T>(task: () => Promise<T>): Promise<T>;
   // The same for a file dialog, which must not open over the lock screen, such as when flust locked
-  // while the file was made: it then gives `closed`, the answer of a dialog the person closed.
-  withFileDialog<T>(open: () => Promise<T>, closed: T): Promise<T>;
+  // while the file was made: it then opens nothing and gives 'locked', for the screen to say so.
+  withFileDialog<T>(open: () => Promise<T>): Promise<T | 'locked'>;
   // A task run on each return before deciding, such as reading the device's screen lock again,
   // which may change the settings. The app stays covered meanwhile.
   beforeDeciding(task: (() => Promise<unknown>) | null): void;
@@ -46,8 +46,8 @@ export function createLockController(
   deps: LockControllerDeps,
   // Calls back when a system screen can no longer be open. Returns a function that stops waiting.
   whenUnanswered: (callback: () => void) => () => void,
-  // Closes the file dialog that would stay usable over the lock screen.
-  closeFileDialog: () => void,
+  // Closes the file dialog and the share sheet that would stay usable over the lock screen.
+  closeSheets: () => void,
 ): LockController {
   const listeners = new Set<() => void>();
   let settings = initial.settings;
@@ -107,14 +107,14 @@ export function createLockController(
     // runs either. A file dialog shows over the cover, and the task may never end: it closes now.
     if (isTooLong(absence)) {
       if (current === 'unlocked') set('covered');
-      closeFileDialog();
+      closeSheets();
     }
     const decide = () => {
       const judged = takeUpTo(absence);
       if (current === 'locked') return;
       if (judged.some(isTooLong)) {
         set('locked');
-        closeFileDialog();
+        closeSheets();
       } else if (away === null && undecided.length === 0) set('unlocked');
     };
     if (beforeDeciding === null) decide();
@@ -163,8 +163,13 @@ export function createLockController(
       beforeDeciding = task;
     },
     withSystemScreen,
-    async withFileDialog(open, closed) {
-      if (current === 'locked' || undecided.some(isTooLong)) return closed;
+    // Asked for while flust is still away, such as when the file is ready only then, an absence
+    // already too long is as good as locked.
+    async withFileDialog(open) {
+      const absent =
+        away !== null &&
+        isTooLong({ gone: timeGone(away), fromSystemScreen: away.fromSystemScreen });
+      if (current === 'locked' || absent || undecided.some(isTooLong)) return 'locked';
       return withSystemScreen(open);
     },
     start() {

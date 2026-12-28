@@ -15,8 +15,8 @@ export type LockApi = {
   // Reads the device's screen lock again, after the person may have changed it.
   refreshSecurity(): Promise<DeviceSecurity>;
   withSystemScreen<T>(task: () => Promise<T>): Promise<T>;
-  // Opens no dialog and gives `closed` when flust is locked.
-  withFileDialog<T>(open: () => Promise<T>, closed: T): Promise<T>;
+  // Opens no dialog and gives 'locked' when flust is locked.
+  withFileDialog<T>(open: () => Promise<T>): Promise<T | 'locked'>;
 };
 
 export const LockContext = createContext<LockApi | null>(null);

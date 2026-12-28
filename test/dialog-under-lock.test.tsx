@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ComponentType } from 'react';
-import { AccessibilityInfo, AppState, Platform } from 'react-native';
+import { AccessibilityInfo, AppState, Platform, Share } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { openStorage } from '@/data/open-storage';
 import { BackupScreen } from '@/features/backup/backup-screen';
+import { ErrorReportScreen } from '@/features/errors/error-report-screen';
 import { ExportScreen } from '@/features/export/export-screen';
 import { LockGate } from '@/features/lock/lock-gate';
 import { UNANSWERED_MS } from '@/features/lock/unanswered';
@@ -17,9 +18,11 @@ import { unwrap } from './arbitraries';
 import { createFakeStorage } from './fakes/fake-storage';
 
 // The backup, export and restore screens behind the real lock, on iOS, where the system's dialogs
-// show inside flust and so over its lock screen.
+// show inside flust and so over its lock screen, and the error report on Android, whose share sheet
+// takes flust out of the front.
 
 let mockElapsed = 3_600_000;
+const mockCloseShareSheet = jest.fn(async () => undefined);
 const mockModule = {
   saveAs: jest.fn(),
   pickBackup: jest.fn(),
@@ -32,7 +35,7 @@ jest.mock('expo-localization', () => ({
   getCalendars: () => [{ timeZone: 'Europe/Paris' }],
 }));
 jest.mock('@/features/shared/flust-privacy', () => ({
-  flustPrivacy: { elapsedMs: () => mockElapsed },
+  flustPrivacy: { elapsedMs: () => mockElapsed, closeShareSheet: () => mockCloseShareSheet() },
 }));
 jest.mock('expo-local-authentication', () => ({
   authenticateAsync: async () => ({ success: true }),
@@ -41,6 +44,11 @@ jest.mock('expo-local-authentication', () => ({
   supportedAuthenticationTypesAsync: async () => [],
   AuthenticationType: {},
   SecurityLevel: { NONE: 0, SECRET: 1 },
+}));
+const mockEntry = { at: 0, kind: 'notifier-failed', name: null, code: null, frames: [] };
+jest.mock('@/data/native', () => ({
+  cipherLibrary: () => null,
+  errorLog: { entries: async () => [mockEntry] },
 }));
 jest.mock('@/features/lock/privacy-screen', () => ({ protectScreen: () => undefined }));
 jest.mock('@/features/errors/launch-context', () => ({
@@ -166,10 +174,13 @@ it.each([
     await ask();
     expect(mockModule.saveAs).toHaveBeenCalledTimes(1);
     expect(mockModule.closeDialog).not.toHaveBeenCalled();
+    expect(mockCloseShareSheet).not.toHaveBeenCalled();
 
     await leaveAndComeBack();
     expect(isLocked()).toBe(true);
     expect(mockModule.closeDialog).toHaveBeenCalled();
+    // The error report's own sheet shows over the lock screen too.
+    expect(mockCloseShareSheet).toHaveBeenCalled();
 
     // What the module says of a dialog that left without a word.
     await dialog.reject('left-unchecked');
@@ -207,14 +218,54 @@ it('reads what became of the file of a restore only once unlocked', async () => 
   });
 });
 
-it('opens no dialog when flust locked while the backup was encrypted', async () => {
+it('opens no dialog when flust locked while the backup was encrypted, and says so', async () => {
   await launch(BackupScreen);
   const seal = hold(mockModule.seal);
   await askBackup();
   await leaveAndComeBack();
   await seal.resolve(new Uint8Array(1));
   expect(isLocked()).toBe(true);
+  expect(announce).not.toHaveBeenCalled();
   await press('Enter passcode');
   expect(mockModule.saveAs).not.toHaveBeenCalled();
+  expect(
+    screen.getByText('flust locked in the meantime. No backup was made. Try again.'),
+  ).toBeOnTheScreen();
+  expect(announce).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Save the backup' })).toBeEnabled();
+});
+
+describe('the share sheet of the error report, with the lock set to "Immediately"', () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    // Answers at once on Android, with flust still in front.
+    jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: 'sharedAction', activityType: undefined });
+  });
+
+  async function shareAndComeBack(after: number) {
+    await launch(ErrorReportScreen);
+    await press('Share this report');
+    expect(Share.share).toHaveBeenCalledTimes(1);
+    await go('background');
+    mockElapsed += after;
+    await go('active');
+  }
+
+  it('does not lock flust on the way back', async () => {
+    await shareAndComeBack(20_000);
+    expect(isLocked()).toBe(false);
+
+    // Only for the sheet: the next absence locks.
+    await go('background');
+    mockElapsed += 1;
+    await go('active');
+    expect(isLocked()).toBe(true);
+  });
+
+  it('locks it after a minute away, as for any system screen', async () => {
+    await shareAndComeBack(60_000);
+    expect(isLocked()).toBe(true);
+  });
 });

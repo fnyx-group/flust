@@ -35,6 +35,7 @@ type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
 
 const NOTICES = {
   'not-confirmed': 'export.notConfirmed',
+  locked: 'export.locked',
   'read-failed': 'export.readFailed',
   failed: 'export.failed',
   'older-file-lost': 'export.olderFileLost',
@@ -128,8 +129,7 @@ export function ExportScreen() {
           }),
         read: () => storage.backup.read(Date.now()),
         document: { t, language: i18n.resolvedLanguage ?? i18n.language, offsetAt: deviceOffsetAt },
-        saveAs: (name, file) =>
-          lock.withFileDialog(() => fileDialogs.saveAs(name, file, 'export'), { saved: false }),
+        saveAs: (name, file) => lock.withFileDialog(() => fileDialogs.saveAs(name, file, 'export')),
         fileName: () => exportFileName(new Date()),
       });
       if (!mounted.current) return;

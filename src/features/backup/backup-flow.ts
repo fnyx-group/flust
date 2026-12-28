@@ -11,6 +11,8 @@ export type BackupOutcome =
   | { readonly kind: 'cancelled' }
   // The lock is on and the phone's own check did not pass.
   | { readonly kind: 'not-confirmed' }
+  // flust locked before the dialog could open: nothing was created.
+  | { readonly kind: 'locked' }
   // Argon2id or the encryption failed, such as for want of memory: nothing was created.
   | { readonly kind: 'encryption-failed' }
   // Larger than what flust can restore: no dialog opened, and nothing was created.
@@ -23,7 +25,7 @@ export type BackupDeps = {
   confirmOwner(): Promise<boolean>;
   snapshot(): Promise<Result<Uint8Array, unknown>>;
   seal(passphrase: string, plain: Uint8Array): Promise<Uint8Array>;
-  saveAs(name: string, file: Uint8Array): Promise<SaveOutcome>;
+  saveAs(name: string, file: Uint8Array): Promise<SaveOutcome | 'locked'>;
   fileName(): string;
 };
 
@@ -51,12 +53,13 @@ export async function makeBackup(deps: BackupDeps, passphrase: string): Promise<
     plain.fill(0);
   }
   if (file.length > MAX_BACKUP_BYTES) return { kind: 'too-large' };
-  let saved: SaveOutcome;
+  let saved: SaveOutcome | 'locked';
   try {
     saved = await deps.saveAs(deps.fileName(), file);
   } catch (error) {
     return { kind: saveFailureOf(error) };
   }
+  if (saved === 'locked') return { kind: 'locked' };
   return saved.saved ? { kind: 'saved', fileName: saved.name } : { kind: 'cancelled' };
 }
 

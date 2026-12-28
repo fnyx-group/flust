@@ -1,7 +1,8 @@
 import ExpoModulesCore
 import UIKit
 
-// The clock of the lock's wait (ElapsedClock.swift), and the icon the home screen shows.
+// The clock of the lock's wait (ElapsedClock.swift), whether the phone has a passcode (Passcode.swift),
+// the share sheet that the lock closes (ShareSheet.swift), and the icon the home screen shows.
 public class FlustPrivacyModule: Module {
   // The alternate icon that plugins/with-discreet-identity.ts adds to the asset catalog.
   private static let discreetIcon = "NotebookIcon"
@@ -12,6 +13,16 @@ public class FlustPrivacyModule: Module {
     Function("elapsedMs") { () -> Double in
       ElapsedClock.milliseconds()
     }
+
+    // Off the main queue: the answer comes from another process of the system.
+    AsyncFunction("passcodeNotSet") { () -> Bool in
+      Passcode.isNotSet()
+    }
+
+    // Called when flust locks: a share sheet left open would stay usable over the lock screen.
+    AsyncFunction("closeShareSheet") { () -> Void in
+      ShareSheet.close(under: self.appContext?.utilities?.currentViewController())
+    }.runOnQueue(.main)
 
     // The icon the home screen shows, "default" or "discreet". Only the icon changes on iOS: the
     // name under it stays (docs/decisions/0060-discreet-mode.md). Nil where alternate icons are
