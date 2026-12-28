@@ -399,6 +399,13 @@ describe('the Android filter', () => {
       );
     });
 
+    it('tells the app that Android refuses what is not the VPN', () => {
+      expect(status).toContain('"lockdown" to FilterStatus.lockdown()');
+      expect(service).toMatch(
+        /FilterStatus\.lockdown = \{ if \([^{}]*\bQ\) isLockdownEnabled else null \}/,
+      );
+    });
+
     it('asks for the restart job when the tunnel ends by itself, and cancels it when revoked', () => {
       const ended = service.slice(
         service.indexOf('engine.run('),

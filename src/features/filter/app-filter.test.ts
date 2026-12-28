@@ -12,6 +12,7 @@ const ON = {
   otherVpn: false,
   silence: null,
   alwaysOn: null,
+  lockdown: null,
   pausedIfUnused: null,
 } as const;
 

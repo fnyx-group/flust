@@ -43,6 +43,10 @@ object FilterStatus {
 
   val tunnelEnds = TunnelEnds()
 
+  // Whether Android refuses every connection outside flust's VPN, which carries DNS alone: nothing
+  // loads then. Only the running service can tell, from Android 10: null otherwise.
+  @Volatile var lockdown: () -> Boolean? = { null }
+
   @Volatile private var reason: String? = null
   @Volatile private var reasonLoaded = false
 

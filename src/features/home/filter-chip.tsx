@@ -9,6 +9,7 @@ const LABELS = {
   on: 'home.filterOn',
   inactive: 'home.filterInactive',
   'no-answer': 'home.filterNoAnswer',
+  lockdown: 'home.filterLockdown',
   unconfirmed: 'home.filterUnconfirmed',
 } as const;
 

@@ -252,6 +252,29 @@ describe('the committed lists', () => {
     }
   });
 
+  // The names that people find in the guides of the largest providers. The first four were open.
+  it.each([
+    'cloudflare-dns.com',
+    'dns.nextdns.io',
+    'dns.adguard-dns.com',
+    'dns.google.com',
+    'a1b2c3.dns.nextdns.io',
+    'family.adguard-dns.com',
+    'mozilla.cloudflare-dns.com',
+    'dns.mullvad.net',
+    'freedns.controld.com',
+    'common.dot.dns.yandex.net',
+    'dns.opendns.com',
+    'dns.umbrella.com',
+    'dns12.quad9.net',
+    'doh.pub',
+    'dns.pub',
+    'dot.pub',
+    'doh.360.cn',
+  ])('block the secure DNS server %s', (name) => {
+    expect(blocks(name)).toBe(true);
+  });
+
   // The Kotlin tests run strict mode on the names of lists/flust/bypass.txt: the build must keep
   // DNS.SB's, which flust reaches by address, whatever the sources and the exceptions hold.
   it.each(['dns.sb', 'doh.dns.sb', 'dot.sb', 'doh.sb', 'doq.sb'])(

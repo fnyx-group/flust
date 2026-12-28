@@ -8,14 +8,14 @@ const VPN = {
   // (docs/decisions/0042-filter-onboarding-and-disclosure.md).
   disclosure: { text: ['filter.disclosure.text'], accept: 'filter.disclosure.accept' },
   on: 'filter.status.on',
-  notes: ['filter.blocks', 'filter.resolvers'],
+  notes: ['filter.blocks', 'filter.resolvers', 'filter.profiles'],
   // What to do when the filter gets in the way of another app.
   tip: 'filter.chrome',
   onboarding: {
     title: 'onboarding.filter.title',
     subtitle: 'onboarding.filter.subtitle',
     // The subtitle already says what it blocks.
-    text: ['filter.safeSearch', 'filter.disclosure.text'],
+    text: ['filter.safeSearch', 'filter.profiles', 'filter.disclosure.text'],
   },
   // The filter stays on, so that erasing is no way around its delay. The icon of the discreet mode
   // stays too (docs/decisions/0060-discreet-mode.md).

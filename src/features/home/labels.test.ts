@@ -106,6 +106,7 @@ describe('home header width', () => {
       t('home.filterOn'),
       t('home.filterInactive'),
       t('home.filterNoAnswer'),
+      t('home.filterLockdown'),
       t('home.filterUnconfirmed'),
     ];
     // The shield of the chip, its gap and its padding.

@@ -17,6 +17,7 @@ const ON: FilterStatus = {
   otherVpn: false,
   silence: null,
   alwaysOn: null,
+  lockdown: null,
   pausedIfUnused: null,
 };
 

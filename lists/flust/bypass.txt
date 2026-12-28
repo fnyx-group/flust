@@ -39,4 +39,43 @@ mozilla.cloudflare-dns.com               # firefox remote settings doh-providers
 dns.shaw.ca                              # firefox remote settings doh-providers, checked 2026-11-19
 firefox.dns.nextdns.io                   # firefox remote settings doh-providers, checked 2026-11-19
 private.canadianshield.cira.ca           # firefox remote settings doh-providers, checked 2026-11-19
+cloudflare-dns.com                       # developers.cloudflare.com/1.1.1.1, with every name under it, checked 2026-12-28
+dns.google.com                           # chromium net/dns/public/doh_provider_entry.cc, checked 2026-12-28
+8888.google                              # chromium net/dns/public/doh_provider_entry.cc, checked 2026-12-28
+dns.nextdns.io                           # github.com/nextdns/nextdns run.go, with every name under it, checked 2026-12-28
+dns1.nextdns.io                          # github.com/nextdns/nextdns run.go, checked 2026-12-28
+dns2.nextdns.io                          # github.com/nextdns/nextdns run.go, checked 2026-12-28
+adguard-dns.com                          # adguard-dns.io/en/public-dns.html, every server is under it, checked 2026-12-28
+dns.adguard.com                          # former name, at the addresses of dns.adguard-dns.com, checked 2026-12-28
+dns-family.adguard.com                   # former name of family.adguard-dns.com, checked 2026-12-28
+dns-unfiltered.adguard.com               # former name of unfiltered.adguard-dns.com, checked 2026-12-28
+child.joindns4.eu                        # joindns4.eu/for-public, checked 2026-12-28
+child-noads.joindns4.eu                  # joindns4.eu/for-public, checked 2026-12-28
+noads.joindns4.eu                        # joindns4.eu/for-public, checked 2026-12-28
+unfiltered.joindns4.eu                   # joindns4.eu/for-public, checked 2026-12-28
+dot.dns.yandex.net                       # dns.yandex.com, every server is under it, checked 2026-12-28
+dns.alidns.com                           # alidns.com, checked 2026-12-28
+wikimedia-dns.org                        # meta.wikimedia.org/wiki/Wikimedia_DNS, checked 2026-12-28
+dns.digitale-gesellschaft.ch             # digitale-gesellschaft.ch/dns, checked 2026-12-28
+doh.applied-privacy.net                  # applied-privacy.net/services/dns, checked 2026-12-28
+dot1.applied-privacy.net                 # applied-privacy.net/services/dns, checked 2026-12-28
+doh.libredns.gr                          # libredns.gr, checked 2026-12-28
+dot.libredns.gr                          # libredns.gr, checked 2026-12-28
+noads.libredns.gr                        # libredns.gr, checked 2026-12-28
+dnsforge.de                              # dnsforge.de, with every name under it, checked 2026-12-28
+doh.ffmuc.net                            # ffmuc.net/wiki/knb:dohdot_en, checked 2026-12-28
+dot.ffmuc.net                            # ffmuc.net/wiki/knb:dohdot_en, checked 2026-12-28
+doq.ffmuc.net                            # ffmuc.net/wiki/knb:dohdot_en, checked 2026-12-28
+dns.surfsharkdns.com                     # surfshark.com/dns, checked 2026-12-28
+dns.opendns.com                          # umbrella.cisco.com/blog, answers DNS over TLS and HTTPS, checked 2026-12-28
+familyshield.opendns.com                 # umbrella.cisco.com/blog, answers DNS over TLS, checked 2026-12-28
+sandbox.opendns.com                      # umbrella.cisco.com/blog, answers DNS over TLS, checked 2026-12-28
+dns.umbrella.com                         # umbrella.cisco.com/blog, answers DNS over TLS and HTTPS, checked 2026-12-28
+doh.umbrella.com                         # umbrella.cisco.com/blog, answers DNS over HTTPS, checked 2026-12-28
+dns12.quad9.net                          # docs.quad9.net/services, checked 2026-12-28
+dns.pub                                  # DNSPod, answers DNS over TLS and HTTPS, checked 2026-12-28
+doh.pub                                  # DNSPod, answers DNS over HTTPS, checked 2026-12-28
+dot.pub                                  # DNSPod, answers DNS over TLS and HTTPS, checked 2026-12-28
+doh.360.cn                               # sdns.360.net/dnsPublic.html, checked 2026-12-28
+dot.360.cn                               # sdns.360.net/dnsPublic.html, checked 2026-12-28
 use-application-dns.net                  # mozilla canary domain documentation, checked 2026-11-19

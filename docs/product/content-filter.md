@@ -82,7 +82,11 @@ Another VPN that is up is left alone, at launch as at boot and by the jobs. flus
 
 ### Chrome's secure DNS
 
-With secure DNS set to a custom provider, Chrome does not fall back to the system resolver: strict mode blocks the provider's name and the tunnel resets its address, so browsing in Chrome stops. The filter screen says to set secure DNS back to Automatic in Chrome's settings.
+With secure DNS set to a provider of the bypass list, Chrome does not fall back to the system resolver: strict mode blocks the provider's name and the tunnel resets its address, so browsing in Chrome stops. The filter screen says to set secure DNS back to Automatic in Chrome's settings. A provider that is not on the list goes around the filter ([known limits](#known-limits)).
+
+### Block connections without VPN
+
+Android has this switch under always-on. It refuses every connection that does not go through the VPN, and flust's VPN carries lookups alone, so nothing loads on the phone. The filter screen says to leave it off, under the line about always-on. When it is on, which the running service reads with `VpnService.isLockdownEnabled()` from Android 10, flust does not say that it protects: the state reads "Android coupe Internet sur ce téléphone.", with the switch to turn off and a button to the VPN settings, and home shows "Filtre à régler". On Android 7 to 9, flust cannot see it.
 
 ## Android
 
@@ -141,14 +145,16 @@ On by default. It blocks the bypass category: the names of DoH and DoT providers
 
 flust rewrites search engine names with a CNAME to their restricted version and resolves the target itself.
 
-| Engine                                                 | Target                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Google, with Google's official per-country domain list | `forcesafesearch.google.com`                                                   |
-| Bing                                                   | `strict.bing.com`                                                              |
-| DuckDuckGo, the names below                            | `safe.duckduckgo.com`                                                          |
-| Brave Search, `search.brave.com` alone                 | `forcesafe.search.brave.com`                                                   |
-| Ecosia, `www.ecosia.org` alone                         | `strict-safe-search.ecosia.org`                                                |
-| YouTube                                                | `restrictmoderate.youtube.com` by default, `restrict.youtube.com` as an option |
+| Engine                                                                                          | Target                                                                         |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Google, with Google's official per-country domain list, `ipv4.google.com` and `ipv6.google.com` | `forcesafesearch.google.com`                                                   |
+| Bing, the names below                                                                           | `strict.bing.com`                                                              |
+| DuckDuckGo, the names below                                                                     | `safe.duckduckgo.com`                                                          |
+| Brave Search, `search.brave.com` alone                                                          | `forcesafe.search.brave.com`                                                   |
+| Ecosia, `www.ecosia.org` alone                                                                  | `strict-safe-search.ecosia.org`                                                |
+| YouTube                                                                                         | `restrictmoderate.youtube.com` by default, `restrict.youtube.com` as an option |
+
+Bing documents the rewrite for `www.bing.com`, and for `edgeservices.bing.com`, the search of the Edge sidebar. flust also applies it to `bing.com`, `www2.bing.com` and `www4.bing.com`, which serve the same search. Google's `ipv4` and `ipv6` names are not in its list of domains, and serve its search too. The restricted servers answer for each of these names, as checked on 2026-12-28: the page of an image search on Bing then has no SafeSearch setting left, and the page of the sidebar says that it is strict. What Google shows on `ipv4` and `ipv6` is still to be seen on a phone.
 
 DuckDuckGo documents the rewrite for `duckduckgo.com`. flust also applies it to names under `duckduckgo.com` that serve the same search: `www`, `start`, `noai`, `html`, `lite`, `beta`, `next`, `ac`, `i`, `r`, `news`, `tor` and `store`. The restricted server answers for each of them, and still gives the suggestions of `ac` and the site icons of `i`. There may be others: see the [known limits](#known-limits). With the rewrite, `html` and `lite` open the usual home page, and their light pages stay at `/html/` and `/lite/`.
 
@@ -172,10 +178,12 @@ These are not detected.
 2. An allowed name that is a CNAME to a blocked name still resolves, since flust matches the name asked, not the names in the resolver's answer.
 3. A browser's own DNS cache, about a minute in Chrome, and connections already open, such as the YouTube app's, keep their answers after Strict YouTube is turned on.
 4. Android's resolver keeps its cache when the settings change. A new tunnel updates the same network, with new DNS addresses, and in Android's code (`DnsResolver`, `resolv_set_nameservers`) new DNS servers replace the old ones without emptying the cache: only a network that goes away, or an explicit flush that apps cannot ask for, empties it. On the API 37 emulator, a cached `www.youtube.com` kept its moderate answer for more than 20 minutes after Strict YouTube was turned on, with the resolver's TTL of about half an hour, and its strict answer after it was turned off. SafeSearch answers are therefore capped at a minute. A name that a change of settings newly blocks, such as a removed exception, still resolves until its cached answer expires, up to the resolver's TTL.
-5. Chrome's secure DNS set to a custom provider stops browsing in Chrome rather than going around the filter. The filter screen explains how to set it back.
-6. SafeSearch is not forced on Yandex, Yahoo, Qwant, Startpage or any other search engine outside the [SafeSearch](#safesearch) table, and they stay open, as decided on 2026-12-25: blocking them would stop every search on them. Their image search can show what SafeSearch would hide. The adult sites of the lists stay blocked. As read on 2026-12-25, Yandex documents an IP address for the hosts file, for `yandex.ru` only, and no name to rewrite to, and we found nothing for networks in Yahoo's help. Startpage's support announced a restricted name, `safe.startpage.com`, which flust does not use yet. Qwant's help could not be read, so whether it offers one is not known. `yandex.by` is blocked, by one of the lists.
+5. Secure DNS set by hand in a browser. With one of the providers of the bypass list, browsing in Chrome stops rather than going around the filter, and the filter screen explains how to set it back. With a provider that is not on the list, or one typed as an IP address that the tunnel does not route, the lookups go around the filter. The list holds the providers of Chromium and Firefox and those we found documented by the largest others, and can never hold them all. `dns0.eu` is not in it: the service has closed, and its name no longer resolves.
+6. SafeSearch is not forced on Yandex, Yahoo, Qwant, Startpage or any other search engine outside the [SafeSearch](#safesearch) table, and they stay open, as decided on 2026-12-25: blocking them would stop every search on them. Their image search can show what SafeSearch would hide. The adult sites of the lists stay blocked. As read on 2026-12-28, Yandex documents one IP address, `213.180.193.56`, to put in the hosts file for `yandex.ru`, and no name to rewrite to: flust could answer with that address, but only for `yandex.ru`, and does not. Yahoo's help gives a setting for each person, and nothing for networks. Startpage's support announced a restricted name, `safe.startpage.com`, which flust does not use: its help page could not be read on 2026-12-28, so what it covers is not checked. Qwant's help could not be read either, so whether it offers one is not known. `yandex.by` is blocked, by one of the lists.
 7. `noai.search.brave.com`, which Brave opened in December 2026 for searches without AI answers, does not load while the filter is on. It leaves safe search to the person's setting, and the restricted server has no certificate for that name, so a rewrite would show an error. flust blocks it instead, and `search.brave.com` stays usable.
 8. Other names of DuckDuckGo may serve its search without SafeSearch. It publishes no list of them that we found, and the names that flust rewrites were found by trying likely ones.
+9. A second profile on the phone is not filtered: a work profile, Secure Folder on Samsung, the private space of Android 15, or another user. Android gives each profile its own VPN, so flust would have to be installed and turned on there too. The filter screen and the onboarding step say it in one line.
+10. The names that only the local network knows, such as `livebox.home` or `fritz.box`, do not resolve while the filter is on: allowed names go to a public resolver, which does not know them. The address of the device, such as `192.168.1.1`, still works. Sending such names to the DNS of the network would let that network answer for part of the lookups, and is not decided.
 
 ### Containment
 
@@ -252,16 +260,16 @@ Permissive licenses only, committed in this repository and compiled at build. Th
 
 ### Sources
 
-| Source                             | Content                                                                                                       | Size                                                      | License   |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------- |
-| ShadowWhisperer                    | Adult sites, from its author's script and manual additions                                                    | 213,982 domains, 191,346 of them in no other adult source | Unlicense |
-| Sinfonietta                        | Adult sites                                                                                                   | 61,155 domains, 32,245 in no other                        | MIT       |
-| 4skinSkywalker                     | Adult sites                                                                                                   | 70,174 domains, 46,778 in no other                        | MIT       |
-| aegis, ai-adult and VPN categories | AI adult sites, VPN and proxy providers                                                                       | 69 AI domains, 235 VPN domains                            | CC0       |
-| flust AI list                      | AI nudify and deepfake sites no source covers. The known ones, such as Clothoff and DeepNude, come from aegis | Empty to start                                            | MPL-2.0   |
-| flust bypass list                  | DoH and DoT providers from Chromium's and Firefox's provider lists, and the Firefox canary domain             | 37 names                                                  | MPL-2.0   |
+| Source                             | Content                                                                                                                                    | Size                                                      | License   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | --------- |
+| ShadowWhisperer                    | Adult sites, from its author's script and manual additions                                                                                 | 213,982 domains, 191,346 of them in no other adult source | Unlicense |
+| Sinfonietta                        | Adult sites                                                                                                                                | 61,155 domains, 32,245 in no other                        | MIT       |
+| 4skinSkywalker                     | Adult sites                                                                                                                                | 70,174 domains, 46,778 in no other                        | MIT       |
+| aegis, ai-adult and VPN categories | AI adult sites, VPN and proxy providers                                                                                                    | 69 AI domains, 235 VPN domains                            | CC0       |
+| flust AI list                      | AI nudify and deepfake sites no source covers. The known ones, such as Clothoff and DeepNude, come from aegis                              | Empty to start                                            | MPL-2.0   |
+| flust bypass list                  | DoH and DoT providers from Chromium's and Firefox's provider lists and from the pages of the largest others, and the Firefox canary domain | 79 names                                                  | MPL-2.0   |
 
-Together 303,868 domains, 2.7 MB once compiled. The 20 large sites tested while designing the filter are all blocked. What is missing is mostly the long tail of small sites and mirrors, filled over time by our own lists and user reports. The sizes in the table were measured on 19 November 2026 by the build step, the total on 28 December 2026.
+Together 303,907 domains, 2.7 MB once compiled. The 20 large sites tested while designing the filter are all blocked. What is missing is mostly the long tail of small sites and mirrors, filled over time by our own lists and user reports. The sizes in the table were measured on 19 November 2026 by the build step, the total on 28 December 2026.
 
 Sinfonietta and 4skinSkywalker do not document their sources. They stay in, since their MIT license is explicit and without them two large sites tested get through.
 

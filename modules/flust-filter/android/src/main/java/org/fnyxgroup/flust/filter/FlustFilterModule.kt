@@ -74,6 +74,7 @@ class FlustFilterModule : Module() {
         "otherVpn" to NetworkChecks.otherVpn(NetworkState.active(context), running),
         "silence" to FilterStatus.silence()?.code,
         "alwaysOn" to FilterStatus.alwaysOn(),
+        "lockdown" to FilterStatus.lockdown(),
         "pausedIfUnused" to pausedIfUnused(),
       )
     }
@@ -136,10 +137,10 @@ class FlustFilterModule : Module() {
       }
     }
 
-    // Brings the tunnel back when flust opens, after Android refused to start it at boot or
-    // stopped the app, unless another VPN is up. Resolves once the tunnel runs, or after a short wait, so the status the app
-    // reads next is not the one from before the start. Settings that cannot be read may say on: a
-    // job reads them again a few seconds later.
+    // Brings the tunnel back when flust opens, after Android refused to start it at boot or stopped
+    // the app, unless another VPN is up. Resolves once the tunnel runs, or after a short wait, so
+    // the status the app reads next is not the one from before the start. Settings that cannot be
+    // read may say on: a job reads them again a few seconds later.
     AsyncFunction("resume") { promise: Promise ->
       if (!available()) return@AsyncFunction promise.resolve(false)
       val read = FilterConfigStore.of(context).read()

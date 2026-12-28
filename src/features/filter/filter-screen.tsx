@@ -180,6 +180,7 @@ export function FilterScreen() {
             onCheck={tryAgain}
             onFinishTurningOff={finishTurningOff}
             onNetworkSettings={() => open(NETWORK_SETTINGS)}
+            onVpnSettings={() => open(VPN_SETTINGS)}
           />
         )}
         {pending !== null && (
@@ -259,7 +260,10 @@ export function FilterScreen() {
           <NavRow label={t('filter.licenses')} onPress={() => router.push('/licenses')} />
         </RowGroup>
         {vpn !== null && showsAlwaysOnGear(vpn) && (
-          <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
+          <>
+            <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
+            <Text style={styles.note}>{t('filter.alwaysOnAlone')}</Text>
+          </>
         )}
         {vpn !== null && filterMeasureOn() && <FilterMeasure />}
       </ScrollView>

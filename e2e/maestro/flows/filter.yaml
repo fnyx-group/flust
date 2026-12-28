@@ -33,6 +33,10 @@ tags:
     checked: true
 - assertNotVisible: You can confirm in.*
 
+# What it does not cover.
+- scrollUntilVisible:
+    element: A second profile on this phone.*
+
 # The links to the system and the licenses, below the fold at large font sizes.
 - scrollUntilVisible:
     element: Licenses for the lists
@@ -41,6 +45,9 @@ tags:
 - assertVisible: ShadowWhisperer, Unlicense
 - tapOn: Back
 - assertVisible: Always-on VPN
+# The switch beside always-on would cut the internet.
+- scrollUntilVisible:
+    element: Leave .Block connections without VPN. off.*
 
 # Back in the settings, the row says it is on.
 - tapOn: Back

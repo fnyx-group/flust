@@ -169,6 +169,7 @@ export function createFilterBridge(
         otherVpn: flag(fields, 'otherVpn', false),
         silence: readSilence(fields.silence),
         alwaysOn: optionalFlag(fields, 'alwaysOn'),
+        lockdown: optionalFlag(fields, 'lockdown'),
         pausedIfUnused: optionalFlag(fields, 'pausedIfUnused'),
       };
     },
