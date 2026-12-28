@@ -664,7 +664,7 @@ A screen pushed over the tabs: the back button and "Rappels" title, then, scroll
    - For screen readers, each wheel is one adjustable element ("Heures", "Minutes", "Matin ou après-midi"), moved row by row, with its row as value. With Reduce Motion, the wheels move without animation.
 
 2. Without "Le soir au lit" or "Le week-end" among the risk moments, "Moments à risque" is disabled and a line in secondary body text says which to add and where, "Ajoute d'abord "Le soir au lit" ou "Le week-end" à tes moments à risque, dans Raisons et plans.", or that the reasons and plans cannot be read when they could not
-3. When notifications are not allowed: a row, "Les notifications de flust sont bloquées.", and "Ouvrir les réglages" (secondary button, arrow to the upper right).
+3. When notifications were refused or turned off, and not before the phone has ever asked: a row, "Les notifications de flust sont bloquées.", and "Ouvrir les réglages" (secondary button, arrow to the upper right).
 4. What a notification looks like: a card on the surface color (radius 22, padding 20) with the mark, 26 points wide, "flust" (17/600) and "Aperçu" (detail, secondary text) on one line, over "Comment s'est passée ta journée ?" (16/400).
 
 When the reminders cannot be read, a line, "Impossible d'ouvrir tes rappels.", announced, and "Réessayer" (secondary button) take the place of all of it.

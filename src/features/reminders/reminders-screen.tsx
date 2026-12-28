@@ -123,7 +123,8 @@ export function RemindersScreen() {
   const granted = permission?.granted === true;
   const riskMoments = loaded.riskMoments;
   const settings = granted ? loaded.settings : allRemindersOff(loaded.settings);
-  const denied = permission !== null && !granted;
+  // Before the system has ever asked, nothing is blocked: turning one on asks.
+  const denied = permission !== null && !granted && !permission.neverAsked;
   const timedMoments = riskMoments !== null && hasTimedRiskMoment(riskMoments);
 
   function saySaveFailed() {

@@ -48,3 +48,4 @@ The return message now says "How are you doing these days?", and the one before 
 - A check-in reminder turned on while the phone's date was ahead counts from today once the date is corrected, instead of waiting for the day it was turned on.
 - On a Saturday after 10:00, the reminder of the weekend is planned for the next Saturday. It was looked for on that day only, and left out. It still never comes after the return message.
 - On Android, delivering a reminder takes only that one off the stored list. Doze can hold two alarms and let them through together: the first one delivered took the other, already past, with it, and that one never showed.
+- The reminders screen says that notifications are blocked only once they were refused or turned off. A phone that was never asked has nothing blocked: turning a reminder on asks.

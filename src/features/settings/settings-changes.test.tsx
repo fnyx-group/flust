@@ -24,8 +24,8 @@ import { createFakeStorage } from '@test/fakes/fake-storage';
 
 type Entries = Awaited<ReturnType<(typeof import('@/data/native'))['errorLog']['entries']>>;
 const mockPhone = {
-  permission: { granted: true, canAskAgain: true },
-  answer: { granted: true, canAskAgain: true },
+  permission: { granted: true, canAskAgain: true, neverAsked: false },
+  answer: { granted: true, canAskAgain: true, neverAsked: false },
   asked: 0,
   identity: 'default',
   identityFails: false,
@@ -150,8 +150,8 @@ const inScroll = (host: ReturnType<typeof radio>) => {
 
 beforeEach(() => {
   Object.assign(mockPhone, {
-    permission: { granted: true, canAskAgain: true },
-    answer: { granted: true, canAskAgain: true },
+    permission: { granted: true, canAskAgain: true, neverAsked: false },
+    answer: { granted: true, canAskAgain: true, neverAsked: false },
     asked: 0,
     identity: 'default',
     identityFails: false,
@@ -296,7 +296,7 @@ describe('the reminders', () => {
 
   // Android reads as refused from the moment the prompt shows, and a sync would turn them off.
   it('store that the prompt waits for an answer, and ask nothing when they cannot', async () => {
-    mockPhone.permission = { granted: false, canAskAgain: true };
+    mockPhone.permission = { granted: false, canAskAgain: true, neverAsked: true };
     await open('/reminders');
     const save = jest.spyOn(storage.reminders, 'savePromptOpen');
     save.mockResolvedValueOnce(err('storage-failed'));
@@ -312,7 +312,7 @@ describe('the reminders', () => {
   // The sync stores them as off at the next return to the app: until then, the screen must not say
   // that one will come.
   it('show as off while notifications are not allowed, whatever is stored', async () => {
-    mockPhone.permission = { granted: false, canAskAgain: false };
+    mockPhone.permission = { granted: false, canAskAgain: false, neverAsked: false };
     await open('/reminders');
     unwrap(
       await storage.reminders.save({
@@ -331,9 +331,24 @@ describe('the reminders', () => {
     expect(screen.getByText(BLOCKED)).toBeOnTheScreen();
   });
 
+  // A new phone used to read that its notifications were blocked, with a way to the settings.
+  it('say nothing of a block before the phone was ever asked, and only once it is refused', async () => {
+    mockPhone.permission = { granted: false, canAskAgain: true, neverAsked: true };
+    mockPhone.answer = { granted: false, canAskAgain: false, neverAsked: false };
+    await open('/reminders');
+    expect(checkIn()).not.toBeChecked();
+    expect(screen.queryByText(BLOCKED)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open settings' })).toBeNull();
+
+    await press('switch', CHECK_IN);
+    expect(mockPhone.asked).toBe(1);
+    expect(screen.getByText(BLOCKED)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Open settings' })).toBeOnTheScreen();
+  });
+
   it('stay off when the permission is refused, with the way to the settings', async () => {
-    mockPhone.permission = { granted: false, canAskAgain: true };
-    mockPhone.answer = { granted: false, canAskAgain: false };
+    mockPhone.permission = { granted: false, canAskAgain: true, neverAsked: false };
+    mockPhone.answer = { granted: false, canAskAgain: false, neverAsked: false };
     const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
     await open('/reminders');
     await press('switch', CHECK_IN);
