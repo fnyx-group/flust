@@ -25,7 +25,7 @@ export type UndoLapseError = LapseStorageError | 'lapse-not-found';
 export type NewLapse = {
   readonly at: Timestamp;
   readonly recordedAt: Timestamp;
-  // Null when the questions were skipped: nothing but the lapse is stored.
+  // Null when no question has an answer: nothing but the lapse is stored.
   readonly details: LapseDetails | null;
   // The plan chosen on the lapse screen, or null when it was left as it was. The plan it replaces
   // is read from storage, never taken from the screen.

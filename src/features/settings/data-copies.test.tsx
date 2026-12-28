@@ -1,6 +1,6 @@
-import { Stack, useNavigation } from 'expo-router';
+import { Stack } from 'expo-router';
 import { act, fireEvent, renderHook, renderRouter, screen } from 'expo-router/testing-library';
-import { useEffect, type ComponentType, type PropsWithChildren } from 'react';
+import { useEffect, type PropsWithChildren } from 'react';
 import { Dimensions, Keyboard, Platform, StyleSheet, type TextStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
@@ -25,6 +25,7 @@ import { useTheme } from '@/ui/theme-context';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { fakePlaces, scrollOf } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
+import { systemBack, withSystemBack } from '@test/system-back';
 
 // What the backup, the restore, the export and the erase show in each state, over the real database.
 // The files themselves and the order of the steps have their own tests.
@@ -92,17 +93,6 @@ function setWindow(height: number, fontScale: number, width = 390) {
   Dimensions.set({ window, screen: window });
 }
 
-// The system's back, by its button or its gesture, asks the screen's own navigation.
-let systemBack: () => void = () => undefined;
-function over(Screen: ComponentType) {
-  return function Over() {
-    const navigation = useNavigation();
-    useEffect(() => {
-      systemBack = () => navigation.goBack();
-    }, [navigation]);
-    return <Screen />;
-  };
-}
 let goTo: (href: '/backup' | '/export' | '/restore') => void = () => undefined;
 function Data() {
   const router = useRouter();
@@ -114,10 +104,10 @@ function Data() {
 const routes = {
   _layout: () => <Stack screenOptions={{ headerShown: false }} />,
   data: Data,
-  backup: over(BackupScreen),
-  restore: over(RestoreScreen),
-  export: over(ExportScreen),
-  erase: over(EraseScreen),
+  backup: withSystemBack(BackupScreen),
+  restore: withSystemBack(RestoreScreen),
+  export: withSystemBack(ExportScreen),
+  erase: withSystemBack(EraseScreen),
 };
 
 async function open(route: string, { started = true, i18n = english } = {}) {
@@ -629,13 +619,13 @@ describe('while the work runs', () => {
       expect(gestureHeld()).toBe(false);
       await works[name]();
       expect(gestureHeld()).toBe(true);
-      await act(async () => systemBack());
+      await systemBack();
       expect(screen).toHavePathname(`/${name}`);
       await file.release();
       await place.release();
       await settle();
       expect(gestureHeld()).toBe(false);
-      await act(async () => systemBack());
+      await systemBack();
       expect(screen).toHavePathname('/data');
     },
   );

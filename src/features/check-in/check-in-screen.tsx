@@ -1,4 +1,3 @@
-import { usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +23,7 @@ import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
+import { useLeaveTyped } from '@/features/shared/use-leave-typed';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
@@ -42,7 +42,7 @@ const CLOCK_ANCHOR = 0;
 
 // Opening the screen again the same local day loads the answers saved that day. Saving is only
 // possible once a mood and an urge level are chosen, and the screen cannot be removed while it
-// saves. Nothing on it reads or mentions lapses.
+// saves. Leaving asks first when a note was written. Nothing on it reads or mentions lapses.
 export function CheckInScreen() {
   const styles = useStyles();
   const router = useRouter();
@@ -51,14 +51,21 @@ export function CheckInScreen() {
   const storage = useStorage();
   const { checkIns, setCheckIn } = useSession();
   const [clock] = useState(() => createMinuteClock(CLOCK_ANCHOR, nativeClockDeps));
-  const [draft, setDraft] = useState<CheckInDraft>(() =>
+  const [saved] = useState(() =>
     draftOf(todaysCheckIn(checkIns, localDayNumber(Date.now(), deviceOffsetAt))),
   );
+  const [draft, setDraft] = useState<CheckInDraft>(saved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SaveCheckInError | null>(null);
   // State updates land one render later, so a second tap in the same frame still sees busy false.
   const saving = useRef(false);
-  const allowRemove = usePreventRemove(busy);
+  const note = draft.note.trim();
+  const leaving = useLeaveTyped({
+    typed: note !== '' && note !== saved.note.trim(),
+    edits: saved.note !== '',
+    busy,
+    saving,
+  });
   const follow = useFollowedScroll(useReduceMotion() !== false);
 
   function change(next: Partial<CheckInDraft>) {
@@ -81,12 +88,12 @@ export function CheckInScreen() {
     setBusy(true);
     setError(null);
     const result = await saveCheckIn(storage.checkIns, draft, Date.now(), deviceOffsetAt);
-    // busy drives usePreventRemove: it turns false in the same handler as allowRemove, so the
+    // busy keeps the screen from leaving: it turns false in the same handler as letGo, so the
     // prop and the prevention state stay in sync. saving stays set, so no second save starts.
     if (result.ok) {
       setCheckIn(result.value);
       setBusy(false);
-      allowRemove();
+      leaving.letGo();
       savedRouter.back();
       return;
     }
@@ -125,6 +132,7 @@ export function CheckInScreen() {
             />
           </View>
         }
+        overlay={leaving.sheet}
       >
         <ScreenTitle>{t('checkIn.title')}</ScreenTitle>
         <MoodPicker selected={draft.mood} onSelect={(mood) => change({ mood })} />

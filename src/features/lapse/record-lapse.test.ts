@@ -3,7 +3,7 @@ import { DATABASE_NAME } from '@/data/storage-deps';
 import { DEFAULT_PLAN, type Plan } from '@/domain/onboarding';
 import { err, ok } from '@/domain/result';
 import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
-import { recordLapse, skippedAnswers } from '@/features/lapse/record-lapse';
+import { recordLapse, type LapseAnswers } from '@/features/lapse/record-lapse';
 import { undoLapse } from '@/features/lapse/undo-lapse';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -11,7 +11,7 @@ import { NO_PROTECTION_SETTINGS } from '@test/protection';
 
 const START = Date.UTC(2026, 0, 1, 8);
 const NOW = START + 12 * MS_PER_DAY;
-const SKIPPED = skippedAnswers(null);
+const UNANSWERED: LapseAnswers = { at: null, details: { place: null, context: [] }, plan: null };
 const WALK: Plan = { trigger: 'stress', action: { kind: 'preset', id: 'walk-ten-minutes' } };
 const BREATHE: Plan = { trigger: 'boredom', action: { kind: 'preset', id: 'guided-breathing' } };
 
@@ -33,9 +33,9 @@ async function setUp() {
 }
 
 describe('recordLapse', () => {
-  it('logs a skipped lapse now, with no detail', async () => {
+  it('logs a lapse without an answer now, with no detail', async () => {
     const { storage, journey, rows } = await setUp();
-    const result = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
+    const result = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
 
     expect(result.journey).toEqual(journeyOf(START, [NOW]));
     expect(result.record).toEqual({ id: 1, at: NOW, recordedAt: NOW });
@@ -43,10 +43,10 @@ describe('recordLapse', () => {
     expect(rows('SELECT * FROM lapse_detail')).toEqual([]);
   });
 
-  it('keeps a time chosen before skipping, and stores nothing else', async () => {
+  it('keeps a time chosen without another answer, and stores nothing else', async () => {
     const { storage, journey, rows } = await setUp();
     const at = NOW - 3 * MS_PER_HOUR;
-    const result = unwrap(await recordLapse(storage.lapses, journey, skippedAnswers(at), NOW));
+    const result = unwrap(await recordLapse(storage.lapses, journey, { ...UNANSWERED, at }, NOW));
 
     expect(result.record).toEqual({ id: 1, at, recordedAt: NOW });
     expect(await storage.journey.load()).toEqual(ok(journeyOf(START, [at])));
@@ -83,7 +83,7 @@ describe('recordLapse', () => {
       await recordLapse(
         storage.lapses,
         journey,
-        { ...SKIPPED, plan: { current: DEFAULT_PLAN, adjusted: { ...DEFAULT_PLAN } } },
+        { ...UNANSWERED, plan: { current: DEFAULT_PLAN, adjusted: { ...DEFAULT_PLAN } } },
         NOW,
       ),
     );
@@ -93,22 +93,22 @@ describe('recordLapse', () => {
 
   it('refuses a time before the last lapse without storing anything', async () => {
     const { storage, journey, rows } = await setUp();
-    const first = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
+    const first = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
 
     expect(
-      await recordLapse(storage.lapses, first.journey, { ...SKIPPED, at: NOW - 1 }, NOW + 5),
+      await recordLapse(storage.lapses, first.journey, { ...UNANSWERED, at: NOW - 1 }, NOW + 5),
     ).toEqual(err('lapse-before-last'));
     expect(rows('SELECT id FROM lapse')).toEqual([{ id: 1 }]);
   });
 
   it('says the clock is behind when a lapse logged now falls before the current streak', async () => {
     const { storage, journey, rows } = await setUp();
-    const first = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
+    const first = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
 
-    expect(await recordLapse(storage.lapses, first.journey, SKIPPED, NOW - 1)).toEqual(
+    expect(await recordLapse(storage.lapses, first.journey, UNANSWERED, NOW - 1)).toEqual(
       err('clock-behind'),
     );
-    expect(await recordLapse(storage.lapses, journey, SKIPPED, START - 1)).toEqual(
+    expect(await recordLapse(storage.lapses, journey, UNANSWERED, START - 1)).toEqual(
       err('clock-behind'),
     );
     expect(rows('SELECT id FROM lapse')).toEqual([{ id: 1 }]);
@@ -118,7 +118,7 @@ describe('recordLapse', () => {
     const { storage, journey } = await setUp();
     await storage.close();
 
-    expect(await recordLapse(storage.lapses, journey, SKIPPED, NOW)).toEqual(err('save-failed'));
+    expect(await recordLapse(storage.lapses, journey, UNANSWERED, NOW)).toEqual(err('save-failed'));
   });
 });
 
@@ -152,7 +152,7 @@ describe('undoLapse', () => {
       await recordLapse(
         storage.lapses,
         journey,
-        { ...SKIPPED, plan: { current: BREATHE, adjusted: WALK } },
+        { ...UNANSWERED, plan: { current: BREATHE, adjusted: WALK } },
         NOW,
       ),
     );
@@ -164,7 +164,7 @@ describe('undoLapse', () => {
 
   it('counts a lapse already undone by a second tap as undone', async () => {
     const { storage, journey } = await setUp();
-    const recorded = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
+    const recorded = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
 
     const [first, second] = await Promise.all([
       undoLapse(storage.lapses, recorded.journey, recorded.record),
@@ -177,8 +177,8 @@ describe('undoLapse', () => {
 
   it('leaves the previous lapse as the last one, so it can be undone in turn', async () => {
     const { storage, journey } = await setUp();
-    const first = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
-    const second = unwrap(await recordLapse(storage.lapses, first.journey, SKIPPED, NOW));
+    const first = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
+    const second = unwrap(await recordLapse(storage.lapses, first.journey, UNANSWERED, NOW));
 
     const undone = unwrap(await undoLapse(storage.lapses, second.journey, second.record));
     expect(undone).toEqual({ journey: first.journey, latestLapse: first.record });
@@ -186,7 +186,7 @@ describe('undoLapse', () => {
 
   it('changes nothing when the lapse is not in the journey', async () => {
     const { storage, journey } = await setUp();
-    const recorded = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
+    const recorded = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
 
     expect(await undoLapse(storage.lapses, journey, recorded.record)).toEqual(err('undo-failed'));
     expect(await storage.journey.load()).toEqual(ok(recorded.journey));
@@ -194,7 +194,7 @@ describe('undoLapse', () => {
 
   it('reports a failed write', async () => {
     const { storage, journey } = await setUp();
-    const recorded = unwrap(await recordLapse(storage.lapses, journey, SKIPPED, NOW));
+    const recorded = unwrap(await recordLapse(storage.lapses, journey, UNANSWERED, NOW));
     await storage.close();
 
     expect(await undoLapse(storage.lapses, recorded.journey, recorded.record)).toEqual(

@@ -430,14 +430,14 @@ The plans and the reasons only show when they have content.
 
 ## Lapse screen
 
-A full screen without the tab bar. A header row holds the back button on the left and the "Passer les questions" text button on the right. Below it, scrolling:
+A full screen without the tab bar. The back button, then, scrolling:
 
 1. "Ça arrive" (screen title).
 2. What is kept, without a card: the total of clean days (56/700) over "jours propres, conservés" (row style), beside the 96 point emblem of the rank kept, then "Ton rang reste Rivage." (16/400, secondary text). The emblem goes under the number above a text scale of 1.3 or from four digits, so that no word is broken. Then the streak that just ended, on one line in secondary text, such as "12 jours sur cette série", or "3 h 05 sur cette série" for one shorter than a day, "40 min" for one shorter than an hour. A first streak is the total already shown, so it is left out. Never the record streak, and never a zero: the total shows from the first clean day, the rank once there is one, the streak from its first minute. With none of them, "Ce qui s'est passé" comes right under the title.
 3. "Ce qui s'est passé" (section label): "Quand" (a "Maintenant / Plus tôt" segmented control, then the start step's calendar and time steppers for an earlier time, each stepper with its value over its two buttons of 48 points), then "Ce qui a joué" (section label), with "Si tu veux" at the end of its line, over the chips of the risk moments, then the "Où" row and its value.
 4. "La prochaine fois" (section label): the plan editor of the onboarding, prefilled with the current plan.
 
-The "Enregistrer" primary button stays at the bottom, above any error message. Nothing on the screen is red.
+The "Enregistrer" primary button stays at the bottom, above any error message: every question is optional, so it logs the lapse from the first moment. No other button logs it, so there is nothing to choose between. Nothing on the screen is red. Going back after writing an action opens the sheet of the note screen, "Quitter sans enregistrer ?" over "Ce que tu as écrit sera perdu." ([Note](#note)). Choices alone are left without a question.
 
 ## Check-in
 
@@ -449,7 +449,7 @@ A screen pushed over the tabs, without the tab bar. A header row holds the back 
 4. "Ce qui a joué": the chips of the eight risk moments.
 5. "Note", the label of a field that starts with one line and grows with the text, with the placeholder "Tu veux ajouter quelque chose ?".
 
-At the bottom, the "Enregistrer" primary button, under a message when the check-in could not be saved. Nothing is chosen when the screen opens, so no answer is suggested. The button is disabled until a mood and an urge level are chosen. The check-in never mentions a lapse.
+At the bottom, the "Enregistrer" primary button, under a message when the check-in could not be saved. Nothing is chosen when the screen opens, so no answer is suggested. The button is disabled until a mood and an urge level are chosen. The check-in never mentions a lapse. Going back after writing in the note opens the same sheet as the [note screen](#note), with "Tes derniers changements seront perdus." when that note was already saved. Choices alone are left without a question.
 
 ## Journal
 

@@ -164,7 +164,7 @@ export function opensJournal(plan: Plan): boolean {
   return plan.action.kind === 'preset' && plan.action.id === 'journal-three-lines';
 }
 
-function sameAction(a: PlanAction, b: PlanAction): boolean {
+export function sameAction(a: PlanAction, b: PlanAction): boolean {
   if (a.kind === 'preset') return b.kind === 'preset' && a.id === b.id;
   return b.kind === 'custom' && a.text === b.text;
 }

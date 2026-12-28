@@ -282,6 +282,7 @@ Tests cover the roles, the texts and the size of a title, but not how each platf
 5. On an iPhone, write at the end of a long note, close the keyboard, scroll up and tap in the middle of the text: the screen stays on the place of the tap. Then tap a prompt: the end of the note shows, with the starter and the cursor after it.
 6. On an iPhone, with the keyboard open in a long note, scroll to "Supprimer la note", tap it, then "Annuler": write down where the screen stays, and whether the keyboard comes back.
 7. Choose each mood: nothing moves when its number shows. The note of the check-in grows with its lines.
+8. Write a note in the check-in, then leave with the back button, with Android's back and with the gesture of each system: a sheet asks each time, and "Continuer à écrire" keeps the text. Do the same with an action written on the lapse screen. With only choices made, both close at once.
 
 ### Content filter on the emulator
 
