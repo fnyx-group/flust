@@ -9,7 +9,9 @@ import {
   DATABASE_NAME,
   type DatabaseDriver,
 } from '@/data/storage-deps';
+import type { LockSettings } from '@/domain/lock';
 import { err } from '@/domain/result';
+import { MS_PER_MINUTE } from '@/domain/time';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
@@ -44,13 +46,18 @@ async function backedUp() {
   return JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
 }
 
+const LOCK = (enabled: boolean, minutes: number): LockSettings => ({
+  enabled,
+  delay: minutes * MS_PER_MINUTE,
+});
+
 function encode(snapshot: unknown): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(snapshot));
 }
 
 // Restores on another phone: prepare while its storage is open, close it, commit, open again.
 async function restoreOn(fake: Awaited<ReturnType<typeof setUp>>, plain: Uint8Array) {
-  const prepared = await prepareRestore(fake.deps, plain, MIGRATIONS);
+  const prepared = await prepareRestore(fake.deps, fake.storage.lock, plain, MIGRATIONS);
   if (!prepared.ok) return prepared;
   await fake.storage.close();
   await commitRestore(fake.deps.files);
@@ -106,6 +113,49 @@ describe('restore', () => {
     expect(unwrap(await restored.reminders.load())).toEqual(reminders);
   });
 
+  it.each<[string, LockSettings, LockSettings, LockSettings]>([
+    ['keeps a lock that is on', LOCK(true, 1), LOCK(false, 1), LOCK(true, 1)],
+    ['keeps a shorter delay', LOCK(true, 0), LOCK(true, 60), LOCK(true, 0)],
+    ['keeps a longer delay', LOCK(true, 60), LOCK(true, 0), LOCK(true, 60)],
+    [
+      'takes the lock of the backup where none was on',
+      LOCK(false, 1),
+      LOCK(true, 5),
+      LOCK(true, 5),
+    ],
+    ['leaves the lock off where neither has it on', LOCK(false, 0), LOCK(false, 5), LOCK(false, 5)],
+  ])('%s', async (_, onPhone, inBackup, expected) => {
+    const snapshot = await backedUp();
+    const settings = { ...(snapshot.settings as object), lock: JSON.stringify(inBackup) };
+    const phone = await setUp();
+    unwrap(await phone.storage.lock.saveSettings(onPhone));
+
+    const restored = unwrap(await restoreOn(phone, encode({ ...snapshot, settings })));
+
+    expect(unwrap(await restored.lock.loadSettings())).toEqual(expected);
+  });
+
+  it('keeps the lock on over a backup that says nothing of it', async () => {
+    const snapshot = await backedUp();
+    const phone = await setUp();
+    unwrap(await phone.storage.lock.saveSettings(LOCK(true, 0)));
+
+    const restored = unwrap(await restoreOn(phone, encode({ ...snapshot, settings: {} })));
+
+    expect(unwrap(await restored.lock.loadSettings())).toEqual(LOCK(true, 0));
+  });
+
+  it('changes nothing when the lock of the phone cannot be read', async () => {
+    const snapshot = await backedUp();
+    const phone = await setUp();
+    const unread = { loadSettings: async () => err('storage-failed' as const) };
+
+    expect(await prepareRestore(phone.deps, unread, encode(snapshot), MIGRATIONS)).toEqual(
+      err('storage-failed'),
+    );
+    expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
+  });
+
   it('starts the attempts of the lock and a request to stop the filter again', async () => {
     const snapshot = await backedUp();
     const phone = await setUp();
@@ -153,7 +203,9 @@ describe('restore', () => {
     const snapshot = await backedUp();
     const phone = await setUp();
 
-    expect(await prepareRestore(phone.deps, encode(change(snapshot)), MIGRATIONS)).toEqual({
+    expect(
+      await prepareRestore(phone.deps, phone.storage.lock, encode(change(snapshot)), MIGRATIONS),
+    ).toEqual({
       ok: false,
       error: 'too-new',
     });
@@ -180,7 +232,7 @@ describe('restore', () => {
   ])('refuses %s as not a backup', async (_, plain) => {
     const phone = await setUp();
 
-    expect(await prepareRestore(phone.deps, plain, MIGRATIONS)).toEqual({
+    expect(await prepareRestore(phone.deps, phone.storage.lock, plain, MIGRATIONS)).toEqual({
       ok: false,
       error: 'not-a-backup',
     });
@@ -213,7 +265,9 @@ describe('restore', () => {
     const phone = await setUp();
     await seedJourney(phone, journeyOf(Date.UTC(2026, 11, 1)));
 
-    expect(await prepareRestore(phone.deps, encode(change(snapshot)), MIGRATIONS)).toEqual({
+    expect(
+      await prepareRestore(phone.deps, phone.storage.lock, encode(change(snapshot)), MIGRATIONS),
+    ).toEqual({
       ok: false,
       error: 'refused',
     });
@@ -254,9 +308,14 @@ describe('restore', () => {
       },
     };
 
-    expect(await prepareRestore({ ...phone.deps, driver }, encode(snapshot), MIGRATIONS)).toEqual(
-      err('storage-failed'),
-    );
+    expect(
+      await prepareRestore(
+        { ...phone.deps, driver },
+        phone.storage.lock,
+        encode(snapshot),
+        MIGRATIONS,
+      ),
+    ).toEqual(err('storage-failed'));
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
   });
 
@@ -273,9 +332,12 @@ describe('restore', () => {
       up: () => Promise.reject(new Error(`Calling 'execAsync' has failed\nCaused by: ${words}`)),
     };
 
-    expect(await prepareRestore(phone.deps, encode(snapshot), [...MIGRATIONS, later])).toEqual(
-      err(error),
-    );
+    expect(
+      await prepareRestore(phone.deps, phone.storage.lock, encode(snapshot), [
+        ...MIGRATIONS,
+        later,
+      ]),
+    ).toEqual(err(error));
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
   });
 
@@ -284,7 +346,9 @@ describe('restore', () => {
     const phone = await setUp();
     phone.keyStore.value = null;
 
-    expect(await prepareRestore(phone.deps, encode(snapshot), MIGRATIONS)).toEqual({
+    expect(
+      await prepareRestore(phone.deps, phone.storage.lock, encode(snapshot), MIGRATIONS),
+    ).toEqual({
       ok: false,
       error: 'storage-failed',
     });
@@ -294,7 +358,7 @@ describe('restore', () => {
     const snapshot = await backedUp();
     const phone = await setUp();
     await seedJourney(phone, journeyOf(Date.UTC(2026, 11, 1)));
-    unwrap(await prepareRestore(phone.deps, encode(snapshot), MIGRATIONS));
+    unwrap(await prepareRestore(phone.deps, phone.storage.lock, encode(snapshot), MIGRATIONS));
     await phone.storage.close();
 
     const reopened = unwrap(await openStorage(phone.deps));

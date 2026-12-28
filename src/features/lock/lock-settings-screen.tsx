@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { LOCK_DELAYS, type LockSettings } from '@/domain/lock';
+import { LOCK_DELAYS, type LockDelay, type LockSettings } from '@/domain/lock';
 import { delayLabel, lockToggleHint, lockToggleLabel } from '@/features/lock/labels';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
@@ -18,16 +18,18 @@ import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-type Notice = 'stays-off' | 'stays-on' | 'save-failed' | null;
+type Notice = 'stays-off' | 'stays-on' | 'same-delay' | 'save-failed' | null;
 
 const NOTICES = {
   'stays-off': 'lock.settings.staysOff',
   'stays-on': 'lock.settings.staysOn',
+  'same-delay': 'lock.settings.sameDelay',
   'save-failed': 'lock.settings.saveFailed',
 } as const;
 
 // Turning the lock on or off asks the device first, so it is known to work and cannot be turned
-// off by someone else holding the unlocked phone.
+// off by someone else holding the unlocked phone. So does a longer delay, which protects less. A
+// shorter one asks nothing.
 export function LockSettingsScreen() {
   const styles = useStyles();
   const goBack = useGoBack('/settings');
@@ -60,19 +62,31 @@ export function LockSettingsScreen() {
     if (busy) return;
     setBusy(true);
     show(null);
+    const owner = await askOwner();
+    if (owner === 'confirmed' || (owner === 'no-device-lock' && !enabled)) {
+      await save({ ...settings, enabled });
+    } else if (owner === 'refused') show(enabled ? 'stays-off' : 'stays-on');
+    setBusy(false);
+  }
+
+  async function chooseDelay(delay: LockDelay) {
+    if (busy || delay === settings.delay) return;
+    setBusy(true);
+    show(null);
+    const allowed = delay < settings.delay || (await askOwner()) !== 'refused';
+    if (allowed) await save({ ...settings, delay });
+    else show('same-delay');
+    setBusy(false);
+  }
+
+  // A paused lock cannot ask, and removing the screen lock already took the device passcode.
+  async function askOwner(): Promise<'confirmed' | 'refused' | 'no-device-lock'> {
     const current = await lock.refreshSecurity();
-    // A paused lock cannot ask, and removing the screen lock already took the device passcode.
-    if (current.kind === 'none') {
-      if (!enabled) await save({ ...settings, enabled });
-      setBusy(false);
-      return;
-    }
+    if (current.kind === 'none') return 'no-device-lock';
     const outcome = await lock.withSystemScreen(() =>
       authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
     );
-    if (outcome === 'success') await save({ ...settings, enabled });
-    else show(enabled ? 'stays-off' : 'stays-on');
-    setBusy(false);
+    return outcome === 'success' ? 'confirmed' : 'refused';
   }
 
   return (
@@ -102,7 +116,7 @@ export function LockSettingsScreen() {
                 label: delayLabel(t, delay),
               }))}
               selected={String(settings.delay)}
-              onSelect={(key) => void save({ ...settings, delay: Number(key) })}
+              onSelect={(key) => void chooseDelay(Number(key))}
             />
           </View>
         )}

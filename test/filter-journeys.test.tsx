@@ -44,12 +44,14 @@ const mockApp: {
   security: { kind: 'none' },
 };
 type MockStorageArgument = Parameters<StorageService['commitRestore']>[0];
+type MockLockArgument = Parameters<StorageService['prepareRestore']>[0];
 
 jest.mock('@/data/native', () => ({
   storageService: {
     open: () => mockApp.service?.open(),
     reset: (storage: MockStorageArgument | null) => mockApp.service?.reset(storage),
-    prepareRestore: (plain: Uint8Array) => mockApp.service?.prepareRestore(plain),
+    prepareRestore: (storage: MockLockArgument, plain: Uint8Array) =>
+      mockApp.service?.prepareRestore(storage, plain),
     commitRestore: (storage: MockStorageArgument) => mockApp.service?.commitRestore(storage),
   },
   eraseMarker: {

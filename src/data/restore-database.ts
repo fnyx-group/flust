@@ -4,7 +4,7 @@ import { createDatabase, type Database, type Executor } from '@/data/database';
 import { createJournalRepository } from '@/data/journal-repository';
 import { createJourneyRepository } from '@/data/journey-repository';
 import { createLapseRepository } from '@/data/lapse-repository';
-import { createLockRepository } from '@/data/lock-repository';
+import { createLockRepository, type LockRepository } from '@/data/lock-repository';
 import { applyMigrations, latestVersion } from '@/data/migrate';
 import type { Migration } from '@/data/migrations/migration';
 import { createProfileRepository } from '@/data/profile-repository';
@@ -32,8 +32,13 @@ function refusal(error: unknown): unknown {
 // name of a migration's backup cut short, which the next open deletes. It gets the schema of the
 // snapshot's version, its rows, the migrations that came after, then must pass quick_check and be
 // read back by the repositories the app uses. Any failure deletes it.
+//
+// `phoneLock` reads the lock of the data in use. When it is on, it stays as it is: a backup could
+// otherwise turn it off, or give whoever picks the phone up longer before it asks. The restored
+// database holds it before it takes its place, so no launch in between opens without it.
 export async function prepareRestore(
   deps: Pick<StorageDeps, 'keyStore' | 'driver' | 'files'>,
+  phoneLock: Pick<LockRepository, 'loadSettings'>,
   plain: Uint8Array,
   migrations: readonly Migration[],
 ): Promise<Result<void, RestoreError>> {
@@ -41,6 +46,8 @@ export async function prepareRestore(
   if (!snapshot.ok) return snapshot;
   const key = await readKey(deps.keyStore);
   if (!key.ok || key.value === null) return err('storage-failed');
+  const lock = await phoneLock.loadSettings();
+  if (!lock.ok) return err('storage-failed');
 
   let db: Database | null = null;
   try {
@@ -56,6 +63,10 @@ export async function prepareRestore(
     await applyMigrations(db, migrations, schemaVersion).catch((error: unknown) => {
       throw refusal(error);
     });
+    if (lock.value.enabled) {
+      const kept = await createLockRepository(db).saveSettings(lock.value);
+      if (!kept.ok) throw new Error('The lock of the phone was not kept.');
+    }
     await checkReadable(db);
     const toClose = db;
     db = null;

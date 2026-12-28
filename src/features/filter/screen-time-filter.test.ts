@@ -387,7 +387,7 @@ describe('the restore of a backup', () => {
     unwrap(await storage.filter.saveWanted(wantedBefore));
     const backup = unwrap(await storage.backup.snapshot(Date.UTC(2026, 11, 12)));
     unwrap(await storage.filter.saveWanted(true));
-    unwrap(await prepareRestore(fake.deps, backup, MIGRATIONS));
+    unwrap(await prepareRestore(fake.deps, storage.lock, backup, MIGRATIONS));
     await storage.close();
     await commitRestore(fake.deps.files);
 

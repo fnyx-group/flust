@@ -10,7 +10,7 @@ import { MS_PER_MINUTE } from '@/domain/time';
 import { DiscreetScreen } from '@/features/discreet/discreet-screen';
 import { ErrorReportScreen } from '@/features/errors/error-report-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
-import { authenticate } from '@/features/lock/local-auth';
+import { authenticate, type DeviceSecurity } from '@/features/lock/local-auth';
 import { LockSettingsScreen } from '@/features/lock/lock-settings-screen';
 import { RemindersScreen } from '@/features/reminders/reminders-screen';
 import { onReminderSyncRequest } from '@/features/reminders/sync-requests';
@@ -194,6 +194,32 @@ describe('the lock', () => {
       enabled: true,
       delay: 5 * MS_PER_MINUTE,
     });
+  });
+
+  it.each<[string, DeviceSecurity, string, number]>([
+    ['a longer delay asks the phone', { kind: 'passcode' }, 'After 5 min', 1],
+    ['a shorter delay asks nothing', { kind: 'passcode' }, 'Immediately', 0],
+    ['a longer delay without a screen lock asks nothing', { kind: 'none' }, 'After 1 h', 0],
+  ])('%s', async (_, security, delay, asked) => {
+    jest.mocked(authenticate).mockClear();
+    await open('/lock', { settings: ON, security });
+    await press('radio', delay);
+    expect(authenticate).toHaveBeenCalledTimes(asked);
+    expect(radio(delay)).toBeChecked();
+  });
+
+  it('keeps the delay when the phone does not confirm a longer one, and says so', async () => {
+    jest.mocked(authenticate).mockResolvedValueOnce('cancelled');
+    await open('/lock', { settings: ON, security: { kind: 'passcode' } });
+    unwrap(await storage.lock.saveSettings(ON));
+    await press('radio', 'After 15 min');
+    expect(screen.getByRole('alert')).toHaveTextContent('The delay stays the same.');
+    expect(radio('After 1 min')).toBeChecked();
+    expect(unwrap(await storage.lock.loadSettings())).toEqual(ON);
+
+    await press('radio', 'Immediately');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(radio('Immediately')).toBeChecked();
   });
 
   it.each([
