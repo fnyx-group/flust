@@ -1,8 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Platform, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { CheckIcon } from '@/ui/icons';
 import { useNestedField } from '@/ui/keyboard-screen';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 

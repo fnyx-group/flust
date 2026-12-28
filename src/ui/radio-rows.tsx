@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ChoiceMark } from '@/ui/choice';
+import { Pressable } from '@/ui/pressable';
 import type { RadioOption } from '@/ui/radio-group';
 import { RowGroup } from '@/ui/row-group';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';

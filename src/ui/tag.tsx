@@ -1,6 +1,7 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Icon } from '@/ui/icons';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, radii, sizes, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 

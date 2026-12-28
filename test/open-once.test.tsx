@@ -13,13 +13,16 @@ import { createEraseSteps } from '@/lib/erase-steps';
 import { journeyOf, unwrap } from './arbitraries';
 import { createFakeStorage } from './fakes/fake-storage';
 import { seedJourney } from './seed';
+import { touch } from './touch';
 
 // Two taps on each button and link that shows as a screen opens, for every screen of the real app:
 // none may open two screens. What is inside a sheet, the choices and the switches are not tapped. A
-// new screen is in src/app, so it is checked without a change here.
+// new screen is in src/app, so it is checked without a change here. Then the taps that come a moment
+// later, on what the first one has opened, closed or changed.
 
 const mockApp: { service: StorageService | null } = { service: null };
 const mockSteps = createEraseSteps();
+const mockFilter = { on: true };
 
 jest.mock('@/data/native', () => ({
   storageService: {
@@ -52,8 +55,8 @@ jest.mock('expo', () => {
     getStatus: () => ({
       available: true,
       consent: true,
-      running: true,
-      enabled: true,
+      running: mockFilter.on,
+      enabled: mockFilter.on,
       stopReason: null,
       youtubeStrict: false,
       strictPrivateDns: false,
@@ -62,7 +65,10 @@ jest.mock('expo', () => {
       pausedIfUnused: null,
     }),
     requestConsent: async () => true,
-    start: async () => true,
+    start: async () => {
+      mockFilter.on = true;
+      return true;
+    },
     stop: async () => true,
     resume: async () => true,
     describe: async () => undefined,
@@ -203,6 +209,7 @@ const routes = ['src/app', 'src/app/(tabs)']
 
 beforeEach(() => {
   running = false;
+  mockFilter.on = true;
   jest.useFakeTimers({ now: NOW });
   jest.replaceProperty(Platform, 'OS', 'android');
   jest.spyOn(Linking, 'openURL').mockResolvedValue();
@@ -321,4 +328,185 @@ it('closes a note that was saved, though back was tapped at the same instant', a
   );
   expect(app.getPathname()).toBe('/journal');
   expect(screen.getByText('Kept.')).toBeOnTheScreen();
+});
+
+describe('a second tap, 200 ms after the first', () => {
+  const button = (name: string | RegExp) => screen.getByRole('button', { name });
+  const title = (name: string) => screen.getByRole('header', { name });
+  const tap = async (name: string | RegExp) => {
+    await touch(button(name));
+    await pass(200);
+  };
+  // Long enough to read what has come.
+  const read = () => pass(400);
+  const rows = async (phone: Phone, table: string) => {
+    const raw = await phone.rawDatabase();
+    const all = await raw.all(`SELECT * FROM ${table}`);
+    await raw.close();
+    return all;
+  };
+
+  it('answers no step of the onboarding for the person', async () => {
+    mockFilter.on = false;
+    const phone = await phoneWith(false);
+    const app = await launch(phone, '/');
+    for (const [first, second, next] of [
+      ['Start', 'Continue', 'Why are you quitting?'],
+      ['Continue', 'Continue', 'When is it hardest?'],
+      ['Continue', 'Continue', 'Your first plan'],
+      ['Continue', 'Not now', 'A filter for the whole phone'],
+      ['Not now', 'Start', 'When do you start?'],
+    ] as const) {
+      await tap(first);
+      expect(title(next)).toBeOnTheScreen();
+      await tap(second);
+      await read();
+      expect(title(next)).toBeOnTheScreen();
+    }
+    expect(await rows(phone, 'journey')).toEqual([]);
+    await tap('Start');
+    await read();
+    expect(app.getPathname()).toBe('/');
+    expect(await rows(phone, 'journey')).toHaveLength(1);
+  });
+
+  it('stays on the step of the filter once it is on', async () => {
+    mockFilter.on = false;
+    await launch(await phoneWith(false), '/');
+    for (const name of ['Start', 'Continue', 'Continue', 'Continue']) {
+      await tap(name);
+      await read();
+    }
+    await tap('Accept and turn on');
+    await tap('Continue');
+    await read();
+    expect(title('A filter for the whole phone')).toBeOnTheScreen();
+    await tap('Continue');
+    expect(title('When do you start?')).toBeOnTheScreen();
+  });
+
+  it('skips no step on the way back either', async () => {
+    await launch(await phoneWith(false), '/');
+    for (const name of ['Start', 'Continue', 'Continue']) {
+      await tap(name);
+      await read();
+    }
+    await tap('Back');
+    await tap('Back');
+    await read();
+    expect(title('When is it hardest?')).toBeOnTheScreen();
+  });
+
+  it('removes nothing through the sheet that asks, and closes nothing under it', async () => {
+    const phone = await phoneWith(true);
+    const app = await launch(phone, '/reasons-and-plans');
+    await tap(/Sleep better/);
+    await read();
+    await tap('Remove this reason');
+    await tap('Remove');
+    await read();
+    expect(await rows(phone, 'reason')).toHaveLength(1);
+    // The sheet closes over the buttons of the screen.
+    await tap('Cancel');
+    await tap('Remove this reason');
+    await read();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+    await tap('Remove this reason');
+    await read();
+    await tap('Remove');
+    await read();
+    expect(app.getPathname()).toBe('/reasons-and-plans');
+    expect(await rows(phone, 'reason')).toEqual([]);
+  });
+
+  it('closes the help and not the urge screen under it', async () => {
+    const app = await launch(await phoneWith(true), '/emergency');
+    await act(async () => router.push('/help'));
+    await pass(1_000);
+    await tap('Back');
+    await tap('Close');
+    await read();
+    expect(app.getPathname()).toBe('/emergency');
+    await tap('Close');
+    expect(app.getPathname()).toBe('/');
+  });
+
+  it('opens the urge screen, then no help over it', async () => {
+    const app = await launch(await phoneWith(true), '/');
+    await tap('I have an urge');
+    await tap(/Talk to someone/);
+    await read();
+    expect(app.getPathname()).toBe('/emergency');
+  });
+
+  it('calls no number of the help that has just opened, then calls half a second after', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockClear();
+    const app = await launch(await phoneWith(true), '/emergency');
+    await tap(/Talk to someone/);
+    expect(app.getPathname()).toBe('/help');
+    const number = () => screen.getAllByRole('button', { name: /^Call / })[0];
+    const first = number();
+    if (first === undefined) throw new Error('The help has no number.');
+    await touch(first);
+    expect(open).not.toHaveBeenCalled();
+    await pass(250);
+    await touch(number() ?? first);
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it('logs no lapse from the screen that asks about it', async () => {
+    const phone = await phoneWith(true);
+    const app = await launch(phone, '/emergency');
+    await tap('I had a lapse');
+    await tap('Save');
+    await read();
+    expect(app.getPathname()).toBe('/lapse');
+    expect(await rows(phone, 'lapse')).toEqual([]);
+    await tap('Save');
+    expect(app.getPathname()).toBe('/');
+    expect(await rows(phone, 'lapse')).toHaveLength(1);
+  });
+
+  it('opens no lapse screen where the undo of a lapse was', async () => {
+    const phone = await phoneWith(true);
+    const app = await launch(phone, '/');
+    for (const name of ['I had a lapse', 'Save']) {
+      await tap(name);
+      await read();
+    }
+    await tap('Undo the lapse you logged');
+    expect(await rows(phone, 'lapse')).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Undo the lapse you logged' })).toBeNull();
+    await tap('I had a lapse');
+    await read();
+    expect(app.getPathname()).toBe('/');
+  });
+
+  it('opens nothing from the tab that a row of home has opened', async () => {
+    const app = await launch(await phoneWith(true), '/');
+    await tap(/^River, /);
+    expect(app.getPathname()).toBe('/journey');
+    await tap(/^Statistics/);
+    await read();
+    expect(app.getPathname()).toBe('/journey');
+  });
+
+  it('changes tab as fast as the person does', async () => {
+    const app = await launch(await phoneWith(true), '/');
+    await touch(screen.getByRole('button', { name: 'Journal' }));
+    await pass(100);
+    await touch(screen.getByRole('button', { name: 'Settings' }));
+    await pass(100);
+    expect(app.getPathname()).toBe('/settings');
+  });
+
+  // TalkBack presses the control itself, without a touch. VoiceOver has the touch of a finger.
+  it('never holds back TalkBack', async () => {
+    const app = await launch(await phoneWith(true), '/emergency');
+    await fireEvent.press(button(/Talk to someone/));
+    await pass(200);
+    await fireEvent.press(button('Back'));
+    await pass(200);
+    expect(app.getPathname()).toBe('/emergency');
+  });
 });

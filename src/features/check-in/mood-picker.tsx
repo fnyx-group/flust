@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Mood } from '@/domain/check-in';
 import { moodOptions, moodValue } from '@/features/check-in/labels';
 import { MoodFace } from '@/features/check-in/mood-face';
+import { Pressable } from '@/ui/pressable';
 import { SectionLabel } from '@/ui/section-label';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';

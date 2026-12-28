@@ -14,6 +14,7 @@ import { StepLayout } from '@/features/onboarding/step-layout';
 import { Button } from '@/ui/button';
 import { IconFlower } from '@/ui/icon-flower';
 import { FilterIcon, FilterOnIcon } from '@/ui/icons';
+import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
 import { TextRow } from '@/ui/text-row';
@@ -47,6 +48,8 @@ export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const { status, refresh } = useFilterStatus();
   const enabling = useEnableFilter(status, refresh);
   const on = isTurnedOn(status);
+  // "Continue" comes in the place of the button that has just turned it on.
+  useIgnoreLateTaps(on);
   const { disclosure, onboarding } = filterOffer();
   // Strict YouTube starts off, unless settings that cannot be read may say otherwise.
   const youtubeStrict = vpnStatus(status)?.youtubeStrict === null ? null : false;

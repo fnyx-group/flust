@@ -1,8 +1,10 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/ui/button';
+import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { useOverlaysHidden } from '@/ui/overlays';
+import { Pressable } from '@/ui/pressable';
 import { RadioGroup, type RadioOption } from '@/ui/radio-group';
 import { ScrollView } from '@/ui/scroll-view';
 import { backdropOpacity, radii, spacing } from '@/ui/theme';
@@ -34,8 +36,10 @@ export function OptionSheet<K extends string>({
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
+  const open = visible && !hidden;
+  useIgnoreLateTaps(open);
   return (
-    <Modal visible={visible && !hidden} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.container}>
         <Pressable
           accessibilityRole="button"

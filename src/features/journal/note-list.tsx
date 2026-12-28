@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { groupNotes, type NoteGroupKey, type NoteSummary } from '@/domain/journal';
@@ -11,6 +11,7 @@ import {
   noteRowLabel,
 } from '@/features/journal/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
+import { Pressable } from '@/ui/pressable';
 import { SectionList } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { maxFontScale, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';

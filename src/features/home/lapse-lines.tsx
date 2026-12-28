@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -10,6 +10,8 @@ import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { controlOpacity } from '@/ui/control-opacity';
+import { useIgnoreLateTaps } from '@/ui/late-taps';
+import { Pressable } from '@/ui/pressable';
 import { fonts, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
@@ -36,6 +38,8 @@ type UndoLineProps = {
 export function UndoLine({ journey, latestLapse, onHeight }: UndoLineProps) {
   const canStillUndo = useClock((now) => canUndo(latestLapse, now, deviceOffsetAt));
   const shown = canStillUndo && latestLapse !== null;
+  // The link that logs a lapse takes its place as it goes away.
+  useIgnoreLateTaps(shown);
   useEffect(() => {
     if (!shown) onHeight(0);
   }, [shown, onHeight]);

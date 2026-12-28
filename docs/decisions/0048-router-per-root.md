@@ -22,3 +22,16 @@ expo-router exports a global `router`. Each navigation container binds it to its
 
 - Hooks that navigate from an effect list the router among their dependencies. Its identity changes only when the root's transition mode changes, which flust never does.
 - `@testing-library/react-native` is a development dependency, for `expo-router/testing-library`.
+
+## Update, 2026-12-28: a late tap does nothing
+
+The guard above is for two taps that come before anything is drawn. A second tap 200 ms after the first found the next thing already there: "Plus tard" then "Commencer" started a journey at a date nobody chose, a double tap on "Retirer cette raison" went through the sheet that asks, one on the way back closed two screens, and one on "J'ai eu un écart" saved it.
+
+Everything that is pressed is the `Pressable` of `src/ui/pressable.tsx`. For 400 ms after something has come, a touch that begins on it presses nothing, and it does not look pressed. ESLint refuses the one of React Native, but in that file and in the tab bar, which stays in place and never waits. `src/ui/late-taps.ts` keeps the time. The root stack tells it of each screen that opens or is uncovered, whatever closed the other one, with its `focus` event. The sheets tell it as they open and close, and so do the steps of the onboarding and what closes by itself on a screen. A row of home that opens a tab tells it too.
+
+- 400 ms is longer than a double tap, and shorter than the time to read what has come and aim at it. A help number answers 400 ms after its screen shows.
+- Only the press waits. A scroll or a field that a touch begins on is free at once, and so is Android's back. A view around the app that took the touches would have been simpler, but React Native keeps a touch taken by a view from everything under it, scrolls included.
+- The switches are pressed like the rest, and wait: a late tap could turn a protection off.
+- TalkBack presses a control without a touch, so nothing holds it back. VoiceOver presses with a touch, as a finger does, and has the same 400 ms.
+- What changes in place, without a new screen or a sheet, calls `useIgnoreLateTaps`, or `ignoreLateTaps` as it closes.
+- `useDeliberate` stays where a tap erases or leaves safe mode: it waits a second, and again after each tap.

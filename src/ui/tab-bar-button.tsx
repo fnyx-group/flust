@@ -7,6 +7,8 @@ import { makeStyles } from '@/ui/theme-context';
 // Replaces the default Android ripple, which is borderless and spreads over the neighboring tabs,
 // with a highlight that stays inside the tab, the same on both platforms. Only the props a
 // Pressable understands are passed on; the others are for the web or for the default ripple.
+// It is React Native's own: the bar stays in place, so a tap on it is never one meant for something
+// else, and does not wait (src/ui/pressable.tsx).
 export function TabBarButton({
   children,
   style,

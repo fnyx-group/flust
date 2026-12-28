@@ -1,0 +1,46 @@
+# The second tap of a double tap answers nothing on what the first one has just opened. Only on
+# Android: on iOS, the two taps of Maestro can be further apart than a double tap.
+appId: org.fnyxgroup.flust
+tags:
+  - android
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: unset
+- extendedWaitUntil:
+    visible: Start
+    timeout: 30000
+- tapOn: '(Language|Langue).*'
+- tapOn: English
+- assertVisible: Welcome
+- doubleTapOn:
+    text: Start
+    delay: 200
+- assertVisible: Why are you quitting\?
+- doubleTapOn:
+    text: Continue
+    delay: 200
+- assertVisible: When is it hardest\?
+- doubleTapOn:
+    text: Continue
+    delay: 200
+- assertVisible: Your first plan
+- doubleTapOn:
+    text: Continue
+    delay: 200
+- assertVisible: A filter for the whole phone
+# "Start" comes near its place, and would begin a journey at a date that nobody chose.
+- doubleTapOn:
+    text: Not now
+    delay: 200
+- assertVisible: When do you start\?
+- tapOn: Start
+- extendedWaitUntil:
+    visible: Current streak.*
+    timeout: 10000
+# "Save" comes at the bottom of the lapse screen.
+- doubleTapOn:
+    text: I had a lapse
+    delay: 200
+- assertVisible: It happens

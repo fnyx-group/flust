@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
+import { Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { accessoryBeside } from '@/ui/accessory-fit';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 

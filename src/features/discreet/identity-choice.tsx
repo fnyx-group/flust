@@ -1,9 +1,10 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Identity } from '@/features/discreet/identity';
 import { NotebookAppIcon } from '@/features/discreet/notebook-app-icon';
 import { AppIcon } from '@/ui/brand/app-icon';
 import { ChoiceCard, ChoiceMark } from '@/ui/choice';
+import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { MinuteOfDay } from '@/domain/reminders';
@@ -7,7 +7,9 @@ import { indexesOf, minuteOf, type WheelIndexes } from '@/domain/time-wheel';
 import { wheelRowLabels } from '@/features/reminders/labels';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { Button } from '@/ui/button';
+import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { useOverlaysHidden } from '@/ui/overlays';
+import { Pressable } from '@/ui/pressable';
 import { backdropOpacity, radii, spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
@@ -47,6 +49,8 @@ export function TimeWheelSheet({
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const hidden = useOverlaysHidden();
+  const open = !hidden;
+  useIgnoreLateTaps(open);
   const reduceMotion = useReduceMotion() !== false;
   const [rows] = useState(() => wheelRowLabels(language, hour12));
   const [indexes, setIndexes] = useState(() => indexesOf(minute, hour12));
@@ -58,7 +62,7 @@ export function TimeWheelSheet({
   }
 
   return (
-    <Modal visible={!hidden} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={styles.container}>
         <Pressable
           accessible={false}

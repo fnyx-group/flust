@@ -1,14 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AccessibilityInfo,
-  AppState,
-  Linking,
-  Platform,
-  Pressable,
-  Text,
-  View,
-} from 'react-native';
+import { AccessibilityInfo, AppState, Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { localDayNumber } from '@/domain/local-time';
@@ -33,6 +25,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { LeaveIcon } from '@/ui/icons';
+import { Pressable } from '@/ui/pressable';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
