@@ -36,11 +36,7 @@ export function ChoiceScreen<Choice extends string>({
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('settings.back')} title={title} onBack={goBack} />
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <RadioRows
           accessibilityLabel={label}
           options={options}

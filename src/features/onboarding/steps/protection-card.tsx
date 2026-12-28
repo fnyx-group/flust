@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Protection } from '@/domain/onboarding';
 import { DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
-import { lockToggleLabel } from '@/features/lock/labels';
+import { lockToggleHint, lockToggleLabel } from '@/features/lock/labels';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { formatReminderTime } from '@/features/reminders/labels';
@@ -21,10 +21,9 @@ type ProtectionCardProps = {
   onChange: (protection: Protection) => void;
 };
 
-type Notice = 'lock-unavailable' | 'lock-not-confirmed' | 'denied' | null;
+type Notice = 'lock-not-confirmed' | 'denied' | null;
 
 const NOTICES = {
-  'lock-unavailable': 'onboarding.start.protection.lockUnavailable',
   'lock-not-confirmed': 'onboarding.start.protection.lockNotConfirmed',
   denied: 'reminders.denied',
 } as const;
@@ -38,6 +37,8 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [{ hour12 }] = useState(deviceCalendar);
+
+  const unavailable = t('onboarding.start.protection.lockUnavailable');
 
   function show(next: Notice) {
     setNotice(next);
@@ -57,7 +58,10 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   async function toggleLock(on: boolean) {
     if (!on) return onChange({ ...protection, lock: false });
     const security = await lock.refreshSecurity();
-    if (security.kind === 'none') return show('lock-unavailable');
+    // The sentence under the switch says it, and may have just come there.
+    if (security.kind === 'none') {
+      return AccessibilityInfo.announceForAccessibility(unavailable);
+    }
     const outcome = await lock.withSystemScreen(() =>
       authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
     );
@@ -83,7 +87,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
       <RowGroup>
         <SwitchRow
           title={lockToggleLabel(t, lock.security, Platform.OS)}
-          subtitle={t('lock.settings.toggleSubtitle')}
+          subtitle={lock.security.kind === 'none' ? unavailable : lockToggleHint(t, lock.security)}
           value={protection.lock}
           disabled={busy}
           onChange={(on) => void run(() => toggleLock(on))}

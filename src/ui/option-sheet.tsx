@@ -6,7 +6,7 @@ import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { useOverlaysHidden } from '@/ui/overlays';
 import { Pressable } from '@/ui/pressable';
 import { RadioGroup, type RadioOption } from '@/ui/radio-group';
-import { ScrollView } from '@/ui/scroll-view';
+import { SheetScroll } from '@/ui/sheet-scroll';
 import { backdropOpacity, radii, spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
@@ -53,7 +53,9 @@ export function OptionSheet<K extends string>({
           style={[styles.sheet, { paddingBottom: insets.bottom + spacing.screen }]}
         >
           <Title type="heading">{title}</Title>
-          <ScrollView style={styles.options}>
+          <SheetScroll
+            actions={<Button variant="secondary" label={closeLabel} onPress={onClose} />}
+          >
             <RadioGroup
               accessibilityLabel={title}
               options={options}
@@ -63,8 +65,7 @@ export function OptionSheet<K extends string>({
                 onClose();
               }}
             />
-          </ScrollView>
-          <Button variant="secondary" label={closeLabel} onPress={onClose} />
+          </SheetScroll>
         </View>
       </View>
     </Modal>
@@ -91,9 +92,5 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.background,
     borderTopWidth: 1,
     borderColor: colors.separator,
-  },
-  options: {
-    flexGrow: 0,
-    flexShrink: 1,
   },
 }));

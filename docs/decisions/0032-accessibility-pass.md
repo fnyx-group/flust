@@ -56,3 +56,7 @@ A screen reader is moved to a screen that opens. It is told nothing when the con
 - It is announced rather than given the focus. React Native can only ask for the focus with an event that TalkBack may leave aside, and a focus cuts what is being read, while iOS queues the announcement.
 - The first title of a launch is not read, since the system moves to it. Nothing is read while flust is locked: it waits for the unlock.
 - The filter screen is left out: it already reads each change of its state.
+
+## Update, 2026-12-28: 48 points
+
+`sizes.touchTarget` goes from 44 to 48 points, the least that Android asks for: the chips, the segments of a control, "Enregistrer" of a note, the time of a reminder and "Annuler l'écart" were at 44. The days of a calendar stay at 44 (`sizes.calendarCell`), since seven of them must fit a 360 point screen.

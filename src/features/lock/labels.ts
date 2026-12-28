@@ -43,6 +43,12 @@ export function lockToggleLabel(
   });
 }
 
+// The phone's code helps out when a face or a finger is not read. With the code alone, the label
+// already says it.
+export function lockToggleHint(t: TFunction, security: DeviceSecurity): string | undefined {
+  return security.kind === 'biometric' ? t('lock.settings.toggleSubtitle') : undefined;
+}
+
 export function lockValue(
   t: TFunction,
   settings: LockSettings,

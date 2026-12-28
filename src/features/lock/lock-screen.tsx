@@ -153,7 +153,7 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
   // The lockup scrolls when large text no longer fits, and the buttons stay in place.
   return (
     <Screen bottomInset>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView>
         <Lockup />
       </ScrollView>
       <View style={styles.bottom}>

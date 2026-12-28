@@ -161,6 +161,8 @@ Titles are in weight 700, in sentence case, in one style from the first word to 
 
 The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen. The title field of a note has the screen title style.
 
+In French, the first day of a month is written "1er", as in "Vendredi 1er janvier", but for a day alone, which is a number: in a calendar, or beside a note.
+
 Labels are in sentence case too, such as "Ce qui s'est passé" or "Nouveau rang": no capitals, no letter spacing.
 
 The streak counter is the hero of home: the number, and its unit beside it, smaller and in secondary text, on one line ("24 jours", "7 heures"). Under it, a quieter line gives the minutes after the hours ("et 40 min") or says "sans interruption". Under an hour, the counter counts minutes ("12 minutes"). The first minute of a journey reads "Ça commence", over "première minute", and the one after a lapse "Moins d'une minute": it never shows a zero. When the phone's time is before the start of the streak, "L'heure du téléphone semble fausse. Vérifie-la." takes the place of the number. The number is 121 points on the boards, and a smaller one keeps the same height, so that nothing under it moves. It is at most 14.5 % of the height of the window, so that a low screen keeps room for the rest, and gets smaller when the line would not fit the width, down to about 75 points for four digits on a 320 point screen. The unit keeps its proportion to the number. `counterType` in `src/features/home/counter-type.ts` computes the sizes, and its test measures the line with the font files from the first minute to 9999 days, in both languages, from 320 points wide. Tapping the counter opens the "Parcours" tab.
@@ -175,21 +177,23 @@ Text grows with the system text size. Above a text scale of 1.3, layouts change 
 
 ## Layout
 
-| Element           | Value                      |
-| ----------------- | -------------------------- |
-| Screen padding    | 20                         |
-| Top padding       | 60                         |
-| Cards             | Radius 20 to 22            |
-| Touch targets     | At least 44 by 44          |
-| Disabled controls | Opacity 0.4 (pressed: 0.8) |
+| Element           | Value                                                      |
+| ----------------- | ---------------------------------------------------------- |
+| Screen padding    | 20                                                         |
+| Top padding       | 60                                                         |
+| Cards             | Radius 20 to 22                                            |
+| Touch targets     | At least 48 high, but for the days of a calendar, 44 by 44 |
+| Disabled controls | Opacity 0.4 (pressed: 0.8)                                 |
 
 Heights are minimums everywhere: a control grows with its text.
+
+The title of a screen is 2 points under the row of its back button, whether it stays in place or scrolls with the content, so that it does not jump from one screen to another. The first screens, whose row holds the step, have 12.
 
 Under the title of a screen with a back button, there are 24 points before a card, a row or a drawing, and 8 before a line of text, which belongs to the title, as on the message screens.
 
 ### Scrolling
 
-Scrolling content never stretches at its ends on Android: the over-scroll effect of Android 12 and later is turned off on every scroll view and list. iOS keeps its default bounce. Every scrolling container uses `ScrollView` from `src/ui/scroll-view.tsx`, which sets this once; ESLint rejects `ScrollView`, `FlatList`, `SectionList` and `VirtualizedList` imported from `react-native` elsewhere. The same file holds `SectionList`, for long lists in sections such as the journal. A list needed later gets its own wrapper in that file.
+Scrolling content never stretches at its ends on Android: the over-scroll effect of Android 12 and later is turned off on every scroll view and list. iOS keeps its default bounce. No scroll bar shows: the content goes up to the edge of what scrolls, and the bar would be drawn over the texts. Every scrolling container uses `ScrollView` from `src/ui/scroll-view.tsx`, which sets both once; ESLint rejects `ScrollView`, `FlatList`, `SectionList` and `VirtualizedList` imported from `react-native` elsewhere. The same file holds `SectionList`, for long lists in sections such as the journal. A list needed later gets its own wrapper in that file.
 
 ## Line drawings
 
@@ -253,10 +257,10 @@ The mark of flust, the emblems, the seal, the notebook of the discreet mode, the
 | Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                                                                                                       |
 | Destructive       | The primary shape in the danger color, or a text button in that color                                                                                                                                              |
 | Text button       | Height 48, text color                                                                                                                                                                                              |
-| Compact button    | Height 44, pill, accent fill: "Enregistrer" of a note                                                                                                                                                              |
+| Compact button    | Height 48, pill, accent fill: "Enregistrer" of a note                                                                                                                                                              |
 | Round button      | 48 points wide and high, all of it a touch target, without an outline: back, close, the calendar. The icon lines up with the text at the edge of the screen. For a new note, a disk of 42 points in the text color |
 | Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600                                                                                         |
-| Chip              | Height 44, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                                                                                     |
+| Chip              | Height 48, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                                                                                     |
 | Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                                                                                                       |
 | Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text                                                                                      |
 | Row               | Height 57, a separator line under it and above the first of a group, no card. An icon on home and in the settings, label, value, then a chevron or a switch                                                        |
@@ -475,7 +479,7 @@ A full screen without the tab bar, for a new note and for editing one. A header 
 
 At the bottom, the only part that stays above the keyboard: "Pour commencer" (section label, secondary text) over a row of chips that scrolls sideways to the screen edges: "Qu'est-ce qui t'a fait du bien ?" and "Demain, je...". Each chip is a button that adds a starter line on a new paragraph, such as "Ce qui m'a fait du bien, c'est ", and puts the cursor after it. A starter that no longer fits is not added, and a message says so. Error messages show above the chips.
 
-"Enregistrer" is disabled while nothing has changed or the note has no text: the title alone is not a note. Leaving with unsaved changes opens a sheet, "Quitter sans enregistrer ?", which says "Ce que tu as écrit sera perdu." for a new note and "Tes derniers changements seront perdus." for an existing one, with "Continuer à écrire" (primary) and "Ne pas enregistrer" (text button). Deleting opens a sheet, "Supprimer cette note ?", which says the note is erased from the phone for good, with "Annuler" (primary) and "Supprimer" (red text button). Sheets use the background color with a separator border at the top, radius 22. Only a destructive confirmation is red; the sheet for leaving unsaved changes is not.
+"Enregistrer" is disabled while nothing has changed or the note has no text: the title alone is not a note. Leaving with unsaved changes opens a sheet, "Quitter sans enregistrer ?", which says "Ce que tu as écrit sera perdu." for a new note and "Tes derniers changements seront perdus." for an existing one, with "Continuer à écrire" (primary) and "Ne pas enregistrer" (text button). Deleting opens a sheet, "Supprimer cette note ?", which says the note is erased from the phone for good, with "Annuler" (primary) and "Supprimer" (red text button). Sheets use the background color with a separator border at the top, radius 22. Their text and their options scroll when they are higher than the screen leaves, with the line and the chevron of the [message screens](#safe-mode) over the buttons until their end. Only a destructive confirmation is red; the sheet for leaving unsaved changes is not.
 
 When an edited note was deleted meanwhile, saving says "Cette note n'existe plus. Enregistre ton texte comme nouvelle note." with an "Enregistrer comme nouvelle note" secondary button.
 
@@ -554,7 +558,7 @@ A screen pushed over the tabs. Under the back button, scrolling, with 24 points 
 
 The Licenses screen shows the back button and "Licences" title, then a segmented control: "Bibliothèques de l'app", the libraries that platform's app ships, and "Listes du filtre", the sources of the filter's lists that it ships. The lists show first. Each row, with a line under it, has a file icon, the name (row style), its version and license or the license alone, such as "ShadowWhisperer" over "Unlicense" (detail style, secondary text), and a plus that shows the license text under it (caption, secondary text), selectable, and becomes a minus that hides it. With large text, the name takes the whole line, without the icon, and the plus goes beside the license.
 
-The links open outside flust, in the browser or the app that handles the address, and screen readers announce them as links, with the address in their hint.
+The links open outside flust, in the browser or the app that handles the address, and screen readers announce them as links, with the address in their hint. When none can open one, a line in text color (15/400, line height 22) under its row gives the address, as on the help screen, and is announced.
 
 ## Error report
 
@@ -663,13 +667,15 @@ A screen pushed over the tabs: the back button and "Rappels" title, then, scroll
 3. When notifications are not allowed: a row, "Les notifications de flust sont bloquées.", and "Ouvrir les réglages" (secondary button, arrow to the upper right).
 4. What a notification looks like: a card on the surface color (radius 22, padding 20) with the mark, 26 points wide, "flust" (17/600) and "Aperçu" (detail, secondary text) on one line, over "Comment s'est passée ta journée ?" (16/400).
 
+When the reminders cannot be read, a line, "Impossible d'ouvrir tes rappels.", announced, and "Réessayer" (secondary button) take the place of all of it.
+
 ## Lock
 
 The lock screen shows the 120 point app icon with "flust" (58/700) under it, a tenth of the screen from the top, then "Verrouillé" in secondary text. All of it scrolls when large text no longer fits. At the bottom, always in view, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
 
 When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
 
-The settings screen of the lock, "Verrouillage": the back button and title, then, scrolling, the "Verrouiller avec Face ID" switch row (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Redemander après" (section label) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
+The settings screen of the lock, "Verrouillage": the back button and title, then, scrolling, the "Verrouiller avec Face ID" switch row (the method named as the system names it, "Verrouiller flust" without one), over "Avec le code du téléphone en secours" for a face or a finger only, and, when on, "Redemander après" (section label) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
 
 ## Discreet mode
 
@@ -731,7 +737,7 @@ The other steps have a header with the back button, a segment for each step, 26 
 2. Hard moments: the chips of the risk moments.
 3. Plan: the plan editor.
 4. Filter, where the filter exists. A still flower of seven petals around a shield, 112 points wide on the iPhone, which gives up what a screen lower than 844 points lacks, and goes away under 80 or above a text scale of 1.3. On Android it is 80 points wide at most, and goes away under 64, so that more of the disclosure shows before accepting. Then "Un filtre pour tout le téléphone", its subtitle, and "Ce que fait le filtre" (section label) over two rows between lines: SafeSearch, since the subtitle says what it blocks, and the disclosure in full (16/400, text color). A line under them says it can wait. The flower is outlined until the filter is on, as on the filter screen.
-5. Start: the segmented control, right under the title. Screen readers call it "Point de départ". For a start in the past, two rows, "Début de la série" with the date and "Heure" with the time, each of which opens the calendar or the time steppers under itself, one at a time. Then "Protection" (section label) over a switch row for the lock and one for the evening check-in reminder ("Un rappel discret à 21 h"), both off.
+5. Start: the segmented control, right under the title. Screen readers call it "Point de départ". For a start in the past, two rows, "Début de la série" with the date and "Heure" with the time, each of which opens the calendar or the time steppers under itself, one at a time. Then "Protection" (section label) over a switch row for the lock and one for the evening check-in reminder ("Un rappel discret à 21 h"), both off. Under the lock, "Avec le code du téléphone en secours" for a face or a finger, nothing for a code alone, and "Ajoute un verrouillage d'écran au téléphone pour l'activer." on a phone without a lock.
 
 At the bottom of the filter step on Android, "Accepter et activer" (primary), which opens Android's VPN dialog, and "Plus tard" (text button). Once on, the line reads "Le filtre est activé." and the primary button becomes "Continuer". On the iPhone, the same step reads "Le filtre pour adultes d'Apple", its rows hold the notice, what flust sends and the dialog that follows, and the primary button is "Activer", which opens the system's dialog.
 

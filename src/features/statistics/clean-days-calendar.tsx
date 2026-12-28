@@ -160,7 +160,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   cell: {
     flex: 1,
-    minHeight: sizes.touchTarget,
+    minHeight: sizes.calendarCell,
     alignItems: 'center',
     justifyContent: 'center',
   },

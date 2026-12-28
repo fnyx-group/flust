@@ -805,6 +805,7 @@
     "openSettings": "Ouvrir les réglages",
     "saveFailed": "Ça n'a pas été enregistré. Réessaie.",
     "loadFailed": "Impossible d'ouvrir tes rappels.",
+    "retry": "Réessayer",
     "off": "Désactivés",
     "notifications": {
       "check-in": "Comment s'est passée ta journée ?",

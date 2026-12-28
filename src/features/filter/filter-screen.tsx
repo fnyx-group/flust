@@ -170,7 +170,7 @@ export function FilterScreen() {
         intro={stays !== null}
         onBack={goBack}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         {stays === null && (
           <FilterState
             view={view}

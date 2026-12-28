@@ -58,27 +58,34 @@ export function RemindersScreen() {
     void notifier.getPermission().then(setPermission);
   }, []);
 
+  const load = useCallback(() => {
+    let active = true;
+    void Promise.all([storage.reminders.load(), storage.profile.load()]).then(
+      ([settings, profile]) => {
+        if (!active) return;
+        if (!settings.ok) {
+          setNotice('load-failed');
+          // On both platforms: a live region on a line that has just appeared is not read reliably.
+          AccessibilityInfo.announceForAccessibility(t('reminders.loadFailed'));
+          return;
+        }
+        setNotice((shown) => (shown === 'load-failed' ? null : shown));
+        setLoaded({
+          settings: settings.value,
+          riskMoments: profile.ok ? profile.value.riskMoments : null,
+        });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [storage, t]);
+
   useFocusEffect(
     useCallback(() => {
-      let active = true;
       readPermission();
-      void Promise.all([storage.reminders.load(), storage.profile.load()]).then(
-        ([settings, profile]) => {
-          if (!active) return;
-          if (!settings.ok) {
-            setNotice('load-failed');
-            return;
-          }
-          setLoaded({
-            settings: settings.value,
-            riskMoments: profile.ok ? profile.value.riskMoments : null,
-          });
-        },
-      );
-      return () => {
-        active = false;
-      };
-    }, [storage, readPermission]),
+      return load();
+    }, [readPermission, load]),
   );
 
   // Coming back from the system settings, the permission may have changed.
@@ -93,7 +100,21 @@ export function RemindersScreen() {
     return (
       <Screen bottomInset>
         <Header />
-        {notice === 'load-failed' && <Text style={styles.notice}>{t('reminders.loadFailed')}</Text>}
+        {notice === 'load-failed' && (
+          <View style={styles.unread}>
+            <Text accessibilityRole="alert" style={styles.notice}>
+              {t('reminders.loadFailed')}
+            </Text>
+            <Button
+              variant="secondary"
+              label={t('reminders.retry')}
+              onPress={() => {
+                setNotice(null);
+                load();
+              }}
+            />
+          </View>
+        )}
       </Screen>
     );
   }
@@ -151,7 +172,7 @@ export function RemindersScreen() {
   return (
     <Screen bottomInset>
       <Header />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <RowGroup>
           <SwitchRow
             title={t('reminders.checkIn.title')}
@@ -263,6 +284,9 @@ const useStyles = makeStyles(({ colors }) => ({
   notice: {
     ...typography.body,
     color: colors.text,
+  },
+  unread: {
+    gap: spacing.l,
   },
   denied: {
     gap: spacing.l,

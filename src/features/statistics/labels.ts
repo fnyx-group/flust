@@ -6,21 +6,16 @@ import { streakDisplay, type StreakDisplay } from '@/domain/streak';
 import type { Timestamp } from '@/domain/time';
 import { counterParts } from '@/features/home/labels';
 import { formatClockTime } from '@/features/shared/clock-time';
+import { formatDate } from '@/features/shared/format-date';
 import { isFirstMinute, shortHoursMinutes, spokenStreak } from '@/features/shared/streak-labels';
+import { formatMonth } from '@/features/shared/time-picker/format';
 
 type LocalDate = { readonly year: number; readonly month: number; readonly day: number };
 
-// Local fields are formatted as if they were UTC, so the device time zone cannot shift them a
-// second time.
-// French writes the first day of a month "1er".
-function formatDate(language: string, { year, month, day }: LocalDate, withYear: boolean): string {
-  const text = new Intl.DateTimeFormat(language, {
-    day: 'numeric',
-    month: 'long',
-    ...(withYear ? { year: 'numeric' } : {}),
-    timeZone: 'UTC',
-  }).format(Date.UTC(year, month - 1, day));
-  return language.startsWith('fr') && day === 1 ? text.replace(/^1(?=\s)/, '1er') : text;
+function dayOf(language: string, { year, month, day }: LocalDate, withYear: boolean): string {
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
+  if (withYear) options.year = 'numeric';
+  return formatDate(language, options, Date.UTC(year, month - 1, day));
 }
 
 // "23 jours propres en novembre 2026", or nothing for a month without one.
@@ -31,17 +26,13 @@ export function monthCountText(
   { year, month }: { year: number; month: number },
 ): string | null {
   if (cleanDays === 0) return null;
-  const name = new Intl.DateTimeFormat(language, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(Date.UTC(year, month - 1, 1));
+  const name = formatMonth(language, year, month);
   return t('statistics.calendar.count', { count: cleanDays, month: name });
 }
 
 // "12 novembre, jour propre". Days before the start and to come are read with their date only.
 export function spokenDay(t: TFunction, language: string, cell: CalendarDay): string {
-  const date = formatDate(language, dateOfDay(cell.day), false);
+  const date = dayOf(language, dateOfDay(cell.day), false);
   switch (cell.status) {
     case 'clean':
       return t('statistics.calendar.spoken.clean', { date });
@@ -94,7 +85,7 @@ export function streakRowText(
   const start = utcToLocal(streak.start, offsetAt);
   const end = streak.end === null ? null : utcToLocal(streak.end, offsetAt);
   const withYear = start.year !== currentYear || (end !== null && end.year !== currentYear);
-  const from = formatDate(language, start, withYear);
+  const from = dayOf(language, start, withYear);
   let dates: string;
   if (end === null) dates = t('statistics.streaks.since', { date: from });
   else if (end.year === start.year && end.month === start.month && end.day === start.day)
@@ -102,7 +93,7 @@ export function streakRowText(
   else
     dates = t('statistics.streaks.range', {
       start: from,
-      end: formatDate(language, end, withYear),
+      end: dayOf(language, end, withYear),
     });
 
   const display = streakDisplay(streak.ms);

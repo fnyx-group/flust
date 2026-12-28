@@ -58,11 +58,7 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
           onPress={() => router.back()}
         />
       </View>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.middle}>
           <Appearing opening={opening} text="marker" label={text.label}>
             <Text style={[styles.label, !seal && { color }]}>{text.label}</Text>

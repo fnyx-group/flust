@@ -1,6 +1,12 @@
 import { LOCK_DELAYS } from '@/domain/lock';
 import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
-import { delayLabel, lockToggleLabel, lockValue, waitLabel } from '@/features/lock/labels';
+import {
+  delayLabel,
+  lockToggleHint,
+  lockToggleLabel,
+  lockValue,
+  waitLabel,
+} from '@/features/lock/labels';
 import { createI18n } from '@/lib/i18n';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -24,6 +30,15 @@ describe('lockToggleLabel', () => {
 
   it('names no method when the device could not be read', () => {
     expect(lockToggleLabel(english, { kind: 'unknown' }, 'ios')).toBe('Lock flust');
+  });
+});
+
+describe('lockToggleHint', () => {
+  it('names the code of the phone as a way out only when the label names another one', () => {
+    expect(lockToggleHint(french, face)).toBe('Avec le code du téléphone en secours');
+    for (const security of [passcode, none, { kind: 'unknown' } as const]) {
+      expect(lockToggleHint(french, security)).toBeUndefined();
+    }
   });
 });
 

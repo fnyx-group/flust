@@ -3,7 +3,7 @@ import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { LOCK_DELAYS, type LockSettings } from '@/domain/lock';
-import { delayLabel, lockToggleLabel } from '@/features/lock/labels';
+import { delayLabel, lockToggleHint, lockToggleLabel } from '@/features/lock/labels';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -82,11 +82,11 @@ export function LockSettingsScreen() {
         title={t('lock.settings.title')}
         onBack={goBack}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <RowGroup>
           <SwitchRow
             title={lockToggleLabel(t, security, Platform.OS)}
-            subtitle={t('lock.settings.toggleSubtitle')}
+            subtitle={lockToggleHint(t, security)}
             value={settings.enabled}
             disabled={busy || (noDeviceLock && !settings.enabled)}
             onChange={(value) => void toggle(value)}

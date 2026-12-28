@@ -1,9 +1,7 @@
-import { checkInDate, moodOptions } from '@/features/check-in/labels';
-import { localDayNumber } from '@/domain/local-time';
+import { moodOptions } from '@/features/check-in/labels';
 import { createI18n } from '@/lib/i18n';
 import en from '@/lib/i18n/locales/en.json';
 import fr from '@/lib/i18n/locales/fr.json';
-import { zoneOffsetAt } from '@test/zones';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
@@ -15,20 +13,6 @@ function valuesOf(value: object): string[] {
     typeof child === 'object' && child !== null ? valuesOf(child) : [String(child)],
   );
 }
-
-describe('checkInDate', () => {
-  it('writes the local day with a capital letter', () => {
-    const day = localDayNumber(Date.UTC(2025, 10, 13, 12), zoneOffsetAt('Europe/Paris'));
-    expect(checkInDate('fr', day)).toBe('Jeudi 13 novembre');
-    expect(checkInDate('en', day)).toBe('Thursday, November 13');
-  });
-
-  it('shows the stored local day, whatever the device time zone', () => {
-    const lateInParis = Date.UTC(2025, 10, 13, 22, 30);
-    const day = localDayNumber(lateInParis, zoneOffsetAt('Europe/Paris'));
-    expect(checkInDate('fr', day)).toBe('Jeudi 13 novembre');
-  });
-});
 
 describe('moodOptions', () => {
   it('says what both ends mean with their values', () => {

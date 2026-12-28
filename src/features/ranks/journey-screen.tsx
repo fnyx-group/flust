@@ -49,7 +49,7 @@ function JourneyTab({ journey, unlockedRanks, announcedSeal }: JourneyTabProps) 
   return (
     <Screen>
       <ClockContext value={clock}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <ScreenTitle beside={sizes.iconButton + spacing.l}>{t('tabs.journey')}</ScreenTitle>
             {/* The calendar is at the top of the statistics. */}

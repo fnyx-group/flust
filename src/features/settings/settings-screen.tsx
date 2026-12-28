@@ -95,7 +95,7 @@ export function SettingsScreen() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <View style={styles.title}>
             <ScreenTitle beside={sizes.settingsMark + spacing.l}>{t('tabs.settings')}</ScreenTitle>

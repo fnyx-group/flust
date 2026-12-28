@@ -86,7 +86,7 @@ export function DiscreetScreen() {
         intro
         onBack={goBack}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.intro}>{introText(t, platform)}</Text>
         <View
           accessibilityRole="radiogroup"

@@ -117,7 +117,7 @@ describe.each(['fr', 'en'] as const)('the low mood card in %s', (language) => {
     const phone = { width, height, fontScale: 1 };
     await openHome(language, phone);
     const tabBar = 49 + inset;
-    const body = height - spacing.screenTop - sizes.touchTarget - tabBar - spacing.screen;
+    const body = height - spacing.screenTop - sizes.homeHeader - tabBar - spacing.screen;
     const pinned = { urge: sizes.button, lapse: sizes.textButton, undo: 0 };
     const { card } = ends(phone, language);
     expect(card).toBeGreaterThan(100);

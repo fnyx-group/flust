@@ -5,7 +5,7 @@ import { Button } from '@/ui/button';
 import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { useOverlaysHidden } from '@/ui/overlays';
 import { Pressable } from '@/ui/pressable';
-import { ScrollView } from '@/ui/scroll-view';
+import { SheetScroll } from '@/ui/sheet-scroll';
 import { backdropOpacity, radii, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
@@ -68,18 +68,21 @@ export function ConfirmSheet({
           onAccessibilityEscape={onCancel}
           style={[styles.sheet, { paddingBottom: insets.bottom + spacing.screen }]}
         >
-          <ScrollView style={styles.text} contentContainerStyle={styles.textContent}>
+          <SheetScroll
+            actions={
+              <>
+                <Button label={cancelLabel} onPress={onCancel} />
+                <Button
+                  variant={destructive ? 'destructive' : 'plain'}
+                  label={confirmLabel}
+                  onPress={onConfirm}
+                />
+              </>
+            }
+          >
             <Title type="heading">{title}</Title>
             {message !== undefined && <Text style={styles.message}>{message}</Text>}
-          </ScrollView>
-          <View style={styles.actions}>
-            <Button label={cancelLabel} onPress={onCancel} />
-            <Button
-              variant={destructive ? 'destructive' : 'plain'}
-              label={confirmLabel}
-              onPress={onConfirm}
-            />
-          </View>
+          </SheetScroll>
         </View>
       </View>
     </Modal>
@@ -98,7 +101,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   sheet: {
     flexShrink: 1,
-    gap: spacing.l,
     paddingTop: spacing.xl,
     paddingHorizontal: spacing.screen,
     borderTopLeftRadius: radii.cardLarge,
@@ -107,19 +109,8 @@ const useStyles = makeStyles(({ colors }) => ({
     borderTopWidth: 1,
     borderColor: colors.separator,
   },
-  text: {
-    flexGrow: 0,
-    flexShrink: 1,
-  },
-  textContent: {
-    gap: spacing.l,
-  },
   message: {
     ...typography.paragraph,
     color: colors.textSecondary,
-  },
-  actions: {
-    gap: spacing.xs,
-    paddingTop: spacing.s,
   },
 }));

@@ -105,7 +105,7 @@ export function HelpScreen() {
           />
         }
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.paragraph}>{t('help.intro')}</Text>
         {listen.length > 0 && (
           <View style={styles.section}>

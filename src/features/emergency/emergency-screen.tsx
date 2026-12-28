@@ -121,11 +121,7 @@ function Emergency() {
   return (
     <Screen bottomInset>
       <ClockContext value={clock}>
-        <ScrollView
-          style={styles.scroll}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-        >
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <IconButton
               accessibilityLabel={t('emergency.close')}

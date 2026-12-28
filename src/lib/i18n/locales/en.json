@@ -805,6 +805,7 @@
     "openSettings": "Open settings",
     "saveFailed": "That wasn't saved. Try again.",
     "loadFailed": "Couldn't open your reminders.",
+    "retry": "Try again",
     "off": "Off",
     "notifications": {
       "check-in": "How was your day?",

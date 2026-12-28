@@ -90,7 +90,6 @@ export function Wheel({ rows, selectedIndex, onChange, label, reduceMotion, widt
         contentOffset={{ x: 0, y: selectedIndex * ROW_HEIGHT }}
         snapToInterval={ROW_HEIGHT}
         decelerationRate="fast"
-        showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={track}
         onScrollEndDrag={() => {

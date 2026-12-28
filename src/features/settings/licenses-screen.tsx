@@ -73,7 +73,6 @@ export function LicensesScreen() {
         sections={sections}
         keyExtractor={(entry) => entry.key}
         stickySectionHeadersEnabled={false}
-        showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.header}>

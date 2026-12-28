@@ -75,7 +75,6 @@ export function SegmentedControl<K extends string>({
                 key={option.key}
                 accessibilityRole="radio"
                 accessibilityState={{ checked }}
-                hitSlop={SEGMENT_SLOP}
                 onPress={() => onSelect(option.key)}
                 style={({ pressed }) => [
                   styles.segment,
@@ -103,8 +102,6 @@ function chunks<T>(items: readonly T[], size: number): T[][] {
 
 const SEGMENT_PADDING = spacing.s;
 const SEGMENT_BORDER = 1;
-// Brings the touch target to 48 points, inside the padding and the gaps of the control.
-const SEGMENT_SLOP = { top: 2, bottom: 2 };
 
 const useStyles = makeStyles(({ colors }) => ({
   control: {

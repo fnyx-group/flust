@@ -2,7 +2,15 @@ import fs from 'node:fs';
 
 import { router, type Href } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { AppState, Linking, Platform, TextInput } from 'react-native';
+import {
+  AppState,
+  Dimensions,
+  Linking,
+  Platform,
+  StyleSheet,
+  TextInput,
+  type TextStyle,
+} from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import type { StorageService } from '@/data/storage-service';
@@ -14,13 +22,15 @@ import { createEraseSteps } from '@/lib/erase-steps';
 
 import { journeyOf, unwrap } from './arbitraries';
 import { createFakeStorage } from './fakes/fake-storage';
+import { bottomOf, heightOf } from './heights';
 import { seedJourney } from './seed';
 import { touch } from './touch';
 
 // Two taps on each button and link that shows as a screen opens, for every screen of the real app:
 // none may open two screens. What is inside a sheet, the choices and the switches are not tapped. A
 // new screen is in src/app, so it is checked without a change here. Then the taps that come a moment
-// later, on what the first one has opened, closed or changed.
+// later, on what the first one has opened, closed or changed, and what every screen shares: the height
+// of its title, and the least size of what is tapped.
 
 const mockApp: { service: StorageService | null } = { service: null };
 const mockSteps = createEraseSteps();
@@ -528,5 +538,65 @@ describe('a second tap, 200 ms after the first', () => {
     await fireEvent.press(button('Back'));
     await pass(200);
     expect(app.getPathname()).toBe('/emergency');
+  });
+});
+
+describe('from one screen to another', () => {
+  const WIDTH = 390;
+  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  beforeEach(() => {
+    const window = { width: WIDTH, height: 844, scale: 2, fontScale: 1 };
+    Dimensions.set({ window, screen: window });
+  });
+  afterEach(async () => {
+    await screen.unmount();
+    Dimensions.set(initial);
+  });
+
+  const styleOf = ({ props }: Button) => StyleSheet.flatten<TextStyle>(props.style as TextStyle);
+
+  // The first screens have a step in figures over their title, and the tabs no back button.
+  const pushed = fs
+    .readdirSync('src/app')
+    .filter((file) => /^[a-z-]+\.tsx$/.test(file) && file !== 'onboarding.tsx')
+    .map((file) => `/${file.replace('.tsx', '')}`);
+
+  it('keeps the title at the same height', async () => {
+    const phone = await phoneWith(true);
+    const tops: Record<string, number> = {};
+    for (const route of pushed) {
+      await launch(phone, WITH_PARAMS[route] ?? route);
+      const [title] = screen.queryAllByRole('header');
+      const [back] = screen.queryAllByRole('button', { name: 'Back' });
+      if (title === undefined || back === undefined) continue;
+      if (styleOf(title)?.fontSize !== 34) continue;
+      // From the smallest view that holds both.
+      let column = title;
+      while (!within(column).queryAllByRole('button').includes(back)) {
+        if (column.parent === null) throw new Error(`No header on ${route}.`);
+        column = column.parent;
+      }
+      const height = heightOf(title, WIDTH, 1);
+      tops[route] =
+        bottomOf(title, column, WIDTH, 1) - height - Number(styleOf(column)?.paddingTop ?? 0);
+    }
+    expect(Object.keys(tops).length).toBeGreaterThan(15);
+    expect(Object.entries(tops).filter(([, top]) => top !== 50)).toEqual([]);
+  });
+
+  // A day of a calendar has 44 points, so that seven of them fit a small screen, and the tag of a
+  // header reaches 48 with its hit slop.
+  it('has nothing to tap under 48 points', async () => {
+    const small = new Set<string>();
+    for (const route of routes) {
+      await launch(await phoneWith(route !== '/onboarding'), WITH_PARAMS[route] ?? route);
+      const roles = ['button', 'link', 'checkbox', 'radio', 'switch'] as const;
+      for (const control of roles.flatMap((role) => screen.queryAllByRole(role))) {
+        const { hitSlop } = control.props as { hitSlop?: number };
+        const height = heightOf(control, WIDTH, 1) + 2 * (hitSlop ?? 0);
+        if (height < 48) small.add(`${route} ${JSON.stringify(control.toJSON())} ${height}`);
+      }
+    }
+    expect([...small]).toEqual([]);
   });
 });
