@@ -25,7 +25,7 @@ tags:
     text: Strict YouTube.*
     checked: true
 - assertVisible: You can confirm in 20 min.
-- assertVisible: Strict YouTube stays on.
+- assertVisible: Strict YouTube stays on
 - scrollUntilVisible:
     element:
       text: Strict YouTube.*
@@ -38,7 +38,7 @@ tags:
     text: Filter
     checked: true
 - assertVisible: You can confirm in (20|19) min.
-- assertVisible: The filter stays on.
+- assertVisible: The filter stays on
 - scrollUntilVisible:
     element:
       text: Filter
@@ -56,7 +56,7 @@ tags:
 - tapOn: Filter, On
 - assertVisible: You can confirm in (20|19) min.
 - extendedWaitUntil:
-    visible: The filter stays on.
+    visible: The filter stays on
     timeout: 15000
 
 # Cancelling is immediate.

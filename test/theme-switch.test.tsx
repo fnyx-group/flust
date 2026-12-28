@@ -104,8 +104,6 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: jest.fn(async () => undefined),
 }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
-jest.mock('@expo-google-fonts/ibm-plex-mono/500Medium', () => ({}));
-jest.mock('@expo-google-fonts/instrument-serif/400Regular_Italic', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/400Regular', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/500Medium', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/600SemiBold', () => ({}));
@@ -263,11 +261,11 @@ describe('the urge screen', () => {
 
   it('is dark in both themes, and the system bars with it', async () => {
     await launch(await newPhone(followsPhone), '/emergency');
-    expect(titleColor(/^Breathe\. /)).toBe(themes.dark.colors.textSecondary);
+    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.textSecondary);
     expect(mockApp.darkBars).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
-    expect(titleColor(/^Breathe\. /)).toBe(themes.dark.colors.textSecondary);
+    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.textSecondary);
     expect(mockApp.darkBars).toBe(true);
   });
 
@@ -485,7 +483,7 @@ describe('the setting', () => {
     await press('Erase your data');
     await press('Erase everything');
     await pass(10_000);
-    expect(screen.getByText('Your data has been erased.')).toBeOnTheScreen();
+    expect(screen.getByText('Your data has been erased')).toBeOnTheScreen();
     expect(coloredIn('dark')).toBe(true);
   });
 

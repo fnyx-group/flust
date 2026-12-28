@@ -36,13 +36,13 @@ export function RequestCountdown({ pending }: { pending: PendingRequest }) {
             {minutes !== null && (
               <>
                 {minutes}
-                <Text allowFontScaling={false} style={countdownUnit}>
+                <Text allowFontScaling={false} style={[countdownUnit, styles.unit]}>
                   {minutesUnit}
                 </Text>
               </>
             )}
             {seconds}
-            <Text allowFontScaling={false} style={countdownUnit}>
+            <Text allowFontScaling={false} style={[countdownUnit, styles.unit]}>
               {secondsUnit}
             </Text>
           </Text>
@@ -65,10 +65,10 @@ const useStyles = makeStyles(({ colors }) => ({
   // Already the largest text on screen: it does not follow the system text size.
   number: {
     ...typography.countdownNumber,
-    // The italic leans past the end of the text, which cuts it.
-    overflow: 'visible',
-    paddingHorizontal: spacing.s,
     textAlign: 'center',
     color: colors.text,
+  },
+  unit: {
+    color: colors.textSecondary,
   },
 }));

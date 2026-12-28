@@ -1,19 +1,12 @@
+import fs from 'node:fs';
+
 import { createI18n } from '@/lib/i18n';
 import en from '@/lib/i18n/locales/en.json';
 import fr from '@/lib/i18n/locales/fr.json';
 import { noteListDay } from '@/features/journal/labels';
 import { formatHour, formatMinute } from '@/features/shared/time-picker/format';
-import { accentedText, plainText } from '@/ui/accent';
 import { LINE_SHARE } from '@/ui/keyboard-screen';
-import {
-  accentType,
-  fonts,
-  largeTextScale,
-  maxFontScale,
-  sizes,
-  spacing,
-  typography,
-} from '@/ui/theme';
+import { fonts, largeTextScale, maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf, type FontFamily } from './font-file';
 
@@ -41,71 +34,22 @@ const INTERFACE = [fonts.regular, fonts.medium, fonts.semiBold, fonts.bold];
 // in a title and can change the height of a line.
 describe.each(locales)('the bundled fonts in %s', (language, texts) => {
   it.each(INTERFACE)('%s has every character of the translations', (family) => {
-    expect(
-      missing(family, [...texts.map(plainText), '\u2019\u202f\u00a0\u20110123456789']),
-    ).toEqual([]);
-  });
-
-  it('the italic has every character of the marked parts and of the streak units', () => {
-    const { t } = createI18n(language);
-    const marked = texts.map((text) => accentedText(text).accent.replaceAll('\u202f', '\u00a0'));
-    const units = [1, 2].flatMap((count) => [
-      t('home.streak.dayUnit', { count }),
-      t('home.streak.hourUnit', { count }),
-    ]);
-    const capitals = 'IVXLCDM';
-    const days = '0123456789';
-    expect(marked.filter((text) => text !== '').length).toBeGreaterThan(20);
-    expect(missing(fonts.accent, [...marked, ...units, capitals, days, '\u2019'])).toEqual([]);
-  });
-
-  it('the mono has every character of the markers, in capitals', () => {
-    const { t } = createI18n(language);
-    const days = Array.from({ length: 366 }, (_, day) => noteListDay(language, 20_000 + day));
-    const markers = [
-      t('ranks.unlocked.label'),
-      t('ranks.seal.label'),
-      t('emergency.plan'),
-      t('emergency.plans'),
-      t('home.rank.first'),
-      ...([1, 2, 3, 4, 5] as const).map((circle) => t(`ranks.circleNames.${circle}`)),
-      ...days.map(({ month }) => month),
-    ];
-    expect(
-      missing(
-        fonts.mono,
-        markers.map((text) => text.toLocaleUpperCase(language)),
-      ),
-    ).toEqual([]);
+    expect(missing(family, [...texts, '\u2019\u202f\u00a0\u20110123456789'])).toEqual([]);
   });
 });
 
-describe('the marks of the italic part', () => {
-  it.each(locales)('are whole, once at most, and around a part only in %s', (_, texts) => {
-    const wrong = texts
-      .filter((text) => /[<>]/.test(text))
-      .filter((text) => {
-        const { before, accent, after } = accentedText(text);
-        return accent.trim() !== accent || accent === '' || before + after === '';
-      });
-    expect(wrong).toEqual([]);
-  });
-
-  // Anywhere else, the marks would show as text: a title goes through Title or plainText.
-  it('are on titles only', () => {
-    const marked = (value: object, path = ''): string[] =>
-      Object.entries(value).flatMap(([key, child]) =>
-        typeof child === 'object' && child !== null
-          ? marked(child as object, `${path}${key}.`)
-          : String(child).includes('<')
-            ? [path + key]
-            : [],
-      );
-    const keys = [...new Set([...marked(fr), ...marked(en)])];
-    // A title can have one text for each reason.
-    const title = /([tT]itle(New|Edit|\.[a-z-]+)?|\.erasing|\.restoring)$/;
-    expect(keys.filter((key) => !title.test(key))).toEqual([]);
-  });
+// The app names a family, and the phone draws whatever file was given that name.
+it.each([
+  ['regular', 400],
+  ['medium', 500],
+  ['semiBold', 600],
+  ['bold', 700],
+] as const)('draws %s with the file of its weight', (name, weight) => {
+  const layout = fs.readFileSync('src/app/_layout.tsx', 'utf8');
+  const loaded = new RegExp(`\\[fonts\\.${name}\\]: (\\w+)`).exec(layout)?.[1];
+  expect(loaded).toBe(fonts[name]);
+  expect(layout).toContain(`import { ${loaded} } from '@expo-google-fonts/inter-tight/`);
+  expect(fontOf(fonts[name]).weight).toBe(weight);
 });
 
 describe('the end of a title', () => {
@@ -116,17 +60,15 @@ describe('the end of a title', () => {
         : [[path + key, String(child)]],
     );
 
-  // The name of the rank Ocean with its year is a name, not a sentence.
-  const NAMES = ['ranks.seal.title'];
-
   it.each([
     ['French', fr],
     ['English', en],
-  ])('has a full stop or a question mark after an italic part, in %s', (_, texts) => {
-    const wrong = textsOf(texts).filter(
-      ([key, text]) => text.includes('<i>') && !NAMES.includes(key) && !/[.?]<\/i>$/.test(text),
-    );
-    expect(wrong).toEqual([]);
+  ])('is not a full stop, in %s', (_, texts) => {
+    // A title can have one text for each reason.
+    const title = /((Title|\.title)(New|Edit|\.[a-z-]+)?|\.erasing|\.restoring)$/;
+    const titles = textsOf(texts).filter(([key]) => title.test(key));
+    expect(titles.length).toBeGreaterThan(40);
+    expect(titles.filter(([, text]) => text.endsWith('.'))).toEqual([]);
   });
 });
 
@@ -159,22 +101,17 @@ describe('figures', () => {
   });
 
   // Beside its note, in a column that grows with the text size, up to where the date goes over it.
-  it('of the day of a note fit their column and their line, with the month under them', () => {
-    const { fontFamily, fontSize, lineHeight } = typography.entryDay;
+  it('of the day of a note fit their column, with the month under them', () => {
+    const { fontFamily, fontSize } = typography.entryDay;
     const font = fontOf(fontFamily);
-    // iOS keeps the descent of the font under a line this tight, and cuts at its top.
-    const above = lineHeight / fontSize - font.descent;
     for (let day = 1; day <= 31; day += 1) {
       expect(font.width(String(day)) * fontSize).toBeLessThanOrEqual(sizes.entryDate);
-      for (const figure of String(day)) expect(font.ink(figure)?.top).toBeLessThanOrEqual(above);
     }
-    const marker = typography.marker;
+    const caption = typography.caption;
     for (const language of ['fr', 'en']) {
       for (let day = 0; day < 366; day += 1) {
         const { month } = noteListDay(language, 20_000 + day);
-        const width =
-          fontOf(marker.fontFamily).width(month.toLocaleUpperCase(language)) * marker.fontSize +
-          month.length * marker.letterSpacing;
+        const width = fontOf(caption.fontFamily).width(month) * caption.fontSize;
         expect(width).toBeLessThanOrEqual(sizes.entryDate);
       }
     }
@@ -266,8 +203,4 @@ it('counts a line of a field at its real height or a little more', () => {
     expect(LINE_SHARE).toBeGreaterThanOrEqual(ascent + descent);
     expect(LINE_SHARE).toBeLessThan(ascent + descent + 0.15);
   }
-});
-
-it('draws the italic part from the accent font', () => {
-  expect(accentType.fontFamily).toBe(fonts.accent);
 });

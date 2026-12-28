@@ -45,7 +45,6 @@ export type CurrentRankText = {
   readonly rank: Rank;
   readonly unlocked: boolean;
   readonly circle: string;
-  // The title, with the year of a seal marked for the italic accent.
   readonly name: string;
   readonly sealed: boolean;
   // Over the bar, its two ends: the days done on the left, what they go toward on the right. They are
@@ -86,7 +85,7 @@ export function currentRankText(t: TFunction, standing: RankStanding): CurrentRa
     rank,
     unlocked: true,
     circle,
-    name: title.accented,
+    name: title.name,
     sealed: title.sealed,
     total: progress.total,
     target: progress.target,
@@ -205,7 +204,6 @@ export function rankCellText(
 
 export type UnlockText = {
   readonly label: string;
-  // The title of the screen, with the year of a seal marked for the italic accent.
   readonly name: string;
   readonly circle: string;
   readonly line: string;
@@ -220,7 +218,7 @@ export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
     const title = rankTitle(t, data.rank, data.seal);
     return {
       label: t('ranks.seal.label'),
-      name: title.accented,
+      name: title.name,
       circle: circleName(t, data.rank.circle),
       line: days,
       others: null,
@@ -232,7 +230,7 @@ export function unlockText(t: TFunction, data: UnlockScreenData): UnlockText {
   const opens = highest.tier === 1 ? t(`ranks.unlocked.opens.${highest.circle}`) : null;
   return {
     label: t('ranks.unlocked.label'),
-    name: title.accented,
+    name: title.name,
     circle: circleName(t, highest.circle),
     line: opens === null ? days : t('ranks.unlocked.line', { days, circle: opens }),
     others:

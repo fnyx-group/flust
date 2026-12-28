@@ -151,6 +151,6 @@ describe('figureText', () => {
   it('shows the hours of the first day, and reads the minutes too', () => {
     const text = figureText(english, 'Current', { unit: 'hours', hours: 7, minutes: 40 });
     expect(text).toMatchObject({ number: '7', unit: 'hours' });
-    expect(text.spokenLabel).toBe('Current, 7 hours 40 minutes');
+    expect(text?.spokenLabel).toBe('Current, 7 hours 40 minutes');
   });
 });

@@ -193,7 +193,7 @@ describe('the note screen', () => {
     const title = screen.getByLabelText('Title, optional');
     await fireEvent.changeText(title, 'A long\nwalk');
     expect(screen.getByDisplayValue('A long walk')).toBeOnTheScreen();
-    expect(styleOf(title).fontFamily).toBe(fonts.medium);
+    expect(styleOf(title).fontFamily).toBe(fonts.bold);
     await fireEvent.changeText(screen.getByLabelText('Note text'), walk.body);
     await press('Save');
     expect(screen.getByRole('button', { name: row })).toBeOnTheScreen();
@@ -268,7 +268,7 @@ describe('the note screen', () => {
     await press('Delete note');
     expect(screen.getByText('Delete this note?')).toBeOnTheScreen();
     await press('Delete');
-    expect(screen.getByRole('header', { name: 'Nothing written yet.' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Nothing written yet' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Write a note' })).toBeOnTheScreen();
     expect(unwrap(await storage.journal.list())).toEqual([]);
   });

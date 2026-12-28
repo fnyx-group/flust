@@ -5,4 +5,4 @@ appId: org.fnyxgroup.flust
     direction: DOWN
 - tapOn: Le stress
 - tapOn: Continuer
-- assertVisible: Ton premier plan.
+- assertVisible: Ton premier plan

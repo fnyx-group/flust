@@ -55,7 +55,7 @@ const useStyles = makeStyles(({ colors }) => ({
     backgroundColor: colors.text,
   },
   count: {
-    ...typography.marker,
+    ...typography.tag,
     color: colors.text,
   },
 }));

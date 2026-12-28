@@ -7,25 +7,25 @@ const size = (title: string, room = ROOM, fontScale = 1) =>
   typography.screenTitle.fontSize * noteTitleScale(title, room, fontScale);
 
 it('writes a short title as large as the title of a screen', () => {
-  expect(size('Le samedi soir')).toBe(42);
-  expect(size('')).toBe(42);
+  expect(size('Le samedi soir')).toBe(34);
+  expect(size('')).toBe(34);
 });
 
 it('gets smaller with the system text size, and not larger, to leave room to write', () => {
-  expect(size('Le samedi soir', ROOM, 0.85)).toBeCloseTo(42 * 0.85);
-  expect(size('Le samedi soir', 280, 2)).toBe(42);
+  expect(size('Le samedi soir', ROOM, 0.85)).toBeCloseTo(34 * 0.85);
+  expect(size('Le samedi soir', 280, 1.5)).toBe(34);
 });
 
 it('gets smaller for a long word rather than break it', () => {
-  const longWord = size('Développements', 280);
-  expect(longWord).toBeLessThan(42);
+  const longWord = size('Développementalistes', 280);
+  expect(longWord).toBeLessThan(34);
   expect(longWord).toBeGreaterThan(typography.heading.fontSize);
 });
 
 it('gets smaller for a title of more than three lines', () => {
   const title = 'une longue marche au bord de la mer '.repeat(4).slice(0, NOTE_TITLE_MAX_LENGTH);
   expect(size(title)).toBe(typography.heading.fontSize);
-  expect(size(title.slice(0, 60))).toBeLessThan(42);
+  expect(size(title.slice(0, 60))).toBeLessThan(34);
   expect(size(title.slice(0, 60))).toBeGreaterThan(typography.heading.fontSize);
 });
 

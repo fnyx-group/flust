@@ -5,8 +5,7 @@ import path from 'node:path';
 
 import en from '@/lib/i18n/locales/en.json';
 import fr from '@/lib/i18n/locales/fr.json';
-import { plainText } from '@/ui/accent';
-import { fonts, typography } from '@/ui/theme';
+import { typography } from '@/ui/theme';
 import { fontOf } from '@test/font-file';
 
 import { layoutProblems, parseHierarchy, scrolled, swipeAcross, type Screen } from './rules';
@@ -133,9 +132,7 @@ type Style = Exclude<keyof typeof typography, 'streakNumber'>;
 const WORDS = [
   ...new Set(
     [...valuesOf(fr), ...valuesOf(en)].flatMap((value) =>
-      plainText(value)
-        .replaceAll(/\{\{\w+\}\}/g, '')
-        .split(/[\s/-]+/),
+      value.replaceAll(/\{\{\w+\}\}/g, '').split(/[\s/-]+/),
     ),
   ),
 ].filter((word) => word.length >= 4 && /\p{L}/u.test(word));
@@ -399,7 +396,7 @@ describe('layoutProblems', () => {
         dump(
           text('Filtre', '[298,900][396,959]'),
           text('II', '[58,1978][84,2049]'),
-          text('@expo-google-fonts/instrument-serif', '[90,2090][921,2235]'),
+          text('@expo-google-fonts/inter-tight', '[90,2090][921,2235]'),
         ),
       ),
     ).toEqual([]);
@@ -422,10 +419,8 @@ describe('layoutProblems', () => {
     );
   });
 
-  // A marker is drawn in capitals, which the hierarchy does not tell: a break in one can be missed.
   const styles = (Object.keys(typography) as (keyof typeof typography)[]).filter(
-    (style): style is Style =>
-      style !== 'streakNumber' && typography[style].fontFamily !== fonts.mono,
+    (style): style is Style => style !== 'streakNumber',
   );
 
   it.each(styles)('tells a whole word from a broken one in the style %s', (style) => {

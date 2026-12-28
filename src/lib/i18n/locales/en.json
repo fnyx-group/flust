@@ -23,15 +23,11 @@
       "minuteUnit_one": "minute",
       "minuteUnit_other": "minutes",
       "starting": {
-        "number": "Just",
-        "unit": "starting",
+        "text": "Just starting",
         "under": "first minute"
       },
       "clockBehind": "The phone's time seems wrong. Check it.",
-      "lessThanMinute": {
-        "number": "Under",
-        "unit": "a minute"
-      }
+      "lessThanMinute": "Under a minute"
     },
     "rank": {
       "first": "First rank",
@@ -70,7 +66,7 @@
   },
   "emergency": {
     "close": "Close",
-    "title": "Breathe. This will pass.",
+    "title": "Breathe, this will pass",
     "subtitle": "It often eases within 15 to 30 minutes.",
     "countdownSpoken": "{{time}} left",
     "waveOver": "Has it passed?",
@@ -97,7 +93,7 @@
   "lapse": {
     "back": "Back",
     "skip": "Skip the questions",
-    "title": "It happens. <i>We keep going.</i>",
+    "title": "It happens, we keep going",
     "total_one": "clean day, still yours",
     "total_other": "clean days, still yours",
     "streakDays_one": "day on this streak",
@@ -127,7 +123,7 @@
   },
   "checkIn": {
     "back": "Back",
-    "title": "How <i>are you?</i>",
+    "title": "How are you?",
     "mood": "Mood",
     "moodLow": "Not good",
     "moodHigh": "Very good",
@@ -158,7 +154,7 @@
       "lastWeek": "Last week"
     },
     "empty": {
-      "title": "Nothing written <i>yet.</i>",
+      "title": "Nothing written yet",
       "text": "Write whatever you like. It's just for you.",
       "action": "Write a note"
     },
@@ -245,22 +241,22 @@
     "back": "Back",
     "data": {
       "row": "Your data",
-      "title": "Your <i>data.</i>",
+      "title": "Your data",
       "backup": "Make an encrypted file to restore in flust.",
       "restore": "Pick up a journey you backed up.",
       "export": "Read your data outside flust.",
       "newPhone": "To change phones, use a backup and keep its passphrase."
     },
     "languageScreen": {
-      "title": "Your <i>language.</i>"
+      "title": "Your language"
     },
     "themeScreen": {
-      "title": "Light <i>or dark.</i>"
+      "title": "Light or dark"
     }
   },
   "backup": {
     "back": "Back",
-    "title": "Make a <i>backup.</i>",
+    "title": "Make a backup",
     "what": "An encrypted copy, to find everything again on another phone.",
     "keep": "Keep your passphrase safe.",
     "noRecovery": "Without it, no one can open the backup.",
@@ -280,7 +276,7 @@
     "failed": "The backup wasn't saved. Try again, or choose another folder.",
     "leftUnchecked": "flust couldn't check the backup. A file may still be in the chosen folder, but it may not open. Try again, or choose another folder.",
     "saved": {
-      "title": "Backup <i>saved.</i>",
+      "title": "Backup saved",
       "file": "The file {{name}} is in the chosen folder.",
       "unnamed": "The backup is in the chosen folder.",
       "done": "Done"
@@ -288,7 +284,7 @@
   },
   "restore": {
     "back": "Back",
-    "title": "Restore <i>your data.</i>",
+    "title": "Restore your data",
     "replaces": "The backup replaces everything flust holds.",
     "choose": "Choose the file",
     "reading": "Reading the file",
@@ -317,7 +313,7 @@
   },
   "export": {
     "back": "Back",
-    "title": "Export <i>a copy.</i>",
+    "title": "Export a copy",
     "what": "A file you can read anywhere, but that flust can't restore.",
     "holdsLabel": "What it holds",
     "holds": {
@@ -343,7 +339,7 @@
       "export": "Export"
     },
     "saved": {
-      "title": "Export <i>saved.</i>",
+      "title": "Export saved",
       "file": "The file {{name}} is in the chosen folder.",
       "unnamed": "The export is in the chosen folder.",
       "keep": "It isn't protected. Delete it once you no longer need it.",
@@ -376,7 +372,7 @@
   },
   "erase": {
     "back": "Back",
-    "title": "Erase <i>everything?</i>",
+    "title": "Erase everything?",
     "what": "Everything flust holds will be deleted from this phone.",
     "filter": "If the filter is on, it is turned off too.",
     "stays": "The filter and the app icon stay as they are.",
@@ -394,12 +390,12 @@
     "erasing": "Erasing",
     "done": "Your data has been erased.",
     "failed": {
-      "title": "Erasing <i>isn't finished.</i>",
+      "title": "Erasing isn't finished",
       "body": "Some data may still be here. Try again.",
       "retry": "Try again"
     },
     "filterLeft": {
-      "title": "Your data has been <i>erased.</i>",
+      "title": "Your data has been erased",
       "body": "flust couldn't turn off Apple's filter. It may still be on.",
       "settings": "To remove it, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
       "later": "You can also continue. If the filter is still on, you can turn it off in flust, after the 20 minute wait.",
@@ -410,7 +406,7 @@
     "cancel": "Cancel"
   },
   "profile": {
-    "title": "Reasons <i>and plans.</i>",
+    "title": "Reasons and plans",
     "back": "Back",
     "save": "Save",
     "reasons": "Why you're quitting",
@@ -433,8 +429,8 @@
       "discard": "Don't save"
     },
     "reason": {
-      "titleNew": "New <i>reason.</i>",
-      "titleEdit": "Your <i>reason.</i>",
+      "titleNew": "New reason",
+      "titleEdit": "Your reason",
       "choices": "Reasons",
       "custom": "Write another reason",
       "customHint": "What you write here will be chosen.",
@@ -452,8 +448,8 @@
       }
     },
     "plan": {
-      "titleNew": "New <i>plan.</i>",
-      "titleEdit": "Your <i>plan.</i>",
+      "titleNew": "New plan",
+      "titleEdit": "Your plan",
       "remove": "Delete this plan",
       "lastPlan": "Keep at least one plan.",
       "removeConfirm": {
@@ -495,8 +491,8 @@
   },
   "storage": {
     "retry": {
-      "title": "flust can't open your data <i>right now.</i>",
-      "erasedTitle": "Your data has been <i>erased.</i>",
+      "title": "flust can't open your data right now",
+      "erasedTitle": "Your data has been erased",
       "action": "Try again",
       "reasons": {
         "key-unavailable": "Your phone isn't ready yet. Unlock it, then try again.",
@@ -515,9 +511,9 @@
     },
     "reset": {
       "title": {
-        "key-missing": "flust can't <i>read your data.</i>",
-        "database-unreadable": "flust can't <i>read your data.</i>",
-        "journey-corrupted": "The dates of your journey <i>don't add up.</i>"
+        "key-missing": "flust can't read your data",
+        "database-unreadable": "flust can't read your data",
+        "journey-corrupted": "The dates of your journey don't add up"
       },
       "reasons": {
         "key-missing": "The key that protects it is no longer on this phone. This happens after a restore or a transfer.",
@@ -559,21 +555,21 @@
       "language": "Language, {{language}}",
       "languageHint": "Opens the list of languages",
       "languageTitle": "Language",
-      "title": "At your <i>own pace.</i>",
+      "title": "At your own pace",
       "promise": "No account, no ads. Everything stays on your phone, encrypted.",
       "start": "Start",
       "restore": "Restore a backup"
     },
     "reasons": {
-      "title": "Why are you <i>quitting?</i>",
+      "title": "Why are you quitting?",
       "subtitle": "We'll remind you when it gets hard.",
       "custom": "Write another reason"
     },
     "riskMoments": {
-      "title": "When is it <i>hardest?</i>"
+      "title": "When is it hardest?"
     },
     "plan": {
-      "title": "Your <i>first plan.</i>",
+      "title": "Your first plan",
       "subtitle": "What will you do when an urge comes?",
       "if": "If",
       "then": "Then",
@@ -584,7 +580,7 @@
       "ifSpoken": "If {{condition}}"
     },
     "start": {
-      "title": "When do you <i>start?</i>",
+      "title": "When do you start?",
       "label": "Starting point",
       "now": "Now",
       "pickDate": "Pick a date",
@@ -604,7 +600,7 @@
       }
     },
     "filter": {
-      "title": "A filter for <i>the whole phone.</i>",
+      "title": "A filter for the whole phone",
       "subtitle": "Blocks adult sites and AI porn.",
       "label": "What the filter does",
       "on": "The filter is on.",
@@ -749,7 +745,7 @@
       "5": "Circle of Infinity"
     },
     "seal": {
-      "title": "{{name}}, <i>year {{year}}</i>",
+      "title": "{{name}}, year {{year}}",
       "year": "Year {{year}}",
       "label": "New seal",
       "spoken": "New seal, {{name}}"
@@ -816,7 +812,7 @@
     }
   },
   "reminders": {
-    "title": "Your <i>reminders.</i>",
+    "title": "Your reminders",
     "checkIn": {
       "title": "Evening check-in"
     },
@@ -867,7 +863,7 @@
     "lockout": "Too many attempts. Unlock the phone, then try again.",
     "cover": "Hidden",
     "settings": {
-      "title": "Your <i>private space.</i>",
+      "title": "Your private space",
       "toggle": "Lock flust",
       "toggleWith": "Lock with {{method}}",
       "toggleSubtitle": "With your phone's passcode as a fallback",
@@ -908,7 +904,7 @@
   },
   "help": {
     "back": "Back",
-    "title": "Need <i>help?</i>",
+    "title": "Need help?",
     "intro": "You can talk to someone, even if you don't know what to say.",
     "country": "Country",
     "countryHint": "Opens the list of countries",
@@ -1126,18 +1122,18 @@
   },
   "errors": {
     "fallback": {
-      "title": "This screen can't <i>be shown.</i>",
+      "title": "This screen can't be shown",
       "body": "This error didn't touch your data.",
       "retry": "Try again",
       "home": "Back to home"
     },
     "root": {
-      "title": "Something <i>went wrong.</i>",
+      "title": "Something went wrong",
       "body": "This error didn't touch your data. Try again.",
       "retry": "Try again"
     },
     "safeMode": {
-      "title": "Safe <i>mode.</i>",
+      "title": "Safe mode",
       "stopped": "flust couldn't start, twice in a row. Here, flust doesn't open your data.",
       "eraseUnfinished": "Erasing didn't finish. Some data may still be here.",
       "eraseUnchecked": "flust can't tell whether an erase was cut short. Your data wasn't opened.",
@@ -1153,7 +1149,7 @@
       "erase": "Erase everything"
     },
     "report": {
-      "title": "Error <i>report.</i>",
+      "title": "Error report",
       "back": "Back",
       "intro": "Nothing you write is in it.",
       "empty": "No error has been recorded.",
@@ -1170,7 +1166,7 @@
       }
     },
     "notFound": {
-      "title": "This screen <i>doesn't exist.</i>",
+      "title": "This screen doesn't exist",
       "body": "Nothing has been opened or changed.",
       "home": "Back to home"
     }
@@ -1181,7 +1177,7 @@
       "channelName": "Background service",
       "text": "Running in the background"
     },
-    "title": "Content <i>filter.</i>",
+    "title": "Content filter",
     "status": {
       "on": "The filter protects this phone.",
       "off": "The filter is off.",
@@ -1258,8 +1254,8 @@
     "check": "Try again",
     "request": {
       "stays": {
-        "filterTitle": "The filter <i>stays on.</i>",
-        "youtubeTitle": "Strict YouTube <i>stays on.</i>"
+        "filterTitle": "The filter stays on",
+        "youtubeTitle": "Strict YouTube stays on"
       },
       "about": {
         "filter": "You asked to turn the filter off.",
@@ -1297,7 +1293,7 @@
       }
     },
     "disclosure": {
-      "title": "Before <i>turning the filter on.</i>",
+      "title": "Before turning the filter on",
       "text": "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, as in France. Quad9 does not log IP addresses, DNS.SB says it logs no query, and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare block malware sites, DNS.SB does not. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked.",
       "accept": "Accept and turn on",
       "later": "Not now"
@@ -1305,7 +1301,7 @@
     "refused": "Without your consent, the filter can't start.",
     "failed": "The filter couldn't start. Try again.",
     "screenTime": {
-      "onboardingTitle": "Apple's <i>adult filter.</i>",
+      "onboardingTitle": "Apple's adult filter",
       "onboardingSubtitle": "Blocks adult sites and some AI porn sites.",
       "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled.",
       "privacy": "flust sends nothing. Apple's terms apply.",
@@ -1350,7 +1346,7 @@
     "rowLabel": "{{name}}, {{details}}"
   },
   "discreet": {
-    "title": "Discreet <i>mode.</i>",
+    "title": "Discreet mode",
     "back": "Back",
     "choices": "App icon",
     "intro": {

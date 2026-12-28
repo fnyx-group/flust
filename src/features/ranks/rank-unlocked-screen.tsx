@@ -8,11 +8,9 @@ import { useRouter } from '@/features/navigation/use-router';
 import { unlockText } from '@/features/ranks/labels';
 import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock-params';
 import { Appearing, UnlockReveal, useOpening } from '@/features/ranks/unlock-reveal';
-import { plainText } from '@/ui/accent';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon, NextIcon } from '@/ui/icons';
-import { Marker } from '@/ui/marker';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
@@ -36,7 +34,7 @@ export function RankUnlockedScreen() {
 // A rank has the color of its circle. A yearly seal shows the Ocean emblem with the seal mark at its
 // center, on violet.
 function RankUnlocked({ data }: { data: UnlockScreenData }) {
-  const { colors, circleColors } = useTheme();
+  const { circleColors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -61,18 +59,17 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
         />
       </View>
       <ScrollView
-        titled
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.middle}>
           <Appearing opening={opening} text="marker" label={text.label}>
-            <Marker color={seal ? colors.text : color}>{text.label}</Marker>
+            <Text style={[styles.label, !seal && { color }]}>{text.label}</Text>
           </Appearing>
           <UnlockReveal rank={rank} seal={seal} opening={opening} />
           <View style={styles.texts}>
-            <Appearing opening={opening} text="name" label={plainText(text.name)} header>
+            <Appearing opening={opening} text="name" label={text.name} header>
               <Title type="unlockRankName" centered>
                 {text.name}
               </Title>
@@ -127,6 +124,10 @@ const useStyles = makeStyles(({ colors }) => ({
   texts: {
     alignItems: 'center',
     gap: spacing.m,
+  },
+  label: {
+    ...typography.sectionLabel,
+    color: colors.text,
   },
   line: {
     ...typography.paragraph,

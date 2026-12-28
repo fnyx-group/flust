@@ -200,7 +200,7 @@ describe('the backup', () => {
 
   it('says before anything that no one opens it without the passphrase', async () => {
     await open('/backup');
-    expect(screen.getByRole('header', { name: 'Make a backup.' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Make a backup' })).toBeOnTheScreen();
     expect(
       screen.getByText(/^Keep your passphrase safe\. Without it, no one can open the backup\.$/),
     ).toBeOnTheScreen();
@@ -247,7 +247,7 @@ describe('the backup', () => {
     for (const name of ['Backing up', 'Cancel', 'Back']) expect(button(name)).toBeDisabled();
     await act(async () => release());
     await settle();
-    expect(screen.getByRole('header', { name: 'Backup saved.' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Backup saved' })).toBeOnTheScreen();
     expect(screen.getByText('The file flust.flustbackup is in the chosen folder.')).toBeTruthy();
   });
 
@@ -270,7 +270,7 @@ describe('the backup', () => {
     await fill();
     expect(checkPassphrase).toHaveBeenLastCalledWith(PASSPHRASE, PASSPHRASE);
     await press(SAVE);
-    expect(screen.getByRole('header', { name: 'Backup saved.' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Backup saved' })).toBeOnTheScreen();
     expect(checkPassphrase).toHaveBeenLastCalledWith('', '');
   });
 
@@ -448,7 +448,7 @@ describe('the export', () => {
     expect(screen.getByRole('header', { name: 'Export without encryption?' })).toBeOnTheScreen();
     expect(screen.getByText("The file isn't encrypted, and may sync online.")).toBeOnTheScreen();
     await press('Export');
-    expect(screen.getByRole('header', { name: 'Export saved.' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Export saved' })).toBeOnTheScreen();
     expect(screen.getByText(/^It isn't protected\./)).toBeOnTheScreen();
   });
 
@@ -752,7 +752,7 @@ describe('at 320 points and a text scale of 2.0', () => {
       return { remove: () => undefined };
     });
     await open('/backup');
-    expect(inScroll(screen.getByRole('header', { name: 'Make a backup.' }))).toBe(true);
+    expect(inScroll(screen.getByRole('header', { name: 'Make a backup' }))).toBe(true);
     expect(button('Cancel')).toBeOnTheScreen();
     await tell('keyboardDidShow');
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();

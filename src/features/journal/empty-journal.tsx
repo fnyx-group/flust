@@ -21,7 +21,7 @@ export function EmptyJournal({ onWrite }: { onWrite: () => void }) {
   const { t } = useTranslation();
   return (
     <View style={styles.container}>
-      <ScrollView titled style={styles.scroll} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <LoopRoom loop={JOURNAL_LOOP} color={colors.wave} size={LOOP_SIZE} />
         <Title type="emptyTitle" centered>
           {t('journal.empty.title')}

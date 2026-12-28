@@ -1,5 +1,4 @@
 import { createI18n } from '@/lib/i18n';
-import { plainText } from '@/ui/accent';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -44,7 +43,7 @@ describe.each(['fr', 'en'] as const)('the warning of the discreet mode in %s', (
     const room = width - 2 * spacing.screen;
     const { screenTitle, hint, button } = typography;
     const titleScale = Math.min(scale, maxFontScale.title);
-    const title = linesOf(plainText(t('discreet.title')), screenTitle, titleScale, room);
+    const title = linesOf(t('discreet.title'), screenTitle, titleScale, room);
     const header =
       spacing.screenTop +
       sizes.iconButton +

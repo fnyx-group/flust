@@ -696,7 +696,7 @@ describe('the filter screen on an iPhone', () => {
     applied();
     await pass(0);
     // The request still waits for its confirmation.
-    expect(screen.getByText('The filter stays on.')).toBeOnTheScreen();
+    expect(screen.getByText('The filter stays on')).toBeOnTheScreen();
   });
 
   it('says that a filter turned off without the access can come back only while it is there', async () => {

@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next';
 
 import { FIRST_SEAL_YEAR, type Rank } from '@/domain/ranks';
-import { plainText } from '@/ui/accent';
 
 export function rankName(t: TFunction, rank: Rank): string {
   return t(`ranks.names.${rank.id}`);
@@ -40,8 +39,6 @@ export function romanNumeral(value: number): string {
 export type RankTitle = {
   // "Océan, an II".
   readonly name: string;
-  // The same, with the year marked for the italic accent of a title.
-  readonly accented: string;
   // "Océan, an 2".
   readonly spoken: string;
   readonly sealed: boolean;
@@ -50,13 +47,10 @@ export type RankTitle = {
 // The rank name, followed by its yearly seal once there is one (docs/product/ranks.md).
 export function rankTitle(t: TFunction, rank: Rank, seal: number | null): RankTitle {
   const name = rankName(t, rank);
-  if (seal === null || seal < FIRST_SEAL_YEAR)
-    return { name, accented: name, spoken: name, sealed: false };
-  const accented = t('ranks.seal.title', { name, year: romanNumeral(seal) });
+  if (seal === null || seal < FIRST_SEAL_YEAR) return { name, spoken: name, sealed: false };
   return {
-    name: plainText(accented),
-    accented,
-    spoken: plainText(t('ranks.seal.title', { name, year: seal })),
+    name: t('ranks.seal.title', { name, year: romanNumeral(seal) }),
+    spoken: t('ranks.seal.title', { name, year: seal }),
     sealed: true,
   };
 }

@@ -17,7 +17,7 @@ tags:
 - tapOn: Continue
 - tapOn: Continue
 - tapOn: Continue
-- assertVisible: A filter for the whole phone.
+- assertVisible: A filter for the whole phone
 # At large font sizes the disclosure starts below the fold.
 - scrollUntilVisible:
     element: flust uses Android's VPN.*

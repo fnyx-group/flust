@@ -63,7 +63,7 @@ export function ConfirmSheet({
           onAccessibilityEscape={onCancel}
           style={[styles.sheet, { paddingBottom: insets.bottom + spacing.screen }]}
         >
-          <ScrollView titled style={styles.text} contentContainerStyle={styles.textContent}>
+          <ScrollView style={styles.text} contentContainerStyle={styles.textContent}>
             <Title type="heading">{title}</Title>
             {message !== undefined && <Text style={styles.message}>{message}</Text>}
           </ScrollView>

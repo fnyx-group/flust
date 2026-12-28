@@ -12,7 +12,7 @@ appId: org.fnyxgroup.flust
     timeout: 30000
 - tapOn: '(Language|Langue).*'
 - tapOn: English
-- assertVisible: At your own pace.
+- assertVisible: At your own pace
 - tapOn: Start
 - assertVisible: Why are you quitting\?
 - tapOn: Sleep better
@@ -20,18 +20,18 @@ appId: org.fnyxgroup.flust
 - assertVisible: When is it hardest\?
 - tapOn: Stress
 - tapOn: Continue
-- assertVisible: Your first plan.
+- assertVisible: Your first plan
 - tapOn: Continue
 - runFlow:
     when:
       platform: Android
     commands:
-      - assertVisible: A filter for the whole phone.
+      - assertVisible: A filter for the whole phone
 - runFlow:
     when:
       platform: iOS
     commands:
-      - assertVisible: Apple's adult filter.
+      - assertVisible: Apple's adult filter
 - tapOn: Not now
 - assertVisible: When do you start\?
 - tapOn: Let's go

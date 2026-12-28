@@ -153,7 +153,7 @@ describe('the state', () => {
     ],
   ])('%s says why and what to do', async (_, status, line, reason, action) => {
     await open(status);
-    expect(title('Content filter.')).toBeOnTheScreen();
+    expect(title('Content filter')).toBeOnTheScreen();
     expect(screen.getByText(line || "The filter isn't working right now.")).toBeOnTheScreen();
     const texts = i18n.getResource('en', 'translation', 'filter.inactive') as object;
     for (const [name, { text }] of Object.entries(texts) as [string, { text: string }][]) {
@@ -217,7 +217,7 @@ describe('the state', () => {
 describe('a request', () => {
   it('counts down in the place of the state, with its cancel button in view', async () => {
     await open({}, waiting('filter', 18 * MS_PER_MINUTE + 42 * MS_PER_SECOND));
-    expect(title('The filter stays on.')).toBeOnTheScreen();
+    expect(title('The filter stays on')).toBeOnTheScreen();
     expect(screen.queryByText('The filter protects this phone.')).toBeNull();
     expect(screen.getByLabelText('You can confirm in 19 min.')).toBeOnTheScreen();
     expect(drawn()).toMatch(/"18".*" min {2}".*"42"/);
@@ -233,7 +233,7 @@ describe('a request', () => {
     }
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel the request' }));
     await pass(0);
-    expect(title('Content filter.')).toBeOnTheScreen();
+    expect(title('Content filter')).toBeOnTheScreen();
     expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
   });
 
@@ -301,7 +301,7 @@ describe('a request', () => {
 
   it('about Strict YouTube names it, and leaves the switch of the filter', async () => {
     await open({}, waiting('youtube', MS_PER_MINUTE));
-    expect(title('Strict YouTube stays on.')).toBeOnTheScreen();
+    expect(title('Strict YouTube stays on')).toBeOnTheScreen();
     expect(screen.getByRole('switch', { name: 'Filter' })).toBeEnabled();
     expect(screen.getByRole('switch', { name: 'Strict YouTube' })).toBeDisabled();
   });
@@ -314,7 +314,7 @@ describe('a request', () => {
   ])('never says that something stays on while %s', async (_, status, kind) => {
     await open(status, waiting(kind, MS_PER_MINUTE));
     expect(screen.queryByText(/stays on/)).toBeNull();
-    expect(title('Content filter.')).toBeOnTheScreen();
+    expect(title('Content filter')).toBeOnTheScreen();
     // The title does not say what was asked: a line does.
     const about = kind === 'filter' ? 'the filter' : 'Strict YouTube';
     expect(screen.getByText(`You asked to turn ${about} off.`)).toBeOnTheScreen();

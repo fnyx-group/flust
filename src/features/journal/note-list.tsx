@@ -11,7 +11,6 @@ import {
   noteRowLabel,
 } from '@/features/journal/labels';
 import { deviceOffsetAt } from '@/features/shared/device-time';
-import { Marker } from '@/ui/marker';
 import { SectionList } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { maxFontScale, pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
@@ -115,9 +114,7 @@ function NoteDate({ day, beside }: { day: number; beside: boolean }) {
       >
         {date.day}
       </Text>
-      <View style={beside && styles.under}>
-        <Marker>{date.month}</Marker>
-      </View>
+      <Text style={[styles.month, beside && styles.centered]}>{date.month}</Text>
     </View>
   );
 }
@@ -162,8 +159,9 @@ const useStyles = makeStyles(({ colors }) => ({
   centered: {
     textAlign: 'center',
   },
-  under: {
-    alignItems: 'center',
+  month: {
+    ...typography.caption,
+    color: colors.textSecondary,
   },
   content: {
     flex: 1,

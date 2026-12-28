@@ -23,15 +23,11 @@
       "minuteUnit_one": "minute",
       "minuteUnit_other": "minutes",
       "starting": {
-        "number": "Ça",
-        "unit": "commence",
+        "text": "Ça commence",
         "under": "première minute"
       },
       "clockBehind": "L'heure du téléphone semble fausse. Vérifie-la.",
-      "lessThanMinute": {
-        "number": "Moins",
-        "unit": "d'une minute"
-      }
+      "lessThanMinute": "Moins d'une minute"
     },
     "rank": {
       "first": "Premier rang",
@@ -70,7 +66,7 @@
   },
   "emergency": {
     "close": "Fermer",
-    "title": "Respire. Ça va passer.",
+    "title": "Respire, ça va passer",
     "subtitle": "Souvent, ça retombe en 15 à 30 minutes.",
     "countdownSpoken": "Encore {{time}}",
     "waveOver": "C'est passé ?",
@@ -97,7 +93,7 @@
   "lapse": {
     "back": "Retour",
     "skip": "Passer les questions",
-    "title": "Ça arrive. <i>On continue.</i>",
+    "title": "Ça arrive, on continue",
     "total_one": "jour propre, conservé",
     "total_other": "jours propres, conservés",
     "streakDays_one": "jour sur cette série",
@@ -127,7 +123,7 @@
   },
   "checkIn": {
     "back": "Retour",
-    "title": "Comment ça <i>va ?</i>",
+    "title": "Comment ça va ?",
     "mood": "Humeur",
     "moodLow": "Pas bien",
     "moodHigh": "Très bien",
@@ -158,7 +154,7 @@
       "lastWeek": "Semaine dernière"
     },
     "empty": {
-      "title": "Rien d'écrit <i>pour l'instant.</i>",
+      "title": "Rien d'écrit pour l'instant",
       "text": "Écris ce que tu veux, c'est pour toi.",
       "action": "Écrire une note"
     },
@@ -245,22 +241,22 @@
     "back": "Retour",
     "data": {
       "row": "Tes données",
-      "title": "Tes <i>données.</i>",
+      "title": "Tes données",
       "backup": "Créer un fichier chiffré, à restaurer dans flust.",
       "restore": "Reprendre un parcours sauvegardé.",
       "export": "Lire tes données en dehors de flust.",
       "newPhone": "Pour changer de téléphone, utilise une sauvegarde et garde sa phrase de passe."
     },
     "languageScreen": {
-      "title": "Ta <i>langue.</i>"
+      "title": "Ta langue"
     },
     "themeScreen": {
-      "title": "Clair <i>ou sombre.</i>"
+      "title": "Clair ou sombre"
     }
   },
   "backup": {
     "back": "Retour",
-    "title": "Créer une <i>sauvegarde.</i>",
+    "title": "Créer une sauvegarde",
     "what": "Une copie chiffrée, pour tout retrouver sur un autre téléphone.",
     "keep": "Garde bien ta phrase de passe.",
     "noRecovery": "Sans elle, personne ne peut ouvrir la sauvegarde.",
@@ -280,7 +276,7 @@
     "failed": "La sauvegarde n'a pas été enregistrée. Réessaie, ou choisis un autre dossier.",
     "leftUnchecked": "flust n'a pas pu vérifier la sauvegarde. Un fichier est peut-être resté dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier.",
     "saved": {
-      "title": "Sauvegarde <i>enregistrée.</i>",
+      "title": "Sauvegarde enregistrée",
       "file": "Le fichier {{name}} est dans le dossier choisi.",
       "unnamed": "La sauvegarde est dans le dossier choisi.",
       "done": "Terminé"
@@ -288,7 +284,7 @@
   },
   "restore": {
     "back": "Retour",
-    "title": "Restaurer <i>tes données.</i>",
+    "title": "Restaurer tes données",
     "replaces": "La sauvegarde remplace tout ce que contient flust.",
     "choose": "Choisir le fichier",
     "reading": "Lecture du fichier",
@@ -300,7 +296,7 @@
     "restore": "Restaurer",
     "restoringButton": "Restauration en cours",
     "cancel": "Annuler",
-    "restoring": "Restauration <i>en cours.</i>",
+    "restoring": "Restauration en cours",
     "notConfirmed": "Rien n'a été changé.",
     "notABackup": "Ce fichier n'est pas une sauvegarde flust.",
     "tooNew": "Cette sauvegarde vient d'une version plus récente de flust. Mets flust à jour, puis réessaie.",
@@ -317,7 +313,7 @@
   },
   "export": {
     "back": "Retour",
-    "title": "Exporter <i>une copie.</i>",
+    "title": "Exporter une copie",
     "what": "Un fichier lisible partout, mais que flust ne peut pas restaurer.",
     "holdsLabel": "Ce qu'il contient",
     "holds": {
@@ -343,7 +339,7 @@
       "export": "Exporter"
     },
     "saved": {
-      "title": "Export <i>enregistré.</i>",
+      "title": "Export enregistré",
       "file": "Le fichier {{name}} est dans le dossier choisi.",
       "unnamed": "L'export est dans le dossier choisi.",
       "keep": "Il n'est pas protégé. Supprime-le quand tu n'en as plus besoin.",
@@ -376,7 +372,7 @@
   },
   "erase": {
     "back": "Retour",
-    "title": "Tout <i>effacer ?</i>",
+    "title": "Tout effacer ?",
     "what": "Tout ce que contient flust sera supprimé de ce téléphone.",
     "filter": "Si le filtre est actif, il est désactivé aussi.",
     "stays": "Le filtre et l'icône de l'app restent comme ils sont.",
@@ -391,15 +387,15 @@
       "cancel": "Annuler",
       "erase": "Tout effacer"
     },
-    "erasing": "Effacement <i>en cours.</i>",
+    "erasing": "Effacement en cours",
     "done": "Tes données ont été effacées.",
     "failed": {
-      "title": "L'effacement <i>n'est pas fini.</i>",
+      "title": "L'effacement n'est pas fini",
       "body": "Des données sont peut-être encore là. Réessaie.",
       "retry": "Réessayer"
     },
     "filterLeft": {
-      "title": "Tes données ont été <i>effacées.</i>",
+      "title": "Tes données ont été effacées",
       "body": "flust n'a pas pu désactiver le filtre d'Apple. Il est peut-être encore actif.",
       "settings": "Pour le retirer, ouvre Réglages, cherche Temps d'écran, puis retire l'accès de flust.",
       "later": "Tu peux aussi continuer. Si le filtre est encore actif, tu pourras le désactiver dans flust, après l'attente de 20 minutes.",
@@ -410,7 +406,7 @@
     "cancel": "Annuler"
   },
   "profile": {
-    "title": "Raisons <i>et plans.</i>",
+    "title": "Raisons et plans",
     "back": "Retour",
     "save": "Enregistrer",
     "reasons": "Pourquoi tu arrêtes",
@@ -433,8 +429,8 @@
       "discard": "Ne pas enregistrer"
     },
     "reason": {
-      "titleNew": "Nouvelle <i>raison.</i>",
-      "titleEdit": "Ta <i>raison.</i>",
+      "titleNew": "Nouvelle raison",
+      "titleEdit": "Ta raison",
       "choices": "Raisons",
       "custom": "Écrire une autre raison",
       "customHint": "Ce que tu écris ici sera choisi.",
@@ -452,8 +448,8 @@
       }
     },
     "plan": {
-      "titleNew": "Nouveau <i>plan.</i>",
-      "titleEdit": "Ton <i>plan.</i>",
+      "titleNew": "Nouveau plan",
+      "titleEdit": "Ton plan",
       "remove": "Supprimer ce plan",
       "lastPlan": "Garde au moins un plan.",
       "removeConfirm": {
@@ -495,8 +491,8 @@
   },
   "storage": {
     "retry": {
-      "title": "Impossible d'ouvrir tes données <i>pour l'instant.</i>",
-      "erasedTitle": "Tes données ont été <i>effacées.</i>",
+      "title": "Impossible d'ouvrir tes données pour l'instant",
+      "erasedTitle": "Tes données ont été effacées",
       "action": "Réessayer",
       "reasons": {
         "key-unavailable": "Ton téléphone n'est pas encore prêt. Déverrouille-le, puis réessaie.",
@@ -515,9 +511,9 @@
     },
     "reset": {
       "title": {
-        "key-missing": "flust ne peut pas <i>lire tes données.</i>",
-        "database-unreadable": "flust ne peut pas <i>lire tes données.</i>",
-        "journey-corrupted": "Les dates de ton parcours <i>ne collent pas.</i>"
+        "key-missing": "flust ne peut pas lire tes données",
+        "database-unreadable": "flust ne peut pas lire tes données",
+        "journey-corrupted": "Les dates de ton parcours ne collent pas"
       },
       "reasons": {
         "key-missing": "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
@@ -559,21 +555,21 @@
       "language": "Langue, {{language}}",
       "languageHint": "Ouvre la liste des langues",
       "languageTitle": "Langue",
-      "title": "À ton <i>rythme.</i>",
+      "title": "À ton rythme",
       "promise": "Pas de compte, pas de pub. Tout reste sur ton téléphone, chiffré.",
       "start": "Commencer",
       "restore": "Restaurer une sauvegarde"
     },
     "reasons": {
-      "title": "Pourquoi <i>tu arrêtes ?</i>",
+      "title": "Pourquoi tu arrêtes ?",
       "subtitle": "On te le rappellera quand ce sera dur.",
       "custom": "Écrire une autre raison"
     },
     "riskMoments": {
-      "title": "Quand est-ce <i>le plus dur ?</i>"
+      "title": "Quand est-ce le plus dur ?"
     },
     "plan": {
-      "title": "Ton <i>premier plan.</i>",
+      "title": "Ton premier plan",
       "subtitle": "Tu fais quoi quand l'envie arrive ?",
       "if": "Si",
       "then": "Alors",
@@ -584,7 +580,7 @@
       "ifSpoken": "Si {{condition}}"
     },
     "start": {
-      "title": "Tu commences <i>quand ?</i>",
+      "title": "Tu commences quand ?",
       "label": "Point de départ",
       "now": "Maintenant",
       "pickDate": "Choisir une date",
@@ -604,7 +600,7 @@
       }
     },
     "filter": {
-      "title": "Un filtre pour <i>tout le téléphone.</i>",
+      "title": "Un filtre pour tout le téléphone",
       "subtitle": "Bloque les sites pour adultes et le porno IA.",
       "label": "Ce que fait le filtre",
       "on": "Le filtre est activé.",
@@ -749,7 +745,7 @@
       "5": "Cercle de l'Infini"
     },
     "seal": {
-      "title": "{{name}}, <i>an {{year}}</i>",
+      "title": "{{name}}, an {{year}}",
       "year": "An {{year}}",
       "label": "Nouveau sceau",
       "spoken": "Nouveau sceau, {{name}}"
@@ -816,7 +812,7 @@
     }
   },
   "reminders": {
-    "title": "Tes <i>rappels.</i>",
+    "title": "Tes rappels",
     "checkIn": {
       "title": "Bilan du soir"
     },
@@ -867,7 +863,7 @@
     "lockout": "Trop d'essais. Déverrouille le téléphone, puis réessaie.",
     "cover": "Masqué",
     "settings": {
-      "title": "Ton espace <i>privé.</i>",
+      "title": "Ton espace privé",
       "toggle": "Verrouiller flust",
       "toggleWith": "Verrouiller avec {{method}}",
       "toggleSubtitle": "Avec le code du téléphone en secours",
@@ -908,7 +904,7 @@
   },
   "help": {
     "back": "Retour",
-    "title": "Besoin <i>d'aide ?</i>",
+    "title": "Besoin d'aide ?",
     "intro": "Tu peux en parler, même si tu ne sais pas quoi dire.",
     "country": "Pays",
     "countryHint": "Ouvre la liste des pays",
@@ -1126,18 +1122,18 @@
   },
   "errors": {
     "fallback": {
-      "title": "Cet écran <i>ne s'affiche pas.</i>",
+      "title": "Cet écran ne s'affiche pas",
       "body": "Cette erreur n'a pas touché à tes données.",
       "retry": "Réessayer",
       "home": "Retour à l'accueil"
     },
     "root": {
-      "title": "Il y a eu <i>un problème.</i>",
+      "title": "Il y a eu un problème",
       "body": "Cette erreur n'a pas touché à tes données. Réessaie.",
       "retry": "Réessayer"
     },
     "safeMode": {
-      "title": "Mode <i>de secours.</i>",
+      "title": "Mode de secours",
       "stopped": "flust n'a pas réussi à démarrer, deux fois de suite. Ici, flust n'ouvre pas tes données.",
       "eraseUnfinished": "L'effacement n'est pas allé jusqu'au bout. Des données sont peut-être encore là.",
       "eraseUnchecked": "flust ne sait pas si un effacement s'est arrêté en route. Tes données n'ont pas été ouvertes.",
@@ -1153,7 +1149,7 @@
       "erase": "Tout effacer"
     },
     "report": {
-      "title": "Rapport <i>d'erreurs.</i>",
+      "title": "Rapport d'erreurs",
       "back": "Retour",
       "intro": "Rien de ce que tu écris n'apparaît ici.",
       "empty": "Aucune erreur enregistrée.",
@@ -1170,7 +1166,7 @@
       }
     },
     "notFound": {
-      "title": "Cet écran <i>n'existe pas.</i>",
+      "title": "Cet écran n'existe pas",
       "body": "Rien n'a été ouvert ni modifié.",
       "home": "Retour à l'accueil"
     }
@@ -1181,7 +1177,7 @@
       "channelName": "Service en arrière-plan",
       "text": "Actif en arrière-plan"
     },
-    "title": "Filtre de <i>contenu.</i>",
+    "title": "Filtre de contenu",
     "status": {
       "on": "Le filtre protège ce téléphone.",
       "off": "Le filtre est désactivé.",
@@ -1258,8 +1254,8 @@
     "check": "Réessayer",
     "request": {
       "stays": {
-        "filterTitle": "Le filtre reste <i>actif.</i>",
-        "youtubeTitle": "YouTube strict reste <i>actif.</i>"
+        "filterTitle": "Le filtre reste actif",
+        "youtubeTitle": "YouTube strict reste actif"
       },
       "about": {
         "filter": "Tu as demandé à désactiver le filtre.",
@@ -1297,7 +1293,7 @@
       }
     },
     "disclosure": {
-      "title": "Avant <i>d'activer le filtre.</i>",
+      "title": "Avant d'activer le filtre",
       "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
       "accept": "Accepter et activer",
       "later": "Plus tard"
@@ -1305,7 +1301,7 @@
     "refused": "Sans ton accord, le filtre ne peut pas démarrer.",
     "failed": "Le filtre n'a pas pu démarrer. Réessaie.",
     "screenTime": {
-      "onboardingTitle": "Le filtre pour adultes <i>d'Apple.</i>",
+      "onboardingTitle": "Le filtre pour adultes d'Apple",
       "onboardingSubtitle": "Bloque des sites pour adultes et certains sites de porno IA.",
       "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Quand il est actif, la navigation privée de Safari est désactivée.",
       "privacy": "flust n'envoie rien. Les conditions d'Apple s'appliquent.",
@@ -1350,7 +1346,7 @@
     "rowLabel": "{{name}}, {{details}}"
   },
   "discreet": {
-    "title": "Mode <i>discret.</i>",
+    "title": "Mode discret",
     "back": "Retour",
     "choices": "Icône de l'app",
     "intro": {

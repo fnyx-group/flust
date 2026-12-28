@@ -51,3 +51,14 @@ A marker is a short label in small spaced capitals, over what it names: the date
 - The word "flust" is in Inter Tight 700 in the app and in the lockup images, which the iOS splash shows. There it is made of outlines taken from the bundled font, with its letter spacing, the bar of the "f" joined to the "l", and the relation of the home header: a mark of 34 points, a gap of 8, a word of 33. The word is narrower than the former one, so the drawing is centered in an image of the same size, with a transparent margin on each side. The mark keeps its size on the splash, and `app.json` does not change.
 - The full logos, `flust_logo_*.svg`, and the README banner made from one of them have the same drawing as the lockup, centered in files of the same size.
 - The numbers are smaller than with a condensed font.
+
+## Update 2026-12-28: one typeface
+
+Inter Tight is now the only typeface. Instrument Serif and IBM Plex Mono leave the app, with their files and their notices.
+
+- Three typefaces on one screen competed with each other. One word of each title was in an italic serif and small labels were in monospaced capitals, and neither said anything: the italic fell on a word because every title had to have one. The owner chose one typeface, for clearer screens.
+- Titles are in weight 700 at 34 points, in place of 500 at 42. They grow up to 1.6 times that, so to about the same 54 points as before with large text. Weight, size, secondary text and space carry the hierarchy, as the [design system](../design/design-system.md#typography) says.
+- The marks `<i>` leave the translations, and titles lose their full stop. `accentPadding`, the joined words and the wider scrolls that made room for the italic are gone with it.
+- The labels that were markers are ordinary labels: "Nouveau rang", "Tes plans", "jours propres, conservés". Under the day of a note, the month is a caption.
+- The error report reads as well in Inter Tight: it is a list of short lines, with nothing to align. A second file of 130 kB for one screen that few people open was not worth it.
+- Four font files ship, about 1.2 MB before compression.

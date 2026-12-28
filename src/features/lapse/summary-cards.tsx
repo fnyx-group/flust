@@ -7,11 +7,10 @@ import type { RankId } from '@/domain/ranks';
 import type { Timestamp } from '@/domain/time';
 import { useClock } from '@/features/clock/clock-context';
 import { endedStreakLine, keptRank, totalCard } from '@/features/lapse/labels';
-import { Marker } from '@/ui/marker';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { scaledType } from '@/ui/scaled-type';
 import { maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 import { useTextScale } from '@/ui/use-text-scale';
 
@@ -44,7 +43,6 @@ const DIGITS_BESIDE_EMBLEM = 3;
 // What the lapse keeps, in one card, then the streak it ends, in one line. Never the record streak, and
 // never a zero: on the first day there may be nothing to show.
 function SummaryCards({ summary }: { summary: LapseSummary }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const scale = useTextScale(maxFontScale.lapseSummary);
@@ -60,18 +58,14 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
         <View style={styles.card}>
           <View style={stacked ? styles.column : styles.row}>
             {total !== null && (
-              <View
-                accessible
-                accessibilityLabel={total.spoken}
-                style={[styles.total, !stacked && styles.fill]}
-              >
-                <Marker color={colors.text}>{total.caption}</Marker>
+              <View accessible accessibilityLabel={total.spoken} style={!stacked && styles.fill}>
                 <Text
                   allowFontScaling={false}
                   style={[scaledType(typography.summaryNumber, scale), styles.value]}
                 >
                   {total.value}
                 </Text>
+                <Text style={styles.caption}>{total.caption}</Text>
               </View>
             )}
             {summary.rank !== null && (
@@ -118,11 +112,12 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'flex-start',
     gap: spacing.m,
   },
-  total: {
-    gap: spacing.xs,
-  },
   fill: {
     flex: 1,
+  },
+  caption: {
+    ...typography.sectionLabel,
+    color: colors.text,
   },
   value: {
     color: colors.text,

@@ -58,18 +58,16 @@ describe('counterParts', () => {
   it('counts minutes under an hour, and never shows a zero', () => {
     const none = { unit: 'hours', hours: 0, minutes: 0 } as const;
     expect(currentParts(french, { unit: 'starting' })).toEqual({
-      number: 'Ça',
-      unit: 'commence',
+      phrase: 'Ça commence',
       under: 'première minute',
     });
     // After a lapse, nothing starts from scratch.
-    expect(currentParts(french, none)).toMatchObject({ number: 'Moins', unit: "d'une minute" });
+    expect(currentParts(french, none)).toMatchObject({ phrase: "Moins d'une minute" });
     expect(currentParts(english, { unit: 'starting' })).toEqual({
-      number: 'Just',
-      unit: 'starting',
+      phrase: 'Just starting',
       under: 'first minute',
     });
-    expect(currentParts(english, none)).toMatchObject({ number: 'Under', unit: 'a minute' });
+    expect(currentParts(english, none)).toMatchObject({ phrase: 'Under a minute' });
     expect(counterParts(french, { ...none, minutes: 1 })).toEqual({
       number: '1',
       unit: 'minute',
