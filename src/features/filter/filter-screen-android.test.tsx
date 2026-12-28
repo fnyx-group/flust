@@ -57,6 +57,7 @@ jest.mock('expo', () => {
         pausedIfUnused: null,
       };
     },
+    takePlace: async () => true,
     requestConsent: async () => {
       mockPhone.calls.push('consent');
       await mockPhone.consenting();

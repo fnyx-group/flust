@@ -44,6 +44,7 @@ export type FilterMeasure = {
 
 export type NativeFilter = {
   getStatus(): unknown;
+  takePlace(): Promise<unknown>;
   requestConsent(): Promise<unknown>;
   start(settings: FilterSettings & { notification?: FilterNotificationWords }): Promise<unknown>;
   stop(): Promise<unknown>;
@@ -55,6 +56,9 @@ export type NativeFilter = {
 
 export type FilterBridge = {
   status(): FilterStatus;
+  // Only for a tap that turns the filter on: Android has one VPN place, and this takes it, from
+  // another VPN too. False when Android has to ask first, with requestConsent.
+  takePlace(): Promise<boolean>;
   requestConsent(): Promise<boolean>;
   start(settings: FilterSettings): Promise<boolean>;
   // False when the filter could not be turned off, for example when its settings cannot be read:
@@ -161,6 +165,14 @@ export function createFilterBridge(
         pausedIfUnused: optionalFlag(fields, 'pausedIfUnused'),
       };
     },
+    takePlace: () =>
+      native === null
+        ? Promise.resolve(false)
+        : settle(
+            () => native.takePlace(),
+            (value) => value === true,
+            false,
+          ),
     requestConsent: () =>
       native === null
         ? Promise.resolve(false)

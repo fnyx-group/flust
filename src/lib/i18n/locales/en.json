@@ -1203,7 +1203,7 @@
         "action": "Turn the filter back on"
       },
       "vpn-off": {
-        "text": "The filter was turned off in Android.",
+        "text": "The filter was turned off in Android or by another VPN.",
         "action": "Turn the filter back on"
       },
       "lists": {

@@ -101,3 +101,30 @@ A key broken before anything was saved failed every write, so the filter could n
 - The error may be a passing one, and the key a good one. Replacing it then loses nothing, since nothing is sealed under it.
 
 A read still never makes a key. The key's parameters, its alias and the format of the file do not change.
+
+## Update, 2026-12-28: another VPN is left alone
+
+flust called `VpnService.prepare()` to know whether its VPN consent holds: each time the app read the filter's status, every two seconds on the filter screen, at each launch, at each run of the periodic job and at boot. That call does more than read. In Android's `Vpn.java`, read in the tags of Android 10 to 17, when the app that asks still has the consent but another app has the VPN, `prepare` calls `prepareInternal`, which disconnects the other VPN and hands the place over, without a dialog. The consent of an app stays when another VPN is connected, so opening flust, or waiting for its job, cut the VPN that the person had just chosen. This was found by reading the code. No phone has shown it yet: the [manual checklist](../development/manual-checklist.md) has the test.
+
+Two other facts, read in the same files:
+
+- `establish()` does not take the place: it gives nothing to an app that does not have it.
+- Android forgets which app has the place at each reboot, unless always-on names one, and when the VPN is disconnected in its settings. The filter then needs `prepare()` to start again.
+
+What changes:
+
+- The consent is read from the app operation where Android keeps it, `android:activate_vpn`, with `AppOpsManager.checkOpNoThrow`. `prepare` and `establish` check the same one. The SDK has no public constant for its name, which is the same from Android 7 to 17.
+- Without a tap, flust takes the place only to bring back a filter that the person left on, when the consent holds and no other VPN is up, read just before (`VpnPlace`, `RestartDecision`). That covers a launch, an update, the jobs and the boot.
+- Another VPN is up when the network that flust's own connections take, `ConnectivityManager.getActiveNetwork`, is a VPN. The list of all networks also has those of the other profiles of the phone: a VPN in a work profile kept the filter off, and flust said that another VPN had taken over. Android gives the active network of the app that asks, read in `ConnectivityService.java` of Android 10 and 17.
+- After a reboot, a filter that ran until the phone went down starts at once. When another VPN had the place, or the person had disconnected flust's, a job starts it 30 seconds later, and 42 at most unless Android holds jobs back. Android does not tell every app of the end of the boot at the same moment, and a VPN then needs a few seconds to connect: one that connects within that time keeps its place. The phone is not filtered meanwhile, except with always-on, where Android starts the filter itself, or when flust is opened. If the other VPN is still there, the periodic job looks again.
+- When the settings cannot be read after a reboot, they are read again a few seconds later, once, then by the periodic job.
+- A tap that turns the filter on takes the place, from another VPN too. Without a dialog when the consent holds. A tap on Strict YouTube does not: the choice is saved, and the other VPN stays.
+- From Android 11, flust knows its own VPN among the networks, so that one that Android still shows just after a crash does not pass for another.
+
+A disconnect in Android's VPN settings is handled as before: the next launch, the periodic job or the one-off job after a swipe from recents brings the filter back, when no other VPN is up. "VPN turned off" now reads "dans Android ou par un autre VPN", since Android tells flust of both in the same way, and the other VPN may be gone when the person looks.
+
+What remains:
+
+- A VPN has no network until it is connected. If one is connecting, or reconnecting after a change of network, in the very instant when flust brings its filter back, flust does not see it and takes its place. Nothing in Android closes that.
+- After a reboot, a VPN set to start with the phone can meet a filter that starts at once, when the filter had the place before. If the VPN asks for the place last, it gets it, and flust gives way. If flust asks last, while the VPN is still connecting, that attempt fails, and the VPN stays off until it tries again or is turned on by hand.
+- A VPN that leaves flust out, as some let people choose app by app, is not the network of flust's connections. flust does not see it, and takes its place.

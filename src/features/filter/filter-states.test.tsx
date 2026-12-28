@@ -45,6 +45,7 @@ jest.mock('expo', () => {
   const actual = jest.requireActual<typeof import('expo')>('expo');
   const mockFilter: NativeFilter = {
     getStatus: () => mockPhone.status,
+    takePlace: async () => true,
     requestConsent: async () => true,
     start: () => mockPhone.start(),
     stop: async () => undefined,

@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
-import android.net.VpnService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -66,13 +65,13 @@ class FlustFilterModule : Module() {
       val networks = NetworkState.networks(context)
       mapOf(
         "available" to available(),
-        "consent" to (available() && VpnService.prepare(context) == null),
+        "consent" to (available() && VpnConsent.holds(context)),
         "running" to running,
         "stopReason" to FilterStatus.stopReason(context),
         "enabled" to settings.enabled,
         "youtubeStrict" to settings.youtubeStrict,
         "strictPrivateDns" to NetworkChecks.strictPrivateDns(networks),
-        "otherVpn" to NetworkChecks.otherVpn(networks, running),
+        "otherVpn" to NetworkChecks.otherVpn(NetworkState.active(context), running),
         "alwaysOn" to FilterStatus.alwaysOn(),
         "pausedIfUnused" to pausedIfUnused(),
       )
@@ -91,10 +90,15 @@ class FlustFilterModule : Module() {
       }
     }
 
-    // Shows Android's VPN consent dialog when it is needed. Resolves with whether consent holds.
+    // For a tap that turns the filter on, when the consent holds: takes Android's VPN place, from
+    // another VPN too. Resolves with false when Android has to ask first.
+    AsyncFunction("takePlace") { available() && VpnConsent.request(context) == null }
+
+    // For the same tap: shows Android's VPN consent dialog when it is needed. Resolves with whether
+    // flust has the place.
     AsyncFunction("requestConsent") { promise: Promise ->
       if (!available()) return@AsyncFunction promise.resolve(false)
-      val request = VpnService.prepare(context) ?: return@AsyncFunction promise.resolve(true)
+      val request = VpnConsent.request(context) ?: return@AsyncFunction promise.resolve(true)
       val activity = appContext.currentActivity ?: return@AsyncFunction promise.resolve(false)
       consent?.resolve(false)
       consent = promise
@@ -102,9 +106,12 @@ class FlustFilterModule : Module() {
     }
 
     // Without readable settings, only the running tunnel says that the filter is on: waits for it, and
-    // resolves with whether it runs, so that the app reports one that did not start.
+    // resolves with whether it runs, so that the app reports one that did not start. A tap on Strict
+    // YouTube comes here too: it is saved, and leaves another VPN alone.
     AsyncFunction("start") { settings: FilterSettingsRecord, promise: Promise ->
-      if (!available() || VpnService.prepare(context) != null) return@AsyncFunction promise.resolve(false)
+      val place = VpnConsent.place(context)
+      if (!available() || !place.consent()) return@AsyncFunction promise.resolve(false)
+      if (!FilterStatus.running) place.takeBack()
       val asked = FilterConfigStore.of(context).askToTurnOn(settings.youtube, settings.notification.toText())
       if (asked == AskedStart.REFUSED) return@AsyncFunction promise.resolve(false)
       val unsaved = asked == AskedStart.UNSAVED
@@ -129,17 +136,16 @@ class FlustFilterModule : Module() {
     }
 
     // Brings the tunnel back when flust opens, after Android refused to start it at boot or
-    // stopped the app. Resolves once the tunnel runs, or after a short wait, so the status the app
+    // stopped the app, unless another VPN is up. Resolves once the tunnel runs, or after a short wait, so the status the app
     // reads next is not the one from before the start. Settings that cannot be read may say on: a
     // job reads them again a few seconds later.
     AsyncFunction("resume") { promise: Promise ->
-      if (!available() || FilterStatus.running) return@AsyncFunction promise.resolve(false)
+      if (!available()) return@AsyncFunction promise.resolve(false)
       val read = FilterConfigStore.of(context).read()
-      if (!read.mayBeOn || VpnService.prepare(context) != null) return@AsyncFunction promise.resolve(false)
-      if (read.failed) {
-        FilterRestartJob.scheduleSoon(context, "unreadable")
-        return@AsyncFunction promise.resolve(false)
-      }
+      val decision = RestartDecision.of(read, FilterStatus.running, VpnConsent.place(context))
+      if (decision == RestartDecision.OTHER_VPN) FilterStatus.recordStop(context, StopReason.REVOKED)
+      if (decision == RestartDecision.UNREADABLE) FilterRestartJob.scheduleSoon(context, "unreadable")
+      if (decision != RestartDecision.START) return@AsyncFunction promise.resolve(false)
       FilterVpnService.start(context, "app-resume")
       whenRunning(SystemClock.elapsedRealtime() + RESUME_WAIT_MILLIS) { promise.resolve(true) }
     }
