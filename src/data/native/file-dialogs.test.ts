@@ -36,6 +36,21 @@ it('never holds back the lock, without the module or when it fails', async () =>
   await expect(closeFileDialog()).resolves.toBeUndefined();
 });
 
+it('saves the export in two steps on Android', async () => {
+  const module = {
+    chooseExport: jest.fn(async () => true),
+    writeExport: jest.fn(async () => ({ saved: true, name: null })),
+    discardExport: jest.fn(async () => false),
+  };
+  jest.mocked(requireNativeModule).mockReturnValue(module);
+  const file = new Uint8Array([1]);
+  expect(await fileDialogs.chooseExport('export.json')).toBe(true);
+  expect(module.chooseExport).toHaveBeenCalledWith('export.json');
+  expect(await fileDialogs.writeExport(file)).toEqual({ saved: true, name: null });
+  expect(module.writeExport).toHaveBeenCalledWith(file);
+  expect(await fileDialogs.discardExport()).toBe(false);
+});
+
 // Were the two limits apart, a backup could be saved that no restore opens.
 it('opens a backup up to the largest one that flust saves', async () => {
   const pickBackup = jest.fn(async () => null);

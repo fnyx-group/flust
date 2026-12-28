@@ -45,7 +45,9 @@ jest.mock('@/data/native/backup-native', () => ({
     pickBackup: () => mockWentOn(),
   },
 }));
-jest.mock('@/data/native/file-dialogs', () => ({ fileDialogs: { saveAs: () => mockWentOn() } }));
+jest.mock('@/data/native/file-dialogs', () => ({
+  fileDialogs: { saveAs: () => mockWentOn(), chooseExport: () => mockWentOn() },
+}));
 jest.mock('@/features/session/session-context', () => ({
   useSession: () => ({ journey: { startedAt: 0 } }),
 }));
@@ -66,6 +68,7 @@ const lock: LockApi = {
   refreshSecurity: async () => ({ kind: 'passcode' }),
   withSystemScreen: (task) => task(),
   withFileDialog: (open) => open(),
+  whenOpen: async () => true,
 };
 
 const PASSPHRASE = 'correct horse battery';

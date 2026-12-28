@@ -13,6 +13,13 @@ export type FileDialogs = {
   // 'left-unchecked' when the file could not be checked, and may still be there, or on Android with
   // 'older-file-lost' when the write had begun over an older file.
   saveAs(name: string, file: Uint8Array, kind: SavedKind): Promise<SaveOutcome>;
+  // Android only. The dialog of saveAs alone, for the export: false when the person closed it.
+  chooseExport(name: string): Promise<boolean>;
+  // Writes to the place chosen, as saveAs does once its dialog has closed.
+  writeExport(file: Uint8Array): Promise<SaveOutcome>;
+  // Gives the place chosen up: the empty document of the dialog is deleted, and an older file is left
+  // as it was. False when an empty document may be left.
+  discardExport(): Promise<boolean>;
   // The system's "open" dialog, which grants flust that one file, read whole. Null when the
   // person closed it. Rejects with the code 'too-large' for a file over MAX_BACKUP_BYTES, and
   // on Android with 'out-of-memory' when there is not enough to read it.

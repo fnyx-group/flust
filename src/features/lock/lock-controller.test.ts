@@ -272,6 +272,113 @@ describe('lock controller', () => {
     });
   });
 
+  describe('what waits for flust to be open in front', () => {
+    const ask = (controller: ReturnType<typeof setUp>['controller']) => {
+      const answer = jest.fn();
+      void controller.whenOpen().then(answer);
+      return answer;
+    };
+    const settle = async () => {
+      for (let turn = 0; turn < 5; turn += 1) await Promise.resolve();
+    };
+
+    it('goes on at once when flust is open, and with the lock off', async () => {
+      expect(await setUp().controller.whenOpen()).toBe(true);
+      const { controller, back, leave } = setUp({ enabled: false, delay: 0 });
+      controller.beforeDeciding(() => new Promise(() => undefined));
+      leave();
+      const answer = ask(controller);
+      await settle();
+      expect(answer).not.toHaveBeenCalled();
+      back();
+      await settle();
+      expect(answer).toHaveBeenCalledWith(true);
+    });
+
+    it('goes on once a short absence is judged, and only then', async () => {
+      const { controller, leave, back, pass } = setUp();
+      let judge = () => undefined as void;
+      controller.beforeDeciding(() => new Promise<void>((resolve) => (judge = resolve)));
+      await controller.withSystemScreen(async () => {
+        leave();
+        pass(1);
+      });
+      const answer = ask(controller);
+      back();
+      await settle();
+      expect(controller.status()).toBe('unlocked');
+      expect(answer).not.toHaveBeenCalled();
+      judge();
+      await settle();
+      expect(answer).toHaveBeenCalledWith(true);
+    });
+
+    it('waits for the unlock when flust locked, through the prompt of the phone', async () => {
+      const { controller, leave, back, pass } = setUp();
+      leave();
+      pass(MS_PER_MINUTE);
+      const answer = ask(controller);
+      back();
+      await settle();
+      expect(controller.status()).toBe('locked');
+      expect(answer).not.toHaveBeenCalled();
+      await controller.withSystemScreen(async () => {
+        leave();
+        pass(1_000);
+        back();
+      });
+      await settle();
+      expect(answer).not.toHaveBeenCalled();
+      controller.unlock();
+      await settle();
+      expect(answer).toHaveBeenCalledWith(true);
+    });
+
+    it('goes on once flust is back from a prompt that unlocked it, not while it is away', async () => {
+      const { controller, leave, back, pass } = setUp(undefined, true);
+      const answer = ask(controller);
+      await controller.withSystemScreen(async () => {
+        leave();
+        pass(1_000);
+        controller.unlock();
+      });
+      await settle();
+      expect(answer).not.toHaveBeenCalled();
+      back();
+      await settle();
+      expect(answer).toHaveBeenCalledWith(true);
+    });
+
+    it('is given up when flust is left locked, or stops', async () => {
+      const first = setUp(undefined, true);
+      const left = ask(first.controller);
+      first.leave();
+      await settle();
+      expect(left).toHaveBeenCalledWith(false);
+
+      const second = setUp(undefined, true);
+      const stopped = ask(second.controller);
+      second.stop();
+      await settle();
+      expect(stopped).toHaveBeenCalledWith(false);
+    });
+
+    it('is given up at once when asked for after the stop, until it watches again', async () => {
+      const { controller, stop, back, leave } = setUp(undefined, true);
+      stop();
+      const answer = ask(controller);
+      await settle();
+      expect(answer).toHaveBeenCalledWith(false);
+
+      controller.start();
+      controller.unlock();
+      expect(await controller.whenOpen()).toBe(true);
+      leave();
+      back();
+      expect(await controller.whenOpen()).toBe(true);
+    });
+  });
+
   it('stays locked until unlocked, and tells its listeners', () => {
     const { controller, leave, back } = setUp(undefined, true);
     const listener = jest.fn();

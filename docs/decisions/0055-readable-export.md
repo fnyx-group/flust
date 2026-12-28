@@ -38,3 +38,7 @@ Until then, iOS had no "save as" dialog, so the export showed on Android only.
 ## Update, 2026-12-25: the dialogs close with the lock on iOS
 
 When flust locks, it closes the dialog left open on iOS. The save then ends as one whose dialog left without a word: the temporary copy is deleted ten seconds later, or about thirty if UIKit is slow to close the dialog, and the screen says that the export could not be checked, since the person may have saved it just before ([0023](0023-app-lock.md#update-2026-12-25-the-file-dialogs-of-ios-close-with-the-lock)).
+
+## Update, 2026-12-28: on Android, written only once flust is open
+
+The dialog and the write are two steps on Android: `chooseExport`, then `writeExport` or `discardExport`. Between them, flust waits for the lock: a file asked for before flust locked is written after the unlock, or not at all ([0023](0023-app-lock.md#update-2026-12-28-the-export-on-android-waits-for-the-unlock)). The place chosen stays in the module and is used once. iOS keeps one step, since flust closes its dialog when it locks.

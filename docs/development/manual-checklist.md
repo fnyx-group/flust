@@ -413,6 +413,8 @@ With the development build, on the emulator or a phone, with test data that hold
 5. Change the language to English and export again: the choices are in English, the names of the fields the same.
 6. `adb shell dumpsys activity permissions` shows no persisted access for the saved file.
 7. Tout effacer: the screen says that the filter and the app's icon stay. With the filter on and the discreet icon chosen, both are still there once the welcome screen shows, and the exported file is still in Documents. Delete the test files from Documents.
+8. On Android, with the lock on "Immédiatement": "Exporter", then stay more than a minute in the "save as" dialog before "Enregistrer". flust asks to unlock, and `adb shell ls -l /sdcard/Documents` shows the file with a size of 0. Unlock: "Export enregistré" shows, and the file has its content.
+9. The same, but press the home button on the lock screen instead of unlocking: the empty file is gone from Documents. Back in flust, after the unlock: "flust n'est pas resté ouvert jusqu'au bout. Rien n'a été exporté. Réessaie." Do it again and choose an older file to replace: it is still there, with its old content.
 
 ### Statistics
 

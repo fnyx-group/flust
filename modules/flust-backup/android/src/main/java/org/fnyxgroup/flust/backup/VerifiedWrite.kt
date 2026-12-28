@@ -7,9 +7,9 @@ import java.io.OutputStream
 // The few operations a backup needs on a document the person chose. Plain Kotlin, so the JVM
 // tests cover the write without Android.
 interface Documents<D> {
-  // False for the empty document the dialog creates, true for a file the person chose to
-  // replace, and true when the provider does not say, so a file is never taken for new.
-  fun hasContent(document: D): Boolean
+  // In bytes: 0 for the empty document the dialog creates, but also, with some providers, for a size
+  // they do not know. Null when the provider does not say.
+  fun size(document: D): Long?
 
   // Replacing must truncate the old content: a shorter backup over a longer one would otherwise
   // keep the old end.
@@ -39,7 +39,7 @@ fun <D> writeVerified(
   document: D,
   file: ByteArray,
 ) {
-  val replacing = documents.hasContent(document)
+  val replacing = !isNew(documents, document)
   val output =
     try {
       documents.output(document, replacing)
@@ -60,6 +60,27 @@ fun <D> writeVerified(
     deleteAfter(failed, documents, document)
     throw if (replacing) OlderFileLostException(failed) else failed
   }
+}
+
+// Whether this is the empty document the dialog creates: the provider says 0, and a read finds nothing.
+// Anything less sure counts as a file that was there, so that none is ever taken for new.
+private fun <D> isNew(
+  documents: Documents<D>,
+  document: D,
+): Boolean =
+  documents.size(document) == 0L &&
+    runCatching { documents.input(document).use { it.read() } == -1 }.getOrDefault(false)
+
+// Leaves the place chosen as it was before the dialog: the empty document it created is deleted, and an
+// older file, which nothing was written to, stays. False when an empty document may be left, because
+// it could not be deleted or nothing confirms that it is one.
+fun <D> discardUnwritten(
+  documents: Documents<D>,
+  document: D,
+): Boolean {
+  if (isNew(documents, document)) return runCatching { documents.delete(document) }.isSuccess
+  val size = documents.size(document)
+  return size != null && size != 0L
 }
 
 private fun <D> deleteAfter(
