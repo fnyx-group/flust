@@ -20,6 +20,7 @@ Rule: store UTC timestamps and recompute durations on display. Never count with 
 | Counter reaches 3 and 4 digits | The counter font shrinks so the number fits on one line.                                                                                                                        |
 | Check-in and time zone travel  | A check-in stays on the local day it was first saved on. Today's check-in is the one stored for the current local day.                                                          |
 | Check-in open at midnight      | Saving after midnight stores a check-in for the new day. The previous day's check-in is not changed.                                                                            |
+| Low mood for several check-ins | The card with the help numbers comes first on home, whole without scrolling, until it is closed for the day.                                                                    |
 | Journal and time zone travel   | A note stays on the local day it was written on, and shows the time it was written at, with the offset of that moment.                                                          |
 | Journal week start             | "This week" and "Last week" start on the first weekday of the device's region, such as Monday in France.                                                                        |
 | Journal and clock set back     | A note dated after today shows under "This week". Editing a note never changes its date.                                                                                        |
