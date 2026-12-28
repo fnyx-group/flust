@@ -28,7 +28,7 @@ jest.mock('expo-localization', () => ({
 
 const NOW = Date.UTC(2026, 11, 18, 21, 14);
 const english = createI18n('en');
-const lock = { locked: false, security: { kind: 'none' } } as LockApi;
+let security: LockApi['security'];
 const notice = createErasedNotice();
 let storage: Storage;
 let session: Session;
@@ -48,7 +48,9 @@ const saved = async () => unwrap(await storage.onboarding.loadDraft()).answers;
 function Root() {
   return (
     <I18nextProvider i18n={english}>
-      <LockContext value={lock}>
+      <LockContext
+        value={{ locked: false, security, refreshSecurity: async () => security } as LockApi}
+      >
         <StorageContext value={storage}>
           <ErasedNoticeContext value={notice}>
             <SessionContext value={session}>
@@ -83,6 +85,7 @@ async function openAt(step: OnboardingStep, answers = EMPTY_DRAFT.answers) {
 
 beforeEach(async () => {
   jest.useFakeTimers({ now: NOW });
+  security = { kind: 'none' };
   storage = unwrap(await openStorage(createFakeStorage().deps));
 });
 afterEach(() => {
@@ -193,6 +196,32 @@ it('changes both parts of the plan', async () => {
   expect((await saved()).plan).toEqual({
     trigger: 'stress',
     action: { kind: 'preset', id: 'walk-ten-minutes' },
+  });
+});
+
+describe('what is under the switch of the lock', () => {
+  const FALLBACK = "With your phone's passcode as a fallback";
+  const MISSING = 'Add a screen lock to the phone to turn this on.';
+  const shown = () => [FALLBACK, MISSING].filter((text) => screen.queryByText(text) !== null);
+
+  it.each<[string, LockApi['security'], string[]]>([
+    ['a fingerprint', { kind: 'biometric', biometric: 'fingerprint' }, [FALLBACK]],
+    ['a code alone', { kind: 'passcode' }, []],
+    ['nothing flust could read', { kind: 'unknown' }, []],
+    ['no lock', { kind: 'none' }, [MISSING]],
+  ])('follows a phone with %s', async (_, phone, texts) => {
+    security = phone;
+    await openAt('start');
+    expect(shown()).toEqual(texts);
+  });
+
+  it('is said once more on a tap when the phone has no lock, and nothing turns on', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+    await openAt('start');
+    await press('Lock flust', 'switch');
+    expect(announce).toHaveBeenCalledWith(MISSING);
+    expect(shown()).toEqual([MISSING]);
+    expect(screen.getByRole('switch', { name: 'Lock flust' })).not.toBeChecked();
   });
 });
 

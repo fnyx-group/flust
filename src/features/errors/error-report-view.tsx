@@ -35,7 +35,7 @@ export function ErrorReportView({ onBack }: { onBack: () => void }) {
         intro
         onBack={onBack}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.paragraph}>{t('errors.report.intro')}</Text>
         {report.status === 'ready' && report.count === 0 && (
           <Text style={styles.empty}>{t('errors.report.empty')}</Text>

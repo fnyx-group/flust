@@ -112,7 +112,6 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
             {...contentMeasuring}
             style={styles.scroll}
             contentContainerStyle={[styles.content, contentMeasuring.style]}
-            showsVerticalScrollIndicator={false}
           >
             <View onLayout={measure('notices')}>
               <LowMoodCard />
@@ -194,7 +193,7 @@ const styles = StyleSheet.create({
   // The same row as the screen titles of the other tabs. The filter chip goes under the
   // brand when both no longer fit side by side.
   header: {
-    minHeight: sizes.touchTarget,
+    minHeight: sizes.homeHeader,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',

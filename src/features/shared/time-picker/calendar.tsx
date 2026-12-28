@@ -164,14 +164,14 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   cell: {
     flex: 1,
-    minHeight: sizes.touchTarget,
+    minHeight: sizes.calendarCell,
     alignItems: 'center',
     justifyContent: 'center',
   },
   // Grows with the text size instead of clipping the day number.
   day: {
-    minWidth: sizes.touchTarget,
-    minHeight: sizes.touchTarget,
+    minWidth: sizes.calendarCell,
+    minHeight: sizes.calendarCell,
     aspectRatio: 1,
     paddingHorizontal: spacing.xxs,
     borderRadius: radii.pill,

@@ -102,11 +102,7 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('profile.back')} onBack={goBack} />
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.intro}>
           <ScreenTitle>{t('profile.title')}</ScreenTitle>
           <Text style={styles.subtitle}>{t('profile.subtitle')}</Text>

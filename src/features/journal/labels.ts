@@ -4,39 +4,20 @@ import type { NoteGroupKey, NoteSummary } from '@/domain/journal';
 import type { LocalDateTime } from '@/domain/local-time';
 import { MS_PER_DAY } from '@/domain/time';
 import { formatClockTime } from '@/features/shared/clock-time';
+import { capitalize, formatDate } from '@/features/shared/format-date';
 
 export const PROMPT_IDS = ['helped', 'tomorrow'] as const;
 export type PromptId = (typeof PROMPT_IDS)[number];
 
-// Creating a formatter costs far more than using one, and each list row formats its date, so
-// formatters are kept per language and options.
-const formatters = new Map<string, Intl.DateTimeFormat>();
-
-// Local fields and day numbers are formatted as if they were UTC, so the device time zone cannot
-// shift them a second time.
-function format(language: string, options: Intl.DateTimeFormatOptions, utc: number): string {
-  const key = `${language} ${JSON.stringify(options)}`;
-  let formatter = formatters.get(key);
-  if (formatter === undefined) {
-    formatter = new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' });
-    formatters.set(key, formatter);
-  }
-  return formatter.format(utc);
-}
-
 // The spoken text of a row stops near this length: enough to recognize the note.
 const SPOKEN_EXCERPT_LENGTH = 100;
-
-function capitalize(language: string, text: string): string {
-  return text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
-}
 
 // "12" and "nov.", the parts of the date beside a note in the list, from its stored local day.
 export function noteListDay(language: string, day: number) {
   const at = day * MS_PER_DAY;
   return {
-    day: format(language, { day: 'numeric' }, at),
-    month: format(language, { month: 'short' }, at),
+    day: formatDate(language, { day: 'numeric' }, at),
+    month: formatDate(language, { month: 'short' }, at),
   };
 }
 
@@ -44,7 +25,7 @@ export function noteListDay(language: string, day: number) {
 export function noteListDate(language: string, day: number): string {
   return capitalize(
     language,
-    format(language, { weekday: 'long', day: 'numeric', month: 'short' }, day * MS_PER_DAY),
+    formatDate(language, { weekday: 'long', day: 'numeric', month: 'short' }, day * MS_PER_DAY),
   );
 }
 
@@ -63,7 +44,10 @@ export function noteGroupTitle(
     case 'month': {
       const options: Intl.DateTimeFormatOptions =
         key.year === currentYear ? { month: 'long' } : { month: 'long', year: 'numeric' };
-      return capitalize(language, format(language, options, Date.UTC(key.year, key.month - 1, 1)));
+      return capitalize(
+        language,
+        formatDate(language, options, Date.UTC(key.year, key.month - 1, 1)),
+      );
     }
   }
 }
@@ -85,7 +69,7 @@ export function noteDateTime(
     month: 'long',
   };
   if (year !== currentYear) dateOptions.year = 'numeric';
-  const date = capitalize(language, format(language, dateOptions, at));
+  const date = capitalize(language, formatDate(language, dateOptions, at));
   const time = formatClockTime(language, hour, minute, hour12);
   return t('journal.note.dateTime', { date, time });
 }

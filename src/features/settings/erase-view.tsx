@@ -27,11 +27,7 @@ export function EraseView({ onBack, onErase }: { onBack: () => void; onErase: ()
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('erase.back')} title={t('erase.title')} intro onBack={onBack} />
-      <ScrollView
-        {...watch}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView {...watch} contentContainerStyle={styles.content}>
         <View style={styles.goes}>
           <Text style={styles.what}>{t('erase.what')}</Text>
           <Text style={styles.what}>{t(erase.what)}</Text>

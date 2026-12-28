@@ -195,6 +195,9 @@ export const spacing = {
   fieldLabel: 8,
   fieldHorizontal: 15,
   fieldVertical: 14,
+  // Between the row of the back button and what is under it. A title is then at the same height on
+  // every screen that has one.
+  underHeader: 2,
   xxs: 2,
   xs: 4,
   s: 8,
@@ -298,8 +301,12 @@ export const sizes = {
   field: 55,
   switchWidth: 46,
   switchHeight: 28,
-  // The minimum touch target on both platforms.
-  touchTarget: 44,
+  // The minimum touch target on Android, and more than the 44 of iOS.
+  touchTarget: 48,
+  // A day of a calendar: seven of them fit a 360 point screen.
+  calendarCell: 44,
+  // The name flust and the tag of the filter, over home.
+  homeHeader: 44,
   row: 57,
   choice: 59,
   icon: 21,

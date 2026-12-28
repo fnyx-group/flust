@@ -270,6 +270,8 @@ Tests check the roles, the states and the contrasts, but not the drawing ([0066]
 6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and the button that shares the error report no longer shows its icon.
 7. A quick double tap on "J'ai eu un écart", on a row of the settings and on a note: one screen opens, and one back leaves it. The same on "Continuer" and "Plus tard" in the first steps, on the back button of the help opened from the urge screen, and on "Retirer cette raison": one step, one screen, and the sheet stays open. Then tap at your own pace, a help number first: no tap is lost. Right after a screen opens, a scroll begun at once goes on, and a tab answers at once. With TalkBack and VoiceOver, a double tap works on each of them.
 8. On the smallest phone at the largest text size, open the keyboard on each passphrase field: the field and the main button both show, on Android and on iOS. The eye at the end of a field shows and hides both passphrases without closing the keyboard.
+9. Open each screen of the settings, then a reason and the check-in: the title is at the same height on all of them. While a long screen scrolls, no bar shows over its texts, a note and a sheet at the largest text size included.
+10. On a phone with a code and no face or finger, Verrouillage says "Verrouiller avec le code" with nothing under it.
 
 ### Journal and check-in
 

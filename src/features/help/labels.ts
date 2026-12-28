@@ -7,6 +7,7 @@ import {
   type HelpEntry,
   type HelpRegion,
 } from '@/domain/help-resources';
+import { formatDate } from '@/features/shared/format-date';
 
 export function regionLabel(t: TFunction, region: HelpRegion): string {
   return t(`help.regions.${region}`);
@@ -71,9 +72,5 @@ export function openFailedMessage(t: TFunction, entry: HelpEntry, action: HelpAc
 export function checkedMonth(language: string, checkedOn: string | null): string | null {
   const time = checkedOn === null ? null : checkedOnTime(checkedOn);
   if (time === null) return null;
-  return new Intl.DateTimeFormat(language, {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(time);
+  return formatDate(language, { month: 'long', year: 'numeric' }, time);
 }

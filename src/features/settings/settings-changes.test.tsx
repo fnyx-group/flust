@@ -1,7 +1,7 @@
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { useState, type PropsWithChildren } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { Linking, Platform } from 'react-native';
+import { AccessibilityInfo, Linking, Platform } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { DEFAULT_LOCK_SETTINGS, type LockSettings } from '@/domain/lock';
@@ -14,6 +14,7 @@ import { authenticate } from '@/features/lock/local-auth';
 import { LockSettingsScreen } from '@/features/lock/lock-settings-screen';
 import { RemindersScreen } from '@/features/reminders/reminders-screen';
 import { onReminderSyncRequest } from '@/features/reminders/sync-requests';
+import { AboutScreen } from '@/features/settings/about-screen';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
@@ -84,6 +85,8 @@ type Lock = {
   security?: LockApi['security'];
   paused?: boolean;
   profileFails?: boolean;
+  // The first read of their settings.
+  remindersFail?: boolean;
 };
 
 async function open(route: string, lock: Lock = {}) {
@@ -91,6 +94,9 @@ async function open(route: string, lock: Lock = {}) {
   const security = lock.security ?? { kind: 'none' };
   if (lock.profileFails === true) {
     jest.spyOn(storage.profile, 'load').mockResolvedValue(err('storage-failed'));
+  }
+  if (lock.remindersFail === true) {
+    jest.spyOn(storage.reminders, 'load').mockResolvedValueOnce(err('storage-failed'));
   }
   function Wrapper({ children }: PropsWithChildren) {
     const [settings, applySettings] = useState(lock.settings ?? DEFAULT_LOCK_SETTINGS);
@@ -114,6 +120,7 @@ async function open(route: string, lock: Lock = {}) {
   }
   await renderRouter(
     {
+      about: AboutScreen,
       lock: LockSettingsScreen,
       reminders: RemindersScreen,
       discreet: DiscreetScreen,
@@ -125,7 +132,7 @@ async function open(route: string, lock: Lock = {}) {
 }
 
 const settle = () => act(async () => undefined);
-async function press(role: 'button' | 'radio' | 'switch', name: string | RegExp) {
+async function press(role: 'button' | 'link' | 'radio' | 'switch', name: string | RegExp) {
   await fireEvent.press(screen.getByRole(role, { name }));
   await settle();
 }
@@ -149,6 +156,27 @@ beforeEach(() => {
   });
 });
 afterEach(() => jest.restoreAllMocks());
+
+describe('a link of About that cannot open', () => {
+  const message = "The link didn't open. The address is fnyx-group.org/flust.";
+
+  it('says the address to use by hand under its row, and aloud', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+    const link = jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('No browser'));
+    await open('/about');
+    await press('link', 'Website');
+    const failure = screen.getByRole('alert');
+    expect(failure).toHaveTextContent(message);
+    expect(
+      within(failure.parent ?? failure).getByRole('link', { name: 'Website' }),
+    ).toBeOnTheScreen();
+    expect(announce).toHaveBeenCalledWith(message);
+
+    link.mockResolvedValue();
+    await press('link', 'Website');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
 
 describe('the lock', () => {
   const ON = { enabled: true, delay: MS_PER_MINUTE };
@@ -187,6 +215,28 @@ describe('the lock', () => {
 });
 
 describe('the reminders', () => {
+  it('say that they cannot be read, and try again', async () => {
+    const failed = "Couldn't open your reminders.";
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockClear();
+    await open('/reminders', { remindersFail: true });
+    expect(screen.getByRole('alert')).toHaveTextContent(failed);
+    // One read that takes its time: nothing says that it failed until it does.
+    let answer: () => void = () => undefined;
+    jest.spyOn(storage.reminders, 'load').mockImplementationOnce(async () => {
+      await new Promise<void>((resolve) => (answer = resolve));
+      return err('storage-failed');
+    });
+    await press('button', 'Try again');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    await act(async () => answer());
+    expect(screen.getByRole('alert')).toHaveTextContent(failed);
+    expect(announce.mock.calls).toEqual([[failed], [failed]]);
+    await press('button', 'Try again');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Evening check-in' })).toBeOnTheScreen();
+  });
+
   it('save the time chosen on the wheels, and nothing after a cancel', async () => {
     await open('/reminders');
     await press('switch', /^Evening check-in/);

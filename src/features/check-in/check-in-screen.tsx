@@ -8,7 +8,6 @@ import { RISK_MOMENT_IDS, toggleRiskMoment, type RiskMomentId } from '@/domain/p
 import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
-import { checkInDate } from '@/features/check-in/labels';
 import { MoodPicker } from '@/features/check-in/mood-picker';
 import { NoteField } from '@/features/check-in/note-field';
 import {
@@ -23,6 +22,7 @@ import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
+import { formatDay } from '@/features/shared/time-picker/format';
 import { useLeaveTyped } from '@/features/shared/use-leave-typed';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
@@ -172,7 +172,7 @@ function CheckInDate() {
   const styles = useStyles();
   const { i18n } = useTranslation();
   const day = useClock((now) => localDayNumber(now, deviceOffsetAt));
-  return <Text style={styles.date}>{checkInDate(i18n.language, day)}</Text>;
+  return <Text style={styles.date}>{formatDay(i18n.language, day)}</Text>;
 }
 
 const useStyles = makeStyles(({ colors }) => ({
@@ -181,7 +181,7 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.l,
-    marginBottom: spacing.m,
+    marginBottom: spacing.underHeader,
   },
   date: {
     ...typography.sectionLabel,

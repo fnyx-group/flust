@@ -20,7 +20,7 @@ export function DataScreen() {
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('settings.back')} title={t('settings.data.row')} onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <RowGroup>
           <NavRow
             label={t('settings.backup')}

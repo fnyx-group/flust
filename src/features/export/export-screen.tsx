@@ -165,12 +165,7 @@ export function ExportScreen() {
         disabled={saving}
         onBack={goBack}
       />
-      <ScrollView
-        ref={scrollRef}
-        {...watch}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView ref={scrollRef} {...watch} contentContainerStyle={styles.content}>
         <Text style={styles.what}>{t('export.what')}</Text>
         {/* First, so that it shows without a scroll. With the largest text on a small screen, only its
         first words do: the sheet says it again. */}

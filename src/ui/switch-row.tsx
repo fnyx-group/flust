@@ -133,7 +133,7 @@ const useStyles = makeStyles(({ colors }) => ({
   row: {
     minHeight: sizes.row,
     justifyContent: 'center',
-    // The touch target keeps its 44 points inside the height of a row.
+    // The touch target keeps its 48 points inside the height of a row.
     paddingVertical: (sizes.row - sizes.touchTarget) / 2,
     gap: spacing.m,
   },
@@ -163,6 +163,8 @@ const useStyles = makeStyles(({ colors }) => ({
   text: {
     flex: 1,
     minHeight: sizes.touchTarget,
+    // For a text on several lines, which is higher than that.
+    paddingVertical: spacing.xxs,
     justifyContent: 'center',
     gap: 3,
   },

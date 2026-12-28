@@ -56,11 +56,7 @@ function Welcome({ onStart }: WelcomeStepProps) {
 
   return (
     <Screen bottomInset>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.top}>
           <BrandHeader />
           <LanguageChoice />

@@ -58,7 +58,7 @@ function Collection({ journey, unlockedRanks, announcedSeal }: CollectionProps) 
         title={t('ranks.collection.title')}
         action={<Tag label={unlockedCountText(t, progress.unlocked.length, RANKS.length)} />}
       />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <RowGroup>
           {circleGroups(rankGrid(progress)).map(({ circle, cells }) => (
             <CircleRow key={circle} cells={cells} seal={seal?.year ?? null} />

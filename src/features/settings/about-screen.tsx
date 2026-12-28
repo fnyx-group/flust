@@ -1,4 +1,6 @@
-import { Linking, Platform, Text, View } from 'react-native';
+import type { TFunction } from 'i18next';
+import { useState } from 'react';
+import { AccessibilityInfo, Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -20,6 +22,13 @@ import { useTextScale } from '@/ui/use-text-scale';
 
 const MARK = 62;
 
+const LINKS = [
+  { label: 'about.website', url: WEBSITE_URL },
+  { label: 'about.source', url: SOURCE_URL },
+  { label: 'about.associationLink', url: ASSOCIATION_URL },
+  { label: 'about.support', url: SUPPORT_URL },
+] as const;
+
 // Links open outside flust, in the browser or the app that handles the address: flust itself
 // sends nothing. Screen readers hear the address with each link, so it can be checked first.
 export function AboutScreen() {
@@ -28,16 +37,25 @@ export function AboutScreen() {
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
   const version = appVersion();
+  const [failed, setFailed] = useState<string | null>(null);
   const brandScale = useTextScale(maxFontScale.brand);
 
-  function open(url: string) {
-    Linking.openURL(url).catch(() => undefined);
+  // Such as on a phone without a browser.
+  async function open(url: string) {
+    setFailed(null);
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setFailed(url);
+      // On both platforms: a live region on a line that has just appeared is not read reliably.
+      AccessibilityInfo.announceForAccessibility(failure(t, url));
+    }
   }
 
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('about.back')} onBack={goBack} />
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.identity}>
           <View style={styles.brand} accessible accessibilityRole="header">
             <AppIcon size={MARK} />
@@ -55,30 +73,15 @@ export function AboutScreen() {
         </View>
         <Text style={styles.intro}>{t('about.intro')}</Text>
         <RowGroup>
-          <NavRow
-            label={t('about.website')}
-            accessibilityRole="link"
-            accessibilityHint={t('about.linkHint', { address: displayUrl(WEBSITE_URL) })}
-            onPress={() => open(WEBSITE_URL)}
-          />
-          <NavRow
-            label={t('about.source')}
-            accessibilityRole="link"
-            accessibilityHint={t('about.linkHint', { address: displayUrl(SOURCE_URL) })}
-            onPress={() => open(SOURCE_URL)}
-          />
-          <NavRow
-            label={t('about.associationLink')}
-            accessibilityRole="link"
-            accessibilityHint={t('about.linkHint', { address: displayUrl(ASSOCIATION_URL) })}
-            onPress={() => open(ASSOCIATION_URL)}
-          />
-          <NavRow
-            label={t('about.support')}
-            accessibilityRole="link"
-            accessibilityHint={t('about.linkHint', { address: displayUrl(SUPPORT_URL) })}
-            onPress={() => open(SUPPORT_URL)}
-          />
+          {LINKS.map(({ label, url }) => (
+            <LinkRow
+              key={url}
+              label={t(label)}
+              url={url}
+              failed={failed === url}
+              onPress={() => void open(url)}
+            />
+          ))}
           {/* Each platform lists what its own release build ships (docs/decisions/0043-third-party-licenses.md). */}
           <NavRow label={t('about.licenses')} onPress={() => router.push('/licenses')} />
           <NavRow label={t('about.errorReport')} onPress={() => router.push('/error-report')} />
@@ -100,6 +103,32 @@ export function AboutScreen() {
         <Text style={styles.license}>{t('about.license')}</Text>
       </ScrollView>
     </Screen>
+  );
+}
+
+const failure = (t: TFunction, url: string) => t('help.linkFailed', { address: displayUrl(url) });
+
+type LinkRowProps = { label: string; url: string; failed: boolean; onPress: () => void };
+
+// When the link cannot open, the address to use by hand shows under the row that was tapped, as on
+// the help screen.
+function LinkRow({ label, url, failed, onPress }: LinkRowProps) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  return (
+    <View>
+      <NavRow
+        label={label}
+        accessibilityRole="link"
+        accessibilityHint={t('about.linkHint', { address: displayUrl(url) })}
+        onPress={onPress}
+      />
+      {failed && (
+        <Text accessibilityRole="alert" style={styles.failure}>
+          {failure(t, url)}
+        </Text>
+      )}
+    </View>
   );
 }
 
@@ -139,6 +168,11 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   body: {
     ...typography.paragraphSmall,
+    color: colors.text,
+  },
+  failure: {
+    ...typography.paragraphSmall,
+    paddingBottom: spacing.m,
     color: colors.text,
   },
   license: {

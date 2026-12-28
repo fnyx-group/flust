@@ -55,7 +55,7 @@ function Statistics({ journey }: { journey: Journey }) {
     <Screen bottomInset>
       <BackHeader backLabel={t('statistics.back')} title={t('statistics.title')} onBack={goBack} />
       <ClockContext value={clock}>
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.section}>
             <SectionLabel>{t('statistics.calendar.label')}</SectionLabel>
             <CleanDaysCalendar journey={journey} />

@@ -19,7 +19,6 @@ export function ActionChips<K extends string>({ chips, onPress }: ActionChipsPro
   return (
     <ScrollView
       horizontal
-      showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="always"
       style={styles.scroll}
       contentContainerStyle={styles.list}
