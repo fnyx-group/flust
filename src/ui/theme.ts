@@ -292,7 +292,9 @@ export const sizes = {
   quickAction: 52,
   // The mark at the end of a button, from its edge.
   buttonIconInset: 19,
-  iconButton: 42,
+  // The whole touch target of a button that is only an icon, and the disk of a new note in it.
+  iconButton: 48,
+  iconDisk: 42,
   field: 55,
   switchWidth: 46,
   switchHeight: 28,
@@ -304,8 +306,6 @@ export const sizes = {
   // The chevron at the end of a row.
   chevron: 18,
   hintIcon: 19,
-  // In the middle of the flower of a message screen.
-  stateIcon: 32,
   // In a tag, a chip, and the mark of a choice.
   iconSmall: 16,
   tabIcon: 22,

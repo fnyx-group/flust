@@ -27,7 +27,7 @@ export function BackHeader({
   action,
 }: BackHeaderProps) {
   return (
-    <View style={[styles.header, intro && styles.withIntro]}>
+    <View style={[styles.header, (intro || title === undefined) && styles.close]}>
       <View style={styles.row}>
         <IconButton
           accessibilityLabel={backLabel}
@@ -43,11 +43,13 @@ export function BackHeader({
 }
 
 const styles = StyleSheet.create({
+  // The button is higher than its icon, which leaves room of its own over the title.
   header: {
-    gap: spacing.l,
+    gap: spacing.xxs,
     marginBottom: spacing.xl,
   },
-  withIntro: {
+  // Under it, what goes with the title, or the title itself when it scrolls.
+  close: {
     marginBottom: spacing.s,
   },
   row: {

@@ -62,9 +62,9 @@ it.each([
   [360, 780 - spacing.screenTop - 24 - spacing.screen],
   [360, 780 - spacing.screenTop - 48 - spacing.screen],
 ])('leaves room for the rest of the urge screen, %s points wide', (width, height) => {
-  const { sectionLabel, quote, paragraph } = typography;
-  const plan = 2 * spacing.card + sectionLabel.lineHeight + spacing.s + 3 * quote.lineHeight;
-  const above = sizes.iconButton + spacing.m + paragraph.lineHeight + spacing.m;
+  const { sectionLabel, quote, heading } = typography;
+  const plan = spacing.s + sectionLabel.lineHeight + spacing.s + 3 * quote.lineHeight;
+  const above = sizes.iconButton + spacing.m + heading.lineHeight + spacing.m;
   const pinned =
     spacing.m + sizes.quickAction + spacing.m + sizes.button + spacing.xs + sizes.textButton;
   const flower = flowerSize(width, height, diskSize(1));
@@ -96,7 +96,7 @@ describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s',
     [360, 780],
   ])('is whole without scrolling on %s by %s', (width, height) => {
     const { t } = createI18n(language);
-    const { tag, paragraph, button, textButton, caption, segment } = typography;
+    const { tag, heading, button, textButton, caption, segment } = typography;
     const line = width - 2 * spacing.screen;
     const inside = height - spacing.screenTop - 48 - spacing.screen;
     const block = (text: string, type: Type, room: number, lineHeight = type.fontSize * LINE) =>
@@ -107,8 +107,8 @@ describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s',
       sizes.iconButton,
       block(t('emergency.countdown', { count: 20 }), tag, tagRoom) + 2 * 5,
     );
-    const title = block(t('emergency.title'), paragraph, line, paragraph.lineHeight);
-    const helpRoom = line - 2 * 14 - sizes.iconSmall - spacing.s;
+    const title = block(t('emergency.title'), heading, line, heading.lineHeight);
+    const helpRoom = line - 2 * 14;
     const help =
       2 * spacing.s +
       block(t('emergency.talkFor'), caption, helpRoom, 16) +

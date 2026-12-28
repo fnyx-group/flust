@@ -1,5 +1,5 @@
 import { Slot, type Href } from 'expo-router';
-import { act, fireEvent, renderHook, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { Fragment, StrictMode, useEffect, useState, type PropsWithChildren, type Ref } from 'react';
 import { AccessibilityInfo, AppState, Dimensions } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
@@ -20,7 +20,6 @@ import { useRouter } from '@/features/navigation/use-router';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
-import { useTheme } from '@/ui/theme-context';
 import { unwrap } from '@test/arbitraries';
 import { createFakeScreenTime, hold, type FakePhone } from '@test/fakes/fake-screen-time';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -951,7 +950,7 @@ describe('the filter screen on an iPhone', () => {
     expect(said()).toEqual([]);
   });
 
-  // The violet card, the full flower and the check say that it protects, without a word.
+  // The full flower and the check say that it protects, without a word.
   describe.each([1, 2])('at a text scale of %s', (fontScale) => {
     const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
     beforeEach(() => {
@@ -975,14 +974,12 @@ describe('the filter screen on an iPhone', () => {
       ['checking', {}, never, 0, false],
       ['unknown', {}, never, 60_000, false],
     ])('looks on only while it is on: %s', async (state, given, prepare, wait, on) => {
-      const { accentSurface } = (await renderHook(useTheme)).result.current.colors;
       await open('filter', given, prepare);
       await pass(wait);
       const lines = state === 'removed' ? 'inactive' : state;
       const line = on ? 'filter.screenTime.on' : (`filter.status.${lines}` as 'filter.status.off');
       expect(screen.getByText(i18n.t(line))).toBeOnTheScreen();
       const drawn = JSON.stringify(screen.toJSON());
-      expect(drawn.includes(`"backgroundColor":"${accentSurface}"`)).toBe(on);
       expect(/"d":"[^"]{1000,}"/.test(drawn)).toBe(on && fontScale === 1);
       expect(drawn.includes('m9 12 2 2 4-4')).toBe(on);
     });

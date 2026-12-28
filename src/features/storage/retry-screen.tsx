@@ -6,8 +6,6 @@ import { mayNeverPass, type FailureScreen } from '@/features/storage/storage-fai
 import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
 import { ButtonPlace } from '@/ui/button-place';
-import { IconFlower } from '@/ui/icon-flower';
-import { NextIcon, StorageIcon } from '@/ui/icons';
 
 type Reason = Extract<FailureScreen, { kind: 'retry' }>['reason'];
 
@@ -44,13 +42,12 @@ export function RetryScreen({
 
   return (
     <MessageScreen
-      drawing={(size) => <IconFlower petals={7} icon={StorageIcon} size={size} />}
       title={t(saysErased ? 'storage.retry.erasedTitle' : 'storage.retry.title')}
       paragraphs={[message]}
       announced={retried}
       actions={
         <>
-          <Button icon={NextIcon} label={t('storage.retry.action')} onPress={onRetry} />
+          <Button label={t('storage.retry.action')} onPress={onRetry} />
           {onSafeMode !== undefined && (
             <Button variant="plain" label={t('errors.safeMode.open')} onPress={onSafeMode} />
           )}

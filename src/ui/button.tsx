@@ -15,7 +15,7 @@ type ButtonProps = {
   // Fills a primary button, for a screen with a color of its own. It reads on the background, so the
   // label takes the color of the background.
   color?: string;
-  // Drawn at the end of a button, and before the label of a compact one. A plain button has none.
+  // At the end of a button that shares, or that leaves the app: the label does not say it.
   icon?: Icon;
   disabled?: boolean;
   accessibilityHint?: string;
@@ -35,9 +35,8 @@ export function Button({
 }: ButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
-  // The icon only decorates: with large text, the label takes its room.
+  // With large text, the label takes the room of the icon.
   const large = useLargeText();
-  const compact = variant === 'compact';
   const shown = ButtonIcon !== undefined && !large;
   return (
     <Pressable
@@ -49,7 +48,7 @@ export function Button({
       style={({ pressed }) => [
         CONTAINERS[variant].map((name) => styles[name]),
         color !== undefined && { backgroundColor: color },
-        shown && !compact && styles.besideIcon,
+        shown && styles.besideIcon,
         controlOpacity(pressed, disabled),
       ]}
     >
@@ -57,11 +56,10 @@ export function Button({
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={!compact && styles.icon}
+          style={styles.icon}
         >
           <ButtonIcon
             color={color === undefined ? colors[ICON_COLORS[variant]] : colors.background}
-            size={compact ? sizes.iconSmall : sizes.icon}
           />
         </View>
       )}
@@ -109,10 +107,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   compact: {
     minHeight: sizes.touchTarget,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
     paddingVertical: spacing.s,
     paddingHorizontal: spacing.l,
     borderRadius: radii.pill,

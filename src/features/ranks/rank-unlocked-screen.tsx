@@ -10,7 +10,7 @@ import { fromUnlockParams, type UnlockScreenData } from '@/features/ranks/unlock
 import { Appearing, UnlockReveal, useOpening } from '@/features/ranks/unlock-reveal';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { CloseIcon, NextIcon } from '@/ui/icons';
+import { CloseIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
@@ -87,7 +87,6 @@ function RankUnlocked({ data }: { data: UnlockScreenData }) {
       </ScrollView>
       <View style={styles.actions}>
         <Button
-          icon={NextIcon}
           color={seal ? undefined : color}
           label={t('ranks.unlocked.continue')}
           onPress={() => router.back()}

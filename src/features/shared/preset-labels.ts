@@ -36,6 +36,11 @@ export function planAction(t: TFunction, action: PlanAction): string {
   return action.kind === 'preset' ? t(`presets.sentences.actions.${action.id}`) : action.text;
 }
 
+// The action on a line of its own, under the condition: with its capital.
+export function planActionLabel(t: TFunction, action: PlanAction): string {
+  return action.kind === 'preset' ? actionLabel(t, action.id) : action.text;
+}
+
 // "If stress builds up, then I go out for a ten-minute walk." The user's own action is quoted
 // after a colon instead, since changing its first letter could break a name.
 export function planSentence(t: TFunction, { trigger, action }: Plan): string {

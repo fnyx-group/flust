@@ -63,3 +63,12 @@ The urge screen is dark in both themes, and the screen of a yearly seal violet. 
 ## Update, 2026-12-27: no more quotes
 
 The supportive line that follows a lapse now goes under the wave, where the quote was. The wave still keeps its height: the content scrolls by what that line and the undo line take beyond the free space.
+
+## Update 2026-12-28: drawings where they mean something
+
+The same wave and the same flower on some twenty screens no longer said anything. A drawing stays where it is the subject, or the one image of the screen.
+
+- They stay: the wave of home, the breathing flower, the emblems of the ranks and the opening of a new one, the loop of the welcome screen, and the flower around the shield of the filter, full while it is on and outlined otherwise.
+- They go: the still waves of the help, About, language, appearance, plans, hard moments, lock, safe mode and of a request about the filter; the loop of the empty journal and the two rings; the flowers of the message screens, of the erase and of the lock settings.
+- A message screen has the mark, its title and its text. While flust erases or restores, the mark stands over the title.
+- `StillWave`, `LockEmblem` and the other paths of the loop leave the code. `IconFlower` has 7 petals only.

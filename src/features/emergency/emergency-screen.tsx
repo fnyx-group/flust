@@ -13,7 +13,7 @@ import { nativeElapsedClockDeps } from '@/features/clock/native-clock';
 import { diskSize, flowerSize } from '@/features/emergency/breathing-drawing';
 import { BreathingFlower } from '@/features/emergency/breathing-flower';
 import { CountdownChip } from '@/features/emergency/countdown-chip';
-import { PlansCard, ReasonsList } from '@/features/emergency/profile-cards';
+import { PlanList, ReasonsList } from '@/features/emergency/plans-and-reasons';
 import { QuickActions, TalkAction, WriteAction } from '@/features/emergency/quick-actions';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
@@ -21,7 +21,7 @@ import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { CheckIcon, CloseIcon } from '@/ui/icons';
+import { CloseIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { maxFontScale, spacing, typography } from '@/ui/theme';
@@ -143,14 +143,14 @@ function Emergency() {
           {!pinsQuickActions && <TalkAction onTalk={talk} />}
           <BreathingFlower size={flowerSize(width, inside, disk)} />
           {!pinsQuickActions && <WriteAction onWrite={write} />}
-          {plans.length > 0 && <PlansCard plans={plans} />}
+          {plans.length > 0 && <PlanList plans={plans} />}
           {reasons.length > 0 && <ReasonsList reasons={reasons} />}
           <Text style={styles.note}>{t('emergency.subtitle')}</Text>
         </ScrollView>
         <View style={styles.pinned}>
           {pinsQuickActions && <QuickActions onWrite={write} onTalk={talk} />}
           <View style={styles.exits}>
-            <Button icon={CheckIcon} label={t('emergency.held')} onPress={held} />
+            <Button label={t('emergency.held')} onPress={held} />
             <Button variant="plain" label={t('emergency.lapse')} onPress={lapse} />
           </View>
         </View>
@@ -201,9 +201,9 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   // One short line, so that the flower comes first.
   title: {
-    ...typography.paragraph,
+    ...typography.heading,
     textAlign: 'center',
-    color: colors.textSecondary,
+    color: colors.text,
   },
   waveOver: {
     ...typography.row,

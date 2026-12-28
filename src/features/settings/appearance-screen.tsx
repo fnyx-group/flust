@@ -11,13 +11,6 @@ import { ChoiceScreen } from '@/features/settings/choice-screen';
 import { themeLabel } from '@/features/settings/labels';
 import { useSavedChoice } from '@/features/settings/use-saved-choice';
 import { useStorage } from '@/features/storage/storage-context';
-import { DarkThemeIcon, DeviceIcon, LightThemeIcon, type Icon } from '@/ui/icons';
-
-const ICONS: Readonly<Record<ThemePreference, Icon>> = {
-  phone: DeviceIcon,
-  light: LightThemeIcon,
-  dark: DarkThemeIcon,
-};
 
 export function AppearanceScreen() {
   const { t } = useTranslation();
@@ -47,7 +40,6 @@ export function AppearanceScreen() {
       options={themePreferences.map((choice) => ({
         key: choice,
         label: themeLabel(t, choice),
-        icon: ICONS[choice],
       }))}
       chosen={theme}
       onChoose={(next) => void choose(next)}

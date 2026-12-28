@@ -1,4 +1,4 @@
-import { act, renderRouter, screen } from 'expo-router/testing-library';
+import { act, renderHook, renderRouter, screen } from 'expo-router/testing-library';
 import type { PropsWithChildren } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
@@ -11,6 +11,7 @@ import { SessionContext, type Session } from '@/features/session/session-context
 import { SettingsScreen } from '@/features/settings/settings-screen';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { useTheme } from '@/ui/theme-context';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -120,3 +121,18 @@ it.each([...CASES, ['unavailable', { available: false }, null, null] as const])(
     if (chip !== null) expect(shown[0]).toHaveTextContent(chip);
   },
 );
+
+// A filter that does not protect must not look like one that does.
+it.each([
+  ['on', 'surface', 'text'],
+  ['inactive', 'cautionSurface', 'onCautionSurface'],
+  ['unconfirmed', 'cautionSurface', 'onCautionSurface'],
+] as const)('draws the chip of a filter that is %s on the %s color', async (name, ground, ink) => {
+  const { colors } = (await renderHook(useTheme)).result.current;
+  const status = CASES.find(([state]) => state === name)?.[1];
+  if (status === undefined) throw new Error('No such state');
+  await open('home', status);
+  const label = screen.getByText(/^(Filter (active|inactive)|Check the filter)$/);
+  expect(label).toHaveStyle({ color: colors[ink] });
+  expect(label.parent).toHaveStyle({ backgroundColor: colors[ground] });
+});

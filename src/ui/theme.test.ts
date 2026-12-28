@@ -1,4 +1,4 @@
-import { paleThemes, seal, themes, violet, type Theme } from '@/ui/palettes';
+import { seal, themes, violet, type Theme } from '@/ui/palettes';
 
 type Color = keyof Theme['colors'];
 type Rgb = readonly [number, number, number];
@@ -54,6 +54,16 @@ it('gives the two themes the same roles, one light and one dark', () => {
   expect(themes.dark.dark).toBe(true);
 });
 
+it('has a white ground and neutral grays in the light theme', () => {
+  const { colors } = themes.light;
+  const partsOf = (color: string) => [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16));
+  expect(partsOf(colors.background)).toEqual([255, 255, 255]);
+  for (const name of ['surface', 'separator', 'text', 'textSecondary', 'muted'] as const) {
+    const parts = partsOf(colors[name]);
+    expect(Math.max(...parts) - Math.min(...parts)).toBeLessThanOrEqual(8);
+  }
+});
+
 describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme', (_, theme) => {
   const { colors, circleColors } = theme;
 
@@ -91,6 +101,8 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     ['textSecondary', 'panel'],
     // A selected chip, and the round button of a new note.
     ['background', 'text'],
+    // The phone on the round button of a help number.
+    ['background', 'calm'],
     // Filled controls: buttons, clean days and the selected mood.
     ['onButton', 'button'],
     ['onAccent', 'accent'],
@@ -161,39 +173,6 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
     for (const color of Object.values(circleColors)) expect(color).not.toBe(colors.danger);
   });
 });
-
-// What the help and About screens and two steps of the onboarding draw on their pale ground.
-describe.each<[string, Theme]>(Object.entries(paleThemes))(
-  'contrast of the %s theme on the pale ground',
-  (_, { colors }) => {
-    it.each<[Color, Color]>([
-      ['text', 'background'],
-      ['text', 'surface'],
-      ['text', 'accentSurface'],
-      ['textSecondary', 'background'],
-      ['accentText', 'background'],
-      ['danger', 'background'],
-      // The phone on the filled round button of a number.
-      ['background', 'calm'],
-      // A selected chip, the filled button, and the shield in the middle of the flower.
-      ['background', 'text'],
-      ['onButton', 'button'],
-    ])('reads %s on %s at 4.5:1 or more', (foreground, background) => {
-      expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(TEXT);
-    });
-
-    it.each<Color>(['wave', 'accentText', 'button', 'outline'])(
-      'shows %s shapes at 3:1 or more',
-      (shape) => {
-        expect(contrast(colors[shape], colors.background)).toBeGreaterThanOrEqual(SHAPE);
-      },
-    );
-
-    it('shows the check of a selected chip at 3:1 or more', () => {
-      expect(contrast(colors.checkOnText, colors.text)).toBeGreaterThanOrEqual(SHAPE);
-    });
-  },
-);
 
 describe('contrast of the yearly seal', () => {
   const { colors, circleColors } = seal;

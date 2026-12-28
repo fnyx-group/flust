@@ -21,7 +21,7 @@ export function MoodPicker({ selected, onSelect }: MoodPickerProps) {
   return (
     <View style={styles.container}>
       <View style={styles.heading}>
-        <SectionLabel color={colors.text}>{t('checkIn.mood')}</SectionLabel>
+        <SectionLabel over="question">{t('checkIn.mood')}</SectionLabel>
         {/* Its line is there before a choice, so that nothing moves when it shows. */}
         <Text importantForAccessibility="no" accessibilityElementsHidden style={styles.value}>
           {selected === null ? ' ' : moodValue(t, selected)}

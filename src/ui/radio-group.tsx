@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
 import { Text } from 'react-native';
 
-import { ChoiceCard, ChoiceIcon, ChoiceList } from '@/ui/choice';
-import type { Icon } from '@/ui/icons';
+import { ChoiceCard, ChoiceList } from '@/ui/choice';
 import { typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-export type RadioOption<K extends string> = { key: K; label: string; icon?: Icon };
+export type RadioOption<K extends string> = { key: K; label: string };
 
 type RadioGroupProps<K extends string> = {
   accessibilityLabel: string;
@@ -27,9 +26,8 @@ export function RadioGroup<K extends string>({
   const styles = useStyles();
   return (
     <ChoiceList accessibilityLabel={accessibilityLabel}>
-      {options.map(({ key, label, icon }) => (
+      {options.map(({ key, label }) => (
         <ChoiceCard key={key} checked={key === selected} onPress={() => onSelect(key)}>
-          {icon !== undefined && <ChoiceIcon icon={icon} />}
           <Text style={styles.label}>{label}</Text>
         </ChoiceCard>
       ))}

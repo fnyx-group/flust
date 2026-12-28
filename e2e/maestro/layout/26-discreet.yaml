@@ -5,4 +5,5 @@ appId: org.fnyxgroup.flust
     element: Mode discret.*
     direction: DOWN
 - tapOn: Mode discret.*
-- assertVisible: Mode discret
+# The row of the settings has the same words as the title, so the button says that the screen opened.
+- assertVisible: Retour

@@ -27,10 +27,10 @@ export function NotificationPreview({ text }: NotificationPreviewProps) {
 
 const useStyles = makeStyles(({ colors }) => ({
   card: {
-    gap: spacing.l,
-    padding: spacing.card,
+    gap: spacing.s,
+    padding: spacing.l,
     borderRadius: radii.cardLarge,
-    backgroundColor: colors.accentSurface,
+    backgroundColor: colors.surface,
   },
   header: {
     flexDirection: 'row',
@@ -47,7 +47,7 @@ const useStyles = makeStyles(({ colors }) => ({
     color: colors.textSecondary,
   },
   text: {
-    ...typography.row,
+    ...typography.bodyLarge,
     color: colors.text,
   },
 }));

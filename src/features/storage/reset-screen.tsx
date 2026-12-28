@@ -8,9 +8,7 @@ import { Button } from '@/ui/button';
 import { ButtonPlace } from '@/ui/button-place';
 import { DeliberateButton } from '@/ui/deliberate-button';
 import { HintCard } from '@/ui/hint-card';
-import { IconFlower } from '@/ui/icon-flower';
-import { CalendarIcon, NextIcon, PassphraseIcon, TrashIcon, WarningIcon } from '@/ui/icons';
-import { useTheme } from '@/ui/theme-context';
+import { WarningIcon } from '@/ui/icons';
 
 type ResetScreenProps = {
   reason: Extract<FailureScreen, { kind: 'reset' }>['reason'];
@@ -27,10 +25,7 @@ type ResetScreenProps = {
 // neither step answers to quick taps. Each step has its key, so that it starts as a new screen.
 export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetScreenProps) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [confirming, setConfirming] = useState(false);
-
-  const icon = reason === 'journey-corrupted' ? CalendarIcon : PassphraseIcon;
 
   if (confirming) {
     const { erase } = filterOffer();
@@ -39,9 +34,6 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
     return (
       <MessageScreen
         key="confirm"
-        drawing={(size) => (
-          <IconFlower petals={4} icon={TrashIcon} size={size} color={colors.danger} />
-        )}
         title={t('storage.reset.confirm.title')}
         paragraphs={[body, t(erase.what)]}
         actions={
@@ -65,12 +57,11 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
   return (
     <MessageScreen
       key="explain"
-      drawing={(size) => <IconFlower petals={4} icon={icon} size={size} />}
       title={t(erased ? 'storage.retry.erasedTitle' : `storage.reset.title.${reason}`)}
       paragraphs={[t(erased ? 'storage.reset.newUnopened' : `storage.reset.reasons.${reason}`)]}
       actions={
         <>
-          <Button icon={NextIcon} label={t('storage.reset.retry')} onPress={onRetry} />
+          <Button label={t('storage.reset.retry')} onPress={onRetry} />
           <DeliberateButton
             label={t('storage.reset.startOver')}
             variant="destructive"

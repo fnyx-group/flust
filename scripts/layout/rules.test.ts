@@ -327,6 +327,48 @@ describe('layoutProblems', () => {
     ).toEqual(['"Améliorer ma concentration" [600,400][1028,520] is cut at the side']);
   });
 
+  // As drawn on the emulator: the row of a reminder, whose switch is a node of its own.
+  const reminder = (className: string, bounds: string, label: string): string =>
+    dump(
+      scroll('[53,463][1028,2285]', [
+        {
+          class: className,
+          desc: 'Bilan du soir',
+          clickable: true,
+          bounds,
+          children: [text('Bilan du soir', label)],
+        },
+        { clickable: true, bounds: '[907,504][1028,578]' },
+      ]),
+    );
+
+  it('passes a switch row that starts at the edge of its column', () => {
+    expect(
+      problems(reminder('android.widget.Switch', '[53,483][873,599]', '[53,510][873,571]')),
+    ).toEqual([]);
+  });
+
+  it('still finds a button whose label touches the same side, and a switch cut at the other', () => {
+    expect(
+      problems(reminder('android.widget.Button', '[53,483][873,599]', '[53,510][873,571]')),
+    ).toEqual(['"Bilan du soir" [53,483][873,599] is cut at the side']);
+    expect(
+      problems(
+        dump(
+          scroll('[53,463][1028,2285]', [
+            {
+              class: 'android.widget.Switch',
+              desc: 'Bilan du soir',
+              clickable: true,
+              bounds: '[200,483][1028,599]',
+              children: [text('Bilan du soir', '[200,510][1028,571]')],
+            },
+          ]),
+        ),
+      ),
+    ).toEqual(['"Bilan du soir" [200,483][1028,599] is cut at the side']);
+  });
+
   it('passes what reaches a side of the view that scrolls it by design', () => {
     expect(
       problems(
@@ -445,6 +487,29 @@ describe('layoutProblems', () => {
     expect(problems(dump(row(150)))).toEqual([]);
     expect(problems(dump(row(151)))).toEqual([
       '"Langue" [100,400][640,551] breaks inside its word beside "Français" [700,420][1000,520]',
+    ]);
+  });
+
+  // The row of the settings under the top of the scroll at a text scale of 2.0, then whole.
+  it('does not measure a text that the scroll cuts at its top or bottom', () => {
+    const row = (label: string, value: string): string =>
+      dump(
+        scroll('[68,203][1013,2100]', [
+          {
+            class: 'android.widget.Button',
+            desc: 'Filtre, Désactivé',
+            clickable: true,
+            bounds: '[68,203][1013,2100]',
+            children: [text('Filtre', label), text('Désactivé', value)],
+          },
+        ]),
+      );
+    expect(problems(row('[183,203][383,235]', '[542,203][908,224]'))).toEqual([]);
+    expect(problems(row('[183,2050][383,2100]', '[542,2070][908,2100]'))).toEqual([]);
+    // Cut or not, the value beside a whole label is no measure of it.
+    expect(problems(row('[183,204][383,300]', '[542,203][908,224]'))).toEqual([]);
+    expect(problems(row('[183,204][383,360]', '[542,204][908,300]'))).toEqual([
+      '"Filtre" [183,204][383,360] breaks inside its word beside "Désactivé" [542,204][908,300]',
     ]);
   });
 

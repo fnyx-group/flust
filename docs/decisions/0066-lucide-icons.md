@@ -41,3 +41,14 @@ Where the mock-ups fall short of the contrast flust keeps, or rely on color alon
 - The JavaScript of a release grows by about 33 kB, for the icons, the controls and the license notice together: 3,947,504 to 3,980,760 bytes on Android, 3,674,048 to 3,707,448 on iOS. The bundles hold the icons that `src/ui/icons.tsx` imports and the package's 14 shared files.
 - The colors of the sections, such as green for protection, are no longer repeated on icons, chips and switches. They stay on the section labels.
 - A new icon is one import and one line in `src/ui/icons.tsx`. knip reports one that is no longer used.
+
+## Update 2026-12-28: fewer icons
+
+An icon on every button and every row said nothing that the words beside it did not, and hid the few that help. An icon now has to help to act or to find.
+
+- A button has an icon only when it shares or leaves the app: the error report, the directory of the help, the settings of the phone. No arrow after "Continuer", no check after "Enregistrer".
+- The rows of the settings and of home keep theirs. The others have their words: data, reminders, filter, "Parcours", About, reasons, export, safe mode. So do the choices of a reason, of a theme and of a language.
+- The back, close and calendar buttons have no outline. Each is 48 points wide and high, all of it a touch target, without a hit slop: a scroll refuses the touches outside its bounds. The icon lines up with the text at the edge of the screen.
+- A tag keeps the globe of the country and of the language, and the timer of the urge screen.
+- The arrow out at the end of a row that leaves the app, the chevrons, the call and message buttons of the help, the check of a chosen chip and the icon of a warning stay.
+- `src/ui/icons.tsx` loses about half of its icons, and `TextRow`, `SwitchRow`, `CheckList`, `RadioGroup`, `RadioRows` and `TextField` no longer take one.

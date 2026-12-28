@@ -13,11 +13,12 @@ import type { StepProps } from '@/features/onboarding/step-props';
 import { StepLayout } from '@/features/onboarding/step-layout';
 import { Button } from '@/ui/button';
 import { IconFlower } from '@/ui/icon-flower';
-import { DeviceIcon, FilterIcon, InfoIcon, LockIcon } from '@/ui/icons';
+import { FilterIcon, FilterOnIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { SectionLabel } from '@/ui/section-label';
+import { TextRow } from '@/ui/text-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, PaleGround, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
 const CAPTIONS = {
@@ -28,15 +29,6 @@ const CAPTIONS = {
   unconfirmed: 'filter.status.unconfirmed',
 } as const;
 
-// Decoration, beside each text.
-const ICONS = {
-  'filter.safeSearch': FilterIcon,
-  'filter.disclosure.text': InfoIcon,
-  'filter.screenTime.what': FilterIcon,
-  'filter.screenTime.privacy': LockIcon,
-  'filter.screenTime.dialog': DeviceIcon,
-} as const;
-
 type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
 
 // Presents the filter with what the platform asks to say in full, before the system's dialog, and
@@ -45,21 +37,11 @@ type FilterStepProps = Pick<StepProps, 'progress' | 'onBack' | 'onContinue'>;
 // in Safari on iOS (docs/decisions/0057-ios-content-filter.md). Accepting is the
 // affirmative action Google Play asks for; "Later" moves on with the filter off. The filter lives
 // in its own module, apart from the onboarding answers, so it is not part of the draft.
-export function FilterStep(props: FilterStepProps) {
-  return (
-    <PaleGround>
-      <Filter {...props} />
-    </PaleGround>
-  );
-}
-
-function Filter({ progress, onBack, onContinue }: FilterStepProps) {
-  const { colors } = useTheme();
+export function FilterStep({ progress, onBack, onContinue }: FilterStepProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
   const room = drawingSize(FLOWER, height, useLargeText());
-  // The same whether the filter is on or not: the line under the texts says it.
   const flower = room === null ? null : Math.min(MOST_FLOWER, room);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const { status, refresh } = useFilterStatus();
@@ -96,7 +78,7 @@ function Filter({ progress, onBack, onContinue }: FilterStepProps) {
       drawing={
         flower === null ? null : (
           <View style={styles.flower}>
-            <IconFlower petals={7} icon={FilterIcon} size={flower} />
+            <IconFlower icon={on ? FilterOnIcon : FilterIcon} size={flower} outlined={!on} />
           </View>
         )
       }
@@ -133,19 +115,11 @@ function Filter({ progress, onBack, onContinue }: FilterStepProps) {
       }
     >
       <View style={styles.section}>
-        <SectionLabel color={colors.text}>{t('onboarding.filter.label')}</SectionLabel>
+        <SectionLabel>{t('onboarding.filter.label')}</SectionLabel>
         <RowGroup>
-          {onboarding.text.map((key) => {
-            const RowIcon = ICONS[key];
-            return (
-              <View key={key} style={styles.row}>
-                <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                  <RowIcon color={colors.text} />
-                </View>
-                <Text style={styles.text}>{t(key)}</Text>
-              </View>
-            );
-          })}
+          {onboarding.text.map((key) => (
+            <TextRow key={key}>{t(key)}</TextRow>
+          ))}
         </RowGroup>
         <Text accessibilityLiveRegion="polite" style={styles.caption}>
           {awaitingAnswer ? t('filter.screenTime.asked') : caption}
@@ -166,16 +140,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   section: {
     gap: spacing.m,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.rowGap,
-    paddingVertical: spacing.rowVertical,
-  },
-  text: {
-    ...typography.paragraph,
-    flex: 1,
-    color: colors.text,
   },
   caption: {
     ...typography.body,

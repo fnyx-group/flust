@@ -613,7 +613,13 @@ it('leaves the announcements to the live regions of Android', async () => {
 });
 
 it('shows the disclosure in full in the onboarding', async () => {
+  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const window = { width: 390, height: 844, scale: 2, fontScale: 1 };
+  Dimensions.set({ window, screen: window });
   await open('onboarding');
+  // The petals are filled with lines, in a long path, only once the filter is on.
+  const filled = () => /"d":"[^"]{1000,}"/.test(JSON.stringify(screen.toJSON()));
+  expect(filled()).toBe(false);
   expect(screen.getByText('A filter for the whole phone')).toBeOnTheScreen();
   expect(screen.getByText(i18n.t('filter.disclosure.text'))).toBeOnTheScreen();
   expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
@@ -621,6 +627,8 @@ it('shows the disclosure in full in the onboarding', async () => {
   await settle();
   expect(mockPhone.calls).toEqual(['consent', 'start']);
   expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+  expect(filled()).toBe(true);
+  Dimensions.set(initial);
 });
 
 it('draws the flower at 80 points at most, so that more of the disclosure shows', async () => {

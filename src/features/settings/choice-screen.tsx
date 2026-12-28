@@ -3,28 +3,23 @@ import { useTranslation } from 'react-i18next';
 
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { BackHeader } from '@/ui/back-header';
-import type { Icon } from '@/ui/icons';
 import { RadioRows } from '@/ui/radio-rows';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
-import { useLargeText } from '@/ui/use-large-text';
-import { StillWave } from '@/ui/wave-drawing';
 
 type ChoiceScreenProps<Choice extends string> = {
   // The name of the setting, for screen readers.
   label: string;
   title: string;
-  options: readonly { key: Choice; label: string; icon?: Icon }[];
+  options: readonly { key: Choice; label: string }[];
   // Null until the stored choice has been read.
   chosen: Choice | null;
   onChoose: (choice: Choice) => void;
   // Why the last choice was not kept.
   failure: string | null;
 };
-
-const WAVE_HEIGHT = 140;
 
 // A setting with a few values. A tap applies the value at once, so that the screen itself shows it.
 export function ChoiceScreen<Choice extends string>({
@@ -38,8 +33,6 @@ export function ChoiceScreen<Choice extends string>({
   const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
-  // The wave is decoration: large text takes its place.
-  const large = useLargeText();
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('settings.back')} title={title} onBack={goBack} />
@@ -60,7 +53,6 @@ export function ChoiceScreen<Choice extends string>({
           </Text>
         )}
       </ScrollView>
-      {!large && <StillWave height={WAVE_HEIGHT} />}
     </Screen>
   );
 }

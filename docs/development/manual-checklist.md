@@ -262,12 +262,12 @@ Tests measure the fonts, but not how each platform draws them ([0065](../decisio
 
 Tests check the roles, the states and the contrasts, but not the drawing ([0066](../decisions/0066-lucide-icons.md)). On an Android phone and an iPhone, in both themes:
 
-1. Icons are sharp and have the same stroke in the tab bar, a row, a button, a tag and a chosen chip.
+1. Icons are sharp and have the same stroke in the tab bar, a row of the settings, a button that shares, a tag and a chosen chip. The arrow of the back button lines up with the title under it.
 2. TalkBack and VoiceOver read the label of a button that has an icon, and nothing for the icon. A field with a label above it is read once.
 3. Focus each field of the backup screen, then the note of the check-in: the outline gets thicker and violet, and nothing moves. The keyboard's key goes from the first passphrase to the second. Showing the passphrases keeps the focus and the text.
 4. Choose a chip, a segment, a choice of a list and a mood, with the phone's grayscale mode on: what is chosen can still be told.
 5. In a list of choices where the last one is written, such as a new reason, a tap anywhere on that card opens the keyboard, and the mark follows. Do the same for the reason of the first steps, under its seven cards, for the action of the plan, there, in "Raisons et plans" and after a lapse, and for the note of the check-in, on an iPhone too: the field comes above the keyboard, and with a text of several lines, so does its last line.
-6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and buttons no longer show their icon.
+6. On the smallest screen, at a text scale of 2.0: the main button of each screen is on screen or reached by scrolling, and the button that shares the error report no longer shows its icon.
 7. A quick double tap on "J'ai eu un écart", on a row of the settings and on a note: one screen opens, and one back leaves it.
 8. On the smallest phone at the largest text size, open the keyboard on each passphrase field: the field and the main button both show, on Android and on iOS. The eye at the end of a field shows and hides both passphrases without closing the keyboard.
 
@@ -452,14 +452,14 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`) and whether the phone gets warm.
 3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is, at the speed it would have had.
 4. Remove animations on: the flower stays open and still, and the text goes on.
-5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, the help screen on a pale violet, with dark icons. Back home, the icons are dark.
+5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, with dark icons. Back home, the icons are dark.
 6. Urge screen, with a plan, on the smallest phone at hand at the default text size, with the three buttons of the system then with gestures: the flower, the whole plan, "Écrire", "Parler à quelqu'un", "J'ai tenu" and "J'ai eu un écart" show without scrolling.
 7. Home: the wave reaches both edges of the screen, leaves slowly, never stops or jumps at a turn, never shows its ends, and slows down to rest after 35 seconds. Measure the late frames during that time, then after it, when nothing should be drawn. Open another tab or leave flust while it moves, and come back: it leaves again from where it was. With Remove animations on, it never moves.
 8. Parcours, "Mes 12 rangs": at 48 points, the lines of the emblems are separate and none is cut at the edge. The locked ones read as outlines.
 9. New rank, on the slowest phone at hand, in a release build, with a date 7 days back for "Rivière", then 365 for "Océan", and on a seal: the flower starts once the screen is in place, its petals unfold without a late frame and come to rest without a jump, and the lines are as sharp as those of "Parcours". "Continuer" works during the movement. Measure the late frames (`gfxinfo`, as above) and the memory with the screen open (`adb shell dumpsys meminfo <package>`): the eight images add about 16 MB at three pixels per point.
 10. New rank, during the movement: leave flust and come back, lock and unlock, change the theme. The flower is open and does not play again. With Remove animations on, everything shows at once. TalkBack and VoiceOver reach the name and the lines from the start, each once.
-11. Welcome screen and empty journal, at the default text size and at the largest: the loop has separate lines, is not cut, and never covers a text. "Commencer" is in view on the smallest phone at the largest text size. On the welcome screen, the loop turns a little and back without a jump, in one piece with sharp lines, and slows down to rest after 35 seconds. It is still with Remove animations on, and always on the empty journal.
-12. Lock screen: leave flust and come back. The mark and the wave are at the same place on the cover and on the lock screen, and nothing jumps. The wave reaches both edges.
+11. Welcome screen, at the default text size and at the largest: the loop has separate lines, is not cut, and never covers a text. "Commencer" is in view on the smallest phone at the largest text size. On the welcome screen, the loop turns a little and back without a jump, in one piece with sharp lines, and slows down to rest after 35 seconds. It is still with Remove animations on.
+12. Lock screen: leave flust and come back. The mark is at the same place on the cover and on the lock screen, and nothing jumps.
 
 ## iOS
 

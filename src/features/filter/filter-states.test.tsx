@@ -1,4 +1,4 @@
-import { act, fireEvent, renderHook, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { PropsWithChildren } from 'react';
 import { AccessibilityInfo, Dimensions, Text } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
@@ -13,7 +13,6 @@ import { FilterScreen } from '@/features/filter/filter-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
-import { useTheme } from '@/ui/theme-context';
 import { unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -165,17 +164,15 @@ describe('the state', () => {
     expect(button('Cancel the request')).toBeNull();
   });
 
-  // The violet card, the full flower and the check say that it protects, without a word.
+  // The full flower and the check say that it protects, without a word.
   it.each([1, 2])('looks on only while it is on, at a text scale of %s', async (fontScale) => {
     setWindow(390, 844, fontScale);
-    const { accentSurface } = (await renderHook(useTheme)).result.current.colors;
     const looks = () => ({
-      violet: drawn().includes(`"backgroundColor":"${accentSurface}"`),
       full: drawings() > 0,
       checked: drawn().includes(CHECK),
     });
     await open();
-    expect(looks()).toEqual({ violet: true, full: fontScale === 1, checked: true });
+    expect(looks()).toEqual({ full: fontScale === 1, checked: true });
     for (const status of [
       { ...STOPPED, enabled: false },
       STOPPED,
@@ -184,7 +181,7 @@ describe('the state', () => {
     ]) {
       await screen.unmount();
       await open(status);
-      expect(looks()).toEqual({ violet: false, full: false, checked: false });
+      expect(looks()).toEqual({ full: false, checked: false });
     }
   });
 
@@ -323,17 +320,11 @@ describe('a request', () => {
   });
 });
 
-it('gives the room of its drawings to large text', async () => {
+it('gives the room of its flower to large text', async () => {
   await open();
-  expect(drawings()).toBe(1);
-  await screen.unmount();
-  await open({}, waiting('filter', MS_PER_MINUTE));
   expect(drawings()).toBe(1);
   await screen.unmount();
   setWindow(320, 711, 2);
   await open();
-  expect(drawings()).toBe(0);
-  await screen.unmount();
-  await open({}, waiting('filter', MS_PER_MINUTE));
   expect(drawings()).toBe(0);
 });

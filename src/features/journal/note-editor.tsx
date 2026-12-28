@@ -43,7 +43,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { IconButton } from '@/ui/icon-button';
-import { CheckIcon, CloseIcon } from '@/ui/icons';
+import { CloseIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedField, useFollowedScroll } from '@/ui/keyboard-screen';
 import { DeleteRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
@@ -202,7 +202,6 @@ export function NoteEditor({ note }: { note: Note | null }) {
             />
             <Button
               variant="compact"
-              icon={CheckIcon}
               label={t('journal.note.save')}
               onPress={() => void save()}
               disabled={busy || !canSave}

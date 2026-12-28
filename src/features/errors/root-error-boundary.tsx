@@ -7,8 +7,6 @@ import { useRecordRenderError } from '@/features/errors/error-fallback';
 import { MessageScreen } from '@/ui/message-screen';
 import { i18n } from '@/lib/i18n';
 import { Button } from '@/ui/button';
-import { IconFlower } from '@/ui/icon-flower';
-import { NextIcon, RestartIcon } from '@/ui/icons';
 import { ThemeProvider } from '@/ui/theme-context';
 
 // Catches what the screen boundaries cannot: the gates of the root layout. It sits above the
@@ -32,10 +30,9 @@ function RootFallback({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
   return (
     <MessageScreen
-      drawing={(size) => <IconFlower petals={4} icon={RestartIcon} size={size} />}
       title={t('errors.root.title')}
       paragraphs={[t('errors.root.body')]}
-      actions={<Button icon={NextIcon} label={t('errors.root.retry')} onPress={onRetry} />}
+      actions={<Button label={t('errors.root.retry')} onPress={onRetry} />}
     />
   );
 }

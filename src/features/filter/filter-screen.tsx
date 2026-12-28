@@ -16,7 +16,7 @@ import { filterFailures } from '@/features/filter/filter-failures';
 import { FilterMeasure } from '@/features/filter/filter-measure';
 import { filterBridge, filterMeasureOn } from '@/features/filter/filter-native';
 import { filterOffer } from '@/features/filter/filter-offer';
-import { FilterStatusCard } from '@/features/filter/filter-status-card';
+import { FilterState } from '@/features/filter/filter-state';
 import {
   confirmTitle,
   enableProblemText,
@@ -37,16 +37,6 @@ import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
-import { HintCard } from '@/ui/hint-card';
-import {
-  CountdownIcon,
-  FilterIcon,
-  InfoIcon,
-  LicensesIcon,
-  SystemSettingsIcon,
-  UndoIcon,
-  VideoIcon,
-} from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
@@ -54,7 +44,7 @@ import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 // Android's own settings screens, opened by intent: flust cannot change them itself. No intent
 // opens the always-on setting of one app: in the VPN list, a tap on flust's name opens flust or
@@ -67,7 +57,6 @@ const NETWORK_SETTINGS = 'android.settings.WIRELESS_SETTINGS';
 // either on is immediate; turning either off waits 20 minutes, then asks once more
 // (docs/decisions/0040-filter-delay.md).
 export function FilterScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
@@ -107,7 +96,7 @@ export function FilterScreen() {
     known === null ? '' : filterStatusLine(t, known),
     {
       afterWait: known !== null && known.state !== 'on' && known.state !== 'off',
-      // The card of the state, its live region, comes and goes with a request.
+      // The state, a live region, comes and goes with a request.
       onAndroid: pending !== null,
     },
   );
@@ -181,13 +170,9 @@ export function FilterScreen() {
         intro={stays !== null}
         onBack={goBack}
       />
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {stays === null && (
-          <FilterStatusCard
+          <FilterState
             view={view}
             busy={working}
             onEnable={() => void enabling.enable(youtubeStrict)}
@@ -225,14 +210,12 @@ export function FilterScreen() {
             title={t('filter.filter')}
             value={enabled}
             disabled={working || pending?.kind === 'filter' || !answers}
-            icon={FilterIcon}
             onChange={changeFilter}
           />
           {vpn !== null && (
             <SwitchRow
               title={t('filter.youtubeStrict')}
               subtitle={t('filter.youtubeStrictHint')}
-              icon={VideoIcon}
               value={youtubeStrict === true}
               disabled={working || !enabled || pending !== null}
               onChange={changeYoutube}
@@ -244,29 +227,22 @@ export function FilterScreen() {
           <Text style={styles.notice}>{t('filter.screenTime.asked')}</Text>
         )}
         <View style={styles.notes}>
-          <SectionLabel color={colors.text}>{t('filter.how')}</SectionLabel>
+          <SectionLabel over="text">{t('filter.how')}</SectionLabel>
           {offer.notes.map((note) => (
             <Text key={note} style={styles.note}>
               {t(note)}
             </Text>
           ))}
+          {view.state === 'on' && pending === null && (
+            <Text style={styles.note}>{t('filter.delay')}</Text>
+          )}
+          {offer.tip !== null && <Text style={styles.note}>{t(offer.tip)}</Text>}
         </View>
-        {view.state === 'on' && pending === null && (
-          <HintCard tone="quiet" icon={CountdownIcon}>
-            {t('filter.delay')}
-          </HintCard>
-        )}
-        {offer.tip !== null && (
-          <HintCard tone="quiet" icon={InfoIcon}>
-            {t(offer.tip)}
-          </HintCard>
-        )}
         <RowGroup>
           {vpn !== null && (
             <NavRow
               label={t('filter.alwaysOn')}
               value={alwaysOn === null ? undefined : t(`filter.value.${alwaysOn}`)}
-              icon={SystemSettingsIcon}
               accessibilityRole="link"
               onPress={() => open(VPN_SETTINGS)}
             />
@@ -275,21 +251,14 @@ export function FilterScreen() {
             <NavRow
               label={t('filter.unusedApps.label')}
               subtitle={t('filter.unusedApps.hint')}
-              icon={SystemSettingsIcon}
               accessibilityRole="link"
               onPress={() => void filterBridge.openUnusedAppSettings()}
             />
           )}
-          <NavRow
-            label={t('filter.licenses')}
-            icon={LicensesIcon}
-            onPress={() => router.push('/licenses')}
-          />
+          <NavRow label={t('filter.licenses')} onPress={() => router.push('/licenses')} />
         </RowGroup>
         {vpn !== null && showsAlwaysOnGear(vpn) && (
-          <HintCard tone="calm" icon={InfoIcon}>
-            {t('filter.alwaysOnGear')}
-          </HintCard>
+          <Text style={styles.note}>{t('filter.alwaysOnGear')}</Text>
         )}
         {vpn !== null && filterMeasureOn() && <FilterMeasure />}
       </ScrollView>
@@ -305,7 +274,6 @@ export function FilterScreen() {
             />
           )}
           <Button
-            icon={UndoIcon}
             label={t('filter.request.cancel')}
             // Confirmed, the request can no longer be taken back.
             disabled={request.busy}
@@ -334,14 +302,8 @@ export function FilterScreen() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  // With room at the sides for the wave: a scroll cuts at its edges.
-  scroll: {
-    flex: 1,
-    marginHorizontal: -spacing.screen,
-  },
   content: {
     gap: spacing.xl,
-    paddingHorizontal: spacing.screen,
     paddingBottom: spacing.l,
   },
   notice: {

@@ -41,19 +41,17 @@ describe.each(['fr', 'en'] as const)('the warning of the discreet mode in %s', (
     [360, 800, 2],
   ])('shows whole with the button at %d by %d points, at a scale of %d', (width, height, scale) => {
     const room = width - 2 * spacing.screen;
-    const { screenTitle, hint, button } = typography;
+    const { screenTitle, hintStrong, button } = typography;
     const titleScale = Math.min(scale, maxFontScale.title);
     const title = linesOf(t('discreet.title'), screenTitle, titleScale, room);
     const header =
       spacing.screenTop +
       sizes.iconButton +
-      spacing.l +
+      spacing.xxs +
       title * screenTitle.lineHeight * titleScale +
       spacing.s;
-    const hintRoom = room - 2 * spacing.hint - sizes.hintIcon - spacing.hintGap;
     const warning =
-      linesOf(t('discreet.closes'), hint, scale, hintRoom) * hint.lineHeight * scale +
-      2 * spacing.hint;
+      linesOf(t('discreet.closes'), hintStrong, scale, room) * hintStrong.lineHeight * scale;
     // A line of a button is at most 1.3 times its text.
     const label = linesOf(t('discreet.apply'), button, scale, room - 2 * spacing.l);
     const action = Math.max(sizes.button, label * button.fontSize * scale * 1.3 + 2 * spacing.l);

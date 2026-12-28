@@ -19,15 +19,11 @@ import {
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { HintCard } from '@/ui/hint-card';
-import { CheckIcon, DiscreetIcon, InfoIcon, RemindersIcon } from '@/ui/icons';
-import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { TextRow } from '@/ui/text-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
 const IDENTITIES: readonly Identity[] = ['default', 'discreet'];
@@ -35,7 +31,6 @@ const IDENTITIES: readonly Identity[] = ['default', 'discreet'];
 // The icon, and on Android the name, that the home screen shows. Nothing inside the app changes
 // (docs/decisions/0060-discreet-mode.md).
 export function DiscreetScreen() {
-  const { colors } = useTheme();
   const large = useLargeText();
   const styles = useStyles();
   const goBack = useGoBack('/settings');
@@ -113,34 +108,25 @@ export function DiscreetScreen() {
         {/* The button follows the warning in the scroll, so that no one reaches it without passing
         what it does, at any text size. */}
         <View style={styles.section}>
-          {closes !== null && (
-            <HintCard tone="calm" icon={InfoIcon}>
-              {closes}
-            </HintCard>
-          )}
+          {closes !== null && <Text style={styles.closes}>{closes}</Text>}
           {failed && (
             <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.failed}>
               {t('discreet.failed')}
             </Text>
           )}
           <Button
-            icon={CheckIcon}
             label={t('discreet.apply')}
             disabled={busy || chosen === null || chosen === current}
             onPress={() => void apply()}
           />
         </View>
         <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('discreet.changes')}</SectionLabel>
-          <RowGroup>
-            <TextRow icon={DiscreetIcon}>{changesText(t, platform)}</TextRow>
-          </RowGroup>
+          <SectionLabel over="text">{t('discreet.changes')}</SectionLabel>
+          <Text style={styles.text}>{changesText(t, platform)}</Text>
         </View>
         <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('discreet.stays')}</SectionLabel>
-          <RowGroup>
-            <TextRow icon={RemindersIcon}>{staysText(t, platform)}</TextRow>
-          </RowGroup>
+          <SectionLabel over="text">{t('discreet.stays')}</SectionLabel>
+          <Text style={styles.text}>{staysText(t, platform)}</Text>
         </View>
       </ScrollView>
     </Screen>
@@ -165,6 +151,15 @@ const useStyles = makeStyles(({ colors }) => ({
   intro: {
     ...typography.paragraph,
     color: colors.textSecondary,
+  },
+  text: {
+    ...typography.paragraphSmall,
+    color: colors.text,
+  },
+  // What must not be missed before the button under it.
+  closes: {
+    ...typography.hintStrong,
+    color: colors.text,
   },
   failed: {
     ...typography.body,

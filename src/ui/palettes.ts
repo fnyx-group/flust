@@ -31,7 +31,7 @@ type Colors = {
   readonly onAccent: HexColor;
   // The violet of text and labels.
   readonly accentText: HexColor;
-  // Cards that hold the user's own plan, calm hints, and choices that are made.
+  // Choices that are made.
   readonly accentSurface: HexColor;
 
   // The lines of the waves and of the loops.
@@ -73,13 +73,13 @@ export type Theme = {
 const light: Theme = {
   dark: false,
   colors: {
-    background: '#FAF9F6',
-    surface: '#EFEEEA',
+    background: '#FFFFFF',
+    surface: '#F3F3F4',
     panel: '#FFFFFF',
-    separator: '#DEDCDC',
-    text: '#131216',
-    textSecondary: '#626069',
-    muted: '#6C6A73',
+    separator: '#E2E2E5',
+    text: '#111113',
+    textSecondary: '#5E5E66',
+    muted: '#6B6B73',
     outline: '#85828D',
     checkOnText: '#C1AEFF',
     button: '#101013',
@@ -87,7 +87,7 @@ const light: Theme = {
     accent: '#7452DF',
     onAccent: '#FFFFFF',
     accentText: '#6140C4',
-    accentSurface: '#EAE5FE',
+    accentSurface: '#EFEBFF',
     wave: '#7451EF',
     breath: '#6A4DCC',
     calm: '#127459',
@@ -139,27 +139,6 @@ const dark: Theme = {
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
 };
-
-// The two themes on a pale violet ground, for the help and About screens, the hard moments and the
-// filter step of the onboarding, a link that leads nowhere and a filter that an erase left.
-const paleLight: Theme = {
-  ...light,
-  // The calm cards would melt into the ground with the violet of the light theme.
-  colors: {
-    ...light.colors,
-    background: '#EDE8FF',
-    surface: '#DFD7FF',
-    accentSurface: '#DFD7FF',
-    separator: '#D2CCE3',
-  },
-};
-
-const paleDark: Theme = {
-  ...dark,
-  colors: { ...dark.colors, background: '#1E182E', surface: '#302843', separator: '#443D54' },
-};
-
-export const paleThemes = { light: paleLight, dark: paleDark };
 
 // Every theme of the app. theme.test.ts checks the contrast of each one. Components never import
 // this file, which ESLint checks: they read the theme they are in (src/ui/theme-context.tsx).

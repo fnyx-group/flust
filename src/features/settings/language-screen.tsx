@@ -15,7 +15,6 @@ import {
   toPreference,
   type LanguagePreference,
 } from '@/lib/i18n/language';
-import { DeviceIcon } from '@/ui/icons';
 
 const LANGUAGES: readonly LanguagePreference[] = [DEVICE_LANGUAGE, ...supportedLanguages];
 
@@ -48,7 +47,6 @@ export function LanguageScreen() {
       options={LANGUAGES.map((choice) => ({
         key: choice,
         label: languageLabel(t, choice),
-        icon: choice === DEVICE_LANGUAGE ? DeviceIcon : undefined,
       }))}
       chosen={language}
       onChoose={(next) => void choose(next)}

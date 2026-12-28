@@ -21,6 +21,7 @@ import { fakePhoneTheme } from './fakes/fake-phone-theme';
 import { createFakeStorage } from './fakes/fake-storage';
 import { roundViewsNotKept } from './round-views';
 import { seedJourney } from './seed';
+import { smallIconButtons } from './touch-targets';
 
 // The theme through the real app: every route, every gate and the real database, on an Android
 // phone whose theme changes.
@@ -255,17 +256,32 @@ it.each([...screens, '/emergency', '/rank-unlocked?days=60&ranks=white-mage'] sa
   },
 );
 
+// The buttons that are only an icon, on every screen that has one. The filter, which is not there in
+// these tests, has the header of the others.
+it.each([
+  ...screens.filter((url) => url !== '/' && url !== '/settings' && url !== '/filter'),
+  '/emergency',
+  '/reason',
+  '/plan',
+  '/rank-unlocked?days=60&ranks=white-mage',
+] satisfies Href[])('gives the icon buttons of %s 48 points inside their scroll', async (url) => {
+  await launch(await newPhone(), url);
+  const { found, small } = smallIconButtons();
+  expect(found).toBeGreaterThan(0);
+  expect(small).toEqual([]);
+});
+
 describe('the urge screen', () => {
   const titleColor = (text: string | RegExp) =>
     StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
 
   it('is dark in both themes, and the system bars with it', async () => {
     await launch(await newPhone(followsPhone), '/emergency');
-    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.textSecondary);
+    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.text);
     expect(mockApp.darkBars).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
-    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.textSecondary);
+    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.text);
     expect(mockApp.darkBars).toBe(true);
   });
 

@@ -69,3 +69,13 @@ What this changes:
 - What the system itself draws over a screen that comes before the database, such as the share sheet of the error report in safe mode, follows the phone.
 - On a light phone with Android 12 or 12L, a screen that comes before the database, such as a storage failure, can have dark icons in the status bar: the system has not been asked for a theme yet when the splash goes away. They are right again once flust comes back to the foreground.
 - On a phone without a dark setting, a new install is now dark. "Comme le téléphone" is still light there.
+
+## Update 2026-12-28: a white ground
+
+Cream backgrounds and violet cards on every screen left no color for what needs one. The owner asked for clearer screens, with fewer signs.
+
+- The light theme has a plain white ground and neutral greys: background `#FFFFFF`, surface `#F3F3F4`, separator `#E2E2E5`, text `#111113`, secondary text `#5E5E66`, muted `#6B6B73`. A test keeps the three channels of each grey within 8 of one another. The dark theme does not change.
+- The pale violet grounds of the help, of About, of two steps of the onboarding, of the filter's sheet and of two message screens are gone, in both themes. Every screen has the ground of its theme. The welcome screen and a yearly seal stay violet, and the urge screen dark.
+- Violet marks what is active, chosen or done, and the main button. A section label is in secondary text over a group of rows, and in the text color over a paragraph or a question.
+- A colored card is a warning: a file that is not encrypted, a passphrase that cannot be found again, what cannot be undone. The quiet and calm tones of `HintCard` are gone, and what they held is a line of text. The tag of a filter that does not protect, or that flust cannot confirm, is on the caution surface too. The plans, the days that a lapse keeps, the state of the filter and the chosen file have no card either.
+- The accent surface, `#EFEBFF` in the light theme, is only for a choice that is made.

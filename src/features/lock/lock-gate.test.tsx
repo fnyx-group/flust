@@ -308,7 +308,7 @@ describe('when the system does not answer', () => {
 });
 
 // Nothing jumps when flust comes back and asks: the cover then gives way to the lock screen.
-it('has its mark and its wave at the same place under the cover', async () => {
+it('has its mark at the same place under the cover', async () => {
   const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
   const window = { width: 390, height: 844, scale: 2, fontScale: 1 };
   Dimensions.set({ window, screen: window });
@@ -320,8 +320,7 @@ it('has its mark and its wave at the same place under the cover', async () => {
   await launch(0);
   const locked = lockup();
   expect(locked.style?.paddingTop).toBeGreaterThan(0);
-  // The mark, the lock and the wave.
-  expect(locked.drawings).toHaveLength(3);
+  expect(locked.drawings).toHaveLength(1);
   await fireEvent.press(unlock());
   await act(async () => undefined);
   expect(screen.getByText('Private')).toBeOnTheScreen();
@@ -372,7 +371,7 @@ describe('the lock screen', () => {
     expect(backgroundOf(screenOf)).toMatch(/^#[0-9A-F]{6}$/);
     expect(StyleSheet.flatten(screenOf?.props.style as ViewStyle)?.flex).toBe(1);
     expect(screen.queryAllByRole('button')).toEqual([]);
-    expect(screen.getByText('Locked', { includeHiddenElements: true }).parent).toHaveStyle({
+    expect(screen.getByText('Locked', { includeHiddenElements: true })).toHaveStyle({
       opacity: 0,
     });
   });

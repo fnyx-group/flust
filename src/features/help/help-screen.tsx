@@ -33,29 +33,17 @@ import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { TagButton } from '@/ui/tag';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, PaleGround, ThemeProvider, useTheme } from '@/ui/theme-context';
-import { useLargeText } from '@/ui/use-large-text';
-import { StillWave } from '@/ui/wave-drawing';
+import { makeStyles, ThemeProvider, useTheme } from '@/ui/theme-context';
 
 type Failure = { key: string; message: string };
 
 const DIRECTORY = 'directory';
-// Low, so that the first number to call stays near the top.
-const WAVE_HEIGHT = 72;
-
-export function HelpScreen() {
-  return (
-    <PaleGround>
-      <Help />
-    </PaleGround>
-  );
-}
 
 // Calls and text messages open the phone's own apps, and the directory opens outside flust: flust
 // itself sends nothing. The chosen country is not stored, and nothing records that this screen
 // was opened.
-function Help() {
-  const { colors, dark } = useTheme();
+export function HelpScreen() {
+  const { dark } = useTheme();
   const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t, i18n } = useTranslation();
@@ -96,8 +84,6 @@ function Help() {
     setFailure(null);
   }
 
-  // The wave only decorates: with large text, the numbers take its room.
-  const large = useLargeText();
   const country = regionLabel(t, chosen);
   const address = displayUrl(HELP_DIRECTORY.url);
   const directoryFailure = failureOf(DIRECTORY);
@@ -119,16 +105,11 @@ function Help() {
           />
         }
       />
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.paragraph}>{t('help.intro')}</Text>
-        {!large && <StillWave height={WAVE_HEIGHT} />}
         {listen.length > 0 && (
           <View style={styles.section}>
-            <SectionLabel color={colors.text}>{t('help.listen')}</SectionLabel>
+            <SectionLabel>{t('help.listen')}</SectionLabel>
             <RowGroup>
               {listen.map((entry) => (
                 <HelpRows
@@ -142,7 +123,7 @@ function Help() {
           </View>
         )}
         <View style={styles.section}>
-          <SectionLabel color={colors.danger}>{t('help.emergencies')}</SectionLabel>
+          <SectionLabel over="emergency">{t('help.emergencies')}</SectionLabel>
           <RowGroup>
             {emergency.map((entry) => (
               <HelpRows
@@ -194,13 +175,8 @@ function Help() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  // As wide as the screen, since a scroll cuts the wave at its edges.
-  scroll: {
-    marginHorizontal: -spacing.screen,
-  },
   content: {
     gap: spacing.xl,
-    paddingHorizontal: spacing.screen,
     paddingBottom: spacing.xl,
   },
   paragraph: {

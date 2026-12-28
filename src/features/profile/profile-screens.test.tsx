@@ -277,39 +277,11 @@ it('saves once for two taps', async () => {
   expect(screen).toHavePathname('/');
 });
 
-describe('the drawings', () => {
-  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  afterEach(() => act(async () => Dimensions.set(initial)));
-  const textScale = (fontScale: number) =>
-    act(async () => {
-      const window = { width: 360, height: 780, scale: 2, fontScale };
-      Dimensions.set({ window, screen: window });
-    });
-  const drawingsIn = (element: ReturnType<typeof screen.getByText>) =>
-    (JSON.stringify(element.toJSON()).match(/"bbWidth"/g) ?? []).length;
-
-  it('are a pen and a wave on a plan, and the wave leaves its room to large text', async () => {
-    await textScale(1);
-    await open();
-    const card = () => screen.getByRole('button', { name: PLAN });
-    expect(card()).toHaveProp('accessibilityHint', 'Edit or delete this plan');
-    expect(drawingsIn(card())).toBe(2);
-    await textScale(2);
-    expect(drawingsIn(card())).toBe(1);
-  });
-
-  it('are an icon beside each reason, in the list and in the editor', async () => {
-    await textScale(1);
-    await open();
-    // With the chevron.
-    for (const name of ['Sleep better', 'Read at night']) {
-      expect(drawingsIn(screen.getByRole('button', { name }))).toBe(2);
-    }
-    await press('Add a reason');
-    const presets = screen.getAllByRole('radio');
-    expect(presets).toHaveLength(6);
-    expect(presets.map(drawingsIn)).toEqual(presets.map(() => 1));
-  });
+it('shows a plan as its condition over its action, read as one sentence', async () => {
+  await open();
+  const plan = screen.getByRole('button', { name: PLAN });
+  expect(plan).toHaveProp('accessibilityHint', 'Edit or delete this plan');
+  expect(plan).toHaveTextContent(/^If stress builds up/);
 });
 
 describe('a reason being written', () => {

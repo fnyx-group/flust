@@ -50,21 +50,7 @@ async function show(element: ReactElement, fontScale = 1, language: 'en' | 'fr' 
   );
   await renderRouter({ _layout: Layout, index: () => element }, { initialUrl: '/' });
   await pass(0);
-  await layOut();
 }
-
-// Gives every view that asks for it a room of 280 by 200, so that the drawings show.
-async function layOut() {
-  for (const node of screen.container.queryAll((one) => typeof one.props.onLayout === 'function')) {
-    await fireEvent(node, 'layout', {
-      persist: nothing,
-      nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 200 } },
-    });
-  }
-}
-
-// The drawings of 200 points: a flower, a ring.
-const drawings = () => JSON.stringify(screen.toJSON()).match(/"bbWidth":"?200/g) ?? [];
 
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -127,8 +113,6 @@ it.each(Object.entries(screens))(
     expect(screen.getAllByRole('header')).toHaveLength(1);
     expect(JSON.stringify(screen.toJSON())).toContain(themes.dark.colors.text);
     for (const action of actions) expect(scrolls(action)).toBe(false);
-    // Safe mode has a wave instead, which leaves its room to large text.
-    expect(drawings()).toHaveLength(element === screens['safe mode']?.[0] ? 0 : 1);
   },
 );
 
@@ -137,7 +121,6 @@ it.each([
   ['Restoring', <RestoringScreen key="" />],
 ])('says that it is %s, with nothing to tap', async (title, element) => {
   await show(element);
-  expect(drawings()).toHaveLength(1);
   expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
   expect(screen.queryAllByRole('button')).toEqual([]);
 });
@@ -207,18 +190,22 @@ it.each(LANGUAGES.flatMap((language) => REASONS.map((reason) => [language, reaso
   },
 );
 
-// Only what erases is red: the first step says why, and can still be left by trying again.
-it.each(REASONS)('has a red flower on the confirmation alone: %s', async (reason) => {
-  // react-native-svg keeps a color as one number.
-  const draws = (hex: string) =>
-    JSON.stringify(screen.toJSON()).includes(String(parseInt(`ff${hex.slice(1)}`, 16)));
-  const { danger, accentText } = themes.dark.colors;
+// Red is for what erases, and trying again or cancelling never has it.
+it.each(REASONS)('has the danger color on what erases alone: %s', async (reason) => {
+  const { danger } = themes.dark.colors;
+  const inRed = () =>
+    screen
+      .getAllByRole('button')
+      .filter((one) => JSON.stringify(one.toJSON()).includes(`"color":"${danger}"`));
   await show(<ResetScreen reason={reason} onRetry={nothing} onReset={nothing} />);
-  expect([draws(accentText), draws(danger)]).toEqual([true, false]);
+  expect(screen.getByText(startOver.en)).toHaveStyle({ color: danger });
+  expect(screen.getByText('Try again')).not.toHaveStyle({ color: danger });
+  expect(inRed()).toHaveLength(1);
   await pass(DELIBERATE_MS);
   await fireEvent.press(button(startOver.en));
-  await layOut();
-  expect([draws(accentText), draws(danger)]).toEqual([false, true]);
+  expect(screen.getByText('Erase everything')).toHaveStyle({ color: danger });
+  expect(screen.getByText('Cancel')).not.toHaveStyle({ color: danger });
+  expect(inRed()).toHaveLength(1);
 });
 
 // What is untouched, what may remain, and what to do. A word that says more than flust knows fails.
@@ -317,10 +304,8 @@ it('says that the whole app failed, from nothing at all', async () => {
       <RootErrorBoundary error={new Error('test')} retry={retry} />
     </SafeAreaProvider>,
   );
-  await layOut();
   expect(screen.getByRole('header', { name: 'Something went wrong' })).toBeOnTheScreen();
   expect(screen.getByText("This error didn't touch your data. Try again.")).toBeOnTheScreen();
-  expect(drawings()).toHaveLength(1);
   await fireEvent.press(button('Try again'));
   expect(retry).toHaveBeenCalledTimes(1);
 });
@@ -329,6 +314,9 @@ it('shows that the text goes on under the buttons, until its end', async () => {
   await show(safeMode({ reason: 'unopened' }), 2);
   const sign = () => screen.queryByTestId('more-below', { includeHiddenElements: true });
   const scroll = scrollOf(button('Erase everything'));
+  await fireEvent(scroll, 'layout', {
+    nativeEvent: { layout: { x: 0, y: 0, width: 280, height: 200 } },
+  });
   expect(sign()).toBeNull();
   await fireEvent(scroll, 'contentSizeChange', 280, 420);
   expect(sign()).not.toBeNull();

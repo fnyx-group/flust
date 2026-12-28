@@ -1,7 +1,7 @@
 import { createContext, use, type ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
-import { paleThemes, seal, themes, violet, type Theme, type ThemeName } from '@/ui/palettes';
+import { seal, themes, violet, type Theme, type ThemeName } from '@/ui/palettes';
 
 // The themes of the screens that keep the same colors in every theme.
 const fixedThemes = { dark: themes.dark, seal, violet } as const;
@@ -28,12 +28,6 @@ const allThemes = { ...themes, ...fixedThemes };
 // holds, for a screen that keeps the same colors in every theme.
 export function ThemeProvider({ name, children }: ThemeProviderProps) {
   return <ThemeContext value={allThemes[name]}>{children}</ThemeContext>;
-}
-
-// For a screen on the pale ground of the theme it is in.
-export function PaleGround({ children }: { children: ReactNode }) {
-  const { dark } = useTheme();
-  return <ThemeContext value={paleThemes[dark ? 'dark' : 'light']}>{children}</ThemeContext>;
 }
 
 export function useTheme(): Theme {

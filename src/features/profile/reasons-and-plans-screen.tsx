@@ -8,16 +8,18 @@ import { canAddPlan, canAddReason, MAX_PLANS, MAX_REASONS } from '@/domain/profi
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useRouter } from '@/features/navigation/use-router';
 import { EntriesUnavailable } from '@/features/profile/entries-unavailable';
-import { PlanCard } from '@/features/profile/plan-card';
 import { reasonText } from '@/features/profile/labels';
 import { useProfileEntries } from '@/features/profile/use-profile-entries';
-import { riskMomentLabel } from '@/features/shared/preset-labels';
-import { REASON_ICONS } from '@/features/shared/reason-icons';
+import {
+  riskMomentLabel,
+  planActionLabel,
+  planCondition,
+  planSentence,
+} from '@/features/shared/preset-labels';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
-import { QuoteIcon, PlusIcon } from '@/ui/icons';
 import { AddRow, NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
@@ -25,7 +27,7 @@ import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 export function ReasonsAndPlansScreen() {
   const { t } = useTranslation();
@@ -114,7 +116,6 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
             {entries.reasons.map(({ id, reason }) => (
               <NavRow
                 key={id}
-                icon={reason.kind === 'preset' ? REASON_ICONS[reason.id] : QuoteIcon}
                 label={reasonText(t, reason)}
                 accessibilityHint={t('profile.editReasonHint')}
                 onPress={() => router.push({ pathname: '/reason', params: { id: String(id) } })}
@@ -124,15 +125,18 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
           </RowGroup>
         </Section>
         <Section label={t('profile.plans')}>
-          <View style={styles.plans}>
+          <RowGroup>
             {entries.plans.map(({ id, plan }) => (
-              <PlanCard
+              <NavRow
                 key={id}
-                plan={plan}
+                label={t('onboarding.plan.ifSpoken', { condition: planCondition(t, plan.trigger) })}
+                subtitle={planActionLabel(t, plan.action)}
+                accessibilityLabel={planSentence(t, plan)}
+                accessibilityHint={t('profile.editPlanHint')}
                 onPress={() => router.push({ pathname: '/plan', params: { id: String(id) } })}
               />
             ))}
-          </View>
+          </RowGroup>
         </Section>
         <Section label={t('profile.riskMoments')} notice={noticeFor('save-failed')}>
           <ChipList
@@ -147,7 +151,7 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
       </ScrollView>
       <View style={styles.footer}>
         <Notice text={noticeFor('plan-limit')} />
-        <Button icon={PlusIcon} label={t('profile.addPlan')} onPress={addPlan} />
+        <Button label={t('profile.addPlan')} onPress={addPlan} />
       </View>
     </Screen>
   );
@@ -162,11 +166,10 @@ function Section({
   notice?: string | null;
   children: ReactNode;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.section}>
-      <SectionLabel color={colors.text}>{label}</SectionLabel>
+      <SectionLabel>{label}</SectionLabel>
       {children}
       <Notice text={notice} />
     </View>
@@ -205,9 +208,6 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.body,
     color: colors.text,
     paddingHorizontal: spacing.xs,
-  },
-  plans: {
-    gap: spacing.m,
   },
   footer: {
     gap: spacing.s,

@@ -14,7 +14,7 @@ import {
 } from '@/lib/i18n/language';
 import { BrandHeader } from '@/ui/brand/brand-header';
 import { Button } from '@/ui/button';
-import { LanguageIcon, NextIcon } from '@/ui/icons';
+import { LanguageIcon } from '@/ui/icons';
 import { WELCOME_LOOP } from '@/ui/loop';
 import { LoopRoom } from '@/ui/loop-room';
 import { OptionSheet } from '@/ui/option-sheet';
@@ -72,7 +72,7 @@ function Welcome({ onStart }: WelcomeStepProps) {
         </View>
       </ScrollView>
       <View style={styles.footer}>
-        <Button icon={NextIcon} label={t('onboarding.welcome.start')} onPress={onStart} />
+        <Button label={t('onboarding.welcome.start')} onPress={onStart} />
         <Button
           variant="plain"
           label={t('onboarding.welcome.restore')}
