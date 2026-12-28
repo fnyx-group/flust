@@ -89,6 +89,13 @@ describe('makeBackup', () => {
     expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'cancelled' });
   });
 
+  // It used to read like a closed dialog: the screen came back without a word.
+  it('says that flust locked before the dialog could open', async () => {
+    const { deps } = setUp({ saveAs: async () => 'locked' });
+
+    expect(await makeBackup(deps, 'un éléphant rose')).toEqual({ kind: 'locked' });
+  });
+
   it('fails when the file cannot be written or does not read back the same', async () => {
     const { deps } = setUp({ saveAs: () => Promise.reject(new Error('read-back differs')) });
 

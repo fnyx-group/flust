@@ -35,6 +35,7 @@ type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
 
 const NOTICES = {
   'not-confirmed': 'backup.notConfirmed',
+  locked: 'backup.locked',
   'encryption-failed': 'backup.encryptionFailed',
   'too-large': 'backup.tooLarge',
   failed: 'backup.failed',
@@ -118,7 +119,7 @@ export function BackupScreen() {
         snapshot: () => storage.backup.snapshot(Date.now()),
         seal: (text, plain) => backupNative.seal(text, plain),
         saveAs: (name, file) =>
-          lock.withFileDialog(() => backupNative.saveAs(name, file, 'backup'), { saved: false }),
+          lock.withFileDialog(() => backupNative.saveAs(name, file, 'backup')),
         fileName: () => backupFileName(new Date()),
       },
       passphrase,

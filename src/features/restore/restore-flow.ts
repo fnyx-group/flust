@@ -8,6 +8,8 @@ export type PickOutcome =
   | { readonly kind: 'cancelled' }
   // The lock is on and the phone's own check did not pass: no dialog opened.
   | { readonly kind: 'not-confirmed' }
+  // flust locked before the dialog could open.
+  | { readonly kind: 'locked' }
   // Larger than any backup.
   | { readonly kind: 'not-a-backup' }
   // The phone had not enough memory to read the file, which may be a good backup.
@@ -16,7 +18,7 @@ export type PickOutcome =
 
 export type PickDeps = {
   confirmOwner(): Promise<boolean>;
-  pick(): Promise<Uint8Array | null>;
+  pick(): Promise<Uint8Array | null | 'locked'>;
 };
 
 // The phone's own check comes before the dialog, as for a backup: a restore replaces everything.
@@ -24,6 +26,7 @@ export async function pickBackupFile(deps: PickDeps): Promise<PickOutcome> {
   if (!(await deps.confirmOwner())) return { kind: 'not-confirmed' };
   try {
     const file = await deps.pick();
+    if (file === 'locked') return { kind: 'locked' };
     return file === null ? { kind: 'cancelled' } : { kind: 'picked', file };
   } catch (error) {
     const code = codeOf(error);

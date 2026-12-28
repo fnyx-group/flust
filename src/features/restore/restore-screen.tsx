@@ -41,6 +41,7 @@ type Notice =
 
 const NOTICES = {
   'not-confirmed': 'restore.notConfirmed',
+  locked: 'restore.locked',
   'not-a-backup': 'restore.notABackup',
   'too-new': 'restore.tooNew',
   'wrong-passphrase': 'restore.wrongPassphrase',
@@ -113,7 +114,7 @@ export function RestoreScreen() {
                 authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
               ),
           }),
-        pick: () => lock.withFileDialog(() => backupNative.pickBackup(), null),
+        pick: () => lock.withFileDialog(() => backupNative.pickBackup()),
       }),
     );
     if (outcome === null || !mounted.current) return;

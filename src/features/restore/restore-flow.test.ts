@@ -23,8 +23,9 @@ describe('pickBackupFile', () => {
     expect(pick).not.toHaveBeenCalled();
   });
 
-  it.each<[string, () => Promise<Uint8Array | null>, string]>([
+  it.each<[string, () => Promise<Uint8Array | null | 'locked'>, string]>([
     ['a closed dialog', async () => null, 'cancelled'],
+    ['a dialog that the lock kept closed', async () => 'locked', 'locked'],
     ['a file larger than any backup', () => Promise.reject(coded('too-large')), 'not-a-backup'],
     ['a file that cannot be read', () => Promise.reject(coded('unreadable')), 'failed'],
     ['a phone short of memory', () => Promise.reject(coded('out-of-memory')), 'out-of-memory'],

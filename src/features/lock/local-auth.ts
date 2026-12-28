@@ -10,6 +10,7 @@ import { Platform } from 'react-native';
 
 import { outcomeOf, type AuthOutcome } from '@/features/lock/auth-outcome';
 import { whenUnanswered } from '@/features/lock/unanswered';
+import { flustPrivacy } from '@/features/shared/flust-privacy';
 
 export type Biometric = 'face' | 'fingerprint' | 'iris';
 
@@ -31,7 +32,7 @@ const BIOMETRICS: readonly [AuthenticationType, Biometric][] = [
 export async function deviceSecurity(): Promise<DeviceSecurity> {
   try {
     const level = await getEnrolledLevelAsync();
-    if (level === SecurityLevel.NONE) return { kind: 'none' };
+    if (level === SecurityLevel.NONE) return { kind: (await noScreenLock()) ? 'none' : 'unknown' };
     if (level === SecurityLevel.SECRET) return { kind: 'passcode' };
     const types = await supportedAuthenticationTypesAsync();
     const biometric = BIOMETRICS.find(([type]) => types.includes(type))?.[1];
@@ -39,6 +40,12 @@ export async function deviceSecurity(): Promise<DeviceSecurity> {
   } catch {
     return { kind: 'unknown' };
   }
+}
+
+// On iOS, the module gives 'none' whatever keeps the phone from asking, such as a passing error of the
+// system. Only iOS saying that no passcode is set confirms it.
+async function noScreenLock(): Promise<boolean> {
+  return Platform.OS !== 'ios' || (await flustPrivacy?.passcodeNotSet?.()) === true;
 }
 
 export type AuthLabels = { readonly prompt: string; readonly cancel: string };

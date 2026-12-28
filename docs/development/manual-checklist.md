@@ -168,6 +168,7 @@ A prompt that is slow, or never answers ([0023](../decisions/0023-app-lock.md#up
 5. Tap to unlock, leave the prompt on its passcode field for 20 seconds, then type the code slowly: the prompt stays, and flust opens the first time. Do it with a fingerprint enrolled, then without one.
 6. Tap to unlock and go to the home screen at once, then come back. When no prompt shows, the button works again after about 5 seconds, and the next tap asks. Do it ten times, and unlock for good after every second try: on Android a prompt closed by leaving counts as an attempt, and the third in a row starts a wait ([0024](../decisions/0024-lock-wait.md#update-2026-12-24-an-attempt-that-never-answers)). Once flust is open, leave it and come back: it asks again.
 7. Settings, Tes données, Sauvegarde: tap "Enregistrer la sauvegarde" and go to the home screen at once, a few times. Back in flust, "Aucune sauvegarde n'a été faite." shows, after about 5 seconds when no prompt does, no file is created, and going back works.
+8. With "Immédiatement", share the error report from About to a notes app, then come back in less than a minute: flust does not ask to unlock. Do it again and close the sheet without choosing: the same. Then leave flust by the home button and come back: it asks.
 
 ### Reminders
 
@@ -470,6 +471,9 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, the emergency screen, a lapse and its undo, a note, the statistics, the help numbers, a reminder with the system's dialog, the app lock with Face ID, the filter refused, turned on and erased, erasing everything, and the data after a relaunch, on a simulator. A simulator has no passcode, keeps no protection of the files and never sleeps, and the flows open no site. There is no layout check on iOS either. On an iPhone, with a signed build:
 
 1. Face ID: the system asks for permission with the flust text, and unlocking works; the passcode works as a fallback. Then items 5 and 6 of [Lock](#lock), with Face ID covered so that the passcode is asked.
+   - Turn the passcode of the iPhone off with the app lock on: the lock shows as paused, and flust opens without asking. Turn it back on: flust asks again.
+   - With "Immédiatement", share the error report from About, open Mail or Notes from the sheet, leave flust, then come back: the sheet and what it opened are gone, and flust asks to unlock. After the unlock, the report can be shared again.
+   - Do it again, leaving flust the moment the sheet starts to open, several times. No sheet shows over the lock screen, whose button answers at the first tap.
 2. Notification previews: hidden on the lock screen when Show Previews is set to When Unlocked.
 3. App switcher: the preview is hidden.
 4. Opening `flust://emergency` in Safari does nothing. The absence of `CFBundleURLTypes` in the built `Info.plist` is checked in CI ([0035](../decisions/0035-no-url-scheme-in-production.md)).

@@ -1,15 +1,22 @@
 import { AppState, Platform } from 'react-native';
 
-import { authenticate } from '@/features/lock/local-auth';
+import { authenticate, deviceSecurity } from '@/features/lock/local-auth';
 import { UNANSWERED_MS } from '@/features/lock/unanswered';
 
 const mockAuthenticate = jest.fn(async () => ({ success: true }));
 const mockCancel = jest.fn(async () => undefined);
+const mockLevel = jest.fn(async () => 0);
+const mockPasscodeNotSet = jest.fn(async (): Promise<unknown> => true);
+jest.mock('@/features/shared/flust-privacy', () => ({
+  flustPrivacy: { passcodeNotSet: () => mockPasscodeNotSet() },
+}));
 jest.mock('expo-local-authentication', () => ({
   authenticateAsync: () => mockAuthenticate(),
   cancelAuthenticate: () => mockCancel(),
-  AuthenticationType: {},
-  SecurityLevel: {},
+  getEnrolledLevelAsync: () => mockLevel(),
+  supportedAuthenticationTypesAsync: async () => [2],
+  AuthenticationType: { FINGERPRINT: 1, FACIAL_RECOGNITION: 2, IRIS: 3 },
+  SecurityLevel: { NONE: 0, SECRET: 1 },
 }));
 
 const LABELS = { prompt: 'Unlock flust', cancel: 'Cancel' };
@@ -57,4 +64,30 @@ it('reads as interrupted when the system never answers, but not while the prompt
   go('active');
   await jest.advanceTimersByTimeAsync(UNANSWERED_MS);
   expect(ended).toHaveBeenCalledWith('interrupted');
+});
+
+// A lock is paused, and flust opens without asking, on 'none' alone.
+describe('the screen lock of the phone', () => {
+  beforeEach(() => mockPasscodeNotSet.mockClear());
+
+  it.each<['ios' | 'android', number, unknown, string]>([
+    ['ios', 0, true, 'none'],
+    ['ios', 0, false, 'unknown'],
+    ['ios', 0, undefined, 'unknown'],
+    ['ios', 1, true, 'passcode'],
+    ['ios', 3, true, 'biometric'],
+    ['android', 0, false, 'none'],
+  ])('reads on %s, at level %p with no passcode %p, as %s', async (os, level, notSet, kind) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    mockLevel.mockResolvedValueOnce(level);
+    mockPasscodeNotSet.mockResolvedValueOnce(notSet);
+    expect((await deviceSecurity()).kind).toBe(kind);
+    mockPasscodeNotSet.mockReset().mockResolvedValue(true);
+  });
+
+  it('is unknown when iOS cannot say why it refuses', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    mockPasscodeNotSet.mockRejectedValueOnce(new Error('No answer'));
+    expect(await deviceSecurity()).toEqual({ kind: 'unknown' });
+  });
 });

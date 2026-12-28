@@ -11,6 +11,8 @@ export type ExportOutcome =
   | { readonly kind: 'cancelled' }
   // The lock is on and the phone's own check did not pass.
   | { readonly kind: 'not-confirmed' }
+  // flust locked before the dialog could open: nothing was created.
+  | { readonly kind: 'locked' }
   // The data could not be read: no dialog opened, and nothing was written.
   | { readonly kind: 'read-failed' }
   // The file could not be written as it should: it has been deleted, or on iOS it may still be in
@@ -21,7 +23,7 @@ export type ExportFlowDeps = {
   confirmOwner(): Promise<boolean>;
   read(): Promise<Result<BackupSnapshot, unknown>>;
   document: ExportDeps;
-  saveAs(name: string, file: Uint8Array): Promise<SaveOutcome>;
+  saveAs(name: string, file: Uint8Array): Promise<SaveOutcome | 'locked'>;
   fileName(): string;
 };
 
@@ -41,6 +43,7 @@ export async function makeExport(deps: ExportFlowDeps): Promise<ExportOutcome> {
   }
   try {
     const saved = await deps.saveAs(deps.fileName(), file);
+    if (saved === 'locked') return { kind: 'locked' };
     return saved.saved ? { kind: 'saved', fileName: saved.name } : { kind: 'cancelled' };
   } catch (error) {
     return { kind: saveFailureOf(error) };
