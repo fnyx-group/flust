@@ -68,6 +68,7 @@
     "filterOn": "Filter active",
     "filterInactive": "Filter inactive",
     "filterUnconfirmed": "Check the filter",
+    "filterNoAnswer": "Filter gets no answer",
     "filterHint": "Opens the filter"
   },
   "emergency": {
@@ -1161,6 +1162,8 @@
       "on": "The filter protects this phone.",
       "off": "The filter is off.",
       "inactive": "The filter isn't working right now.",
+      "no-answer": "The filter gets no answer.",
+      "offline": "No network.",
       "unconfirmed": "flust can't confirm that the filter is protecting.",
       "unconfirmed-off": "flust can't confirm that the filter is off.",
       "checking": "Checking the filter.",
@@ -1170,6 +1173,8 @@
       "on": "On",
       "off": "Off",
       "inactive": "Inactive",
+      "no-answer": "No answer",
+      "offline": "No network",
       "unconfirmed": "Needs checking"
     },
     "filter": "Filter",
@@ -1230,6 +1235,8 @@
         "action": "Turn the filter back on"
       }
     },
+    "no-answer": "Quad9, DNS.SB and Cloudflare aren't answering, so sites don't open. If the Wi-Fi asks you to sign in, do that first. Otherwise, try another network. flust keeps trying on its own.",
+    "offline": "The filter picks up again once the connection is back.",
     "check": "Try again",
     "request": {
       "stays": {

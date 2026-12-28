@@ -365,6 +365,63 @@ describe('the Android filter', () => {
     });
   });
 
+  // What the service tells Android's side of the app, which no test runs.
+  describe('is wired', () => {
+    const code = (file: string) =>
+      nativeCode(file, fs.readFileSync(path.join(root, filterSource, file), 'utf8'));
+    const service = code('FilterVpnService.kt');
+    const module = code('FlustFilterModule.kt');
+    const status = module.slice(module.indexOf('Function("getStatus")'));
+
+    it('gives the app each part of the status that it reads', () => {
+      const given = [...status.slice(0, status.indexOf('\n    }')).matchAll(/"(\w+)" to /g)];
+      const bridge = fs.readFileSync(
+        path.join(root, 'src/features/filter/filter-bridge.ts'),
+        'utf8',
+      );
+      const reads = bridge.slice(bridge.indexOf('status() {'), bridge.indexOf('takePlace: () =>'));
+      const read = [...reads.matchAll(/\(fields, '(\w+)'|\(fields\.(\w+)\)|fields\.(available)/g)];
+      const names = (found: RegExpMatchArray[]) =>
+        [
+          ...new Set(found.map(([, ...groups]) => groups.find((name) => name !== undefined))),
+        ].sort();
+      expect(names(read)).toContain('silence');
+      expect(names(given)).toEqual(names(read));
+    });
+
+    it('tells the app that no resolver answers', () => {
+      expect(status).toContain('"silence" to FilterStatus.silence()?.code');
+      const told = service.slice(service.indexOf('FilterStatus.silence = {'));
+      const block = told.slice(0, told.indexOf('\n      }'));
+      expect(block).toContain('chain.recheck()');
+      expect(block).toMatch(
+        /ResolverSilence\.of\(chain\.silent, offline = watched\?\.offline == true\)/,
+      );
+    });
+
+    it('asks for the restart job when the tunnel ends by itself, and cancels it when revoked', () => {
+      const ended = service.slice(
+        service.indexOf('engine.run('),
+        service.indexOf('"flust-filter")'),
+      );
+      expect(ended).toMatch(/tunnelEnds\.failed\([\s\S]*FilterRestartJob\.scheduleSoon\(/);
+      const revoked = service.slice(service.indexOf('fun onRevoke()'));
+      const body = revoked.slice(0, revoked.indexOf('\n  }'));
+      expect(body).toMatch(/tunnelEnds\.revoked\([\s\S]*FilterRestartJob\.cancelSoon\(/);
+    });
+  });
+
+  // DNS stayed down for up to an hour after a clock set back during an outage: the waits of the chain
+  // counted on the date.
+  it('counts no wait on the date of the phone', () => {
+    const dated = sources.filter((file) =>
+      /\bcurrentTimeMillis\b|\bjava\.time\b|\bjava\.util\.Date\b/.test(
+        nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8')),
+      ),
+    );
+    expect(dated).toEqual([]);
+  });
+
   // Logcat ends up in bug reports and is read by any tool with adb access: only FilterLog.kt
   // writes to it, and only in the development build.
   it('logs through FilterLog.kt alone', () => {

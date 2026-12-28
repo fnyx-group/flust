@@ -28,6 +28,7 @@ const ON: VpnFilterStatus = {
   youtubeStrict: true,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: true,
   pausedIfUnused: false,
 };
@@ -165,6 +166,24 @@ describe('the state', () => {
     expect(button('Cancel the request')).toBeNull();
   });
 
+  it('says that no resolver answers, what to do, and never that it protects', async () => {
+    await open({ silence: 'no-answer' });
+    expect(screen.getByText('The filter gets no answer.')).toBeOnTheScreen();
+    expect(screen.getByText(/try another network\. flust keeps trying/)).toBeOnTheScreen();
+    expect(button('Open the settings')).toBeOnTheScreen();
+    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Filter' })).toBeChecked();
+
+    mockPhone.status = { ...ON, silence: 'offline' };
+    await pass(2_000);
+    expect(screen.getByText('No network.')).toBeOnTheScreen();
+    expect(button('Open the settings')).toBeNull();
+
+    mockPhone.status = ON;
+    await pass(2_000);
+    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+  });
+
   // The full flower and the check say that it protects, without a word.
   it.each([1, 2])('looks on only while it is on, at a text scale of %s', async (fontScale) => {
     setWindow(390, 844, fontScale);
@@ -178,6 +197,8 @@ describe('the state', () => {
       { ...STOPPED, enabled: false },
       STOPPED,
       { strictPrivateDns: true },
+      { silence: 'no-answer' } as const,
+      { silence: 'offline' } as const,
       { ...STOPPED, enabled: null, youtubeStrict: null },
     ]) {
       await screen.unmount();
@@ -308,6 +329,7 @@ describe('a request', () => {
   it.each<[string, Partial<VpnFilterStatus>, FilterRequest['kind']]>([
     ['the filter does not protect', { strictPrivateDns: true }, 'filter'],
     ['the filter stopped', { running: false }, 'youtube'],
+    ['no resolver answers', { silence: 'no-answer' }, 'filter'],
     ['Strict YouTube cannot be read', { youtubeStrict: null }, 'youtube'],
   ])('never says that something stays on while %s', async (_, status, kind) => {
     await open(status, waiting(kind, MS_PER_MINUTE));

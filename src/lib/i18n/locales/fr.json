@@ -68,6 +68,7 @@
     "filterOn": "Filtre actif",
     "filterInactive": "Filtre inactif",
     "filterUnconfirmed": "Filtre à vérifier",
+    "filterNoAnswer": "Filtre sans réponse",
     "filterHint": "Ouvre le filtre"
   },
   "emergency": {
@@ -1161,6 +1162,8 @@
       "on": "Le filtre protège ce téléphone.",
       "off": "Le filtre est désactivé.",
       "inactive": "Le filtre ne protège pas.",
+      "no-answer": "Le filtre ne reçoit pas de réponse.",
+      "offline": "Pas de réseau.",
       "unconfirmed": "flust n'arrive pas à vérifier que le filtre protège.",
       "unconfirmed-off": "flust n'arrive pas à vérifier que le filtre est désactivé.",
       "checking": "Vérification du filtre.",
@@ -1170,6 +1173,8 @@
       "on": "Activé",
       "off": "Désactivé",
       "inactive": "Inactif",
+      "no-answer": "Sans réponse",
+      "offline": "Pas de réseau",
       "unconfirmed": "À vérifier"
     },
     "filter": "Filtre",
@@ -1230,6 +1235,8 @@
         "action": "Réactiver le filtre"
       }
     },
+    "no-answer": "Quad9, DNS.SB et Cloudflare ne répondent pas, alors les sites ne s'ouvrent pas. Si le Wi-Fi te demande de te connecter, fais-le d'abord. Sinon, essaie un autre réseau. flust réessaie tout seul.",
+    "offline": "Le filtre reprend dès que la connexion revient.",
     "check": "Réessayer",
     "request": {
       "stays": {

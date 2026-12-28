@@ -3,7 +3,9 @@
 // unexpected, reads as an unavailable filter rather than a crash.
 
 import {
+  FILTER_SILENCES,
   FILTER_STOP_REASONS,
+  type FilterSilence,
   type FilterStatus,
   type FilterStopReason,
 } from '@/domain/filter-state';
@@ -90,6 +92,10 @@ function readStopReason(value: unknown): FilterStopReason | null {
   return FILTER_STOP_REASONS.find((reason) => reason === value) ?? null;
 }
 
+function readSilence(value: unknown): FilterSilence | null {
+  return FILTER_SILENCES.find((silence) => silence === value) ?? null;
+}
+
 function isNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
@@ -161,6 +167,7 @@ export function createFilterBridge(
         stopReason: readStopReason(fields.stopReason),
         strictPrivateDns: flag(fields, 'strictPrivateDns', false),
         otherVpn: flag(fields, 'otherVpn', false),
+        silence: readSilence(fields.silence),
         alwaysOn: optionalFlag(fields, 'alwaysOn'),
         pausedIfUnused: optionalFlag(fields, 'pausedIfUnused'),
       };

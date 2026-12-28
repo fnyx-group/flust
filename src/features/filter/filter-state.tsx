@@ -70,6 +70,19 @@ export function FilterState({
           onPress={action === 'enable' ? onEnable : onNetworkSettings}
         />
       )}
+      {(view.state === 'no-answer' || view.state === 'offline') && (
+        <Text accessibilityLiveRegion="polite" style={styles.text}>
+          {t(`filter.${view.state}`)}
+        </Text>
+      )}
+      {view.state === 'no-answer' && (
+        <Button
+          variant="secondary"
+          label={t('filter.inactive.private-dns.action')}
+          disabled={busy}
+          onPress={onNetworkSettings}
+        />
+      )}
       {view.state === 'off' && view.held === true && (
         <Text accessibilityLiveRegion="polite" style={styles.text}>
           {t('filter.screenTime.mayReturn')}

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import {
   alwaysOnValue,
   filterView,
+  isFilterRunning,
   isFilterWanted,
   showsAlwaysOnGear,
   showsUnusedAppsRow,
@@ -233,7 +234,7 @@ export function FilterScreen() {
               {t(note)}
             </Text>
           ))}
-          {view.state === 'on' && pending === null && (
+          {isFilterRunning(view) && pending === null && (
             <Text style={styles.note}>{t('filter.delay')}</Text>
           )}
           {offer.tip !== null && <Text style={styles.note}>{t(offer.tip)}</Text>}

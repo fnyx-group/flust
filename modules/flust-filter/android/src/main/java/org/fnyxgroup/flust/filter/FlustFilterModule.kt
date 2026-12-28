@@ -72,6 +72,7 @@ class FlustFilterModule : Module() {
         "youtubeStrict" to settings.youtubeStrict,
         "strictPrivateDns" to NetworkChecks.strictPrivateDns(networks),
         "otherVpn" to NetworkChecks.otherVpn(NetworkState.active(context), running),
+        "silence" to FilterStatus.silence()?.code,
         "alwaysOn" to FilterStatus.alwaysOn(),
         "pausedIfUnused" to pausedIfUnused(),
       )

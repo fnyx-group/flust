@@ -16,7 +16,7 @@ class FilterEngine(
   config: FilterConfig,
   upstream: Upstream,
   private val closeUpstream: () -> Unit,
-  private val now: () -> Long = System::currentTimeMillis,
+  private val now: () -> Long,
 ) {
   private val queries = QueryProcessor(FilterPolicy(lists, config), upstream)
   private val workers = ThreadPoolExecutor(

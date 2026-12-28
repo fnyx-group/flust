@@ -704,6 +704,188 @@ class ResolverChainTest {
     ask()
   }
 
+  private fun breakAll(failure: Exception?) = all.forEach { it.failure = failure }
+
+  private val timeout = SocketTimeoutException("connect timed out")
+
+  // Loses the signal for `outage` while an app asks for a name every second, on the network that was
+  // there before, then gives the time DNS takes to come back.
+  private fun recovery(outage: Long): Long {
+    started()
+    breakAll(timeout)
+    var lost = 0L
+    while (lost < outage) {
+      assertThrows(IOException::class.java) { ask() }
+      background.advance(1_000)
+      lost += 1_000
+    }
+    breakAll(null)
+    var waited = 0L
+    while (true) {
+      try {
+        ask()
+        return waited
+      } catch (silent: IOException) {
+        background.advance(1_000)
+        waited += 1_000
+      }
+    }
+  }
+
+  // It took 20 to 28 seconds.
+  @Test
+  fun answersAgainAFewSecondsAfterTheSignalReturns() {
+    for (outage in listOf(4_000L, 10_000L, 32_000L, 50_000L)) assertTrue(recovery(outage) <= 4_000)
+  }
+
+  @Test
+  fun answersAgainWithinTenSecondsAfterALongOutageThatAndroidDoesNotReport() {
+    for (outage in listOf(62_000L, 20 * 60_000L)) assertTrue(recovery(outage) <= 11_000)
+  }
+
+  // A sign-in page, or a mobile signal that is back: Android reports both.
+  @Test
+  fun answersAgainAtOnceWhenTheNetworkWorksAgain() {
+    started()
+    breakAll(timeout)
+    repeat(20) {
+      assertThrows(IOException::class.java) { ask() }
+      background.advance(60_000)
+    }
+    breakAll(null)
+
+    chain.networkWorks()
+    background.runAll()
+    assertEquals(0, chain.active())
+    ask()
+  }
+
+  @Test
+  fun leavesAResolverThatAnswersAloneWhenTheNetworkWorksAgain() {
+    started()
+    chain.networkWorks()
+
+    assertTrue(background.tasks.isEmpty())
+    assertEquals(0, chain.active())
+  }
+
+  // The probes of a silent network wait for seconds: they must not hold back those that follow.
+  @Test
+  fun doesNotWaitForTheProbesOfTheSilenceWhenTheNetworkWorksAgain() {
+    breakAll(timeout)
+    chain.start(setOf(100L))
+    chain.networkWorks()
+
+    assertEquals(6, background.tasks.size)
+  }
+
+  // What a network that blocks port 853 costs in an hour.
+  @Test
+  fun triesRarelyWhileNoResolverAnswersAndNeverMoreThanPlannedWhenNoAppAsks() {
+    breakAll(timeout)
+    started()
+    var asked = quad9.connects
+    repeat(3_600) {
+      assertThrows(IOException::class.java) { ask() }
+      background.advance(1_000)
+    }
+    assertTrue("${quad9.connects - asked} tries", quad9.connects - asked in 300..390)
+
+    chain.networksChanged(setOf(200L))
+    background.runAll()
+    asked = quad9.connects
+    repeat(3_600) { background.advance(1_000) }
+    assertEquals(3, quad9.connects - asked)
+  }
+
+  @Test
+  fun saysThatNoResolverAnswersOnlyOnceTheirProbesFailed() {
+    started()
+    assertFalse(chain.silent)
+    breakAll(timeout)
+    assertThrows(IOException::class.java) { ask() }
+    assertFalse(chain.silent)
+    background.runAll()
+    assertTrue(chain.silent)
+  }
+
+  // A probe of the silence can end long after the ones that passed.
+  @Test
+  fun ignoresAProbeOfTheSilenceThatEndsAfterTheNewOnesPassed() {
+    chain.start(setOf(100L))
+    val late = background.tasks.toList()
+    background.tasks.clear()
+    chain.networkWorks()
+    background.runAll()
+    assertEquals(0, chain.active())
+
+    breakAll(timeout)
+    all.forEach { it.client.closeIdle() }
+    late.forEach { it() }
+    assertEquals(0, chain.active())
+    assertFalse(chain.silent)
+    assertTrue(background.scheduled.isEmpty())
+  }
+
+  // One that fails its probe while the two others only failed a query: their probes may still pass.
+  @Test
+  fun waitsForTheProbeOfEachResolverToSayThatNoneAnswers() {
+    started()
+    breakAll(timeout)
+    assertThrows(IOException::class.java) { ask() }
+    assertEquals(3, background.tasks.size)
+    background.tasks.removeFirst()()
+    assertFalse(chain.silent)
+    background.tasks.removeFirst()()
+    assertFalse(chain.silent)
+    background.tasks.removeFirst()()
+    assertTrue(chain.silent)
+  }
+
+  // From a network that blocks the resolvers to another one: nothing tells that they answer there
+  // until one does.
+  @Test
+  fun saysThatNoResolverAnswersUntilOneDoes() {
+    breakAll(timeout)
+    started()
+    assertTrue(chain.silent)
+
+    chain.networksChanged(setOf(200L))
+    assertTrue(chain.silent)
+    background.runAll()
+    assertTrue(chain.silent)
+
+    cloudflare.failure = null
+    chain.networksChanged(setOf(300L))
+    background.runAll()
+    assertFalse(chain.silent)
+  }
+
+  @Test
+  fun keepsWhatTheChainItReplacesFound() {
+    val next = ResolverChain(all.map { it.client }, background, { background.time }, silent = true)
+    assertTrue(next.silent)
+    next.start(setOf(100L))
+    background.runAll()
+    assertFalse(next.silent)
+  }
+
+  // The filter screen reads the state every two seconds, when no app may be asking for a name.
+  @Test
+  fun triesAgainWhenTheStateIsReadAndNoResolverAnswers() {
+    breakAll(timeout)
+    started()
+    breakAll(null)
+    chain.recheck()
+    background.runAll()
+    assertFalse(chain.silent)
+
+    val probes = quad9.probes
+    chain.recheck()
+    background.runAll()
+    assertEquals(probes, quad9.probes)
+  }
+
   @Test
   fun stopsItsProbesAndClosesItsConnections() {
     started()

@@ -73,6 +73,7 @@ jest.mock('expo', () => {
       youtubeStrict: false,
       strictPrivateDns: false,
       otherVpn: false,
+      silence: null,
       alwaysOn: null,
       pausedIfUnused: null,
     }),

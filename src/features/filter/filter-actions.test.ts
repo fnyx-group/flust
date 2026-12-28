@@ -15,6 +15,7 @@ const ON: FilterStatus = {
   stopReason: null,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: null,
   pausedIfUnused: null,
 };

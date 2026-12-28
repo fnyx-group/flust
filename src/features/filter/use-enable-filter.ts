@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { filterView, type AppFilterStatus } from '@/domain/filter-state';
+import { filterView, isFilterRunning, type AppFilterStatus } from '@/domain/filter-state';
 import { watchFilterStatus } from '@/features/filter/filter-changes';
 import { filterFailures } from '@/features/filter/filter-failures';
 import { enableProblemText } from '@/features/filter/labels';
@@ -30,7 +30,7 @@ export function useEnableFilter(status: AppFilterStatus, onChange: () => void) {
   const progress = useSyncExternalStore(watchFilterStatus, filter.progress);
   const awaitingAnswer = progress === 'waiting';
   // Also of a try whose screen was left before it failed. Nothing to say of a filter that is on.
-  const isOn = filterView(status).state === 'on';
+  const isOn = isFilterRunning(filterView(status));
   const notice = useLastFailure(
     lastFailure,
     (failure) => (isOn ? null : failure),
