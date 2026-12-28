@@ -228,7 +228,7 @@ it('finishes an erase before it counts the launch or opens the database', async 
   expect(mockPhone.marker).toBe(false);
 });
 
-const FILTER_LEFT = "flust could not turn off Apple's filter. It may still be on.";
+const FILTER_LEFT = "flust couldn't turn off Apple's filter. It may still be on.";
 const refuse = () => Promise.reject(new Error('not-cleared'));
 
 async function eraseEverything() {
@@ -265,7 +265,7 @@ describe("an erase that leaves only Apple's filter", () => {
     await fireEvent.press(screen.getByText('Try again'));
     await pass(0);
     expect(mockPhone.events).toEqual(['filter']);
-    expect(screen.getByText('flust still could not turn it off.')).toBeOnTheScreen();
+    expect(screen.getByText("flust still couldn't turn it off.")).toBeOnTheScreen();
 
     mockPhone.turnFilterOff = async () => undefined;
     await fireEvent.press(screen.getByText('Try again'));
@@ -309,9 +309,11 @@ describe("an erase that leaves only Apple's filter", () => {
     await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
     expect(screen.getByText('If the filter is on, it is turned off too.')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByText('Erase my data'));
+    await fireEvent.press(screen.getByText('Erase your data'));
     expect(
-      screen.getByText('This is permanent. If the filter is on, it is turned off too.'),
+      screen.getByText(
+        'Everything flust holds will be deleted. This is permanent. If the filter is on, it is turned off too.',
+      ),
     ).toBeOnTheScreen();
     await eraseEverything();
     await pass(0);
@@ -368,11 +370,12 @@ describe('erasing data that cannot be read', () => {
     expect(screen.getByText('App open')).toBeOnTheScreen();
   });
 
-  it('says that the filter goes too on an iPhone, and nothing of it on Android', async () => {
-    const LINE = 'If the filter is on, it is turned off too.';
-    for (const [os, shown] of [
-      ['ios', 1],
-      ['android', 0],
+  it('says that the filter goes too on an iPhone, and stays on Android with the icon', async () => {
+    const GOES = 'If the filter is on, it is turned off too.';
+    const STAYS = 'The filter and the app icon stay as they are.';
+    for (const [os, line, other] of [
+      ['ios', GOES, STAYS],
+      ['android', STAYS, GOES],
     ] as const) {
       jest.replaceProperty(Platform, 'OS', os);
       const fake = newPhone();
@@ -384,7 +387,8 @@ describe('erasing data that cannot be read', () => {
       await pass(0);
       await pass(DELIBERATE_MS);
       await fireEvent.press(screen.getByText('Erase and start over'));
-      expect(screen.queryAllByText(LINE)).toHaveLength(shown);
+      expect(screen.getByText(line)).toBeOnTheScreen();
+      expect(screen.queryByText(other)).toBeNull();
       await unmount();
     }
   });
@@ -488,7 +492,7 @@ it('tries to finish the erase again from safe mode, and opens nothing while it f
   await pass(0);
 
   expect(mockPhone.events).toEqual(['marker', 'reset']);
-  expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
+  expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
   expect(screen.queryByText('App open')).toBeNull();
   expect(mockPhone.marker).toBe(true);
 });
@@ -584,7 +588,7 @@ describe('a check that is slow', () => {
     await fireEvent.press(screen.getByText('Try again'));
     await fireEvent.press(screen.getByText('Erase everything'));
     await pass(STEP_LIMIT_MS);
-    expect(screen.getByText('Erase my data')).toBeOnTheScreen();
+    expect(screen.getByText('Erase your data')).toBeOnTheScreen();
   });
 });
 
@@ -592,10 +596,10 @@ describe('an erase that fails in safe mode', () => {
   async function eraseAndFail() {
     await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
-    await fireEvent.press(screen.getByText('Erase my data'));
+    await fireEvent.press(screen.getByText('Erase your data'));
     await eraseEverything();
     await pass(0);
-    expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
+    expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
   }
 
   async function expectSafeModeThatOpensNothing() {
@@ -721,7 +725,7 @@ describe('storage that does not open', () => {
   async function eraseFromSafeMode() {
     await pass(DELIBERATE_MS);
     await press('Erase everything');
-    await press('Erase my data');
+    await press('Erase your data');
     await eraseEverything();
     await pass(0);
   }
@@ -1064,7 +1068,7 @@ describe('storage that does not open', () => {
 
       await pass(DELIBERATE_MS);
       await press('Erase everything');
-      expect(screen.getByText('Erase my data')).toBeOnTheScreen();
+      expect(screen.getByText('Erase your data')).toBeOnTheScreen();
     });
 
     it('never erase when a retry finds that the key is gone', async () => {
@@ -1115,7 +1119,7 @@ describe('storage that does not open', () => {
     const { removeKey } = mockPhone;
     mockPhone.removeKey = () => Promise.reject(new Error('keystore unavailable'));
     await eraseFromSafeMode();
-    expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
+    expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
     expect(screen.getByText('Open safe mode')).toBeOnTheScreen();
     expect(mockPhone.marker).toBe(true);
 
@@ -1183,7 +1187,7 @@ describe('a marker that is still being written', () => {
   it('keeps the next root closed, which then finishes the erase', async () => {
     const { first, written } = await eraseInARootThatGoes();
     await pass(2 * STEP_LIMIT_MS);
-    expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
+    expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
     await first.unmount();
     mockPhone.events.length = 0;
     await render(root);

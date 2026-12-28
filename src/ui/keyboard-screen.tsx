@@ -21,6 +21,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import type { useMoreBelow } from '@/ui/more-below';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing } from '@/ui/theme';
@@ -41,6 +42,8 @@ type KeyboardScreenProps = {
   scrollRef?: RefObject<ScrollViewInstance | null>;
   // From useFollowedScroll, in place of scrollRef.
   follow?: FollowedScroll;
+  // From useMoreBelow, for a footer that shows its sign.
+  watch?: ReturnType<typeof useMoreBelow>['watch'];
 };
 
 // A full screen whose content scrolls between a fixed header and a footer that rises with the
@@ -55,6 +58,7 @@ export function KeyboardScreen({
   wide = false,
   scrollRef,
   follow,
+  watch,
 }: KeyboardScreenProps) {
   return (
     <Screen bottomInset>
@@ -67,6 +71,7 @@ export function KeyboardScreen({
           contentContainerStyle={[contentContainerStyle, wide && styles.inset]}
           keyboardShouldPersistTaps="handled"
           {...follow?.scroll}
+          {...bothOf(follow?.scroll, watch)}
         >
           {follow === undefined ? (
             children
@@ -83,9 +88,40 @@ export function KeyboardScreen({
 
 // A field of the scrolling content: where its text ends, the height of its last line, its cursor
 // and the length of its text. `sentToEnd` is set while the app moves the cursor to the end.
-type Field = { bottom: number; line: number; cursor: number; length: number; sentToEnd: boolean };
+// `measure` finds its place again, for a field that is not a direct child of the content.
+type Field = {
+  bottom: number;
+  line: number;
+  cursor: number;
+  length: number;
+  sentToEnd: boolean;
+  measure?: () => void;
+};
 
 const NO_CURSOR = -1;
+
+// What the two that listen to the scroll each need.
+function bothOf(
+  follow: FollowedScroll['scroll'] | undefined,
+  watch: KeyboardScreenProps['watch'],
+): Partial<NonNullable<KeyboardScreenProps['watch']>> {
+  if (watch === undefined) return {};
+  return {
+    ...watch,
+    onContentSizeChange: (width, height) => {
+      follow?.onContentSizeChange();
+      watch.onContentSizeChange(width, height);
+    },
+    onLayout: (event) => {
+      follow?.onLayout(event);
+      watch.onLayout(event);
+    },
+    onScroll: (event) => {
+      follow?.onScroll(event);
+      watch.onScroll(event);
+    },
+  };
+}
 
 // How long a field that takes the focus has to say where its cursor is. iOS tells the focus first,
 // then the place of the tap: until then, the cursor known is the one of the last visit.
@@ -114,9 +150,16 @@ export function useFollowedScroll(reduceMotion: boolean) {
   const room = useRef(0);
   const focusedRef = useRef<Field | null>(null);
   const settling = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Set while a message at the end of the content must be read, over any field.
+  const held = useRef(false);
+  const lastRef = useRef<Field | null>(null);
 
   const showEnd = useCallback(
     (animated: boolean) => {
+      if (held.current) {
+        ref.current?.scrollToEnd({ animated: false });
+        return;
+      }
       const field = focusedRef.current;
       if (settling.current !== null || field === null || field.cursor < field.length) return;
       const y = offsetShowing(field, offset.current, room.current);
@@ -153,6 +196,26 @@ export function useFollowedScroll(reduceMotion: boolean) {
     return () => subscription.remove();
   }, [showEnd]);
 
+  // Shows the end of the content, and keeps it in view as the keyboard comes back after a system
+  // dialog, until the person writes, touches a field or scrolls.
+  const holdEnd = useCallback(
+    (hold: boolean) => {
+      held.current = hold;
+      if (hold) showEnd(false);
+    },
+    [showEnd],
+  );
+  const release = useCallback(() => {
+    held.current = false;
+  }, []);
+
+  // The message to read may have made the content longer. Otherwise, what is over the focused field
+  // may have grown, such as a passphrase shown under the field before it.
+  const onContentSizeChange = useCallback(() => {
+    if (held.current) showEnd(false);
+    else focusedRef.current?.measure?.();
+  }, [showEnd]);
+
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     offset.current = event.nativeEvent.contentOffset.y;
   }, []);
@@ -168,22 +231,34 @@ export function useFollowedScroll(reduceMotion: boolean) {
   );
 
   return {
-    scroll: { ref, onScroll, onLayout, scrollEventThrottle: 16 },
+    scroll: {
+      ref,
+      onScroll,
+      onLayout,
+      onContentSizeChange,
+      onScrollBeginDrag: release,
+      scrollEventThrottle: 16,
+    },
     focusedRef,
+    lastRef,
     showEnd,
     settle,
+    holdEnd,
+    release,
   };
 }
 
 type FollowedScroll = ReturnType<typeof useFollowedScroll>;
+type FieldFollow = Omit<FollowedScroll, 'scroll' | 'holdEnd'>;
 
 // One field: a direct child of the scrolling content, only as high as its text. `handlers` are for
 // the field. `sentToEnd` says that the app moves its cursor to the end of its text, which iOS does
 // not tell.
 export function useFollowedField(
-  { focusedRef, showEnd, settle }: Omit<FollowedScroll, 'scroll'>,
+  { focusedRef, lastRef, showEnd, settle, release }: FieldFollow,
   value: string,
   line: number,
+  measure?: () => void,
 ) {
   // An empty field has its cursor at the end before it says so.
   const field = useRef<Field>({
@@ -195,21 +270,33 @@ export function useFollowedField(
   });
 
   useEffect(() => {
+    // Written by the person, and not only drawn again.
+    if (field.current.length !== value.length) release();
     field.current.length = value.length;
-  }, [value]);
+  }, [value, release]);
+
+  useEffect(() => {
+    field.current.measure = measure;
+  });
 
   // Where the field is in the content.
   function place({ y, height }: { y: number; height: number }) {
+    const moved = field.current.bottom !== y + height || field.current.line !== line;
     field.current.bottom = y + height;
     field.current.line = line;
-    showEnd(false);
+    // Content that changes under the field leaves the person where they scrolled.
+    if (moved) showEnd(false);
   }
 
   const handlers = {
     onFocus: () => {
+      // The same field gets the focus back by itself after a system dialog.
+      if (lastRef.current !== field.current) release();
+      lastRef.current = field.current;
       focusedRef.current = field.current;
       settle();
     },
+    onPressIn: release,
     onBlur: () => {
       field.current.sentToEnd = false;
       if (focusedRef.current === field.current) focusedRef.current = null;
@@ -239,8 +326,10 @@ export const LINE_SHARE = 1.3;
 export const FollowContext = createContext<FollowedScroll | null>(null);
 
 // Outside a scroll that follows its fields, nothing moves.
-const NOT_FOLLOWED: Omit<FollowedScroll, 'scroll'> = {
+const NOT_FOLLOWED: FieldFollow = {
   focusedRef: { current: null },
+  lastRef: { current: null },
+  release: () => undefined,
   showEnd: () => undefined,
   settle: () => undefined,
 };
@@ -252,7 +341,7 @@ export function useNestedField(value: string, fontSize: number, under: number) {
   const line = LINE_SHARE * fontSize * useTextScale() + under;
   const follow = use(FollowContext);
   const box = useRef<ViewInstance>(null);
-  const { handlers, place } = useFollowedField(follow ?? NOT_FOLLOWED, value, line);
+  const { handlers, place } = useFollowedField(follow ?? NOT_FOLLOWED, value, line, measure);
 
   function measure() {
     const content = follow?.scroll.ref.current?.getInnerViewRef();
@@ -264,6 +353,7 @@ export function useNestedField(value: string, fontSize: number, under: number) {
     box: { ref: box, onLayout: measure },
     handlers: {
       onBlur: handlers.onBlur,
+      onPressIn: handlers.onPressIn,
       onSelectionChange: handlers.onSelectionChange,
       onFocus: () => {
         measure();

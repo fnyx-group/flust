@@ -16,16 +16,22 @@ import {
   type RestoreOutcome,
 } from '@/features/restore/restore-flow';
 import { useSession } from '@/features/session/session-context';
+import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useRestore } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { HintCard } from '@/ui/hint-card';
-import { BackupIcon, FolderIcon, RestoreDataIcon, WarningIcon } from '@/ui/icons';
-import { KeyboardScreen } from '@/ui/keyboard-screen';
+import { BackupIcon, CheckIcon, FolderIcon, RestoreDataIcon, WarningIcon } from '@/ui/icons';
+import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
+import { NavRow } from '@/ui/nav-row';
+import { MoreBelow, useMoreBelow } from '@/ui/more-below';
 import { PassphraseField } from '@/ui/passphrase-field';
-import { spacing, typography } from '@/ui/theme';
-import { makeStyles } from '@/ui/theme-context';
+import { ScreenTitle } from '@/ui/screen-title';
+import { radii, spacing, typography } from '@/ui/theme';
+import { useNotice } from '@/ui/use-notice';
+import { useRoomForCancel } from '@/ui/use-room-for-cancel';
+import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type Notice =
   | Exclude<PickOutcome['kind'], 'picked' | 'cancelled'>
@@ -46,6 +52,7 @@ const NOTICES = {
 // The file comes from the system's dialog; the whole of it is checked before anything changes
 // (docs/decisions/0054-encrypted-backup.md).
 export function RestoreScreen() {
+  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const { journey } = useSession();
@@ -64,8 +71,13 @@ export function RestoreScreen() {
   const mounted = useRef(false);
   // Going back while the file is read or restored would hide how it ends.
   usePreventRemove(busy);
+  const follow = useFollowedScroll(useReduceMotion() !== false);
   // The live region reads the notice on Android only.
-  useAnnounceNotice(notice === null ? null : t(NOTICES[notice]));
+  const noticeText = notice === null ? null : t(NOTICES[notice]);
+  useAnnounceNotice(noticeText);
+  const places = useNotice(noticeText, follow.holdEnd);
+  const { more, watch } = useMoreBelow();
+  const roomForCancel = useRoomForCancel();
 
   useEffect(() => {
     mounted.current = true;
@@ -123,23 +135,14 @@ export function RestoreScreen() {
 
   return (
     <KeyboardScreen
-      header={
-        <BackHeader
-          backLabel={t('restore.back')}
-          title={t('restore.title')}
-          intro
-          disabled={busy}
-          onBack={goBack}
-        />
-      }
+      header={<BackHeader backLabel={t('restore.back')} disabled={busy} onBack={goBack} />}
+      follow={follow}
+      watch={watch}
       contentContainerStyle={styles.content}
       footer={
         <View style={styles.footer}>
-          {notice !== null && (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-              {t(NOTICES[notice])}
-            </Text>
-          )}
+          <MoreBelow shown={more} />
+          {places.inFooter}
           {file === null ? (
             <Button
               icon={FolderIcon}
@@ -156,40 +159,53 @@ export function RestoreScreen() {
               onPress={() => (replacing ? setConfirming(true) : void restoreFile())}
             />
           )}
-          <Button variant="plain" label={t('restore.cancel')} disabled={busy} onPress={goBack} />
+          {roomForCancel && (
+            <Button variant="plain" label={t('restore.cancel')} disabled={busy} onPress={goBack} />
+          )}
         </View>
       }
     >
-      <Text style={styles.what}>{t('restore.what')}</Text>
+      {/* The title scrolls, so that the keyboard leaves room for the field at any text size. */}
+      <ScreenTitle>{t('restore.title')}</ScreenTitle>
+      {file !== null && (
+        <>
+          <View>
+            <View style={styles.file}>
+              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                <BackupIcon color={colors.text} />
+              </View>
+              <Text style={styles.chosen}>{t('restore.chosen')}</Text>
+              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+                <CheckIcon color={colors.text} />
+              </View>
+            </View>
+            <View style={styles.another}>
+              <NavRow
+                label={t('restore.another')}
+                icon={FolderIcon}
+                disabled={busy}
+                onPress={() => void choose()}
+              />
+            </View>
+          </View>
+          <PassphraseField
+            label={t('restore.passphrase')}
+            value={passphrase}
+            visible={visible}
+            toggle={{
+              label: visible ? t('restore.hide') : t('restore.show'),
+              onPress: () => setVisible(!visible),
+            }}
+            onChangeText={setPassphrase}
+          />
+        </>
+      )}
       {replacing && (
         <HintCard tone="danger" icon={WarningIcon}>
           {t('restore.replaces')}
         </HintCard>
       )}
-      {file !== null && (
-        <View style={styles.fields}>
-          <HintCard tone="calm" icon={BackupIcon}>
-            {t('restore.chosen')}
-          </HintCard>
-          <PassphraseField
-            label={t('restore.passphrase')}
-            value={passphrase}
-            visible={visible}
-            onChangeText={setPassphrase}
-          />
-          <Button
-            variant="secondary"
-            label={visible ? t('restore.hide') : t('restore.show')}
-            onPress={() => setVisible(!visible)}
-          />
-          <Button
-            variant="plain"
-            label={t('restore.another')}
-            disabled={busy}
-            onPress={() => void choose()}
-          />
-        </View>
-      )}
+      {places.inContent}
       <ConfirmSheet
         visible={confirming}
         title={t('restore.confirm.title')}
@@ -209,20 +225,25 @@ export function RestoreScreen() {
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
-    gap: spacing.l,
+    gap: spacing.xl,
     paddingBottom: spacing.xl,
   },
-  what: {
-    ...typography.paragraph,
+  file: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.rowGap,
+    padding: spacing.card,
+    borderRadius: radii.cardLarge,
+    backgroundColor: colors.accentSurface,
+  },
+  chosen: {
+    ...typography.cardTitle,
+    flex: 1,
     color: colors.text,
   },
-  fields: {
-    gap: spacing.m,
-  },
-  notice: {
-    ...typography.body,
-    textAlign: 'center',
-    color: colors.text,
+  another: {
+    borderBottomWidth: 1,
+    borderColor: colors.separator,
   },
   footer: {
     gap: spacing.xs,

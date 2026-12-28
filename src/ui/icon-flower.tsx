@@ -30,17 +30,25 @@ type IconFlowerProps = {
   size: number;
   // The outline of the petals only, for something that is not on.
   outlined?: boolean;
+  // For something else than the violet of what goes well.
+  color?: string;
 };
 
 // A still flower around an icon. Decoration: the text beside it says what it stands for.
-export function IconFlower({ petals, icon: FlowerIcon, size, outlined = false }: IconFlowerProps) {
+export function IconFlower({
+  petals,
+  icon: FlowerIcon,
+  size,
+  outlined = false,
+  color,
+}: IconFlowerProps) {
   const { colors } = useTheme();
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <PetalsDrawing
         path={(outlined ? OUTLINES : PATHS)[petals]}
         strokeWidth={outlined ? PETALS_BOX / size : LINE_WIDTH}
-        color={outlined ? colors.outline : colors.accentText}
+        color={outlined ? colors.outline : (color ?? colors.accentText)}
         size={size}
       />
       <View style={styles.center}>

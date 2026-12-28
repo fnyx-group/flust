@@ -193,6 +193,72 @@ describe('the end of the field that has the focus', () => {
   });
 });
 
+// A failure at the end of the content, under fields that would come back into view with the keyboard.
+describe('a message held in view', () => {
+  const cursor = { nativeEvent: { selection: { start: 4, end: 4 } } } as never;
+
+  async function heldOver() {
+    let keyboardShown: () => void = () => undefined;
+    jest.spyOn(Keyboard, 'addListener').mockImplementation((event, listener) => {
+      if (event === 'keyboardDidShow') keyboardShown = listener as () => void;
+      return { remove: () => undefined };
+    });
+    const { result, rerender } = await renderHook(
+      ({ text }: { text: string }) => {
+        const follow = useFollowedScroll(true);
+        return {
+          follow,
+          first: useFollowedField(follow, text, 60).handlers,
+          second: useFollowedField(follow, 'Text', 60).handlers,
+        };
+      },
+      { initialProps: { text: 'Text' } },
+    );
+    const { follow, first, second } = result.current;
+    const scrollTo = jest.fn();
+    const scrollToEnd = jest.fn();
+    follow.scroll.ref.current = { scrollTo, scrollToEnd } as unknown as ScrollViewInstance;
+    follow.scroll.onLayout({ nativeEvent: { layout: { height: 168 } } } as never);
+    first.onLayout({ nativeEvent: { layout: { y: 0, height: 900 } } } as never);
+    first.onFocus();
+    first.onSelectionChange(cursor);
+    follow.holdEnd(true);
+    const comesBack = () => {
+      scrollToEnd.mockClear();
+      keyboardShown();
+      return scrollToEnd.mock.calls.length > 0;
+    };
+    return { follow, first, second, rerender, comesBack, scrollTo, scrollToEnd };
+  }
+  afterEach(() => jest.restoreAllMocks());
+
+  it('stays as the room and the content change, and as the same field gets the focus back', async () => {
+    const { follow, first, comesBack, scrollTo, scrollToEnd } = await heldOver();
+    expect(scrollToEnd).toHaveBeenCalledTimes(1);
+    follow.scroll.onContentSizeChange();
+    expect(scrollToEnd).toHaveBeenCalledTimes(2);
+    follow.scroll.onLayout({ nativeEvent: { layout: { height: 100 } } } as never);
+    expect(scrollToEnd).toHaveBeenCalledTimes(3);
+    first.onBlur();
+    first.onFocus();
+    expect(comesBack()).toBe(true);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it.each<[string, (on: Awaited<ReturnType<typeof heldOver>>) => unknown]>([
+    ['writes', ({ rerender }) => rerender({ text: 'Text.' })],
+    ['touches the field', ({ first }) => first.onPressIn()],
+    ['goes to another field', ({ second }) => second.onFocus()],
+    ['scrolls', ({ follow }) => follow.scroll.onScrollBeginDrag()],
+    ['is told something else', ({ follow }) => follow.holdEnd(false)],
+  ])('is let go once the person %s', async (_, act) => {
+    const on = await heldOver();
+    expect(on.comesBack()).toBe(true);
+    await act(on);
+    expect(on.comesBack()).toBe(false);
+  });
+});
+
 // Its start moves up in the text while its end stays at the end of it.
 it('does not follow a selection made backwards from the end', async () => {
   jest.useFakeTimers();
@@ -254,6 +320,15 @@ describe('a field deeper in the content', () => {
     place.height = 90;
     result.current.box.onLayout();
     expect(scrollTo).toHaveBeenLastCalledWith({ y: 790 - 300, animated: false });
+
+    // A passphrase shown under the field before pushes this one down, with no layout of its own.
+    place.y = 760;
+    scroll.onContentSizeChange();
+    expect(scrollTo).toHaveBeenLastCalledWith({ y: 850 - 300, animated: false });
+    // Content that changes under the field moves nothing.
+    scrollTo.mockClear();
+    scroll.onContentSizeChange();
+    expect(scrollTo).not.toHaveBeenCalled();
     jest.restoreAllMocks();
     jest.useRealTimers();
   });

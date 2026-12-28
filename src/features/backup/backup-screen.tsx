@@ -15,15 +15,21 @@ import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { useAnnounceNotice } from '@/features/lock/use-announce-notice';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { HintCard } from '@/ui/hint-card';
-import { DownloadIcon, PassphraseIcon } from '@/ui/icons';
-import { KeyboardScreen } from '@/ui/keyboard-screen';
+import { IconFlower } from '@/ui/icon-flower';
+import { BackupIcon, DownloadIcon, PassphraseIcon } from '@/ui/icons';
+import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { MessageScreen } from '@/ui/message-screen';
+import { MoreBelow, useMoreBelow } from '@/ui/more-below';
 import { PassphraseField } from '@/ui/passphrase-field';
+import { ScreenTitle } from '@/ui/screen-title';
 import { spacing, typography } from '@/ui/theme';
+import { useNotice } from '@/ui/use-notice';
+import { useRoomForCancel } from '@/ui/use-room-for-cancel';
 import { makeStyles } from '@/ui/theme-context';
 
 type Notice = Exclude<BackupOutcome['kind'], 'saved' | 'cancelled'> | null;
@@ -59,8 +65,13 @@ export function BackupScreen() {
   // The file is still written when the screen goes during the key derivation, and nothing would
   // say so: going back waits until it is done.
   usePreventRemove(saving);
+  const follow = useFollowedScroll(useReduceMotion() !== false);
   // The live region reads the notice on Android only.
-  useAnnounceNotice(notice === null ? null : t(NOTICES[notice]));
+  const noticeText = notice === null ? null : t(NOTICES[notice]);
+  useAnnounceNotice(noticeText);
+  const places = useNotice(noticeText, follow.holdEnd);
+  const { more, watch } = useMoreBelow();
+  const roomForCancel = useRoomForCancel();
 
   useEffect(() => {
     mounted.current = true;
@@ -74,6 +85,11 @@ export function BackupScreen() {
   const showDifferent =
     check === 'different' && passphraseLength(confirmation) >= passphraseLength(passphrase);
   const different = t('backup.different');
+  // Both fields show or hide together, to be compared.
+  const toggle = {
+    label: visible ? t('backup.hide') : t('backup.show'),
+    onPress: () => setVisible(!visible),
+  };
 
   // Android reads the line through its live region; iOS has no live regions.
   useEffect(() => {
@@ -126,7 +142,8 @@ export function BackupScreen() {
     return (
       <MessageScreen
         title={t('backup.saved.title')}
-        paragraphs={[where, t('backup.saved.keep')]}
+        paragraphs={[where]}
+        drawing={(size) => <IconFlower petals={7} icon={BackupIcon} size={size} />}
         actions={<Button label={t('backup.saved.done')} onPress={goBack} />}
       />
     );
@@ -134,35 +151,32 @@ export function BackupScreen() {
 
   return (
     <KeyboardScreen
-      header={
-        <BackHeader
-          backLabel={t('backup.back')}
-          title={t('backup.title')}
-          intro
-          disabled={saving}
-          onBack={goBack}
-        />
-      }
+      header={<BackHeader backLabel={t('backup.back')} disabled={saving} onBack={goBack} />}
+      follow={follow}
+      watch={watch}
       contentContainerStyle={styles.content}
       footer={
         <View style={styles.footer}>
-          {notice !== null && (
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-              {t(NOTICES[notice])}
-            </Text>
-          )}
+          <MoreBelow shown={more} />
+          {places.inFooter}
           <Button
             icon={DownloadIcon}
             label={saving ? t('backup.saving') : t('backup.save')}
             disabled={check !== 'ok' || saving}
             onPress={() => void save()}
           />
-          <Button variant="plain" label={t('backup.cancel')} disabled={saving} onPress={goBack} />
+          {roomForCancel && (
+            <Button variant="plain" label={t('backup.cancel')} disabled={saving} onPress={goBack} />
+          )}
         </View>
       }
     >
-      <Text style={styles.what}>{t('backup.what')}</Text>
-      <HintCard tone="caution" icon={PassphraseIcon}>
+      {/* The title scrolls, so that the keyboard leaves room for a field at any text size. */}
+      <View style={styles.intro}>
+        <ScreenTitle>{t('backup.title')}</ScreenTitle>
+        <Text style={styles.what}>{t('backup.what')}</Text>
+      </View>
+      <HintCard tone="caution" icon={PassphraseIcon} title={t('backup.keep')}>
         {t('backup.noRecovery')}
       </HintCard>
       <View style={styles.fields}>
@@ -170,6 +184,7 @@ export function BackupScreen() {
           label={t('backup.passphrase')}
           value={passphrase}
           visible={visible}
+          toggle={toggle}
           accessibilityHint={t('backup.rule')}
           onChangeText={setPassphrase}
           onNext={() => confirmationField.current?.focus()}
@@ -179,6 +194,7 @@ export function BackupScreen() {
           label={t('backup.confirmation')}
           value={confirmation}
           visible={visible}
+          toggle={toggle}
           onChangeText={setConfirmation}
         />
         <Text style={styles.rule}>
@@ -191,36 +207,30 @@ export function BackupScreen() {
             {different}
           </Text>
         )}
-        <Button
-          variant="secondary"
-          label={visible ? t('backup.hide') : t('backup.show')}
-          onPress={() => setVisible(!visible)}
-        />
       </View>
+      {places.inContent}
     </KeyboardScreen>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
   content: {
-    gap: spacing.l,
+    gap: spacing.xl,
     paddingBottom: spacing.xl,
+  },
+  intro: {
+    gap: spacing.s,
   },
   what: {
     ...typography.paragraph,
-    color: colors.text,
+    color: colors.textSecondary,
   },
   fields: {
-    gap: spacing.m,
+    gap: spacing.l,
   },
   rule: {
     ...typography.body,
     color: colors.textSecondary,
-  },
-  notice: {
-    ...typography.body,
-    textAlign: 'center',
-    color: colors.text,
   },
   footer: {
     gap: spacing.xs,

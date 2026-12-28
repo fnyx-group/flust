@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- back
+- scrollUntilVisible:
+    element: Restaurer une sauvegarde
+    direction: UP
+- tapOn: Restaurer une sauvegarde
+- assertVisible: Choisir le fichier

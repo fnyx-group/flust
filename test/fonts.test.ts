@@ -118,18 +118,13 @@ describe('the end of a title', () => {
 
   // The name of the rank Ocean with its year is a name, not a sentence.
   const NAMES = ['ranks.seal.title'];
-  const DATA_SCREENS = /^(backup|restore|export|erase)\./;
 
   it.each([
     ['French', fr],
     ['English', en],
   ])('has a full stop or a question mark after an italic part, in %s', (_, texts) => {
     const wrong = textsOf(texts).filter(
-      ([key, text]) =>
-        text.includes('<i>') &&
-        !NAMES.includes(key) &&
-        !DATA_SCREENS.test(key) &&
-        !/[.?]<\/i>$/.test(text),
+      ([key, text]) => text.includes('<i>') && !NAMES.includes(key) && !/[.?]<\/i>$/.test(text),
     );
     expect(wrong).toEqual([]);
   });
