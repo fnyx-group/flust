@@ -9,19 +9,22 @@ The domain lists of the content filter. Android compiles them all into the app a
 
       cloth-off.io    # aegis ai-adult, checked 2026-11-19
 
+- `public-suffixes/`: the list of https://publicsuffix.org, unchanged, with its `LICENSE`, MPL-2.0, and a `PROVENANCE` file. Only the build reads it: nothing of it goes into the app.
 - `ios/candidates.txt`: the candidates of the iPhone filter, every name of the AI nudify category without the exceptions, each with its group, the files that bring it, the day it was classified, and what Apple's filter does with it by itself, with the iOS version of that test. A comment says what the group rests on. A line at the top records whether blocking a name also blocks its subdomains:
 
       subdomains          untested  -
       cloth-off.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth off
 
-| File                                                                                      | Category                                                         |
-| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `sources/shadowwhisperer/list`, `sources/sinfonietta/list`, `sources/4skinskywalker/list` | Adult                                                            |
-| `sources/aegis/ai-adult`, `flust/ai-nudify.txt`                                           | AI nudify                                                        |
-| `sources/aegis/vpn`, `flust/bypass.txt`                                                   | Bypass, blocked in strict mode                                   |
-| `flust/google-domains.txt`                                                                | Google's search domains, for SafeSearch                          |
-| `flust/exceptions.txt`                                                                    | Removed from every blocking category, with every name under them |
-| `ios/candidates.txt`                                                                      | Not a category: the groups and tests of the iPhone candidates    |
+| File                                                                                      | Category                                                              |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `sources/shadowwhisperer/list`, `sources/sinfonietta/list`, `sources/4skinskywalker/list` | Adult                                                                 |
+| `sources/aegis/ai-adult`, `flust/ai-nudify.txt`                                           | AI nudify                                                             |
+| `sources/aegis/vpn`, `flust/bypass.txt`                                                   | Bypass, blocked in strict mode                                        |
+| `flust/google-domains.txt`                                                                | Google's search domains, for SafeSearch                               |
+| `flust/exceptions.txt`                                                                    | Removed from every blocking category, with every name under them      |
+| `flust/exceptions-alone.txt`                                                              | Removed the same way, but not the names under them                    |
+| `public-suffixes/list`                                                                    | Not a category: the public suffixes, which the build refuses to block |
+| `ios/candidates.txt`                                                                      | Not a category: the groups and tests of the iPhone candidates         |
 
 Nothing else may sit in this folder: the check fails on any other file.
 
@@ -36,12 +39,15 @@ oisd, HaGeZi, Bon-Appetit, StevenBlack and UT1 are never committed, compiled or 
 ## Changing a list
 
 - Add a domain to our own lists with its source and the date, in lowercase ASCII. Internationalized names go in Punycode.
-- Remove a domain wrongly blocked by a source by adding it to `flust/exceptions.txt`, with the reason. The filter also matches a name's parents, so the build fails on an exception under a name that stays blocked. Sources are never edited by hand: their checksum would no longer match.
+- Remove a domain wrongly blocked by a source by adding it to `flust/exceptions.txt`, with the reason. If other people have their own sites under it, or if some pages under it are adult, add it to `flust/exceptions-alone.txt` instead: the names under it that a source lists stay blocked. The build asks for it when the name is a public suffix, such as `gob.mx`. An exception that takes nothing out fails the tests. The filter also matches a name's parents, so the build fails on an exception under a name that stays blocked. Sources are never edited by hand: their checksum would no longer match.
 - Update a source to its latest commit:
 
       scripts/update-list-source.sh shadowwhisperer
 
   The script rewrites the files, `LICENSE` and `PROVENANCE`. Read the diff of the license before opening the pull request.
+
+- An update of a source may bring a public suffix, which fails the build, or a common site, which fails the tests against `test/fixtures/common-sites.txt`. Add the exception it needs, or, for a site that is adult, the name to the ones the test expects.
+- Update the public suffixes by downloading `https://publicsuffix.org/list/public_suffix_list.dat` over `public-suffixes/list`, then write its commit, from the header of the file, the day and the checksum in `PROVENANCE`.
 
 ## The iPhone candidates
 

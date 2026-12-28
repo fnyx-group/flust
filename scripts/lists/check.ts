@@ -10,9 +10,10 @@ import {
   OWN_LISTS,
   PERMISSIVE_LICENSES,
   ROOT_ENTRIES,
+  PUBLIC_SUFFIXES,
   SOURCE_METADATA,
   SOURCES,
-  type Source,
+  SUFFIX_LICENSES,
 } from './layout.ts';
 
 type Provenance = {
@@ -55,16 +56,23 @@ function unexpected(folder: string, allowed: readonly string[], label: string): 
     .map((entry) => `${label}/${entry}: not part of the lists layout`);
 }
 
-function checkLicense(folder: string, label: string, declared: string | undefined): string[] {
+function checkLicense(
+  folder: string,
+  label: string,
+  declared: string | undefined,
+  licenses: Readonly<Record<string, RegExp>>,
+): string[] {
   const file = path.join(folder, 'LICENSE');
   if (!fs.existsSync(file)) return [`${label}: no LICENSE file`];
   const text = fs.readFileSync(file, 'utf8');
   const problems: string[] = [];
-  if (COPYLEFT_LICENSE.test(text)) problems.push(`${label}/LICENSE: copyleft or share-alike terms`);
-  const signature = declared === undefined ? undefined : PERMISSIVE_LICENSES[declared];
+  // The MPL names the GNU licenses, for the code under both.
+  if (licenses !== SUFFIX_LICENSES && COPYLEFT_LICENSE.test(text))
+    problems.push(`${label}/LICENSE: copyleft or share-alike terms`);
+  const signature = declared === undefined ? undefined : licenses[declared];
   if (signature === undefined) {
     problems.push(
-      `${label}: license ${declared ?? '(none)'} is not one of MIT, Unlicense, CC0-1.0`,
+      `${label}: license ${declared ?? '(none)'} is not one of ${Object.keys(licenses).join(', ')}`,
     );
   } else if (!signature.test(text)) {
     problems.push(`${label}/LICENSE: does not read as ${declared}`);
@@ -72,18 +80,22 @@ function checkLicense(folder: string, label: string, declared: string | undefine
   return problems;
 }
 
-function checkSource(root: string, source: Source): string[] {
-  const folder = path.join(root, 'sources', source.name);
-  const label = `sources/${source.name}`;
+// `label`: the folder of the list, under lists/.
+function checkSource(
+  root: string,
+  label: string,
+  listNames: readonly string[],
+  licenses: Readonly<Record<string, RegExp>>,
+): string[] {
+  const folder = path.join(root, label);
   if (!fs.existsSync(folder)) return [`${label}: missing`];
-  const listNames = source.files.map((file) => file.name);
   const problems = unexpected(folder, [...SOURCE_METADATA, ...listNames], label);
 
   const provenanceFile = path.join(folder, 'PROVENANCE');
   const provenance = fs.existsSync(provenanceFile)
     ? readProvenance(fs.readFileSync(provenanceFile, 'utf8'))
     : null;
-  problems.push(...checkLicense(folder, label, provenance?.fields.get('license')));
+  problems.push(...checkLicense(folder, label, provenance?.fields.get('license'), licenses));
   if (provenance === null) return [...problems, `${label}: no PROVENANCE file`];
 
   problems.push(
@@ -161,7 +173,15 @@ export function checkLists(root: string): string[] {
     ...unexpected(path.join(root, 'sources'), knownSources, 'lists/sources'),
     ...unexpected(path.join(root, 'flust'), Object.values(OWN_LISTS), 'lists/flust'),
     ...unexpected(path.join(root, 'ios'), [IOS_CANDIDATES], 'lists/ios'),
-    ...SOURCES.flatMap((source) => checkSource(root, source)),
+    ...SOURCES.flatMap(({ name, files }) =>
+      checkSource(
+        root,
+        `sources/${name}`,
+        files.map((file) => file.name),
+        PERMISSIVE_LICENSES,
+      ),
+    ),
+    ...checkSource(root, PUBLIC_SUFFIXES, ['list'], SUFFIX_LICENSES),
     ...Object.values(OWN_LISTS).flatMap((file) => checkOwnList(root, file)),
     ...checkIosCandidates(root),
   ];

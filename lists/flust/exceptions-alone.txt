@@ -1,0 +1,16 @@
+# Names removed from every list alone, and why: the names under them stay as the sources give them.
+# For names under which other people have their own sites, or that also hold adult pages.
+163.com                                  # 4skinskywalker, web portal, whose members have pages under it, checked 2026-12-28
+bologna.it                               # 4skinskywalker, public suffix of an Italian province, checked 2026-12-28
+booth.pm                                 # sinfonietta, general marketplace, each shop has its own name under it, checked 2026-12-28
+duckdns.org                              # aegis vpn, public suffix of a dynamic DNS service, checked 2026-12-28
+go2cloud.org                             # 4skinskywalker, links to shops go through it, each company has a name under it, checked 2026-12-28
+gob.mx                                   # 4skinskywalker, public suffix of the Mexican government, checked 2026-12-28
+promodj.com                              # 4skinskywalker, music sharing, each artist has a name under it, checked 2026-12-28
+softonic.com                             # 4skinskywalker, software downloads, some pages under it are adult, checked 2026-12-28
+startpagina.nl                           # sinfonietta, web portal, one page under it is adult, checked 2026-12-28
+tochigi.jp                               # 4skinskywalker, public suffix of a Japanese prefecture, checked 2026-12-28
+www.163.com                              # 4skinskywalker, web portal, whose members have pages under it, checked 2026-12-28
+www.go2cloud.org                         # 4skinskywalker, links to shops go through it, each company has a name under it, checked 2026-12-28
+www.promodj.com                          # 4skinskywalker, music sharing, each artist has a name under it, checked 2026-12-28
+www.softonic.com                         # 4skinskywalker, software downloads, some pages under it are adult, checked 2026-12-28
