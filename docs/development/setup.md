@@ -1,31 +1,48 @@
 # Development setup
 
-## Environment
+flust is built on Linux or on a Mac, and each one builds one app:
 
-Development happens inside a distrobox container, which keeps Node, pnpm and the tooling isolated from the host.
+| Machine | Android app | iPhone app                                                                 |
+| ------- | ----------- | -------------------------------------------------------------------------- |
+| Linux   | Yes         | No. `native.yml` builds it on GitHub ([Release](release.md#native-builds)) |
+| Mac     | No          | Yes, in the simulator                                                      |
 
-Requirements:
+The Android app needs an OpenSSL that `scripts/build-openssl.sh` builds with the Linux NDK, so a Mac cannot build it. The JavaScript is the same for both apps, and all its checks run without a phone.
+
+## What you need
 
 - Node 24 or later (see `.node-version`, and `engines` in `package.json`). `pnpm install` fails on an older version, and so does `pnpm test`, whose database tests need `node:sqlite`.
-- pnpm 12 (the exact version is pinned by `packageManager` in `package.json`).
-- For Android: make, perl, zip and unzip, and gpg to change the OpenSSL version ([Release](release.md#openssl)).
-- gitleaks 8.19 or later, installed as a binary (the pre-commit hook runs `gitleaks git --staged`).
-- `EXPO_NO_TELEMETRY=1` exported in the container shell profile, so the Expo and EAS CLIs send no usage data:
+- pnpm 12, the exact version of `packageManager` in `package.json`. With Node 24, `corepack enable` is enough: it runs that version. Later versions of Node no longer ship corepack: install pnpm on its own.
+- gitleaks 8.19 or later, since the pre-commit hook runs `gitleaks git --staged`: `brew install gitleaks` on a Mac, or the binary of its GitHub releases on Linux.
+- Git set up to [sign commits](https://docs.github.com/en/authentication/managing-commit-signature-verification), with a GPG or an SSH key.
+- `EXPO_NO_TELEMETRY=1` in your shell profile, so the Expo and EAS CLIs send no usage data:
 
-      echo 'export EXPO_NO_TELEMETRY=1' >> ~/.bashrc
+      echo 'export EXPO_NO_TELEMETRY=1' >> ~/.bashrc    # ~/.zshrc on a Mac
+
+- To change a script of `scripts/`: shellcheck 0.12.0, the version CI runs. Older ones, such as the 0.9.0 of some distributions, give warnings of their own.
+- To change Kotlin: Java 17 or later, Gradle 8.14, and ktlint through `scripts/ktlint.sh --download <dir>`.
+
+For the Android app, on Linux: the [Android build tools](#android-build-tools), with make, perl, zip and unzip, and gpg to change the OpenSSL version ([Release](release.md#openssl)). For the iPhone app, on a Mac: Xcode, opened once so that it installs its components, with an iOS simulator, and CocoaPods (`brew install cocoapods`).
+
+The maintainer works inside a distrobox container, which keeps Node, pnpm and the tools apart from the host. Nothing needs it: where these pages speak of the container and the host, both are your machine.
 
 ## First run
 
+    git clone https://github.com/fnyx-group/flust.git
+    cd flust
     pnpm install
     pnpm lefthook install
-    pnpm expo start
+    pnpm typecheck
+    pnpm test
 
-`pnpm lefthook install` sets up the git hooks. It is not run automatically because dependency build scripts are denied (see below).
+`pnpm lefthook install` sets up the git hooks. It is not run automatically because dependency build scripts are denied (see below). When the last two pass, the code is ready: nothing more is needed to change the logic, the texts or the docs. `pnpm test` also runs the tests of `scripts/`, which call the tools of a Linux system, such as `sha256sum` and `zip`. CI runs them on Linux.
 
 ## Running the app
 
-- Expo Go: enough for JavaScript-only work. Scan the QR code shown by `pnpm expo start`.
-- Development build: required as soon as native code is involved (the modules in `modules/`, or any library with native code).
+Expo Go cannot run flust: the encrypted database, the reminders and the filter are native code that it does not have. The app runs in a development build, `flust dev`, which you build once, then again when native code or native dependencies change. The JavaScript comes from the dev server and reloads as you save.
+
+- Android, on Linux: an emulator or a phone, with the [Android development build](#android-development-build).
+- iPhone, on a Mac: the [iPhone simulator](#iphone-simulator). On a real iPhone, a build signed by EAS, which needs an account of the project ([below](#development-build)).
 
 ## Development build
 
@@ -45,9 +62,7 @@ Each profile names the exact Node version that EAS installs, of the major versio
 
 On iOS, the `development` and `preview` profiles sign ad hoc, so both identifiers need the Family Controls (Distribution) entitlement. Read [iPhone entitlement](release.md#iphone-entitlement) before any iOS build on EAS.
 
-The development build targets real devices, not simulators. It only needs to be rebuilt when native code or native dependencies change.
-
-On iOS:
+The EAS build targets real iPhones, not simulators:
 
 1. Register the phone, once per device: `pnpm dlx eas-cli device:create`.
 2. Build: `pnpm dlx eas-cli build --profile development --platform ios`.
@@ -55,7 +70,12 @@ On iOS:
 
 ### Android development build
 
-It needs the [Android build tools](#android-build-tools). With a phone or an emulator connected:
+It needs the [Android build tools](#android-build-tools) and one device that `adb devices` lists:
+
+- An emulator: in Android Studio, Device Manager, create a phone with a Google Play image of a recent Android, then start it. On Linux, it needs `/dev/kvm`: `kvm-ok` says whether the processor's virtualization is on.
+- A phone: turn on the developer options and USB debugging in its settings, connect it, and accept the computer on its screen.
+
+Then, from the root of the repository:
 
     scripts/build-openssl.sh
     APP_VARIANT=development pnpm expo prebuild --platform android --clean
@@ -64,17 +84,30 @@ It needs the [Android build tools](#android-build-tools). With a phone or an emu
 
 The prebuild deletes `android/` first and rewrites the scripts of `package.json`, which the last command puts back. Commit your own changes to it before.
 
+The first build takes a while: it compiles OpenSSL, then the app.
+
+### iPhone simulator
+
+On a Mac, this generates `ios/`, installs the pods, builds `flust dev` and opens it in a simulator. No Apple account is needed:
+
+    APP_VARIANT=development pnpm expo run:ios
+    git checkout package.json
+
+The first command also starts the dev server. These two lines have not been checked on a Mac yet: if one fails, open an issue with what it says. The commands CI runs for the release build are in [Release](release.md#local-ios-build).
+
+The simulator has no passcode: enroll Face ID in its Features menu to try the app lock. What Apple's filter blocks can only be checked on an iPhone.
+
 ### Start the app
 
 1. Start the dev server for the development variant:
 
        pnpm dev
 
-2. Open `flust dev` on the phone and pick the server, or scan the QR code with the camera. Do not use Expo Go: it lacks the native code of the dev build.
+2. Open `flust dev` on the phone, the emulator or the simulator, and pick the server, or scan the QR code with the camera of a phone. The phone and the computer must be on the same network. For Android over USB, `adb reverse tcp:8081 tcp:8081` does without it.
 
 ## Android build tools
 
-Needed for every Android build and for the release check ([Release](release.md)). The container has its own home folder, but the host's home stays reachable at its usual path, so it uses the Android SDK and the JDK that Android Studio installed on the host.
+Needed for every Android build and for the release check ([Release](release.md)), on Linux. In a distrobox, the container has its own home folder, but the host's home stays reachable at its usual path, so it uses the Android SDK and the JDK that Android Studio installed on the host.
 
 1. In Android Studio on the host, install the SDK, then in the SDK Manager, under SDK Tools, the Android SDK Command-line Tools.
 2. Export the JDK bundled with Android Studio (JBR) and the SDK in the container shell profile, with the paths of the host:
@@ -183,5 +216,6 @@ The Maestro flows run locally against the production release APK, on an emulator
     pnpm lint
     pnpm knip
     pnpm format:check
+    pnpm check:docs
 
 The same checks run in CI on every pull request and on pushes to `main`.

@@ -109,5 +109,5 @@ lefthook (`lefthook.yml`) runs on every commit:
   - `shellcheck`: the scripts in `scripts/`.
   - `audit` and `dependency-review`: advisories in production dependencies and in the dependencies the pull request adds.
   - `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`: CodeQL on the code, the workflows and the Kotlin that the jvm-test projects compile.
-- A pull request that touches native code (`modules/`, `plugins/`, `app.json`, `app.config.ts`, the filter lists, the third-party notices or the dependencies) gets an `android` run of `native.yml`, which must pass before it is merged. It is not a required check, since it runs only on the pull requests that touch those paths ([Release](release.md#native-builds), [0052](../decisions/0052-android-build-on-pull-requests.md)).
+- A pull request that touches native code or what its build is made from gets an `android` run of `native.yml`, which must pass before it is merged. [Release](release.md#native-builds) lists those paths. It is not a required check, since it runs only on the pull requests that touch them ([0052](../decisions/0052-android-build-on-pull-requests.md)).
 - Architecture decisions come with a new file in `docs/decisions/`.

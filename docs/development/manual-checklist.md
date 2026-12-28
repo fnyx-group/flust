@@ -4,6 +4,26 @@ The device checks before each release that unit tests and the [Maestro flows](te
 
 Write down the build, the device and any failure in the merge request of the release. A failure blocks the release, like a failing test.
 
+## For every release
+
+These steps are done for each release, on the platforms it goes out on, whatever changed. They cover what no test sees and what would hurt most: an app that does not start or loses data, a lock that opens, a filter that lets through.
+
+On Android:
+
+- [Install and update](#install-and-update), all.
+- [Startup](#startup), steps 1 and 2, and [Safe mode](#safe-mode).
+- [Lock](#lock), steps 1 to 4, and [Permissions](#permissions), step 2.
+- [Reminders](#reminders), step 1, and [Reboot](#reboot), step 1.
+- [Time](#time), steps 1 and 3.
+- [Privacy](#privacy), steps 1 to 5.
+- [Accessibility](#accessibility), step 1, then home, the emergency screen, a check-in and the settings with TalkBack.
+- [Content filter on the emulator](#content-filter-on-the-emulator), steps 1, 4 to 6, 10, 12, 27 and 31.
+- [Backup](#backup), step 8, then [Restore](#restore), steps 4 and 6, with the file it saved.
+
+On iPhone, in [iOS](#ios): items 1 to 4, 7, 10, 12 and 14, and the first points of item 18, up to the sites that are blocked.
+
+The other sections are done when what they cover has changed since the last release, and all of them once before the first public one.
+
 ## Android
 
 ### First bundle
@@ -294,7 +314,7 @@ These run on the production APK of [Release](release.md#local-production-build),
 1. A fresh install: the onboarding shows "Un filtre pour tout le téléphone" after the plan, with the disclosure in full. "Plus tard" goes on to the start, and Settings, Filtre reads Désactivé.
 2. Development build: Filtre, Mesurer les listes: 304,086 domains, 2,673 KB. Write down the load time and the cost per name. Before the filter starts, the second line says the tunnel has not started. Turn the filter on and measure again: the second line gives the last start's total, then its lists, certificates and tunnel. Turn Strict YouTube on and measure: the lists read as already loaded, and the start is shorter. The third line names the resolver in use: Quad9, or DNS.SB from France, and no resolver while the filter is off.
 3. Development build: the Filtre row and screen work as in production, with the measure at the bottom. Turn the filter on, then off: `adb logcat -d -s FlustFilter` shows `Tunnel stopped: stopped`, and nothing else from the filter. On the production APK, the same command shows nothing.
-4. Turn the filter on from its screen: the disclosure sheet shows first, then Android's VPN dialog. After OK, the state reads that the filter protects, and the key icon shows in the status bar. Then, with TalkBack on, on an install that has not given the consent yet, tap a reminder in the shade while Android's dialog is open, and note whether the dialog closes. If it does: a check-in reminder opens over the filter screen, and "Sans ton accord, le filtre ne peut pas démarrer." shows once the check-in is closed; another reminder, such as "Mot du jour", opens home, and the sentence shows when the filter screen is opened from the settings. It may also show for an instant before the reminder's screen opens. Stay on the filter screen for a few seconds, then leave it and open it again: the sentence is gone. Note when TalkBack reads it, and how many times.
+4. Turn the filter on from its screen: the disclosure sheet shows first, then Android's VPN dialog. After OK, the state reads that the filter protects, and the key icon shows in the status bar. Then, with TalkBack on, on an install that has not given the consent yet, tap a reminder in the shade while Android's dialog is open, and note whether the dialog closes. If it does: a check-in reminder opens over the filter screen, and "Sans ton accord, le filtre ne peut pas démarrer." shows once the check-in is closed; another reminder, such as the one of the evening for the hard moments, opens home, and the sentence shows when the filter screen is opened from the settings. It may also show for an instant before the reminder's screen opens. Stay on the filter screen for a few seconds, then leave it and open it again: the sentence is gone. Note when TalkBack reads it, and how many times.
 5. Blocking: `adb shell ping -c 1 pornhub.com` and `www.pornhub.com` answer `unknown host`, and Chrome shows `ERR_NAME_NOT_RESOLVED`. `cloth-off.io` and `janitorai.com` too. `adb shell ping -c 1 wikipedia.org` and `character.ai` resolve, and Wikipedia loads in Chrome.
 6. SafeSearch: `adb shell ping -c 1 www.google.com` resolves to `forcesafesearch.google.com`'s address, and a Google search shows SafeSearch locked on. `www.bing.com` resolves to `strict.bing.com`'s address and `duckduckgo.com` to `safe.duckduckgo.com`'s, as do `noai`, `html`, `lite`, `beta`, `next`, `ac`, `i`, `r`, `news`, `tor` and `store` under `duckduckgo.com`. In Chrome, a search on `noai.duckduckgo.com` shows safe search locked on strict. A search on `html.duckduckgo.com/html/` and on `lite.duckduckgo.com/lite/` still gives results, without those that the main site hides. The bare `html.duckduckgo.com` opens the usual home page, and a search typed there shows safe search locked on strict. `search.brave.com` resolves to `forcesafe.search.brave.com`'s address, and in Chrome it opens `safe.search.brave.com`, with safe search locked on strict in its settings. `noai.search.brave.com` answers `unknown host`. `www.ecosia.org` resolves to `strict-safe-search.ecosia.org`'s address, and an Ecosia search shows safe search locked on strict, from `ecosia.org` too. `www.youtube.com` resolves to `restrictmoderate.youtube.com`'s address.
 7. Strict YouTube, at once: resolve `www.youtube.com` once, then turn Strict YouTube on, and resolve it again right away: it gives `restrict.youtube.com`'s address, not the cached one. `adb shell dumpsys connectivity | grep -i -A3 'VPN'` shows the other fake DNS address, `10.111.222.3` or `.2`, after each change.

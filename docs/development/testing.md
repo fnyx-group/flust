@@ -17,7 +17,7 @@ Three workflows run on pull requests and on `main`, and two more every week. Eac
   - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)), the Argon2id vectors of the iPhone backup, built with the runner's C compiler (`scripts/argon2-ios-check.sh`, see [Network](#network)), and commitlint.
   - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle scripts that pick the release signing key and replace OpenSSL.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
-  - `shellcheck`: `scripts/*.sh`.
+  - `shellcheck`: `scripts/*.sh`, with the release pinned in the workflow ([Setup](setup.md#what-you-need)).
   - `audit`: `pnpm audit --prod --audit-level moderate`.
   - `dependency-review`: the dependencies a pull request adds, failing on a moderate or worse advisory.
 - `codeql.yml`: `codeql (javascript-typescript)`, `codeql (actions)` and `codeql (java-kotlin)`, also weekly. CodeQL reads Kotlin only from a build, so `java-kotlin` compiles the main sources of the five jvm-test projects of `modules/`: the Kotlin that needs the Android SDK, such as the VPN service, the notifications and the Expo modules' glue, is not analyzed.
