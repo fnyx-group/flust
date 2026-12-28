@@ -268,7 +268,7 @@ describe('the note screen', () => {
     await press('Delete note');
     expect(screen.getByText('Delete this note?')).toBeOnTheScreen();
     await press('Delete');
-    expect(screen.getByRole('header', { name: 'Nothing written yet' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'No notes' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Write a note' })).toBeOnTheScreen();
     expect(unwrap(await storage.journal.list())).toEqual([]);
   });

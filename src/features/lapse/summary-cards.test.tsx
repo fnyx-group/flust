@@ -22,11 +22,13 @@ type Shown = {
   at?: number;
   announcedSeal?: number;
   unlockedRanks?: readonly RankId[];
+  // How long ago each one was.
+  lapses?: readonly number[];
 };
 
 async function show(
   sinceMs: number,
-  { fontScale = 1, at, announcedSeal = 0, unlockedRanks = [] }: Shown = {},
+  { fontScale = 1, at, announcedSeal = 0, unlockedRanks = [], lapses = [] }: Shown = {},
 ) {
   const window = { width: 320, height: 711, scale: 2, fontScale };
   Dimensions.set({ window, screen: window });
@@ -34,7 +36,10 @@ async function show(
     <I18nextProvider i18n={french}>
       <ClockContext value={clock}>
         <LapseSummaryCards
-          journey={journeyOf(NOW - sinceMs)}
+          journey={journeyOf(
+            NOW - sinceMs,
+            lapses.map((ago) => NOW - ago),
+          )}
           at={at ?? null}
           unlockedRanks={unlockedRanks}
           announcedSeal={announcedSeal}
@@ -52,11 +57,18 @@ function besideEmblem(days: string): boolean {
 
 afterEach(() => Dimensions.set(initial));
 
-it('says what is kept, then the streak that ended', async () => {
+it('says what is kept, and not the streak when it is the same number', async () => {
   await show(54 * MS_PER_DAY);
   expect(screen.getByLabelText('54 jours propres, conservés')).toBeOnTheScreen();
   expect(screen.getByText('Ton rang reste Rivage.')).toBeOnTheScreen();
-  expect(screen.getByText('54 jours sur cette série')).toBeOnTheScreen();
+  // The first streak is the total: said once.
+  expect(screen.queryByText(/sur cette série/)).toBeNull();
+});
+
+it('says the streak that ended once it is shorter than the total', async () => {
+  await show(54 * MS_PER_DAY, { lapses: [12 * MS_PER_DAY] });
+  expect(screen.getByLabelText('54 jours propres, conservés')).toBeOnTheScreen();
+  expect(screen.getByText('12 jours sur cette série')).toBeOnTheScreen();
 });
 
 it('says a streak shorter than a day in hours, without a rank before the first one', async () => {

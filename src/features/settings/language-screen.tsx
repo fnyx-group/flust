@@ -43,7 +43,7 @@ export function LanguageScreen() {
   return (
     <ChoiceScreen
       label={t('settings.language')}
-      title={t('settings.languageScreen.title')}
+      title={t('settings.language')}
       options={LANGUAGES.map((choice) => ({
         key: choice,
         label: languageLabel(t, choice),

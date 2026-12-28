@@ -1,6 +1,6 @@
 appId: org.fnyxgroup.flust
 ---
-- tapOn: C'est parti
+- tapOn: Commencer
 - extendedWaitUntil:
     visible: Nouveau rang
     timeout: 10000

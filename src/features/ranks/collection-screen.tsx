@@ -61,7 +61,7 @@ function Collection({ journey, unlockedRanks, announcedSeal }: CollectionProps) 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <RowGroup>
           {circleGroups(rankGrid(progress)).map(({ circle, cells }) => (
-            <CircleRow key={circle} circle={circle} cells={cells} seal={seal?.year ?? null} />
+            <CircleRow key={circle} cells={cells} seal={seal?.year ?? null} />
           ))}
         </RowGroup>
         <Text accessibilityLabel={upcoming.spoken} style={[typography.detail, secondary]}>

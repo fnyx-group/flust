@@ -42,7 +42,6 @@ export function CurrentRank({ journey, unlockedRanks, announcedSeal }: CurrentRa
           sealed={text.sealed}
           size={Math.round(Math.min(sizes.currentRankEmblem, height * HEIGHT_SHARE))}
         />
-        <Text style={[styles.circle, text.unlocked && { color }]}>{text.circle}</Text>
         <Title type="currentRankName" centered>
           {text.name}
         </Title>
@@ -69,11 +68,6 @@ const useStyles = makeStyles(({ colors }) => ({
   rank: {
     alignItems: 'center',
     gap: spacing.s,
-  },
-  circle: {
-    ...typography.sectionLabel,
-    textAlign: 'center',
-    color: colors.textSecondary,
   },
   progress: {
     gap: spacing.s,

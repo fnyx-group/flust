@@ -13,7 +13,7 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 const i18n = createI18n('en');
 const NOW = Date.UTC(2026, 11, 18, 12);
-const SUPPORT = 'Thanks for logging it. Take care of yourself.';
+const SUPPORT = "It's good that you logged it.";
 const lapse = { id: 1, at: NOW, recordedAt: NOW } as unknown as LapseRecord;
 
 beforeEach(() => jest.useFakeTimers({ now: NOW }));

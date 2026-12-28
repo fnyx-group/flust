@@ -327,9 +327,7 @@ export const sizes = {
   rankLineEmblem: 24,
   // On the journey tab. A smaller screen gets a smaller one.
   currentRankEmblem: 200,
-  collectionEmblem: 48,
-  // A rank beside the name of its circle, at the default text size.
-  rankCell: 72,
+  collectionEmblem: 60,
   // The largest; a smaller screen gets a smaller one (src/features/ranks/unlock-reveal.tsx).
   unlockEmblem: 302,
   // The seal mark after a rank name.

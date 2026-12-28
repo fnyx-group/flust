@@ -19,7 +19,7 @@ export function DataScreen() {
   const { t } = useTranslation();
   return (
     <Screen bottomInset>
-      <BackHeader backLabel={t('settings.back')} title={t('settings.data.title')} onBack={goBack} />
+      <BackHeader backLabel={t('settings.back')} title={t('settings.data.row')} onBack={goBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <RowGroup>
           <NavRow

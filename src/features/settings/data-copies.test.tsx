@@ -200,7 +200,7 @@ describe('the backup', () => {
 
   it('says before anything that no one opens it without the passphrase', async () => {
     await open('/backup');
-    expect(screen.getByRole('header', { name: 'Make a backup' })).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Backup' })).toBeOnTheScreen();
     expect(
       screen.getByText(/^Keep your passphrase safe\. Without it, no one can open the backup\.$/),
     ).toBeOnTheScreen();
@@ -426,7 +426,7 @@ describe('the export', () => {
       'What it holds',
       'Journey, urges and lapses',
       'Journal and check-ins',
-      'Reasons, plans and risk moments',
+      'Reasons, plans and hard moments',
     ];
     expect(screen.getByRole('header', { name: held[0] })).toBeOnTheScreen();
     const places = held.map((text) => drawn().indexOf(text));
@@ -507,7 +507,7 @@ describe('the erase', () => {
       screen.getByText('Everything flust holds will be deleted from this phone.'),
     ).toBeTruthy();
     expect(
-      screen.getByText('This is permanent. A backup only brings back what it holds.'),
+      screen.getByText('This is permanent. A backup can only restore what was saved in it.'),
     ).toBeOnTheScreen();
     expect(screen.getByText(/lapse, you can keep everything/)).toBeOnTheScreen();
   });
@@ -541,7 +541,8 @@ describe('the erase', () => {
     const { colors } = (await renderHook(useTheme)).result.current;
     await open('/erase');
     await press('Erase your data');
-    expect(colorOf('Erase everything')).toEqual([colors.danger]);
+    // The title of the screen, then the button of the sheet.
+    expect(colorOf('Erase everything')).toEqual([colors.text, colors.danger]);
     expect(colorOf('Cancel')).not.toContain(colors.danger);
   });
 
@@ -579,7 +580,7 @@ describe('what the person must know, in French', () => {
       '/erase',
       'Effacer tes données',
       [
-        /^C'est définitif\. Une sauvegarde ne rend que ce qu'elle contient\.$/,
+        /^C'est définitif\. Une sauvegarde permet de retrouver seulement ce qu'elle contient\.$/,
         /^Le filtre et l'icône de l'app restent comme ils sont\.$/,
         /^Tout ce que contient flust sera supprimé\. C'est définitif\.$/,
       ],
@@ -749,7 +750,7 @@ describe('at 320 points and a text scale of 2.0', () => {
       return { remove: () => undefined };
     });
     await open('/backup');
-    expect(inScroll(screen.getByRole('header', { name: 'Make a backup' }))).toBe(true);
+    expect(inScroll(screen.getByRole('header', { name: 'Backup' }))).toBe(true);
     expect(button('Cancel')).toBeOnTheScreen();
     await tell('keyboardDidShow');
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();

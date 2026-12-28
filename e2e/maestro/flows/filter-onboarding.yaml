@@ -35,7 +35,7 @@ tags:
     timeout: 15000
 - tapOn: Continue
 - assertVisible: When do you start\?
-- tapOn: Let's go
+- tapOn: Start
 - extendedWaitUntil:
     visible: Current streak.*
     timeout: 10000

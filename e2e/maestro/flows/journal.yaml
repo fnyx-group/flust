@@ -47,4 +47,4 @@ appId: org.fnyxgroup.flust
 - tapOn: Delete note
 - assertVisible: Delete this note\?
 - tapOn: Delete
-- assertVisible: Nothing written yet
+- assertVisible: No notes

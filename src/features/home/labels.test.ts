@@ -116,7 +116,6 @@ describe('homeRankText', () => {
       rank: { id: 'novice' },
       unlocked: false,
       name: 'Premier rang',
-      circle: 'Premier jour',
       detail: `Source dans 16${NBSP}h${NBSP}20`,
       spokenLabel: 'Premier rang, Source dans 16 heures 20 minutes',
     });
@@ -130,14 +129,13 @@ describe('homeRankText', () => {
     expect(homeRankText(english, kept).spokenLabel).toMatch(/Stream at 3 clean days$/);
   });
 
-  it('shows the current rank, its circle and the total toward the next one', () => {
+  it('shows the current rank and the total toward the next one', () => {
     expect(homeRankText(french, shore)).toMatchObject({
       rank: { id: 'sorcerer' },
       unlocked: true,
       name: 'Rivage',
-      circle: 'Cercle du Passage',
       detail: '47 jours cumulés sur 60, puis Écume',
-      spokenLabel: 'Rivage, Cercle du Passage, 47 jours cumulés sur 60, puis Écume',
+      spokenLabel: 'Rivage, 47 jours cumulés sur 60, puis Écume',
     });
     expect(homeRankText(english, shore)).toMatchObject({
       name: 'Shore',
@@ -165,7 +163,7 @@ describe('homeRankText', () => {
       name: 'Océan',
       sealed: false,
       detail: '400 jours cumulés sur 730, puis An II',
-      spokenLabel: "Océan, Cercle de l'Infini, 400 jours cumulés sur 730, puis An 2",
+      spokenLabel: 'Océan, 400 jours cumulés sur 730, puis An 2',
     });
   });
 
@@ -175,7 +173,7 @@ describe('homeRankText', () => {
       name: 'Océan, an II',
       sealed: true,
       detail: '1094 jours cumulés sur 1095, puis An III',
-      spokenLabel: "Océan, an 2, Cercle de l'Infini, 1094 jours cumulés sur 1095, puis An 3",
+      spokenLabel: 'Océan, an 2, 1094 jours cumulés sur 1095, puis An 3',
     });
     expect(homeRankText(english, sealed).name).toBe('Ocean, year II');
   });

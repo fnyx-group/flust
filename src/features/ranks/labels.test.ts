@@ -12,8 +12,6 @@ import type { WeekDayStatus } from '@/domain/week';
 import { graduationOf } from '@/features/ranks/graduation';
 import {
   circleGroups,
-  circleName,
-  circleRowText,
   currentRankText,
   rankCellText,
   spokenWeek,
@@ -44,17 +42,8 @@ function unlock(...ids: string[]) {
   return value;
 }
 
-describe('circle headers', () => {
-  it('show the circle number in Roman numerals and its full name', () => {
-    expect(romanNumeral(2)).toBe('II');
-    expect(romanNumeral(5)).toBe('V');
-    expect(circleName(french, 2)).toBe('Cercle du Passage');
-    expect(circleName(english, 4)).toBe('Circle of the Horizon');
-  });
-});
-
 describe('circleGroups', () => {
-  it('puts every rank under its circle, in order', () => {
+  it('puts the ranks of one color together, in order', () => {
     const groups = circleGroups(rankGrid(rankProgress([], 47)));
     expect(groups.map((group) => group.circle)).toEqual([1, 2, 3, 4, 5]);
     expect(groups.flatMap((group) => group.cells.map((cell) => cell.rank.id))).toEqual(
@@ -72,29 +61,24 @@ describe('currentRankText', () => {
     const text = currentRankText(french, standing);
     expect(text).toMatchObject({
       unlocked: false,
-      circle: 'Cercle de la Naissance',
       name: 'Premier rang',
       total: 'Premier jour',
       target: '24 heures',
       left: `Source dans 16${NBSP}h${NBSP}20`,
     });
     expect(text.rank.id).toBe('novice');
-    expect(text.spokenLabel).toBe(
-      'Premier rang, Source dans 16 heures 20 minutes, cercle 1, Naissance',
-    );
+    expect(text.spokenLabel).toBe('Premier rang, Source dans 16 heures 20 minutes');
   });
 
   it('shows the current rank, the total and the days left to the next one', () => {
     const text = currentRankText(french, rankStanding(journey, [], start + 32 * MS_PER_DAY));
     expect(text).toMatchObject({
       unlocked: true,
-      circle: 'Cercle du Passage',
       name: 'Estuaire',
       total: '32 jours cumulés',
       target: '45 jours',
       left: 'Encore 13 jours avant Rivage.',
-      spokenLabel:
-        'Estuaire, cercle 2, Passage, 32 jours cumulés sur 45, Encore 13 jours avant Rivage.',
+      spokenLabel: 'Estuaire, 32 jours cumulés sur 45, Encore 13 jours avant Rivage.',
     });
   });
 
@@ -116,12 +100,10 @@ describe('currentRankText', () => {
     expect(currentRankText(english, standing)).toMatchObject({
       name: 'Ocean',
       sealed: false,
-      circle: 'Circle of Infinity',
       total: '35 clean days since Ocean',
       target: '365 days',
       left: '330 days to go until year II.',
-      spokenLabel:
-        'Ocean, circle 5, Infinity, 35 of 365 clean days since Ocean, 330 days to go until year 2.',
+      spokenLabel: 'Ocean, 35 of 365 clean days since Ocean, 330 days to go until year 2.',
     });
   });
 
@@ -134,7 +116,7 @@ describe('currentRankText', () => {
       target: '365 jours',
       left: "Encore 295 jours avant l'an III.",
       spokenLabel:
-        "Océan, an 2, cercle 5, Infini, 70 jours cumulés sur 365 depuis l'an 2, Encore 295 jours avant l'an 3.",
+        "Océan, an 2, 70 jours cumulés sur 365 depuis l'an 2, Encore 295 jours avant l'an 3.",
     });
   });
 
@@ -147,20 +129,6 @@ describe('currentRankText', () => {
 
 describe('the collection', () => {
   const progress = (days: number) => rankProgress([], days);
-
-  it('counts the unlocked ranks of each circle, the current one included', () => {
-    const texts = circleGroups(rankGrid(progress(47))).map(({ circle, cells }) =>
-      circleRowText(french, circle, cells),
-    );
-    expect(texts.map(({ count }) => count)).toEqual([
-      '3 sur 3',
-      '3 sur 3',
-      '0 sur 3',
-      '0 sur 2',
-      '0 sur 1',
-    ]);
-    expect(texts[1]).toMatchObject({ name: 'Passage', spokenLabel: 'cercle 2, Passage, 3 sur 3' });
-  });
 
   it('names the next rank with its total, then the next yearly seal', () => {
     expect(upcomingText(french, progress(0), null).text).toBe(
@@ -185,10 +153,10 @@ describe('rankCellText', () => {
   };
 
   it.each([
-    ['watcher', 'Fleuve', 'Fleuve, cercle 2, débloqué, 14 jours'],
-    ['sorcerer', 'Rivage', 'Rivage, cercle 2, rang actuel, 45 jours'],
-    ['white-mage', 'Écume', 'Écume, cercle 3, prochain rang, verrouillé, 60 jours'],
-    ['silver-mage', '???', 'Rang verrouillé, cercle 3, verrouillé, 90 jours'],
+    ['watcher', 'Fleuve', 'Fleuve, débloqué, 14 jours'],
+    ['sorcerer', 'Rivage', 'Rivage, rang actuel, 45 jours'],
+    ['white-mage', 'Écume', 'Écume, prochain rang, verrouillé, 60 jours'],
+    ['silver-mage', '???', 'Rang verrouillé, 90 jours'],
   ])('labels %p in French', (id, name, spokenLabel) => {
     expect(rankCellText(french, cellOf(id))).toEqual({ name, sealed: false, spokenLabel });
   });
@@ -197,7 +165,7 @@ describe('rankCellText', () => {
     expect(rankCellText(english, cellOf('free-soul'))).toEqual({
       name: '???',
       sealed: false,
-      spokenLabel: 'Locked rank, circle 5, locked, 365 days',
+      spokenLabel: 'Locked rank, 365 days',
     });
   });
 
@@ -207,41 +175,29 @@ describe('rankCellText', () => {
     expect(rankCellText(french, cell, 2)).toEqual({
       name: 'Océan',
       sealed: true,
-      spokenLabel: 'Océan, an 2, cercle 5, rang actuel, 365 jours',
+      spokenLabel: 'Océan, an 2, rang actuel, 365 jours',
     });
   });
 
   it('uses the singular for the first rank threshold', () => {
-    expect(rankCellText(english, cellOf('novice')).spokenLabel).toBe(
-      'Source, circle 1, unlocked, 1 day',
-    );
+    expect(rankCellText(english, cellOf('novice')).spokenLabel).toBe('Source, unlocked, 1 day');
   });
 });
 
 describe('unlockText', () => {
-  it('opens a circle on its first rank', () => {
+  it('names the rank and gives the clean days', () => {
     expect(unlockText(french, rankData(unlock('white-mage'), 60))).toEqual({
       label: 'Nouveau rang',
       name: 'Écume',
-      circle: 'Cercle du Mouvement',
-      line: "60 jours propres. Le cercle du Mouvement s'ouvre.",
+      line: '60 jours propres',
       others: null,
-      announcement: 'Nouveau rang, Écume, cercle 3, Mouvement',
+      announcement: 'Nouveau rang, Écume',
     });
   });
 
-  it('says only the days on the later ranks of a circle', () => {
-    expect(unlockText(french, rankData(unlock('black-mage'), 30)).line).toBe('30 jours propres.');
-    expect(unlockText(english, rankData(unlock('black-mage'), 30)).line).toBe('30 clean days.');
-  });
-
   it('uses the singular on the first clean day', () => {
-    expect(unlockText(french, rankData(unlock('novice'), 1)).line).toBe(
-      "1 jour propre. Le cercle de la Naissance s'ouvre.",
-    );
-    expect(unlockText(english, rankData(unlock('novice'), 1)).line).toBe(
-      '1 clean day. The circle of Beginnings opens.',
-    );
+    expect(unlockText(french, rankData(unlock('novice'), 1)).line).toBe('1 jour propre');
+    expect(unlockText(english, rankData(unlock('novice'), 1)).line).toBe('1 clean day');
   });
 
   it('lists the other ranks unlocked at the same time', () => {
@@ -304,25 +260,24 @@ describe('unlockText for a yearly seal', () => {
     ).toEqual({
       label: 'Nouveau sceau',
       name: 'Océan, an II',
-      circle: "Cercle de l'Infini",
-      line: '730 jours propres.',
+      line: '730 jours propres',
       others: null,
       announcement: 'Nouveau sceau, Océan, an 2',
     });
     expect(
       unlockText(english, { kind: 'seal', rank: freeSoul, seal: 3, totalCleanDays: 1095 }).line,
-    ).toBe('1095 clean days.');
+    ).toBe('1095 clean days');
   });
 
   it('names the seal on the rank screen when both are reached together', () => {
     const text = unlockText(french, rankData(unlock('scarlet-mage', 'free-soul'), 800, 2));
     expect(text.name).toBe('Océan, an II');
-    expect(text.announcement).toBe('Nouveau rang, Océan, an 2, cercle 5, Infini');
+    expect(text.announcement).toBe('Nouveau rang, Océan, an 2');
   });
 });
 
 describe('romanNumeral', () => {
-  it('writes circles and years', () => {
+  it('writes years', () => {
     expect([1, 2, 4, 5, 9, 14, 40, 90, 400, 1994].map(romanNumeral)).toEqual([
       'I',
       'II',

@@ -103,11 +103,9 @@ export type HomeRankText = FirstRankText & {
   readonly unlocked: boolean;
   // Whether the seal mark follows the name.
   readonly sealed: boolean;
-  // "Cercle du Passage", or "Premier jour" before the first rank.
-  readonly circle: string;
 };
 
-// The row of the rank on home: the rank, its circle, and the total clean days out of those of the
+// The row of the rank on home: the rank, and the total clean days out of those of the
 // next rank or seal. The row is a single button, so its one label says everything on it.
 export function homeRankText(t: TFunction, standing: RankStanding): HomeRankText {
   if (standing.status === 'pending') {
@@ -117,12 +115,10 @@ export function homeRankText(t: TFunction, standing: RankStanding): HomeRankText
       rank: standing.first,
       unlocked: false,
       sealed: false,
-      circle: t('home.firstDay'),
     };
   }
   const title = rankTitle(t, standing.current, standing.seal?.year ?? null);
   const target = nextTarget(t, standing);
-  const circle = t(`ranks.circleNames.${standing.current.circle}`);
   // A rank can be kept without a whole day left, after a lapse earlier than the last days.
   const detailOf = (name: string) =>
     standing.totalCleanDays === 0
@@ -137,11 +133,9 @@ export function homeRankText(t: TFunction, standing: RankStanding): HomeRankText
     unlocked: true,
     name: title.name,
     sealed: title.sealed,
-    circle,
     detail: detailOf(target.name),
-    spokenLabel: t('ranks.screen.spoken', {
+    spokenLabel: t('home.rank.spoken', {
       name: title.spoken,
-      circle,
       detail: detailOf(target.spoken),
     }),
   };

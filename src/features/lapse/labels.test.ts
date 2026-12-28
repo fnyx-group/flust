@@ -26,9 +26,7 @@ describe('summary cards', () => {
       text: '12 jours sur cette série',
       spoken: '12 jours sur cette série',
     });
-    expect(totalCard(en, { ...summary, totalCleanDays: 1 })?.caption).toBe(
-      'clean day, still yours',
-    );
+    expect(totalCard(en, { ...summary, totalCleanDays: 1 })?.caption).toBe('clean day, kept');
   });
 
   it('show a streak shorter than a day in hours and minutes', () => {

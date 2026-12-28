@@ -152,7 +152,7 @@ describe('the state', () => {
     ],
   ])('%s says why and what to do', async (_, status, line, reason, action) => {
     await open(status);
-    expect(title('Content filter')).toBeOnTheScreen();
+    expect(title('Filter')).toBeOnTheScreen();
     expect(screen.getByText(line || "The filter isn't working right now.")).toBeOnTheScreen();
     const texts = i18n.getResource('en', 'translation', 'filter.inactive') as object;
     for (const [name, { text }] of Object.entries(texts) as [string, { text: string }][]) {
@@ -230,7 +230,7 @@ describe('a request', () => {
     }
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel the request' }));
     await pass(0);
-    expect(title('Content filter')).toBeOnTheScreen();
+    expect(title('Filter')).toBeOnTheScreen();
     expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
   });
 
@@ -248,7 +248,7 @@ describe('a request', () => {
     ).toBeTruthy();
     expect(screen.getByText('You can confirm for another')).toBeOnTheScreen();
     expect(drawn()).toMatch(/"10".*" min {2}".*"00"/);
-    expect(screen.getByText('With no answer, nothing changes.')).toBeOnTheScreen();
+    expect(screen.getByText("If you don't confirm, nothing changes.")).toBeOnTheScreen();
     expect(button('Cancel the request')).toBeEnabled();
     await fireEvent.press(screen.getByRole('button', { name: 'Confirm' }));
     expect(title('Turn the filter off?')).toBeOnTheScreen();
@@ -311,7 +311,7 @@ describe('a request', () => {
   ])('never says that something stays on while %s', async (_, status, kind) => {
     await open(status, waiting(kind, MS_PER_MINUTE));
     expect(screen.queryByText(/stays on/)).toBeNull();
-    expect(title('Content filter')).toBeOnTheScreen();
+    expect(title('Filter')).toBeOnTheScreen();
     // The title does not say what was asked: a line does.
     const about = kind === 'filter' ? 'the filter' : 'Strict YouTube';
     expect(screen.getByText(`You asked to turn ${about} off.`)).toBeOnTheScreen();
