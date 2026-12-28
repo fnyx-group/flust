@@ -42,10 +42,16 @@
     "lapse": {
       "link": "I had a lapse",
       "noted": "Lapse logged.",
+      "dated": "Lapse of {{date}}.",
       "undo": "Undo",
       "undoSpoken": "Undo the lapse you logged",
       "undoFailed": "Couldn't undo it. Try again.",
-      "support": "It's good that you logged it."
+      "support": "It's good that you logged it.",
+      "confirm": {
+        "title": "Undo this lapse?",
+        "message": "It is the one of {{date}}. It will be deleted with your answers, and the streak before it will go on.",
+        "keep": "Keep the lapse"
+      }
     },
     "checkIn": {
       "todo": "How are you today?",

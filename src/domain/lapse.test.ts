@@ -2,7 +2,6 @@ import * as fc from 'fast-check';
 
 import { removeLapse } from '@/domain/journey';
 import {
-  canUndo,
   defaultEarlierLapse,
   hasDetails,
   inSupportWindow,
@@ -11,12 +10,14 @@ import {
   logLapse,
   NO_DETAILS,
   planToRestore,
+  ranksKeptByLapse,
   SUPPORT_WINDOW_MS,
   undoDeadline,
+  undoOffer,
   type LapseRecord,
 } from '@/domain/lapse';
 import { DEFAULT_PLAN, type Plan } from '@/domain/onboarding';
-import { RANKS } from '@/domain/ranks';
+import { RANKS, rankStanding, withUnlocked } from '@/domain/ranks';
 import { err } from '@/domain/result';
 import { totalCleanDays } from '@/domain/streak';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
@@ -157,6 +158,73 @@ describe('lapseSummary', () => {
   });
 });
 
+// Seven days are reached an hour ago, in the hours after a lapse, when no unlock screen opens: the
+// third rank shows and is not stored. A second lapse, dated before that hour, takes the day back.
+describe('a rank reached in the hours after a lapse', () => {
+  const first = START + 6 * MS_PER_DAY + 2 * MS_PER_HOUR;
+  const now = first + 25 * MS_PER_HOUR;
+  const second = first + 23 * MS_PER_HOUR;
+  const journey = journeyOf(START, [first]);
+  const stored = ['novice', 'apprentice'] as const;
+
+  it('is kept by the lapse that would take it away', () => {
+    expect(rankStanding(journey, stored, now)).toMatchObject({ current: { id: 'initiate' } });
+    expect(ranksKeptByLapse(journey, second, stored, 0, now)).toEqual({
+      ranks: ['initiate'],
+      seal: null,
+    });
+    expect(unwrap(lapseSummary(journey, second, stored, now))).toMatchObject({
+      totalCleanDays: 6,
+      rank: { id: 'initiate' },
+    });
+  });
+
+  it('is left for its own screen when the lapse does not take it away', () => {
+    expect(ranksKeptByLapse(journey, now, stored, 0, now)).toEqual({ ranks: [], seal: null });
+  });
+
+  it('keeps nothing for a lapse that is refused', () => {
+    expect(ranksKeptByLapse(journey, first - 1, stored, 0, now)).toEqual({ ranks: [], seal: null });
+  });
+
+  it('keeps a yearly seal the same way', () => {
+    const start = NOW - 730 * MS_PER_DAY - MS_PER_HOUR;
+    const all = RANKS.map((rank) => rank.id);
+    const kept = ranksKeptByLapse(journeyOf(start), NOW - 2 * MS_PER_HOUR, all, 0, NOW);
+    expect(kept).toEqual({ ranks: [], seal: 2 });
+    expect(ranksKeptByLapse(journeyOf(start), NOW - 2 * MS_PER_HOUR, all, 2, NOW).seal).toBeNull();
+  });
+
+  it('never goes down, whatever was stored and whenever the lapse was', async () => {
+    const standing = (rank: ReturnType<typeof rankStanding>) =>
+      rank.status === 'pending'
+        ? [-1, 0]
+        : [RANKS.findIndex(({ id }) => id === rank.current.id), rank.seal?.year ?? 0];
+    await fc.assert(
+      fc.property(
+        journeyInput,
+        rankIds,
+        fc.nat({ max: 3 }),
+        fc.double({ min: 0, max: 1, noNaN: true }),
+        (input, ranks, seal, position) => {
+          const before = journeyFrom(input);
+          const from = before.lapses.at(-1) ?? before.start;
+          const at = Math.floor(from + (input.now - from) * position);
+          const kept = ranksKeptByLapse(before, at, ranks, seal, input.now);
+          const after = rankStanding(
+            unwrap(logLapse(before, at, input.now)),
+            withUnlocked(ranks, kept.ranks),
+            input.now,
+            Math.max(seal, kept.seal ?? 0),
+          );
+          expect(standing(after)).toEqual(standing(rankStanding(before, ranks, input.now, seal)));
+        },
+      ),
+      { numRuns: 1000 },
+    );
+  });
+});
+
 describe('inSupportWindow', () => {
   it('lasts six hours after the lapse was logged', () => {
     expect(inSupportWindow(record(NOW), NOW)).toBe(true);
@@ -210,23 +278,32 @@ describe('undoDeadline', () => {
   });
 });
 
-describe('canUndo', () => {
+describe('undoOffer', () => {
   const recordedAt = Date.UTC(2026, 2, 10, 9);
 
-  it('allows undoing until the deadline', () => {
-    expect(canUndo(record(recordedAt), recordedAt, UTC)).toBe(true);
-    expect(canUndo(record(recordedAt), Date.UTC(2026, 2, 11) - 1, UTC)).toBe(true);
-    expect(canUndo(record(recordedAt), Date.UTC(2026, 2, 11), UTC)).toBe(false);
+  it('offers to undo the lapse just logged until the deadline', () => {
+    expect(undoOffer(record(recordedAt), recordedAt, UTC)).toBe('just-logged');
+    expect(undoOffer(record(recordedAt), Date.UTC(2026, 2, 11) - 1, UTC)).toBe('just-logged');
+    expect(undoOffer(record(recordedAt), Date.UTC(2026, 2, 11), UTC)).toBeNull();
   });
 
   it('does not apply without a lapse, or to lapses stored before it existed', () => {
-    expect(canUndo(null, recordedAt, UTC)).toBe(false);
-    expect(canUndo(record(null), recordedAt, UTC)).toBe(false);
+    expect(undoOffer(null, recordedAt, UTC)).toBeNull();
+    expect(undoOffer(record(null), recordedAt, UTC)).toBeNull();
   });
 
   it('ends when the clock is moved back further than the window', () => {
-    expect(canUndo(record(recordedAt), recordedAt - MS_PER_HOUR, UTC)).toBe(true);
-    expect(canUndo(record(recordedAt), recordedAt - MS_PER_DAY, UTC)).toBe(false);
+    expect(undoOffer(record(recordedAt), recordedAt - MS_PER_HOUR, UTC)).toBe('just-logged');
+    expect(undoOffer(record(recordedAt), recordedAt - MS_PER_DAY, UTC)).toBeNull();
+  });
+
+  // Until real time reaches it, home counts nothing and no other lapse can be logged.
+  it('lasts, in its own way, as long as the lapse is still to come', () => {
+    const ahead = record(recordedAt, recordedAt);
+    expect(undoOffer(ahead, recordedAt - 30 * MS_PER_DAY, UTC)).toBe('still-to-come');
+    expect(undoOffer(ahead, recordedAt - 1, UTC)).toBe('just-logged');
+    expect(undoOffer(ahead, recordedAt + MS_PER_DAY, UTC)).toBeNull();
+    expect(undoOffer(record(null, recordedAt), recordedAt - MS_PER_DAY, UTC)).toBe('still-to-come');
   });
 });
 

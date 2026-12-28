@@ -1,5 +1,5 @@
 import { lastInsertId, type Database, type Executor } from '@/data/database';
-import { COUNTED_LAPSE } from '@/data/journey-repository';
+import { COUNTED_LAPSE, readCountedJourney } from '@/data/journey-repository';
 import { decodePlan, parseJson } from '@/data/json-codec';
 import {
   deletePlan,
@@ -8,10 +8,17 @@ import {
   updatePlan,
   writeFirstPlan,
 } from '@/data/profile-repository';
+import {
+  readAnnouncedSeal,
+  readUnlockedRanks,
+  writeAnnouncedSeal,
+  writeUnlockedRanks,
+} from '@/data/rank-repository';
 import { attempt, type StorageError } from '@/data/storage-error';
 import {
   hasDetails,
   planToRestore,
+  ranksKeptByLapse,
   type LapseDetails,
   type LapseRecord,
   type PlanChange,
@@ -71,6 +78,7 @@ export function createLapseRepository(db: Database): LapseRepository {
 }
 
 async function insertLapse(tx: Executor, lapse: NewLapse): Promise<LapseRecord> {
+  await keepRanks(tx, lapse);
   await tx.run('INSERT INTO lapse (at, recorded_at) VALUES (?, ?)', [lapse.at, lapse.recordedAt]);
   const id = await lastInsertId(tx);
   const details = lapse.details !== null && hasDetails(lapse.details) ? lapse.details : null;
@@ -90,6 +98,22 @@ async function insertLapse(tx: Executor, lapse: NewLapse): Promise<LapseRecord> 
     );
   }
   return { id, at: lapse.at, recordedAt: lapse.recordedAt };
+}
+
+// In the same transaction as the lapse, so that no crash comes between: a rank once shown never goes
+// down, even one whose screen has not opened yet.
+async function keepRanks(tx: Executor, { at, recordedAt }: NewLapse): Promise<void> {
+  const journey = await readCountedJourney(tx);
+  if (journey === null) return;
+  const { ranks, seal } = ranksKeptByLapse(
+    journey,
+    at,
+    await readUnlockedRanks(tx),
+    await readAnnouncedSeal(tx),
+    recordedAt,
+  );
+  await writeUnlockedRanks(tx, ranks);
+  if (seal !== null) await writeAnnouncedSeal(tx, seal);
 }
 
 // Read in the same transaction as the write, so the previous plan kept for an undo is the one

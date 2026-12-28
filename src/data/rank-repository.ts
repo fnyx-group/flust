@@ -1,4 +1,4 @@
-import type { Database } from '@/data/database';
+import type { Database, Executor } from '@/data/database';
 import { readSetting, SETTING_KEYS, writeSetting } from '@/data/setting-store';
 import { attempt, type StorageError } from '@/data/storage-error';
 import { isRankId, type RankId } from '@/domain/ranks';
@@ -19,34 +19,42 @@ export type RankRepository = {
 export function createRankRepository(db: Database): RankRepository {
   return {
     // Unknown ids are dropped rather than reported: rankProgress fills any gap they leave.
-    loadUnlocked: () =>
-      attempt(async () => {
-        const rows = await db.all('SELECT rank_id FROM unlocked_rank');
-        return ok(rows.map((row) => row.rank_id).filter(isRankId));
-      }),
+    loadUnlocked: () => attempt(async () => ok(await readUnlockedRanks(db))),
 
     unlock: (ids) =>
       attempt(async () => {
-        await db.transaction(async (tx) => {
-          for (const id of ids) {
-            await tx.run('INSERT OR IGNORE INTO unlocked_rank (rank_id) VALUES (?)', [id]);
-          }
-        });
+        await db.transaction((tx) => writeUnlockedRanks(tx, ids));
         return ok(undefined);
       }),
 
-    loadAnnouncedSeal: () =>
-      attempt(async () => ok(parseYear(await readSetting(db, SETTING_KEYS.announcedSeal)))),
+    loadAnnouncedSeal: () => attempt(async () => ok(await readAnnouncedSeal(db))),
 
     announceSeal: (year) =>
       attempt(async () => {
-        await db.transaction(async (tx) => {
-          const stored = parseYear(await readSetting(tx, SETTING_KEYS.announcedSeal));
-          if (year > stored) await writeSetting(tx, SETTING_KEYS.announcedSeal, String(year));
-        });
+        await db.transaction((tx) => writeAnnouncedSeal(tx, year));
         return ok(undefined);
       }),
   };
+}
+
+export async function readUnlockedRanks(tx: Executor): Promise<RankId[]> {
+  const rows = await tx.all('SELECT rank_id FROM unlocked_rank');
+  return rows.map((row) => row.rank_id).filter(isRankId);
+}
+
+export async function writeUnlockedRanks(tx: Executor, ids: readonly RankId[]): Promise<void> {
+  for (const id of ids) {
+    await tx.run('INSERT OR IGNORE INTO unlocked_rank (rank_id) VALUES (?)', [id]);
+  }
+}
+
+export async function readAnnouncedSeal(tx: Executor): Promise<number> {
+  return parseYear(await readSetting(tx, SETTING_KEYS.announcedSeal));
+}
+
+export async function writeAnnouncedSeal(tx: Executor, year: number): Promise<void> {
+  if (year <= (await readAnnouncedSeal(tx))) return;
+  await writeSetting(tx, SETTING_KEYS.announcedSeal, String(year));
 }
 
 function parseYear(value: string | null): number {

@@ -3,7 +3,14 @@ import { localToUtc, utcToLocal, type UtcOffsetAt } from '@/domain/local-time';
 import { samePlan, type Plan } from '@/domain/onboarding';
 import type { PlaceId, RiskMomentId } from '@/domain/presets';
 import type { PlanEntry } from '@/domain/profile';
-import { rankProgress, sealStanding, type Rank, type RankId } from '@/domain/ranks';
+import {
+  rankProgress,
+  ranksToKeep,
+  sealStanding,
+  type KeptRanks,
+  type Rank,
+  type RankId,
+} from '@/domain/ranks';
 import { err, ok, type Result } from '@/domain/result';
 import { clampStart, type TimeBounds } from '@/domain/start-point';
 import { streakDisplay, streakStart, totalCleanDays, type StreakDisplay } from '@/domain/streak';
@@ -94,8 +101,7 @@ export function defaultEarlierLapse(bounds: TimeBounds): Timestamp {
 }
 
 // Computed with the lapse at its chosen time, so a backdated lapse shows the total it really
-// leaves. The rank comes from the stored ranks as well as the total, so it is never lower, and so
-// does the seal.
+// leaves. The rank and the seal are those of before the lapse, which keeps them (ranksToKeep).
 export function lapseSummary(
   journey: Journey,
   at: Timestamp,
@@ -106,16 +112,35 @@ export function lapseSummary(
   const after = logLapse(journey, at, now);
   if (!after.ok) return err(after.error);
   const total = totalCleanDays(after.value, now);
-  const progress = rankProgress(unlockedRanks, total);
+  const totalBefore = totalCleanDays(journey, now);
+  const progress = rankProgress(unlockedRanks, totalBefore);
   return ok({
     totalCleanDays: total,
     endedStreak: streakDisplay(elapsedMs(streakStart(journey), at)),
     rank: progress.current,
     seal:
       progress.current !== null && progress.next === null
-        ? sealStanding(total, announcedSeal).year
+        ? sealStanding(totalBefore, announcedSeal).year
         : null,
   });
+}
+
+// What logging a lapse must store so that no rank and no seal goes down (ranksToKeep).
+export function ranksKeptByLapse(
+  journey: Journey,
+  at: Timestamp,
+  unlockedRanks: readonly RankId[],
+  announcedSeal: number,
+  now: Timestamp,
+): KeptRanks {
+  const after = logLapse(journey, at, now);
+  if (!after.ok) return { ranks: [], seal: null };
+  return ranksToKeep(
+    totalCleanDays(journey, now),
+    totalCleanDays(after.value, now),
+    unlockedRanks,
+    announcedSeal,
+  );
 }
 
 // The hours after a lapse is logged, when home shows a supportive line and no unlock screen.
@@ -142,9 +167,23 @@ export function undoDeadline(recordedAt: Timestamp, offsetAt: UtcOffsetAt): Time
   return Math.max(endOfDay, recordedAt + MIN_UNDO_WINDOW_MS);
 }
 
-export function canUndo(record: LapseRecord | null, now: Timestamp, offsetAt: UtcOffsetAt) {
-  if (record === null || record.recordedAt === null) return false;
-  return withinWindow(record.recordedAt, undoDeadline(record.recordedAt, offsetAt), now);
+// 'just-logged' in the hours after it was logged, when nobody doubts which lapse it is. 'still-to-come'
+// while the lapse is later than the phone's time. Logged with the clock ahead, it stops the streak and
+// refuses any other lapse until real time reaches it, so it can be undone all that time. But when it
+// is the clock that is behind now, it is a true lapse, maybe an old one: the person must see which.
+export type UndoOffer = 'just-logged' | 'still-to-come';
+
+export function undoOffer(
+  record: LapseRecord | null,
+  now: Timestamp,
+  offsetAt: UtcOffsetAt,
+): UndoOffer | null {
+  if (record === null) return null;
+  const { at, recordedAt } = record;
+  if (recordedAt !== null && withinWindow(recordedAt, undoDeadline(recordedAt, offsetAt), now)) {
+    return 'just-logged';
+  }
+  return at > now ? 'still-to-come' : null;
 }
 
 // `plans` are the readable plans as stored now. The plan in place before the lapse comes back only

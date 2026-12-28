@@ -52,6 +52,9 @@ export type SealStanding = {
   readonly daysDone: number;
 };
 
+// What a lapse would take away: the ranks reached and not stored yet, and the seal, or null.
+export type KeptRanks = { readonly ranks: readonly RankId[]; readonly seal: number | null };
+
 // Before the first rank, progress is measured in time toward the first clean day. Afterwards it
 // is total clean days over the next threshold, and, from Ocean on, the days of the current
 // year toward the next seal.
@@ -99,6 +102,27 @@ export function rankProgress(
     unlocked: unlockedRanks.map((rank) => rank.id),
     unlock: toUnlock(unlockedRanks.slice(previousCount)),
     next: nextRank ? { rank: nextRank, daysLeft: nextRank.threshold - totalCleanDays } : null,
+  };
+}
+
+// A rank shows as soon as the total reaches it, but is stored only when its screen opens, which waits
+// for hours after a lapse. A lapse logged meanwhile can lower the total by a day, and take away a
+// rank already seen: storing it with the lapse keeps it, and the ones under it with it, since ranks
+// unlock in order. When the lapse takes none away, nothing is stored, and their screen opens later.
+// `before` and `after` are total clean days.
+export function ranksToKeep(
+  before: number,
+  after: number,
+  stored: readonly RankId[],
+  announcedSeal: number,
+): KeptRanks {
+  const had = rankProgress(stored, before);
+  const left = rankProgress(stored, after);
+  const lost = had.unlocked.length > left.unlocked.length;
+  const seal = hasEveryRank(had) ? sealToAnnounce(before, announcedSeal) : null;
+  return {
+    ranks: lost ? had.unlocked.filter((id) => !stored.includes(id)) : [],
+    seal: seal !== null && seal.year > sealYear(after) ? seal.year : null,
   };
 }
 

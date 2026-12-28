@@ -2,6 +2,7 @@ import { openStorage } from '@/data/open-storage';
 import type { NewLapse } from '@/data/lapse-repository';
 import { parseCustomText } from '@/domain/custom-text';
 import { DEFAULT_PLAN, type Plan } from '@/domain/onboarding';
+import { RANKS } from '@/domain/ranks';
 import { err, ok } from '@/domain/result';
 import { MS_PER_HOUR } from '@/domain/time';
 import { journeyOf, unwrap } from '@test/arbitraries';
@@ -139,6 +140,56 @@ describe('lapse repository', () => {
       expect(rows('SELECT * FROM lapse')).toEqual([]);
       expect(rows('SELECT * FROM lapse_detail')).toEqual([]);
       expect(unwrap(await storage.profile.load()).plans).toEqual([DEFAULT_PLAN]);
+    });
+  });
+
+  // The rank shows as soon as the total reaches it, and is stored later, when its screen opens.
+  describe('a lapse that lowers the total under a rank already reached', () => {
+    const AT_TEN_DAYS = START + 10 * 24 * MS_PER_HOUR;
+    const backdated = (now: number) =>
+      lapse({ at: START + 6.5 * 24 * MS_PER_HOUR, recordedAt: now });
+
+    it('stores the rank with the lapse', async () => {
+      const { storage } = await setUp();
+      // Seven days, of which the lapse takes one.
+      const now = START + 7 * 24 * MS_PER_HOUR + MS_PER_HOUR;
+      unwrap(await storage.lapses.record(backdated(now)));
+
+      expect(unwrap(await storage.ranks.loadUnlocked()).sort()).toEqual([
+        'apprentice',
+        'initiate',
+        'novice',
+      ]);
+    });
+
+    it('stores no rank that the total still reaches', async () => {
+      const { storage } = await setUp();
+      unwrap(await storage.lapses.record(backdated(AT_TEN_DAYS)));
+
+      expect(await storage.ranks.loadUnlocked()).toEqual(ok([]));
+    });
+
+    it('stores neither when the write fails', async () => {
+      const { storage, rawDatabase, rows } = await setUp();
+      const raw = await rawDatabase();
+      await raw.exec(`
+        CREATE TRIGGER fail_on_lapse BEFORE INSERT ON lapse
+        BEGIN SELECT RAISE(ABORT, 'disk full'); END;
+      `);
+      await raw.close();
+      const now = START + 7 * 24 * MS_PER_HOUR + MS_PER_HOUR;
+
+      expect(await storage.lapses.record(backdated(now))).toEqual(err('storage-failed'));
+      expect(rows('SELECT rank_id FROM unlocked_rank')).toEqual([]);
+    });
+
+    it('stores the yearly seal with the lapse', async () => {
+      const { storage } = await setUp();
+      unwrap(await storage.ranks.unlock(RANKS.map((rank) => rank.id)));
+      const now = START + 730 * 24 * MS_PER_HOUR + MS_PER_HOUR;
+      unwrap(await storage.lapses.record(lapse({ at: now - 2 * MS_PER_HOUR, recordedAt: now })));
+
+      expect(await storage.ranks.loadAnnouncedSeal()).toEqual(ok(2));
     });
   });
 

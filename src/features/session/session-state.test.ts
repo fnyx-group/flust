@@ -1,5 +1,6 @@
 import type { CheckIn } from '@/domain/check-in';
 import { EMPTY_DRAFT } from '@/domain/onboarding';
+import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
 import { sessionSetters, type SessionState } from '@/features/session/session-state';
 import { journeyOf } from '@test/arbitraries';
 
@@ -62,6 +63,17 @@ describe('session setters', () => {
     expect(data.lowMoodDismissedDay).toBe(10);
     expect(data.unlockedRanks).toEqual(['novice']);
     expect(data.latestLapse).toEqual(lapse);
+  });
+
+  it('keep a rank that a lapse just logged takes away, as storage does', () => {
+    const { setters, render } = setUp();
+    const now = START + 7 * MS_PER_DAY + MS_PER_HOUR;
+    const at = now - 2 * MS_PER_HOUR;
+    setters.setLapses(journeyOf(START, [at]), { id: 1, at, recordedAt: now });
+    expect(render().unlockedRanks).toEqual(['novice', 'apprentice', 'initiate']);
+
+    setters.setLapses(journeyOf(START), null);
+    expect(render().unlockedRanks).toEqual(['novice', 'apprentice', 'initiate']);
   });
 
   it('keep the highest seal announced', () => {

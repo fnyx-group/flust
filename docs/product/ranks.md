@@ -59,7 +59,7 @@ When several ranks unlock while the app is closed, the unlock screen shows the h
 
 The unlock screen appears on the home screen: when it opens, within the minute a rank is reached, and when the app returns to the foreground. It never covers another screen: a rank reached while the emergency screen or another tab is open is announced on returning home. It never appears during the onboarding, but a journey started in the past shows its unlock screen as soon as the home screen first appears.
 
-A rank is stored as unlocked when its unlock screen opens, so the screen is never shown twice for the same rank. If storing fails, the screen is shown again on the next launch.
+A rank is stored as unlocked when its unlock screen opens, so the screen is never shown twice for the same rank. A rank reached in the hours after a lapse, which wait to announce it, is also stored if another lapse would take it away: it stays, without its unlock screen. If storing fails, the screen is shown again on the next launch.
 
 The unlock screen shows "Nouveau rang", the emblem, the rank name and the total clean days. "Continuer" returns home, "Voir tes rangs" opens the collection of the ranks.
 
