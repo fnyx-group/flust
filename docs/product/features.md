@@ -219,7 +219,7 @@ The legal details of the association (RNA, SIREN, seat) are not copied into the 
 
 ## V1.0
 
-Release on the App Store and Google Play under the fnyx-group organization, once the association is registered. The Android build ships a supported OpenSSL, 3.5 LTS, built from source ([0058](../decisions/0058-openssl-build.md)).
+Release on the App Store and Google Play under the fnyx-group organization. The Android build ships a supported OpenSSL, 3.5 LTS, built from source ([0058](../decisions/0058-openssl-build.md)).
 
 ## Ideas
 
