@@ -11,13 +11,13 @@ import {
 import { Button } from '@/ui/button';
 import { IconFlower } from '@/ui/icon-flower';
 import { FilterIcon, FilterOnIcon } from '@/ui/icons';
-import { radii, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 
-const FLOWER = 104;
+const FLOWER = 112;
 
-type FilterStatusCardProps = {
+type FilterStateProps = {
   view: Exclude<FilterView, { state: 'unavailable' }>;
   busy: boolean;
   onEnable: () => void;
@@ -27,16 +27,15 @@ type FilterStatusCardProps = {
 };
 
 // Whether the filter protects, why not and what to do. Nothing here is red: none of it destroys
-// anything. The filter takes the app's violet accent wherever it shows, not green, the color of the
-// first circle, and only while it is on.
-export function FilterStatusCard({
+// anything. The flower is full and violet only while the filter is on.
+export function FilterState({
   view,
   busy,
   onEnable,
   onCheck,
   onFinishTurningOff,
   onNetworkSettings,
-}: FilterStatusCardProps) {
+}: FilterStateProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
@@ -46,7 +45,7 @@ export function FilterStatusCard({
   const Shield = on ? FilterOnIcon : FilterIcon;
   const action = view.state === 'inactive' ? reasonAction(view.reason) : null;
   return (
-    <View style={[styles.card, on && styles.on]}>
+    <View style={styles.state}>
       <View style={styles.header}>
         {large && (
           <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -56,7 +55,7 @@ export function FilterStatusCard({
         <Text accessibilityLiveRegion="polite" style={styles.status}>
           {filterStatusLine(t, view)}
         </Text>
-        {!large && <IconFlower petals={7} icon={Shield} size={FLOWER} outlined={!on} />}
+        {!large && <IconFlower icon={Shield} size={FLOWER} outlined={!on} />}
       </View>
       {view.state === 'inactive' && (
         <Text accessibilityLiveRegion="polite" style={styles.text}>
@@ -105,14 +104,8 @@ export function FilterStatusCard({
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  card: {
+  state: {
     gap: spacing.l,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.surface,
-  },
-  on: {
-    backgroundColor: colors.accentSurface,
   },
   header: {
     flexDirection: 'row',
@@ -120,7 +113,7 @@ const useStyles = makeStyles(({ colors }) => ({
     gap: spacing.rowGap,
   },
   status: {
-    ...typography.quote,
+    ...typography.heading,
     flex: 1,
     color: colors.text,
   },

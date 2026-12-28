@@ -1,12 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Animated, StyleSheet, type ViewStyle } from 'react-native';
 
-import { JOURNAL_LOOP, WELCOME_LOOP } from '@/ui/loop';
-import { LEAST_LOOP, LoopRoom } from '@/ui/loop-room';
+import { WELCOME_LOOP } from '@/ui/loop';
+import { LoopRoom } from '@/ui/loop-room';
 
 // The side of the drawing in a room of this height, or null without a drawing.
 async function drawnIn(height: number, width = 350): Promise<number | null> {
-  await render(<LoopRoom loop={JOURNAL_LOOP} color="black" size={178} />);
+  await render(<LoopRoom loop={WELCOME_LOOP} color="black" size={178} />);
   await fireEvent(screen.root!, 'layout', {
     nativeEvent: { layout: { x: 0, y: 0, width, height } },
   });
@@ -24,8 +24,8 @@ it('gets smaller with the room that the texts leave it', async () => {
 });
 
 it('goes away rather than turn into a flat shape', async () => {
-  expect(await drawnIn(LEAST_LOOP)).toBe(LEAST_LOOP);
-  expect(await drawnIn(LEAST_LOOP - 1)).toBeNull();
+  expect(await drawnIn(120)).toBe(120);
+  expect(await drawnIn(119)).toBeNull();
 });
 
 // The turn and the size of the drawing, or null when nothing can move it.
@@ -56,7 +56,7 @@ it('turns and gets smaller along its phase, and is back as it was after a turn',
 });
 
 it('is still without a phase', async () => {
-  await render(<LoopRoom loop={JOURNAL_LOOP} color="black" size={178} />);
+  await render(<LoopRoom loop={WELCOME_LOOP} color="black" size={178} />);
   await fireEvent(screen.root!, 'layout', laidOut);
   expect(movement()).toBeNull();
 });

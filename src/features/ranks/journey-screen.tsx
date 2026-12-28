@@ -13,7 +13,7 @@ import { CurrentRank } from '@/features/ranks/current-rank';
 import { WeekStrip } from '@/features/ranks/week-strip';
 import { useSession } from '@/features/session/session-context';
 import { IconButton } from '@/ui/icon-button';
-import { CalendarIcon, CollectionIcon, StatisticsIcon } from '@/ui/icons';
+import { CalendarIcon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
@@ -54,6 +54,7 @@ function JourneyTab({ journey, unlockedRanks, announcedSeal }: JourneyTabProps) 
             <ScreenTitle beside={sizes.iconButton + spacing.l}>{t('tabs.journey')}</ScreenTitle>
             {/* The calendar is at the top of the statistics. */}
             <IconButton
+              variant="end"
               accessibilityLabel={t('statistics.calendar.open')}
               icon={CalendarIcon}
               onPress={openStatistics}
@@ -68,10 +69,9 @@ function JourneyTab({ journey, unlockedRanks, announcedSeal }: JourneyTabProps) 
           <RowGroup>
             <NavRow
               label={t('ranks.collection.open', { count: RANKS.length })}
-              icon={CollectionIcon}
               onPress={() => router.push('/ranks')}
             />
-            <NavRow label={t('statistics.title')} icon={StatisticsIcon} onPress={openStatistics} />
+            <NavRow label={t('statistics.title')} onPress={openStatistics} />
           </RowGroup>
           <Text style={[typography.paragraph, { color: colors.textSecondary }]}>
             {t('ranks.screen.rule')}

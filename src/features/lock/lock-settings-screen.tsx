@@ -4,13 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import { LOCK_DELAYS, type LockSettings } from '@/domain/lock';
 import { delayLabel, lockToggleLabel } from '@/features/lock/labels';
-import { LockEmblem } from '@/features/lock/lock-emblem';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
-import { LockIcon } from '@/ui/icons';
 import { RadioRows } from '@/ui/radio-rows';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
@@ -18,8 +16,7 @@ import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
-import { useLargeText } from '@/ui/use-large-text';
+import { makeStyles } from '@/ui/theme-context';
 
 type Notice = 'stays-off' | 'stays-on' | 'save-failed' | null;
 
@@ -32,8 +29,6 @@ const NOTICES = {
 // Turning the lock on or off asks the device first, so it is known to work and cannot be turned
 // off by someone else holding the unlocked phone.
 export function LockSettingsScreen() {
-  const { colors } = useTheme();
-  const large = useLargeText();
   const styles = useStyles();
   const goBack = useGoBack('/settings');
   const { t } = useTranslation();
@@ -88,12 +83,10 @@ export function LockSettingsScreen() {
         onBack={goBack}
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {!large && <LockEmblem on={settings.enabled && !paused} />}
         <RowGroup>
           <SwitchRow
             title={lockToggleLabel(t, security, Platform.OS)}
             subtitle={t('lock.settings.toggleSubtitle')}
-            icon={LockIcon}
             value={settings.enabled}
             disabled={busy || (noDeviceLock && !settings.enabled)}
             onChange={(value) => void toggle(value)}
@@ -101,7 +94,7 @@ export function LockSettingsScreen() {
         </RowGroup>
         {settings.enabled && (
           <View style={styles.section}>
-            <SectionLabel color={colors.accentText}>{t('lock.settings.delay')}</SectionLabel>
+            <SectionLabel>{t('lock.settings.delay')}</SectionLabel>
             <RadioRows
               accessibilityLabel={t('lock.settings.delay')}
               options={LOCK_DELAYS.map((delay) => ({

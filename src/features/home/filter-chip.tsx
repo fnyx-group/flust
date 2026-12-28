@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { filterView, filterWarning } from '@/domain/filter-state';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { useRouter } from '@/features/navigation/use-router';
-import { FilterIcon } from '@/ui/icons';
 import { TagButton } from '@/ui/tag';
 
 const LABELS = {
@@ -23,9 +22,8 @@ export function FilterChip() {
   if (state === null) return null;
   return (
     <TagButton
-      icon={FilterIcon}
       label={t(LABELS[state])}
-      accent={state === 'on'}
+      caution={state !== 'on'}
       accessibilityHint={t('home.filterHint')}
       onPress={() => router.push('/filter')}
     />

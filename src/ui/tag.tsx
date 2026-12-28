@@ -5,23 +5,23 @@ import { pressedOpacity, radii, sizes, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
 type TagProps = {
-  icon: Icon;
+  icon?: Icon;
   label: string;
-  // On the violet surface, for something that is on.
-  accent?: boolean;
+  // On the caution surface, for something to look at.
+  caution?: boolean;
 };
 
 const HEIGHT = 36;
 const TARGET = 48;
 
 // A short state at the top of a screen, such as the time left.
-export function Tag({ icon: TagIcon, label, accent = false }: TagProps) {
+export function Tag({ icon: TagIcon, label, caution = false }: TagProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <View style={[styles.tag, accent && styles.accent]}>
-      <TagIcon color={colors.text} size={sizes.iconSmall} />
-      <Text style={styles.label}>{label}</Text>
+    <View style={[styles.tag, caution && styles.caution]}>
+      {TagIcon !== undefined && <TagIcon color={colors.text} size={sizes.iconSmall} />}
+      <Text style={[styles.label, caution && styles.cautionLabel]}>{label}</Text>
     </View>
   );
 }
@@ -69,8 +69,8 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
   },
-  accent: {
-    backgroundColor: colors.accentSurface,
+  caution: {
+    backgroundColor: colors.cautionSurface,
   },
   pressed: {
     opacity: pressedOpacity,
@@ -79,5 +79,8 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.tag,
     flexShrink: 1,
     color: colors.text,
+  },
+  cautionLabel: {
+    color: colors.onCautionSurface,
   },
 }));

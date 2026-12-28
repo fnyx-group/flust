@@ -1,6 +1,6 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { backupNative } from '@/data/native/backup-native';
@@ -22,16 +22,18 @@ import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { HintCard } from '@/ui/hint-card';
-import { BackupIcon, CheckIcon, FolderIcon, RestoreDataIcon, WarningIcon } from '@/ui/icons';
+import { WarningIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { NavRow } from '@/ui/nav-row';
 import { MoreBelow, useMoreBelow } from '@/ui/more-below';
 import { PassphraseField } from '@/ui/passphrase-field';
+import { RowGroup } from '@/ui/row-group';
+import { TextRow } from '@/ui/text-row';
 import { ScreenTitle } from '@/ui/screen-title';
-import { radii, spacing, typography } from '@/ui/theme';
+import { spacing } from '@/ui/theme';
 import { useNotice } from '@/ui/use-notice';
 import { useRoomForCancel } from '@/ui/use-room-for-cancel';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type Notice =
   | Exclude<PickOutcome['kind'], 'picked' | 'cancelled'>
@@ -52,7 +54,6 @@ const NOTICES = {
 // The file comes from the system's dialog; the whole of it is checked before anything changes
 // (docs/decisions/0054-encrypted-backup.md).
 export function RestoreScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const { journey } = useSession();
@@ -145,7 +146,6 @@ export function RestoreScreen() {
           {places.inFooter}
           {file === null ? (
             <Button
-              icon={FolderIcon}
               label={busy ? t('restore.reading') : t('restore.choose')}
               disabled={busy}
               onPress={() => void choose()}
@@ -153,7 +153,6 @@ export function RestoreScreen() {
           ) : (
             <Button
               variant={replacing ? 'danger' : 'primary'}
-              icon={RestoreDataIcon}
               label={busy ? t('restore.restoringButton') : t('restore.restore')}
               disabled={busy || passphrase.length === 0}
               onPress={() => (replacing ? setConfirming(true) : void restoreFile())}
@@ -169,25 +168,10 @@ export function RestoreScreen() {
       <ScreenTitle>{t('restore.title')}</ScreenTitle>
       {file !== null && (
         <>
-          <View>
-            <View style={styles.file}>
-              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                <BackupIcon color={colors.text} />
-              </View>
-              <Text style={styles.chosen}>{t('restore.chosen')}</Text>
-              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-                <CheckIcon color={colors.text} />
-              </View>
-            </View>
-            <View style={styles.another}>
-              <NavRow
-                label={t('restore.another')}
-                icon={FolderIcon}
-                disabled={busy}
-                onPress={() => void choose()}
-              />
-            </View>
-          </View>
+          <RowGroup>
+            <TextRow>{t('restore.chosen')}</TextRow>
+            <NavRow label={t('restore.another')} disabled={busy} onPress={() => void choose()} />
+          </RowGroup>
           <PassphraseField
             label={t('restore.passphrase')}
             value={passphrase}
@@ -227,23 +211,6 @@ const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.xl,
-  },
-  file: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.rowGap,
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.accentSurface,
-  },
-  chosen: {
-    ...typography.cardTitle,
-    flex: 1,
-    color: colors.text,
-  },
-  another: {
-    borderBottomWidth: 1,
-    borderColor: colors.separator,
   },
   footer: {
     gap: spacing.xs,

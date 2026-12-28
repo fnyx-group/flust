@@ -15,7 +15,7 @@ import { ChipList } from '@/ui/chip-list';
 import { ChoiceField } from '@/ui/choice';
 import { HintCard } from '@/ui/hint-card';
 import { IconButton } from '@/ui/icon-button';
-import { CheckIcon, CloseIcon, FilterIcon, PlusIcon, WarningIcon } from '@/ui/icons';
+import { CheckIcon, CloseIcon, FilterIcon, WarningIcon } from '@/ui/icons';
 import { RadioGroup } from '@/ui/radio-group';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { Stepper } from '@/ui/stepper';
@@ -91,13 +91,23 @@ describe('Button', () => {
 });
 
 describe('the touch target of a small button', () => {
-  it('is 48 points for a round one', async () => {
-    await render(<IconButton accessibilityLabel="Fermer" icon={CloseIcon} onPress={nothing} />);
-    const button = screen.getByRole('button', { name: 'Fermer' });
-    const { width, height } = styleOf(button);
-    const slop = button.props.hitSlop as number;
-    expect([Number(width) + 2 * slop, Number(height) + 2 * slop]).toEqual([48, 48]);
-  });
+  // A hit slop would not count: a scroll refuses the touches outside its bounds.
+  it.each(['start', 'end', 'main', 'bare'] as const)(
+    'is 48 points for an icon, in the button itself: %s',
+    async (variant) => {
+      await render(
+        <IconButton
+          variant={variant}
+          accessibilityLabel="Fermer"
+          icon={CloseIcon}
+          onPress={nothing}
+        />,
+      );
+      const button = screen.getByRole('button', { name: 'Fermer' });
+      expect(styleOf(button)).toMatchObject({ width: 48, height: 48 });
+      expect(button.props.hitSlop).toBeUndefined();
+    },
+  );
 
   it('is 48 points for a tag', async () => {
     await render(
@@ -163,9 +173,7 @@ describe('what is chosen', () => {
   });
 
   it('moves the knob of a switch', async () => {
-    const row = (value: boolean) => (
-      <SwitchRow title="Filtre" icon={FilterIcon} value={value} onChange={nothing} />
-    );
+    const row = (value: boolean) => <SwitchRow title="Filtre" value={value} onChange={nothing} />;
     const shift = `"marginLeft":${sizes.switchWidth - sizes.switchHeight}`;
     await render(row(true));
     expect(screen.getByRole('switch', { name: 'Filtre' })).toBeChecked();
@@ -214,7 +222,7 @@ describe('a field', () => {
   const spyOnFocus = () =>
     jest.spyOn(TextInput.prototype as { focus: () => void }, 'focus').mockClear();
 
-  // The part of the field beside the input: its icon, or the mark of a choice.
+  // The mark of a choice, beside its input.
   const beside = (label: string) => {
     const input = screen.getByLabelText(label);
     const part = input.parent?.children.find((child) => child !== input);
@@ -222,22 +230,17 @@ describe('a field', () => {
     return part;
   };
 
-  it.each([
-    ['its icon', <TextField key="icon" icon={PlusIcon} accessibilityLabel="Le mien" />],
-    [
-      'the mark of a choice',
+  it('opens the keyboard with a tap on the mark of a choice, which screen readers skip', async () => {
+    const focus = spyOnFocus();
+    await render(
       <ChoiceField
-        key="mark"
         label="Le mien"
         value=""
         maxLength={80}
         checked={false}
         onChangeText={nothing}
       />,
-    ],
-  ])('opens the keyboard with a tap on %s, which screen readers skip', async (_, field) => {
-    const focus = spyOnFocus();
-    await render(field);
+    );
     expect(beside('Le mien')).not.toBeVisible();
     await fireEvent.press(beside('Le mien'));
     expect(focus).toHaveBeenCalledTimes(1);
@@ -277,7 +280,7 @@ describe('a field', () => {
   });
 });
 
-it.each(['calm', 'caution', 'danger'] as const)('a %s card is read as its text', async (tone) => {
+it.each(['caution', 'danger'] as const)('a %s card is read as its text', async (tone) => {
   await render(
     <HintCard tone={tone} icon={WarningIcon}>
       Aucune copie ailleurs.

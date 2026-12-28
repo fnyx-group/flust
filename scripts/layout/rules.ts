@@ -108,6 +108,10 @@ function isScroller(node: LayoutNode): boolean {
   return node.scrollable && /ScrollView|RecyclerView|ListView/.test(node.className);
 }
 
+function isSwitch(node: LayoutNode): boolean {
+  return node.className.endsWith('.Switch');
+}
+
 function isSideways(node: LayoutNode): boolean {
   return node.className.endsWith('HorizontalScrollView');
 }
@@ -223,6 +227,9 @@ function overlap(a: Box, b: Box): { width: number; height: number } {
 // side as the control: the padding around the label is gone. A label cut inside a control that
 // keeps its padding, and a text cut on its own, are not seen here; a word cut short shows as a
 // word too long for its box.
+//
+// The text of a switch row starts at the edge of its column, and the switch drawn at the other end is a
+// node of its own: a label at the left side of a switch, and only there, is not a cut.
 function cutAtSide({ node, clip }: Placed): boolean {
   if (isSideways(clip)) return false;
   const reaches = (box: Box, side: 'left' | 'right') =>
@@ -231,15 +238,24 @@ function cutAtSide({ node, clip }: Placed): boolean {
   if (!node.clickable) return false;
   const left = reaches(node.bounds, 'left');
   if (left === reaches(node.bounds, 'right')) return false;
+  if (left && isSwitch(node)) return false;
   const side = left ? 'left' : 'right';
   return textsOf(node).some((label) => reaches(label.bounds, side));
 }
 
-// A text that the view scrolling it cuts at its top or bottom is partly scrolled out, not squashed.
-function squashed({ node, clip, scrolls }: Placed, dp: number): boolean {
-  if (!isText(node) || height(node.bounds) >= MIN_TEXT_HEIGHT_DP * dp) return false;
-  if (!scrolls) return true;
-  return node.bounds.top > clip.bounds.top && node.bounds.bottom < clip.bounds.bottom;
+// A text that the view scrolling it cuts at its top or bottom is partly scrolled out: the height left
+// says nothing of its lines.
+function scrolledOut({ clip, scrolls }: Placed, { top, bottom }: Box): boolean {
+  return scrolls && (top <= clip.bounds.top || bottom >= clip.bounds.bottom);
+}
+
+function squashed(place: Placed, dp: number): boolean {
+  const { node } = place;
+  return (
+    isText(node) &&
+    height(node.bounds) < MIN_TEXT_HEIGHT_DP * dp &&
+    !scrolledOut(place, node.bounds)
+  );
 }
 
 export type Exemptions = {
@@ -316,8 +332,8 @@ export function layoutProblems(
       problems.push(`${labelOf(place.node)} breaks inside a word`);
     }
   }
-  for (const { node } of placed) {
-    if (node.clickable) problems.push(...brokenBeside(node, settled));
+  for (const place of placed) {
+    if (place.node.clickable) problems.push(...brokenBeside(place, settled));
   }
   return problems;
 }
@@ -367,9 +383,9 @@ function breaksInsideWord(text: LayoutNode): boolean {
 
 // A label squeezed into a narrow column by the value beside it, when it is too short to measure
 // on its own: a single word that is taller than the text beside it, by more than texts of a row
-// differ, has wrapped.
-function brokenBeside(control: LayoutNode, settled: ReadonlySet<LayoutNode>): string[] {
-  const texts = textsOf(control);
+// differ, has wrapped. Neither is measured when it is partly scrolled out.
+function brokenBeside(control: Placed, settled: ReadonlySet<LayoutNode>): string[] {
+  const texts = textsOf(control.node).filter(({ bounds }) => !scrolledOut(control, bounds));
   return texts.flatMap((word) => {
     if (settled.has(word) || wordsOf(word.text).length !== 1 || !/\p{L}/u.test(word.text)) {
       return [];

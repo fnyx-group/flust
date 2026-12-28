@@ -1,11 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 
-import { CheckIcon, type Icon } from '@/ui/icons';
+import { CheckIcon } from '@/ui/icons';
 import { useNestedField } from '@/ui/keyboard-screen';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
-import { useLargeText } from '@/ui/use-large-text';
 
 // The cards of a list where one choice can be made, each with a mark at its end: an empty ring, or
 // a check on a disc. The mark shows the choice, so it never relies on color alone.
@@ -60,18 +59,6 @@ export function ChoiceCard({
       {children}
       <ChoiceMark checked={checked} />
     </Pressable>
-  );
-}
-
-// The icon of a choice, before its name. Decoration, which large text takes the room of: a long word
-// would break beside it on a small screen.
-export function ChoiceIcon({ icon: ItemIcon }: { icon: Icon }) {
-  const { colors } = useTheme();
-  if (useLargeText()) return null;
-  return (
-    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      <ItemIcon color={colors.text} />
-    </View>
   );
 }
 

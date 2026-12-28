@@ -29,13 +29,13 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon, CheckIcon } from '@/ui/icons';
+import { BackIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { SectionLabel } from '@/ui/section-label';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 // Ticks fall on the minute; the date only changes at local midnight.
 const CLOCK_ANCHOR = 0;
@@ -44,7 +44,6 @@ const CLOCK_ANCHOR = 0;
 // possible once a mood and an urge level are chosen, and the screen cannot be removed while it
 // saves. Nothing on it reads or mentions lapses.
 export function CheckInScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const savedRouter = useRouter({ afterSave: true });
@@ -120,7 +119,6 @@ export function CheckInScreen() {
               </Text>
             )}
             <Button
-              icon={CheckIcon}
               label={t('checkIn.save')}
               onPress={() => void save()}
               disabled={busy || !isComplete(draft)}
@@ -131,7 +129,7 @@ export function CheckInScreen() {
         <ScreenTitle>{t('checkIn.title')}</ScreenTitle>
         <MoodPicker selected={draft.mood} onSelect={(mood) => change({ mood })} />
         <View style={styles.field}>
-          <SectionLabel color={colors.text}>{t('checkIn.urge')}</SectionLabel>
+          <SectionLabel over="question">{t('checkIn.urge')}</SectionLabel>
           <SegmentedControl
             accessibilityLabel={t('checkIn.urge')}
             options={URGE_LEVELS.map((key) => ({
@@ -143,7 +141,7 @@ export function CheckInScreen() {
           />
         </View>
         <View style={styles.field}>
-          <SectionLabel color={colors.text}>{t('checkIn.context')}</SectionLabel>
+          <SectionLabel over="question">{t('checkIn.context')}</SectionLabel>
           <ChipList
             items={RISK_MOMENT_IDS.map((id) => ({
               key: id,

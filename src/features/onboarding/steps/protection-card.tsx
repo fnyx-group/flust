@@ -11,11 +11,10 @@ import { formatReminderTime } from '@/features/reminders/labels';
 import { notifier } from '@/features/reminders/notifier';
 import { deviceCalendar } from '@/features/shared/device-time';
 import { RowGroup } from '@/ui/row-group';
-import { LockIcon, RemindersIcon } from '@/ui/icons';
 import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type ProtectionCardProps = {
   protection: Protection;
@@ -33,7 +32,6 @@ const NOTICES = {
 // Both start off. Each asks the device when turned on, so what is chosen here is known to work:
 // the lock is confirmed once, and the reminder only stays on once notifications are allowed.
 export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const lock = useLock();
@@ -81,12 +79,11 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   const time = formatReminderTime(i18n.language, DEFAULT_REMINDER_SETTINGS.checkIn.minute, hour12);
   return (
     <View style={styles.section}>
-      <SectionLabel color={colors.text}>{t('onboarding.start.protection.label')}</SectionLabel>
+      <SectionLabel>{t('onboarding.start.protection.label')}</SectionLabel>
       <RowGroup>
         <SwitchRow
           title={lockToggleLabel(t, lock.security, Platform.OS)}
           subtitle={t('lock.settings.toggleSubtitle')}
-          icon={LockIcon}
           value={protection.lock}
           disabled={busy}
           onChange={(on) => void run(() => toggleLock(on))}
@@ -94,7 +91,6 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
         <SwitchRow
           title={t('reminders.checkIn.title')}
           subtitle={t('onboarding.start.protection.checkInSubtitle', { time })}
-          icon={RemindersIcon}
           value={protection.checkInReminder}
           disabled={busy}
           onChange={(on) => void run(() => toggleCheckIn(on))}

@@ -250,6 +250,10 @@ describe('the reminders', () => {
     expect(checkIn()).not.toBeChecked();
     expect(await stored()).toBe(false);
     expect(screen.getByText(BLOCKED)).toBeOnTheScreen();
+    // Right under the switches: the look of a notification comes last.
+    const drawn = JSON.stringify(screen.toJSON());
+    expect(drawn.indexOf(BLOCKED)).toBeGreaterThan(drawn.indexOf('New ranks'));
+    expect(drawn.lastIndexOf('Preview')).toBeGreaterThan(drawn.indexOf('Open settings'));
     await press('button', 'Open settings');
     expect(settings).toHaveBeenCalledTimes(1);
 

@@ -18,16 +18,7 @@ import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { HintCard } from '@/ui/hint-card';
-import {
-  BackupIcon,
-  ExportIcon,
-  JournalIcon,
-  RanksIcon,
-  ReasonsIcon,
-  ShareIcon,
-  UnlockedIcon,
-} from '@/ui/icons';
-import { IconFlower } from '@/ui/icon-flower';
+import { UnlockedIcon } from '@/ui/icons';
 import { MessageScreen } from '@/ui/message-screen';
 import { MoreBelow, useMoreBelow } from '@/ui/more-below';
 import { NavRow } from '@/ui/nav-row';
@@ -38,7 +29,7 @@ import { SectionLabel } from '@/ui/section-label';
 import { TextRow } from '@/ui/text-row';
 import { spacing, typography } from '@/ui/theme';
 import { useNotice } from '@/ui/use-notice';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
 
@@ -58,7 +49,6 @@ const SHEET_GONE_MS = 1500;
 // sheet asks once more, then the app lock, when on, asks before the system's "save as" dialog
 // gives the place of the file (docs/decisions/0055-readable-export.md).
 export function ExportScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const router = useRouter();
@@ -161,7 +151,6 @@ export function ExportScreen() {
       <MessageScreen
         title={t('export.saved.title')}
         paragraphs={[where, t('export.saved.keep')]}
-        drawing={(size) => <IconFlower petals={7} icon={ExportIcon} size={size} />}
         actions={<Button label={t('export.saved.done')} onPress={goBack} />}
       />
     );
@@ -189,24 +178,17 @@ export function ExportScreen() {
           {t('export.warning')}
         </HintCard>
         <View style={styles.section}>
-          <SectionLabel color={colors.text}>{t('export.holdsLabel')}</SectionLabel>
+          <SectionLabel>{t('export.holdsLabel')}</SectionLabel>
           <RowGroup>
-            <TextRow icon={RanksIcon} checked>
-              {t('export.holds.journey')}
-            </TextRow>
-            <TextRow icon={JournalIcon} checked>
-              {t('export.holds.journal')}
-            </TextRow>
-            <TextRow icon={ReasonsIcon} checked>
-              {t('export.holds.profile')}
-            </TextRow>
+            <TextRow>{t('export.holds.journey')}</TextRow>
+            <TextRow>{t('export.holds.journal')}</TextRow>
+            <TextRow>{t('export.holds.profile')}</TextRow>
           </RowGroup>
         </View>
         <RowGroup>
           <NavRow
             label={t('export.newPhone')}
             subtitle={t('export.newPhoneHint')}
-            icon={BackupIcon}
             disabled={saving}
             onPress={() => router.push('/backup')}
           />
@@ -217,7 +199,6 @@ export function ExportScreen() {
         <MoreBelow shown={more} />
         {places.inFooter}
         <Button
-          icon={ShareIcon}
           label={saving ? t('export.exporting') : t('export.export')}
           disabled={saving}
           onPress={() => setConfirming(true)}

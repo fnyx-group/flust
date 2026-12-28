@@ -13,7 +13,6 @@ import { CircleRow } from '@/features/ranks/circle-row';
 import { circleGroups, unlockedCountText, upcomingText } from '@/features/ranks/labels';
 import { useSession } from '@/features/session/session-context';
 import { BackHeader } from '@/ui/back-header';
-import { RanksIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -57,12 +56,7 @@ function Collection({ journey, unlockedRanks, announcedSeal }: CollectionProps) 
         backLabel={t('ranks.collection.back')}
         onBack={goBack}
         title={t('ranks.collection.title')}
-        action={
-          <Tag
-            icon={RanksIcon}
-            label={unlockedCountText(t, progress.unlocked.length, RANKS.length)}
-          />
-        }
+        action={<Tag label={unlockedCountText(t, progress.unlocked.length, RANKS.length)} />}
       />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <RowGroup>

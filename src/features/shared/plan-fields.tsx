@@ -11,7 +11,7 @@ import { OptionSheet } from '@/ui/option-sheet';
 import { SectionLabel } from '@/ui/section-label';
 import { RadioGroup } from '@/ui/radio-group';
 import { SelectField } from '@/ui/select-field';
-import { radii, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
 type PlanFieldsProps = {
@@ -89,9 +89,7 @@ export function PlanFields({
           }
         />
       </View>
-      <View style={styles.sentence}>
-        <Text style={styles.sentenceText}>{planSentence(t, plan)}</Text>
-      </View>
+      <Text style={styles.sentence}>{planSentence(t, plan)}</Text>
       <OptionSheet
         visible={choosingTrigger}
         title={t('onboarding.plan.triggerTitle')}
@@ -111,11 +109,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   // The whole plan as it will read on the emergency screen.
   sentence: {
-    padding: spacing.card,
-    borderRadius: radii.cardLarge,
-    backgroundColor: colors.accentSurface,
-  },
-  sentenceText: {
     ...typography.quote,
     color: colors.text,
   },

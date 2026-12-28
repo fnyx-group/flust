@@ -19,14 +19,11 @@ import { whenUnanswered } from '@/features/lock/unanswered';
 import { useStorage } from '@/features/storage/storage-context';
 import { BrandLockup } from '@/ui/brand/brand-lockup';
 import { Button } from '@/ui/button';
-import { drawingSize } from '@/ui/drawing-size';
-import { LockIcon, UnlockedIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
-import { StillWave } from '@/ui/wave-drawing';
 
 type LockScreenProps = {
   security: DeviceSecurity;
@@ -156,11 +153,7 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
   // The lockup scrolls when large text no longer fits, and the buttons stay in place.
   return (
     <Screen bottomInset>
-      <ScrollView
-        style={styles.wide}
-        contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView showsVerticalScrollIndicator={false}>
         <Lockup />
       </ScrollView>
       <View style={styles.bottom}>
@@ -170,7 +163,6 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
           </Text>
         )}
         <Button
-          icon={UnlockedIcon}
           label={biometric ? t('lock.unlock') : t('lock.usePasscode')}
           onPress={() => void unlock()}
           disabled={busy || waiting}
@@ -202,62 +194,31 @@ export function LockCover() {
   );
 }
 
-// From the top, so that it is at the same place with buttons under it or without. The wave leaves its
-// room to large text and to the buttons of a low screen.
+// From the top, so that it is at the same place with buttons under it or without.
 function Lockup({ covered = false }: { covered?: boolean }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const { height } = useWindowDimensions();
   const largeText = useLargeText();
-  const wave = drawingSize(WAVE, height, largeText);
   return (
     <View style={[styles.lockup, !largeText && { paddingTop: TOP_SHARE * height }]}>
       <BrandLockup />
-      <View style={[styles.statusRow, covered && styles.invisible]}>
-        <LockIcon color={colors.calm} size={sizes.iconSmall} />
-        <Text style={styles.status}>{t('lock.locked')}</Text>
-      </View>
-      {wave !== null && (
-        <View style={styles.wave}>
-          <StillWave height={wave} lines={36} />
-        </View>
-      )}
+      <Text style={[styles.status, covered && styles.invisible]}>{t('lock.locked')}</Text>
     </View>
   );
 }
 
-const WAVE = { most: 130, least: 56 } as const;
 const TOP_SHARE = 0.1;
 
 const useStyles = makeStyles(({ colors }) => ({
-  // From one edge of the screen to the other, for the wave.
-  wide: {
-    flex: 1,
-    marginHorizontal: -spacing.screen,
-  },
-  scroll: {
-    paddingHorizontal: spacing.screen,
-  },
   // A cover hides its content whatever its height.
   cover: {
     flex: 1,
-    marginHorizontal: -spacing.screen,
-    paddingHorizontal: spacing.screen,
     overflow: 'hidden',
   },
   lockup: {
     alignItems: 'center',
     gap: spacing.xs,
-  },
-  wave: {
-    alignSelf: 'stretch',
-    marginTop: spacing.xl,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s,
   },
   status: {
     ...typography.bodyLarge,

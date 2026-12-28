@@ -7,7 +7,7 @@ import { handleBackPress } from '@/features/onboarding/back-press';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon, NextIcon } from '@/ui/icons';
+import { BackIcon } from '@/ui/icons';
 import { ProgressBar } from '@/ui/progress-bar';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
@@ -18,9 +18,8 @@ type StepLayoutProps = {
   progress: StepProgress;
   title: string;
   subtitle?: string;
-  // Over the title, and between the texts and the answers.
+  // Over the title.
   drawing?: ReactNode;
-  band?: ReactNode;
   children: ReactNode;
   action: { label: string; onPress: () => void; disabled?: boolean };
   onBack: () => void;
@@ -36,7 +35,6 @@ export function StepLayout({
   title,
   subtitle,
   drawing,
-  band,
   children,
   action,
   onBack,
@@ -78,12 +76,7 @@ export function StepLayout({
       }
       footer={
         <View style={styles.footer}>
-          <Button
-            icon={NextIcon}
-            label={action.label}
-            onPress={action.onPress}
-            disabled={action.disabled}
-          />
+          <Button label={action.label} onPress={action.onPress} disabled={action.disabled} />
           {footer}
         </View>
       }
@@ -93,7 +86,6 @@ export function StepLayout({
         <ScreenTitle>{title}</ScreenTitle>
         {subtitle !== undefined && <Text style={styles.subtitle}>{subtitle}</Text>}
       </View>
-      {band}
       {children}
     </KeyboardScreen>
   );
@@ -104,7 +96,7 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.l,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.m,
   },
   content: {
     gap: 28,

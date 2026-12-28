@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
-import { ExpandIcon, LeaveIcon, OpenIcon, PlusIcon, TrashIcon, type Icon } from '@/ui/icons';
+import { ExpandIcon, LeaveIcon, OpenIcon, PlusIcon, type Icon } from '@/ui/icons';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 
@@ -87,7 +87,7 @@ export function NavRow({
   );
 }
 
-// The last row of a list, which adds an item to it, in the violet of text.
+// The last row of a list, which adds an item to it.
 export function AddRow({
   label,
   onPress,
@@ -106,7 +106,7 @@ export function AddRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      <PlusIcon color={colors.accentText} />
+      <PlusIcon color={colors.text} />
       <Text style={styles.add}>{label}</Text>
     </Pressable>
   );
@@ -122,7 +122,6 @@ export function DeleteRow({
   onPress: () => void;
   disabled?: boolean;
 }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <Pressable
@@ -132,7 +131,6 @@ export function DeleteRow({
       onPress={onPress}
       style={({ pressed }) => [styles.row, controlOpacity(pressed, disabled)]}
     >
-      <TrashIcon color={colors.danger} />
       <Text style={[styles.label, styles.destructive]}>{label}</Text>
     </Pressable>
   );
@@ -176,6 +174,6 @@ const useStyles = makeStyles(({ colors }) => ({
   add: {
     ...typography.row,
     flex: 1,
-    color: colors.accentText,
+    color: colors.text,
   },
 }));

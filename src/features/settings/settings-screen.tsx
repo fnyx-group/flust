@@ -1,6 +1,6 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { filterView } from '@/domain/filter-state';
@@ -35,19 +35,17 @@ import {
   ThemeIcon,
 } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
-import { PrivateLine } from '@/ui/private-line';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScreenTitle } from '@/ui/screen-title';
 import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
-import { sizes, spacing } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { sizes, spacing, typography } from '@/ui/theme';
+import { makeStyles } from '@/ui/theme-context';
 
 // Only what works in this version: the filter shows only where it exists. The values are read again
 // each time the tab comes into focus, since the screens behind the rows change them.
 export function SettingsScreen() {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t, i18n: translation } = useTranslation();
@@ -139,7 +137,7 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('settings.privacy')}</SectionLabel>
+          <SectionLabel>{t('settings.privacy')}</SectionLabel>
           <RowGroup>
             {filter.state !== 'unavailable' && (
               <NavRow
@@ -171,7 +169,7 @@ export function SettingsScreen() {
           </RowGroup>
         </View>
         <View style={styles.section}>
-          <SectionLabel color={colors.accentText}>{t('settings.resources')}</SectionLabel>
+          <SectionLabel>{t('settings.resources')}</SectionLabel>
           <RowGroup>
             <NavRow
               label={t('settings.help')}
@@ -185,13 +183,15 @@ export function SettingsScreen() {
             />
           </RowGroup>
         </View>
-        {version !== undefined && <PrivateLine text={t('settings.footer', { version })} />}
+        {version !== undefined && (
+          <Text style={styles.version}>{t('settings.footer', { version })}</Text>
+        )}
       </ScrollView>
     </Screen>
   );
 }
 
-const useStyles = makeStyles(() => ({
+const useStyles = makeStyles(({ colors }) => ({
   content: {
     gap: spacing.xl,
     paddingBottom: spacing.l,
@@ -206,5 +206,10 @@ const useStyles = makeStyles(() => ({
   },
   section: {
     gap: spacing.m,
+  },
+  version: {
+    ...typography.detail,
+    textAlign: 'center',
+    color: colors.textSecondary,
   },
 }));

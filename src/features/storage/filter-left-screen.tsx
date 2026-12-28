@@ -5,11 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { eraseFilter } from '@/data/native';
 import { succeedsInTime } from '@/lib/erase-steps';
 import { Button } from '@/ui/button';
-import { HintCard } from '@/ui/hint-card';
-import { IconFlower } from '@/ui/icon-flower';
-import { FilterLeftIcon, NextIcon, SystemSettingsIcon } from '@/ui/icons';
 import { MessageScreen, MessageText } from '@/ui/message-screen';
-import { PaleGround } from '@/ui/theme-context';
 
 // After an erase that took everything but the iPhone filter, which lives in Apple's store
 // (docs/decisions/0057-ios-content-filter.md). Nothing is left to protect, so it locks nobody out:
@@ -18,14 +14,6 @@ import { PaleGround } from '@/ui/theme-context';
 // the 20 minutes. The store did not say that it is empty, so the filter may be on or not. Storage
 // is still closed here, so flust has not taken the filter for one the person wants.
 export function FilterLeftScreen({ onContinue }: { onContinue: () => void }) {
-  return (
-    <PaleGround>
-      <FilterLeft onContinue={onContinue} />
-    </PaleGround>
-  );
-}
-
-function FilterLeft({ onContinue }: { onContinue: () => void }) {
   const { t } = useTranslation();
   const [trying, setTrying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -60,14 +48,12 @@ function FilterLeft({ onContinue }: { onContinue: () => void }) {
 
   return (
     <MessageScreen
-      drawing={(size) => <IconFlower petals={7} icon={FilterLeftIcon} size={size} />}
       title={t('erase.filterLeft.title')}
       paragraphs={[t('erase.filterLeft.body')]}
       notice={failed ? t('erase.filterLeft.failed') : null}
       actions={
         <>
           <Button
-            icon={NextIcon}
             label={t('erase.filterLeft.retry')}
             disabled={trying}
             onPress={() => void tryAgain()}
@@ -81,9 +67,7 @@ function FilterLeft({ onContinue }: { onContinue: () => void }) {
         </>
       }
     >
-      <HintCard tone="calm" icon={SystemSettingsIcon}>
-        {t('erase.filterLeft.settings')}
-      </HintCard>
+      <MessageText>{t('erase.filterLeft.settings')}</MessageText>
       <MessageText>{t('erase.filterLeft.later')}</MessageText>
     </MessageScreen>
   );

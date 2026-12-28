@@ -546,15 +546,12 @@ describe('the erase', () => {
   });
 
   // Violet is for what goes well.
-  it('has no violet, in its drawing either', async () => {
+  it('has no violet', async () => {
     const { colors } = (await renderHook(useTheme)).result.current;
     await open('/erase');
-    // react-native-svg keeps a color as one number, signed on Android.
-    const inDrawing = (hex: string) => String(parseInt(`ff${hex.slice(1)}`, 16) | 0);
-    expect(drawn()).toContain(inDrawing(colors.danger));
-    for (const name of ['accent', 'accentText', 'accentSurface', 'wave'] as const) {
+    expect(drawn()).toContain(colors.dangerSurface);
+    for (const name of ['accent', 'accentText', 'accentSurface'] as const) {
       expect(drawn()).not.toContain(colors[name]);
-      expect(drawn()).not.toContain(inDrawing(colors[name]));
     }
   });
 });

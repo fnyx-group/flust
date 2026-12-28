@@ -32,7 +32,7 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
-import { ClockIcon, EveningIcon, LeaveIcon, RanksIcon, RemindersOffIcon } from '@/ui/icons';
+import { LeaveIcon } from '@/ui/icons';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -159,11 +159,9 @@ export function RemindersScreen() {
     <Screen bottomInset>
       <Header />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <NotificationPreview text={t('reminders.notifications.check-in')} />
         <RowGroup>
           <SwitchRow
             title={t('reminders.checkIn.title')}
-            icon={EveningIcon}
             accessory={settings.checkIn.on && timeChip(settings.checkIn.minute)}
             value={settings.checkIn.on}
             onChange={(on) =>
@@ -177,14 +175,12 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.riskHours.title')}
             subtitle={t('reminders.riskHours.subtitle')}
-            icon={ClockIcon}
             value={settings.riskHours}
             disabled={!timedMoments && !settings.riskHours}
             onChange={(on) => void toggle((value) => ({ ...settings, riskHours: value }), on)}
           />
           <SwitchRow
             title={t('reminders.ranks.title')}
-            icon={RanksIcon}
             value={settings.ranks}
             onChange={(on) => void toggle((value) => ({ ...settings, ranks: value }), on)}
           />
@@ -202,9 +198,7 @@ export function RemindersScreen() {
         {denied && (
           <View style={styles.denied}>
             <RowGroup>
-              <TextRow icon={RemindersOffIcon} announced>
-                {t('reminders.denied')}
-              </TextRow>
+              <TextRow announced>{t('reminders.denied')}</TextRow>
             </RowGroup>
             <Button
               variant="secondary"
@@ -214,6 +208,7 @@ export function RemindersScreen() {
             />
           </View>
         )}
+        <NotificationPreview text={t('reminders.notifications.check-in')} />
       </ScrollView>
       {editing !== null && (
         <TimeWheelSheet

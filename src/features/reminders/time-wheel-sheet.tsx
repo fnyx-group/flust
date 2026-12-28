@@ -7,7 +7,6 @@ import { indexesOf, minuteOf, type WheelIndexes } from '@/domain/time-wheel';
 import { wheelRowLabels } from '@/features/reminders/labels';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { Button } from '@/ui/button';
-import { CheckIcon } from '@/ui/icons';
 import { useOverlaysHidden } from '@/ui/overlays';
 import { backdropOpacity, radii, spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -104,7 +103,6 @@ export function TimeWheelSheet({
           </View>
           <View style={styles.actions}>
             <Button
-              icon={CheckIcon}
               label={labels.save}
               onPress={() => onSave(moved ? minuteOf(indexes, hour12) : minute)}
             />

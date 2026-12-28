@@ -80,10 +80,10 @@ describe('PassphraseField on Android', () => {
 it('shows or hides from the button at its end, whose touch target is 48 points', async () => {
   await field(false);
   const button = screen.getByRole('button', { name: 'Afficher' });
-  const { width, height } = StyleSheet.flatten<ViewStyle>(button.props.style) ?? {};
-  const { hitSlop } = button.props as { hitSlop: number };
-  expect(Number(width) + 2 * hitSlop).toBeGreaterThanOrEqual(48);
-  expect(Number(height) + 2 * hitSlop).toBeGreaterThanOrEqual(48);
+  expect(StyleSheet.flatten<ViewStyle>(button.props.style)).toMatchObject({
+    width: 48,
+    height: 48,
+  });
   await fireEvent.press(button);
   expect(toggled).toHaveBeenCalledTimes(1);
   await field(true);

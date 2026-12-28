@@ -1,4 +1,4 @@
-import { Pressable } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { controlOpacity } from '@/ui/control-opacity';
 import type { Icon } from '@/ui/icons';
@@ -10,17 +10,20 @@ type IconButtonProps = {
   onPress: () => void;
   icon: Icon;
   disabled?: boolean;
-  // Main for the main action of a screen, such as a new note. Bare, without its ring, inside a card.
-  variant?: 'ring' | 'main' | 'bare';
+  // Start and end line the icon up with the text at that edge of the screen: back and close, then
+  // the calendar. Main, at the end too, is for the main action of a screen, such as a new note. Bare
+  // has its icon in the middle, inside a card or a field.
+  variant?: 'start' | 'end' | 'main' | 'bare';
 };
 
-// The button is drawn at 42 points; the hit slop brings the touch target to 48.
+// The button itself is 48 points wide and high, whatever is drawn in it: a scroll refuses the touches
+// outside its bounds, so nothing here relies on a hit slop or on a negative margin.
 export function IconButton({
   accessibilityLabel,
   onPress,
   icon: ButtonIcon,
   disabled = false,
-  variant = 'ring',
+  variant = 'start',
 }: IconButtonProps) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -30,32 +33,45 @@ export function IconButton({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
-      hitSlop={3}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        variant !== 'bare' && styles[variant],
+        variant !== 'bare' && styles[ALIGNED[variant]],
         controlOpacity(pressed, disabled),
       ]}
     >
-      <ButtonIcon color={variant === 'main' ? colors.background : colors.text} />
+      {variant === 'main' ? (
+        <View style={styles.disk}>
+          <ButtonIcon color={colors.background} />
+        </View>
+      ) : (
+        <ButtonIcon color={colors.text} />
+      )}
     </Pressable>
   );
 }
+
+const ALIGNED = { start: 'start', end: 'end', main: 'end' } as const;
 
 const useStyles = makeStyles(({ colors }) => ({
   button: {
     width: sizes.iconButton,
     height: sizes.iconButton,
-    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ring: {
-    borderWidth: 1,
-    borderColor: colors.separator,
+  start: {
+    alignItems: 'flex-start',
   },
-  main: {
+  end: {
+    alignItems: 'flex-end',
+  },
+  disk: {
+    width: sizes.iconDisk,
+    height: sizes.iconDisk,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.text,
   },
 }));

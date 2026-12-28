@@ -9,13 +9,10 @@ import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
 import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { DeliberateButton } from '@/ui/deliberate-button';
-import { ErrorReportIcon, RestartIcon, TrashIcon } from '@/ui/icons';
 import { MessageScreen } from '@/ui/message-screen';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { useDeliberate } from '@/ui/use-deliberate';
-import { useLargeText } from '@/ui/use-large-text';
-import { StillWave } from '@/ui/wave-drawing';
 
 type SafeModeView = 'choices' | 'report' | 'erase' | 'erasing';
 
@@ -54,7 +51,6 @@ export function SafeModeScreen({
   onEraseFailed,
 }: SafeModeScreenProps) {
   const { t } = useTranslation();
-  const largeText = useLargeText();
   const [view, setView] = useState<SafeModeView>('choices');
   const [checking, setChecking] = useState(false);
   const [reportRefused, setReportRefused] = useState(false);
@@ -104,23 +100,14 @@ export function SafeModeScreen({
     case 'choices':
       return (
         <MessageScreen
-          marked
           title={t('errors.safeMode.title')}
           paragraphs={REASONS[reason].map((key) => t(key))}
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
-          actions={
-            <DeliberateButton
-              icon={RestartIcon}
-              label={t('errors.safeMode.retry')}
-              onPress={onRetry}
-            />
-          }
+          actions={<DeliberateButton label={t('errors.safeMode.retry')} onPress={onRetry} />}
         >
-          {!largeText && <StillWave height={WAVE.height} lines={WAVE.lines} />}
           <RowGroup>
             <NavRow
               label={t('errors.safeMode.report')}
-              icon={ErrorReportIcon}
               subtitle={t('errors.safeMode.reportHint')}
               disabled={checking}
               onPress={() => void openReport()}
@@ -132,9 +119,7 @@ export function SafeModeScreen({
   }
 }
 
-const WAVE = { height: 120, lines: 32 } as const;
-
 // It can come under a tap meant for the screen before.
 function EraseRow({ label, onPress }: { label: string; onPress: () => void }) {
-  return <NavRow label={label} icon={TrashIcon} destructive onPress={useDeliberate(onPress)} />;
+  return <NavRow label={label} destructive onPress={useDeliberate(onPress)} />;
 }

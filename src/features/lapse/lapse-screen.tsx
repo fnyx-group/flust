@@ -41,7 +41,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { ChipList } from '@/ui/chip-list';
 import { IconButton } from '@/ui/icon-button';
-import { BackIcon, CheckIcon } from '@/ui/icons';
+import { BackIcon } from '@/ui/icons';
 import { OptionSheet } from '@/ui/option-sheet';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { ScreenTitle } from '@/ui/screen-title';
@@ -49,7 +49,7 @@ import { SectionLabel } from '@/ui/section-label';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 export function LapseScreen() {
   const { journey } = useSession();
@@ -63,9 +63,8 @@ export function LapseScreen() {
 // removed while it is being stored.
 //
 // The journey is the one from before the lapse, kept for the screen's whole life: the session
-// gets the new one while the screen is still closing, and the cards must not show it.
+// gets the new one while the screen is still closing, and the summary must not show it.
 function Lapse({ journey: initialJourney }: { journey: Journey }) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const savedRouter = useRouter({ afterSave: true });
@@ -210,12 +209,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
                 {t(RECORD_LAPSE_ERROR_MESSAGES[error])}
               </Text>
             )}
-            <Button
-              icon={CheckIcon}
-              label={t('lapse.save')}
-              onPress={saveAnswers}
-              disabled={busy}
-            />
+            <Button label={t('lapse.save')} onPress={saveAnswers} disabled={busy} />
           </View>
         }
         overlay={
@@ -238,7 +232,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
           announcedSeal={announcedSeal}
         />
         <View style={styles.section}>
-          <SectionLabel color={colors.text}>{t('lapse.whatHappened')}</SectionLabel>
+          <SectionLabel over="question">{t('lapse.whatHappened')}</SectionLabel>
           <WhenField
             earlier={earlier}
             bounds={bounds}
@@ -248,7 +242,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
           />
           <View style={styles.field}>
             <View style={styles.labelLine}>
-              <SectionLabel color={colors.text}>{t('lapse.context')}</SectionLabel>
+              <SectionLabel over="question">{t('lapse.context')}</SectionLabel>
               <Text style={styles.optional}>{t('lapse.notSet')}</Text>
             </View>
             <ChipList
@@ -271,7 +265,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
         </View>
         {profile !== null && plan !== null && (
           <View style={styles.section}>
-            <SectionLabel color={colors.text}>{t('lapse.nextTime')}</SectionLabel>
+            <SectionLabel over="question">{t('lapse.nextTime')}</SectionLabel>
             <PlanFields
               plan={plan}
               triggers={planTriggerOptions(profile.riskMoments, currentPlan.trigger)}
@@ -289,11 +283,13 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.s,
   },
   // On two lines with large text, rather than past the edge.
   skip: {
     flexShrink: 1,
+    // Its label ends where the text of the screen does.
+    marginRight: -spacing.l,
   },
   content: {
     gap: spacing.xl,

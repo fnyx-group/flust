@@ -6,9 +6,8 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Text, TextInput, View, type TextInputInstance } from 'react-native';
 
-import type { Icon } from '@/ui/icons';
 import { useNestedField } from '@/ui/keyboard-screen';
 import { radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
@@ -18,7 +17,6 @@ type TextFieldProps = Omit<ComponentProps<typeof TextInput>, 'style' | 'accessib
   accessibilityLabel: string;
   // Over the field. A field without one says what it is for in its placeholder.
   label?: string;
-  icon?: Icon;
   // At the end of the field, in its outline, such as a button.
   end?: ReactNode;
   // Under the field, as part of it.
@@ -31,7 +29,6 @@ type TextFieldProps = Omit<ComponentProps<typeof TextInput>, 'style' | 'accessib
 export function TextField({
   accessibilityLabel,
   label,
-  icon: FieldIcon,
   end,
   children,
   onFocus,
@@ -59,16 +56,6 @@ export function TextField({
         </Text>
       )}
       <View {...box} style={[styles.box, focused && styles.focused]}>
-        {FieldIcon !== undefined && (
-          <Pressable
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-            onPress={() => field.current?.focus()}
-            style={styles.icon}
-          >
-            <FieldIcon color={colors.accentText} />
-          </Pressable>
-        )}
         <TextInput
           ref={field}
           accessibilityLabel={accessibilityLabel}
@@ -127,15 +114,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderColor: colors.accentText,
     backgroundColor: colors.panel,
   },
-  icon: {
-    alignSelf: 'stretch',
-    justifyContent: 'center',
-    paddingLeft: spacing.fieldHorizontal,
-  },
   besideEnd: {
     paddingRight: 0,
   },
-  // The input fills its outline, but for the icon, which opens the keyboard too.
+  // The input fills its outline.
   input: {
     ...typography.bodyLarge,
     flex: 1,

@@ -10,7 +10,6 @@ import { formatClockTime } from '@/features/shared/clock-time';
 import { Calendar } from '@/features/shared/time-picker/calendar';
 import { formatFullDate, formatShortDate } from '@/features/shared/time-picker/format';
 import { TimeSteppers } from '@/features/shared/time-picker/time-steppers';
-import { CalendarIcon, ClockIcon } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { spacing } from '@/ui/theme';
@@ -42,7 +41,6 @@ export function StartPicker({ at, bounds, onSelect, onOpen }: StartPickerProps) 
       <View>
         <View accessibilityLiveRegion="polite">
           <NavRow
-            icon={CalendarIcon}
             label={t('onboarding.start.date')}
             value={formatShortDate(i18n.language, local)}
             accessibilityLabel={[
@@ -68,7 +66,6 @@ export function StartPicker({ at, bounds, onSelect, onOpen }: StartPickerProps) 
       <View>
         <View accessibilityLiveRegion="polite">
           <NavRow
-            icon={ClockIcon}
             label={t('onboarding.start.time')}
             value={formatClockTime(i18n.language, local.hour, local.minute, hour12)}
             expanded={open === 'time'}

@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { AppIcon } from '@/ui/brand/app-icon';
-import { DrawingRoom } from '@/ui/drawing-room';
 import { MoreBelow, useMoreBelow } from '@/ui/more-below';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -16,10 +15,6 @@ type MessageScreenProps = {
   paragraphs: readonly string[];
   // Under the paragraphs.
   children?: ReactNode;
-  // The mark of flust at the top.
-  marked?: boolean;
-  // Under the mark, as large as the texts leave it room, or not at all.
-  drawing?: (size: number) => ReactNode;
   actions: ReactNode;
   // A short line above the actions, announced when it appears.
   notice?: string | null;
@@ -27,13 +22,12 @@ type MessageScreenProps = {
   announced?: boolean;
 };
 
-// The text scrolls when it does not fit above the actions, as with large text on a small phone.
+// The mark of flust, a title and its text, over the actions. The text scrolls when it does not fit
+// above them, as with large text on a small phone.
 export function MessageScreen({
   title,
   paragraphs,
   children,
-  drawing,
-  marked = drawing !== undefined,
   actions,
   notice = null,
   announced = false,
@@ -44,21 +38,11 @@ export function MessageScreen({
 
   return (
     <Screen bottomInset>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        alwaysBounceVertical={false}
-        {...watch}
-      >
-        {marked && !large && (
+      <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false} {...watch}>
+        {!large && (
           <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <AppIcon size={MARK} />
           </View>
-        )}
-        {drawing !== undefined && (
-          <DrawingRoom most={DRAWING.most} least={DRAWING.least}>
-            {drawing}
-          </DrawingRoom>
         )}
         <ScreenTitle>{title}</ScreenTitle>
         {paragraphs.map((paragraph, index) => (
@@ -92,16 +76,10 @@ export function MessageText({ children }: { children: string }) {
 }
 
 const MARK = 34;
-const DRAWING = { most: 200, least: 96 } as const;
 
 const useStyles = makeStyles(({ colors }) => ({
-  // From one edge of the screen to the other, for a wave.
-  scroll: {
-    marginHorizontal: -spacing.screen,
-  },
   content: {
     flexGrow: 1,
-    paddingHorizontal: spacing.screen,
     gap: spacing.l,
   },
   paragraph: {

@@ -2,9 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native';
 
 import { accessoryBeside } from '@/ui/accessory-fit';
-import type { Icon } from '@/ui/icons';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type SwitchRowProps = {
   title: string;
@@ -12,7 +11,6 @@ type SwitchRowProps = {
   value: boolean;
   disabled?: boolean;
   onChange: (value: boolean) => void;
-  icon?: Icon;
   // Content between the text and the switch, such as the time of a reminder. It goes under the
   // text when the text would have no room left for its longest word (accessoryBeside).
   accessory?: ReactNode;
@@ -33,11 +31,9 @@ export function SwitchRow({
   value,
   disabled = false,
   onChange,
-  icon: RowIcon,
   accessory,
   children,
 }: SwitchRowProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const hasAccessory = accessory !== undefined && accessory !== null && accessory !== false;
   const [row, setRow] = useState<number | null>(null);
@@ -59,7 +55,7 @@ export function SwitchRow({
     widths.some((width) => width === undefined) ||
     accessoryBeside({
       row,
-      others: RowIcon === undefined ? [sizes.switchWidth] : [sizes.icon, sizes.switchWidth],
+      others: [sizes.switchWidth],
       accessory: accessoryWidth,
       gap: spacing.rowGap,
       widestWord: Math.ceil(Math.max(...widths.map((width) => width ?? 0))),
@@ -74,7 +70,7 @@ export function SwitchRow({
   const accessoryView = hasAccessory && (
     <View
       onLayout={(event) => setAccessoryWidth(event.nativeEvent.layout.width)}
-      style={!beside && [styles.below, RowIcon !== undefined && styles.belowIcon]}
+      style={!beside && styles.below}
     >
       {accessory}
     </View>
@@ -96,11 +92,6 @@ export function SwitchRow({
         </View>
       )}
       <View style={styles.main} onLayout={(event) => setRow(event.nativeEvent.layout.width)}>
-        {RowIcon !== undefined && (
-          <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <RowIcon color={colors.text} />
-          </View>
-        )}
         <Pressable
           accessibilityRole="switch"
           accessibilityLabel={title}
@@ -156,10 +147,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   below: {
     alignSelf: 'flex-start',
-  },
-  // Under the text, past the icon.
-  belowIcon: {
-    marginLeft: sizes.icon + spacing.rowGap,
   },
   // Out of the flow, unseen and unreachable. Each word shrinks to its width on one line, up to the
   // row's.

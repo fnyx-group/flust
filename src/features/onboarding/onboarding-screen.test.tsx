@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { AccessibilityInfo, Animated, Dimensions, StyleSheet, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, StyleSheet, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -90,17 +90,6 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const groundOf = (text: string) => {
-  let node = screen.getByText(text).parent;
-  while (node !== null) {
-    const { style } = node.props as { style?: ViewStyle };
-    const flat = StyleSheet.flatten(style);
-    if (flat?.flex === 1 && flat.backgroundColor !== undefined) return flat.backgroundColor;
-    node = node.parent;
-  }
-  return null;
-};
-
 it.each([
   ['moves the loop of the welcome screen', false, 1],
   ['keeps it still with Reduce Motion on', true, 0],
@@ -132,26 +121,6 @@ it('chooses several reasons at once, and keeps them', async () => {
   expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(2);
   await press('Sleep better', 'checkbox');
   expect((await saved()).reasons).toEqual([{ kind: 'preset', id: 'energy' }]);
-});
-
-it('leaves the room of the icons to large text', async () => {
-  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
-  // The mark of a choice is empty: the icons are the only drawings of the cards.
-  const drawings = () =>
-    screen
-      .getAllByRole('checkbox')
-      .filter((card) => JSON.stringify(card.toJSON()).includes('bbWidth')).length;
-  const textScale = (fontScale: number) =>
-    act(async () => {
-      const window = { width: 320, height: 711, scale: 2, fontScale };
-      Dimensions.set({ window, screen: window });
-    });
-  await textScale(1);
-  await openAt('reasons');
-  expect(drawings()).toBe(7);
-  await textScale(2);
-  expect(drawings()).toBe(0);
-  await act(async () => Dimensions.set(initial));
 });
 
 describe('an answer in the own words of the person', () => {
@@ -197,16 +166,6 @@ it('says the step in words, and shows it in figures', async () => {
   await openAt('risk-moments');
   expect(screen.getByRole('progressbar', { name: 'Step 2 of 4' })).toBeOnTheScreen();
   expect(screen.getByText('2 / 4', { includeHiddenElements: true })).toBeOnTheScreen();
-});
-
-it('is on the pale ground for the hard moments, and not for the plan', async () => {
-  await openAt('risk-moments');
-  const pale = groundOf('Stress');
-  expect(pale).not.toBeNull();
-  await press('Continue');
-  const ground = groundOf('What will you do when an urge comes?');
-  expect(ground).not.toBeNull();
-  expect(ground).not.toBe(pale);
 });
 
 it('changes both parts of the plan', async () => {

@@ -1,11 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { ChoiceCard, ChoiceIcon } from '@/ui/choice';
-import type { Icon } from '@/ui/icons';
+import { ChoiceCard } from '@/ui/choice';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-type CheckItem<K extends string> = { key: K; label: string; icon: Icon; selected: boolean };
+type CheckItem<K extends string> = { key: K; label: string; selected: boolean };
 
 type CheckListProps<K extends string> = {
   items: readonly CheckItem<K>[];
@@ -18,9 +17,8 @@ export function CheckList<K extends string>({ items, onToggle }: CheckListProps<
   const styles = useStyles();
   return (
     <View style={layout.list}>
-      {items.map(({ key, label, icon, selected }) => (
+      {items.map(({ key, label, selected }) => (
         <ChoiceCard key={key} role="checkbox" checked={selected} onPress={() => onToggle(key)}>
-          <ChoiceIcon icon={icon} />
           <Text style={styles.label}>{label}</Text>
         </ChoiceCard>
       ))}

@@ -20,8 +20,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
 import { HintCard } from '@/ui/hint-card';
-import { IconFlower } from '@/ui/icon-flower';
-import { BackupIcon, DownloadIcon, PassphraseIcon } from '@/ui/icons';
+import { PassphraseIcon } from '@/ui/icons';
 import { KeyboardScreen, useFollowedScroll } from '@/ui/keyboard-screen';
 import { MessageScreen } from '@/ui/message-screen';
 import { MoreBelow, useMoreBelow } from '@/ui/more-below';
@@ -143,7 +142,6 @@ export function BackupScreen() {
       <MessageScreen
         title={t('backup.saved.title')}
         paragraphs={[where]}
-        drawing={(size) => <IconFlower petals={7} icon={BackupIcon} size={size} />}
         actions={<Button label={t('backup.saved.done')} onPress={goBack} />}
       />
     );
@@ -160,7 +158,6 @@ export function BackupScreen() {
           <MoreBelow shown={more} />
           {places.inFooter}
           <Button
-            icon={DownloadIcon}
             label={saving ? t('backup.saving') : t('backup.save')}
             disabled={check !== 'ok' || saving}
             onPress={() => void save()}

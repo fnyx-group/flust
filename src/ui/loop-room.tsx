@@ -14,11 +14,11 @@ type LoopRoomProps = {
   phase?: Animated.AnimatedModulo;
 };
 
-// 1.24 points on the welcome screen, and half of it in the journal.
+// 1.24 points at the size of the welcome screen.
 const LINE_WIDTH = 9.2;
 
 // Smaller, its lines melt into a flat shape.
-export const LEAST_LOOP = 120;
+const LEAST_LOOP = 120;
 
 const CORNER = -LOOP_BOX / 2;
 
@@ -48,7 +48,7 @@ export function LoopRoom({ loop, color, size, phase }: LoopRoomProps) {
   );
 }
 
-export function LoopDrawing({ loop, color, size }: Omit<LoopRoomProps, 'phase'>) {
+function LoopDrawing({ loop, color, size }: Omit<LoopRoomProps, 'phase'>) {
   return (
     <Svg
       width={size}

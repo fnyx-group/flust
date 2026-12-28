@@ -9,7 +9,7 @@ import { useClock } from '@/features/clock/clock-context';
 import { endedStreakLine, keptRank, totalCard } from '@/features/lapse/labels';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { scaledType } from '@/ui/scaled-type';
-import { maxFontScale, radii, sizes, spacing, typography } from '@/ui/theme';
+import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
 import { useTextScale } from '@/ui/use-text-scale';
@@ -40,7 +40,7 @@ export function LapseSummaryCards({
 // Four digits leave no room for the emblem beside them.
 const DIGITS_BESIDE_EMBLEM = 3;
 
-// What the lapse keeps, in one card, then the streak it ends, in one line. Never the record streak, and
+// What the lapse keeps, then the streak it ends, in one line. Never the record streak, and
 // never a zero: on the first day there may be nothing to show.
 function SummaryCards({ summary }: { summary: LapseSummary }) {
   const styles = useStyles();
@@ -55,7 +55,7 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
   return (
     <View style={styles.container}>
       {(total !== null || rank !== null) && (
-        <View style={styles.card}>
+        <View style={styles.kept}>
           <View style={stacked ? styles.column : styles.row}>
             {total !== null && (
               <View accessible accessibilityLabel={total.spoken} style={!stacked && styles.fill}>
@@ -95,13 +95,10 @@ function SummaryCards({ summary }: { summary: LapseSummary }) {
 
 const useStyles = makeStyles(({ colors }) => ({
   container: {
-    gap: spacing.m,
+    gap: spacing.xs,
   },
-  card: {
-    gap: spacing.m,
-    padding: spacing.card,
-    borderRadius: radii.card,
-    backgroundColor: colors.accentSurface,
+  kept: {
+    gap: spacing.s,
   },
   row: {
     flexDirection: 'row',
@@ -116,15 +113,15 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   caption: {
-    ...typography.sectionLabel,
+    ...typography.row,
     color: colors.text,
   },
   value: {
     color: colors.text,
   },
   rank: {
-    ...typography.cardTitle,
-    color: colors.text,
+    ...typography.bodyLarge,
+    color: colors.textSecondary,
   },
   ended: {
     ...typography.bodyLarge,

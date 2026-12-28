@@ -4,7 +4,7 @@ import { ChoiceMark } from '@/ui/choice';
 import type { RadioOption } from '@/ui/radio-group';
 import { RowGroup } from '@/ui/row-group';
 import { pressedOpacity, sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type RadioRowsProps<K extends string> = {
   accessibilityLabel: string;
@@ -22,12 +22,11 @@ export function RadioRows<K extends string>({
   selected,
   onSelect,
 }: RadioRowsProps<K>) {
-  const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel}>
       <RowGroup>
-        {options.map(({ key, label, icon: RowIcon }) => (
+        {options.map(({ key, label }) => (
           <Pressable
             key={key}
             accessibilityRole="radio"
@@ -35,7 +34,6 @@ export function RadioRows<K extends string>({
             onPress={() => onSelect(key)}
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
-            {RowIcon !== undefined && <RowIcon color={colors.text} />}
             <Text style={styles.label}>{label}</Text>
             <ChoiceMark checked={key === selected} outlined />
           </Pressable>
