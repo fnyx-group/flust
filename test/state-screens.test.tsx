@@ -229,12 +229,6 @@ it.each([
     "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
   ],
   [
-    'an erase to finish',
-    <RetryScreen key="" reason="reset-failed" onRetry={nothing} />,
-    "Erasing didn't finish. Try again.",
-    "L'effacement n'est pas allé jusqu'au bout. Réessaie.",
-  ],
-  [
     'an erase that failed',
     <EraseFailedScreen key="" onRetry={nothing} />,
     'Some data may still be here. Try again.',

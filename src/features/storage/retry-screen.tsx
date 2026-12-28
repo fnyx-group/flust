@@ -29,8 +29,6 @@ export function RetryScreen({
 }: RetryScreenProps) {
   const { t } = useTranslation();
   const message = t(messageKey(reason, retried, erased));
-  // An erase that did not finish is never said to be done, even after an earlier one that was.
-  const saysErased = erased && reason !== 'reset-failed';
 
   // The screen looks like the one just left, so what changed is read aloud. iOS has no live
   // regions, and the focus moves as the screen shows, so it is queued.
@@ -42,7 +40,7 @@ export function RetryScreen({
 
   return (
     <MessageScreen
-      title={t(saysErased ? 'storage.retry.erasedTitle' : 'storage.retry.title')}
+      title={t(erased ? 'storage.retry.erasedTitle' : 'storage.retry.title')}
       paragraphs={[message]}
       announced={retried}
       actions={

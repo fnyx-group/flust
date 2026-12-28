@@ -492,7 +492,6 @@
         "cipher-unavailable": "This version of flust can't encrypt your data. Install the latest version.",
         "schema-too-new": "Your data comes from a newer version. Update flust.",
         "migration-failed": "Your data couldn't be updated. Nothing was lost. Try again.",
-        "reset-failed": "Erasing didn't finish. Try again.",
         "storage-failed": "flust couldn't read your data. It is intact. Try again.",
         "new-storage-unavailable": "flust can't set up its new storage. Try again."
       },

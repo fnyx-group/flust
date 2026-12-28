@@ -12,7 +12,7 @@
 - Entries are also kept in memory for the running session. While the keystore cannot be read, such as before the first unlock, they stay in memory and the file is left as it is; they are written once the key is readable. A file that cannot be decrypted is replaced on the next write. A file that cannot be read is left as it is, and entries stay in memory until a later read succeeds, so a passing failure never loses the log.
 - The report is plain English text, whatever the app language, since it is meant for whoever fixes the bug. It adds the app version, the platform, the OS version, and the library SQLCipher runs on with its version, kept only if it matches a strict pattern, and unknown while the database has not opened, as in safe mode ([0058](0058-openssl-build.md)).
 - The report screen, from About and from safe mode, shows the exact text before the share sheet opens, so the person can check that it holds nothing personal. From About it sits behind the lock; from safe mode it first asks for the device's authentication ([0028](0028-error-boundaries-and-safe-mode.md)). It is shared as text through React Native's `Share`, with no file written. Lint allows `Share` in `src/features/errors/share-report.ts` only.
-- Erasing everything deletes the log and its key, and the launch counter. The log is paused for the whole erase, so an error during it keeps its entry in memory and creates no new key or file. Resetting a database that cannot be decrypted does not erase the log: the log explains why it happened.
+- Erasing everything deletes the log and its key, and the launch counter. The log is paused for the whole erase, so an error during it keeps its entry in memory and creates no new key or file. Resetting a database that cannot be decrypted did not erase the log, until the [update of 2026-12-28](#update-2026-12-28-the-reset-erases-the-log-too).
 
 ## Consequences
 
@@ -25,3 +25,11 @@
 ## Update, 2026-12-28: a lapse that the journey leaves out
 
 `lapse-left-out` says that a stored lapse has a date that the journey rules out, such as one before the start ([0011](0011-encrypted-sqlite-storage.md#update-2026-12-28-one-impossible-lapse-no-longer-takes-the-journey-down)). Neither date is recorded. It stays true at each launch, so it is recorded only while the log holds no such entry: it never pushes the others out.
+
+## Update, 2026-12-28: the reset erases the log too
+
+The reset of data that cannot be read is now the same erase as the one of the settings and of safe mode. Its screen says that everything flust holds is deleted, and the log, its key, the launch counter and the planned reminders stayed.
+
+- The log goes with the rest, so it no longer says after a reset why the data could not be read. The screen of this reset has no way to the report: safe mode shows it, but is reached from there only by closing flust twice during the splash screen ([0028](0028-error-boundaries-and-safe-mode.md)). In practice, the log is lost with this erase.
+- The erase writes its marker first, as the others do ([0053](0053-video-journal-encryption.md)): one cut short is finished at the next launch, before anything opens.
+- One that fails goes to the screen that says so, with "Try again" and safe mode, instead of the retry screen, which could open what was left.

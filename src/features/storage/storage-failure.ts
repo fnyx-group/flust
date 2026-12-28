@@ -1,8 +1,7 @@
 import type { LoadJourneyError } from '@/data/journey-repository';
 import type { OpenStorageError } from '@/data/open-storage';
-import type { ResetStorageError } from '@/data/reset-storage';
 
-export type StorageFailure = OpenStorageError | ResetStorageError | LoadJourneyError;
+export type StorageFailure = OpenStorageError | LoadJourneyError;
 
 type LastingFailure = 'key-unavailable' | 'storage-unavailable';
 
@@ -27,7 +26,6 @@ export function failureScreen(failure: StorageFailure): FailureScreen {
     case 'schema-too-new':
     case 'migration-failed':
     case 'storage-unavailable':
-    case 'reset-failed':
     case 'storage-failed':
       return { kind: 'retry', reason: failure };
   }
