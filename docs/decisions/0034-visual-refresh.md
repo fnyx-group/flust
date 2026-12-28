@@ -45,3 +45,7 @@ The boards also drop the separators of the first version: no middle dot (U+00B7)
 ## Update 2026-12-27: no more icon tiles
 
 With [0066](0066-lucide-icons.md), icons are drawn in the text color, without a tinted tile, and a chosen chip is filled with the text color, whatever its section. The colors of the sections stay on their labels.
+
+## Update 2026-12-28: new pictures of the screens
+
+The pictures of the [design system](../design/design-system.md#screens) showed the look of this decision until now. They are drawn again with the look of [0064](0064-light-and-dark-themes.md) to [0067](0067-line-drawings.md), in the dark theme, and the screens that had none are added.
