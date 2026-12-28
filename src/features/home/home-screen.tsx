@@ -114,12 +114,21 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
             contentContainerStyle={[styles.content, contentMeasuring.style]}
             showsVerticalScrollIndicator={false}
           >
+            <View onLayout={measure('notices')}>
+              <LowMoodCard />
+            </View>
             <View style={styles.middle}>
               <View style={styles.counter} onLayout={measure('counter')}>
                 <TodayLine />
                 <StreakCounter journey={journey} />
               </View>
-              <HomeWave journey={journey} unlockedRanks={unlockedRanks} height={wave ?? waveMax} />
+              {wave !== 0 && (
+                <HomeWave
+                  journey={journey}
+                  unlockedRanks={unlockedRanks}
+                  height={wave ?? waveMax}
+                />
+              )}
               <SupportLine latestLapse={latestLapse} />
             </View>
             <View onLayout={measure('rows')}>
@@ -131,9 +140,6 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
                 />
                 <CheckInLine />
               </RowGroup>
-            </View>
-            <View onLayout={measure('notices')}>
-              <LowMoodCard />
             </View>
             {pinsAll === false && <View style={styles.scrolledActions}>{lapse}</View>}
           </ScrollView>
@@ -228,8 +234,8 @@ const styles = StyleSheet.create({
     gap: homeSpacing.actionsGap,
     paddingTop: homeSpacing.actionsPadding,
   },
-  // Under the low mood card, which fitHome makes room for: they scroll into view, like the rest of the
-  // content at the sizes where they leave the pinned block.
+  // Under the rows: they scroll into view, like the rest of the content at the sizes where they leave
+  // the pinned block.
   scrolledActions: {
     gap: homeSpacing.actionsGap,
     paddingTop: homeSpacing.actionsPadding,

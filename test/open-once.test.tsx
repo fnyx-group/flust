@@ -7,7 +7,9 @@ import { AppState, Linking, Platform, TextInput } from 'react-native';
 import { openStorage, type Storage } from '@/data/open-storage';
 import type { StorageService } from '@/data/storage-service';
 import { RANKS } from '@/domain/ranks';
+import { localDayNumber } from '@/domain/local-time';
 import { MS_PER_DAY } from '@/domain/time';
+import { deviceOffsetAt } from '@/features/shared/device-time';
 import { createEraseSteps } from '@/lib/erase-steps';
 
 import { journeyOf, unwrap } from './arbitraries';
@@ -489,6 +491,24 @@ describe('a second tap, 200 ms after the first', () => {
     await tap(/^Statistics/);
     await read();
     expect(app.getPathname()).toBe('/journey');
+  });
+
+  it('opens nothing where the card after low moods was', async () => {
+    const phone = await phoneWith(true);
+    const storage = unwrap(await openStorage(phone.deps));
+    for (const back of [2, 1, 0]) {
+      const answers = { mood: 1, urge: 'none', context: [], note: null } as const;
+      const at = NOW - back * MS_PER_DAY;
+      unwrap(await storage.checkIns.save(localDayNumber(at, deviceOffsetAt), at, answers));
+    }
+    await storage.close();
+    const app = await launch(phone, '/');
+    await tap('Hide for today');
+    expect(screen.queryByRole('button', { name: 'Help numbers' })).toBeNull();
+    // The counter has come up under the finger.
+    await tap(/^Current streak/);
+    await read();
+    expect(app.getPathname()).toBe('/');
   });
 
   it('changes tab as fast as the person does', async () => {

@@ -56,7 +56,7 @@ The check-in records:
 - context chips,
 - an optional note.
 
-There is one check-in per local day, editable until local midnight. It never mentions a lapse. Home shows "Comment ça va aujourd'hui ?" or "C'est noté pour aujourd'hui" under the row of the rank, and a calm card after several low mood check-ins, which opens the help resources (see [Relapse](relapse.md#special-cases)).
+There is one check-in per local day, editable until local midnight. It never mentions a lapse. Home shows "Comment ça va aujourd'hui ?" or "C'est noté pour aujourd'hui" under the row of the rank, and, first on the screen, a calm card after several low mood check-ins, which opens the help resources (see [Relapse](relapse.md#special-cases)).
 
 ### Journal
 

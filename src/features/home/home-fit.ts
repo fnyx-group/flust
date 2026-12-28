@@ -39,9 +39,11 @@ export function homeWaveHeight(windowWidth: number): number {
 }
 
 // The height of the wave, which gets lower, down to HOME_WAVE_MIN, so that the rest fits. When even
-// that does not, the content scrolls above the pinned buttons.
+// that does not, the content scrolls above the pinned buttons. While the low mood card shows, the
+// wave goes away instead: help and what the person can do come before a drawing.
 export function fitHome({ available, waveMax, heights }: HomeFitInput): number {
   const room = Math.floor(available - heightWithoutWave(heights));
+  if (heights.notices > 0 && room < HOME_WAVE_MIN) return 0;
   return Math.min(waveMax, Math.max(HOME_WAVE_MIN, room));
 }
 
@@ -55,7 +57,7 @@ export type PinnedHeights = {
 };
 
 // The most of the window height the pinned block may take. Beyond it, at large text or display
-// sizes, only the urge button stays pinned, and the rest scrolls under the notices.
+// sizes, only the urge button stays pinned, and the rest scrolls under the rows.
 export const PINNED_MAX_SHARE = 0.3;
 
 export function pinnedBlockHeight({ urge, lapse, undo }: PinnedHeights): number {

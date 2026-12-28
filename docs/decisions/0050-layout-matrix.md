@@ -45,3 +45,7 @@ With the redesign "Ondes" ([0067](0067-line-drawings.md)), the check-in is a row
 ## Update, 2026-12-27: no more quotes
 
 Home has no quote any more. `fitHome` only gives the height of the wave, down to 60 points, and the content scrolls when that is not enough, at any text scale.
+
+## Update, 2026-12-28: the low mood card comes first
+
+The card was the last thing of the scrolling content, and its button to the help numbers was under the pinned buttons on most phones: 45 to 193 points were hidden from 375 by 667 to 393 by 852. Taking the wave away was not enough on the two lower ones, so the card comes first, over the date, and `fitHome` leaves the wave out when it has less than its 60 points beside the card. `src/features/home/low-mood-card.test.tsx` measures what is drawn with the font files, on the phones where it must be whole, and at a text scale of 2.0 on 320 by 711 points, where its button must be in view.

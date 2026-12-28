@@ -70,6 +70,13 @@ describe('fitHome', () => {
     });
   });
 
+  it('leaves the wave out rather than hide more of home under the card', () => {
+    const heights = { ...HEIGHTS, notices: 180 };
+    const least = WITHOUT_WAVE + heights.notices + HOME_WAVE_MIN;
+    expect(fit(least, heights)).toEqual({ wave: HOME_WAVE_MIN, scrolls: false });
+    expect(fit(least - 1, heights)).toEqual({ wave: 0, scrolls: false });
+  });
+
   it('does not scroll on a 667 point tall phone', () => {
     for (const chrome of [IPHONE_SE_CHROME, ANDROID_CHROME]) {
       expect(fit(667 - chrome, onWindow(667)).scrolls).toBe(false);
