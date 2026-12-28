@@ -3,6 +3,11 @@
 // form the native code derives from, so an accent typed as one key or as two counts once.
 export const MIN_PASSPHRASE_LENGTH = 12;
 
+// The largest backup file flust saves, and the largest it opens: one saved above it could never be
+// restored. Far above what a journey takes, which is text and numbers only, and small enough for the
+// few copies a restore makes in memory on any phone. The native code gets it from here.
+export const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
+
 export type PassphraseCheck = 'too-short' | 'different' | 'ok';
 
 export function passphraseLength(passphrase: string): number {

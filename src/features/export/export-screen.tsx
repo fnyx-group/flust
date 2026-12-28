@@ -37,6 +37,7 @@ const NOTICES = {
   'not-confirmed': 'export.notConfirmed',
   'read-failed': 'export.readFailed',
   failed: 'export.failed',
+  'older-file-lost': 'export.olderFileLost',
   'left-unchecked': 'export.leftUnchecked',
 } as const;
 

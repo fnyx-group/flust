@@ -10,6 +10,8 @@ export type PickOutcome =
   | { readonly kind: 'not-confirmed' }
   // Larger than any backup.
   | { readonly kind: 'not-a-backup' }
+  // The phone had not enough memory to read the file, which may be a good backup.
+  | { readonly kind: 'out-of-memory' }
   | { readonly kind: 'failed' };
 
 export type PickDeps = {
@@ -24,7 +26,9 @@ export async function pickBackupFile(deps: PickDeps): Promise<PickOutcome> {
     const file = await deps.pick();
     return file === null ? { kind: 'cancelled' } : { kind: 'picked', file };
   } catch (error) {
-    return codeOf(error) === 'too-large' ? { kind: 'not-a-backup' } : { kind: 'failed' };
+    const code = codeOf(error);
+    if (code === 'too-large') return { kind: 'not-a-backup' };
+    return { kind: code === 'out-of-memory' ? code : 'failed' };
   }
 }
 
@@ -37,6 +41,7 @@ export type RestoreOutcome =
   | { readonly kind: 'too-new' }
   // Argon2id could not run, such as for want of memory.
   | { readonly kind: 'decryption-failed' }
+  | { readonly kind: 'out-of-memory' }
   // A backup this flust cannot read back.
   | { readonly kind: 'refused' }
   | { readonly kind: 'failed' };
@@ -53,6 +58,7 @@ const OPEN_ERRORS: Readonly<Record<string, RestoreOutcome['kind']>> = {
   'not-a-backup': 'not-a-backup',
   'wrong-passphrase-or-damaged': 'wrong-passphrase',
   'derivation-failed': 'decryption-failed',
+  'out-of-memory': 'out-of-memory',
 };
 
 const RESTORE_ERRORS: Readonly<Record<RestoreError, RestoreOutcome['kind']>> = {

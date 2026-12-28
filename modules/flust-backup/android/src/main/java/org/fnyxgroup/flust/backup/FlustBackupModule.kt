@@ -28,8 +28,9 @@ class FlustBackupModule : Module() {
       }
 
       // Asks for a backup with the system's dialog and reads it whole. Null when the person closes
-      // the dialog. A file larger than any backup is refused with "too-large".
-      AsyncFunction("pickBackup") Coroutine ::pickBackup
+      // the dialog. A file over maxBytes, the largest backup flust saves, is refused with "too-large",
+      // and one there is no memory to read with "out-of-memory".
+      AsyncFunction("pickBackup") Coroutine { maxBytes: Int -> pickBackup(maxBytes) }
 
       // The clear content is cleared here too once sealed: this copy is the module's own.
       AsyncFunction("seal") { passphrase: String, plain: ByteArray ->
@@ -47,6 +48,7 @@ class FlustBackupModule : Module() {
       // The kind and the resolver come first, so a wrong kind or a lost context fails before the
       // dialog creates anything.
       // The bytes are this module's own copy, cleared however it ends: the export is in clear.
+      // A write that fails over an older file is told with "older-file-lost".
       AsyncFunction("saveAs") Coroutine { name: String, file: ByteArray, kind: String ->
         try {
           val saved = SavedKind.of(kind)
@@ -57,7 +59,11 @@ class FlustBackupModule : Module() {
           } else {
             val documents = ContentDocuments(resolver)
             withContext(Dispatchers.IO) {
-              writeVerified(documents, document, file)
+              try {
+                writeVerified(documents, document, file)
+              } catch (lost: OlderFileLostException) {
+                throw CodedException("older-file-lost", lost.message, lost.cause)
+              }
               mapOf("saved" to true, "name" to runCatching { documents.displayName(document) }.getOrNull())
             }
           }
@@ -76,30 +82,29 @@ class FlustBackupModule : Module() {
           throw CodedException("not-a-backup", refused.message, null)
         } catch (refused: WrongPassphraseOrDamagedException) {
           throw CodedException("wrong-passphrase-or-damaged", refused.message, null)
+        } catch (outOfMemory: OutOfMemoryError) {
+          throw shortOfMemory(outOfMemory)
         }
       }
     }
 
-  private suspend fun pickBackup(): ByteArray? {
+  private suspend fun pickBackup(maxBytes: Int): ByteArray? {
     val resolver = appContext.reactContext?.contentResolver ?: throw Exceptions.ReactContextLost()
     val document = openDocument.launch(OpenBackupRequest()) ?: return null
     return withContext(Dispatchers.IO) {
       val input = resolver.openInputStream(document) ?: throw CodedException("unreadable", "No input for the file", null)
       try {
-        input.use { readBounded(it, MAX_BACKUP_BYTES) }
+        input.use { readBounded(it, maxBytes) }
       } catch (tooLarge: TooLargeException) {
         throw CodedException("too-large", tooLarge.message, null)
       } catch (outOfMemory: OutOfMemoryError) {
-        throw CodedException("too-large", outOfMemory.message, null)
+        throw shortOfMemory(outOfMemory)
       }
     }
   }
 
-  companion object {
-    // Far above a backup without videos, which holds text and numbers only, and small enough for
-    // the few copies the restore makes in memory on any phone.
-    private const val MAX_BACKUP_BYTES = 16 * 1024 * 1024
-  }
+  // It says nothing of the file, which may be a good backup.
+  private fun shortOfMemory(error: OutOfMemoryError) = CodedException("out-of-memory", error.message, null)
 
   // OpenSSL refused to derive, for example for want of 64 MiB on a phone short of memory.
   private fun <T> derived(work: () -> T): T =

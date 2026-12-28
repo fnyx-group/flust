@@ -27,6 +27,7 @@ describe('pickBackupFile', () => {
     ['a closed dialog', async () => null, 'cancelled'],
     ['a file larger than any backup', () => Promise.reject(coded('too-large')), 'not-a-backup'],
     ['a file that cannot be read', () => Promise.reject(coded('unreadable')), 'failed'],
+    ['a phone short of memory', () => Promise.reject(coded('out-of-memory')), 'out-of-memory'],
   ])('reports %s', async (_, pick, kind) => {
     expect(await pickBackupFile({ confirmOwner: async () => true, pick })).toEqual({ kind });
   });
@@ -67,6 +68,7 @@ describe('restoreFromFile', () => {
     ['unknown-version', 'too-new'],
     ['not-a-backup', 'not-a-backup'],
     ['derivation-failed', 'decryption-failed'],
+    ['out-of-memory', 'out-of-memory'],
     ['something else', 'failed'],
   ])('reports a file refused with %s, and restores nothing', async (code, kind) => {
     const { deps, restored } = setUp({ open: () => Promise.reject(coded(code)) });

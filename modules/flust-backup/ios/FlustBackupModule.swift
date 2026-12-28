@@ -7,9 +7,6 @@ import UniformTypeIdentifiers
 // (docs/decisions/0054-encrypted-backup.md, docs/decisions/0055-readable-export.md). The format
 // and the cipher are in BackupFormat.swift and BackupCipher.swift, which know nothing of Expo.
 public class FlustBackupModule: Module {
-  // Far above a backup without videos, as on Android.
-  private static let maxBackupBytes = 16 * 1024 * 1024
-
   private let cipher = BackupCipher(argon2id: Argon2id(native: Argon2idNative.derive))
 
   // A derivation takes 64 MiB and a noticeable time: it runs off the main queue, on a queue of its
@@ -39,10 +36,10 @@ public class FlustBackupModule: Module {
     }.runOnQueue(.main)
 
     // Asks for a backup with the system's dialog and reads it whole, in place: no copy is made.
-    // Null when the person closes the dialog. A file larger than any backup is refused with
-    // "too-large".
-    AsyncFunction("pickBackup") { (promise: Promise) in
-      self.pickBackup(promise: promise)
+    // Null when the person closes the dialog. A file over maxBytes, the largest backup flust saves,
+    // is refused with "too-large".
+    AsyncFunction("pickBackup") { (maxBytes: Int, promise: Promise) in
+      self.pickBackup(maxBytes: maxBytes, promise: promise)
     }.runOnQueue(.main)
 
     // Called when flust locks: a dialog left open would stay usable over the lock screen.
@@ -152,7 +149,7 @@ public class FlustBackupModule: Module {
     }
   }
 
-  private func pickBackup(promise: Promise) {
+  private func pickBackup(maxBytes: Int, promise: Promise) {
     guard notBusy(promise) else { return }
     let call = start(promise)
     call.dialog = DocumentDialog(
@@ -166,7 +163,7 @@ public class FlustBackupModule: Module {
         }
         DispatchQueue.global(qos: .userInitiated).async {
           let read = Result {
-            try BoundedRead.read(chosen, limit: Self.maxBackupBytes, waitingAtMost: Self.openSeconds)
+            try BoundedRead.read(chosen, limit: maxBytes, waitingAtMost: Self.openSeconds)
           }
           Self.end(self, call) {
             switch read {

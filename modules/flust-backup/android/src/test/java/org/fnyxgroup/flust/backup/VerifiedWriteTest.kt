@@ -2,6 +2,7 @@ package org.fnyxgroup.flust.backup
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -126,6 +127,35 @@ class VerifiedWriteTest {
 
     assertThrows(ReadBackDiffersException::class.java) { writeVerified(documents, "backup", file) }
     assertNull(documents.stored)
+  }
+
+  @Test
+  fun tellsThatAnOlderFileIsLostOnceTheWriteBegan() {
+    val failures = listOf(
+      FakeDocuments(initial = older, failWrite = true),
+      FakeDocuments(initial = older, keep = 2),
+      FakeDocuments(initial = older, keep = 2, failDelete = true),
+    )
+
+    failures.forEach { documents ->
+      val failure = assertThrows(OlderFileLostException::class.java) { writeVerified(documents, "backup", file) }
+      assertTrue(failure.cause is IOException)
+    }
+    assertNull(failures.first().stored)
+  }
+
+  @Test
+  fun saysNothingOfAnOlderFileWhenThereWasNoneOrWhenItIsStillThere() {
+    val failures = listOf(
+      FakeDocuments(failWrite = true),
+      FakeDocuments(keep = 2),
+      FakeDocuments(initial = older, failOpen = true),
+    )
+
+    failures.forEach { documents ->
+      val failure = assertThrows(IOException::class.java) { writeVerified(documents, "backup", file) }
+      assertFalse(failure is OlderFileLostException)
+    }
   }
 
   @Test
