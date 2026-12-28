@@ -114,9 +114,6 @@ jest.mock('@expo-google-fonts/inter-tight/700Bold', () => ({}));
 const { createStorageService } =
   jest.requireActual<typeof import('@/data/storage-service')>('@/data/storage-service');
 
-// The first test of the file loads every route.
-jest.setTimeout(30_000);
-
 const NOW = Date.UTC(2026, 11, 22, 12);
 const DAYS = 9;
 

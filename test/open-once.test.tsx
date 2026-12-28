@@ -112,8 +112,6 @@ jest.mock('@expo-google-fonts/inter-tight/700Bold', () => ({}));
 const { createStorageService } =
   jest.requireActual<typeof import('@/data/storage-service')>('@/data/storage-service');
 
-jest.setTimeout(120_000);
-
 const NOW = Date.UTC(2026, 11, 22, 12);
 const DAYS = 9;
 type Phone = ReturnType<typeof createFakeStorage>;
