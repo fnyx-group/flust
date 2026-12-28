@@ -14,6 +14,14 @@ enum class CrashRestartDecision(val event: String, val delayMillis: Long?) {
   companion object {
     const val WINDOW_MILLIS = 60_000L
 
+    // For a tunnel that ended by itself while flust lives on, with the same limit. A little longer the
+    // first time: another VPN that takes the place also ends the tunnel, just before Android says so,
+    // which cancels the job (FilterVpnService.onRevoke).
+    private const val TUNNEL_MILLIS = 3_000L
+
+    fun afterTunnelFailure(lastScheduled: Long?, now: Long): Long =
+      maxOf(TUNNEL_MILLIS, checkNotNull(of(active = true, lastScheduled, now).delayMillis))
+
     fun of(active: Boolean, lastScheduled: Long?, now: Long): CrashRestartDecision = when {
       !active -> INACTIVE
       lastScheduled != null && lastScheduled <= now && now - lastScheduled < WINDOW_MILLIS -> LATER

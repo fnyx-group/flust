@@ -47,6 +47,7 @@ class FilterEngineTest {
       FilterConfig(enabled = true),
       Upstream { query -> TestData.response(query, emptyList()) },
       closeUpstream = { upstreamClosed.countDown() },
+      now = { 0L },
     )
     val thread = Thread { engine.run(tunnel, output) }.apply { start() }
 
@@ -76,6 +77,7 @@ class FilterEngineTest {
       FilterConfig(enabled = true),
       Upstream { ByteArray(0) },
       closeUpstream = { closedOn.put(Thread.currentThread()) },
+      now = { 0L },
     )
 
     engine.stop()
@@ -88,7 +90,7 @@ class FilterEngineTest {
   fun resetsAConnectionToAResolverOnAnotherPort() {
     val tunnel = Tunnel()
     val output = Output()
-    val engine = FilterEngine(TestData.lists, FilterConfig(), Upstream { ByteArray(0) }, closeUpstream = {})
+    val engine = FilterEngine(TestData.lists, FilterConfig(), Upstream { ByteArray(0) }, closeUpstream = {}, now = { 0L })
     val thread = Thread { engine.run(tunnel, output) }.apply { start() }
     val quad9 = byteArrayOf(9, 9, 9, 9)
 
@@ -111,6 +113,7 @@ class FilterEngineTest {
       FilterConfig(enabled = true),
       Upstream { throw IllegalStateException("unexpected") },
       closeUpstream = {},
+      now = { 0L },
     )
     val thread = Thread { engine.run(tunnel, output) }.apply { start() }
 
@@ -126,7 +129,7 @@ class FilterEngineTest {
   fun dropsAPacketItCannotHandleAndKeepsReading() {
     val tunnel = Tunnel()
     val output = Output(failures = 1)
-    val engine = FilterEngine(TestData.lists, FilterConfig(enabled = true), Upstream { ByteArray(0) }, closeUpstream = {})
+    val engine = FilterEngine(TestData.lists, FilterConfig(enabled = true), Upstream { ByteArray(0) }, closeUpstream = {}, now = { 0L })
     val thread = Thread { engine.run(tunnel, output) }.apply { start() }
     val quad9 = byteArrayOf(9, 9, 9, 9)
 

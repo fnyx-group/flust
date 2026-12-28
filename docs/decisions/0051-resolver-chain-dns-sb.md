@@ -35,3 +35,21 @@ DNS4EU keeps query logs with a pseudonym of the address for up to six months, sh
 - DNS.SB reserves the right to block IP addresses or whole networks, for abuse or legal reasons. A phone on such a network fails over to Cloudflare.
 - The disclosure before the VPN consent names the three in order, says what each keeps and that DNS.SB blocks no malware.
 - Strict mode still blocks `dns.sb`, `dot.sb`, `doh.sb` and `doq.sb`, which DNS.SB's certificate also names, for every app. flust's own lookups go by address and are not affected.
+
+## Update, 2026-12-28: when no resolver answers
+
+On a network that blocks port 853, or on a Wi-Fi that waits for a sign-in, no resolver answers and no site opens, while flust said that the filter protects the phone. After an outage on the same network, DNS stayed down for 20 to 28 seconds more, since the chain was tried again at most every 30 seconds. The waits also counted on the date of the phone: set back a day during an outage, it kept DNS down until the next planned probe, up to an hour. Both were measured on a simulation of the chain, not on a phone.
+
+What changes:
+
+- The waits of the chain, the age of the kept connections and that of the TCP exchanges count on `SystemClock.elapsedRealtime`, which the date does not move and which runs while the phone sleeps.
+- When every resolver has failed, the whole chain is probed again when an app asks for a name, or when flust reads the state of the filter to show it. At most every 3 seconds during the first minute of an outage, then every 10 seconds. The planned probes, after 30 seconds, 2 and 10 minutes, then every hour, stay as they were.
+- The network callback also tells when a network that was already there works again: Android could reach the internet through it (`NET_CAPABILITY_VALIDATED`), as after the sign-in page of a Wi-Fi, or it is no longer on hold (`NET_CAPABILITY_NOT_SUSPENDED`), as when a mobile signal is back. If no resolver had passed a probe, every one is probed at once, beside the probes that still wait for the silence before (`NetworkTracker`, `ResolverChain.networkWorks`).
+- The chain says that it gets no answer once every resolver has failed a probe, and until one passes. The app shows it as a state of its own, or as a phone without a network. The mobile network that Android keeps in the background beside a Wi-Fi does not count: apps cannot use it, and Android does not tell them when it goes, so flust believed that a phone in airplane mode had one ([Content filter](../product/content-filter.md#no-answer-from-the-resolvers)).
+- A tunnel that ends by itself asks for the restart job 3 seconds later, or a minute later when it already did within the last minute. It waited for the periodic job, up to 15 minutes. When another VPN is what ended it, Android says so just after, and the job is cancelled.
+
+What it costs: a try goes to the three resolvers, each over its addresses in turn, for 12 seconds at most when nothing answers. On a network that stays silent, an app that asks for names all the time causes about 370 tries in an hour. When no app asks for anything, as on a phone left alone, there are only the planned probes, 3 in the first hour, as before. No alarm and no wake lock is used, so nothing here wakes a phone that sleeps.
+
+In the simulation, with an app that asks every second, DNS comes back within 4 seconds after an outage of up to 50 seconds, and within 11 seconds after a longer one that Android did not report. When Android reports that the network works again, the probes start at once.
+
+The resolvers, their order, the budgets of the lookups and the absence of any fallback to plain DNS do not change. A network that blocks port 853 for good still leaves the filter without DNS. DNS over HTTPS on port 443 would be the way out there, and is not decided.

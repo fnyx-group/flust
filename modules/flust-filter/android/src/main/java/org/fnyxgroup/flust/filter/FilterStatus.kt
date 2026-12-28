@@ -37,6 +37,12 @@ object FilterStatus {
   // Android 10: null otherwise.
   @Volatile var alwaysOn: () -> Boolean? = { null }
 
+  // Why the running tunnel gets no answer from its resolvers, or null when it gets some or cannot
+  // tell yet. Reading it has them tried again, as rarely as a lookup would (ResolverChain).
+  @Volatile var silence: () -> ResolverSilence? = { null }
+
+  val tunnelEnds = TunnelEnds()
+
   @Volatile private var reason: String? = null
   @Volatile private var reasonLoaded = false
 

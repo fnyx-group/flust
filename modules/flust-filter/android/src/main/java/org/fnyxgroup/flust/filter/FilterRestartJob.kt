@@ -59,6 +59,10 @@ class FilterRestartJob : JobService() {
       schedule(context, job, "periodic")
     }
 
+    fun cancelSoon(context: Context) {
+      context.getSystemService(JobScheduler::class.java)?.cancel(SOON_JOB)
+    }
+
     fun cancel(context: Context) {
       val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
       scheduler.cancel(SOON_JOB)

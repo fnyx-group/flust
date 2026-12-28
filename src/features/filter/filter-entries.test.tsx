@@ -3,7 +3,7 @@ import type { PropsWithChildren } from 'react';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage } from '@/data/open-storage';
-import type { AppFilterStatus } from '@/domain/filter-state';
+import type { AppFilterStatus, FilterSilence } from '@/domain/filter-state';
 import { EMPTY_DRAFT } from '@/domain/onboarding';
 import { HomeScreen } from '@/features/home/home-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
@@ -82,6 +82,23 @@ afterEach(() => jest.useRealTimers());
 const iphone = (screenTime: Extract<AppFilterStatus, { screenTime: unknown }>['screenTime']) =>
   ({ available: true, screenTime }) as const;
 
+const android = (silence: FilterSilence) =>
+  ({
+    available: true,
+    consent: true,
+    running: true,
+    enabled: true,
+    youtubeStrict: false,
+    stopReason: null,
+    strictPrivateDns: false,
+    otherVpn: false,
+    silence,
+    alwaysOn: null,
+    pausedIfUnused: null,
+  }) as const;
+
+const CHIPS = /^(Filter (active|inactive|gets no answer)|Check the filter)$/;
+
 const CASES = [
   ['checking', iphone({ state: 'checking' }), null, null],
   ['unknown', iphone({ state: 'unknown' }), null, null],
@@ -95,6 +112,8 @@ const CASES = [
     'Check the filter',
   ],
   ['not confirmed as off', iphone({ state: 'unconfirmed-off' }), 'Needs checking', null],
+  ['without an answer', android('no-answer'), 'No answer', 'Filter gets no answer'],
+  ['without a network', android('offline'), 'No network', null],
 ] as const;
 
 it.each(CASES)(
@@ -116,23 +135,33 @@ it.each([...CASES, ['unavailable', { available: false }, null, null] as const])(
   'shows the chip on home only for what flust knows of a wanted filter: %s',
   async (_, status, _value, chip) => {
     await open('home', status);
-    const shown = screen.queryAllByText(/^(Filter (active|inactive)|Check the filter)$/);
+    const shown = screen.queryAllByText(CHIPS);
     expect(shown).toHaveLength(chip === null ? 0 : 1);
     if (chip !== null) expect(shown[0]).toHaveTextContent(chip);
   },
 );
+
+// It said that the filter was active on a network where no site opened.
+it('says on home that the resolvers answer again, without leaving it', async () => {
+  await open('home', android('no-answer'));
+  expect(screen.getByText('Filter gets no answer')).toBeOnTheScreen();
+  mockFilter.status = { ...android('no-answer'), silence: null };
+  await act(async () => jest.advanceTimersByTimeAsync(5_000));
+  expect(screen.getByText('Filter active')).toBeOnTheScreen();
+});
 
 // A filter that does not protect must not look like one that does.
 it.each([
   ['on', 'surface', 'text'],
   ['inactive', 'cautionSurface', 'onCautionSurface'],
   ['unconfirmed', 'cautionSurface', 'onCautionSurface'],
+  ['without an answer', 'cautionSurface', 'onCautionSurface'],
 ] as const)('draws the chip of a filter that is %s on the %s color', async (name, ground, ink) => {
   const { colors } = (await renderHook(useTheme)).result.current;
   const status = CASES.find(([state]) => state === name)?.[1];
   if (status === undefined) throw new Error('No such state');
   await open('home', status);
-  const label = screen.getByText(/^(Filter (active|inactive)|Check the filter)$/);
+  const label = screen.getByText(CHIPS);
   expect(label).toHaveStyle({ color: colors[ink] });
   expect(label.parent).toHaveStyle({ backgroundColor: colors[ground] });
 });

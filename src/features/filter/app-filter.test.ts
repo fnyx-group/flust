@@ -10,6 +10,7 @@ const ON = {
   stopReason: null,
   strictPrivateDns: false,
   otherVpn: false,
+  silence: null,
   alwaysOn: null,
   pausedIfUnused: null,
 } as const;

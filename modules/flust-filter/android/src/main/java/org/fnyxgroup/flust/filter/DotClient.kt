@@ -49,7 +49,8 @@ class DotConnection(
 // idle fails on its next query, which then goes once more over a new connection. A timeout
 // (InterruptedIOException, which SocketTimeoutException extends) does not: the resolver is too
 // slow, and the chain moves on. `closeTransport` ends the sockets still
-// connecting when the client closes.
+// connecting when the client closes. `now` is a clock that the date settings do not move, and that
+// runs while the phone sleeps.
 class DotClient(
   private val connect: (Timeouts) -> DotConnection,
   private val now: () -> Long,
@@ -151,6 +152,9 @@ interface Background {
 class BackgroundThreads(threads: Int) : Background {
   private val executor: ScheduledExecutorService = ScheduledThreadPoolExecutor(threads) { task ->
     Thread(task, "flust-filter-probe").apply { isDaemon = true }
+  }.apply {
+    setKeepAliveTime(IDLE_SECONDS, TimeUnit.SECONDS)
+    allowCoreThreadTimeOut(true)
   }
 
   override fun run(task: () -> Unit) {
@@ -170,6 +174,10 @@ class BackgroundThreads(threads: Int) : Background {
   override fun stop() {
     executor.shutdownNow()
   }
+
+  private companion object {
+    const val IDLE_SECONDS = 30L
+  }
 }
 
 // The resolvers in the order flust prefers them (Resolvers.CHAIN, docs/decisions/0051-resolver-chain-dns-sb.md).
@@ -178,12 +186,15 @@ class BackgroundThreads(threads: Int) : Background {
 // short query budgets included, or on REFUSED: it will not answer this phone. SERVFAIL, NXDOMAIN
 // and every other answer are the answer, but a SERVFAIL also probes the resolver, so that one
 // that answers everything with errors is found out. When every resolver failed, the query fails
-// and gets SERVFAIL: there is no other way out, plain DNS included.
+// and gets SERVFAIL: there is no other way out, plain DNS included. It then has the resolvers tried
+// again, so that DNS comes back soon after the signal, at no cost while no app asks for anything.
+// `now` is a clock that the date settings do not move, and that runs while the phone sleeps.
+// `silent`: what the chain that this one replaces last found.
 class ResolverChain(
   private val resolvers: List<DotClient>,
   private val background: Background,
   private val now: () -> Long,
-  private val retryMillis: Long = 30_000,
+  silent: Boolean = false,
 ) : Upstream {
   private enum class State { UNKNOWN, PASSED, FAILED }
 
@@ -201,6 +212,13 @@ class ResolverChain(
   private var network = 0
   private var networks: Set<Long>? = null
   private var lastRetry: Long? = null
+  private var downSince: Long? = null
+
+  // Whether no resolver answers: every one failed its last probe, and none passed one since. A query
+  // that failed on all of them is not enough, since the probes that follow at once may well pass.
+  @Volatile
+  var silent = silent
+    private set
 
   // Probes every resolver. `networks` are the phone's networks as the tunnel starts, so that the
   // network callback reporting them again does not count as a change.
@@ -213,21 +231,38 @@ class ResolverChain(
   // unknown again until its probe ends, a probe that started before no longer counts, and the
   // waits start over.
   fun networksChanged(networks: Set<Long>) {
-    val changed = synchronized(this) {
-      (networks != this.networks).also {
-        if (it) {
-          this.networks = networks
-          network++
-          states.forEach { resolver ->
-            resolver.state = State.UNKNOWN
-            resolver.failures = 0
-          }
-        }
-      }
+    synchronized(this) {
+      if (networks == this.networks) return
+      this.networks = networks
+      forget()
     }
-    if (!changed) return
     background.run { resolvers.forEach(DotClient::closeIdle) }
     resolvers.indices.forEach(::probeNow)
+  }
+
+  // A network that was there works again. Nothing to do when a resolver answers. Otherwise the probes
+  // that wait on the silence of before no longer count, and new ones start beside them.
+  fun networkWorks() {
+    synchronized(this) {
+      if (states.any { it.state == State.PASSED }) return
+      forget()
+    }
+    resolvers.indices.forEach(::probeNow)
+  }
+
+  // For the screens, which read the state of the filter: no app may be asking for a name meanwhile.
+  fun recheck() {
+    if (synchronized(this) { states.all { it.state == State.FAILED } }) retryAll()
+  }
+
+  private fun forget() {
+    network++
+    lastRetry = null
+    downSince = null
+    states.forEach { resolver ->
+      resolver.state = State.UNKNOWN
+      resolver.failures = 0
+    }
   }
 
   fun stop() {
@@ -268,12 +303,17 @@ class ResolverChain(
     probeNow(index)
   }
 
-  // Every resolver failed: a short outage would otherwise leave the filter without DNS until the
-  // next planned probes. The query that found it does not wait.
+  // Every resolver failed: an outage would otherwise leave the filter without DNS until the next
+  // planned probes. The query that found it does not wait. At most every 3 seconds for a minute, then
+  // every 10 seconds, and only when an app asks for a name or flust shows the filter: a phone left
+  // alone tries nothing more than the planned probes.
   private fun retryAll() {
     val due = synchronized(this) {
+      val time = now()
+      val since = downSince ?: time.also { downSince = it }
+      val wait = if (time - since < SOON_FOR_MILLIS) SOON_MILLIS else LATER_MILLIS
       val last = lastRetry
-      (last == null || now() - last >= retryMillis).also { if (it) lastRetry = now() }
+      (last == null || time - last >= wait).also { if (it) lastRetry = time }
     }
     if (due) resolvers.indices.forEach(::probeNow)
   }
@@ -321,11 +361,15 @@ class ResolverChain(
       if (passed) {
         resolver.state = State.PASSED
         resolver.failures = 0
+        silent = false
+        downSince = null
+        lastRetry = null
         return
       }
       resolver.state = State.FAILED
       val delay = RETRY_DELAYS.getOrElse(resolver.failures) { HOUR }
       resolver.failures++
+      if (states.all { it.state == State.FAILED && it.failures > 0 }) silent = true
       delay to ++resolver.plan
     }
     background.schedule(next.first) {
@@ -339,5 +383,8 @@ class ResolverChain(
   private companion object {
     val RETRY_DELAYS = listOf(30_000L, 120_000L, 600_000L)
     const val HOUR = 3_600_000L
+    const val SOON_MILLIS = 3_000L
+    const val LATER_MILLIS = 10_000L
+    const val SOON_FOR_MILLIS = 60_000L
   }
 }
