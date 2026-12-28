@@ -37,7 +37,7 @@ appId: org.fnyxgroup.flust
     text: Filter
     checked: true
 - assertVisible: You can confirm in (20|19) min.
-- assertVisible: The filter stays on.
+- assertVisible: The filter stays on
 
 # A new process reads the filter from Screen Time and the request from storage.
 - stopApp
@@ -50,7 +50,7 @@ appId: org.fnyxgroup.flust
     visible: Filter, On
     timeout: 15000
 - tapOn: Filter, On
-- assertVisible: The filter stays on.
+- assertVisible: The filter stays on
 - assertVisible: You can confirm in (20|19|18) min.
 - tapOn: Cancel the request
 - assertNotVisible: You can confirm in.*

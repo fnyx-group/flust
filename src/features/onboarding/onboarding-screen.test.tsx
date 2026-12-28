@@ -212,10 +212,7 @@ it('is on the pale ground for the hard moments, and not for the plan', async () 
 it('changes both parts of the plan', async () => {
   await openAt('plan', { ...EMPTY_DRAFT.answers, riskMoments: ['stress'] });
   expect(screen.getByRole('header', { name: 'If' })).toBeOnTheScreen();
-  const then = screen.getByRole('header', { name: 'Then' });
-  // Its italic draws past its edges, where Android cuts by default.
-  expect(then).toHaveStyle({ overflow: 'visible' });
-  expect(StyleSheet.flatten(then.props.style as ViewStyle)?.paddingLeft).toBeGreaterThan(0);
+  expect(screen.getByRole('header', { name: 'Then' })).toBeOnTheScreen();
   const field = screen.getByRole('button', { name: /^If / });
   expect(field).toHaveProp('accessibilityHint', 'Opens the list of moments');
   await press(/^If /);

@@ -62,9 +62,12 @@ export type FigureText = {
   readonly spokenLabel: string;
 };
 
-// "En cours", "24", "jours", read as "En cours, 24 jours".
-export function figureText(t: TFunction, label: string, display: StreakDisplay): FigureText {
-  const { number, unit } = counterParts(t, display);
+// "En cours", "24", "jours", read as "En cours, 24 jours". Null in the first minute, which has no
+// number.
+export function figureText(t: TFunction, label: string, display: StreakDisplay): FigureText | null {
+  const parts = counterParts(t, display);
+  if ('phrase' in parts) return null;
+  const { number, unit } = parts;
   const value = spokenStreak(t, display);
   return { label, number, unit, spokenLabel: t('statistics.figures.spoken', { label, value }) };
 }

@@ -65,7 +65,6 @@ export function KeyboardScreen({
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         {header}
         <ScrollView
-          titled={!wide}
           ref={scrollRef}
           style={[styles.fill, wide && styles.wide]}
           contentContainerStyle={[contentContainerStyle, wide && styles.inset]}

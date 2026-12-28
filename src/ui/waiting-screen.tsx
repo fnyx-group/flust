@@ -15,7 +15,7 @@ export function WaitingScreen({ title }: { title: string }) {
   const { colors } = useTheme();
   return (
     <Screen bottomInset>
-      <ScrollView titled contentContainerStyle={styles.content} alwaysBounceVertical={false}>
+      <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false}>
         <DrawingRoom most={RING} least={LEAST_LOOP}>
           {(size) => <LoopDrawing loop={FULL_RING} color={colors.wave} size={size} />}
         </DrawingRoom>

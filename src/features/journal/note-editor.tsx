@@ -310,9 +310,9 @@ type TitleFieldProps = Pick<
   onChangeText: (title: string) => void;
 };
 
-// Drawn as the title of the screen, on several lines when it needs them, in one style: the italic
-// of the app's own titles is not for what a person writes. The return key goes to the text. A pasted
-// \r or \n becomes a space at once, and the other line separators do when the note is saved.
+// Drawn as the title of the screen, on several lines when it needs them. The return key goes to the
+// text. A pasted \r or \n becomes a space at once, and the other line separators do when the note is
+// saved.
 function TitleField({ value, scale, onChangeText, ...handlers }: TitleFieldProps) {
   const { colors } = useTheme();
   const styles = useStyles();

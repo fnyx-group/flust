@@ -5,7 +5,6 @@ import {
   flowerSize,
 } from '@/features/emergency/breathing-drawing';
 import { createI18n } from '@/lib/i18n';
-import { plainText } from '@/ui/accent';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -52,6 +51,9 @@ it('fits the narrowest screen, and stops growing on a wide one', () => {
   expect(flowerSize(800, TALL, disk)).toBe(flowerSize(430, TALL, disk));
 });
 
+// The default line of a text without a line height, in shares of its size.
+const LINE = 1.21;
+
 // Someone opens the urge screen in a hard moment: breathing, a plan of three lines, the help and the
 // exits show without scrolling. The heights are those of an iPhone 14, then of an Android phone of
 // 360 by 780 with gestures, then with the three buttons of the system.
@@ -60,8 +62,8 @@ it.each([
   [360, 780 - spacing.screenTop - 24 - spacing.screen],
   [360, 780 - spacing.screenTop - 48 - spacing.screen],
 ])('leaves room for the rest of the urge screen, %s points wide', (width, height) => {
-  const { marker, quote, paragraph } = typography;
-  const plan = 2 * spacing.card + marker.lineHeight + spacing.s + 3 * quote.lineHeight;
+  const { sectionLabel, quote, paragraph } = typography;
+  const plan = 2 * spacing.card + sectionLabel.lineHeight + spacing.s + 3 * quote.lineHeight;
   const above = sizes.iconButton + spacing.m + paragraph.lineHeight + spacing.m;
   const pinned =
     spacing.m + sizes.quickAction + spacing.m + sizes.button + spacing.xs + sizes.textButton;
@@ -70,9 +72,6 @@ it.each([
 });
 
 const LARGEST_TEXT = 2;
-
-// The default line of a text without a line height, in shares of its size.
-const LINE = 1.21;
 
 type Type = { fontFamily: Parameters<typeof fontOf>[0]; fontSize: number; letterSpacing?: number };
 
@@ -108,7 +107,7 @@ describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s',
       sizes.iconButton,
       block(t('emergency.countdown', { count: 20 }), tag, tagRoom) + 2 * 5,
     );
-    const title = block(plainText(t('emergency.title')), paragraph, line, paragraph.lineHeight);
+    const title = block(t('emergency.title'), paragraph, line, paragraph.lineHeight);
     const helpRoom = line - 2 * 14 - sizes.iconSmall - spacing.s;
     const help =
       2 * spacing.s +

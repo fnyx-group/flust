@@ -1,4 +1,4 @@
 appId: org.fnyxgroup.flust
 ---
 - tapOn: J'ai une envie
-- assertVisible: Respire. Ça va passer.
+- assertVisible: Respire, ça va passer

@@ -173,7 +173,7 @@ it('says in the help button itself that it is for dark thoughts', async () => {
 
 it('keeps the title, the plan and the reasons', async () => {
   await open(360, 780);
-  expect(screen.getByRole('header', { name: 'Breathe. This will pass.' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Breathe, this will pass' })).toBeOnTheScreen();
   expect(screen.getByRole('timer', { name: '20 minutes left' })).toBeOnTheScreen();
   for (const text of [
     'If stress builds up, then Call Camille',

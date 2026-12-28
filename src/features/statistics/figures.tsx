@@ -7,10 +7,12 @@ import { useClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import { COUNTER_GAP, counterType } from '@/features/home/counter-type';
 import { figureText, type FigureText } from '@/features/statistics/labels';
-import { isFirstMinute } from '@/features/shared/streak-labels';
 import { largeTextScale, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 import { useLargeText } from '@/ui/use-large-text';
+
+// The unit of a figure, 18 points beside a number of 44.
+const UNIT_SHARE = 0.4;
 
 // The streak in progress and the total of clean days, side by side, or one above the other with
 // large text. Both have the same size. The line under them says what the total counts: the calendar
@@ -26,19 +28,16 @@ export function Figures({ journey }: { journey: Journey }) {
   if (streak.unit === 'clock-behind') {
     return <Text style={styles.wrongClock}>{t('home.streak.clockBehind')}</Text>;
   }
-  const figures: FigureText[] = [];
-  if (streak.unit !== 'starting' && !isFirstMinute(streak)) {
-    figures.push(figureText(t, t('statistics.figures.current'), streak));
-  }
-  if (total > 0) {
-    figures.push(figureText(t, t('statistics.figures.total'), { unit: 'days', days: total }));
-  }
+  const figures = [
+    streak.unit === 'starting' ? null : figureText(t, t('statistics.figures.current'), streak),
+    total > 0 ? figureText(t, t('statistics.figures.total'), { unit: 'days', days: total }) : null,
+  ].filter((figure) => figure !== null);
   if (figures.length === 0) return null;
   const line = width - 2 * spacing.screen;
   const room = stacked ? line : (line - 2 * spacing.l) / 2;
   const largest = sizes.figure * Math.min(fontScale, largeTextScale);
   const types = figures.map(({ number, unit }) =>
-    counterType({ number, unit, room, windowHeight: height, largest }),
+    counterType({ number, unit, room, windowHeight: height, largest, unitShare: UNIT_SHARE }),
   );
   const type = types.reduce((a, b) => (b.number.fontSize < a.number.fontSize ? b : a));
   return (
@@ -71,7 +70,7 @@ function Figure({ figure, type, style }: FigureProps) {
       <Text style={styles.label}>{figure.label}</Text>
       <Text numberOfLines={1} allowFontScaling={false} style={[type.number, styles.number]}>
         {figure.number}
-        <Text allowFontScaling={false} style={type.unit}>
+        <Text allowFontScaling={false} style={[type.unit, styles.unit]}>
           {COUNTER_GAP}
           {figure.unit}
         </Text>
@@ -111,11 +110,12 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.detail,
     color: colors.textSecondary,
   },
-  // The last letter of the italic leans past the end of the text.
   number: {
-    overflow: 'visible',
     includeFontPadding: false,
     color: colors.text,
+  },
+  unit: {
+    color: colors.textSecondary,
   },
   wrongClock: {
     ...typography.paragraph,

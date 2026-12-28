@@ -614,7 +614,7 @@ it('leaves the announcements to the live regions of Android', async () => {
 
 it('shows the disclosure in full in the onboarding', async () => {
   await open('onboarding');
-  expect(screen.getByText('A filter for the whole phone.')).toBeOnTheScreen();
+  expect(screen.getByText('A filter for the whole phone')).toBeOnTheScreen();
   expect(screen.getByText(i18n.t('filter.disclosure.text'))).toBeOnTheScreen();
   expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
   await fireEvent.press(screen.getByText('Accept and turn on'));

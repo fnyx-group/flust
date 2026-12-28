@@ -102,8 +102,6 @@ jest.mock('expo-splash-screen', () => ({
   hideAsync: async () => undefined,
 }));
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
-jest.mock('@expo-google-fonts/ibm-plex-mono/500Medium', () => ({}));
-jest.mock('@expo-google-fonts/instrument-serif/400Regular_Italic', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/400Regular', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/500Medium', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/600SemiBold', () => ({}));

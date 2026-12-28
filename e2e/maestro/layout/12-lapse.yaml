@@ -5,4 +5,4 @@ appId: org.fnyxgroup.flust
     element: J'ai eu un écart
     direction: DOWN
 - tapOn: J'ai eu un écart
-- assertVisible: Ça arrive. On continue.
+- assertVisible: Ça arrive, on continue

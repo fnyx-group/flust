@@ -8,9 +8,6 @@ const FILES: Record<(typeof fonts)[keyof typeof fonts], string> = {
   InterTight_500Medium: 'inter-tight/500Medium/InterTight_500Medium.ttf',
   InterTight_600SemiBold: 'inter-tight/600SemiBold/InterTight_600SemiBold.ttf',
   InterTight_700Bold: 'inter-tight/700Bold/InterTight_700Bold.ttf',
-  InstrumentSerif_400Regular_Italic:
-    'instrument-serif/400Regular_Italic/InstrumentSerif_400Regular_Italic.ttf',
-  IBMPlexMono_500Medium: 'ibm-plex-mono/500Medium/IBMPlexMono_500Medium.ttf',
 };
 
 export type FontFamily = keyof typeof FILES;
@@ -25,6 +22,8 @@ export type Ink = {
 };
 
 export type Font = {
+  // What the file says of itself, from 400 for regular to 700 for bold.
+  readonly weight: number;
   readonly ascent: number;
   readonly descent: number;
   readonly features: readonly string[];
@@ -78,6 +77,7 @@ function readFont(file: Buffer): Font {
     head.readInt16BE(50) === 0 ? 2 * loca.readUInt16BE(2 * glyph) : loca.readUInt32BE(4 * glyph);
 
   return {
+    weight: table('OS/2').readUInt16BE(4),
     ascent: hhea.readInt16BE(4) / unit,
     descent: -hhea.readInt16BE(6) / unit,
     features,

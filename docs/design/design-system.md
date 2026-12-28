@@ -97,79 +97,79 @@ The sources are the SVG files of `assets/brand`. `scripts/build-icons.sh` draws 
 
 ## Typography
 
-Three typefaces, bundled with the app ([0065](../decisions/0065-ondes-typography.md)):
+One typeface, bundled with the app: Inter Tight, weights 400 to 700 ([0065](../decisions/0065-ondes-typography.md)).
 
-- Inter Tight, weights 400 to 700, for the interface and the numbers.
-- Instrument Serif, italic 400, for one part of a title and the unit of the streak.
-- IBM Plex Mono, weight 500, for the markers and the text of the error report.
+Weight, size and space carry the hierarchy, and nothing else does: no italic, no capitals, no second typeface.
+
+- A screen has one bold title. What matters most under it is the only other text over 20 points.
+- A label over a part is as large as the text, in weight 600. What explains or completes is in secondary text, in weight 400.
+- A unit is smaller than its number and in secondary text, on the same line.
+- Parts are 24 points apart, and what belongs together 12 at most. Space says what goes with what before any line or card does.
 
 Counters use tabular numbers so digits do not shift as they change.
 
-| Style                | Size      | Weight | Spacing | Notes                                           |
-| -------------------- | --------- | ------ | ------- | ----------------------------------------------- |
-| Streak number        | up to 121 | 500    | -0.048  | Line height of its size: see below              |
-| Streak unit          | up to 56  | Italic | -0.025  | Beside the number, in its color                 |
-| Under the streak     | 16        | 400    |         | Line height 22, secondary text                  |
-| Welcome title        | 57        | 500    | -0.04   | Line height 68                                  |
-| Unlocked rank name   | 50        | 500    | -0.04   | Line height 60                                  |
-| Current rank name    | 46        | 500    | -0.04   | Line height 55                                  |
-| Screen title         | 42        | 500    | -0.04   | Line height 50, also the title of a note        |
-| Empty title          | 34        | 600    | -0.035  | Line height 41: the title of an empty list      |
-| Heading              | 26        | 600    | -0.035  | Line height 31: sheets                          |
-| Brand lockup         | 33        | 700    | -0.055  | Line height 40: home header, About              |
-| Brand, stacked       | 58        | 700    | -0.055  | Lock screen                                     |
-| Breathing count      | 52        | 500    |         | Line height 60                                  |
-| Lapse summary number | 72        | 500    | -0.04   |                                                 |
-| Filter countdown     | 72        | 400    | -0.05   | Line height 84, its units in 32 point italic    |
-| Stepper value        | 28        | 500    |         |                                                 |
-| Help number          | 24        | 500    |         |                                                 |
-| Wheel, selected row  | 28        | 500    |         |                                                 |
-| Wheel, other rows    | 19        | 400    |         |                                                 |
-| Reminder time        | 18        | 500    |         | On its chip                                     |
-| Breathing phase      | 17        | 400    |         | Line height 22                                  |
-| Plan sentence        | 20        | 600    | -0.028  | Line height 26                                  |
-| Card title           | 17        | 600    | -0.023  | Notes, the circles of the collection            |
-| Rank badge name      | 15        | 600    | -0.01   | Total on the Journey tab, notification preview  |
-| Row                  | 16        | 500    | -0.01   |                                                 |
-| Button               | 17        | 600    | -0.015  | Filled and outlined buttons                     |
-| Text button          | 15        | 500    | -0.01   | 600 for the compact button                      |
-| Chip                 | 15        | 500    | -0.01   |                                                 |
-| Segment              | 14        | 500    | -0.01   | 600 when chosen                                 |
-| Detail               | 14        | 400    | -0.01   | Line height 20: subtitle and value of a row     |
-| Hint                 | 14        | 400    | -0.012  | Line height 20: calm hint card                  |
-| Warning              | 15        | 600    | -0.012  | Line height 21: hint card that warns            |
-| Tag                  | 13        | 500    | -0.012  | The countdown, the filter on home, the language |
-| Day of a note        | 38        | Italic |         | Line height 42, in the list of the journal      |
-| Text of a note       | 19        | 400    | -0.01   | Line height 30, on the note screen              |
-| Body                 | 15-16     | 400    | -0.01   |                                                 |
-| Section label        | 15        | 600    | -0.01   | Secondary text, or the color of its section     |
-| Calendar day         | 15        | 400    |         | 600 on a fill, in 44 by 44 cells                |
-| Label                | 13        | 600    |         | Secondary text color, also the weekday initials |
-| Caption              | 13        | 400    |         |                                                 |
-| Marker               | 12        | 500    | +0.085  | IBM Plex Mono, uppercase                        |
-| Tab label            | 11.5      | 500    |         |                                                 |
+| Style                | Size      | Weight | Spacing | Notes                                                       |
+| -------------------- | --------- | ------ | ------- | ----------------------------------------------------------- |
+| Streak number        | up to 121 | 600    | -0.04   | Line height of its size: see below                          |
+| Streak unit          | up to 34  | 500    | -0.02   | Beside the number, secondary text                           |
+| Under the streak     | 16        | 400    |         | Line height 22, secondary text                              |
+| Welcome title        | 44        | 700    | -0.03   | Line height 54                                              |
+| Unlocked rank name   | 44        | 700    | -0.03   | Line height 54                                              |
+| Current rank name    | 34        | 700    | -0.025  | Line height 42                                              |
+| Screen title         | 34        | 700    | -0.025  | Line height 42, also the title of a note                    |
+| Empty title          | 22        | 600    | -0.015  | Line height 28: the title of an empty list                  |
+| Heading              | 24        | 600    | -0.02   | Line height 30: sheets                                      |
+| Brand lockup         | 33        | 700    | -0.055  | Line height 40: home header, About                          |
+| Brand, stacked       | 58        | 700    | -0.055  | Lock screen                                                 |
+| Breathing count      | 52        | 500    |         | Line height 60                                              |
+| Lapse summary number | 56        | 700    | -0.03   | Line height 64                                              |
+| Filter countdown     | 72        | 600    | -0.05   | Line height 84, its units in 24/500, secondary text         |
+| Stepper value        | 28        | 500    |         |                                                             |
+| Help number          | 24        | 500    |         |                                                             |
+| Wheel, selected row  | 28        | 500    |         |                                                             |
+| Wheel, other rows    | 19        | 400    |         |                                                             |
+| Reminder time        | 18        | 500    |         | On its chip                                                 |
+| Breathing phase      | 17        | 400    |         | Line height 22                                              |
+| Plan sentence        | 20        | 600    | -0.01   | Line height 26                                              |
+| Card title           | 17        | 600    | -0.023  | Notes, the circles of the collection                        |
+| Rank badge name      | 15        | 600    | -0.01   | Total on the Journey tab, notification preview              |
+| Row                  | 16        | 500    | -0.01   |                                                             |
+| Button               | 17        | 600    | -0.015  | Filled and outlined buttons                                 |
+| Text button          | 15        | 500    | -0.01   | 600 for the compact button                                  |
+| Chip                 | 15        | 500    | -0.01   |                                                             |
+| Segment              | 14        | 500    | -0.01   | 600 when chosen                                             |
+| Detail               | 14        | 400    | -0.01   | Line height 20: subtitle and value of a row                 |
+| Hint                 | 14        | 400    | -0.012  | Line height 20: calm hint card                              |
+| Warning              | 15        | 600    | -0.012  | Line height 21: hint card that warns                        |
+| Tag                  | 13        | 500    | -0.012  | The countdown, the filter on home, the language             |
+| Day of a note        | 24        | 600    |         | Line height 30, in the list of the journal                  |
+| Text of a note       | 19        | 400    | -0.01   | Line height 30, on the note screen                          |
+| Body                 | 15-16     | 400    | -0.01   |                                                             |
+| Section label        | 15        | 600    | -0.01   | Line height 18. Secondary text, or the color of its section |
+| Calendar day         | 15        | 400    |         | 600 on a fill, in 44 by 44 cells                            |
+| Label                | 13        | 600    |         | Secondary text color, also the weekday initials             |
+| Caption              | 13        | 400    |         |                                                             |
+| Tab label            | 11.5      | 500    |         |                                                             |
 
 The spacing between letters is in shares of the size.
 
 ### Titles
 
-A title of several words has one part in Instrument Serif italic, 1.14 times the size of the rest: the words that carry the tone, such as "Ça arrive. _On continue._". The translation marks them with `<i>` and `</i>`, and each language chooses its own. A title of one word, the title of a sheet and the name of a rank have none, except the year of a seal, "Océan, _an II_". A title with an italic part ends with a full stop or a question mark; a plain one has none, unless it is a question. A short italic part stays on one line, and a longer one wraps.
+Titles are in weight 700, in sentence case, in one style from the first word to the last. A title has no full stop at its end. A question keeps its mark. A test checks every title of both languages.
 
-The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen, and are read as one plain sentence. What a person writes is never in italic: the title field of a note has the screen title style, in Inter Tight alone.
+The titles of screens, sheets and empty lists are drawn by `Title` (`src/ui/title.tsx`), `ScreenTitle` for a screen. The title field of a note has the screen title style.
 
-### Markers
+Labels are in sentence case too, such as "Ce qui s'est passé" or "Nouveau rang": no capitals, no letter spacing.
 
-A marker is a short label in small spaced capitals, over or beside what it names: the month of a note, the circle of the current rank, the label of the plan on the urge screen, the label of the unlock screen. The capitals come from the style, never from the translations, and `Marker` (`src/ui/marker.tsx`) gives screen readers the text as it is written.
+The streak counter is the hero of home: the number, and its unit beside it, smaller and in secondary text, on one line ("24 jours", "7 heures"). Under it, a quieter line gives the minutes after the hours ("et 40 min") or says "sans interruption". Under an hour, the counter counts minutes ("12 minutes"). The first minute of a journey reads "Ça commence", over "première minute", and the one after a lapse "Moins d'une minute": it never shows a zero. When the phone's time is before the start of the streak, "L'heure du téléphone semble fausse. Vérifie-la." takes the place of the number. The number is 121 points on the boards, and a smaller one keeps the same height, so that nothing under it moves. It is at most 14.5 % of the height of the window, so that a low screen keeps room for the rest, and gets smaller when the line would not fit the width, down to about 75 points for four digits on a 320 point screen. The unit keeps its proportion to the number. `counterType` in `src/features/home/counter-type.ts` computes the sizes, and its test measures the line with the font files from the first minute to 9999 days, in both languages, from 320 points wide. Tapping the counter opens the "Parcours" tab.
 
-Section labels are in sentence case, such as "Ce qui s'est passé": no capitals, no letter spacing.
-
-The streak counter is the hero of home: the number, and its unit beside it in italic, on one line ("24 _jours_", "7 _heures_"). Under it, a quieter line gives the minutes after the hours ("et 40 min") or says "sans interruption". Under an hour, the counter counts minutes ("12 _minutes_"). The first minute of a journey reads "Ça _commence_", over "première minute", and the one after a lapse "Moins _d'une minute_": it never shows a zero. When the phone's time is before the start of the streak, "L'heure du téléphone semble fausse. Vérifie-la." takes the place of the number. The number is 121 points on the boards, and a smaller one keeps the same height, so that nothing under it moves. It is at most 14.5 % of the height of the window, so that a low screen keeps room for the rest, and gets smaller when the line would not fit the width, down to about 75 points for four digits on a 320 point screen. The unit keeps its proportion to the number. `counterType` in `src/features/home/counter-type.ts` computes the sizes, and its test measures the line with the font files from the first minute to 9999 days, in both languages, from 320 points wide. Tapping the counter opens the "Parcours" tab.
+What is not a number, "Ça commence" and "Moins d'une minute", is one phrase: one size, 44 points at most, weight 600, in the text color. It fills one line, and with large text takes two, cut between words, where that makes it much larger. It keeps the height of the numbers.
 
 The number and its unit do not grow with the system text size, since they are already the largest text on screen. The line under them does. Screen readers read the counter as one sentence, such as "Série en cours, 7 heures 40 minutes".
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3 and the titles of screens up to 4/3, those of sheets up to 2.15, the name of the current rank up to 1.22, that of an empty list up to 1.65, the day of a note in the journal, "Si" and "Alors" in the plan editor up to 1.47 and the name of a new rank or seal up to 1.12, the same 56 points. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). The welcome title, 57 points, does not grow. A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3. The titles of screens grow up to 1.6, to about 54 points, and the other titles stop at that same size: those of sheets, the name of the current rank and of a new one, the title of an empty list, the day of a note and the welcome title. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -318,7 +318,7 @@ The total is the real one. Each streak counts its own whole days, so a lapse can
 The "Parcours" tab ("Journey" in English) shows where the person stands, and leads to the collection of the ranks and to the statistics. From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
 
 1. The "Parcours" screen title and, on the right, a round button with a calendar, which opens the statistics: the calendar of clean days is at their top.
-2. The rank, centered: its emblem, 200 points wide at most and a quarter of the height of the window, its circle in the color of the circle (marker) and its name (current rank name style). With a yearly seal, the name reads "Océan, _an II_" and the seal mark sits at the center of the emblem.
+2. The rank, centered: its emblem, 200 points wide at most and a quarter of the height of the window, its circle in the color of the circle (section label) and its name (current rank name style). With a yearly seal, the name reads "Océan, an II" and the seal mark sits at the center of the emblem.
 3. The total on the left ("54 jours cumulés", 15/600), the threshold of the next rank on the right ("60 jours", detail), the graduated bar, then "Encore 6 jours avant Écume." (detail, secondary text). Before day one: the first rank, locked, "Premier jour", "24 heures" and "Source dans 16 h 20". From Ocean on, the line is about the current year only, like the bar: "70 jours cumulés depuis l'an II" ("depuis Océan" in the first year), "365 jours", then "Encore 295 jours avant l'an III.". The whole total is on home and in the statistics.
 4. The week strip.
 5. Two rows between lines: "Mes 12 rangs", which opens the collection, and "Statistiques".
@@ -368,7 +368,7 @@ A screen pushed over the tabs, from the "Parcours" tab: the back button and the 
 | Before the start   | None                      | Muted          |
 | To come            | None                      | Muted          |
 
-2. Two figures side by side, with a line between them, or one above the other above a text scale of 1.3: "En cours", the streak, and "Cumul", the total of clean days. The label (detail, secondary text), then the number and its unit in italic on one line, like the streak counter, both figures at the same size, 44 points at most and up to 1.3 times that with large text. Under them, a caption in the muted color: "Le cumul compte des jours entiers de 24 heures." Before the first whole day, the total and its caption do not show, nor does the streak in its first minute, which the list below gives. When the phone's time is before the start of the streak, a line says that it seems wrong, in place of the figures and of the streak in progress.
+2. Two figures side by side, with a line between them, or one above the other above a text scale of 1.3: "En cours", the streak, and "Cumul", the total of clean days. The label (detail, secondary text), then the number and its unit on one line, like the streak counter but with a unit of 0.4 times the number, both figures at the same size, 44 points at most and up to 1.3 times that with large text. Under them, a caption in the muted color: "Le cumul compte des jours entiers de 24 heures." Before the first whole day, the total and its caption do not show, nor does the streak in its first minute, which the list below gives. When the phone's time is before the start of the streak, a line says that it seems wrong, in place of the figures and of the streak in progress.
 3. "Séries": rows between lines, without a card, latest first. Each row has the dates on the left (row style), "Depuis le 12 novembre" for the streak in progress, "Du 3 novembre au 12 novembre" for an earlier one, "Le 3 novembre" when it began and ended the same day, with the year when it is not the current year, and the length on the right in 600 with its unit in secondary text, "9 jours", or "5 h 20" under a day and "40 min" under an hour. The streak in progress is in accent text, the others in text color. The rows are not buttons. After ten rows, "Voir les plus anciennes" (text button) shows the rest. No record is named.
 4. "Ce qui revient souvent": a card of up to five rows: the moment (body) and its count on the right (600), over an 8 point bar in gold on the separator track, its length relative to the most frequent. Then the label "Lieux" (label style) and the places the same way. A part that has fewer than three lapses or check-ins to count is replaced by "Pas encore assez pour y voir clair." (body, secondary text).
 5. "Heures plus dures": a card. When one slot holds strictly the most events, "C'est souvent plus dur entre 20 h et minuit." first. Then six rows, "0 h à 4 h" to "20 h à minuit" in the phone's time format, with their count and gold bar as above, and a caption under them, "D'après tes écarts et les fois où tu as touché "J'ai une envie"." (caption, muted). Under three events, the same line as above.
@@ -381,7 +381,7 @@ Screen readers read each day as one label, "12 novembre, jour propre", "13 novem
 
 ## Rank unlock screen
 
-A full screen, without the tab bar. A round close button at the top left and the two buttons at the bottom stay in place, and what is between them scrolls when it is higher than the free space. Centered there, from top to bottom: "Nouveau rang" (marker, in the color of the circle), the emblem, 302 points wide at most and 36 % of the height of the window, or 20 % above a text scale of 1.3, the rank name (50/500), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Ruisseau, Rivière". At the bottom, the "Continuer" button, filled with the color of the circle, with an arrow, and the "Voir tes rangs" text button, which opens the collection.
+A full screen, without the tab bar. A round close button at the top left and the two buttons at the bottom stay in place, and what is between them scrolls when it is higher than the free space. Centered there, from top to bottom: "Nouveau rang" (section label, in the color of the circle), the emblem, 302 points wide at most and 36 % of the height of the window, or 20 % above a text scale of 1.3, the rank name (44/700), then the total clean days and the circle line (16/400, line height 24, secondary text). Other ranks unlocked at the same time are listed below in body text, such as "Aussi débloqués, Ruisseau, Rivière". At the bottom, the "Continuer" button, filled with the color of the circle, with an arrow, and the "Voir tes rangs" text button, which opens the collection.
 
 The flower opens once, from its center, as soon as the screen has slid in: its petals lie on one another, then unfold in 1.2 seconds, the outer ones last, and come to rest. "Nouveau rang", the name and the lines follow with a light fade, 80 milliseconds apart. The buttons are there from the first frame. It plays once for each opening of the screen: leaving flust, the lock or another screen over it leaves the flower open. With reduce motion on, everything shows at once ([Motion](#motion)). Screen readers announce "Nouveau rang, Écume, cercle 3, Mouvement" when the screen opens.
 
@@ -389,7 +389,7 @@ The flower opens once, from its center, as soon as the screen has slid in: its p
 
 The seal mark is a small round seal, 16 points beside a name, and 11 % of the width of a large emblem, at its center: a round seal with two ribbon tails under it, in the color of circle V, with a ring cut out in the background color. It is drawn for flust and hidden from screen readers, since the name already says the year.
 
-When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (marker), the Ocean emblem with the seal mark in the free space at its center, "Océan, _an II_" (50/500), then "730 jours propres." (16/400, line height 24, secondary text). The buttons and the opening are the same, and the seal mark appears with the marker.
+When a seal is reached, home shows the rank unlock screen with "Nouveau sceau" (section label), the Ocean emblem with the seal mark in the free space at its center, "Océan, an II" (44/700), then "730 jours propres." (16/400, line height 24, secondary text). The buttons and the opening are the same, and the seal mark appears with the label.
 
 This screen is violet in both themes, with dark icons in the system bars: the violet of the mark, `#A38BFF`, behind texts in `#0C0914` and `#302449`, an emblem in `#36246B` and a black button. It only shows for a seal alone.
 
@@ -400,9 +400,9 @@ Screen readers announce "Nouveau sceau, Océan, an 2". A seal reached together w
 A full screen without the tab bar, dark in both themes, with the system bars of the dark theme. What opens over it, such as a note, the help screen or the lock, has the theme of the app. A scrolling column with 12 points between blocks:
 
 1. A header row: the close button on the left, the countdown on the right (a tag with a timer). It shows whole minutes, rounded up, from "20 min restantes" down to "0 min restante". Screen readers read it in words, such as "Encore 19 minutes".
-2. "Respire. Ça va passer." on one centered line (16/400, line height 24, secondary text), a header for screen readers. Once the countdown reaches zero, "C'est passé ?" (row style) appears under it and is announced once.
+2. "Respire, ça va passer" on one centered line (16/400, line height 24, secondary text), a header for screen readers. Once the countdown reaches zero, "C'est passé ?" (row style) appears under it and is announced once.
 3. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, stays open on the hold and closes on the exhale, down to 79 percent of its size and turned back by 9 degrees. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
-4. The plan card, on the surface color with radius 20: "Ton plan", or "Tes plans" with several (marker, accent text), then one sentence per plan (20/600, text color).
+4. The plan card, on the surface color with radius 20: "Ton plan", or "Tes plans" with several (section label, accent text), then one sentence per plan (20/600, text color).
 5. "Tes raisons" (section label), then one pill per reason (surface color, body text).
 6. "Souvent, ça retombe en 15 à 30 minutes." (15/400, line height 22, secondary text).
 
@@ -419,8 +419,8 @@ The plan card and the reasons only show when they have content.
 
 A full screen without the tab bar. A header row holds the back button on the left and the "Passer les questions" text button on the right. Below it, scrolling:
 
-1. "Ça arrive. On continue." (screen title).
-2. What is kept, in one card on the accent surface (radius 20): "Jours propres, conservés" (marker, text color) over the total of clean days (72/500), beside the 96 point emblem of the rank kept, then "Ton rang reste Rivage." (card title). The emblem goes under the number above a text scale of 1.3 or from four digits, so that no word is broken. Under the card, the streak that just ended, on one line in secondary text, such as "12 jours sur cette série", or "3 h 05 sur cette série" for one shorter than a day, "40 min" for one shorter than an hour. Never the record streak, and never a zero: the total shows from the first clean day, the rank once there is one, the streak from its first minute. With none of them, "Ce qui s'est passé" comes right under the title.
+1. "Ça arrive, on continue" (screen title).
+2. What is kept, in one card on the accent surface (radius 20): the total of clean days (56/700) over "jours propres, conservés" (section label, text color), beside the 96 point emblem of the rank kept, then "Ton rang reste Rivage." (card title). The emblem goes under the number above a text scale of 1.3 or from four digits, so that no word is broken. Under the card, the streak that just ended, on one line in secondary text, such as "12 jours sur cette série", or "3 h 05 sur cette série" for one shorter than a day, "40 min" for one shorter than an hour. Never the record streak, and never a zero: the total shows from the first clean day, the rank once there is one, the streak from its first minute. With none of them, "Ce qui s'est passé" comes right under the title.
 3. "Ce qui s'est passé" (section label): "Quand" (a "Maintenant / Plus tôt" segmented control, then the start step's calendar and time steppers for an earlier time, each stepper with its value over its two buttons of 48 points), then "Ce qui a joué" (section label), with "Si tu veux" at the end of its line, over the chips of the risk moments, then the "Où" row and its value.
 4. "La prochaine fois" (section label): the plan editor of the onboarding, prefilled with the current plan.
 
@@ -443,11 +443,11 @@ At the bottom, the "Enregistrer" primary button, under a message when the check-
 A tab screen. A header row holds the "Journal" screen title on the left and the new note button (a plus on a disk of the text color) on the right. Below it, a scrolling list of notes in sections:
 
 - "Cette semaine", then "Semaine dernière", then one section per month, such as "Octobre", with the year when it is not the current one ("Octobre 2025"). Section titles are section labels in secondary text, 24 points above them.
-- Each note is a row at least 96 points high, on the background of the screen, with 18 points above and under it and a separator line between two notes of a section. On the left, in a column of 44 points, its day in Instrument Serif italic ("12", 38 points, text color), then its month ("nov.", marker, secondary text). On the right, its title if it has one (card title, one line), then the start of its text on up to three lines (15/400, line height 22, secondary text, or the text color when the note has no title). Above a text scale of 1.3, the date goes over the note, on one line, and the title takes up to three lines. Screen readers read a row as one button: the date in words ("Mercredi 12 nov."), the title, then the text.
+- Each note is a row at least 96 points high, on the background of the screen, with 18 points above and under it and a separator line between two notes of a section. On the left, in a column of 44 points, its day ("12", 24/600, text color), then its month ("nov.", caption, secondary text). On the right, its title if it has one (card title, one line), then the start of its text on up to three lines (15/400, line height 22, secondary text, or the text color when the note has no title). Above a text scale of 1.3, the date goes over the note, on one line, and the title takes up to three lines. Screen readers read a row as one button: the date in words ("Mercredi 12 nov."), the title, then the text.
 
 Notes belong to the week or month of the local day they were written on. Weeks start on the first weekday of the device's region. The groups follow the current day, so they move at midnight. Blank lines in a note's text do not show in its row.
 
-With no notes, the list gives way to "Rien d'écrit pour l'instant." (empty title) and "Écris ce que tu veux, c'est pour toi." (16/400, line height 24, secondary text), centered in the free space under the still [loop](#line-drawings), over an "Écrire une note" primary button with a pen. The two texts scroll when large text needs more room, and the button stays. The loop gets smaller, then goes away, when the texts need its room. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'est peut-être pas à jour." (body, secondary text) and a "Réessayer" text button.
+With no notes, the list gives way to "Rien d'écrit pour l'instant" (empty title) and "Écris ce que tu veux, c'est pour toi." (16/400, line height 24, secondary text), centered in the free space under the still [loop](#line-drawings), over an "Écrire une note" primary button with a pen. The two texts scroll when large text needs more room, and the button stays. The loop gets smaller, then goes away, when the texts need its room. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'est peut-être pas à jour." (body, secondary text) and a "Réessayer" text button.
 
 The search, the pinned note and the "Tout / Notes / Bilans" filter of the mock-ups are proposals that flust does not have: it shows none of their controls. The video button and the "Tout / Notes / Vidéos" filter of the older board come with the video journal, which is kept as an idea ([Features](../product/features.md#video-journal)).
 
@@ -456,7 +456,7 @@ The search, the pinned note and the "Tout / Notes / Bilans" filter of the mock-u
 A full screen without the tab bar, for a new note and for editing one. A header row holds the close button on the left and the "Enregistrer" compact button on the right. Below it, scrolling:
 
 1. The date and time (detail style, secondary text), such as "Jeudi 13 novembre, 22 h 14", with the year when it is not the current one. Times follow the device's 12 or 24 hour setting, like the time pickers. A new note shows the current time until it is saved; a saved note shows the time it was written at, with the UTC offset of that moment, so it reads the same after travel.
-2. The title field, "Titre, si tu veux" as placeholder, in the screen title style, without italic. It wraps on as many lines as it needs. A new note has the size of a screen title, 42 points. A saved note that opens with a title longer than about three lines, or with a word wider than the line, has a smaller size, down to 26 points or to the size of the note's text, whichever is larger. The size stays the same while the title is written. The return key goes to the text, and a pasted line break becomes a space. At most 120 characters, counted in UTF-16 units like the field's `maxLength`, so an emoji can count twice.
+2. The title field, "Titre, si tu veux" as placeholder, in the screen title style. It wraps on as many lines as it needs. A new note has the size of a screen title, 34 points. A saved note that opens with a title longer than about three lines, or with a word wider than the line, has a smaller size, down to 24 points or to the size of the note's text, whichever is larger. The size stays the same while the title is written. The return key goes to the text, and a pasted line break becomes a space. At most 120 characters, counted in UTF-16 units like the field's `maxLength`, so an emoji can count twice.
 3. The text field (19/400, line height 30), at most 10,000 characters, counted the same way. It is as high as its text, and a tap in the free space under it opens the keyboard with the cursor at the end. While the cursor is at the end of the title or of the text, the screen scrolls so that the line being written stays above the keyboard and the prompts: at a text scale of 2.0 on a 320 by 711 screen, with a keyboard of 280 points, two lines of text or three of a title are in view.
 4. Under the text of a saved note, "Supprimer la note", a delete row between two lines. It is at the bottom when the text is short, and scrolls with it, so it can be reached with the keyboard open.
 
@@ -480,17 +480,17 @@ At the end, a 16 point lock and a line in detail style, both in secondary text: 
 
 ### Language and appearance
 
-Two screens built alike, pushed over the tabs: the back button, the title ("Ta langue.", "Clair ou sombre."), then the choices as [radio rows](#controls) and a still [wave](#line-drawings), 140 points high, at the bottom of the screen. Large text takes the place of the wave.
+Two screens built alike, pushed over the tabs: the back button, the title ("Ta langue", "Clair ou sombre"), then the choices as [radio rows](#controls) and a still [wave](#line-drawings), 140 points high, at the bottom of the screen. Large text takes the place of the wave.
 
 A tap applies the choice at once, once it is stored, and the screen stays open. When it cannot be stored, the choice in force stays checked and a line says so. Each language is named in itself. The appearances are "Sombre", the default, with a moon, "Clair", with a sun, then "Comme le téléphone", with a phone. The device language, the first of the languages, has the same phone.
 
 ### Data
 
-"Tes données." groups what copies the data and what erases it. Scrolling, with 24 points between blocks: rows with a line under their label (detail style, secondary text): "Sauvegarde" (file with a lock), "Restaurer une sauvegarde" (box with an arrow up) and "Exporter tes données" (file with braces). A calm hint card with a lock says that a change of phone takes a backup and its passphrase. "Tout effacer" follows, alone in its group, in red with a trash can. Each row opens its own screen.
+"Tes données" groups what copies the data and what erases it. Scrolling, with 24 points between blocks: rows with a line under their label (detail style, secondary text): "Sauvegarde" (file with a lock), "Restaurer une sauvegarde" (box with an arrow up) and "Exporter tes données" (file with braces). A calm hint card with a lock says that a change of phone takes a backup and its passphrase. "Tout effacer" follows, alone in its group, in red with a trash can. Each row opens its own screen.
 
 ## Filter
 
-A screen pushed over the tabs, on both platforms: the back button and "Filtre de contenu." title, then, scrolling, with 24 points between blocks. The filter has the violet accent in its card and its switch, only while it is on, and never green, which is the color of the first circle. Elsewhere, in the settings and on home, its icon is in the text color.
+A screen pushed over the tabs, on both platforms: the back button and "Filtre de contenu" title, then, scrolling, with 24 points between blocks. The filter has the violet accent in its card and its switch, only while it is on, and never green, which is the color of the first circle. Elsewhere, in the settings and on home, its icon is in the text color.
 
 1. The state, on a card (radius 22, padding 20): the sentence (20/600) and, at its right, a flower of seven petals, 104 points wide, around a shield. While the filter is on, the card is on the accent surface, the petals are filled with lines and the shield has a check. In every other state, the card is on the surface color, only the outline of the petals shows and the shield is plain. With large text, a small shield before the sentence takes the place of the flower. The sentences are "Le filtre protège ce téléphone.", "Le filtre est désactivé." and "Le filtre ne protège pas.". When inactive, the reason and what to do follow (paragraph, secondary text), then a secondary button, such as "Réactiver le filtre" or "Ouvrir les réglages", except for lists that cannot be read. When flust cannot read the filter's settings, the button is "Activer le filtre", and both switches show off, with Strict YouTube disabled.
 2. Two switch rows: "Filtre" (shield) and "YouTube strict" (video camera), with "Masque plus de vidéos que le mode restreint de base." under it. Strict YouTube is disabled while the filter is off or a request waits, and the filter switch while a request to turn it off waits.
@@ -500,15 +500,15 @@ A screen pushed over the tabs, on both platforms: the back button and "Filtre de
 
 ### A request to weaken it
 
-While a request waits, the title says what stays on, "Le filtre reste _actif._" or "YouTube strict reste _actif._", with "Le temps de laisser passer l'envie." under it. The countdown takes the place of the card: "Tu pourras confirmer dans" (paragraph, secondary text, centered) over the time left, "18 _min_ 42 _s_", then a still [wave](#line-drawings), 112 points high, left out with large text. The numbers do not follow the text size, and always fit on one line. Screen readers get the sentence with the time in whole minutes, then "moins d'une minute" for the last one, and skip the numbers. They hear what was asked as the request starts, and the state of the filter if it changes meanwhile.
+While a request waits, the title says what stays on, "Le filtre reste actif" or "YouTube strict reste actif", with "Le temps de laisser passer l'envie." under it. The countdown takes the place of the card: "Tu pourras confirmer dans" (paragraph, secondary text, centered) over the time left, "18 _min_ 42 _s_", then a still [wave](#line-drawings), 112 points high, left out with large text. The numbers do not follow the text size, and always fit on one line. Screen readers get the sentence with the time in whole minutes, then "moins d'une minute" for the last one, and skip the numbers. They hear what was asked as the request starts, and the state of the filter if it changes meanwhile.
 
 After the wait, the line under the title is "Sans réponse, rien ne change." and the countdown reads "Tu peux confirmer pendant encore". "Annuler la demande" (primary, with an arrow back) stays at the bottom of the screen the whole time. "Confirmer" (secondary) comes over it once the wait is over, so that a tap at that second still cancels.
 
-The title says that something stays on only while it reads as on. Otherwise it stays "Filtre de contenu.", and the card of the state comes first, with its reason and its button, over the countdown. The line over the countdown is then "Tu as demandé à désactiver le filtre." or "Tu as demandé à désactiver YouTube strict.", since the title does not say it.
+The title says that something stays on only while it reads as on. Otherwise it stays "Filtre de contenu", and the card of the state comes first, with its reason and its button, over the countdown. The line over the countdown is then "Tu as demandé à désactiver le filtre." or "Tu as demandé à désactiver YouTube strict.", since the title does not say it.
 
 ### Its sheets
 
-Turning the filter on opens a sheet first when Android's consent is missing, on the pale violet ground: "Avant d'activer le filtre.", the disclosure, then "Plus tard" (primary) and "Accepter et activer" (text button). Confirming a request opens a sheet, "Désactiver le filtre ?" or "Désactiver YouTube strict ?", with "Ne rien changer" (primary) and "Désactiver" (text button). Nothing on the screen is red: none of it destroys anything.
+Turning the filter on opens a sheet first when Android's consent is missing, on the pale violet ground: "Avant d'activer le filtre", the disclosure, then "Plus tard" (primary) and "Accepter et activer" (text button). Confirming a request opens a sheet, "Désactiver le filtre ?" or "Désactiver YouTube strict ?", with "Ne rien changer" (primary) and "Désactiver" (text button). Nothing on the screen is red: none of it destroys anything.
 
 ### On the iPhone
 
@@ -526,9 +526,9 @@ At the bottom, always in view, "Ajouter un plan" (primary) with a plus.
 
 Adding beyond 10 reasons or 5 plans shows a calm line instead of opening the editor: under the list of the reasons, or over the button of the plans.
 
-A reason or a plan opens its own screen: the back button, then the title ("Nouvelle raison.", "Ta raison.", "Nouveau plan.", "Ton plan."). A reason is chosen in a list of the presets not already used, each with its icon up to a text scale of 1.3, with "Écrire une autre raison" as the last choice. A plan uses the plan editor of the onboarding; a new one starts from the first moment and action pair no plan holds yet. At the bottom, "Enregistrer" (primary), then "Retirer cette raison" or "Supprimer ce plan" (red text button), which asks for confirmation in a sheet with a red confirm button. The only plan cannot be deleted; a line in secondary text says why instead. Leaving with unsaved changes asks first, like the note screen. While the person writes at the end of their own reason or action, the last line stays above the keyboard.
+A reason or a plan opens its own screen: the back button, then the title ("Nouvelle raison", "Ta raison", "Nouveau plan", "Ton plan"). A reason is chosen in a list of the presets not already used, each with its icon up to a text scale of 1.3, with "Écrire une autre raison" as the last choice. A plan uses the plan editor of the onboarding; a new one starts from the first moment and action pair no plan holds yet. At the bottom, "Enregistrer" (primary), then "Retirer cette raison" or "Supprimer ce plan" (red text button), which asks for confirmation in a sheet with a red confirm button. The only plan cannot be deleted; a line in secondary text says why instead. Leaving with unsaved changes asks first, like the note screen. While the person writes at the end of their own reason or action, the last line stays above the keyboard.
 
-The plan editor shows "Si" (Instrument Serif italic, 38 points, accent text) over an outlined field with the moment and a chevron, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors", in the same style, over the list of actions, with "Écrire le mien" as the last choice; then the whole plan sentence on the accent surface (20/600), as the emergency screen will show it.
+The plan editor shows "Si" (section label) over an outlined field with the moment and a chevron, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors", in the same style, over the list of actions, with "Écrire le mien" as the last choice; then the whole plan sentence on the accent surface (20/600), as the emergency screen will show it.
 
 ## About
 
@@ -547,7 +547,7 @@ The links open outside flust, in the browser or the app that handles the address
 
 ## Error report
 
-A screen pushed over the others: the back button and "Rapport d'erreurs." title, then, scrolling, with 24 points between blocks: "Rien de ce que tu écris n'apparaît ici." (paragraph, secondary text). With entries, a card in the colors of the dark theme, in every theme (surface color, radius 22, padding 20): the exact text that would be shared (15/400, line height 22, IBM Plex Mono, secondary text), selectable. Without any, "Aucune erreur enregistrée." (row style). With entries, two buttons stay at the bottom of the screen, since the report can be long. "Partager ce rapport" (primary) opens the system share sheet with that same text, and "Effacer le rapport" (red text button) asks first in a confirmation sheet. A line in text color above them says when the share sheet cannot open, and that the text can be selected and copied, or when the report could not be cleared.
+A screen pushed over the others: the back button and "Rapport d'erreurs" title, then, scrolling, with 24 points between blocks: "Rien de ce que tu écris n'apparaît ici." (paragraph, secondary text). With entries, a card in the colors of the dark theme, in every theme (surface color, radius 22, padding 20): the exact text that would be shared (15/400, line height 22, secondary text), selectable. Without any, "Aucune erreur enregistrée." (row style). With entries, two buttons stay at the bottom of the screen, since the report can be long. "Partager ce rapport" (primary) opens the system share sheet with that same text, and "Effacer le rapport" (red text button) asks first in a confirmation sheet. A line in text color above them says when the share sheet cannot open, and that the text can be selected and copied, or when the report could not be cleared.
 
 ## Error screens
 
@@ -555,19 +555,19 @@ A screen that fails to render is replaced by a message screen, built like the st
 
 The drawing of a message screen is 200 points wide at most. It gets smaller with the room that the texts leave it, and goes away under 96. Each kind of trouble has its icon: two turning arrows for an error, a disk for storage that does not open, a key for data that cannot be decrypted, a calendar for the dates of a journey that fail, a bin for an erase, and a shield with an exclamation mark for the filter that an erase leaves. While flust erases or restores, the screen has a still ring and its title, centered.
 
-A link to a screen that does not exist opens "Cet écran n'existe pas.", on the pale ground: an open ring around a broken link, "Rien n'a été ouvert ni modifié." and "Retour à l'accueil" (primary).
+A link to a screen that does not exist opens "Cet écran n'existe pas", on the pale ground: an open ring around a broken link, "Rien n'a été ouvert ni modifié." and "Retour à l'accueil" (primary).
 
 ## Safe mode
 
-After two launches in a row that stopped before the first screen, a message screen: "Mode de secours.", what happened and that flust does not open the data there, then what can be done (16/400, secondary text). Under them, a still wave, 120 points high, that goes away above a text scale of 1.3, then two rows, "Voir le rapport d'erreurs" (bug), with a line that says that the phone's unlock is asked first, and "Tout effacer" (bin, danger color). At the bottom, always in view: "Réessayer" (primary). The report first asks for the phone's own authentication, unless the phone has no screen lock, then opens the error report screen, its back button returning to safe mode. If the phone does not confirm, a line in text color above the buttons says the report stays closed. "Tout effacer" opens the erase screen and its confirmation sheet, as from the settings.
+After two launches in a row that stopped before the first screen, a message screen: "Mode de secours", what happened and that flust does not open the data there, then what can be done (16/400, secondary text). Under them, a still wave, 120 points high, that goes away above a text scale of 1.3, then two rows, "Voir le rapport d'erreurs" (bug), with a line that says that the phone's unlock is asked first, and "Tout effacer" (bin, danger color). At the bottom, always in view: "Réessayer" (primary). The report first asks for the phone's own authentication, unless the phone has no screen lock, then opens the error report screen, its back button returning to safe mode. If the phone does not confirm, a line in text color above the buttons says the report stays closed. "Tout effacer" opens the erase screen and its confirmation sheet, as from the settings.
 
 At a launch, the message screens for an erase that did not finish, and for one that could not be looked for, also offer "Ouvrir le mode de secours" (text button), under "Réessayer" (primary). Safe mode then says which of the two happened, and that some data may still be here or that the data was not opened. It never says that the data was not changed. An erase that fails in safe mode leads to the first of these screens.
 
-When storage cannot be opened, a message screen, "Impossible d'ouvrir tes données pour l'instant.", gives the reason and offers "Réessayer" (primary) alone. If the phone's secure storage or flust's files still cannot be reached after "Réessayer", "Ouvrir le mode de secours" (text button) shows under it. Its place is kept empty from the first failure, so that "Réessayer" does not move when it shows. The reason is then "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.", or "flust n'a toujours pas pu accéder à son stockage. Vérifie qu'il reste de la place, redémarre le téléphone, puis réessaie.", and screen readers read it. Safe mode says "flust n'a pas pu ouvrir son stockage, même en réessayant.", then "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.".
+When storage cannot be opened, a message screen, "Impossible d'ouvrir tes données pour l'instant", gives the reason and offers "Réessayer" (primary) alone. If the phone's secure storage or flust's files still cannot be reached after "Réessayer", "Ouvrir le mode de secours" (text button) shows under it. Its place is kept empty from the first failure, so that "Réessayer" does not move when it shows. The reason is then "Le stockage sécurisé n'est pas disponible. Redémarre le téléphone, puis réessaie.", or "flust n'a toujours pas pu accéder à son stockage. Vérifie qu'il reste de la place, redémarre le téléphone, puis réessaie.", and screen readers read it. Safe mode says "flust n'a pas pu ouvrir son stockage, même en réessayant.", then "Tes données sont peut-être encore là. Redémarre le téléphone avant de choisir d'effacer.".
 
-When the data cannot be decrypted, the screen, "flust ne peut pas lire tes données.", gives the reason, then a caution card says "Effacer, c'est définitif." (15/600) over "Une sauvegarde ne rend que ce qu'elle contient." (hint). When only the dates of the journey fail, its title is "Les dates de ton parcours ne collent pas.", and the card starts with "Tout ce que contient flust sera supprimé, ton journal compris.". The confirmation says it again, "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.", then what becomes of the filter, in the words of [Erase everything](#erase-everything). The flower around its trash can is in the danger color too, and the one of the first step, around a key or a calendar, stays violet. At the bottom, "Réessayer" (primary), then "Effacer et recommencer" (red text button).
+When the data cannot be decrypted, the screen, "flust ne peut pas lire tes données", gives the reason, then a caution card says "Effacer, c'est définitif." (15/600) over "Une sauvegarde ne rend que ce qu'elle contient." (hint). When only the dates of the journey fail, its title is "Les dates de ton parcours ne collent pas", and the card starts with "Tout ce que contient flust sera supprimé, ton journal compris.". The confirmation says it again, "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.", then what becomes of the filter, in the words of [Erase everything](#erase-everything). The flower around its trash can is in the danger color too, and the one of the first step, around a key or a calendar, stays violet. At the bottom, "Réessayer" (primary), then "Effacer et recommencer" (red text button).
 
-After an erase, the title of that screen is "Tes données ont été effacées.", it never asks to unlock the phone, and safe mode leaves out its second sentence. If the new storage is there but does not open, the screen that offers "Effacer et recommencer" has the same title, then "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.".
+After an erase, the title of that screen is "Tes données ont été effacées", it never asks to unlock the phone, and safe mode leaves out its second sentence. If the new storage is there but does not open, the screen that offers "Effacer et recommencer" has the same title, then "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.".
 
 The text of every message screen scrolls when it does not fit above the buttons, which stay at the bottom. A thin line then marks where the text is cut, with a chevron under it, in the gap above the buttons, until the end of the text shows. Above a text scale of 1.3, the mark leaves its room to the text. The confirmation of "Effacer et recommencer" has "Annuler" (primary) first and "Tout effacer" (red text) under it, as the confirmation sheets. Under them, the place of "Effacer et recommencer" stays empty, so that taps that go on there never erase, at any speed and text size. "Réessayer" and "Tout effacer" in safe mode, and both steps that erase data that cannot be decrypted, do nothing within a second of showing or of an earlier tap: they can come where the button just tapped was.
 
@@ -588,7 +588,7 @@ Red marks the emergency numbers only. Nothing on the screen promises confidentia
 
 A screen pushed over the tabs, on Android and iOS. The back button stays at the top. Under it, scrolling above the keyboard with 24 points between blocks, so that a field has room at any text size:
 
-1. The title, "Créer une _sauvegarde._", and "Une copie chiffrée, pour tout retrouver sur un autre téléphone." (paragraph, secondary text).
+1. The title, "Créer une sauvegarde", and "Une copie chiffrée, pour tout retrouver sur un autre téléphone." (paragraph, secondary text).
 2. A hint card on the caution surface, with a key: "Garde bien ta phrase de passe." (15/600) over "Sans elle, personne ne peut ouvrir la sauvegarde." (hint).
 3. Two fields, "Phrase de passe" and "Confirme la phrase de passe", each under its label, hidden as dots. The keyboard's key moves from the first to the second. They take no suggestion and no autofill. Each ends with a crossed out eye, a button of 48 points named "Afficher la phrase", which shows both fields in clear and becomes an open eye, "Masquer la phrase". On iOS the fields stay hidden as dots, so that only the system keyboard types in them, and each passphrase shows under its field instead, in body large and text color, aligned with the text of the field, wrapping when long, and not selectable.
 4. A line in secondary body text, "Au moins 12 caractères. Quelques mots faciles à retenir, c'est très bien.", which reads "Encore 3 caractères." while the passphrase is too short, and "Les deux phrases ne sont pas identiques." under it once the confirmation is as long as the passphrase and differs.
@@ -597,11 +597,11 @@ At the bottom, over the keyboard, "Enregistrer la sauvegarde" (primary), enabled
 
 Above a text scale of 1.3, that line ends the scrolling content, which scrolls to it, in the place of the footer, where it would push the buttons out of a small screen. It stays in view when the keyboard comes back after a system dialog, until the person writes, touches a field or scrolls. While the keyboard is open, "Annuler" goes away too: the back button does the same. It is so on the restore screen, and the line on the export screen. These screens and the one of the erase show the sign of a message screen, a thin line and a chevron, while their text goes on under the buttons.
 
-Once saved, a message screen: "Sauvegarde enregistrée." (screen title), "Le fichier flust-2026-12-12.flustbackup est dans le dossier choisi." with the name the system gave it, or "La sauvegarde est dans le dossier choisi." when the provider of the folder does not show it, and "Terminé" (primary), under the mark and a flower of seven petals around the file with a lock. "Terminé" goes back to the screen under it.
+Once saved, a message screen: "Sauvegarde enregistrée" (screen title), "Le fichier flust-2026-12-12.flustbackup est dans le dossier choisi." with the name the system gave it, or "La sauvegarde est dans le dossier choisi." when the provider of the folder does not show it, and "Terminé" (primary), under the mark and a flower of seven petals around the file with a lock. "Terminé" goes back to the screen under it.
 
 ## Erase everything
 
-A screen pushed over the tabs: the back button and "Tout _effacer ?_" title, then, scrolling, with 24 points between blocks:
+A screen pushed over the tabs: the back button and "Tout effacer ?" title, then, scrolling, with 24 points between blocks:
 
 1. "Tout ce que contient flust sera supprimé de ce téléphone." (paragraph, secondary text), then, on Android, "Le filtre et l'icône de l'app restent comme ils sont." in the same style.
 2. A flower of four petals, 148 points wide, around a trash can, in the danger color. Large text takes its place.
@@ -610,23 +610,23 @@ A screen pushed over the tabs: the back button and "Tout _effacer ?_" title, the
 
 Nothing here has the violet of what goes well.
 
-At the bottom, "Effacer tes données" (red button) and "Annuler" (text button), which goes back. The red button opens a sheet, "Effacer définitivement ?", which says "Tout ce que contient flust sera supprimé. C'est définitif.", with "Annuler" (primary) and "Tout effacer" (red text button). While erasing, and until the app has opened again, a screen shows "Effacement en cours." (screen title). Once erased, the onboarding welcome screen appears and, once it shows, screen readers hear "Tes données ont été effacées." If erasing fails, a message screen offers to try again, which erases again.
+At the bottom, "Effacer tes données" (red button) and "Annuler" (text button), which goes back. The red button opens a sheet, "Effacer définitivement ?", which says "Tout ce que contient flust sera supprimé. C'est définitif.", with "Annuler" (primary) and "Tout effacer" (red text button). While erasing, and until the app has opened again, a screen shows "Effacement en cours" (screen title). Once erased, the onboarding welcome screen appears and, once it shows, screen readers hear "Tes données ont été effacées" If erasing fails, a message screen offers to try again, which erases again.
 
-On the iPhone, the line after the first one is "Si le filtre est actif, il est désactivé aussi.", and the sheet adds it to what it says. When only the filter could not be turned off, a message screen on the pale ground, "Tes données ont été effacées.", says that flust could not turn off Apple's filter, that it may still be on, how to remove it in Settings, on a calm card with a gear, and that flust can turn it off after the wait. Its title is that announcement, so the welcome screen after it makes none. It scrolls at large text sizes. "Réessayer" (primary) and "Continuer" (text button) stay at the bottom.
+On the iPhone, the line after the first one is "Si le filtre est actif, il est désactivé aussi.", and the sheet adds it to what it says. When only the filter could not be turned off, a message screen on the pale ground, "Tes données ont été effacées", says that flust could not turn off Apple's filter, that it may still be on, how to remove it in Settings, on a calm card with a gear, and that flust can turn it off after the wait. Its title is that announcement, so the welcome screen after it makes none. It scrolls at large text sizes. "Réessayer" (primary) and "Continuer" (text button) stay at the bottom.
 
 ## Restore
 
 A screen pushed over the welcome screen or the tabs, on Android and iOS. The back button stays at the top. Under it, scrolling above the keyboard, with 24 points between blocks:
 
-1. The title, "Restaurer _tes données._"
+1. The title, "Restaurer tes données"
 2. Once a file is chosen, a card on the accent surface (radius 22, padding 20) with a file with a lock, "Fichier choisi" (card title) and a check, over the row "Choisir un autre fichier" (folder), then the field "Phrase de passe", with the same button at its end as on the backup screen. flust does not know the name of the file, so the card does not give one.
 3. From the settings only, a hint card on the danger surface, with a warning triangle and "La sauvegarde remplace tout ce que contient flust." (15/600).
 
-At the bottom, "Choisir le fichier" (primary), which opens the system's "open" dialog, after the phone's check when the app lock is on and a journey exists. Once a file is chosen, it becomes "Restaurer", red from the settings, primary from the welcome screen, enabled once the field is not empty. From the settings, it opens a sheet, "Remplacer tes données ?", which says "Tes données actuelles seront perdues.", with "Annuler" (primary) and "Remplacer" (red text button). "Annuler" (text button) goes back. While the file is read or restored, the button reads "Lecture du fichier" or "Restauration en cours", the buttons that choose a file, restore, cancel or go back are disabled, and the system's back waits. A line above the buttons, announced when it appears, says why a restore did not happen, and that nothing was changed. Once the data is checked, a screen shows "Restauration en cours." (screen title) until the app opens again on home.
+At the bottom, "Choisir le fichier" (primary), which opens the system's "open" dialog, after the phone's check when the app lock is on and a journey exists. Once a file is chosen, it becomes "Restaurer", red from the settings, primary from the welcome screen, enabled once the field is not empty. From the settings, it opens a sheet, "Remplacer tes données ?", which says "Tes données actuelles seront perdues.", with "Annuler" (primary) and "Remplacer" (red text button). "Annuler" (text button) goes back. While the file is read or restored, the button reads "Lecture du fichier" or "Restauration en cours", the buttons that choose a file, restore, cancel or go back are disabled, and the system's back waits. A line above the buttons, announced when it appears, says why a restore did not happen, and that nothing was changed. Once the data is checked, a screen shows "Restauration en cours" (screen title) until the app opens again on home.
 
 ## Export
 
-A screen pushed over the tabs, on Android and iOS: the back button and "Exporter _une copie._" title, then, scrolling, with 24 points between blocks:
+A screen pushed over the tabs, on Android and iOS: the back button and "Exporter une copie" title, then, scrolling, with 24 points between blocks:
 
 1. "Un fichier lisible partout, mais que flust ne peut pas restaurer." (paragraph, secondary text).
 2. A hint card on the caution surface, with an open lock: "Ce fichier n'est pas chiffré." (15/600) over "Toute personne qui l'ouvre peut le lire. Le dossier choisi peut se synchroniser en ligne, et flust ne pourra plus l'effacer." (hint). Amber, as for the backup's warning: the export loses nothing, but leaves flust's protection.
@@ -635,11 +635,11 @@ A screen pushed over the tabs, on Android and iOS: the back button and "Exporter
 
 At the bottom, "Exporter" (primary) and "Annuler" (text button). "Exporter" opens a sheet, "Exporter sans chiffrement ?", which says "Le fichier n'est pas chiffré, et peut se synchroniser en ligne.", since large text on a small screen pushes most of the card out of view, with "Annuler" (primary) and "Exporter" (text button). Then the phone asks to unlock when the app lock is on, and the system's "save as" dialog opens with the name `flust-export-2026-12-13.json`. Until the end, the button reads "Export en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Rien n'a été exporté." when the phone's check did not pass, "flust n'a pas pu lire tes données. Rien n'a été écrit. Réessaie." when reading failed, and "L'export n'a pas été enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier." when writing failed. Closing the dialog brings the screen back as it was, with no line.
 
-Once saved, a message screen: "Export enregistré." (screen title), "Le fichier flust-export-2026-12-13.json est dans le dossier choisi." with the name the system gave it, or "L'export est dans le dossier choisi." when the provider of the folder does not show it, "Il n'est pas protégé. Supprime-le quand tu n'en as plus besoin.", and "Terminé" (primary), which goes back to the screen under it, under the mark and a flower of seven petals around the file with braces.
+Once saved, a message screen: "Export enregistré" (screen title), "Le fichier flust-export-2026-12-13.json est dans le dossier choisi." with the name the system gave it, or "L'export est dans le dossier choisi." when the provider of the folder does not show it, "Il n'est pas protégé. Supprime-le quand tu n'en as plus besoin.", and "Terminé" (primary), which goes back to the screen under it, under the mark and a flower of seven petals around the file with braces.
 
 ## Reminders
 
-A screen pushed over the tabs: the back button and "Tes rappels." title, then, scrolling, with 24 points between blocks:
+A screen pushed over the tabs: the back button and "Tes rappels" title, then, scrolling, with 24 points between blocks:
 
 1. What a notification looks like: a card on the accent surface (radius 22, padding 20) with the mark, 26 points wide, "flust" (17/600) and "Aperçu" (detail, secondary text) on one line, over "Comment s'est passée ta journée ?" (row style).
 2. Three switch rows: "Bilan du soir" (moon), "Moments à risque" (clock), over "Le soir ou le week-end, selon ceux que tu as choisis." (detail style, secondary text), and "Nouveaux rangs" (orbit, as the tab). A switch row is one element for screen readers. The check-in shows its time as a chip (surface color, radius 12, reminder time style) between the text and the switch when it is on, such as "21 h". The chip opens a sheet built like the confirmation sheet, the same on Android and iOS: the reminder's name as title, the time wheels, then "Enregistrer" (primary) and "Annuler" (text button).
@@ -659,11 +659,11 @@ The lock screen shows the 120 point app icon with "flust" (58/700) under it, a t
 
 When the app leaves the foreground, a cover with the same lockup and the same wave, at the same place and without buttons, hides its content until it comes back.
 
-The settings screen of the lock, "Ton espace privé.": the back button and title, then, scrolling, four petals, 164 points wide, around a closed lock while the lock is on. While it is off or paused, only the outline of the petals shows, around an open lock. This is decoration, left out with large text. Under it, the "Verrouiller avec Face ID" switch row with a lock (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Redemander après" (section label, accent text) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
+The settings screen of the lock, "Ton espace privé": the back button and title, then, scrolling, four petals, 164 points wide, around a closed lock while the lock is on. While it is off or paused, only the outline of the petals shows, around an open lock. This is decoration, left out with large text. Under it, the "Verrouiller avec Face ID" switch row with a lock (the method named as the system names it, "Verrouiller flust" without one) and, when on, "Redemander après" (section label, accent text) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
 
 ## Discreet mode
 
-A screen pushed over the tabs: the back button and "Mode discret." title, then, scrolling, with 24 points between blocks:
+A screen pushed over the tabs: the back button and "Mode discret" title, then, scrolling, with 24 points between blocks:
 
 1. A line in secondary text (paragraph): "Change l'icône et le nom de flust sur l'écran d'accueil du téléphone." On iOS, where only the icon can change: "Change l'icône de flust sur l'écran d'accueil du téléphone."
 2. Two choices side by side, on tiles of the surface color (radius 20), each with the 72 point icon as the home screen shows it, its name (row style), its subtitle (detail style, secondary text) and its mark, outlined: "flust", "Icône et nom d'origine", then "Carnet", "Icône et nom neutres". On iOS the subtitles read "Icône d'origine" and "Icône neutre, le nom reste flust". The chosen tile is on the accent surface with a 1.7 point outline in accent text. The current identity is checked when the screen opens. With large text, the choices are cards one under the other, with the icon at 44 points.
@@ -711,17 +711,17 @@ They are drawn from the screens of the app, run in its tests over a made-up jour
 
 ![Onboarding, start](screens/onboarding-6.png)
 
-The welcome screen is on the violet of the mark. It shows the brand lockup and the language pill at the top, then the black [loop](#line-drawings), the title, "À ton _rythme._", and the promise, "Pas de compte, pas de pub. Tout reste sur ton téléphone, chiffré." At the bottom, always in view, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. The rest scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side.
+The welcome screen is on the violet of the mark. It shows the brand lockup and the language pill at the top, then the black [loop](#line-drawings), the title, "À ton rythme", and the promise, "Pas de compte, pas de pub. Tout reste sur ton téléphone, chiffré." At the bottom, always in view, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. The rest scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side.
 
-The other steps have a header with the back button, a segment for each step, 26 by 4 points at most, and the step in figures, "2 / 5" (marker). Screen readers read "Étape 2 sur 5". The button that moves on is always in view.
+The other steps have a header with the back button, a segment for each step, 26 by 4 points at most, and the step in figures, "2 / 5" (tag style). Screen readers read "Étape 2 sur 5". The button that moves on is always in view.
 
 1. Reasons: one card per reason, with its icon, its name and the mark of a choice. The icon goes away above a text scale of 1.3. Several can be chosen, so screen readers announce checkboxes. The field for a reason in the person's own words comes last.
 2. Hard moments, on the pale ground: a still wave, then the chips of the risk moments. The wave is 125 points high, gives up what a screen lower than 844 points lacks, and goes away under 48 points or above a text scale of 1.3.
 3. Plan: the plan editor.
-4. Filter, on the pale ground, where the filter exists. A still flower of seven petals around a shield, 112 points wide on the iPhone, which gives up its room like the wave and goes away under 80. On Android it is 80 points wide at most, and goes away under 64, so that more of the disclosure shows before accepting. Then "Un filtre pour tout le téléphone.", its subtitle, and "Ce que fait le filtre" (section label) over two rows between lines, each with an icon: SafeSearch, since the subtitle says what it blocks, and the disclosure in full (16/400, text color). A line under them says it can wait. The drawing never says whether the filter is on: that line does.
+4. Filter, on the pale ground, where the filter exists. A still flower of seven petals around a shield, 112 points wide on the iPhone, which gives up its room like the wave and goes away under 80. On Android it is 80 points wide at most, and goes away under 64, so that more of the disclosure shows before accepting. Then "Un filtre pour tout le téléphone", its subtitle, and "Ce que fait le filtre" (section label) over two rows between lines, each with an icon: SafeSearch, since the subtitle says what it blocks, and the disclosure in full (16/400, text color). A line under them says it can wait. The drawing never says whether the filter is on: that line does.
 5. Start: the segmented control, right under the title. Screen readers call it "Point de départ". For a start in the past, two rows, "Début de la série" with the date and "Heure" with the time, each of which opens the calendar or the time steppers under itself, one at a time. Then "Protection" (section label) over a switch row for the lock (lock) and one for the evening check-in reminder (bell, "Un rappel discret à 21 h"), both off.
 
-At the bottom of the filter step on Android, "Accepter et activer" (primary), which opens Android's VPN dialog, and "Plus tard" (text button). Once on, the line reads "Le filtre est activé." and the primary button becomes "Continuer". On the iPhone, the same step reads "Le filtre pour adultes d'Apple.", its rows hold the notice, what flust sends and the dialog that follows, and the primary button is "Activer", which opens the system's dialog.
+At the bottom of the filter step on Android, "Accepter et activer" (primary), which opens Android's VPN dialog, and "Plus tard" (text button). Once on, the line reads "Le filtre est activé." and the primary button becomes "Continuer". On the iPhone, the same step reads "Le filtre pour adultes d'Apple", its rows hold the notice, what flust sends and the dialog that follows, and the primary button is "Activer", which opens the system's dialog.
 
 ### Home, first day
 

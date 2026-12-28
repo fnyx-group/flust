@@ -17,7 +17,7 @@ appId: org.fnyxgroup.flust
     times: 3
     commands:
       - tapOn: I had a lapse
-      - assertVisible: It happens. We keep going.
+      - assertVisible: It happens, we keep going
       - scrollUntilVisible:
           element: Stress
       - tapOn: Stress

@@ -6,10 +6,6 @@ export const fonts = {
   medium: 'InterTight_500Medium',
   semiBold: 'InterTight_600SemiBold',
   bold: 'InterTight_700Bold',
-  // The italic part of a title, and the unit of the streak.
-  accent: 'InstrumentSerif_400Regular_Italic',
-  // Small uppercase markers, and the text of the error report.
-  mono: 'IBMPlexMono_500Medium',
 } as const;
 
 // Letter spacing is drawn in shares of the text size, and React Native takes points.
@@ -22,48 +18,45 @@ function tracking(fontSize: number, share: number): number {
 // them follow the system text size (src/ui/scaled-type.ts).
 export const typography = {
   // Its size follows the screen, and its unit is beside it: see src/features/home/counter-type.ts.
-  streakNumber: { fontFamily: fonts.medium, fontVariant: ['tabular-nums'] },
+  streakNumber: { fontFamily: fonts.semiBold, fontVariant: ['tabular-nums'] },
   streakRest: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22 },
   welcomeTitle: {
-    fontFamily: fonts.medium,
-    fontSize: 57,
-    lineHeight: 68,
-    letterSpacing: tracking(57, -0.04),
+    fontFamily: fonts.bold,
+    fontSize: 44,
+    lineHeight: 54,
+    letterSpacing: tracking(44, -0.03),
   },
   currentRankName: {
-    fontFamily: fonts.medium,
-    fontSize: 46,
-    lineHeight: 55,
-    letterSpacing: tracking(46, -0.04),
+    fontFamily: fonts.bold,
+    fontSize: 34,
+    lineHeight: 42,
+    letterSpacing: tracking(34, -0.025),
   },
   unlockRankName: {
-    fontFamily: fonts.medium,
-    fontSize: 50,
-    lineHeight: 60,
-    letterSpacing: tracking(50, -0.04),
+    fontFamily: fonts.bold,
+    fontSize: 44,
+    lineHeight: 54,
+    letterSpacing: tracking(44, -0.03),
   },
-  // iOS sets a line without italic about 5 points closer to an italic one under it. This line
-  // height is the least that keeps their letters apart (test/title-fit.test.ts), and the other
-  // titles have the same share.
   screenTitle: {
-    fontFamily: fonts.medium,
-    fontSize: 42,
-    lineHeight: 50,
-    letterSpacing: tracking(42, -0.04),
+    fontFamily: fonts.bold,
+    fontSize: 34,
+    lineHeight: 42,
+    letterSpacing: tracking(34, -0.025),
   },
   // The title of an empty list.
   emptyTitle: {
     fontFamily: fonts.semiBold,
-    fontSize: 34,
-    lineHeight: 41,
-    letterSpacing: tracking(34, -0.035),
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: tracking(22, -0.015),
   },
   // The title of a sheet, and the name of the current rank.
   heading: {
     fontFamily: fonts.semiBold,
-    fontSize: 26,
-    lineHeight: 31,
-    letterSpacing: tracking(26, -0.035),
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: tracking(24, -0.02),
   },
   // The word flust beside the mark, then under it.
   brandLockup: {
@@ -79,14 +72,14 @@ export const typography = {
     letterSpacing: tracking(58, -0.055),
   },
   summaryNumber: {
-    fontFamily: fonts.medium,
-    fontSize: 72,
-    lineHeight: 80,
-    letterSpacing: tracking(72, -0.04),
+    fontFamily: fonts.bold,
+    fontSize: 56,
+    lineHeight: 64,
+    letterSpacing: tracking(56, -0.03),
   },
   // The time left of a request about the filter.
   countdownNumber: {
-    fontFamily: fonts.regular,
+    fontFamily: fonts.semiBold,
     fontSize: 72,
     lineHeight: 84,
     letterSpacing: tracking(72, -0.05),
@@ -110,19 +103,22 @@ export const typography = {
     fontFamily: fonts.semiBold,
     fontSize: 20,
     lineHeight: 26,
-    letterSpacing: tracking(20, -0.028),
+    letterSpacing: tracking(20, -0.01),
   },
   // The name of what a card or a line holds: a note, a rank.
   cardTitle: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.023) },
   badgeName: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: tracking(15, -0.01) },
-  sectionLabel: { fontFamily: fonts.semiBold, fontSize: 15, letterSpacing: tracking(15, -0.01) },
+  sectionLabel: {
+    fontFamily: fonts.semiBold,
+    fontSize: 15,
+    lineHeight: 18,
+    letterSpacing: tracking(15, -0.01),
+  },
   row: { fontFamily: fonts.medium, fontSize: 16, letterSpacing: tracking(16, -0.01) },
   body: { fontFamily: fonts.regular, fontSize: 15, letterSpacing: tracking(15, -0.01) },
   bodyLarge: { fontFamily: fonts.regular, fontSize: 16, letterSpacing: tracking(16, -0.01) },
   // The day of a note in the journal.
-  entryDay: { fontFamily: fonts.accent, fontSize: 38, lineHeight: 42 },
-  // "If" and "then", over the two parts of a plan.
-  planWord: { fontFamily: fonts.accent, fontSize: 38, lineHeight: 42 },
+  entryDay: { fontFamily: fonts.semiBold, fontSize: 24, lineHeight: 30 },
   // The text of a note, on its own screen.
   prose: {
     fontFamily: fonts.regular,
@@ -165,15 +161,6 @@ export const typography = {
   },
   label: { fontFamily: fonts.semiBold, fontSize: 13 },
   caption: { fontFamily: fonts.regular, fontSize: 13 },
-  // Uppercase by style: the translations keep their own case, and Marker gives it to screen
-  // readers.
-  marker: {
-    fontFamily: fonts.mono,
-    fontSize: 12,
-    lineHeight: 18,
-    letterSpacing: tracking(12, 0.085),
-    textTransform: 'uppercase',
-  },
   button: { fontFamily: fonts.semiBold, fontSize: 17, letterSpacing: tracking(17, -0.015) },
   textButton: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: tracking(15, -0.01) },
   chip: { fontFamily: fonts.medium, fontSize: 15, letterSpacing: tracking(15, -0.01) },
@@ -188,18 +175,8 @@ export const typography = {
   tabLabel: { fontFamily: fonts.medium, fontSize: 11.5 },
 } as const satisfies Record<string, TextStyle>;
 
-// The italic part of a title is larger than the text around it, since its letters are smaller.
-export const accentType = { fontFamily: fonts.accent, scale: 1.14, tracking: -0.025 } as const;
-
 // The units of the time left, inside its text.
-export const countdownUnit = { fontFamily: fonts.accent, fontSize: 32, letterSpacing: 0 } as const;
-
-// What a title with an italic part keeps free around its lines, in shares of its own size: the
-// italic leans past the ends of a line, and its tails and the accents of capitals go past a line
-// height this tight. Android cuts nothing more once the text overflows, but iOS cuts at the edges
-// of the text, padding included. iOS also sets the tight lines lower in the font: it is what asks
-// for this much at the top. test/title-fit.test.ts measures the four sides on the bundled fonts.
-export const accentRoom = { top: 0.12, bottom: 0.04, left: 0.13, right: 0.18 } as const;
+export const countdownUnit = { fontFamily: fonts.medium, fontSize: 24, letterSpacing: 0 } as const;
 
 // The boards are drawn for a screen 390 points wide.
 export const boardWidth = 390;
@@ -234,28 +211,25 @@ export const spacing = {
   rowVertical: 12,
 } as const;
 
-// How far the italic of the largest title leans out of its line: what a scroll leaves it on each
-// side (src/ui/scroll-view.tsx).
-export const titleBleed = spacing.m;
-
 // Above this text scale, rows that put two texts side by side stack them, and grids lose a column.
 export const largeTextScale = 1.3;
 
-const TITLE_CAP = 4 / 3;
+const TITLE_CAP = 1.6;
 
 // The only texts that do not grow freely with the system text size, each capped because its
 // place has a fixed size. Screen readers read each of them in full. See
 // docs/decisions/0032-accessibility-pass.md.
 export const maxFontScale = {
-  // Above the content, where most titles stay while it scrolls: 56 points for a screen title, twice
-  // the size of the text of a button. A title also stops where its longest word fills the line.
+  // Above the content, where most titles stay while it scrolls: 54 points for a screen title. A
+  // title also stops where its longest word fills the line.
   title: TITLE_CAP,
-  // The title field of a note, on several lines above the text. At a text scale of 2.0 it is still
-  // larger than that text, and the keyboard leaves room for a line or two on a small screen.
+  // The title field of a note, on several lines above the text. It is never smaller than
+  // that text, and at a text scale of 2.0 the keyboard leaves room for a line or two on a small
+  // screen.
   noteTitle: 1,
-  // Already as large as a screen title gets. On a small screen at a text scale of 2.0, a larger one
-  // pushes the button that starts the app out of sight.
-  welcomeTitle: 1,
+  // The same largest size, as larger pushes the button that starts the app out of sight on a small
+  // screen at a text scale of 2.0.
+  welcomeTitle: (typography.screenTitle.fontSize * TITLE_CAP) / typography.welcomeTitle.fontSize,
   // The title of a sheet of options stays in place while they scroll. It stops at the largest size
   // of a screen title, so it is never larger than one at the same text size.
   heading: (typography.screenTitle.fontSize * TITLE_CAP) / typography.heading.fontSize,
@@ -263,8 +237,6 @@ export const maxFontScale = {
   // which is a number beside the title of the note and must not be larger than one.
   emptyTitle: (typography.screenTitle.fontSize * TITLE_CAP) / typography.emptyTitle.fontSize,
   entryDay: (typography.screenTitle.fontSize * TITLE_CAP) / typography.entryDay.fontSize,
-  // The same again, for "if" and "then", over what they say.
-  planWord: (typography.screenTitle.fontSize * TITLE_CAP) / typography.planWord.fontSize,
   // The same largest size, for the name of a new rank or seal, above its button.
   unlockRankName:
     (typography.screenTitle.fontSize * TITLE_CAP) / typography.unlockRankName.fontSize,

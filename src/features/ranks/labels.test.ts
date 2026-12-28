@@ -128,7 +128,7 @@ describe('currentRankText', () => {
   it('names the seal and speaks its year as a number', () => {
     const standing = rankStanding(journey, [], start + 800 * MS_PER_DAY);
     expect(currentRankText(french, standing)).toMatchObject({
-      name: 'Océan, <i>an II</i>',
+      name: 'Océan, an II',
       sealed: true,
       total: "70 jours cumulés depuis l'an II",
       target: '365 jours',
@@ -303,7 +303,7 @@ describe('unlockText for a yearly seal', () => {
       unlockText(french, { kind: 'seal', rank: freeSoul, seal: 2, totalCleanDays: 730 }),
     ).toEqual({
       label: 'Nouveau sceau',
-      name: 'Océan, <i>an II</i>',
+      name: 'Océan, an II',
       circle: "Cercle de l'Infini",
       line: '730 jours propres.',
       others: null,
@@ -316,7 +316,7 @@ describe('unlockText for a yearly seal', () => {
 
   it('names the seal on the rank screen when both are reached together', () => {
     const text = unlockText(french, rankData(unlock('scarlet-mage', 'free-soul'), 800, 2));
-    expect(text.name).toBe('Océan, <i>an II</i>');
+    expect(text.name).toBe('Océan, an II');
     expect(text.announcement).toBe('Nouveau rang, Océan, an 2, cercle 5, Infini');
   });
 });

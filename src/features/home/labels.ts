@@ -10,22 +10,22 @@ import {
   spokenStreak,
 } from '@/features/shared/streak-labels';
 
-export type CounterParts = {
-  readonly number: string;
-  readonly unit: string;
+// A number and its unit, or in the first minute a phrase, which has neither.
+export type CounterParts = (
+  { readonly number: string; readonly unit: string } | { readonly phrase: string }
+) & {
   // On a quieter line: the minutes after the hours, or that the days have no lapse between them.
   readonly under: string;
 };
 
 // The counter as it is drawn: "7", "heures", then "et 40 min" or "sans interruption". Under an hour
-// it counts minutes, and never shows a zero: the first one says "Moins", "d'une minute", or "Ça",
-// "commence" when nothing came before. Null when the phone's time is too wrong to count.
+// it counts minutes, and never shows a zero: the first one says "Moins d'une minute", or "Ça commence"
+// when nothing came before. Null when the phone's time is too wrong to count.
 export function currentParts(t: TFunction, streak: CurrentStreak): CounterParts | null {
   if (streak.unit === 'clock-behind') return null;
   if (streak.unit !== 'starting') return counterParts(t, streak);
   return {
-    number: t('home.streak.starting.number'),
-    unit: t('home.streak.starting.unit'),
+    phrase: t('home.streak.starting.text'),
     under: t('home.streak.starting.under'),
   };
 }
@@ -41,8 +41,7 @@ export function counterParts(t: TFunction, display: StreakDisplay): CounterParts
   if (display.hours === 0) {
     if (isFirstMinute(display)) {
       return {
-        number: t('home.streak.lessThanMinute.number'),
-        unit: t('home.streak.lessThanMinute.unit'),
+        phrase: t('home.streak.lessThanMinute'),
         // Its line stays, so that nothing moves a minute later.
         under: ' ',
       };

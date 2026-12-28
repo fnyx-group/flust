@@ -145,19 +145,19 @@ it.each([
 const RESET = {
   en: {
     'key-missing': [
-      "flust can't read your data.",
+      "flust can't read your data",
       'The key that protects it is no longer on this phone. This happens after a restore or a transfer.',
       'Erasing is permanent. A backup only brings back what it holds.',
       'Everything flust holds will be deleted. This is permanent. A backup only brings back what it holds.',
     ],
     'database-unreadable': [
-      "flust can't read your data.",
+      "flust can't read your data",
       "This phone's key may not match, or the file is damaged.",
       'Erasing is permanent. A backup only brings back what it holds.',
       'Everything flust holds will be deleted. This is permanent. A backup only brings back what it holds.',
     ],
     'journey-corrupted': [
-      "The dates of your journey don't add up.",
+      "The dates of your journey don't add up",
       "flust can't count your streak, and trying again won't change that.",
       'Erasing is permanent. Everything flust holds will be deleted, your journal included. A backup only brings back what it holds.',
       'Everything flust holds will be deleted, your journal included. This is permanent. A backup only brings back what it holds.',
@@ -165,19 +165,19 @@ const RESET = {
   },
   fr: {
     'key-missing': [
-      'flust ne peut pas lire tes données.',
+      'flust ne peut pas lire tes données',
       "La clé qui les protège n'est plus sur ce téléphone. Ça arrive après une restauration ou un transfert.",
       "Effacer, c'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
       "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
     ],
     'database-unreadable': [
-      'flust ne peut pas lire tes données.',
+      'flust ne peut pas lire tes données',
       'La clé de ce téléphone ne correspond peut-être pas, ou le fichier est abîmé.',
       "Effacer, c'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
       "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
     ],
     'journey-corrupted': [
-      'Les dates de ton parcours ne collent pas.',
+      'Les dates de ton parcours ne collent pas',
       "flust ne peut pas calculer ta série, et réessayer n'y changera rien.",
       "Effacer, c'est définitif. Tout ce que contient flust sera supprimé, ton journal compris. Une sauvegarde ne rend que ce qu'elle contient.",
       "Tout ce que contient flust sera supprimé, ton journal compris. C'est définitif. Une sauvegarde ne rend que ce qu'elle contient.",
@@ -318,7 +318,7 @@ it('says that the whole app failed, from nothing at all', async () => {
     </SafeAreaProvider>,
   );
   await layOut();
-  expect(screen.getByRole('header', { name: 'Something went wrong.' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Something went wrong' })).toBeOnTheScreen();
   expect(screen.getByText("This error didn't touch your data. Try again.")).toBeOnTheScreen();
   expect(drawings()).toHaveLength(1);
   await fireEvent.press(button('Try again'));

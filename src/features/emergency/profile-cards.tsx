@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 
 import type { Plan, Reason } from '@/domain/onboarding';
 import { planSentence, reasonLabel } from '@/features/shared/preset-labels';
-import { Marker } from '@/ui/marker';
 import { SectionLabel } from '@/ui/section-label';
 import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
@@ -15,9 +14,9 @@ export function PlansCard({ plans }: { plans: readonly Plan[] }) {
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
-      <Marker color={colors.accentText}>
+      <SectionLabel color={colors.accentText}>
         {t(plans.length > 1 ? 'emergency.plans' : 'emergency.plan')}
-      </Marker>
+      </SectionLabel>
       {/* The list is only read here, and two plans can read the same, so the index is the key. */}
       {plans.map((plan, index) => (
         <Text key={index} style={styles.plan}>

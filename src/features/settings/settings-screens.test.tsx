@@ -163,7 +163,7 @@ it('stores the language, applies it at once, and stays on its screen', async () 
   await pressRadio('Français');
 
   expect(screen.getByRole('radio', { name: 'Français' })).toBeChecked();
-  expect(screen.getByRole('header', { name: 'Ta langue.' })).toBeOnTheScreen();
+  expect(screen.getByRole('header', { name: 'Ta langue' })).toBeOnTheScreen();
   expect(unwrap(await storage.settings.loadLanguage())).toBe('fr');
 });
 

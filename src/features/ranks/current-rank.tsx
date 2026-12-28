@@ -8,7 +8,6 @@ import { GraduatedBar } from '@/features/ranks/graduated-bar';
 import { graduationOf } from '@/features/ranks/graduation';
 import { currentRankText } from '@/features/ranks/labels';
 import { LargeEmblem } from '@/features/ranks/large-emblem';
-import { Marker } from '@/ui/marker';
 import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
@@ -43,9 +42,7 @@ export function CurrentRank({ journey, unlockedRanks, announcedSeal }: CurrentRa
           sealed={text.sealed}
           size={Math.round(Math.min(sizes.currentRankEmblem, height * HEIGHT_SHARE))}
         />
-        <Marker centered color={text.unlocked ? color : undefined}>
-          {text.circle}
-        </Marker>
+        <Text style={[styles.circle, text.unlocked && { color }]}>{text.circle}</Text>
         <Title type="currentRankName" centered>
           {text.name}
         </Title>
@@ -72,6 +69,11 @@ const useStyles = makeStyles(({ colors }) => ({
   rank: {
     alignItems: 'center',
     gap: spacing.s,
+  },
+  circle: {
+    ...typography.sectionLabel,
+    textAlign: 'center',
+    color: colors.textSecondary,
   },
   progress: {
     gap: spacing.s,

@@ -120,8 +120,6 @@ jest.mock('expo', () => {
 jest.mock('@/features/reminders/notifier', () => ({
   notifier: { replace: async () => undefined, clearDelivered: async () => undefined },
 }));
-jest.mock('@expo-google-fonts/ibm-plex-mono/500Medium', () => ({}));
-jest.mock('@expo-google-fonts/instrument-serif/400Regular_Italic', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/400Regular', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/500Medium', () => ({}));
 jest.mock('@expo-google-fonts/inter-tight/600SemiBold', () => ({}));
@@ -422,7 +420,7 @@ it('opens nothing when the marker cannot be read, and safe mode is within reach'
   expect(SplashScreen.hideAsync).toHaveBeenCalled();
 
   await fireEvent.press(screen.getByText('Open safe mode'));
-  expect(screen.getByText('Safe mode.')).toBeOnTheScreen();
+  expect(screen.getByText('Safe mode')).toBeOnTheScreen();
   expect(mockPhone.events).toEqual(['marker']);
 
   mockPhone.marker = false;
@@ -457,7 +455,7 @@ it('shows a long erase after a delay, then offers safe mode, which opens nothing
 
   await pass(STEP_LIMIT_MS);
   await fireEvent.press(screen.getByText('Open safe mode'));
-  expect(screen.getByText('Safe mode.')).toBeOnTheScreen();
+  expect(screen.getByText('Safe mode')).toBeOnTheScreen();
   expect(mockPhone.events).not.toContain('count');
   expect(mockPhone.events).not.toContain('open');
 });
@@ -492,7 +490,7 @@ it('tries to finish the erase again from safe mode, and opens nothing while it f
   await pass(0);
 
   expect(mockPhone.events).toEqual(['marker', 'reset']);
-  expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
+  expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
   expect(screen.queryByText('App open')).toBeNull();
   expect(mockPhone.marker).toBe(true);
 });
@@ -504,7 +502,7 @@ it('does not run the erase again for a double tap that opens safe mode', async (
   await fireEvent.press(screen.getByText('Try again'));
   await pass(0);
   expect(mockPhone.events).toEqual([]);
-  expect(screen.getByText('Safe mode.')).toBeOnTheScreen();
+  expect(screen.getByText('Safe mode')).toBeOnTheScreen();
 });
 
 it('says in safe mode that the erase did not finish', async () => {
@@ -527,7 +525,7 @@ describe('a check that is slow', () => {
     await fireEvent.press(screen.getByText('Try again'));
     await fireEvent.press(screen.getByText('Open safe mode'));
     await pass(STEP_LIMIT_MS);
-    expect(screen.getByText('Safe mode.')).toBeOnTheScreen();
+    expect(screen.getByText('Safe mode')).toBeOnTheScreen();
   });
 
   it('does not close the app that a newer one opened', async () => {
@@ -555,10 +553,10 @@ describe('a check that is slow', () => {
     expect(mockPhone.events).toEqual(['marker', 'marker']);
     await fireEvent.press(screen.getByText('See the error report'));
     await pass(0);
-    expect(screen.getByText('Error report.')).toBeOnTheScreen();
+    expect(screen.getByText('Error report')).toBeOnTheScreen();
 
     await pass(STEP_LIMIT_MS);
-    expect(screen.getByText('Error report.')).toBeOnTheScreen();
+    expect(screen.getByText('Error report')).toBeOnTheScreen();
   });
 
   it("does not open the app under the phone's own check", async () => {
@@ -578,7 +576,7 @@ describe('a check that is slow', () => {
 
     answer({ kind: 'none' });
     await pass(0);
-    expect(screen.getByText('Error report.')).toBeOnTheScreen();
+    expect(screen.getByText('Error report')).toBeOnTheScreen();
   });
 
   it('does not close the erase screen, opened while it ran', async () => {
@@ -599,7 +597,7 @@ describe('an erase that fails in safe mode', () => {
     await fireEvent.press(screen.getByText('Erase your data'));
     await eraseEverything();
     await pass(0);
-    expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
+    expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
   }
 
   async function expectSafeModeThatOpensNothing() {
@@ -644,8 +642,8 @@ describe('an erase that fails in safe mode', () => {
 describe('storage that does not open', () => {
   const FIRST = "Your phone isn't ready yet. Unlock it, then try again.";
   const RESTART = "Secure storage isn't available. Restart the phone, then try again.";
-  const NOT_OPEN = "flust can't open your data right now.";
-  const ERASED = 'Your data has been erased.';
+  const NOT_OPEN = "flust can't open your data right now";
+  const ERASED = 'Your data has been erased';
   const NEW_STORAGE = "flust can't set up its new storage. Try again.";
   const MAY_REMAIN = 'Your data may still be here. Restart the phone before choosing to erase.';
 
@@ -836,7 +834,7 @@ describe('storage that does not open', () => {
   it('says in safe mode why it opened, and tries again from there', async () => {
     const phone = await phoneWithALostKey();
     await openSafeMode();
-    expect(screen.getByText('Safe mode.')).toBeOnTheScreen();
+    expect(screen.getByText('Safe mode')).toBeOnTheScreen();
     expect(
       screen.getByText("flust couldn't open its storage, even after trying again."),
     ).toBeOnTheScreen();
@@ -858,12 +856,12 @@ describe('storage that does not open', () => {
     jest.mocked(deviceSecurity).mockResolvedValue({ kind: 'passcode' });
     jest.mocked(authenticate).mockResolvedValue('cancelled');
     await press('See the error report');
-    expect(screen.queryByText('Error report.')).toBeNull();
+    expect(screen.queryByText('Error report')).toBeNull();
     expect(screen.getByText("The phone didn't confirm it's you.")).toBeOnTheScreen();
 
     jest.mocked(authenticate).mockResolvedValue('success');
     await press('See the error report');
-    expect(screen.getByText('Error report.')).toBeOnTheScreen();
+    expect(screen.getByText('Error report')).toBeOnTheScreen();
   });
 
   it('erases without the key, then opens as new', async () => {
@@ -1047,7 +1045,7 @@ describe('storage that does not open', () => {
       const before = [layoutOf(retry), layoutOf(place)];
       await fireEvent.press(place as NonNullable<typeof place>);
       await pass(0);
-      expect(screen.queryByText('Safe mode.')).toBeNull();
+      expect(screen.queryByText('Safe mode')).toBeNull();
       expectFirstFailure();
 
       await press('Try again');
@@ -1064,7 +1062,7 @@ describe('storage that does not open', () => {
         await press('Erase everything');
         await pass(DELIBERATE_MS / 2);
       }
-      expect(screen.getByText('Safe mode.')).toBeOnTheScreen();
+      expect(screen.getByText('Safe mode')).toBeOnTheScreen();
 
       await pass(DELIBERATE_MS);
       await press('Erase everything');
@@ -1119,7 +1117,7 @@ describe('storage that does not open', () => {
     const { removeKey } = mockPhone;
     mockPhone.removeKey = () => Promise.reject(new Error('keystore unavailable'));
     await eraseFromSafeMode();
-    expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
+    expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
     expect(screen.getByText('Open safe mode')).toBeOnTheScreen();
     expect(mockPhone.marker).toBe(true);
 
@@ -1142,7 +1140,7 @@ describe('storage that does not open', () => {
       await Promise.all([fireEvent.press(retry), fireEvent.press(safeMode)]);
     });
     await pass(0);
-    expect(screen.queryByText('Safe mode.')).toBeNull();
+    expect(screen.queryByText('Safe mode')).toBeNull();
 
     answer(err('key-unavailable'));
     await pass(0);
@@ -1187,7 +1185,7 @@ describe('a marker that is still being written', () => {
   it('keeps the next root closed, which then finishes the erase', async () => {
     const { first, written } = await eraseInARootThatGoes();
     await pass(2 * STEP_LIMIT_MS);
-    expect(screen.getByText("Erasing isn't finished.")).toBeOnTheScreen();
+    expect(screen.getByText("Erasing isn't finished")).toBeOnTheScreen();
     await first.unmount();
     mockPhone.events.length = 0;
     await render(root);

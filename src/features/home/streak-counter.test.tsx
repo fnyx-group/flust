@@ -41,6 +41,16 @@ describe('StreakCounter', () => {
     expect(screen.queryByText(/starting|minute/)).toBeNull();
   });
 
+  // Neither is a number with its unit.
+  it.each([
+    ['Just starting', journeyOf(NOW - 20_000)],
+    ['Under a minute', journeyOf(NOW - 90 * MS_PER_DAY, [NOW - 20_000])],
+  ])('says "%s" as one text, in one style', async (phrase, shown) => {
+    await renderRouter({ ...routes, index: () => counter(shown) });
+    const text = screen.getByText(phrase, { includeHiddenElements: true });
+    expect(text.children).toEqual([phrase]);
+  });
+
   // Android recreates the activity when the font size or display size changes: the new root
   // mounts before the old one unmounts, which unbinds expo-router's global router. A tap on the
   // counter then threw "The imperative router is unavailable before the first render has finished."

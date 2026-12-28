@@ -10,7 +10,7 @@ import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { ShareIcon } from '@/ui/icons';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { fonts, radii, spacing, typography } from '@/ui/theme';
+import { radii, spacing, typography } from '@/ui/theme';
 import { makeStyles, ThemeProvider } from '@/ui/theme-context';
 
 // Shows the exact text the share sheet would carry before it opens, so the person can see that
@@ -123,7 +123,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   report: {
     ...typography.paragraphSmall,
-    fontFamily: fonts.mono,
     color: colors.textSecondary,
   },
   notice: {

@@ -1,5 +1,3 @@
-import { IBMPlexMono_500Medium } from '@expo-google-fonts/ibm-plex-mono/500Medium';
-import { InstrumentSerif_400Regular_Italic } from '@expo-google-fonts/instrument-serif/400Regular_Italic';
 import { InterTight_400Regular } from '@expo-google-fonts/inter-tight/400Regular';
 import { InterTight_500Medium } from '@expo-google-fonts/inter-tight/500Medium';
 import { InterTight_600SemiBold } from '@expo-google-fonts/inter-tight/600SemiBold';
@@ -40,8 +38,6 @@ export default function RootLayout() {
     [fonts.medium]: InterTight_500Medium,
     [fonts.semiBold]: InterTight_600SemiBold,
     [fonts.bold]: InterTight_700Bold,
-    [fonts.accent]: InstrumentSerif_400Regular_Italic,
-    [fonts.mono]: IBMPlexMono_500Medium,
   });
   const ready = fontsLoaded || fontError !== null;
 

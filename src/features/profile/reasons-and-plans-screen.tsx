@@ -101,7 +101,6 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
     <Screen bottomInset>
       <BackHeader backLabel={t('profile.back')} onBack={goBack} />
       <ScrollView
-        titled
         style={styles.scroll}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

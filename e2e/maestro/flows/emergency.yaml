@@ -2,7 +2,7 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: I have an urge
-- assertVisible: Breathe. This will pass.
+- assertVisible: Breathe, this will pass
 # Android reads the flower as its name followed by the current phase, which changes as it runs. iOS
 # has the phase as its value.
 - runFlow:
