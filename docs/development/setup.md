@@ -101,6 +101,8 @@ Needed for every Android build and for the release check ([Release](release.md))
 
    A mismatch means the file is not the one Google published: delete it. `scripts/check-android-release.sh` and `scripts/build-android-bundle.sh` check `$BUNDLETOOL` against the same hash on every run, and stop on another jar. To move to a newer version, change the version and the SHA-256 of `scripts/bundletool.sh` together, the hash taken from the release page, and download it again.
 
+   For Google Play, `scripts/build-android-bundle.sh --upload` also needs [gh](https://cli.github.com), GitHub's command line, signed in once with `gh auth login`: it reads whether the jobs of the release commit have passed.
+
    The check also uses `zipalign` from the newest build-tools of the SDK, which must be 35 or later for its 16 KB check, never one from the `PATH`, and `llvm-readelf` from the newest NDK.
 
 ## End-to-end tests

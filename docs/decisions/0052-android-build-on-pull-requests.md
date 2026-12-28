@@ -16,3 +16,7 @@
 - A native or dependency change shows its build result on the pull request, without anyone starting it.
 - A run takes 21 to 28 minutes on a standard runner, free while the repository is public, and a new push cancels the run before it.
 - A Swift regression is still caught only by an `ios` or `both` run.
+
+## Update, 2026-12-28: missing paths
+
+`assets/`, whose icons and strings go into the app, and the `.awk` scripts of the release check start the build too. `scripts/native-paths.test.ts` fails when a script that the build runs, or a file that `app.json` names, starts none.

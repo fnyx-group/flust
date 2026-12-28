@@ -16,6 +16,7 @@ on:
       - 'patches/**'
       - app.json
       - app.config.ts
+      - 'assets/**'
       - 'lists/**'
       - scripts/build-lists.ts
       - 'scripts/lists/**'
@@ -28,6 +29,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - 'scripts/check-*-release.sh'
+      - 'scripts/*.awk'
       - scripts/bundletool.sh
       - scripts/openssl.sh
       - scripts/build-openssl.sh
@@ -43,11 +45,11 @@ on:
 
 permissions: {}
 
-# A new run cancels the previous one of the same platform on the same ref only. A pull request has
-# no inputs and builds Android.
+# A new push cancels the run before it on a pull request, which has no inputs and builds Android. A run
+# started by hand, such as the one of a release, is never cancelled by another.
 concurrency:
-  group: native-${{ inputs.platform || 'android' }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: native-${{ inputs.platform || 'android' }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   android-release:

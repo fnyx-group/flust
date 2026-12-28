@@ -10,7 +10,8 @@
 # --upload signs it with the upload key, at the path of $FLUST_UPLOAD_KEYSTORE with the alias
 # $FLUST_UPLOAD_KEY_ALIAS, flust-upload by default, whose passwords it asks for. It needs a clean
 # working tree, no .env file and node_modules installed from pnpm-lock.yaml, so that the bundle
-# matches its commit (docs/development/release.md#android-bundle).
+# matches its commit, and a commit of origin/main whose runs on GitHub have all passed, read with gh
+# (docs/development/release.md#android-bundle).
 # --field-apk also builds the universal APK of the checked bundle, signed with the debug key, to
 # install on a phone for field tests.
 #
@@ -63,7 +64,43 @@ if ! tree_is_clean; then
 fi
 commit=$(git rev-parse --short=12 HEAD)
 
+# The jobs that must have passed on the release commit: those of ci.yml and codeql.yml on main, and the
+# Android build that native.yml runs by hand. Any other job that ran there must have passed too.
+required_jobs='checks,kotlin,secrets,shellcheck,audit,android-release'
+required_jobs+=',codeql (javascript-typescript),codeql (actions),codeql (java-kotlin)'
+
+# Prints what is wrong with the jobs of a commit, one line each, or nothing. The input has one line
+# for each job, with its name, status, conclusion and start, apart by tabs. A job that ran again counts
+# by its last run, and one skipped, such as those of a platform that was not asked for, does not count.
+# Neither does Dependabot's search for updates, whose failure says nothing of the code.
+failed_jobs() {
+  awk -F '\t' -v required="$required_jobs" '
+    $1 != "Dependabot" && $3 != "skipped" && $4 >= start[$1] { start[$1] = $4; status[$1] = $2; end[$1] = $3 }
+    END {
+      count = split(required, names, ",")
+      for (i = 1; i <= count; i++) if (!(names[i] in status)) print "  " names[i] " has not run"
+      for (name in status) {
+        if (status[name] != "completed") print "  " name " has not finished"
+        else if (end[name] != "success" && end[name] != "neutral") print "  " name " ended as " end[name]
+      }
+    }
+  ' | sort
+}
+
 if [[ $upload -eq 1 ]]; then
+  git fetch --quiet origin main || fail "origin/main cannot be read, so whether the commit is on it is not known."
+  git merge-base --is-ancestor HEAD FETCH_HEAD ||
+    fail "$commit is not on origin/main: an upload build comes from a commit merged there."
+  command -v gh >/dev/null || fail "gh not found: it reads the runs of the commit (docs/development/setup.md#android-build-tools)."
+  # A job still waiting has no start: it is newer than any that ran.
+  # shellcheck disable=SC2016
+  jobs=$(gh api --paginate "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)/check-runs?per_page=100" \
+    --jq '.check_runs[] | [.name, .status, (.conclusion // ""), (.started_at // "9")] | @tsv') ||
+    fail "gh could not read the runs of $commit: try again, or sign in with gh auth login."
+  failed=$(failed_jobs <<<"$jobs")
+  [[ -z $failed ]] || fail "The runs of $commit on GitHub are not all green (docs/development/release.md):
+$failed"
+
   # Expo loads .env files into the build, and Git ignores them, so the commit would not say what
   # the bundle holds.
   env_files=$(compgen -G "$root/.env*" || true)

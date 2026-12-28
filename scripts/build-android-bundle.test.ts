@@ -58,6 +58,33 @@ echo build-openssl >> "$LOG/pnpm"
 exit "\${FAKE_OPENSSL_STATUS:-0}"
 `;
 
+// The jobs of the release commit, as gh gives them.
+const REQUIRED = [
+  'checks',
+  'kotlin',
+  'secrets',
+  'shellcheck',
+  'audit',
+  'codeql (javascript-typescript)',
+  'codeql (actions)',
+  'codeql (java-kotlin)',
+  'android-release',
+];
+type Job = readonly [name: string, status: string, conclusion: string, start: string];
+const passed = (name: string, start = '2026-12-01T10:00:00Z'): Job => [
+  name,
+  'completed',
+  'success',
+  start,
+];
+const lines = (jobs: readonly Job[]) => jobs.map((job) => job.join('\t')).join('\n');
+
+const fakeGh = `#!/usr/bin/env bash
+echo "$*" >> "$LOG/gh"
+[[ -z \${FAKE_GH_FAILS:-} ]] || exit 1
+echo "$FAKE_JOBS"
+`;
+
 // bundletool, run as java -jar <jar> build-apks: an APK set holding a universal APK.
 const fakeJava = `#!/usr/bin/env bash
 for argument; do [[ $argument == --output=* ]] && output=\${argument#--output=}; done
@@ -113,9 +140,13 @@ function repository(): string {
   );
   fs.writeFileSync(path.join(root, '.gitignore'), 'scripts/\nandroid/\n.env*\n');
   const git = (...args: string[]) => execFileSync('git', args, { cwd: root, env: gitEnv });
-  git('init', '-q');
+  git('init', '-q', '-b', 'main');
   git('add', '.');
   git('commit', '-q', '-m', 'init');
+  const origin = path.join(folder, 'origin.git');
+  git('init', '-q', '--bare', origin);
+  git('remote', 'add', 'origin', origin);
+  git('push', '-q', 'origin', 'main');
   return root;
 }
 
@@ -129,6 +160,7 @@ function build(root: string, { args = [], env = {}, input = `${storePassword}\n\
   const tools = path.join(folder, 'tools');
   writeTool(path.join(tools, 'bin', 'java'), fakeJava);
   writeTool(path.join(tools, 'bin', 'pnpm'), fakePnpm);
+  writeTool(path.join(tools, 'bin', 'gh'), fakeGh);
   writeTool(path.join(tools, 'gradlew'), fakeGradlew);
   const jar = path.join(tools, 'bundletool.jar');
   fs.writeFileSync(jar, 'jar');
@@ -158,6 +190,7 @@ function build(root: string, { args = [], env = {}, input = `${storePassword}\n\
         FLUST_UPLOAD_KEYSTORE: keystore,
         FAKE_GRADLEW: path.join(tools, 'gradlew'),
         FAKE_AAB: fakeAab(),
+        FAKE_JOBS: lines(REQUIRED.map((name) => passed(name))),
         LOG: log,
         ...env,
       },
@@ -203,6 +236,111 @@ describe('the bundle build, for upload', () => {
     expect(errors).toContain('The working tree has changes');
     expect(prebuilt()).toBe(false);
     expect(archives()).toEqual([]);
+  });
+
+  it('refuses a commit that is not on origin/main', () => {
+    const root = repository();
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root, env: gitEnv });
+    git('commit', '-q', '--allow-empty', '-m', 'not merged');
+
+    const { status, errors } = build(root, { args: ['--upload'] });
+
+    expect(status).toBe(2);
+    expect(errors).toContain('is not on origin/main');
+    expect(logged('gh')).toEqual([]);
+    expect(prebuilt()).toBe(false);
+  });
+
+  it('builds a commit that origin/main has moved past', () => {
+    const root = repository();
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: root, env: gitEnv });
+    git('commit', '-q', '--allow-empty', '-m', 'later');
+    git('push', '-q', 'origin', 'main');
+    git('checkout', '-q', 'HEAD~1');
+
+    expect(build(root, { args: ['--upload'] }).status).toBe(0);
+  });
+
+  it('refuses when origin cannot be read', () => {
+    const root = repository();
+    fs.rmSync(path.join(folder, 'origin.git'), { recursive: true });
+
+    const { status, errors } = build(root, { args: ['--upload'] });
+
+    expect(status).toBe(2);
+    expect(errors).toContain('origin/main cannot be read');
+  });
+
+  const others = REQUIRED.slice(1).map((name) => passed(name));
+  it.each<[string, readonly Job[], string]>([
+    ['has not run', others, 'checks has not run'],
+    [
+      'was only skipped',
+      [...others, ['checks', 'completed', 'skipped', '2']],
+      'checks has not run',
+    ],
+    ['still runs', [...others, ['checks', 'in_progress', '', '2']], 'checks has not finished'],
+    [
+      'waits to run again',
+      [...others, passed('checks'), ['checks', 'queued', '', '9']],
+      'checks has not finished',
+    ],
+    ['failed', [...others, ['checks', 'completed', 'failure', '2']], 'checks ended as failure'],
+    ['was cancelled', [...others, ['checks', 'completed', 'cancelled', '2']], 'ended as cancelled'],
+    [
+      'is not a required one and failed',
+      [...others, passed('checks'), ['ios-build', 'completed', 'failure', '2']],
+      'ios-build ended as failure',
+    ],
+  ])('refuses a commit with a job that %s', (_name, jobs, problem) => {
+    const { status, errors } = build(repository(), {
+      args: ['--upload'],
+      env: { FAKE_JOBS: lines(jobs) },
+    });
+
+    expect(status).toBe(2);
+    expect(errors).toContain('are not all green');
+    expect(errors).toContain(problem);
+    expect(prebuilt()).toBe(false);
+  });
+
+  it('counts a job by its last run, whatever the order, and leaves out the skipped ones', () => {
+    const jobs: Job[] = [
+      ...others,
+      passed('checks', '2026-12-02T10:00:00Z'),
+      ['checks', 'completed', 'failure', '2026-12-01T10:00:00Z'],
+      ['ios-build', 'completed', 'skipped', '2026-12-02T10:00:00Z'],
+    ];
+
+    expect(
+      build(repository(), { args: ['--upload'], env: { FAKE_JOBS: lines(jobs) } }).status,
+    ).toBe(0);
+  });
+
+  // It searches for updates, on the head of main.
+  it('leaves out the job of Dependabot, and no other of that kind', () => {
+    const withJob = (name: string) =>
+      build(repository(), {
+        args: ['--upload'],
+        env: {
+          FAKE_JOBS: lines([...others, passed('checks'), [name, 'completed', 'failure', '2']]),
+        },
+      });
+
+    expect(withJob('Dependabot').status).toBe(0);
+    fs.rmSync(folder, { recursive: true });
+    fs.mkdirSync(log, { recursive: true });
+    expect(withJob('Dependabot review').errors).toContain('Dependabot review ended as failure');
+  });
+
+  it('refuses when the runs cannot be read', () => {
+    const { status, errors } = build(repository(), {
+      args: ['--upload'],
+      env: { FAKE_GH_FAILS: '1' },
+    });
+
+    expect(status).toBe(2);
+    expect(errors).toContain('gh could not read the runs');
   });
 
   it('refuses a .env file, which Git ignores and Expo loads', () => {
@@ -339,6 +477,7 @@ describe('the bundle build, signed with the debug key', () => {
     fs.writeFileSync(path.join(root, 'new.txt'), 'new');
 
     expect(build(root).status).toBe(0);
+    expect(logged('gh')).toEqual([]);
     expect(logged('pnpm').some((line) => line.startsWith('install'))).toBe(false);
     expect(logged('gradle-args')).toEqual(['bundleRelease', architectures]);
     expect(logged('gradle-env')).toEqual([]);

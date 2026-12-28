@@ -9,9 +9,11 @@ on:
 
 permissions: {}
 
+# A new push cancels the run before it on a pull request only. Each commit of main keeps its own run: the
+# release needs those of its commit (docs/development/release.md).
 concurrency:
-  group: codeql-${{ github.ref }}
-  cancel-in-progress: true
+  group: codeql-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   codeql:
@@ -41,10 +43,7 @@ jobs:
           persist-credentials: false
 
       - if: matrix.build-mode == 'manual'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
+        uses: ./.github/actions/java
 
       - if: matrix.build-mode == 'manual'
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
