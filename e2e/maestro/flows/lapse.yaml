@@ -2,7 +2,7 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: I had a lapse
-- assertVisible: It happens, we keep going
+- assertVisible: It happens
 - scrollUntilVisible:
     element: Save
 - tapOn: Save

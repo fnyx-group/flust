@@ -12,7 +12,7 @@ appId: org.fnyxgroup.flust
     timeout: 30000
 - tapOn: '(Language|Langue).*'
 - tapOn: English
-- assertVisible: At your own pace
+- assertVisible: Welcome
 - tapOn: Start
 - assertVisible: Why are you quitting\?
 - tapOn: Sleep better
@@ -34,7 +34,7 @@ appId: org.fnyxgroup.flust
       - assertVisible: Apple's adult filter
 - tapOn: Not now
 - assertVisible: When do you start\?
-- tapOn: Let's go
+- tapOn: Start
 - extendedWaitUntil:
     visible: Current streak.*
     timeout: 10000

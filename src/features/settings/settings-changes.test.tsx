@@ -211,7 +211,7 @@ describe('the reminders', () => {
 
   it('name the two moments that have a time, and say when the moments cannot be read', async () => {
     const hint =
-      'First add "At night in bed" or "The weekend" under "When it\'s hardest for you", in Reasons and plans.';
+      'First add "At night in bed" or "The weekend" to your hard moments, in Reasons and plans.';
     const failed = "Couldn't open your reasons and plans.";
     await open('/reminders');
     expect(screen.getByText(hint)).toBeOnTheScreen();

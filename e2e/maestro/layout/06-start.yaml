@@ -29,4 +29,4 @@ appId: org.fnyxgroup.flust
     element: Mois précédent
     direction: DOWN
     visibilityPercentage: 100
-- assertVisible: C'est parti
+- assertVisible: Commencer

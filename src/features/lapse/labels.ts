@@ -13,7 +13,7 @@ type TotalText = {
 // A text, and how a screen reader says it.
 type KeptText = { readonly text: string; readonly spoken: string };
 
-// "47 clean days, still yours", or nothing before the first one.
+// "47 clean days, kept", or nothing before the first one.
 export function totalCard(t: TFunction, { totalCleanDays }: LapseSummary): TotalText | null {
   if (totalCleanDays === 0) return null;
   const value = String(totalCleanDays);
@@ -22,10 +22,14 @@ export function totalCard(t: TFunction, { totalCleanDays }: LapseSummary): Total
 }
 
 // "12 days on this streak", or "3 h 20 on this streak" for a streak shorter than a day. Nothing in
-// its first minute.
-export function endedStreakLine(t: TFunction, { endedStreak }: LapseSummary): KeptText | null {
+// its first minute, nor for a first streak, whose days are the total already shown.
+export function endedStreakLine(
+  t: TFunction,
+  { endedStreak, totalCleanDays }: LapseSummary,
+): KeptText | null {
   if (isFirstMinute(endedStreak)) return null;
   if (endedStreak.unit === 'days') {
+    if (endedStreak.days === totalCleanDays) return null;
     const text = `${endedStreak.days} ${t('lapse.streakDays', { count: endedStreak.days })}`;
     return { text, spoken: text };
   }

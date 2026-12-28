@@ -36,7 +36,7 @@ export function AppearanceScreen() {
   return (
     <ChoiceScreen
       label={t('settings.theme')}
-      title={t('settings.themeScreen.title')}
+      title={t('settings.theme')}
       options={themePreferences.map((choice) => ({
         key: choice,
         label: themeLabel(t, choice),

@@ -45,7 +45,7 @@
       "undo": "Undo",
       "undoSpoken": "Undo the lapse you logged",
       "undoFailed": "Couldn't undo it. Try again.",
-      "support": "Thanks for logging it. Take care of yourself."
+      "support": "It's good that you logged it."
     },
     "checkIn": {
       "todo": "How are you today?",
@@ -93,9 +93,9 @@
   "lapse": {
     "back": "Back",
     "skip": "Skip the questions",
-    "title": "It happens, we keep going",
-    "total_one": "clean day, still yours",
-    "total_other": "clean days, still yours",
+    "title": "It happens",
+    "total_one": "clean day, kept",
+    "total_other": "clean days, kept",
     "streakDays_one": "day on this streak",
     "streakDays_other": "days on this streak",
     "rank": "You're still at {{name}}.",
@@ -154,8 +154,8 @@
       "lastWeek": "Last week"
     },
     "empty": {
-      "title": "Nothing written yet",
-      "text": "Write whatever you like. It's just for you.",
+      "title": "No notes",
+      "text": "Your notes will show here.",
       "action": "Write a note"
     },
     "loadFailed": "Couldn't open your journal.",
@@ -241,28 +241,21 @@
     "back": "Back",
     "data": {
       "row": "Your data",
-      "title": "Your data",
       "backup": "Make an encrypted file to restore in flust.",
       "restore": "Pick up a journey you backed up.",
       "export": "Read your data outside flust.",
       "newPhone": "To change phones, use a backup and keep its passphrase."
-    },
-    "languageScreen": {
-      "title": "Your language"
-    },
-    "themeScreen": {
-      "title": "Light or dark"
     }
   },
   "backup": {
     "back": "Back",
-    "title": "Make a backup",
+    "title": "Backup",
     "what": "An encrypted copy, to find everything again on another phone.",
     "keep": "Keep your passphrase safe.",
     "noRecovery": "Without it, no one can open the backup.",
     "passphrase": "Passphrase",
     "confirmation": "Confirm the passphrase",
-    "rule": "At least 12 characters. A few words that are easy to remember work very well.",
+    "rule": "At least 12 characters, such as a few words that are easy to remember.",
     "missing_one": "{{count}} more character.",
     "missing_other": "{{count}} more characters.",
     "different": "The two passphrases aren't the same.",
@@ -284,7 +277,7 @@
   },
   "restore": {
     "back": "Back",
-    "title": "Restore your data",
+    "title": "Restore a backup",
     "replaces": "The backup replaces everything flust holds.",
     "choose": "Choose the file",
     "reading": "Reading the file",
@@ -313,13 +306,13 @@
   },
   "export": {
     "back": "Back",
-    "title": "Export a copy",
+    "title": "Export your data",
     "what": "A file you can read anywhere, but that flust can't restore.",
     "holdsLabel": "What it holds",
     "holds": {
       "journey": "Journey, urges and lapses",
       "journal": "Journal and check-ins",
-      "profile": "Reasons, plans and risk moments"
+      "profile": "Reasons, plans and hard moments"
     },
     "clear": "This file isn't encrypted.",
     "warning": "Anyone who opens it can read it. The folder you choose may sync online, and flust won't be able to delete it.",
@@ -361,9 +354,9 @@
     "linkHint": "Opens outside flust, {{address}}",
     "byline": "By fnyx-group",
     "licenses": "Licenses",
-    "intro": "flust helps you quit porn. It's free.",
+    "intro": "flust is a free app to quit porn.",
     "doesNotTitle": "Your data",
-    "doesNot": "No account, no ads, no tracking. Your data stays on your phone, encrypted.",
+    "doesNot": "flust doesn't ask for an account and shows no ads. There is no tracking either. Your data stays encrypted on your phone.",
     "filterNetwork": "When the filter is on, the names of allowed sites leave your phone, encrypted.",
     "associationTitle": "fnyx-group",
     "association": "A French non-profit (association loi 1901). Its volunteers make free and open source software.",
@@ -372,12 +365,12 @@
   },
   "erase": {
     "back": "Back",
-    "title": "Erase everything?",
+    "title": "Erase everything",
     "what": "Everything flust holds will be deleted from this phone.",
     "filter": "If the filter is on, it is turned off too.",
     "stays": "The filter and the app icon stay as they are.",
     "final": "This is permanent.",
-    "noRecovery": "A backup only brings back what it holds.",
+    "noRecovery": "A backup can only restore what was saved in it.",
     "lapseHint": "If this is because of a lapse, you can keep everything, your clean days included.",
     "continue": "Erase your data",
     "confirm": {
@@ -412,11 +405,11 @@
     "reasons": "Why you're quitting",
     "addReason": "Add a reason",
     "editReasonHint": "Edit or remove this reason",
-    "riskMoments": "When it's hardest for you",
+    "riskMoments": "Your hard moments",
     "plans": "Your plans",
     "addPlan": "Add a plan",
     "editPlanHint": "Edit or delete this plan",
-    "subtitle": "We'll show them to you when an urge comes.",
+    "subtitle": "flust will show them to you when an urge comes.",
     "reasonLimit": "{{count}} reasons at most. Remove one first.",
     "planLimit": "{{count}} plans at most. Delete one first.",
     "loadFailed": "Couldn't open your reasons and plans.",
@@ -522,9 +515,9 @@
       },
       "final": "Erasing is permanent.",
       "loss": {
-        "key-missing": "A backup only brings back what it holds.",
-        "database-unreadable": "A backup only brings back what it holds.",
-        "journey-corrupted": "Everything flust holds will be deleted, your journal included. A backup only brings back what it holds."
+        "key-missing": "A backup can only restore what was saved in it.",
+        "database-unreadable": "A backup can only restore what was saved in it.",
+        "journey-corrupted": "Everything flust holds will be deleted, your journal included. A backup can only restore what was saved in it."
       },
       "newUnopened": "flust couldn't set up its new storage. Nothing has been saved in it.",
       "startOver": "Erase and start over",
@@ -533,9 +526,9 @@
         "title": "Erase everything?",
         "body": "Everything flust holds will be deleted. This is permanent.",
         "loss": {
-          "key-missing": "Everything flust holds will be deleted. This is permanent. A backup only brings back what it holds.",
-          "database-unreadable": "Everything flust holds will be deleted. This is permanent. A backup only brings back what it holds.",
-          "journey-corrupted": "Everything flust holds will be deleted, your journal included. This is permanent. A backup only brings back what it holds."
+          "key-missing": "Everything flust holds will be deleted. This is permanent. A backup can only restore what was saved in it.",
+          "database-unreadable": "Everything flust holds will be deleted. This is permanent. A backup can only restore what was saved in it.",
+          "journey-corrupted": "Everything flust holds will be deleted, your journal included. This is permanent. A backup can only restore what was saved in it."
         },
         "erase": "Erase everything",
         "cancel": "Cancel"
@@ -555,14 +548,14 @@
       "language": "Language, {{language}}",
       "languageHint": "Opens the list of languages",
       "languageTitle": "Language",
-      "title": "At your own pace",
-      "promise": "No account, no ads. Everything stays on your phone, encrypted.",
+      "title": "Welcome",
+      "promise": "No account or ads. Everything stays encrypted on your phone.",
       "start": "Start",
       "restore": "Restore a backup"
     },
     "reasons": {
       "title": "Why are you quitting?",
-      "subtitle": "We'll remind you when it gets hard.",
+      "subtitle": "flust will remind you when it gets hard.",
       "custom": "Write another reason"
     },
     "riskMoments": {
@@ -586,7 +579,7 @@
       "pickDate": "Pick a date",
       "date": "Start of the streak",
       "time": "Time",
-      "finish": "Let's go",
+      "finish": "Start",
       "errors": {
         "start-in-future": "This starting point is in the future.",
         "invalid-timestamp": "Pick another moment.",
@@ -683,20 +676,9 @@
       "scarlet-mage": "Open sea",
       "free-soul": "Ocean"
     },
-    "circles": {
-      "1": "Beginnings",
-      "2": "Passage",
-      "3": "Movement",
-      "4": "Horizon",
-      "5": "Infinity"
-    },
     "screen": {
       "rule": "A lapse doesn't take your rank away.",
-      "circleSpoken": "circle {{number}}, {{name}}",
-      "spoken": "{{name}}, {{circle}}, {{detail}}",
-      "lockedName": "Locked rank",
-      "cellCircle": "circle {{number}}",
-      "cellSpoken": "{{name}}, {{circle}}, {{status}}, {{days}}",
+      "cellSpoken": "{{name}}, {{status}}, {{days}}",
       "status": {
         "current": "current rank",
         "unlocked": "unlocked",
@@ -715,34 +697,20 @@
       "yearDays_other": "{{count}} clean days since {{since}}",
       "sinceYear": "year {{year}}",
       "yearSpoken_one": "{{count}} of {{target}} clean days since {{since}}",
-      "yearSpoken_other": "{{count}} of {{target}} clean days since {{since}}"
+      "yearSpoken_other": "{{count}} of {{target}} clean days since {{since}}",
+      "cellLocked": "Locked rank, {{days}}"
     },
     "unlocked": {
       "label": "New rank",
-      "days_one": "{{count}} clean day.",
-      "days_other": "{{count}} clean days.",
-      "line": "{{days}} {{circle}}",
-      "opens": {
-        "1": "The circle of Beginnings opens.",
-        "2": "The circle of Passage opens.",
-        "3": "The circle of Movement opens.",
-        "4": "The circle of the Horizon opens.",
-        "5": "The circle of Infinity opens."
-      },
+      "days_one": "{{count}} clean day",
+      "days_other": "{{count}} clean days",
       "others_one": "Also unlocked, {{names}}",
       "others_other": "Also unlocked, {{names}}",
       "listSeparator": ", ",
-      "spoken": "New rank, {{name}}, {{circle}}",
+      "spoken": "New rank, {{name}}",
       "continue": "Continue",
       "seeRanks": "See your ranks",
       "close": "Close"
-    },
-    "circleNames": {
-      "1": "Circle of Beginnings",
-      "2": "Circle of Passage",
-      "3": "Circle of Movement",
-      "4": "Circle of the Horizon",
-      "5": "Circle of Infinity"
     },
     "seal": {
       "title": "{{name}}, year {{year}}",
@@ -755,7 +723,6 @@
       "open": "Your {{count}} ranks",
       "title": "Your ranks",
       "unlocked": "{{count}} of {{total}}",
-      "circleSpoken": "{{circle}}, {{unlocked}}",
       "nextRank_one": "Next rank, {{name}} at {{count}} clean day in total.",
       "nextRank_other": "Next rank, {{name}} at {{count}} clean days in total.",
       "nextSeal_one": "Next seal, year {{year}} at {{count}} clean day in total.",
@@ -812,14 +779,14 @@
     }
   },
   "reminders": {
-    "title": "Your reminders",
+    "title": "Reminders",
     "checkIn": {
       "title": "Evening check-in"
     },
     "riskHours": {
-      "title": "Harder moments",
+      "title": "Hard moments",
       "subtitle": "In the evening or at the weekend, depending on the ones you chose.",
-      "unavailable": "First add \"At night in bed\" or \"The weekend\" under \"When it's hardest for you\", in Reasons and plans."
+      "unavailable": "First add \"At night in bed\" or \"The weekend\" to your hard moments, in Reasons and plans."
     },
     "ranks": {
       "title": "New ranks"
@@ -863,7 +830,7 @@
     "lockout": "Too many attempts. Unlock the phone, then try again.",
     "cover": "Hidden",
     "settings": {
-      "title": "Your private space",
+      "title": "App lock",
       "toggle": "Lock flust",
       "toggleWith": "Lock with {{method}}",
       "toggleSubtitle": "With your phone's passcode as a fallback",
@@ -1122,7 +1089,7 @@
   },
   "errors": {
     "fallback": {
-      "title": "This screen can't be shown",
+      "title": "Screen unavailable",
       "body": "This error didn't touch your data.",
       "retry": "Try again",
       "home": "Back to home"
@@ -1177,7 +1144,7 @@
       "channelName": "Background service",
       "text": "Running in the background"
     },
-    "title": "Content filter",
+    "title": "Filter",
     "status": {
       "on": "The filter protects this phone.",
       "off": "The filter is off.",
@@ -1267,8 +1234,8 @@
         "waiting": "You can confirm in",
         "confirm": "You can confirm for another"
       },
-      "why": "Time to let the urge pass.",
-      "unanswered": "With no answer, nothing changes.",
+      "why": "This gives the urge time to pass.",
+      "unanswered": "If you don't confirm, nothing changes.",
       "cancel": "Cancel the request",
       "ready": "Confirm within {{time}}, or you'll have to start again.",
       "readyLast": "Less than a minute left to confirm, or you'll have to start again.",

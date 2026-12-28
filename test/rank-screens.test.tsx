@@ -152,7 +152,7 @@ describe('the journey', () => {
 
   it('hides the bar from screen readers, which hear its numbers', async () => {
     await open('/journey', { journey: after(54) });
-    const rank = screen.getByLabelText(/^Shore, circle 2, Passage, 54 of 60 clean days in total/);
+    const rank = screen.getByLabelText(/^Shore, 54 of 60 clean days in total/);
     const bar = within(rank).getByTestId('graduated-bar', hidden);
     expect(bar.props).toMatchObject({
       accessible: false,
@@ -177,13 +177,15 @@ describe('the collection', () => {
     expect(screen.queryAllByTestId('seal-mark', hidden)).toHaveLength(0);
   });
 
-  it.each([
-    [1, 'row'],
-    [2, undefined],
-  ])('at a text scale of %s, lays out a circle as %s', async (fontScale, direction) => {
-    await open('/ranks', { fontScale });
-    const row = screen.getByLabelText(/^circle 1, Beginnings/).parent;
-    expect(styleOf(row).flexDirection).toBe(direction);
+  it('has the twelve ranks in order, each with its state and its days', async () => {
+    await open('/ranks', { journey: after(54) });
+    const cells = screen.getAllByLabelText(
+      /^(Locked rank|\w[\w ]*, (unlocked|current rank|next rank, locked)), \d+ days?$/,
+    );
+    expect(cells).toHaveLength(12);
+    expect(cells[0]).toHaveProp('accessibilityLabel', 'Source, unlocked, 1 day');
+    expect(cells[5]).toHaveProp('accessibilityLabel', 'Shore, current rank, 45 days');
+    expect(cells[11]).toHaveProp('accessibilityLabel', 'Locked rank, 365 days');
   });
 });
 
@@ -218,13 +220,8 @@ describe('a new rank', () => {
     const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
     announce.mockClear();
     await open('/rank-unlocked?days=60&ranks=sorcerer,white-mage');
-    expect(announce.mock.calls).toEqual([['New rank, Foam, circle 3, Movement', { queue: true }]]);
-    for (const text of [
-      'New rank',
-      'Foam',
-      '60 clean days. The circle of Movement opens.',
-      'Also unlocked, Shore',
-    ]) {
+    expect(announce.mock.calls).toEqual([['New rank, Foam', { queue: true }]]);
+    for (const text of ['New rank', 'Foam', '60 clean days', 'Also unlocked, Shore']) {
       // The view around the text, which is there while the text is still transparent.
       const views = screen.getAllByLabelText(text).filter(({ type }) => type === 'View');
       expect(views).toHaveLength(1);

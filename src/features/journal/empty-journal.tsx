@@ -42,9 +42,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   text: {
     ...typography.paragraph,
-    // Two balanced lines, as in the mock-up, on a wide screen too.
-    maxWidth: 270,
-    alignSelf: 'center',
     textAlign: 'center',
     color: colors.textSecondary,
   },

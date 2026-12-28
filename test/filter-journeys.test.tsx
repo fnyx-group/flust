@@ -845,14 +845,14 @@ describe('the onboarding while a request waits for its answer', () => {
       const { phone, answer, said } = await onTheFilterStep();
       Object.assign(phone, set);
       await press('Not now');
-      if (where === 'at home') await press("Let's go");
+      if (where === 'at home') await press('Start');
       const shown = where === 'at home' ? '/' : '/onboarding';
       expect(screen).toHavePathname(shown);
 
       answer();
       await pass(CERTAIN_MS);
       expect(screen).toHavePathname(shown);
-      if (where !== 'at home') await press("Let's go");
+      if (where !== 'at home') await press('Start');
       expect(screen).toHavePathname('/');
       expect(chip()).toBeNull();
       expect(screen.queryByRole('alert')).toBeNull();
@@ -876,7 +876,7 @@ describe('the onboarding while a request waits for its answer', () => {
         await fireEvent.press(button('Back'));
         await pass(0);
       } else {
-        await press("Let's go");
+        await press('Start');
         await act(async () => router.push('/filter'));
         await pass(0);
         expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
@@ -902,8 +902,8 @@ describe('the onboarding while a request waits for its answer', () => {
     const { phone } = await onTheFilterStep();
     await press('Not now');
     await relaunch(phone, 0, '/');
-    expect(screen.getByText("Let's go")).toBeOnTheScreen();
-    await press("Let's go");
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+    await press('Start');
     await act(async () => router.push('/filter'));
     await pass(CERTAIN_MS);
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();

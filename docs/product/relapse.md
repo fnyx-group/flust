@@ -20,7 +20,7 @@ Every step can be skipped. "Save" and "Skip the questions" both log the lapse; "
 
 ## The following hours
 
-- For six hours after the lapse is logged, one short supportive line shows on home, under the wave: "Thanks for logging it. Take care of yourself."
+- For six hours after the lapse is logged, one short supportive line shows on home, under the wave: "It's good that you logged it."
 - No rank unlock screen appears during those hours. A rank reached meanwhile shows on the badge at once and is announced when they end.
 - If reminders are on, the app sends at most one gentle reminder. Its text is neutral, like every notification.
 

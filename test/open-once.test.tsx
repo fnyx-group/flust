@@ -247,7 +247,7 @@ it('logs one lapse after two taps on its row and a save, and home thanks for it'
   expect(app.getPathname()).toBe('/lapse');
   await tapTwice(screen.getByRole('button', { name: 'Save' }));
   expect(app.getPathname()).toBe('/');
-  const thanks = screen.getByText('Thanks for logging it. Take care of yourself.');
+  const thanks = screen.getByText("It's good that you logged it.");
   // Out of the counter that home measures, or the wave would shrink to make room for it.
   let measured = thanks.parent;
   while (measured !== null && typeof measured.props.onLayout !== 'function') {

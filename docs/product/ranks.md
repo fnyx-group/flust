@@ -14,22 +14,22 @@ A lapse therefore costs at most the partial day it interrupts. For example, 7.5 
 
 ## Circles and ranks
 
-There are twelve ranks, grouped in five circles. The French name is the one shown in the French interface.
+There are twelve ranks, grouped in five circles. The circles have a color and a number of petals, but no name in the app: they had one until 2026-12-28, and it was one more set of invented words to learn. The French name is the one shown in the French interface.
 
-| Circle | Circle name (French)   | Rank | Rank name (French)     | Total clean days |
-| ------ | ---------------------- | ---- | ---------------------- | ---------------- |
-| I      | Beginnings (Naissance) | 1    | Source (Source)        | 1                |
-| I      | Beginnings (Naissance) | 2    | Stream (Ruisseau)      | 3                |
-| I      | Beginnings (Naissance) | 3    | River (Rivière)        | 7                |
-| II     | Passage (Passage)      | 1    | Great river (Fleuve)   | 14               |
-| II     | Passage (Passage)      | 2    | Estuary (Estuaire)     | 30               |
-| II     | Passage (Passage)      | 3    | Shore (Rivage)         | 45               |
-| III    | Movement (Mouvement)   | 1    | Foam (Écume)           | 60               |
-| III    | Movement (Mouvement)   | 2    | Wave (Vague)           | 90               |
-| III    | Movement (Mouvement)   | 3    | Swell (Houle)          | 120              |
-| IV     | Horizon (Horizon)      | 1    | Tide (Marée)           | 180              |
-| IV     | Horizon (Horizon)      | 2    | Open sea (Grand large) | 270              |
-| V      | Infinity (Infini)      | 1    | Ocean (Océan)          | 365              |
+| Circle | Rank | Rank name (French)     | Total clean days |
+| ------ | ---- | ---------------------- | ---------------- |
+| I      | 1    | Source (Source)        | 1                |
+| I      | 2    | Stream (Ruisseau)      | 3                |
+| I      | 3    | River (Rivière)        | 7                |
+| II     | 1    | Great river (Fleuve)   | 14               |
+| II     | 2    | Estuary (Estuaire)     | 30               |
+| II     | 3    | Shore (Rivage)         | 45               |
+| III    | 1    | Foam (Écume)           | 60               |
+| III    | 2    | Wave (Vague)           | 90               |
+| III    | 3    | Swell (Houle)          | 120              |
+| IV     | 1    | Tide (Marée)           | 180              |
+| IV     | 2    | Open sea (Grand large) | 270              |
+| V      | 1    | Ocean (Océan)          | 365              |
 
 ## Emblems
 
@@ -61,13 +61,13 @@ The unlock screen appears on the home screen: when it opens, within the minute a
 
 A rank is stored as unlocked when its unlock screen opens, so the screen is never shown twice for the same rank. If storing fails, the screen is shown again on the next launch.
 
-The unlock screen shows "Nouveau rang", the emblem, the rank name, the total clean days and, for the first rank of a circle, "Le cercle du Mouvement s'ouvre.". "Continuer" returns home, "Voir tes rangs" opens the collection of the ranks.
+The unlock screen shows "Nouveau rang", the emblem, the rank name and the total clean days. "Continuer" returns home, "Voir tes rangs" opens the collection of the ranks.
 
 ## Journey tab and collection
 
-The "Parcours" tab ("Journey" in English) shows the current rank with its emblem and circle, the total clean days, a graduated bar toward the next rank and the days left to it, then the last 7 days. Before the first clean day, it shows the first rank, locked, and the time left to it, like home. The rule closes the screen in one line: a lapse never brings the rank down.
+The "Parcours" tab ("Journey" in English) shows the current rank with its emblem, the total clean days, a graduated bar toward the next rank and the days left to it, then the last 7 days. Before the first clean day, it shows the first rank, locked, and the time left to it, like home. The rule closes the screen in one line: a lapse never brings the rank down.
 
-"Mes 12 rangs" opens the collection: the twelve ranks by circle, how many are reached in each circle and in all, and the next one with the total it requires.
+"Tes 12 rangs" opens the collection: the twelve ranks by circle, how many are reached, and the next one with the total it requires.
 
 ## After Ocean
 

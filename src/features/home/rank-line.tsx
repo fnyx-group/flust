@@ -10,7 +10,7 @@ import { NavRow } from '@/ui/nav-row';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { SealMark } from '@/ui/seal-mark';
 import { sizes, spacing, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 
 type RankLineProps = {
   journey: Journey;
@@ -22,7 +22,6 @@ type RankLineProps = {
 // unlocked and announced stay the same thing. Until then the total alone gives the right rank.
 // With a rank, the standing only changes once a day, so ticks in between do not re-render.
 export function RankLine({ journey, unlockedRanks, announcedSeal }: RankLineProps) {
-  const { colors, circleColors } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
@@ -49,20 +48,9 @@ export function RankLine({ journey, unlockedRanks, announcedSeal }: RankLineProp
       onPress={() => router.navigate('/journey')}
     >
       <View style={styles.texts}>
-        {/* The circle goes under the name when both no longer fit on one line. */}
-        <View style={styles.names}>
-          <View style={styles.title}>
-            <Text style={styles.name}>{text.name}</Text>
-            {text.sealed && <SealMark />}
-          </View>
-          <Text
-            style={[
-              styles.circle,
-              { color: text.unlocked ? circleColors[circle] : colors.textSecondary },
-            ]}
-          >
-            {text.circle}
-          </Text>
+        <View style={styles.title}>
+          <Text style={styles.name}>{text.name}</Text>
+          {text.sealed && <SealMark />}
         </View>
         <Text style={styles.detail}>{text.detail}</Text>
       </View>
@@ -78,15 +66,7 @@ const useStyles = makeStyles(({ colors }) => ({
   texts: {
     gap: spacing.xs,
   },
-  names: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    columnGap: spacing.m,
-  },
   title: {
-    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.s,
@@ -95,10 +75,6 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.row,
     flexShrink: 1,
     color: colors.text,
-  },
-  circle: {
-    ...typography.detail,
-    flexShrink: 1,
   },
   detail: {
     ...typography.detail,

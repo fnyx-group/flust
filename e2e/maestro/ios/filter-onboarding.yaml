@@ -34,7 +34,7 @@ appId: org.fnyxgroup.flust
 - assertVisible: You can turn it on in the settings.
 - tapOn: Not now
 - assertVisible: When do you start\?
-- tapOn: Let's go
+- tapOn: Start
 - extendedWaitUntil:
     visible: Current streak.*
     timeout: 10000
