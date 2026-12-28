@@ -9,6 +9,7 @@ export function NotFoundScreen() {
   const { t } = useTranslation();
   return (
     <MessageScreen
+      opened
       title={t('errors.notFound.title')}
       paragraphs={[t('errors.notFound.body')]}
       actions={<Button label={t('errors.notFound.home')} onPress={() => router.dismissTo('/')} />}

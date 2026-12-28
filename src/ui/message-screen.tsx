@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { AppIcon } from '@/ui/brand/app-icon';
+import { InPlace } from '@/ui/in-place';
 import { MoreBelow, useMoreBelow } from '@/ui/more-below';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
@@ -18,18 +19,23 @@ type MessageScreenProps = {
   actions: ReactNode;
   // A short line above the actions, announced when it appears.
   notice?: string | null;
+  // Whether a navigation opened it: the system then moves a screen reader to it by itself, and its
+  // title would be read twice.
+  opened?: boolean;
   // Whether TalkBack reads the paragraphs when they show.
   announced?: boolean;
 };
 
 // The mark of flust, a title and its text, over the actions. The text scrolls when it does not fit
-// above them, as with large text on a small phone.
+// above them, as with large text on a small phone. It comes in the place of a screen, so its title is
+// read.
 export function MessageScreen({
   title,
   paragraphs,
   children,
   actions,
   notice = null,
+  opened = false,
   announced = false,
 }: MessageScreenProps) {
   const styles = useStyles();
@@ -44,7 +50,13 @@ export function MessageScreen({
             <AppIcon size={MARK} />
           </View>
         )}
-        <ScreenTitle>{title}</ScreenTitle>
+        {opened ? (
+          <ScreenTitle>{title}</ScreenTitle>
+        ) : (
+          <InPlace>
+            <ScreenTitle>{title}</ScreenTitle>
+          </InPlace>
+        )}
         {paragraphs.map((paragraph, index) => (
           <Text
             key={paragraph}

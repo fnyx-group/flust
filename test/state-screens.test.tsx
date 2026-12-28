@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { render } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { AccessibilityInfo, Dimensions } from 'react-native';
 import type { ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -291,6 +291,18 @@ it('says that the filter may still be on, how to remove it, and what comes later
 });
 
 // It brings its own translations and theme, above every provider.
+it('reads the title of a message that took the place of a screen, not of one that was opened', async () => {
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+  const read = async (element: ReactElement) => {
+    announce.mockClear();
+    await show(element);
+    return announce.mock.calls.map(([text]) => text);
+  };
+  await read(<ErrorFallback onRetry={nothing} />);
+  expect(await read(<ErrorFallback onRetry={nothing} />)).toHaveLength(1);
+  expect(await read(<NotFoundScreen />)).toEqual([]);
+});
+
 it('says that the whole app failed, from nothing at all', async () => {
   const retry = jest.fn(async () => undefined);
   await render(
@@ -360,5 +372,17 @@ describe('safe mode', () => {
     await act(async () => mockAnswer(false));
     expect(screen.getByRole('alert')).toHaveTextContent("The phone didn't confirm it's you.");
     expect(button('See the error report')).toBeEnabled();
+  });
+
+  it('reads the title of what it opens, and its own on the way back', async () => {
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockClear();
+    await show(safeMode());
+    announce.mockClear();
+    await pass(DELIBERATE_MS);
+    await fireEvent.press(button('Erase everything'));
+    await fireEvent.press(button('Back'));
+    expect(announce.mock.calls.map(([text]) => text)).toEqual(['Erase everything', 'Safe mode']);
   });
 });

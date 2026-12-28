@@ -9,6 +9,7 @@ import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
 import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { DeliberateButton } from '@/ui/deliberate-button';
+import { InPlace } from '@/ui/in-place';
 import { MessageScreen } from '@/ui/message-screen';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
@@ -87,13 +88,19 @@ export function SafeModeScreen({
 
   switch (view) {
     case 'report':
-      return <ErrorReportView onBack={() => navigate('choices')} />;
+      return (
+        <InPlace>
+          <ErrorReportView onBack={() => navigate('choices')} />
+        </InPlace>
+      );
     case 'erase':
       return (
-        <EraseView
-          onBack={() => navigate('choices')}
-          onErase={() => void eraseFlow.eraseWithoutStorage()}
-        />
+        <InPlace>
+          <EraseView
+            onBack={() => navigate('choices')}
+            onErase={() => void eraseFlow.eraseWithoutStorage()}
+          />
+        </InPlace>
       );
     case 'erasing':
       return <ErasingScreen />;

@@ -1,5 +1,6 @@
 import { Text } from 'react-native';
 
+import { useAnnounceInPlace } from '@/ui/in-place';
 import { scaledType } from '@/ui/scaled-type';
 import { typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -13,10 +14,13 @@ type TitleProps = {
   beside?: number;
 };
 
+const OF_SCREENS: readonly TitleType[] = ['screenTitle', 'welcomeTitle'];
+
 // The title of a screen, of a sheet or of an empty list.
 export function Title({ children, type, centered = false, beside = 0 }: TitleProps) {
   const styles = useStyles();
   const scale = useTitleScale(children, type, beside);
+  useAnnounceInPlace(children, OF_SCREENS.includes(type));
   return (
     <Text
       accessibilityRole="header"

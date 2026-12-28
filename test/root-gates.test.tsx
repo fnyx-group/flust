@@ -1102,11 +1102,13 @@ describe('storage that does not open', () => {
     await phoneWithALostKey();
     await launch();
     expect(screen.getByText(FIRST)).toHaveProp('accessibilityLiveRegion', 'none');
-    expect(announce).not.toHaveBeenCalled();
+    // The title is read too, before it (src/ui/in-place.test.tsx).
+    const read = () => announce.mock.calls.filter(([text]) => text === RESTART);
+    expect(read()).toEqual([]);
     for (const time of [1, 2]) {
       await press('Try again');
       expect(screen.getByText(RESTART)).toHaveProp('accessibilityLiveRegion', 'polite');
-      expect(announce).toHaveBeenCalledTimes(time * spoken);
+      expect(read()).toHaveLength(time * spoken);
     }
     if (spoken > 0) expect(announce).toHaveBeenLastCalledWith(RESTART, { queue: true });
   });

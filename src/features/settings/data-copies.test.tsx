@@ -1,7 +1,14 @@
 import { Stack } from 'expo-router';
 import { act, fireEvent, renderHook, renderRouter, screen } from 'expo-router/testing-library';
 import { useEffect, type PropsWithChildren } from 'react';
-import { Dimensions, Keyboard, Platform, StyleSheet, type TextStyle } from 'react-native';
+import {
+  AccessibilityInfo,
+  Dimensions,
+  Keyboard,
+  Platform,
+  StyleSheet,
+  type TextStyle,
+} from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage } from '@/data/open-storage';
@@ -235,9 +242,12 @@ describe('the backup', () => {
     await fill();
     await press(SAVE);
     for (const name of ['Backing up', 'Cancel', 'Back']) expect(button(name)).toBeDisabled();
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
     await act(async () => release());
     await settle();
     expect(screen.getByRole('header', { name: 'Backup saved' })).toBeOnTheScreen();
+    // It takes the place of the form, so a screen reader hears it.
+    expect(announce).toHaveBeenCalledWith('Backup saved', { queue: true });
     expect(screen.getByText('The file flust.flustbackup is in the chosen folder.')).toBeTruthy();
   });
 
