@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { filterOffer } from '@/features/filter/filter-offer';
+import { HelpMessageScreen } from '@/features/help/help-message-screen';
 import type { FailureScreen } from '@/features/storage/storage-failure';
-import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
 import { ButtonPlace } from '@/ui/button-place';
 import { DeliberateButton } from '@/ui/deliberate-button';
@@ -32,7 +32,7 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
     // What is lost is said again: with large text, the card of the first step can be out of view.
     const body = t(erased ? 'storage.reset.confirm.body' : `storage.reset.confirm.loss.${reason}`);
     return (
-      <MessageScreen
+      <HelpMessageScreen
         key="confirm"
         title={t('storage.reset.confirm.title')}
         paragraphs={[body, t(erase.what)]}
@@ -55,7 +55,7 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
   }
 
   return (
-    <MessageScreen
+    <HelpMessageScreen
       key="explain"
       title={t(erased ? 'storage.retry.erasedTitle' : `storage.reset.title.${reason}`)}
       paragraphs={[t(erased ? 'storage.reset.newUnopened' : `storage.reset.reasons.${reason}`)]}
@@ -75,6 +75,6 @@ export function ResetScreen({ reason, onRetry, onReset, erased = false }: ResetS
           {t(`storage.reset.loss.${reason}`)}
         </HintCard>
       )}
-    </MessageScreen>
+    </HelpMessageScreen>
   );
 }

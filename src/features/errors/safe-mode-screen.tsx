@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ErrorReportView } from '@/features/errors/error-report-view';
 import { canOpenReport } from '@/features/errors/report-access';
+import { HelpMessageScreen } from '@/features/help/help-message-screen';
 import { authenticate, deviceSecurity } from '@/features/lock/local-auth';
 import { EraseView } from '@/features/settings/erase-view';
 import { createAppEraseFlow } from '@/features/storage/app-erase-flow';
@@ -10,7 +11,6 @@ import type { Erased, EraseStep } from '@/features/storage/erase-flow';
 import { ErasingScreen } from '@/features/storage/erasing-screen';
 import { DeliberateButton } from '@/ui/deliberate-button';
 import { InPlace } from '@/ui/in-place';
-import { MessageScreen } from '@/ui/message-screen';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { useDeliberate } from '@/ui/use-deliberate';
@@ -106,7 +106,8 @@ export function SafeModeScreen({
       return <ErasingScreen />;
     case 'choices':
       return (
-        <MessageScreen
+        <HelpMessageScreen
+          onHelp={onNavigate}
           title={t('errors.safeMode.title')}
           paragraphs={REASONS[reason].map((key) => t(key))}
           notice={reportRefused ? t('errors.safeMode.reportRefused') : null}
@@ -121,7 +122,7 @@ export function SafeModeScreen({
             />
             <EraseRow label={t('errors.safeMode.erase')} onPress={() => navigate('erase')} />
           </RowGroup>
-        </MessageScreen>
+        </HelpMessageScreen>
       );
   }
 }

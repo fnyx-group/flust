@@ -1,8 +1,9 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { recordError } from '@/features/errors/report-error';
-import { MessageScreen } from '@/ui/message-screen';
+import { HelpMessageScreen } from '@/features/help/help-message-screen';
 import { Button } from '@/ui/button';
 
 type ErrorFallbackProps = {
@@ -15,8 +16,10 @@ type ErrorFallbackProps = {
 // the screen. No red and no animation.
 export function ErrorFallback({ onRetry, onHome }: ErrorFallbackProps) {
   const { t } = useTranslation();
+  const inView = useIsFocused();
   return (
-    <MessageScreen
+    <HelpMessageScreen
+      inView={inView}
       title={t('errors.fallback.title')}
       paragraphs={[t('errors.fallback.body')]}
       actions={

@@ -71,6 +71,12 @@ Turning the lock off asked for the phone's own check, but two other ways around 
 - A longer delay in the settings now asks for the check too. Refused, cancelled or left without an answer, the delay stays the same and the screen says so. A shorter delay asks nothing. On a phone without a screen lock the lock is paused and nothing can ask: the delay changes at once, as for turning the lock off.
 - A restore never changes a lock that is on: it keeps the lock and the delay of the phone, whatever the backup says ([0054](0054-encrypted-backup.md#update-2026-12-28-the-lock-of-the-phone-stays)).
 
+## Update, 2026-12-28: the help numbers on the lock screen
+
+"Besoin d'aide ?" on the lock screen shows the help numbers without unlocking ([0027](0027-offline-help-resources.md#update-2026-12-28-help-without-unlocking)). flust stays locked under them: a notification tap still waits, the back button of Android returns to the lock screen and stops there, and leaving flust or coming back from a call opens nothing. The wait between attempts goes on meanwhile.
+
+The button does not answer while an unlock runs, from the tap to the answer of the phone, so the help never opens in front of a prompt that was just asked for. An unlock that the system leaves without an answer is given up after 5 seconds in front, and the help then opens. That prompt can still come late, over the numbers: Android could take it back, which would read as an attempt that the person cancelled, and `expo-local-authentication` has no such call on iOS. A success then opens nothing and leaves the help in place. A failure or a cancel counts as it would on the lock screen ([0024](0024-lock-wait.md)): otherwise the help would give attempts without a wait.
+
 ## Update, 2026-12-28: the export on Android waits for the unlock
 
 On Android the save dialog is a screen of another app, which flust leaves open (see above). Whoever picked up a phone left on it could finish the save, and the export went out in clear before flust asked to unlock. The export now chooses the place first and writes later.

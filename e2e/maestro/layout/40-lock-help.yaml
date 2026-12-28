@@ -1,0 +1,8 @@
+# The help numbers, opened from the lock screen.
+appId: org.fnyxgroup.flust
+---
+- scrollUntilVisible:
+    element: Besoin d'aide.*
+    direction: DOWN
+- tapOn: Besoin d'aide.*
+- assertVisible: Retour

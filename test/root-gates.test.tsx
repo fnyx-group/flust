@@ -638,6 +638,35 @@ describe('a check that is slow', () => {
     expect(screen.getByText('Error report')).toBeOnTheScreen();
   });
 
+  it.each([
+    ['safe mode', openSafeModeUnchecked],
+    [
+      'the screen that offers it',
+      async () => {
+        newPhone();
+        mockPhone.marker = new Error('storage unavailable');
+        await render(root);
+        await pass(0);
+      },
+    ],
+  ])('does not close the help, opened from %s while it ran', async (_, open) => {
+    await open();
+    await pass(DELIBERATE_MS);
+    mockPhone.marker = false;
+    const [retry, help] = [
+      screen.getByText('Try again'),
+      screen.getByRole('button', { name: 'Need help?' }),
+    ];
+    await act(async () => {
+      await Promise.all([fireEvent.press(retry), fireEvent.press(help)]);
+    });
+    await pass(STEP_LIMIT_MS);
+    expect(screen.getByText('Someone to talk to')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByText('Try again')).toBeOnTheScreen();
+    expect(screen.queryByText('App open')).toBeNull();
+  });
+
   it("does not open the app under the phone's own check", async () => {
     let answer: (security: DeviceSecurity) => void = () => undefined;
     jest.mocked(deviceSecurity).mockReturnValue(new Promise((resolve) => void (answer = resolve)));
@@ -754,11 +783,18 @@ describe('storage that does not open', () => {
     await pass(0);
   }
 
-  // The buttons from top to bottom, with the one that only holds its place.
-  const places = () => screen.getAllByRole('button', { includeHiddenElements: true });
+  // The buttons from top to bottom, with the one that only holds its place. The help is apart, at
+  // the top.
+  const places = () => {
+    const help = screen.queryByRole('button', { name: 'Need help?' });
+    return screen
+      .getAllByRole('button', { includeHiddenElements: true })
+      .filter((shown) => shown !== help);
+  };
 
   function expectRetryAlone() {
-    const [shown, ...others] = screen.getAllByRole('button');
+    const [help, shown, ...others] = screen.getAllByRole('button');
+    expect(help).toHaveTextContent('Need help?');
     expect(shown).toHaveTextContent('Try again');
     expect(others).toHaveLength(0);
   }
@@ -772,7 +808,8 @@ describe('storage that does not open', () => {
   function expectWayOut() {
     expect(screen.getByText(RESTART)).toBeOnTheScreen();
     expect(screen.queryByText(FIRST)).toBeNull();
-    const [first, second, ...others] = screen.getAllByRole('button');
+    const [help, first, second, ...others] = screen.getAllByRole('button');
+    expect(help).toHaveTextContent('Need help?');
     expect(first).toHaveTextContent('Try again');
     expect(second).toHaveTextContent('Open safe mode');
     expect(others).toHaveLength(0);

@@ -16,8 +16,11 @@ import { LockGate } from '@/features/lock/lock-gate';
 import { UNANSWERED_MS } from '@/features/lock/unanswered';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { largeTextScale, spacing } from '@/ui/theme';
 import { unwrap } from '@test/arbitraries';
+import { scrollOf } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
+import { heightOf } from '@test/heights';
 
 let mockElapsed = 3_600_000;
 jest.mock('@/features/shared/flust-privacy', () => ({
@@ -41,7 +44,11 @@ const go = (state: string) =>
 const unlock = () => screen.getByRole('button', { name: 'Enter passcode' });
 const isLocked = () => screen.queryByRole('button', { name: 'Enter passcode' }) !== null;
 
-async function launch(delay: number, attempts: Attempts = NO_ATTEMPTS) {
+async function launch(
+  delay: number,
+  attempts: Attempts = NO_ATTEMPTS,
+  language: 'en' | 'fr' = 'en',
+) {
   listeners = [];
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
     const heard = listener as (state: string) => void;
@@ -52,7 +59,7 @@ async function launch(delay: number, attempts: Attempts = NO_ATTEMPTS) {
   unwrap(await storage.lock.saveSettings({ enabled: true, delay }));
   unwrap(await storage.lock.saveAttempts(attempts, Date.now()));
   await render(
-    <I18nextProvider i18n={createI18n('en')}>
+    <I18nextProvider i18n={createI18n(language)}>
       <StorageContext value={storage}>
         <SafeAreaProvider
           initialMetrics={{
@@ -338,14 +345,51 @@ describe('the lock screen', () => {
     return host !== null;
   }
 
-  it('says how long to wait, with buttons that do not answer, in view whatever the text', async () => {
-    jest.mocked(deviceSecurity).mockResolvedValueOnce({ kind: 'biometric' } as DeviceSecurity);
-    await launch(0, { failures: 5, waitMs: 30_000 });
-    expect(screen.getByText('Try again in 30 s.')).toBeOnTheScreen();
-    for (const name of ['Unlock', 'Enter passcode']) {
-      expect(button(name)).toBeDisabled();
-      expect(scrolls(name)).toBe(false);
+  // The smallest iPhone, where the room between the bars is 488 points high, in French, whose texts are
+  // longer.
+  const SMALL = { width: 320, height: 568, scale: 2 };
+  const ROOM = 488;
+  const UNLOCKS = ['Déverrouiller', 'Entrer le code'];
+  const HELP = "Besoin d'aide ?";
+
+  describe('on a small phone during a wait', () => {
+    const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+    afterEach(() => act(async () => Dimensions.set(initial)));
+
+    async function heightAt(fontScale: number) {
+      Dimensions.set({ window: { ...SMALL, fontScale }, screen: { ...SMALL, fontScale } });
+      jest.mocked(deviceSecurity).mockResolvedValueOnce({ kind: 'biometric' } as DeviceSecurity);
+      await launch(0, { failures: 5, waitMs: 30_000 }, 'fr');
+      expect(screen.getByText('Réessaie dans 30 s.')).toBeOnTheScreen();
+      for (const name of UNLOCKS) expect(button(name)).toBeDisabled();
+      expect(button(HELP)).toBeEnabled();
+      const buttons = button(HELP).parent;
+      if (buttons === null) throw new Error('No buttons.');
+      return heightOf(buttons, SMALL.width - 2 * spacing.screen, fontScale);
     }
+
+    it('keeps every button in view up to the size where they scroll', async () => {
+      expect(await heightAt(largeTextScale)).toBeLessThan(ROOM);
+      for (const name of [...UNLOCKS, HELP]) expect(scrolls(name)).toBe(false);
+    });
+
+    it('scrolls to all of them at the largest text, and shows that there is more', async () => {
+      // With the lockup over them.
+      const height = (await heightAt(2.76)) + 280;
+      expect(height).toBeGreaterThan(ROOM);
+      for (const name of [...UNLOCKS, HELP]) expect(scrolls(name)).toBe(true);
+      const more = () => screen.queryByTestId('more-below', { includeHiddenElements: true });
+      const scroll = scrollOf(button(HELP));
+      await fireEvent(scroll, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 280, height: ROOM } },
+      });
+      await fireEvent(scroll, 'contentSizeChange', 280, height);
+      expect(more()).not.toBeNull();
+      await fireEvent.scroll(scroll, {
+        nativeEvent: { contentOffset: { x: 0, y: height - ROOM } },
+      });
+      expect(more()).toBeNull();
+    });
   });
 
   it('says what to do after too many attempts', async () => {

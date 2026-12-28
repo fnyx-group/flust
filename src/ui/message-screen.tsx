@@ -17,6 +17,8 @@ type MessageScreenProps = {
   // Under the paragraphs.
   children?: ReactNode;
   actions: ReactNode;
+  // Across from the mark of flust, over the title.
+  corner?: ReactNode;
   // A short line above the actions, announced when it appears.
   notice?: string | null;
   // Whether a navigation opened it: the system then moves a screen reader to it by itself, and its
@@ -34,6 +36,7 @@ export function MessageScreen({
   paragraphs,
   children,
   actions,
+  corner,
   notice = null,
   opened = false,
   announced = false,
@@ -45,9 +48,14 @@ export function MessageScreen({
   return (
     <Screen bottomInset>
       <ScrollView contentContainerStyle={styles.content} alwaysBounceVertical={false} {...watch}>
-        {!large && (
-          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <AppIcon size={MARK} />
+        {(!large || corner !== undefined) && (
+          <View style={styles.top}>
+            {!large && (
+              <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <AppIcon size={MARK} />
+              </View>
+            )}
+            {corner}
           </View>
         )}
         {opened ? (
@@ -92,6 +100,12 @@ const MARK = 34;
 const useStyles = makeStyles(({ colors }) => ({
   content: {
     flexGrow: 1,
+    gap: spacing.l,
+  },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.l,
   },
   paragraph: {

@@ -50,11 +50,19 @@ function heightOf(button: Button, width: number, fontScale: number): number {
   return Math.max(Number(box.minHeight), text + 2 * Number(box.paddingVertical));
 }
 
-// From the bottom, with the empty place too.
+function scrolls(button: Button): boolean {
+  let host = button.parent;
+  while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
+  return host !== null;
+}
+
+// From the bottom, with the empty place too. The help is not one of them: it is at the top, in what
+// scrolls above these buttons.
 function places(width: number, fontScale: number): Place[] {
   let at = 0;
   return screen
     .getAllByRole('button', { includeHiddenElements: true })
+    .filter((button) => !scrolls(button))
     .reverse()
     .map((button) => {
       const from = at;
@@ -123,6 +131,8 @@ it.each(PHONES)(
   async (...phone) => {
     const [language, width, fontScale] = phone;
     await show(language, width, fontScale);
+    const help = language === 'fr' ? "Besoin d'aide ?" : 'Need help?';
+    expect(scrolls(screen.getByRole('button', { name: help }))).toBe(true);
     const [erase, retry, ...others] = places(width, fontScale);
     expect(others).toEqual([]);
     expect(retry?.to).toBeGreaterThan(retry?.from ?? NaN);
