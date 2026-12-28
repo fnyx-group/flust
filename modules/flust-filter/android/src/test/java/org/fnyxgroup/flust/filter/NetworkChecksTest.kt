@@ -23,8 +23,10 @@ class NetworkChecksTest {
 
   @Test
   fun seesAnotherVpnOnlyWhileTheFilterIsDown() {
-    assertTrue(NetworkChecks.otherVpn(listOf(wifi, vpn), filterRunning = false))
-    assertFalse(NetworkChecks.otherVpn(listOf(wifi, vpn), filterRunning = true))
-    assertFalse(NetworkChecks.otherVpn(listOf(wifi), filterRunning = false))
+    assertTrue(NetworkChecks.otherVpn(vpn, filterRunning = false))
+    assertFalse(NetworkChecks.otherVpn(vpn, filterRunning = true))
+    assertFalse(NetworkChecks.otherVpn(wifi, filterRunning = false))
+    assertFalse(NetworkChecks.otherVpn(null, filterRunning = false))
+    assertFalse(NetworkChecks.otherVpn(vpn.copy(own = true), filterRunning = false))
   }
 }

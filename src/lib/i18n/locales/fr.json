@@ -1203,7 +1203,7 @@
         "action": "Réactiver le filtre"
       },
       "vpn-off": {
-        "text": "Le filtre a été coupé dans Android.",
+        "text": "Le filtre a été coupé dans Android ou par un autre VPN.",
         "action": "Réactiver le filtre"
       },
       "lists": {

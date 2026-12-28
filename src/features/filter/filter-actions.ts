@@ -3,9 +3,10 @@ import type { FilterBridge } from '@/features/filter/filter-bridge';
 
 export type EnableOutcome = 'started' | 'needs-disclosure' | 'refused' | 'failed';
 
-// Turns the filter on, or brings it back after Android stopped it. Android's VPN dialog only
-// shows after flust's own disclosure, which Google Play requires before consent: without
-// `disclosed`, a missing consent asks for that disclosure first.
+// Turns the filter on, or brings it back after Android stopped it, on a tap: the only moment when
+// flust takes the place of another VPN. Android's VPN dialog only shows after flust's own disclosure,
+// which Google Play requires before consent: without `disclosed`, a missing consent asks for that
+// disclosure first.
 export async function enableFilter(
   bridge: FilterBridge,
   youtubeStrict: boolean | null,
@@ -13,7 +14,7 @@ export async function enableFilter(
 ): Promise<EnableOutcome> {
   const status = bridge.status();
   if (!status.available) return 'failed';
-  if (!status.consent) {
+  if (!status.consent || !(await bridge.takePlace())) {
     if (!disclosed) return 'needs-disclosure';
     if (!(await bridge.requestConsent())) return 'refused';
   }

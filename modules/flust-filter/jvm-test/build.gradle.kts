@@ -44,6 +44,7 @@ kotlin {
         "**/TcpDnsResponder.kt",
         "**/TunnelRoutes.kt",
         "**/TunnelStarts.kt",
+        "**/VpnPlace.kt",
       )
     }
     test {

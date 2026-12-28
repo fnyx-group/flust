@@ -17,6 +17,7 @@ function native(overrides: Partial<NativeFilter> = {}): NativeFilter {
       alwaysOn: true,
       pausedIfUnused: true,
     }),
+    takePlace: async () => true,
     requestConsent: async () => true,
     start: async () => true,
     stop: async () => undefined,

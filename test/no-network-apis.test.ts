@@ -103,9 +103,7 @@ const filterAllowances: Record<string, readonly string[]> = {
   'SystemTrust.kt': ['javax.net'],
   'Resolvers.kt': ['java.net', 'InetAddress'],
   'FilterVpnService.kt': ['VpnService'],
-  'FilterBootReceiver.kt': ['VpnService'],
-  'FilterRestartJob.kt': ['VpnService'],
-  'FlustFilterModule.kt': ['VpnService'],
+  'VpnConsent.kt': ['VpnService'],
 };
 
 function allowedNative(file: string): readonly string[] | 'all' {
@@ -320,6 +318,51 @@ describe('the Android filter', () => {
       `${filterSource}ResolverTransport.kt`,
       `${filterSource}Resolvers.kt`,
     ]);
+  });
+
+  // VpnService.prepare() disconnects another VPN when flust still has the consent. Reading the status
+  // called it, and so did each launch, each run of the periodic job and each boot
+  // (docs/decisions/0047-filter-foreground-service.md). Only a tap may, or VpnPlace once no other VPN
+  // is up.
+  describe('asks Android for the VPN place', () => {
+    const code = (file: string) => nativeCode(file, fs.readFileSync(path.join(root, file), 'utf8'));
+    const using = (pattern: RegExp) =>
+      sources.filter((file) => pattern.test(code(file))).map((file) => path.basename(file));
+    // The calls of the bridge, each with its code.
+    const calls = code(`${filterSource}FlustFilterModule.kt`)
+      .split(/\n {4}(?=(?:Async)?Function\()/)
+      .slice(1)
+      .map((part) => ({ name: /Function\("(\w+)"\)/.exec(part)?.[1], part }));
+    const callsUsing = (pattern: RegExp) =>
+      calls.filter(({ part }) => pattern.test(part)).map(({ name }) => name);
+
+    it('in VpnConsent.kt alone', () => {
+      expect(using(/\bVpnService\s*\.\s*prepare\b|\bprepare\((context|this|app\w*)\)/)).toEqual([
+        'VpnConsent.kt',
+      ]);
+    });
+
+    it('on a tap that turns the filter on, or through VpnPlace', () => {
+      expect(using(/\bVpnConsent\.request\b/)).toEqual(['FlustFilterModule.kt']);
+      expect(callsUsing(/\bVpnConsent\.request\b/)).toEqual(['takePlace', 'requestConsent']);
+      expect(using(/\btakeBack\b/).sort()).toEqual([
+        'FlustFilterModule.kt',
+        'RestartDecision.kt',
+        'VpnPlace.kt',
+      ]);
+      expect(callsUsing(/\btakeBack\b/)).toEqual(['start']);
+      expect(using(/\bRestartDecision\.of\b/).sort()).toEqual([
+        'FilterRestartJob.kt',
+        'FlustFilterModule.kt',
+      ]);
+      expect(callsUsing(/\bRestartDecision\.of\b/)).toEqual(['resume']);
+    });
+
+    it('never to read the status', () => {
+      const status = calls.find(({ name }) => name === 'getStatus')?.part ?? '';
+      expect(status).toContain('VpnConsent.holds(');
+      expect(status).not.toMatch(/\b(prepare|takeBack|request|place|RestartDecision|restart\w*)\b/);
+    });
   });
 
   // Logcat ends up in bug reports and is read by any tool with adb access: only FilterLog.kt
