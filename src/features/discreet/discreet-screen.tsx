@@ -1,4 +1,3 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +15,7 @@ import {
   platformOf,
   staysText,
 } from '@/features/discreet/labels';
+import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
