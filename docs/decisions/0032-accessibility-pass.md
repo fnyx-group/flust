@@ -47,3 +47,12 @@ A review before version 0.1 found places where flust fell short of WCAG 2.2 AA o
 - The lint rules check the attribute is present, not that it is right: `accessibilityRole={undefined}` passes, and so does a role passed on from props, such as the navigator's in `TabBarButton`. A label still needs review, and a device check with TalkBack or VoiceOver remains part of the release ([testing](../development/testing.md)).
 - A wrapper that spreads its props onto a `Pressable` must still set the role itself.
 - Layout at large text sizes is not covered by tests: it is checked by hand on a device at text scales of 1.3, the largest that keeps the usual layouts, and 2.0.
+
+## Update, 2026-12-28: what changes in place is read
+
+A screen reader is moved to a screen that opens. It is told nothing when the content changes without a navigation: after "Continuer" in the onboarding, the button that held the focus went away, and the next step came in silence.
+
+- `InPlace` (`src/ui/in-place.tsx`) goes around what takes the place of another screen: the steps of the onboarding, every message screen that no navigation opened, such as "Sauvegarde enregistrée" or the confirmation of a reset, the waiting screens, and what safe mode opens. The title of what comes is then read, on both platforms.
+- It is announced rather than given the focus. React Native can only ask for the focus with an event that TalkBack may leave aside, and a focus cuts what is being read, while iOS queues the announcement.
+- The first title of a launch is not read, since the system moves to it. Nothing is read while flust is locked: it waits for the unlock.
+- The filter screen is left out: it already reads each change of its state.

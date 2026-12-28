@@ -162,6 +162,19 @@ describe('an answer in the own words of the person', () => {
   });
 });
 
+it('reads the title of each step that comes, on the way back too', async () => {
+  await openAt('reasons');
+  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions').mockClear();
+  await press('Continue');
+  await press('Continue');
+  await press('Back');
+  expect(announce.mock.calls.map(([text]) => text)).toEqual([
+    'When is it hardest?',
+    'Your first plan',
+    'When is it hardest?',
+  ]);
+});
+
 it('says the step in words, and shows it in figures', async () => {
   await openAt('risk-moments');
   expect(screen.getByRole('progressbar', { name: 'Step 2 of 4' })).toBeOnTheScreen();

@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '@/ui/brand/app-icon';
+import { InPlace } from '@/ui/in-place';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { spacing } from '@/ui/theme';
@@ -15,9 +16,11 @@ export function WaitingScreen({ title }: { title: string }) {
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <AppIcon size={MARK} />
         </View>
-        <Title type="screenTitle" centered>
-          {title}
-        </Title>
+        <InPlace>
+          <Title type="screenTitle" centered>
+            {title}
+          </Title>
+        </InPlace>
       </ScrollView>
     </Screen>
   );

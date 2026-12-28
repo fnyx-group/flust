@@ -789,6 +789,8 @@ describe('erasing everything', () => {
 describe('the onboarding while a request waits for its answer', () => {
   const button = (name: string) => screen.getByRole('button', { name });
 
+  const STEPS = new Set(['Your first plan', "Apple's adult filter", 'When do you start?']);
+
   async function onTheFilterStep() {
     const phone = await newPhone();
     await launch(phone, '/filter');
@@ -809,7 +811,9 @@ describe('the onboarding while a request waits for its answer', () => {
       .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
       .mockImplementation(() => undefined)
       .mockClear();
-    const said = () => announced.mock.calls.map(([text]) => text);
+    // Without the title of each step, which is read as it comes.
+    const said = () =>
+      announced.mock.calls.map(([text]) => text).filter((text) => !STEPS.has(text));
     return { phone, answer, said };
   }
 

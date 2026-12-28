@@ -14,12 +14,21 @@ import { RiskMomentsStep } from '@/features/onboarding/steps/risk-moments-step';
 import { StartStep } from '@/features/onboarding/steps/start-step';
 import { WelcomeStep } from '@/features/onboarding/steps/welcome-step';
 import { useOnboardingDraft } from '@/features/onboarding/use-onboarding-draft';
+import { InPlace } from '@/ui/in-place';
 import { useIgnoreLateTaps } from '@/ui/late-taps';
 
 // The stored step is the only navigation state: one route shows it, so a relaunch resumes on
 // it, and going back works the same whether or not the earlier steps were shown in this session.
 // The buttons of every step are at the same place, so a double tap would answer two of them.
 export function OnboardingScreen() {
+  return (
+    <InPlace>
+      <Steps />
+    </InPlace>
+  );
+}
+
+function Steps() {
   const { draft, change, type, flush } = useOnboardingDraft();
   const { answers } = draft;
   const hasFilter = useAppFilter().status().available;

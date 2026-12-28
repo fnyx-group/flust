@@ -158,7 +158,7 @@ The adapters in `src/data/native/` only forward to Expo modules and are excluded
 
 1. Text scale 1.3, the largest before layouts change: the urge segmented control keeps every label whole, on one row or in two rows of two on a large display size, the rank names fit three columns, and the help and plan rows fit side by side.
 2. Text scale 2.0: the urge segmented control keeps every label whole, in rows of two or one per row, wheel rows and tab labels fit, the rank grid shows two columns, the lock buttons can be reached, the reminder time chip keeps its padding, a long note title wraps, and the capped texts of the decision stay inside their places, the breathing phase name inside the disk of the flower.
-3. Screen reader: each control is announced with its role and label, disabled buttons as disabled, the calendar days with their full date. Disabled buttons, the lapse undo button while it works included, look clearly fainter than available ones.
+3. Screen reader: each control is announced with its role and label, disabled buttons as disabled, the calendar days with their full date. What changes without a new screen says its title, once and whole: each step of the onboarding, forwards and back, "Sauvegarde enregistrée", and what safe mode opens. Disabled buttons, the lapse undo button while it works included, look clearly fainter than available ones.
 4. Reduce Motion (Remove animations on Android): screens fade instead of sliding, and the breathing flower stays open.
 
 ## End-to-end
