@@ -102,6 +102,12 @@ describe.each(PHONES)('after a lapse, at %d by %d points', (width, height) => {
     return fitHome({ available, waveMax: homeWaveHeight(width), heights: onWindow(height) });
   };
 
+  it('gives the wave the free height, up to the whole curve', () => {
+    const others = WITHOUT_WAVE - HEIGHTS.counter + onWindow(height).counter;
+    const free = height - ANDROID_CHROME - others;
+    expect(waveWith(false)).toBe(Math.min(homeWaveHeight(width), free));
+  });
+
   it('keeps the height and the lines of the wave', () => {
     expect(waveWith(true)).toBe(waveWith(false));
     expect(waveLines(6, waveWith(true))).toBe(waveLines(6, waveWith(false)));
@@ -128,7 +134,7 @@ describe('availableBeforeLapse', () => {
 
 describe('homeWaveHeight', () => {
   it('follows the width of the screen, up to a large phone', () => {
-    expect([320, 390, 430].map(homeWaveHeight)).toEqual([127, sizes.wave, 171]);
+    expect([320, 390, 430].map(homeWaveHeight)).toEqual([176, sizes.wave, 236]);
     expect(homeWaveHeight(800)).toBe(homeWaveHeight(1200));
   });
 });

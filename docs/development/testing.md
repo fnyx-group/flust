@@ -7,7 +7,7 @@ Jest with the `jest-expo` preset, configured in `jest.config.js`. Run the suite 
     pnpm test
     pnpm test:coverage   # with coverage thresholds, as in CI
 
-CI runs it with coverage right after the typecheck. Network access fails any test, and `src/domain/` and `src/data/` have coverage thresholds: see [Conventions](conventions.md#tests).
+CI runs it with coverage right after the typecheck. Worklets run on the JavaScript thread in the tests, with the files that `test/worklets-resolver.js` picks. Network access fails any test, and `src/domain/` and `src/data/` have coverage thresholds: see [Conventions](conventions.md#tests).
 
 ## CI
 

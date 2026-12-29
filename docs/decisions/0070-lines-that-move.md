@@ -1,0 +1,60 @@
+# 0070 Lines that move
+
+## Context
+
+The wave of home was one still image that slid by 12 points and rested after 35 seconds ([0067](0067-line-drawings.md)). It looked still. In the mock-up of the redesign, each line moves on its own, wider and faster, and that is what makes it look alive. 0067 had ruled that out for its cost on a phone, without a measurement.
+
+## Decision
+
+### Drawing again, at a low cost
+
+- The path is computed again for each drawing, on the UI thread, in a worklet of `react-native-reanimated`, and handed to `react-native-svg` past React. The two were already among the dependencies, and `react-native-worklets` with them. JavaScript only starts and stops the movement.
+- `react-native-svg` fills an image on the processor each time, so `MovingLines` (`src/ui/moving-lines.tsx`) keeps the image cheap. It has two pixels per point at most, and the screen makes it larger. Its lines are a little thinner than one of its pixels: Skia, which draws on Android, follows such a line without filling its outline, which is several times faster. A wider line is drawn twice, half a point apart, from the same path.
+- The curves have as few points as they can: one curve between two extremes, and four under a finger, where they bend.
+- A drawing comes 30 times a second. In between, the quickest points of the wave go by up to a point and a half, and most of the others by much less.
+
+### The wave of home
+
+- Four slow periods, of 9, 17, 23 and 31 seconds, move the lines along the curve, spread them and change their height. The movement never comes back to the same place.
+- It takes the free height of home, up to the one of the mock-up: 234 points on a screen 390 points wide. Before, it stopped at 155, and left empty space around it. Its highest moments go into the space around its place, 8 points up to the counter and 12 points down to the line over the rows.
+- The height is 100 % of the one of the mock-up on a screen of 412 by 915 points, 91 % at 390 by 844, 57 % at 360 by 740, 38 % at 375 by 667 and 37 % at 360 by 640, computed from the layout. The texts and the buttons leave no more on the low ones.
+- In a drawing lower than the mock-up, the wave is up to 1.35 times larger than its height alone would make it, except at its highest moments, which already reach the edges. Its crests usually take 86 % of the room there, against 72 % in the mock-up.
+- The lines part under a finger, by 36 points at most and a fifth of the height in a low drawing, so that none is pushed out of it. They close in about two seconds without passing their place.
+- The view only listens to touches and never asks to answer them: the scroll of home starts on the wave as anywhere else. On Android, the scroll then takes the touch away, and the lines close. On iOS, the scroll may leave the touch to the view inside it: the lines then follow the finger until it is lifted. This has not been tried on an iPhone. The wave has no action, and stays hidden from screen readers.
+- What it says does not change: nothing. Its lines still grow denser with the first six ranks, and a lapse changes neither its lines nor its movement.
+
+### When it rests
+
+- The wave goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it.
+- Home is read in a few seconds, so nearly nobody sees it stop. Most phones turn their screen off after 30 seconds or a minute without a touch. The limit is for the others, set to stay on for longer or left on a charger: they would redraw a decoration for as long as they are lit.
+- At rest, no frame is asked for.
+- It stops at once when home is not in view, when the app is locked or in the background, and leaves again from where it was. With Reduce Motion on, it shows one shape, still, and does not answer a finger (`src/features/shared/use-motion.ts`).
+
+## Rejected options
+
+- One image, with a larger slide: the lines stay fixed to one another, which is what looks still.
+- Several images that slide apart: gaps open between the groups of lines, as 0067 found.
+- `react-native-skia`: it draws on the graphics processor, but it is a large native dependency for two drawings.
+- Lines of their true width at the resolution of the screen: about four times the cost, for a difference that is hard to see on lines that move.
+- The gestures of `react-native-gesture-handler`: a gesture on the wave would have to be made to agree with the scroll. Listening to touches cannot take one.
+- A movement without an end.
+- A wave that keeps some height free for the lines that show after a lapse: it would be lower every day, by up to 84 points, for the few hours after a lapse.
+
+## Consequences
+
+Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium drawing on the processor, which uses the same Skia as Android. The wave has 50 lines and its largest size, on a screen 360 points wide:
+
+| Drawing                                                | Time for one  |
+| ------------------------------------------------------ | ------------- |
+| True width, 3 pixels per point                         | 7.1 to 8.9 ms |
+| Two thin lines, 2 pixels per point, as in flust        | 1.6 to 2.7 ms |
+| The same under a finger                                | 1.9 to 2.9 ms |
+| The same with 25 lines                                 | 0.8 to 1.3 ms |
+| The text of the path, in Node without its JIT compiler | 0.3 to 0.9 ms |
+
+- These times count the stroke and its outline, which `react-native-svg` also computes on Android. They leave out what else Android does for each drawing: Reanimated updates the tree of views, `react-native-svg` reads the text of the path in Java and makes a new image, and the image is copied to the screen.
+- **Nothing has been measured on a phone.** A phone is expected to take three to eight times longer, so 5 to 23 ms for a drawing that comes every 33 ms, without what the line above leaves out. The cost on an iPhone, where Core Graphics draws, is not known. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps. If the slowest phone is late, the first things to lower are the number of lines and `SLOW_DRAWING`.
+- Home has less empty space than before on a high phone. In the hours after a lapse, when the wave keeps its height, the supportive line and the undo line make home scroll by up to 84 points, where part of them used to fit in that space. The supportive line and the buttons stay in view, and the rows are what scrolls.
+- Home draws for longer than before, and with the processor. The battery is on the checklist too.
+- The loop of the welcome screen, the flower of a new rank and the breathing flower keep the still images of 0067.
+- In the tests, the worklets run on the JavaScript thread: `test/worklets-resolver.js` picks the files that Reanimated and Worklets have for that.

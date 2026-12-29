@@ -1,33 +1,32 @@
-import { useWindowDimensions } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import type { ComponentProps } from 'react';
 
-import { WAVE_MARGIN, WAVE_WIDTH, wavePath } from '@/ui/wave';
+import { MovingLines } from '@/ui/moving-lines';
+import { WAVE_UNIT, WAVE_WIDTH } from '@/ui/wave';
 
-const DRAWN_WIDTH = WAVE_MARGIN.left + WAVE_WIDTH + WAVE_MARGIN.right;
+// 0.92 points on a screen as wide as the boards: two lines of half a point, one over the other.
+const COPIES = ['translate(0 -2.1)', 'translate(0 2.1)'];
 
-// 0.92 points on a screen as wide as the boards.
-const LINE_WIDTH = 9.2;
+type WaveDrawingProps = Pick<
+  ComponentProps<typeof MovingLines>,
+  'path' | 'color' | 'width' | 'height'
+>;
 
-type WaveDrawingProps = { lines: number; height: number; color: string };
-
-// The place of a WaveDrawing in a view as wide as the screen: it goes past both edges.
-export function useWaveFrame(): { width: number; marginLeft: number } {
-  const unit = useWindowDimensions().width / WAVE_WIDTH;
-  return { width: DRAWN_WIDTH * unit, marginLeft: -WAVE_MARGIN.left * unit };
-}
-
-// The lines of a wave, in a view that has the frame above.
-export function WaveDrawing({ lines, height, color }: WaveDrawingProps) {
-  const unit = useWindowDimensions().width / WAVE_WIDTH;
-  const drawnHeight = Math.round(height / unit);
+// The lines of a wave, from one edge of the screen to the other.
+export function WaveDrawing({ path, color, width, height }: WaveDrawingProps) {
+  const box = {
+    x: 0,
+    y: 0,
+    width: WAVE_WIDTH * WAVE_UNIT,
+    height: (WAVE_WIDTH * WAVE_UNIT * height) / width,
+  };
   return (
-    <Svg
-      width={DRAWN_WIDTH * unit}
+    <MovingLines
+      path={path}
+      color={color}
+      width={width}
       height={height}
-      viewBox={`${-WAVE_MARGIN.left} 0 ${DRAWN_WIDTH} ${drawnHeight}`}
-      accessible={false}
-    >
-      <Path d={wavePath(lines, drawnHeight)} fill="none" stroke={color} strokeWidth={LINE_WIDTH} />
-    </Svg>
+      box={box}
+      copies={COPIES}
+    />
   );
 }

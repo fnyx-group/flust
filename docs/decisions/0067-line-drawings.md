@@ -72,3 +72,7 @@ The same wave and the same flower on some twenty screens no longer said anything
 - They go: the still waves of the help, About, language, appearance, plans, hard moments, lock, safe mode and of a request about the filter; the loop of the empty journal and the two rings; the flowers of the message screens, of the erase and of the lock settings.
 - A message screen has the mark, its title and its text. While flust erases or restores, the mark stands over the title.
 - `StillWave`, `LockEmblem` and the other paths of the loop leave the code. `IconFlower` has 7 petals only.
+
+## Update 2026-12-30: the wave draws its lines again
+
+The wave of home is no longer one image that slides: each of its lines moves, and it rests after 60 seconds instead of 35 ([0070](0070-lines-that-move.md)). What the wave says and its number of lines stay as above. It takes more of the free height of home. `react-native-reanimated` is now used, for this drawing. The other movements of this decision do not change.
