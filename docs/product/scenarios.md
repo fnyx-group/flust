@@ -211,14 +211,15 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Emergency screen
 
-| Case                             | Expected behavior                                                                                                                 |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Opened from a notification       | The app asks to unlock first when the lock is on, then opens the emergency screen directly.                                       |
-| Phone call or app in background  | The timer counts the time elapsed since the screen opened, so it shows the correct remaining time when the user comes back.       |
-| Phone time changed on the screen | The timer and the breathing follow a monotonic clock in the foreground: changing the phone's time neither freezes nor skips them. |
-| Reduced motion enabled           | Breathing guidance and transitions use no large movement.                                                                         |
-| Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether it has passed.                                               |
-| App killed on the screen         | The visit stays recorded with its start, without an end or an outcome.                                                            |
+| Case                             | Expected behavior                                                                                                                                                                                    |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opened from a notification       | The app asks to unlock first when the lock is on, then opens the emergency screen directly.                                                                                                          |
+| Phone call or app in background  | The timer counts the time elapsed since the screen opened, so it shows the correct remaining time when the user comes back.                                                                          |
+| Phone time changed on the screen | The timer and the breathing follow a monotonic clock in the foreground: changing the phone's time neither freezes nor skips them.                                                                    |
+| Reduced motion enabled           | Breathing guidance and transitions use no large movement.                                                                                                                                            |
+| No touch while breathing         | The screen stays on until the countdown reaches zero. Under a note, the help or the lock, and in the background, the phone sleeps as usual ([0068](../decisions/0068-screen-on-while-breathing.md)). |
+| Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether it has passed.                                                                                                                  |
+| App killed on the screen         | The visit stays recorded with its start, without an end or an outcome.                                                                                                                               |
 
 ## Help resources
 

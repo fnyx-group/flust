@@ -14,7 +14,7 @@ CI runs it with coverage right after the typecheck. Network access fails any tes
 Three workflows run on pull requests and on `main`, and two more every week. Each job has a timeout and only the permissions it needs.
 
 - `ci.yml`:
-  - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links and forbidden characters, [Conventions](conventions.md#text)), the Argon2id vectors of the iPhone backup, built with the runner's C compiler (`scripts/argon2-ios-check.sh`, see [Network](#network)), and commitlint.
+  - `checks`: typecheck, tests with coverage, lint, knip, format check, `pnpm check:docs` (internal links, the index of the decisions and forbidden characters, [Conventions](conventions.md#text)), the Argon2id vectors of the iPhone backup, built with the runner's C compiler (`scripts/argon2-ios-check.sh`, see [Network](#network)), and commitlint.
   - `kotlin`: ktlint on the Kotlin sources, the Kotlin JVM tests (see [Network](#network)), and the tests of the Gradle scripts that pick the release signing key and replace OpenSSL.
   - `secrets`: gitleaks on the commits of the pull request, or on the full history on `main`.
   - `shellcheck`: `scripts/*.sh`, with the release pinned in the workflow ([Setup](setup.md#what-you-need)).

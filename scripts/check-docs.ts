@@ -1,7 +1,7 @@
 // Checks the repository against the text rules of the website's scripts/check.py: every internal
 // link of the Markdown files leads to a tracked file, and to a heading of it when it names one, and
 // no tracked text file holds a forbidden character, apart from the lists and the license texts
-// kept as published. It prints the problems it finds and exits with 1, or prints one summary line
+// kept as published. Each decision also has a number of its own and is in docs/README.md. It prints the problems it finds and exits with 1, or prints one summary line
 // and exits with 0. CI runs it (.github/workflows/ci.yml):
 //
 //   pnpm check:docs
@@ -9,7 +9,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { forbiddenCharacters, linkProblem, markdownLinks, UNSCANNED } from './docs/rules.ts';
+import {
+  decisionProblems,
+  forbiddenCharacters,
+  linkProblem,
+  markdownLinks,
+  UNSCANNED,
+} from './docs/rules.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
@@ -50,6 +56,8 @@ for (const file of tracked) {
     if (problem !== null) problems.push(`${file}:${link.line}: ${problem}`);
   }
 }
+
+problems.push(...decisionProblems(files, repository.read('docs/README.md')));
 
 if (problems.length > 0) {
   console.error(problems.join('\n'));

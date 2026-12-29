@@ -1,4 +1,5 @@
 import {
+  decisionProblems,
   FORBIDDEN,
   forbiddenCharacters,
   headingAnchors,
@@ -129,5 +130,29 @@ describe('linkProblem', () => {
     expect(linkProblem('docs/README.md', '%E0%A4%A', spaced)).toBe(
       'link to %E0%A4%A: not a valid path',
     );
+  });
+});
+
+describe('decisionProblems', () => {
+  const one = 'docs/decisions/0001-local-first.md';
+  const two = 'docs/decisions/0002-expo-pnpm.md';
+  const index = '- [One](decisions/0001-local-first.md)\n- [Two](decisions/0002-expo-pnpm.md)';
+
+  it('accepts decisions that are all in the index, each with its number', () => {
+    expect(decisionProblems([two, one, 'docs/README.md', 'src/0001-a.md'], index)).toEqual([]);
+  });
+
+  it('reports a decision that is missing from the index', () => {
+    const third = 'docs/decisions/0003-license.md';
+
+    expect(decisionProblems([one, two, third], index)).toEqual([`${third}: not in docs/README.md`]);
+  });
+
+  it('reports two decisions with the same number', () => {
+    const same = 'docs/decisions/0002-other.md';
+
+    expect(
+      decisionProblems([one, two, same], `${index}\n[Other](decisions/0002-other.md)`),
+    ).toEqual([`${same}: ${two} has the same number`]);
   });
 });

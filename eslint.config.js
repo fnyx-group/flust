@@ -217,11 +217,12 @@ const touchables = {
   message: 'Use Pressable with an accessibilityRole.',
 };
 
-// Native libraries that touch privacy are each used from one file, so what they may do is
-// reviewed in one place. Other files may import their types.
+// Native libraries that touch privacy, or the phone's sleep, are each used from one file, so what they
+// may do is reviewed in one place. Other files may import their types.
 const ownedPackages = [
   { name: 'expo-notifications', owner: 'src/features/reminders/notifier.ios.ts' },
   { name: 'expo-local-authentication', owner: 'src/features/lock/local-auth.ts' },
+  { name: 'expo-keep-awake', owner: 'src/features/emergency/keep-screen-on.ts' },
   { name: 'expo-screen-capture', owner: 'src/features/lock/privacy-screen.ios.ts' },
 ];
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { breathingStep, type BreathingPhase } from '@/domain/urge';
+import { breathingStep, countdownMs, type BreathingPhase } from '@/domain/urge';
 import { useClock, useTickClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import {
@@ -11,8 +11,9 @@ import {
   FLOWER_PATH,
   FLOWER_STROKE,
 } from '@/features/emergency/breathing-drawing';
+import { useKeepScreenOn } from '@/features/emergency/keep-screen-on';
 import { breathingLabel } from '@/features/emergency/labels';
-import { useMotion } from '@/features/shared/use-motion';
+import { useInView, useMotion } from '@/features/shared/use-motion';
 import { curves, restOf } from '@/ui/motion';
 import { PetalsDrawing } from '@/ui/petals-drawing';
 import { maxFontScale, typography } from '@/ui/theme';
@@ -42,6 +43,12 @@ function phaseIndex(elapsed: number): number {
   return breathingStep(elapsed).index;
 }
 
+// The exercise lasts as long as the countdown. The flower goes on after it, but no longer keeps the
+// screen on: a phone put down would stay lit for good.
+function isRunning(elapsed: number): boolean {
+  return countdownMs(elapsed) > 0;
+}
+
 // The flower opens on the inhale, stays open on the hold and closes on the exhale, on the screen's
 // elapsed clock. With reduce motion on, it stays open and only the text changes.
 //
@@ -61,6 +68,8 @@ export function BreathingFlower({ size }: { size: number }) {
   const [open] = useState(() => new Animated.Value(opening(clock.exactNow())));
   const [rhythm] = useState(() => t('emergency.breathing.rhythm'));
   const label = breathingLabel(t, shown.phase);
+  const running = useClock(isRunning);
+  useKeepScreenOn(useInView() && running);
 
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(rhythm);

@@ -100,6 +100,26 @@ export function markdownLinks(markdown: string): Link[] {
   return links;
 }
 
+const DECISIONS = 'docs/decisions/';
+
+// The decisions that share their number with another one, or that the index does not link to.
+export function decisionProblems(files: Iterable<string>, index: string): string[] {
+  const linked = new Set(markdownLinks(index).map(({ target }) => target));
+  const byNumber = new Map<string, string>();
+  const problems: string[] = [];
+  for (const file of [...files].sort()) {
+    const number = /^docs\/decisions\/(\d{4})-[^/]+\.md$/.exec(file)?.[1];
+    if (number === undefined) continue;
+    const other = byNumber.get(number);
+    if (other !== undefined) problems.push(`${file}: ${other} has the same number`);
+    byNumber.set(number, file);
+    if (!linked.has(`decisions/${file.slice(DECISIONS.length)}`)) {
+      problems.push(`${file}: not in docs/README.md`);
+    }
+  }
+  return problems;
+}
+
 export type Repository = {
   // Paths relative to the repository root, with forward slashes.
   readonly files: ReadonlySet<string>;

@@ -491,6 +491,15 @@ For the player of the video journal, kept as an idea, on a real phone, with the 
 7. Delete a video while it plays: playback stops, and its file is gone from `no_backup/videos`.
 8. With the lock on, let flust relock during playback: playback stops, and the video shows only after unlocking.
 
+### Screen on while breathing
+
+On a real phone, with a release build, since the development build always keeps the screen on ([0068](../decisions/0068-screen-on-while-breathing.md)). Set the phone's own sleep to 15 or 30 seconds:
+
+1. Open the urge screen and do not touch it for two minutes: the screen stays on, without dimming. On Android, `adb shell dumpsys window | grep -c KEEP_SCREEN_ON` gives more than 0.
+2. "Écrire", then wait: the phone sleeps as usual. Back on the urge screen, it stays on again. The same with "Parler à quelqu'un".
+3. Leave with "Fermer", then wait on home: the phone sleeps. The same after going to the phone's home screen from the urge screen, and on the lock screen of flust.
+4. Leave the urge screen open for more than 20 minutes: the countdown stays at "0 min restante", then the phone sleeps.
+
 ### Line drawings
 
 On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-drawings.md)). The screens are drawn on a computer in the tests, so nothing here has been measured before.

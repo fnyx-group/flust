@@ -8,7 +8,11 @@ import { BreathingFlower } from '@/features/emergency/breathing-flower';
 import type { Motion } from '@/features/shared/use-motion';
 
 let mockMotion: Motion = 'moving';
-jest.mock('@/features/shared/use-motion', () => ({ useMotion: () => mockMotion }));
+jest.mock('@/features/shared/use-motion', () => ({
+  useMotion: () => mockMotion,
+  useInView: () => mockMotion !== 'paused',
+}));
+jest.mock('@/features/emergency/keep-screen-on', () => ({ useKeepScreenOn: () => undefined }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 // The clock of the screen itself, which ticks each second: between two ticks the text keeps the time

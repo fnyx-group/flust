@@ -37,7 +37,7 @@ Ranks reward total clean days. The "Parcours" tab shows the current rank, what i
 The emergency screen helps the user get through an urge. It contains:
 
 - a 20 minute urge surfing countdown,
-- guided breathing: 4 seconds in, 4 seconds hold, 6 seconds out,
+- guided breathing: 4 seconds in, 4 seconds hold, 6 seconds out, with the phone's screen kept on until the end of the countdown,
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse".
 
