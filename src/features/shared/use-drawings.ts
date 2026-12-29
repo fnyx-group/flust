@@ -6,8 +6,6 @@ import type { Motion } from '@/features/shared/use-motion';
 
 // The frames of a phone do not come at exact times: one that comes a little early is not skipped.
 const EARLY_SECONDS = 0.004;
-// After a frame that took longer, the drawing goes on from where it was rather than jump.
-const LONGEST_SECONDS = 0.1;
 
 // A worklet that prepares the next drawing, `seconds` after the last one. It returns how long to wait
 // before the one after it, in seconds, or null to rest.
@@ -39,7 +37,7 @@ export function useDrawings(motion: Motion, next: NextDrawing): () => void {
         return;
       }
       waited.set(0);
-      const pause = next(Math.min(seconds, LONGEST_SECONDS));
+      const pause = next(seconds);
       // The frames go on until JavaScript stops them, and draw nothing.
       wait.set(pause ?? Infinity);
       if (pause === null) scheduleOnRN(rest, started.get());

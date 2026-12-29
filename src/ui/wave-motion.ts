@@ -19,11 +19,6 @@ const CLOSES = 1 / 2.2;
 // Slower than this, in shares of its own speed, nothing is seen to move.
 const LEAST_PACE = 0.01;
 
-// The time between two drawings, in seconds. The quickest points of the wave of home go by about a point
-// and a half in between, and most of the others by much less.
-export const SLOW_DRAWING = 1 / 30;
-export const FAST_DRAWING = 1 / 60;
-
 export type WaveMotion = {
   // The seconds it has moved for, at its full speed. The shape depends on nothing else.
   readonly moved: number;

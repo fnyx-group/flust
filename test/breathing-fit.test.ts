@@ -1,9 +1,4 @@
-import {
-  diskSize,
-  FLOWER_CLOSED,
-  FLOWER_PATH,
-  flowerSize,
-} from '@/features/emergency/breathing-drawing';
+import { diskSize, FLOWER_CLOSED, flowerSize } from '@/features/emergency/breathing-drawing';
 import { createI18n } from '@/lib/i18n';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
@@ -40,7 +35,7 @@ const LOW = 300;
 it('leaves petals to see around the disk, even closed on a small screen with large text', () => {
   for (const scale of [1, maxFontScale.breathingPhase]) {
     const disk = diskSize(scale);
-    const closed = flowerSize(320, LOW, disk) * FLOWER_CLOSED.scale * 0.96;
+    const closed = flowerSize(320, LOW, disk) * FLOWER_CLOSED;
     expect(closed - disk).toBeGreaterThan(40);
   }
 });
@@ -120,10 +115,4 @@ describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s',
       Math.max(sizes.textButton, block(t('emergency.lapse'), textButton, line - 32) + 2 * 10);
     expect(header + spacing.m + title + spacing.m + help).toBeLessThanOrEqual(inside - pinned);
   });
-});
-
-// Android draws it once into an image: the path is read once, not on each frame.
-it('is one path of a bounded length', () => {
-  expect(FLOWER_PATH.match(/M/g)).toHaveLength(48);
-  expect(FLOWER_PATH.length).toBeLessThan(30_000);
 });

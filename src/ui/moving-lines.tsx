@@ -1,6 +1,6 @@
 import { PixelRatio, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import Svg, { Defs, Path, Use } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Path, Stop, Use } from 'react-native-svg';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -14,8 +14,25 @@ const MOST_PIXELS = 2;
 // A little less than a pixel, since a turned line counts as wider.
 const LINE_PIXELS = 0.88;
 
-// The name of the path in its own drawing.
+// The names of what is drawn, in its own drawing.
 const LINES = 'lines';
+const SHAPE = 'shape';
+const COVER = 'cover';
+const SHADE = 'shade';
+
+// A filled shape under the lines, where they come so close that thin ones would look dull. One fill
+// costs much less than wider lines.
+type Under = {
+  // The shape, filled along the shade.
+  readonly shape: { d?: string };
+  // The same, filled evenly over it, as much as its opacity says.
+  readonly cover: { d?: string; fillOpacity?: number };
+  readonly shade: {
+    readonly from: { readonly x: number; readonly y: number };
+    readonly to: { readonly x: number; readonly y: number };
+    readonly stops: readonly { readonly at: number; readonly opacity: number }[];
+  };
+};
 
 type MovingLinesProps = {
   // The path that changes with the drawing, from useAnimatedProps.
@@ -28,9 +45,10 @@ type MovingLinesProps = {
   box: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
   // Where to draw the path again, as transforms in the units of the drawing.
   copies: readonly string[];
+  under?: Under;
 };
 
-export function MovingLines({ path, color, width, height, box, copies }: MovingLinesProps) {
+export function MovingLines({ path, color, width, height, box, copies, under }: MovingLinesProps) {
   const pixels = PixelRatio.get();
   const share = Math.min(1, MOST_PIXELS / pixels);
   const lineWidth = (LINE_PIXELS * box.width) / (width * share * pixels);
@@ -51,6 +69,24 @@ export function MovingLines({ path, color, width, height, box, copies }: MovingL
           importantForAccessibility="no-hide-descendants"
         >
           <Defs>
+            {under && (
+              <>
+                <LinearGradient
+                  id={SHADE}
+                  gradientUnits="userSpaceOnUse"
+                  x1={under.shade.from.x}
+                  y1={under.shade.from.y}
+                  x2={under.shade.to.x}
+                  y2={under.shade.to.y}
+                >
+                  {under.shade.stops.map(({ at, opacity }) => (
+                    <Stop key={at} offset={at} stopColor={color} stopOpacity={opacity} />
+                  ))}
+                </LinearGradient>
+                <AnimatedPath id={SHAPE} animatedProps={under.shape} fill={`url(#${SHADE})`} />
+                <AnimatedPath id={COVER} animatedProps={under.cover} fill={color} />
+              </>
+            )}
             <AnimatedPath
               id={LINES}
               animatedProps={path}
@@ -59,9 +95,11 @@ export function MovingLines({ path, color, width, height, box, copies }: MovingL
               strokeWidth={lineWidth}
             />
           </Defs>
-          {copies.map((transform) => (
-            <Use key={transform} href={`#${LINES}`} transform={transform} />
-          ))}
+          {(under ? [SHAPE, COVER, LINES] : [LINES]).map((drawn) =>
+            copies.map((transform) => (
+              <Use key={drawn + transform} href={`#${drawn}`} transform={transform} />
+            )),
+          )}
         </Svg>
       </View>
     </View>

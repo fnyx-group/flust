@@ -1,10 +1,9 @@
+import { FAST_DRAWING, SLOW_DRAWING } from '@/ui/motion';
 import { NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
 import {
-  FAST_DRAWING,
   homeWave,
   isAtRest,
   nextWave,
-  SLOW_DRAWING,
   WAVE_AWAKE_SECONDS,
   type Finger,
   type WaveMotion,
