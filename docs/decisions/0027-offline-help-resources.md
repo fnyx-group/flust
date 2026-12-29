@@ -44,3 +44,14 @@ The emergency screen helps with urges, not with dark thoughts, and the low mood 
 - A listening line is listed only when its own page gives its number and its hours. The text says only what that page states: the hours, and the cost, anonymity or language when the page says so.
 - The country picker sorts the countries by their name in the app's language, with "Another country" last.
 - Each entry keeps its own check date, so later additions do not reset the review of the older ones.
+
+## Update, 2026-12-28: help without unlocking
+
+The numbers were behind the lock, and out of reach when flust failed: a phone whose face is not recognized, a wait of an hour between attempts or a database that does not open kept them from someone who had come for them.
+
+- "Besoin d'aide ?" is now on the lock screen, on the message of a screen or of an app that failed, in safe mode, and on the screens for storage that does not open and an erase that did not finish. It is the same help, in the place of the screen, and going back returns to it. Nothing on it leads into flust: it does not use the router.
+- The country is the one of the phone's region setting, as everywhere else, and the person can choose another for the time the help is open. No stored data is read, and flust stores no country, so there is none to show. A phone that does not say its region gets "Another country", with 112.
+- The language is the one in use. Before storage opens that is the phone's, since the language chosen in flust is in the encrypted settings.
+- If the help itself fails to draw, because of the translations or the dates of the phone for instance, a bare list takes its place, with the texts read straight from their files. Without the app's fonts, the phone's own are used.
+- In discreet mode nothing changes: the lock screen has the name of flust, and the numbers say nothing of what it is for.
+- Not on the lapse screen, as before, nor on a message that tells of no failure of flust.

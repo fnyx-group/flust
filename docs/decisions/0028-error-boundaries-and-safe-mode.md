@@ -30,3 +30,7 @@ flust has no crash reporter ([0006](0006-no-network-access.md)). A rendering err
 ## Update, 2026-12-27: its name in French
 
 Safe mode is called "Mode de secours" in French, where it was "Mode sans échec". Nothing else about it changes.
+
+## Update, 2026-12-28: the help numbers
+
+The fallback of a screen, the root boundary and safe mode have "Besoin d'aide ?", which shows the help numbers in their place ([0027](0027-offline-help-resources.md#update-2026-12-28-help-without-unlocking)). It reads neither storage nor the session. From safe mode, opening it counts as any other choice there: a "Try again" still running does not close it.

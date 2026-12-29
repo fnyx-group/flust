@@ -1,7 +1,7 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { render } from '@testing-library/react-native';
-import { AccessibilityInfo, Dimensions } from 'react-native';
+import { AccessibilityInfo, BackHandler, Dimensions, Linking } from 'react-native';
 import type { ReactElement } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ import { themes } from '@/ui/palettes';
 import { DELIBERATE_MS } from '@/ui/use-deliberate';
 
 import { scrollOf } from './fakes/fake-places';
+import { touch } from './touch';
 
 // The screens that say what went wrong. They get translations and nothing else: no theme, storage,
 // session or lock, since any of them may be what failed.
@@ -48,7 +49,10 @@ async function show(element: ReactElement, fontScale = 1, language: 'en' | 'fr' 
       <Stack screenOptions={{ headerShown: false }} />
     </I18nextProvider>
   );
-  await renderRouter({ _layout: Layout, index: () => element }, { initialUrl: '/' });
+  await renderRouter(
+    { _layout: Layout, index: () => element, other: () => null },
+    { initialUrl: '/' },
+  );
   await pass(0);
 }
 
@@ -330,6 +334,74 @@ it('shows that the text goes on under the buttons, until its end', async () => {
   expect(sign()).not.toBeNull();
   await fireEvent.scroll(scroll, { nativeEvent: { contentOffset: { x: 0, y: 220 } } });
   expect(sign()).toBeNull();
+});
+
+const NO_HELP = ['an unknown screen', 'a filter left'];
+
+it.each(Object.entries(screens).filter(([name]) => !NO_HELP.includes(name)))(
+  'gives the help numbers over %s, and comes back to it',
+  async (_, [element, buttons]) => {
+    await show(element, 2);
+    await fireEvent.press(button('Need help?'));
+    expect(screen.getByRole('header', { name: 'Need help?' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /^Call 1 1 2/ })).toBeOnTheScreen();
+    for (const name of buttons) expect(screen.queryByRole('button', { name })).toBeNull();
+    await fireEvent.press(button('Back'));
+    for (const name of buttons) expect(button(name)).toBeOnTheScreen();
+  },
+);
+
+it('takes no tap meant for the screen before, as the help opens and closes', async () => {
+  const retry = jest.fn();
+  const openURL = jest.spyOn(Linking, 'openURL').mockReset().mockResolvedValue(undefined);
+  await show(<ErrorFallback onRetry={retry} />);
+  await pass(1000);
+  await fireEvent.press(button('Need help?'));
+  await touch(screen.getByRole('button', { name: /^Call 1 1 2/ }));
+  expect(openURL).not.toHaveBeenCalled();
+  await pass(1000);
+  await fireEvent.press(button('Back'));
+  await touch(button('Try again'));
+  expect(retry).not.toHaveBeenCalled();
+  await pass(1000);
+  await touch(button('Try again'));
+  expect(retry).toHaveBeenCalledTimes(1);
+});
+
+it('leaves the back button of Android to the screen opened over the help of a failed one', async () => {
+  type Answer = Parameters<typeof BackHandler.addEventListener>[1];
+  let answers: Answer[] = [];
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, answer) => {
+    answers.push(answer);
+    return { remove: () => void (answers = answers.filter((other) => other !== answer)) };
+  });
+  await show(<ErrorFallback onRetry={nothing} />);
+  const before = answers.length;
+  await fireEvent.press(button('Need help?'));
+  expect(answers).toHaveLength(before + 1);
+  const [help] = answers.slice(-1);
+  await act(async () => router.push('/other'));
+  expect(answers).not.toContain(help);
+  await act(async () => router.back());
+  expect(button('Back')).toBeOnTheScreen();
+  expect(answers.length).toBe(before + 1);
+});
+
+it('gives the help numbers when the whole app failed, from nothing at all', async () => {
+  await render(
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 360, height: 780 },
+        insets: { top: 0, right: 0, bottom: 0, left: 0 },
+      }}
+    >
+      <RootErrorBoundary error={new Error('test')} retry={async () => undefined} />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(button('Need help?'));
+  expect(screen.getByRole('button', { name: /^Call 1 1 2/ })).toBeOnTheScreen();
+  await fireEvent.press(button('Back'));
+  expect(button('Try again')).toBeOnTheScreen();
 });
 
 describe('safe mode', () => {

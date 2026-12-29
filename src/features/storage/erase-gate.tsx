@@ -89,6 +89,7 @@ export function EraseGate({ children }: EraseGateProps) {
           reason="storage-unavailable"
           onRetry={() => void launch.check()}
           onSafeMode={() => openSafeMode('unchecked')}
+          onHelp={launch.cancel}
         />
       );
     case 'safe-mode-unfinished':

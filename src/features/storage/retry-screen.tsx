@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { AccessibilityInfo, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { HelpMessageScreen } from '@/features/help/help-message-screen';
 import { mayNeverPass, type FailureScreen } from '@/features/storage/storage-failure';
-import { MessageScreen } from '@/ui/message-screen';
 import { Button } from '@/ui/button';
 import { ButtonPlace } from '@/ui/button-place';
 
@@ -14,6 +14,8 @@ type RetryScreenProps = {
   onRetry: () => void;
   // Given where nothing else is within reach.
   onSafeMode?: () => void;
+  // Told before the help opens, so that a slow "Try again" does not close it.
+  onHelp?: () => void;
   // Whether the person's own retry has just failed.
   retried?: boolean;
   // Whether everything has just been erased: no data is left to open.
@@ -24,6 +26,7 @@ export function RetryScreen({
   reason,
   onRetry,
   onSafeMode,
+  onHelp,
   retried = false,
   erased = false,
 }: RetryScreenProps) {
@@ -39,7 +42,8 @@ export function RetryScreen({
   }, [retried, message]);
 
   return (
-    <MessageScreen
+    <HelpMessageScreen
+      onHelp={onHelp}
       title={t(erased ? 'storage.retry.erasedTitle' : 'storage.retry.title')}
       paragraphs={[message]}
       announced={retried}

@@ -54,7 +54,7 @@ No code can trigger it: the app is stopped during the splash twice instead ([002
 
        adb shell 'am start -n org.fnyxgroup.flust/.MainActivity; sleep 0.3; am force-stop org.fnyxgroup.flust'
 
-3. The third launch opens safe mode, without the app lock. Erasing there asks twice.
+3. The third launch opens safe mode, without the app lock. "Besoin d'aide ?" at the top shows the numbers, and going back, by the button or the gesture, returns to safe mode. Erasing there asks twice.
 
 ### Storage
 
@@ -110,8 +110,8 @@ With the development build, since `run-as` needs a debuggable build. The stored 
        adb shell "run-as org.fnyxgroup.flust.dev sed -i 's/scheme&quot;:&quot;aes/scheme\&quot;:\&quot;none/' shared_prefs/SecureStore.xml"
        adb shell "run-as org.fnyxgroup.flust.dev grep -c 'scheme&quot;:&quot;none' shared_prefs/SecureStore.xml"
 
-2. Launch flust: the screen asks to unlock the phone, with "Réessayer" alone above an empty place. A tap on that place does nothing. Leave flust and come back, then lock and unlock the phone: nothing changes.
-3. Tap "Réessayer" several times quickly: it does not move, the screen now says to restart the phone, "Ouvrir le mode de secours" shows under it, and safe mode does not open. With TalkBack on, the new message is read after each retry, and both buttons are found in that order. Before the first retry, TalkBack finds one button only. At text scale 2.0 on a small display, such as 750 by 1334 pixels at 320 dpi ([Home](#content-filter-on-the-emulator), item 11), the text scrolls above the buttons, and nothing is cut or covered.
+2. Launch flust: the screen asks to unlock the phone, with "Réessayer" alone above an empty place, and "Besoin d'aide ?" at the top, which opens the numbers and comes back. A tap on that place does nothing. Leave flust and come back, then lock and unlock the phone: nothing changes.
+3. Tap "Réessayer" several times quickly: it does not move, the screen now says to restart the phone, "Ouvrir le mode de secours" shows under it, and safe mode does not open. With TalkBack on, the new message is read after each retry, and both buttons are found in that order. Before the first retry, TalkBack finds one button only at the bottom. At text scale 2.0 on a small display, such as 750 by 1334 pixels at 320 dpi ([Home](#content-filter-on-the-emulator), item 11), the text scrolls above the buttons, and nothing is cut or covered.
 4. Stop flust and launch it again: "Réessayer" is alone. One tap brings the other button back.
 5. Stop flust, put the scheme back and launch it: flust asks to unlock, then opens with its data.
 
@@ -193,6 +193,14 @@ A prompt that is slow, or never answers ([0023](../decisions/0023-app-lock.md#up
 What weakens the lock ([0023](../decisions/0023-app-lock.md#update-2026-12-28-what-weakens-the-lock-asks-first)), with the lock on and the delay on "1 min":
 
 9. Settings, "Verrouillage", "5 min": the phone asks. Cancel: "Le délai reste le même." shows and "1 min" stays chosen. Do it again and unlock: "5 min" is chosen. "Immédiatement": chosen at once, nothing asks.
+
+The help on the lock screen ([0027](../decisions/0027-offline-help-resources.md#update-2026-12-28-help-without-unlocking)), with the lock on and the delay on "Immédiatement":
+
+10. Leave flust and come back, then tap "Besoin d'aide ?" twice quickly: the numbers of the phone's region show, no call starts. The country tag opens its list, and another country shows its numbers. The back gesture of Android closes the list, then returns to the lock screen, then does nothing more.
+11. Open the help again and tap a number: the dialer opens with it. Come back: the numbers are there. Look at the recent apps on the way, in a release build: the preview shows nothing of flust on Android and is blurred on iOS. Go back and unlock: flust opens where it was.
+12. With the help open on the lock screen, tap a reminder: nothing opens until the unlock, then its screen does.
+13. Tap to unlock and "Besoin d'aide ?" right after, then cancel the prompt: the help did not open under it. After three of them a wait runs: the help then opens, and the time left is shorter on the way back.
+14. At font scale 2.0 and the largest display size, the lock screen scrolls down to "Besoin d'aide ?", each button is whole, and the chevron shows at the bottom until the end. On an iPhone, the same at the largest size of the accessibility settings, with a wait running. With TalkBack or VoiceOver on, the title of the help is read as it opens.
 
 ### Reminders
 

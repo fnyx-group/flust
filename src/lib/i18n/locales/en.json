@@ -888,6 +888,7 @@
   "help": {
     "back": "Back",
     "title": "Need help?",
+    "openHint": "Shows numbers you can call",
     "intro": "You can talk to someone, even if you don't know what to say.",
     "country": "Country",
     "countryHint": "Opens the list of countries",

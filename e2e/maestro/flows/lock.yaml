@@ -20,6 +20,14 @@ tags:
 - launchApp:
     stopApp: false
 - assertVisible: Locked
+
+# The help numbers show without unlocking, and going back returns to the lock.
+# On Android, Maestro also reads the views that flust hides from screen readers, so this flow cannot
+# check that the settings stay covered.
+- tapOn: Need help\?
+- assertVisible: You can talk to someone, even if you don't know what to say.
+- back
+- assertVisible: Locked
 - tapOn: Enter passcode
 - inputText: ${PIN}
 - pressKey: Enter

@@ -568,6 +568,8 @@ A screen pushed over the others: the back button and "Rapport d'erreurs" title, 
 
 A screen that fails to render is replaced by a message screen, built like the storage messages: the mark of flust, 34 points, at the top, the title (screen title), one sentence saying that the error did not touch the data (16/400, secondary text), then "Réessayer" (primary) and "Retour à l'accueil" (text button). Home and the onboarding offer only "Réessayer". When the whole app fails, the root message has its own title and only "Réessayer". No red, no animation, no data.
 
+The message screens of a failure, of storage that does not open and of safe mode have "Besoin d'aide ?", a [tag](#controls) with a phone, across from the mark. It opens the [help](#help) in the place of the screen. Above a text scale of 1.3 the mark goes away and the tag stays. It is at the top, away from the buttons that try again or erase, which keep their places. A screen that only tells something, such as a backup that is saved, a link to nothing or the filter left on, does not have it.
+
 A message screen has no drawing. While flust erases or restores, the screen has the mark, 62 points wide, over its title, centered.
 
 A link to a screen that does not exist opens "Cet écran n'existe pas": "Rien n'a été ouvert ni modifié." and "Retour à l'accueil" (primary).
@@ -596,6 +598,8 @@ A screen pushed over the others: the back button, with the country at the other 
 4. "Autres pays" (15/400, secondary text) over the "Trouver une ligne d'écoute" secondary button, a link to findahelpline.com, shown for every country.
 5. If the phone, the messages or the link cannot open, a line in text color (15/400, line height 22) under the row or the button that was tapped gives the number or the address to use by hand. Screen readers hear it at once.
 6. "Numéros vérifiés en novembre 2026" (body, secondary text), the month of the oldest check of the list shown.
+
+On the lock screen and the screens of a failure, the same screen shows in the place of the other one, without a slide, and its back button returns there. If it cannot be drawn, what shows has "Besoin d'aide ?", one secondary button for each number, "3114, Prévention du suicide", and "Retour" (text button).
 
 Red marks the emergency numbers only. Nothing on the screen promises confidentiality beyond what each service states.
 
@@ -671,7 +675,7 @@ When the reminders cannot be read, a line, "Impossible d'ouvrir tes rappels.", a
 
 ## Lock
 
-The lock screen shows the 120 point app icon with "flust" (58/700) under it, a tenth of the screen from the top, then "Verrouillé" in secondary text. All of it scrolls when large text no longer fits. At the bottom, always in view, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons are disabled.
+The lock screen shows the 120 point app icon with "flust" (58/700) under it, a tenth of the screen from the top, then "Verrouillé" in secondary text. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. Under them, "Besoin d'aide ?" (text button) opens the [help](#help). While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons that unlock are disabled, not the help. While the phone is asked, they all are. Above a text scale of 1.3, the buttons scroll with the rest, since they can be taller than a small phone: they are at the bottom when everything fits, and otherwise the line and the chevron of the [message screens](#safe-mode) show until the end is in view.
 
 When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
 

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { MessageScreen } from '@/ui/message-screen';
+import { HelpMessageScreen } from '@/features/help/help-message-screen';
 import { Button } from '@/ui/button';
 
 type EraseFailedScreenProps = {
@@ -14,7 +14,7 @@ type EraseFailedScreenProps = {
 export function EraseFailedScreen({ onRetry, onSafeMode }: EraseFailedScreenProps) {
   const { t } = useTranslation();
   return (
-    <MessageScreen
+    <HelpMessageScreen
       title={t('erase.failed.title')}
       paragraphs={[t('erase.failed.body')]}
       actions={

@@ -138,11 +138,11 @@ A list of help numbers, bundled with the app, chosen by the device region, with 
 
 Every region also shows a link to findahelpline.com, for helplines in other countries, which opens outside flust.
 
-Buttons open the phone app or the messages app with the number filled in. flust sends nothing and records nothing. Each number keeps its official sources and the day it was checked, and is checked again every year ([0027](../decisions/0027-offline-help-resources.md)). The help resources open from the settings, from the emergency screen and from the low mood card, never from the lapse screen.
+Buttons open the phone app or the messages app with the number filled in. flust sends nothing and records nothing. Each number keeps its official sources and the day it was checked, and is checked again every year ([0027](../decisions/0027-offline-help-resources.md)). The help resources open from the settings, from the emergency screen and from the low mood card, never from the lapse screen. They also open from the lock screen, without unlocking, and from the screens that say that flust fails, with nothing there that leads into the app.
 
 ### Errors and safe mode
 
-A screen that fails shows a calm message with a retry and a way home, without any data from the failed state. After two launches in a row that stop before the first screen, flust opens in safe mode: try again, see and share the error report, or erase everything. Safe mode is also offered when an erase cannot be finished, or cannot be looked for, at launch. "Try again" then opens the app only once no erase is left to finish. It is offered too when the data still cannot be opened after a retry, because the phone's secure storage or flust's files cannot be reached.
+A screen that fails shows a calm message with a retry and a way home, without any data from the failed state. After two launches in a row that stop before the first screen, flust opens in safe mode: try again, see and share the error report, or erase everything. Safe mode is also offered when an erase cannot be finished, or cannot be looked for, at launch. "Try again" then opens the app only once no erase is left to finish. It is offered too when the data still cannot be opened after a retry, because the phone's secure storage or flust's files cannot be reached. Each of these screens gives the [help numbers](#help-resources).
 
 Errors go to a local, encrypted error report: the last 50, with their time, screen, error type and place in the code, never their message or any user content. "Rapport d'erreurs" in About, and safe mode, show the exact text before the share sheet opens. flust never sends it. See [0028](../decisions/0028-error-boundaries-and-safe-mode.md) and [0029](../decisions/0029-local-error-log.md).
 

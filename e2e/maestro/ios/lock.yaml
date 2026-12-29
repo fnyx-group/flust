@@ -22,6 +22,13 @@ appId: org.fnyxgroup.flust
 - assertVisible: Locked
 - assertNotVisible: Immediately
 
+# The help numbers show without unlocking, and going back returns to the lock.
+- tapOn: Need help\?
+- assertVisible: You can talk to someone, even if you don't know what to say.
+- assertNotVisible: Immediately
+- tapOn: Back
+- assertVisible: Locked
+
 # Another face opens nothing.
 - tapOn: Unlock
 - assertVisible: Face ID

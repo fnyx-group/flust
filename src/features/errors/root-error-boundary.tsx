@@ -4,7 +4,7 @@ import { I18nextProvider, useTranslation } from 'react-i18next';
 import { SystemBars } from '@/features/appearance/system-bars';
 import { useThemeName } from '@/features/appearance/theme-choice';
 import { useRecordRenderError } from '@/features/errors/error-fallback';
-import { MessageScreen } from '@/ui/message-screen';
+import { HelpMessageScreen } from '@/features/help/help-message-screen';
 import { i18n } from '@/lib/i18n';
 import { Button } from '@/ui/button';
 import { ThemeProvider } from '@/ui/theme-context';
@@ -29,7 +29,7 @@ export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 function RootFallback({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
   return (
-    <MessageScreen
+    <HelpMessageScreen
       title={t('errors.root.title')}
       paragraphs={[t('errors.root.body')]}
       actions={<Button label={t('errors.root.retry')} onPress={onRetry} />}
