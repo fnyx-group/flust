@@ -7,6 +7,7 @@ import {
   calendarMonths,
   frequentMoments,
   frequentPlaces,
+  heldUrges,
   MIN_EVENTS,
   riskyHours,
   streakHistory,
@@ -14,9 +15,11 @@ import {
   type CalendarDayStatus,
   type LapseFact,
   type StatisticsFacts,
+  type UrgeFact,
 } from '@/domain/statistics';
 import { streakSegments, totalCleanDays } from '@/domain/streak';
-import { MS_PER_DAY, MS_PER_HOUR, wholeDays } from '@/domain/time';
+import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, wholeDays } from '@/domain/time';
+import { URGE_WAVE_MS } from '@/domain/urge';
 import { weekStrip } from '@/domain/week';
 import { journeyFrom, journeyInput, journeyOf, unwrap } from '@test/arbitraries';
 import { fixedOffset, zoneOffsetAt } from '@test/zones';
@@ -443,5 +446,58 @@ describe('riskyHours', () => {
       lapses: [lapse(at), lapse(at), lapse(at + MS_PER_HOUR)],
     };
     expect(riskyHours(facts, paris)?.slots.slice(0, 2)).toEqual([2, 1]);
+  });
+});
+
+describe('heldUrges', () => {
+  const today = localDayNumber(parisTime(4, 10, 12), paris);
+  const held = (startedAt: number): UrgeFact => ({ startedAt, outcome: 'held' });
+  const count = (urges: readonly UrgeFact[], day = today, offsetAt = paris) =>
+    heldUrges({ ...NO_FACTS, urges }, day, offsetAt);
+
+  it('counts nothing before the first one', () => {
+    expect(count([])).toEqual({ total: 0, thisMonth: 0 });
+  });
+
+  it('counts only the visits the person said they held', () => {
+    expect(
+      count([
+        held(parisTime(4, 2, 21)),
+        { startedAt: parisTime(4, 3, 21), outcome: 'closed' },
+        { startedAt: parisTime(4, 4, 21), outcome: 'lapse' },
+        { startedAt: parisTime(4, 5, 21), outcome: null },
+      ]),
+    ).toEqual({ total: 1, thisMonth: 1 });
+  });
+
+  it('counts the month of today apart, in the zone it is given', () => {
+    // 00:30 on 1 April in Paris is still 31 March in New York, and 1 April last year is another month.
+    const urges = [
+      held(parisTime(4, 1, 0, 30) - 365 * MS_PER_DAY),
+      held(parisTime(3, 31, 23, 30)),
+      held(parisTime(4, 1, 0, 30)),
+    ];
+    expect(count(urges)).toEqual({ total: 3, thisMonth: 1 });
+    expect(count(urges, today, newYork)).toEqual({ total: 3, thisMonth: 0 });
+  });
+
+  it('counts a visit opened again during the same urge once', () => {
+    const at = parisTime(4, 2, 21);
+    expect(count([held(at), held(at + URGE_WAVE_MS - 1)]).total).toBe(1);
+    expect(count([held(at), held(at + URGE_WAVE_MS)]).total).toBe(2);
+    // In whatever order they come, and with an unanswered visit between them.
+    expect(
+      count([
+        held(at + 2 * MS_PER_MINUTE),
+        { startedAt: at + MS_PER_MINUTE, outcome: 'closed' },
+        held(at),
+      ]).total,
+    ).toBe(1);
+  });
+
+  it('grows by three an hour at most, however often the button is pressed', () => {
+    const at = parisTime(4, 2, 21);
+    const urges = Array.from({ length: 60 }, (_, minute) => held(at + minute * MS_PER_MINUTE));
+    expect(count(urges).total).toBe(3);
   });
 });

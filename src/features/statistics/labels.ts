@@ -1,7 +1,12 @@
 import type { TFunction } from 'i18next';
 
 import { dateOfDay, utcToLocal, type UtcOffsetAt } from '@/domain/local-time';
-import { HOURS_PER_SLOT, type CalendarDay, type PastStreak } from '@/domain/statistics';
+import {
+  HOURS_PER_SLOT,
+  type CalendarDay,
+  type HeldUrges,
+  type PastStreak,
+} from '@/domain/statistics';
 import { streakDisplay, type StreakDisplay } from '@/domain/streak';
 import type { Timestamp } from '@/domain/time';
 import { counterParts } from '@/features/home/labels';
@@ -109,6 +114,14 @@ export function streakRowText(
     unit,
     spokenLabel: t('statistics.streaks.spoken', { dates, length }),
   };
+}
+
+// "Tu as tenu 12 fois, dont 3 ce mois-ci." A month without one is not said, never shown as a zero.
+export function heldText(t: TFunction, { total, thisMonth }: HeldUrges): string {
+  if (total === 0) return t('statistics.held.none');
+  if (thisMonth === 0) return t('statistics.held.all', { count: total });
+  if (thisMonth === total) return t('statistics.held.thisMonth', { count: total });
+  return t('statistics.held.both', { total, thisMonth });
 }
 
 // "Le stress, 3 fois".

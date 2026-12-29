@@ -3,6 +3,7 @@ import type { CalendarDay } from '@/domain/statistics';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
 import {
   figureText,
+  heldText,
   leadingSlotText,
   monthCountText,
   slotText,
@@ -152,5 +153,25 @@ describe('figureText', () => {
     const text = figureText(english, 'Current', { unit: 'hours', hours: 7, minutes: 40 });
     expect(text).toMatchObject({ number: '7', unit: 'hours' });
     expect(text?.spokenLabel).toBe('Current, 7 hours 40 minutes');
+  });
+});
+
+describe('held urges', () => {
+  it.each([
+    [0, 0, 'Quand tu touches "J\'ai tenu" pendant une envie, c\'est gard\u00e9 ici.'],
+    [1, 0, 'Tu as tenu une fois.'],
+    [12, 0, 'Tu as tenu 12 fois.'],
+    [1, 1, 'Tu as tenu une fois ce mois-ci.'],
+    [3, 3, 'Tu as tenu 3 fois ce mois-ci.'],
+    [12, 3, 'Tu as tenu 12 fois, dont 3 ce mois-ci.'],
+  ])('says %s in all with %s this month', (total, thisMonth, text) => {
+    expect(heldText(french, { total, thisMonth })).toBe(text);
+  });
+
+  it('says it in English', () => {
+    expect(heldText(english, { total: 1, thisMonth: 0 })).toBe('You held on once.');
+    expect(heldText(english, { total: 12, thisMonth: 1 })).toBe(
+      'You held on 12 times, 1 of them this month.',
+    );
   });
 });

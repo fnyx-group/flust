@@ -774,6 +774,15 @@
       "spoken": "{{dates}}, {{length}}",
       "older": "Show older ones"
     },
+    "held": {
+      "label": "Urges",
+      "all_one": "You held on once.",
+      "all_other": "You held on {{count}} times.",
+      "thisMonth_one": "You held on once this month.",
+      "thisMonth_other": "You held on {{count}} times this month.",
+      "both": "You held on {{total}} times, {{thisMonth}} of them this month.",
+      "none": "When you tap \"I held on\" during an urge, it's kept here."
+    },
     "contexts": {
       "label": "What often comes up",
       "places": "Places"

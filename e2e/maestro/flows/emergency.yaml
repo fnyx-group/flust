@@ -30,3 +30,10 @@ appId: org.fnyxgroup.flust
 - assertVisible: You held on\.
 - tapOn: Back to home
 - assertVisible: I have an urge
+# The statistics count it.
+- tapOn: Journey
+- scrollUntilVisible:
+    element: Statistics
+- tapOn: Statistics
+- scrollUntilVisible:
+    element: You held on once this month\.

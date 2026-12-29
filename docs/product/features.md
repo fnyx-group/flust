@@ -41,7 +41,7 @@ The emergency screen helps the user get through an urge. It contains:
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
 
-Each visit is recorded with its start, end and outcome, for future statistics. Two buttons above the exits offer to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these two buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
+Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Two buttons above the exits offer to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these two buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
 
 ### Lapse screen
 
@@ -180,10 +180,11 @@ The onboarding gets a filter step, with a "Plus tard" choice. On Android it show
 
 - a calendar of clean days,
 - streak history,
+- urges held,
 - frequent contexts,
 - risky hours.
 
-They are on Android and iOS, on a screen opened from the "Parcours" tab. The streak in progress and the total of clean days follow the calendar, with a line that says what the total counts, since they can differ. The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a grey ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
+They are on Android and iOS, on a screen opened from the "Parcours" tab. The streak in progress and the total of clean days follow the calendar, with a line that says what the total counts, since they can differ. The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a grey ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. The urges held are the times the person pressed "J'ai tenu", in all and this month, in one sentence with no percentage and no target. A visit left without an answer is never said to be held or lost, and one opened again within 20 minutes counts once. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
 
 ### Discreet mode
 
