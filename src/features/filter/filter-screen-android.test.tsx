@@ -103,6 +103,7 @@ const lock: LockApi = {
   refreshSecurity: async () => ({ kind: 'none' }),
   withSystemScreen: (task) => task(),
   withFileDialog: (open) => open(),
+  whenOpen: async () => true,
 };
 
 let goTo: (href: Href) => void = () => undefined;

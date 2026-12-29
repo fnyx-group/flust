@@ -1,7 +1,7 @@
 import type { BackupSnapshot } from '@/data/backup-repository';
-import type { SaveOutcome } from '@/data/native/backup-native-types';
 import { saveFailureOf, type SaveFailure } from '@/data/native/native-error';
 import type { Result } from '@/domain/result';
+import type { SavedExport } from '@/features/export/save-export';
 import { buildExport, encodeExport, type ExportDeps } from '@/features/export/export-document';
 
 export type ExportOutcome =
@@ -11,8 +11,11 @@ export type ExportOutcome =
   | { readonly kind: 'cancelled' }
   // The lock is on and the phone's own check did not pass.
   | { readonly kind: 'not-confirmed' }
-  // flust locked before the dialog could open: nothing was created.
+  // flust locked before the dialog could open, or on Android was left before the file was written,
+  // locked or about to be: nothing was.
   | { readonly kind: 'locked' }
+  // The same, but the empty file that the dialog of Android created may be left.
+  | { readonly kind: 'empty-file-left' }
   // The data could not be read: no dialog opened, and nothing was written.
   | { readonly kind: 'read-failed' }
   // The file could not be written as it should: it has been deleted, or on iOS it may still be in
@@ -23,7 +26,7 @@ export type ExportFlowDeps = {
   confirmOwner(): Promise<boolean>;
   read(): Promise<Result<BackupSnapshot, unknown>>;
   document: ExportDeps;
-  saveAs(name: string, file: Uint8Array): Promise<SaveOutcome | 'locked'>;
+  saveAs(name: string, file: Uint8Array): Promise<SavedExport>;
   fileName(): string;
 };
 
@@ -43,7 +46,7 @@ export async function makeExport(deps: ExportFlowDeps): Promise<ExportOutcome> {
   }
   try {
     const saved = await deps.saveAs(deps.fileName(), file);
-    if (saved === 'locked') return { kind: 'locked' };
+    if (saved === 'locked' || saved === 'empty-file-left') return { kind: saved };
     return saved.saved ? { kind: 'saved', fileName: saved.name } : { kind: 'cancelled' };
   } catch (error) {
     return { kind: saveFailureOf(error) };

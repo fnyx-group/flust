@@ -113,6 +113,7 @@ async function open(route: string, lock: Lock = {}) {
       refreshSecurity: async () => security,
       withSystemScreen: (task) => task(),
       withFileDialog: (task) => task(),
+      whenOpen: async () => true,
     };
     return (
       <I18nextProvider i18n={i18n}>

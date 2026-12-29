@@ -30,6 +30,10 @@ export type LockController = {
   // The same for a file dialog, which must not open over the lock screen, such as when flust locked
   // while the file was made: it then opens nothing and gives 'locked', for the screen to say so.
   withFileDialog<T>(open: () => Promise<T>): Promise<T | 'locked'>;
+  // True once flust is open in front, with no absence left to judge, which is at once most of the
+  // time. When it locked, only the unlock gives it. False when flust is left first, before or after it
+  // locked, and once this has stopped watching, since nothing would answer any more.
+  whenOpen(): Promise<boolean>;
   // A task run on each return before deciding, such as reading the device's screen lock again,
   // which may change the settings. The app stays covered meanwhile.
   beforeDeciding(task: (() => Promise<unknown>) | null): void;
@@ -59,6 +63,8 @@ export function createLockController(
   let undecided: Absence[] = [];
   let systemScreens = 0;
   let beforeDeciding: (() => Promise<unknown>) | null = null;
+  const waiting = new Set<(open: boolean) => void>();
+  let stopped = false;
 
   function set(next: LockStatus) {
     if (next === current) return;
@@ -69,6 +75,7 @@ export function createLockController(
   // Time away is kept even while the lock is off or paused, since a screen lock added meanwhile
   // turns it back on before the decision.
   function leave() {
+    if (systemScreens === 0) answerWaiting(false);
     away = {
       monotonic: readMonotonic(deps),
       wall: deps.now(),
@@ -116,9 +123,27 @@ export function createLockController(
         set('locked');
         closeSheets();
       } else if (away === null && undecided.length === 0) set('unlocked');
+      openIfReady();
     };
+    openIfReady();
     if (beforeDeciding === null) decide();
     else void beforeDeciding().then(decide, decide);
+  }
+
+  // With the lock off nothing is left to judge, even while the screen lock is read again.
+  function isOpen(): boolean {
+    if (away !== null) return false;
+    return !settings.enabled || (current === 'unlocked' && undecided.length === 0);
+  }
+
+  function openIfReady() {
+    if (isOpen()) answerWaiting(true);
+  }
+
+  function answerWaiting(open: boolean) {
+    const answers = [...waiting];
+    waiting.clear();
+    for (const answer of answers) answer(open);
   }
 
   // The absences a return decides on: its own and the ones before it, whose task may still run, or
@@ -154,10 +179,12 @@ export function createLockController(
     setSettings(next) {
       settings = next;
       if (!next.enabled) set('unlocked');
+      openIfReady();
     },
     unlock() {
       undecided = [];
       set('unlocked');
+      openIfReady();
     },
     beforeDeciding(task) {
       beforeDeciding = task;
@@ -172,11 +199,21 @@ export function createLockController(
       if (current === 'locked' || absent || undecided.some(isTooLong)) return 'locked';
       return withSystemScreen(open);
     },
+    async whenOpen() {
+      if (stopped) return false;
+      return isOpen() || new Promise((resolve) => waiting.add(resolve));
+    },
     start() {
-      return deps.watchActivity((activity) => {
+      stopped = false;
+      const stop = deps.watchActivity((activity) => {
         if (activity === 'background') leave();
         else comeBack();
       });
+      return () => {
+        stop();
+        stopped = true;
+        answerWaiting(false);
+      };
     },
   };
 }

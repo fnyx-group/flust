@@ -7,6 +7,7 @@ import { fileDialogs } from '@/data/native/file-dialogs';
 import { exportFileName } from '@/domain/backup';
 import { confirmOwner } from '@/features/backup/backup-flow';
 import { makeExport, type ExportOutcome } from '@/features/export/export-flow';
+import { saveExport } from '@/features/export/save-export';
 import { authenticate } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
 import { useAnnounceNotice } from '@/features/lock/use-announce-notice';
@@ -36,6 +37,7 @@ type Notice = Exclude<ExportOutcome['kind'], 'saved' | 'cancelled'> | null;
 const NOTICES = {
   'not-confirmed': 'export.notConfirmed',
   locked: 'export.locked',
+  'empty-file-left': 'export.emptyFileLeft',
   'read-failed': 'export.readFailed',
   failed: 'export.failed',
   'older-file-lost': 'export.olderFileLost',
@@ -129,7 +131,7 @@ export function ExportScreen() {
           }),
         read: () => storage.backup.read(Date.now()),
         document: { t, language: i18n.resolvedLanguage ?? i18n.language, offsetAt: deviceOffsetAt },
-        saveAs: (name, file) => lock.withFileDialog(() => fileDialogs.saveAs(name, file, 'export')),
+        saveAs: (name, file) => saveExport(fileDialogs, lock, name, file),
         fileName: () => exportFileName(new Date()),
       });
       if (!mounted.current) return;

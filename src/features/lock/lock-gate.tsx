@@ -150,6 +150,7 @@ function Gate({ loaded, children }: GateProps) {
     },
     withSystemScreen: (task) => controller.withSystemScreen(task),
     withFileDialog: (open) => controller.withFileDialog(open),
+    whenOpen: () => controller.whenOpen(),
   };
 
   // The screen lock may have been added or removed while the app was away: read it again before

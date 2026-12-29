@@ -19,12 +19,16 @@ import { createFakeStorage } from './fakes/fake-storage';
 
 // The backup, export and restore screens behind the real lock, on iOS, where the system's dialogs
 // show inside flust and so over its lock screen, and the error report on Android, whose share sheet
-// takes flust out of the front.
+// takes flust out of the front, and the export on Android, written only once flust is open.
 
 let mockElapsed = 3_600_000;
+const mockScreenLock = jest.fn(async () => 1);
 const mockCloseShareSheet = jest.fn(async () => undefined);
 const mockModule = {
   saveAs: jest.fn(),
+  chooseExport: jest.fn(),
+  writeExport: jest.fn(),
+  discardExport: jest.fn(async () => true),
   pickBackup: jest.fn(),
   seal: jest.fn(),
   closeDialog: jest.fn(async () => undefined),
@@ -40,7 +44,7 @@ jest.mock('@/features/shared/flust-privacy', () => ({
 jest.mock('expo-local-authentication', () => ({
   authenticateAsync: async () => ({ success: true }),
   cancelAuthenticate: async () => undefined,
-  getEnrolledLevelAsync: async () => 1,
+  getEnrolledLevelAsync: () => mockScreenLock(),
   supportedAuthenticationTypesAsync: async () => [],
   AuthenticationType: {},
   SecurityLevel: { NONE: 0, SECRET: 1 },
@@ -233,6 +237,80 @@ it('opens no dialog when flust locked while the backup was encrypted, and says s
   ).toBeOnTheScreen();
   expect(announce).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button', { name: 'Save the backup' })).toBeEnabled();
+});
+
+describe('the export on Android, with the lock set to "Immediately"', () => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    mockModule.writeExport.mockResolvedValue({ saved: true, name: 'flust-export.json' });
+  });
+
+  // The answer of the dialog comes while flust is still coming back.
+  async function choosePlace(after: number) {
+    await launch(ExportScreen);
+    const dialog = hold(mockModule.chooseExport);
+    await askExport();
+    await go('background');
+    mockElapsed += after;
+    await dialog.resolve(true);
+    expect(mockModule.writeExport).not.toHaveBeenCalled();
+    await go('active');
+  }
+
+  it('writes the file at once after a short time in the dialog', async () => {
+    await choosePlace(20_000);
+    expect(isLocked()).toBe(false);
+    expect(mockModule.writeExport).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Export saved')).toBeOnTheScreen();
+  });
+
+  it('writes the file only after the unlock when flust locked with the dialog open', async () => {
+    await choosePlace(60_000);
+    expect(isLocked()).toBe(true);
+    expect(mockModule.writeExport).not.toHaveBeenCalled();
+    await press('Enter passcode');
+    expect(mockModule.writeExport).toHaveBeenCalledTimes(1);
+    expect(mockModule.discardExport).not.toHaveBeenCalled();
+    expect(screen.getByText('Export saved')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['', true, "flust didn't stay open until the end. Nothing was exported. Try again."],
+    [' and tells of an empty file left', false, /an empty file may be left/],
+  ])('writes nothing when flust is left locked%s', async (_, deleted, notice) => {
+    mockModule.discardExport.mockResolvedValueOnce(deleted);
+    await choosePlace(60_000);
+    await go('background');
+    expect(mockModule.discardExport).toHaveBeenCalledTimes(1);
+    await go('active');
+    await press('Enter passcode');
+    expect(mockModule.writeExport).not.toHaveBeenCalled();
+    expect(screen.getByText(notice)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Export' })).toBeEnabled();
+  });
+});
+
+// Home again right after the dialog, before flust has read the screen lock and could lock.
+it('says something true when flust is left before it could lock', async () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  await launch(ExportScreen);
+  const dialog = hold(mockModule.chooseExport);
+  await askExport();
+  await go('background');
+  mockElapsed += 20_000;
+  await dialog.resolve(true);
+  mockScreenLock.mockReturnValueOnce(new Promise(() => undefined));
+  await go('active');
+  mockModule.discardExport.mockResolvedValueOnce(true);
+  await go('background');
+  expect(isLocked()).toBe(false);
+  expect(mockModule.discardExport).toHaveBeenCalledTimes(1);
+  expect(mockModule.writeExport).not.toHaveBeenCalled();
+  expect(
+    screen.getByText("flust didn't stay open until the end. Nothing was exported. Try again.", {
+      includeHiddenElements: true,
+    }),
+  ).toBeOnTheScreen();
 });
 
 describe('the share sheet of the error report, with the lock set to "Immediately"', () => {

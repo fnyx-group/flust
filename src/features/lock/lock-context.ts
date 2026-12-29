@@ -17,6 +17,8 @@ export type LockApi = {
   withSystemScreen<T>(task: () => Promise<T>): Promise<T>;
   // Opens no dialog and gives 'locked' when flust is locked.
   withFileDialog<T>(open: () => Promise<T>): Promise<T | 'locked'>;
+  // True once flust is open in front, after the unlock when it is locked. False when it is left first.
+  whenOpen(): Promise<boolean>;
 };
 
 export const LockContext = createContext<LockApi | null>(null);

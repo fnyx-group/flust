@@ -16,7 +16,8 @@ import java.io.OutputStream
 class VerifiedWriteTest {
   // One document in memory, empty as the dialog creates it, or holding an older file. The
   // provider can refuse to open it, fail on write, keep fewer bytes than written, change one, keep
-  // the old end when it does not truncate, or refuse to delete.
+  // the old end when it does not truncate, say no size or 0 for one it does not know, or refuse to
+  // read or to delete.
   private class FakeDocuments(
     initial: ByteArray = ByteArray(0),
     val failOpen: Boolean = false,
@@ -24,11 +25,17 @@ class VerifiedWriteTest {
     val keep: Int? = null,
     val flipFirst: Boolean = false,
     val failDelete: Boolean = false,
+    val saysSize: Boolean = true,
+    val saysZero: Boolean = false,
+    val failRead: Boolean = false,
   ) : Documents<String> {
     var stored: ByteArray? = initial
     val modes = mutableListOf<Boolean>()
 
-    override fun hasContent(document: String) = (stored?.size ?: 0) > 0
+    override fun size(document: String): Long? {
+      if (!saysSize) return null
+      return if (saysZero) 0L else (stored?.size ?: 0).toLong()
+    }
 
     override fun output(
       document: String,
@@ -58,7 +65,10 @@ class VerifiedWriteTest {
       }
     }
 
-    override fun input(document: String): InputStream = ByteArrayInputStream(stored ?: throw IOException("Gone"))
+    override fun input(document: String): InputStream {
+      if (failRead) throw IOException("Not available offline")
+      return ByteArrayInputStream(stored ?: throw IOException("Gone"))
+    }
 
     override fun delete(document: String) {
       if (failDelete) throw IOException("Read only")
@@ -164,6 +174,81 @@ class VerifiedWriteTest {
 
     val failure = assertThrows(ReadBackDiffersException::class.java) { writeVerified(documents, "backup", file) }
     assertTrue(failure.suppressed.single() is IOException)
+  }
+
+  @Test
+  fun discardsTheEmptyDocumentOfTheDialog() {
+    val documents = FakeDocuments()
+
+    assertTrue(discardUnwritten(documents, "export"))
+    assertNull(documents.stored)
+  }
+
+  @Test
+  fun discardsNothingOfAnOlderFile() {
+    val documents = FakeDocuments(initial = older)
+
+    assertTrue(discardUnwritten(documents, "export"))
+    assertArrayEquals(older, documents.stored)
+    assertTrue(documents.modes.isEmpty())
+  }
+
+  // Without a size, an older file is never deleted for an empty document.
+  @Test
+  fun tellsWhenAnEmptyDocumentMayBeLeft() {
+    val unsaid = FakeDocuments(initial = older, saysSize = false)
+
+    assertFalse(discardUnwritten(unsaid, "export"))
+    assertArrayEquals(older, unsaid.stored)
+    assertFalse(discardUnwritten(FakeDocuments(failDelete = true), "export"))
+  }
+
+  @Test
+  fun neverDeletesOnASizeOfZeroAlone() {
+    val unknown = FakeDocuments(initial = older, saysZero = true)
+
+    assertFalse(discardUnwritten(unknown, "export"))
+    assertArrayEquals(older, unknown.stored)
+
+    val unread = FakeDocuments(initial = older, saysZero = true, failRead = true)
+
+    assertFalse(discardUnwritten(unread, "export"))
+    assertArrayEquals(older, unread.stored)
+  }
+
+  // A size of 0 that a read does not confirm.
+  @Test
+  fun takesAFileThatIsNotKnownToBeEmptyForAnOlderOne() {
+    val replaced = FakeDocuments(initial = older, saysZero = true)
+
+    writeVerified(replaced, "backup", file)
+
+    assertArrayEquals(file, replaced.stored)
+    assertEquals(listOf(true), replaced.modes)
+
+    val failures = listOf(
+      FakeDocuments(initial = older, saysZero = true, failWrite = true),
+      FakeDocuments(initial = older, saysZero = true, keep = 2),
+      FakeDocuments(initial = older, saysZero = true, failRead = true),
+    )
+
+    failures.forEach { documents ->
+      assertThrows(OlderFileLostException::class.java) { writeVerified(documents, "backup", file) }
+    }
+
+    val unopened = FakeDocuments(initial = older, saysZero = true, failOpen = true)
+
+    assertThrows(IOException::class.java) { writeVerified(unopened, "backup", file) }
+    assertArrayEquals(older, unopened.stored)
+  }
+
+  @Test
+  fun takesAFileOfUnknownSizeForAnOlderOne() {
+    val documents = FakeDocuments(initial = older, saysSize = false)
+
+    writeVerified(documents, "backup", file)
+
+    assertEquals(listOf(true), documents.modes)
   }
 }
 

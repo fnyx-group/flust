@@ -64,12 +64,12 @@ class OpenBackupRequest : Serializable
 class ContentDocuments(
   private val resolver: ContentResolver,
 ) : Documents<Uri> {
-  override fun hasContent(document: Uri): Boolean =
+  override fun size(document: Uri): Long? =
     runCatching {
       resolver.query(document, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { row ->
-        !row.moveToFirst() || row.isNull(0) || row.getLong(0) > 0
+        if (row.moveToFirst() && !row.isNull(0)) row.getLong(0) else null
       }
-    }.getOrNull() ?: true
+    }.getOrNull()
 
   // "w" for the empty document the dialog created, which every provider supports. "wt" to replace
   // a file, since some providers do not truncate on "w".

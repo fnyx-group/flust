@@ -39,6 +39,7 @@ const lock: LockApi = {
   refreshSecurity: async () => ({ kind: 'none' }),
   withSystemScreen: (task) => task(),
   withFileDialog: (open) => open(),
+  whenOpen: async () => true,
 };
 const NOW = Date.UTC(2026, 11, 22, 12);
 const session: Session = {

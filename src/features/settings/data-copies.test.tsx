@@ -59,7 +59,11 @@ jest.mock('@/data/native/backup-native', () => ({
   },
 }));
 jest.mock('@/data/native/file-dialogs', () => ({
-  fileDialogs: { saveAs: () => mockPhone.save() },
+  fileDialogs: {
+    saveAs: () => mockPhone.save(),
+    chooseExport: async () => true,
+    writeExport: () => mockPhone.save(),
+  },
 }));
 jest.mock('@/features/lock/local-auth', () => ({
   authenticate: async () => (mockPhone.confirms ? 'success' : 'failed'),
@@ -86,6 +90,7 @@ const lock: LockApi = {
   refreshSecurity: async () => ({ kind: 'passcode' }),
   withSystemScreen: (task) => task(),
   withFileDialog: (task) => task(),
+  whenOpen: async () => true,
 };
 const eraseAll = jest.fn();
 const restored = jest.fn(async (): Promise<Result<void, RestoreError>> => ok(undefined));
