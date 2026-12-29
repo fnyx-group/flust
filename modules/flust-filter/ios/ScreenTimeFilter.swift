@@ -25,7 +25,8 @@ enum HeldPolicy: String {
   case other
 }
 
-// Why a call failed, by the codes JavaScript reads. None names a site.
+// Why a call failed, for the filter and for the blocked apps (AppBlocks.swift), by the codes
+// JavaScript reads. None names a site or an app.
 enum FilterFailure: String, Error {
   case canceled
   case noPasscode = "no-passcode"
@@ -42,6 +43,8 @@ enum FilterFailure: String, Error {
   case notRestored = "not-restored"
   // The filter was turned off while it was being turned on.
   case interrupted
+  // More apps, categories or sites to block than Apple takes.
+  case tooMany = "too-many"
 }
 
 protocol ScreenTimeAuthorization: AnyObject {

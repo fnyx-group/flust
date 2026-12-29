@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { I18nextProvider } from 'react-i18next';
 
 import { AppTheme } from '@/features/appearance/app-theme';
+import { useBlocksWatch } from '@/features/blocks/use-app-blocks';
 import { LaunchGate } from '@/features/errors/launch-gate';
 import { installErrorHandlers } from '@/features/errors/report-error';
 import { useIconAction } from '@/features/emergency/use-icon-action';
@@ -91,6 +92,7 @@ function RootStack() {
   useHeldNavigation(isCurrentRoot);
   useIconAction(isCurrentRoot);
   useFilterResume();
+  useBlocksWatch();
   return (
     <Stack
       screenListeners={LISTENERS}
@@ -133,6 +135,7 @@ function RootStack() {
         <Stack.Screen name="lock-settings" />
         <Stack.Screen name="discreet" />
         <Stack.Screen name="filter" />
+        <Stack.Screen name="blocked-apps" />
         <Stack.Screen name="licenses" />
         <Stack.Screen name="statistics" />
         <Stack.Screen name="ranks" />

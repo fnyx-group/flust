@@ -32,6 +32,9 @@ export const SETTING_KEYS = {
   lockAttempts: 'lock-attempts',
   filterRequest: 'filter-request',
   filterWanted: 'filter-wanted',
+  blocksRequest: 'blocks-request',
+  blocksWanted: 'blocks-wanted',
+  blocksVoided: 'blocks-voided',
   announcedSeal: 'announced-seal',
   trustedPerson: 'trusted-person',
 } as const;

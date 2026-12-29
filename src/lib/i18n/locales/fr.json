@@ -349,6 +349,7 @@
     "lock": "Verrouillage",
     "help": "Besoin d'aide ?",
     "filter": "Filtre",
+    "blocks": "Apps bloquées",
     "backup": "Sauvegarde",
     "restore": "Restaurer une sauvegarde",
     "export": "Exporter tes données",
@@ -492,7 +493,7 @@
     "back": "Retour",
     "title": "Tout effacer",
     "what": "Tout ce que contient flust sera supprimé de ce téléphone.",
-    "filter": "Si le filtre est actif, il est désactivé aussi.",
+    "filter": "Si le filtre ou le blocage d'apps est actif, il est désactivé aussi.",
     "stays": "Le filtre et l'icône de l'app restent comme ils sont.",
     "final": "C'est définitif.",
     "noRecovery": "Une sauvegarde permet de retrouver seulement ce qu'elle contient.",
@@ -501,7 +502,7 @@
     "confirm": {
       "title": "Effacer définitivement ?",
       "message": "Tout ce que contient flust sera supprimé. C'est définitif.",
-      "messageFilter": "Tout ce que contient flust sera supprimé. C'est définitif. Si le filtre est actif, il est désactivé aussi.",
+      "messageFilter": "Tout ce que contient flust sera supprimé. C'est définitif. Si le filtre ou le blocage d'apps est actif, il est désactivé aussi.",
       "cancel": "Annuler",
       "erase": "Tout effacer"
     },
@@ -514,10 +515,10 @@
     },
     "filterLeft": {
       "title": "Tes données ont été effacées",
-      "body": "flust n'a pas pu désactiver le filtre d'Apple. Il est peut-être encore actif.",
-      "settings": "Pour le retirer, ouvre Réglages, cherche Temps d'écran, puis retire l'accès de flust.",
-      "later": "Tu peux aussi continuer. Si le filtre est encore actif, tu pourras le désactiver dans flust, après l'attente de 20 minutes.",
-      "failed": "flust n'a toujours pas pu le désactiver.",
+      "body": "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple ou le blocage d'apps est peut-être encore actif.",
+      "settings": "Pour les retirer, ouvre Réglages, cherche Temps d'écran, puis retire l'accès de flust.",
+      "later": "Tu peux aussi continuer. Si l'un des deux est encore actif, tu pourras le désactiver dans flust, après l'attente de 20 minutes.",
+      "failed": "flust n'a toujours pas pu tout retirer.",
       "retry": "Réessayer",
       "continue": "Continuer"
     },
@@ -1508,6 +1509,80 @@
     "measuredNoStart": "Le tunnel n'a pas démarré depuis l'ouverture de flust.",
     "measuredResolver": "Les requêtes partent vers {{name}}.",
     "measuredNoResolver": "Aucun résolveur en service."
+  },
+  "blocks": {
+    "back": "Retour",
+    "title": "Apps bloquées",
+    "status": {
+      "on": "Le blocage est activé.",
+      "off": "Rien n'est bloqué.",
+      "inactive": "Le blocage ne marche pas.",
+      "voided": "Ton choix ne bloque peut-être plus rien.",
+      "voided-part": "Une partie de ton choix ne bloque peut-être plus rien.",
+      "unconfirmed": "flust n'arrive pas à vérifier que le blocage est activé.",
+      "unconfirmed-off": "flust n'arrive pas à vérifier que tout est débloqué.",
+      "checking": "Vérification du blocage.",
+      "unknown": "flust ne sait pas si le blocage est activé."
+    },
+    "value": {
+      "on_one": "{{count}} choix",
+      "on_other": "{{count}} choix",
+      "off": "Aucune",
+      "inactive": "Inactif",
+      "unconfirmed": "À vérifier"
+    },
+    "count": {
+      "apps_one": "{{count}} app",
+      "apps_other": "{{count}} apps",
+      "categories_one": "{{count}} catégorie",
+      "categories_other": "{{count}} catégories",
+      "sites_one": "{{count}} site",
+      "sites_other": "{{count}} sites"
+    },
+    "unknownNames": "flust sait combien, mais pas lesquels. Apple ne lui donne pas les noms.",
+    "removed": "Ce que tu avais choisi n'est plus dans Temps d'écran.",
+    "voided": "L'accès à Temps d'écran a été retiré entre-temps, et Apple annule alors ce que tu avais choisi. Refais ton choix pour bloquer à nouveau.",
+    "voidedPart": "L'accès à Temps d'écran a été retiré entre-temps, et Apple annule alors ce que tu avais choisi avant. Ce que tu as choisi depuis est bloqué.",
+    "held": "Ton choix est toujours là, mais flust ne peut pas confirmer son accès à Temps d'écran.",
+    "mayReturn": "Le blocage peut revenir si tu redonnes à flust l'accès à Temps d'écran.",
+    "action": {
+      "again": "Choisir à nouveau",
+      "giveAccess": "Redonner l'accès",
+      "access": "Vérifier l'accès",
+      "check": "Réessayer"
+    },
+    "choose": "Choisir quoi bloquer",
+    "change": "Modifier ton choix",
+    "unblockAll": "Tout débloquer",
+    "forget": "Ne plus rien bloquer",
+    "what": "Choisis des apps, des sites, ou des catégories entières comme les réseaux sociaux. C'est bloqué tout de suite, et ça le reste tant que tu ne le retires pas.",
+    "sites": "Bloquer l'app Instagram ne bloque pas forcément Instagram dans Safari. Pour ça, choisis aussi le site.",
+    "delay": "Si tu retires quelque chose, ça reste bloqué 20 minutes, puis flust te demande de confirmer.",
+    "brake": "C'est un frein pour les moments difficiles, pas un mur. Tu peux l'enlever dans Réglages sans attendre, et flust ne le voit qu'à sa prochaine ouverture.",
+    "backup": "Une sauvegarde ne garde pas ton choix. Sur un autre iPhone, il faudra le refaire.",
+    "picker": {
+      "title": "À bloquer",
+      "cancel": "Annuler",
+      "done": "Terminé"
+    },
+    "problem": {
+      "too-many": "Apple accepte au plus 50 apps, 50 catégories et 50 sites. Rien n'a changé. Choisis plutôt une catégorie entière.",
+      "too-many-swapped": "Avec ce qui est encore bloqué, ça dépasse les 50 qu'Apple accepte. Rien n'a été ajouté. Confirme d'abord ce que tu retires, après l'attente, puis ajoute le reste.",
+      "not-authorized": "Sans accès à Temps d'écran, flust ne peut rien bloquer.",
+      "unavailable": "flust n'a pas pu appliquer ton choix. Réessaie."
+    },
+    "request": {
+      "staysTitle": "Le blocage reste actif",
+      "about": "Demande en cours pour débloquer {{items}}.",
+      "aboutAll": "Tu as demandé à tout débloquer.",
+      "confirmTitle": "Débloquer {{items}} ?",
+      "confirmAllTitle": "Tout débloquer ?",
+      "confirm": "Débloquer",
+      "saveFailed": "La demande n'a pas été enregistrée. Ce que tu voulais retirer reste bloqué.",
+      "kept": "flust n'a pas pu débloquer ce que tu as demandé. Ça reste bloqué.",
+      "unconfirmed": "flust n'arrive pas à vérifier que c'est débloqué.",
+      "changed": "flust ne retrouve plus ce choix tel quel dans Temps d'écran, et ne peut donc pas le débloquer. Ce qui est bloqué le reste. Tu peux demander à tout débloquer."
+    }
   },
   "licenses": {
     "title": "Licences",

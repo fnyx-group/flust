@@ -123,25 +123,25 @@ describe('the filter labels', () => {
   });
 
   it('say what waits and for how long, then how long is left to confirm', () => {
-    expect(
-      requestLine(french, { kind: 'filter', phase: 'waiting', waitMs: 18 * MS_PER_MINUTE }),
-    ).toBe('Tu pourras confirmer dans 18 min.');
-    expect(requestLine(english, { kind: 'youtube', phase: 'waiting', waitMs: MS_PER_MINUTE })).toBe(
+    expect(requestLine(french, { phase: 'waiting', waitMs: 18 * MS_PER_MINUTE })).toBe(
+      'Tu pourras confirmer dans 18 min.',
+    );
+    expect(requestLine(english, { phase: 'waiting', waitMs: MS_PER_MINUTE })).toBe(
       'You can confirm in 1 min.',
     );
-    expect(
-      requestLine(english, { kind: 'filter', phase: 'confirm', confirmMs: 9 * MS_PER_MINUTE }),
-    ).toBe("Confirm within 9 min, or you'll have to start again.");
-    expect(requestLine(english, { kind: 'filter', phase: 'expired' })).toBeNull();
+    expect(requestLine(english, { phase: 'confirm', confirmMs: 9 * MS_PER_MINUTE })).toBe(
+      "Confirm within 9 min, or you'll have to start again.",
+    );
+    expect(requestLine(english, { phase: 'expired' })).toBeNull();
   });
 
   // Read again as it changes, and the last minute would otherwise be read each second.
   it('stay the same through the last minute', () => {
     for (const ms of [1, 30 * MS_PER_SECOND, MS_PER_MINUTE - 1]) {
-      expect(requestLine(french, { kind: 'filter', phase: 'waiting', waitMs: ms })).toBe(
+      expect(requestLine(french, { phase: 'waiting', waitMs: ms })).toBe(
         "Tu pourras confirmer dans moins d'une minute.",
       );
-      expect(requestLine(english, { kind: 'filter', phase: 'confirm', confirmMs: ms })).toBe(
+      expect(requestLine(english, { phase: 'confirm', confirmMs: ms })).toBe(
         "Less than a minute left to confirm, or you'll have to start again.",
       );
     }

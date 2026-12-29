@@ -21,7 +21,7 @@ export function createRestoreSwap(deps: RestoreSwapDeps) {
   let closing = false;
 
   async function restore(
-    storage: Pick<Storage, 'close' | 'lock'>,
+    storage: Pick<Storage, 'blocks' | 'close' | 'lock'>,
     plain: Uint8Array,
   ): Promise<Result<void, RestoreError>> {
     if (running) return { ok: false, error: 'storage-failed' };

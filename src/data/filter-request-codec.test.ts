@@ -1,5 +1,7 @@
-import { decodeFilterRequest, encodeFilterRequest } from '@/data/filter-request-codec';
+import { filterRequestCodec } from '@/data/filter-request-codec';
 import { FILTER_CONFIRM_MS, FILTER_WAIT_MS } from '@/domain/filter-request';
+
+const { encode, decode } = filterRequestCodec;
 
 const SAVED = {
   request: { kind: 'filter' as const, leftMs: 12_000 },
@@ -8,16 +10,16 @@ const SAVED = {
 
 describe('the filter request codec', () => {
   it('survives a round trip, with or without a boot count', () => {
-    expect(decodeFilterRequest(encodeFilterRequest(SAVED))).toEqual(SAVED);
+    expect(decode(encode(SAVED))).toEqual(SAVED);
     const withoutBoot = { ...SAVED, at: { ...SAVED.at, boot: null } };
-    expect(decodeFilterRequest(encodeFilterRequest(withoutBoot))).toEqual(withoutBoot);
+    expect(decode(encode(withoutBoot))).toEqual(withoutBoot);
   });
 
   // The iOS clock counts fractions of a millisecond: saved as they were, the request was lost.
   it('rounds the time left up to a whole millisecond', () => {
     const saved = { ...SAVED, request: { kind: 'filter' as const, leftMs: 11_999.25 } };
 
-    expect(decodeFilterRequest(encodeFilterRequest(saved))).toEqual(SAVED);
+    expect(decode(encode(saved))).toEqual(SAVED);
   });
 
   it.each([
@@ -38,6 +40,6 @@ describe('the filter request codec', () => {
     JSON.stringify({ kind: 'youtube', leftMs: 1, wall: SAVED.at.wall, boot: null }),
     JSON.stringify({ ...SAVED.at, kind: 'youtube', leftMs: 1, boot: 'first' }),
   ])('reads %s as no request', (text) => {
-    expect(decodeFilterRequest(text)).toBeNull();
+    expect(decode(text)).toBeNull();
   });
 });

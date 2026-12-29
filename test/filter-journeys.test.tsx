@@ -5,10 +5,11 @@ import { AccessibilityInfo, AppState, Platform } from 'react-native';
 import { openStorage } from '@/data/open-storage';
 import type { NativeScreenTime } from '@/data/screen-time-bridge';
 import type { StorageService } from '@/data/storage-service';
-import { FILTER_WAIT_MS } from '@/domain/filter-request';
+import { NOTHING, type BlockedItems } from '@/domain/app-blocks';
+import { FILTER_WAIT_MS, FULL_REQUEST_MS } from '@/domain/filter-request';
 import type { ScreenTimeState } from '@/domain/screen-time';
-import { MS_PER_MINUTE } from '@/domain/time';
-import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
+import { MS_PER_MINUTE, MS_PER_SECOND } from '@/domain/time';
+import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-keeper';
 import { SEEN_MS } from '@/features/filter/use-last-failure';
 import type { DeviceSecurity } from '@/features/lock/local-auth';
 import { UNANSWERED_MS } from '@/features/lock/unanswered';
@@ -19,7 +20,7 @@ import { createFakeScreenTime, hold, type FakePhone } from './fakes/fake-screen-
 import { createFakeStorage } from './fakes/fake-storage';
 import { seedJourney } from './seed';
 
-// Whole journeys with the iPhone filter, through the real app: every route, every gate and the real
+// Whole journeys with the iPhone filter and the blocked apps, through the real app: every route, every gate and the real
 // database, over a stand-in for the phone that follows what Apple documents
 // (test/fakes/fake-screen-time.ts). A test that names a possibility covers a behavior Apple does
 // not document, which docs/development/manual-checklist.md checks on a real iPhone.
@@ -151,7 +152,8 @@ const ASKED = 'flust asked for access to Screen Time and is waiting for the answ
 const CANNOT_CONFIRM_OFF = "flust can't confirm that the filter is off.";
 const MAY_RETURN = 'It can come back if you give flust access to Screen Time again.';
 const CANNOT_CONFIRM = "flust can't confirm that the filter is protecting.";
-const FILTER_LEFT = "flust couldn't turn off Apple's filter. It may still be on.";
+const FILTER_LEFT =
+  "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.";
 const NOW = Date.UTC(2026, 11, 22, 12);
 
 const pass = (ms: number) =>
@@ -741,7 +743,7 @@ describe('erasing everything', () => {
     await erase();
     expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
     await press('Try again');
-    expect(screen.getByText("flust still couldn't turn it off.")).toBeOnTheScreen();
+    expect(screen.getByText("flust still couldn't remove everything.")).toBeOnTheScreen();
     await press('Continue');
     expect(screen.getByText('Start')).toBeOnTheScreen();
 
@@ -954,5 +956,878 @@ describe('restoring a backup', () => {
     await pass(CERTAIN_MS);
     expect(await savedChoice(phone)).toBe('on');
     await expectTheWait(phone);
+  });
+});
+
+// docs/decisions/0071-block-apps-on-iphone.md. The values are Apple's, of which flust knows nothing.
+describe('the blocked apps', () => {
+  const ON = 'Blocking is on.';
+  const NONE = 'Nothing is blocked.';
+  const INACTIVE = "Blocking isn't working right now.";
+  const PART = 'Some of what you chose may not block anything any more.';
+  const CHANGED = /^flust no longer finds this choice as it was in Screen Time/;
+  const apps = (...names: string[]): BlockedItems => ({ ...NOTHING, apps: names });
+  const CHOICE: BlockedItems = { apps: ['insta', 'tok'], categories: ['social'], sites: ['web'] };
+
+  async function phoneThatBlocks(blocks: BlockedItems, state: Partial<ScreenTimeState> = {}) {
+    const phone = await newPhone({ authorization: 'approved', ...state });
+    phone.blocks = blocks;
+    await withStorage(phone, async (open) => unwrap(await open.blocks.saveWanted(true)));
+    return phone;
+  }
+
+  async function openBlocks(phone: Phone, settlesAfter: number | 'never' = 0) {
+    await relaunch(phone, settlesAfter, '/blocked-apps');
+    await pass(CERTAIN_MS);
+  }
+
+  async function choose(phone: Phone, chosen: BlockedItems | null, row = 'Change what is blocked') {
+    phone.picks = () => chosen;
+    await press(row);
+    await pass(0);
+  }
+
+  async function confirmUnblocking() {
+    await press('Confirm');
+    await press('Unblock');
+    await pass(0);
+  }
+
+  // `pass` moves the phone's clock before the date: a restart needs a save made after both.
+  async function waitThenSave() {
+    await pass(FILTER_WAIT_MS);
+    await pass(MS_PER_MINUTE);
+  }
+
+  const waits = (minutes: number) =>
+    expect(screen.getByLabelText(`You can confirm in ${minutes} min.`)).toBeOnTheScreen();
+  const nothingWaits = () => expect(screen.queryByLabelText(/^You can confirm in/)).toBeNull();
+  // As another launch would find it now.
+  const savedRequest = async (phone: Phone) =>
+    unwrap(
+      await withStorage(phone, (open) =>
+        open.blocks.loadRequest(() => ({ wall: Date.now(), elapsed: mockApp.elapsed, boot: null })),
+      ),
+    );
+
+  it('blocks at once what is chosen, and says how many of each', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/settings');
+    expect(screen.getByRole('button', { name: /^Blocked apps/ })).toHaveTextContent(
+      'Blocked appsNone',
+    );
+    await act(async () => router.push('/blocked-apps'));
+    await pass(0);
+    expect(screen.getByText(NONE)).toBeOnTheScreen();
+    await choose(phone, CHOICE, 'Choose what to block');
+
+    expect(phone.dialogs).toBe(1);
+    expect(phone.pickers).toEqual([NOTHING]);
+    expect(phone.blocks).toEqual(CHOICE);
+    expect(screen.getByText(ON)).toBeOnTheScreen();
+    expect(screen.getByText('2 apps, 1 category, 1 site')).toBeOnTheScreen();
+    expect(screen.getByText(/not which ones/)).toBeOnTheScreen();
+    nothingWaits();
+    // The filter is another matter.
+    expect(phone.policy).toBe('none');
+
+    await relaunch(phone, 0, '/settings');
+    await pass(CERTAIN_MS);
+    expect(screen.getByRole('button', { name: /^Blocked apps/ })).toHaveTextContent(
+      'Blocked apps4 chosen',
+    );
+  });
+
+  it('changes nothing when the picker is cancelled', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone);
+    await choose(phone, null);
+    expect(phone.pickers).toEqual([CHOICE]);
+    expect(phone.blocks).toEqual(CHOICE);
+    nothingWaits();
+  });
+
+  describe('a choice that adds and takes out', () => {
+    it('blocks the new ones at once, and the others stay blocked until the wait is confirmed', async () => {
+      const phone = await phoneThatBlocks(apps('a', 'b'));
+      await openBlocks(phone);
+      await choose(phone, apps('b', 'c'));
+      expect(phone.blocks).toEqual(apps('a', 'b', 'c'));
+      expect(screen.getByText('Blocking stays on')).toBeOnTheScreen();
+      expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+      waits(20);
+      expect(screen.queryByText('Confirm')).toBeNull();
+      await pass(FILTER_WAIT_MS);
+      expect(phone.blocks).toEqual(apps('a', 'b', 'c'));
+      await press('Confirm');
+      expect(screen.getByText('Unblock 1 app?')).toBeOnTheScreen();
+      await press('Unblock');
+      expect(phone.blocks).toEqual(apps('b', 'c'));
+      expect(screen.getByText(ON)).toBeOnTheScreen();
+      nothingWaits();
+      expect(await savedRequest(phone)).toBeNull();
+    });
+
+    it('starts the wait again for one more, and keeps the time for one less', async () => {
+      const phone = await phoneThatBlocks(apps('a', 'b', 'c'));
+      await openBlocks(phone);
+      await choose(phone, apps('b', 'c'));
+      await pass(15 * MS_PER_MINUTE);
+      waits(5);
+      await choose(phone, apps('c'));
+      // Opened on what is still wanted.
+      expect(phone.pickers.at(-1)).toEqual(apps('b', 'c'));
+      waits(20);
+      await pass(5 * MS_PER_MINUTE);
+      await choose(phone, apps('b', 'c'));
+      waits(15);
+      expect(phone.blocks).toEqual(apps('a', 'b', 'c'));
+      await pass(15 * MS_PER_MINUTE);
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(apps('b', 'c'));
+    });
+
+    it('drops the request once everything is chosen again', async () => {
+      const phone = await phoneThatBlocks(apps('a', 'b'));
+      await openBlocks(phone);
+      await choose(phone, apps('a'));
+      waits(20);
+      await choose(phone, apps('a', 'b'));
+      nothingWaits();
+      expect(screen.getByText(ON)).toBeOnTheScreen();
+    });
+  });
+
+  it('keeps everything when the request is cancelled or not confirmed in time', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone);
+    await press('Unblock everything');
+    expect(screen.getByText('You asked to unblock everything.')).toBeOnTheScreen();
+    await press('Cancel the request');
+    nothingWaits();
+
+    await press('Unblock everything');
+    await pass(FILTER_WAIT_MS);
+    expect(screen.getByText('Confirm')).toBeOnTheScreen();
+    await pass(FULL_REQUEST_MS - FILTER_WAIT_MS);
+    expect(screen.queryByText('Confirm')).toBeNull();
+    expect(phone.blocks).toEqual(CHOICE);
+    expect(phone.calls).not.toContain('clearBlocks');
+  });
+
+  it('goes on waiting through a restart', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone);
+    await press('Unblock everything');
+    await pass(10 * MS_PER_MINUTE);
+    await openBlocks(phone);
+    await pass(10 * MS_PER_MINUTE);
+    await confirmUnblocking();
+    expect(phone.blocks).toEqual(NOTHING);
+    expect(screen.getByText(NONE)).toBeOnTheScreen();
+    await openBlocks(phone);
+    expect(screen.getByText(NONE)).toBeOnTheScreen();
+  });
+
+  describe('and the filter', () => {
+    it('each wait and stop on their own', async () => {
+      const phone = await phoneThatBlocks(CHOICE, HELD);
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(10 * MS_PER_MINUTE);
+      await act(async () => router.push('/filter'));
+      await pass(0);
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      waits(20);
+      await pass(10 * MS_PER_MINUTE);
+      waits(10);
+      await act(async () => router.back());
+      // The sheets of a screen come back a moment after it (CoveredSheets).
+      await pass(MS_PER_SECOND);
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(NOTHING);
+      expect(phone.policy).toBe('current');
+      expect(phone.calls).not.toContain('turnOff');
+    });
+
+    it('turned off, leaves the apps blocked', async () => {
+      const phone = await phoneThatBlocks(CHOICE, HELD);
+      await relaunch(phone, 0, '/filter');
+      await pass(CERTAIN_MS);
+      await expectTheWait(phone);
+      expect(phone.blocks).toEqual(CHOICE);
+      expect(phone.calls).not.toContain('clearBlocks');
+      await openBlocks(phone);
+      expect(screen.getByText(ON)).toBeOnTheScreen();
+    });
+  });
+
+  // Apple voids what was chosen once the access is removed, whatever the store still holds.
+  it('are to be chosen again after the access was removed, then given back', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone);
+    phone.removeAccess({ seen: 'at-once' });
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText(INACTIVE)).toBeOnTheScreen();
+    expect(screen.getByText('flust no longer has access to Screen Time.')).toBeOnTheScreen();
+
+    phone.giveAccess({ seen: 'next-launch' });
+    await openBlocks(phone);
+    expect(screen.queryByText(ON)).toBeNull();
+    expect(screen.getByText('What you chose may not block anything any more.')).toBeOnTheScreen();
+    await choose(phone, apps('new'), 'Choose again');
+    expect(phone.pickers).toEqual([NOTHING]);
+    expect(phone.blocks.apps).toContain('new');
+    // What was held before may block after all: it goes with the wait, as anything else.
+    waits(20);
+    // Only the new one is sure to block, also after a restart.
+    expect(screen.queryByText(ON)).toBeNull();
+    await openBlocks(phone);
+    expect(screen.getByText(PART)).toBeOnTheScreen();
+    expect(screen.queryByText('Choose again')).toBeNull();
+    await pass(FILTER_WAIT_MS);
+    await confirmUnblocking();
+    expect(phone.blocks).toEqual(apps('new'));
+    expect(screen.getByText(ON)).toBeOnTheScreen();
+    await openBlocks(phone);
+    expect(screen.getByText(ON)).toBeOnTheScreen();
+  });
+
+  it('are to be chosen again when the access is given back from here', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone);
+    // Seen by the first reading that follows the tap, and by no other.
+    phone.removeAccess({ seen: 'at-once' });
+    await choose(phone, apps('new'));
+    expect(phone.dialogs).toBe(1);
+    expect(phone.pickers).toEqual([NOTHING]);
+    expect(screen.getByText(PART)).toBeOnTheScreen();
+  });
+
+  describe('that are chosen again just as they were, after the access was removed', () => {
+    async function chosenAgain(broken: Phone['broken']) {
+      const phone = await phoneThatBlocks(CHOICE);
+      await openBlocks(phone);
+      phone.removeAccess({ seen: 'at-once' });
+      await comeBack();
+      await pass(CERTAIN_MS);
+      phone.giveAccess({ seen: 'next-launch' });
+      await openBlocks(phone);
+      phone.broken = broken;
+      await choose(phone, CHOICE, 'Choose again');
+      return phone;
+    }
+
+    it('are written again, and then block', async () => {
+      const phone = await chosenAgain({});
+      expect(phone.calls).toContain('addBlocks');
+      expect(screen.getByText(ON)).toBeOnTheScreen();
+      nothingWaits();
+    });
+
+    // The store reads as it did before, which proves nothing.
+    it('are not said to block when they could not be written', async () => {
+      await chosenAgain({ addBlocks: 'not-applied' });
+      expect(screen.queryByText(ON)).toBeNull();
+      expect(screen.getByRole('alert')).toHaveTextContent(/^flust couldn't apply what you chose/);
+    });
+  });
+
+  describe('that Screen Time no longer holds as they were chosen', () => {
+    async function changedMeanwhile(leaveFirst: boolean) {
+      const phone = await phoneThatBlocks(apps('a', 'b'));
+      await openBlocks(phone);
+      await choose(phone, apps('b'));
+      if (leaveFirst) await pass(FILTER_WAIT_MS);
+      phone.blocks = apps('a, changed', 'b');
+      return phone;
+    }
+
+    async function expectTheWayOut(phone: Phone) {
+      expect(screen.getByRole('alert')).toHaveTextContent(CHANGED);
+      nothingWaits();
+      expect(await savedRequest(phone)).toBeNull();
+      expect(phone.blocks).toEqual(apps('a, changed', 'b'));
+      await press('Unblock everything');
+      // Whatever Apple changes again.
+      phone.blocks = apps('a, again', 'b, again');
+      await openBlocks(phone);
+      await pass(FILTER_WAIT_MS);
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(NOTHING);
+      expect(screen.getByText(NONE)).toBeOnTheScreen();
+    }
+
+    it('stay blocked when the request is confirmed, which says so', async () => {
+      const phone = await changedMeanwhile(true);
+      await confirmUnblocking();
+      await expectTheWayOut(phone);
+    });
+
+    it('end the request with a word as soon as flust reads them', async () => {
+      const phone = await changedMeanwhile(false);
+      await openBlocks(phone);
+      await pass(SEEN_MS);
+      await expectTheWayOut(phone);
+    });
+  });
+
+  it('stay with their request while flust cannot read them', async () => {
+    const phone = await phoneThatBlocks(apps('a', 'b'));
+    await openBlocks(phone);
+    await choose(phone, apps('b'));
+    await waitThenSave();
+    phone.withoutAccess.reads = false;
+    await relaunch(phone, 'never', '/blocked-apps');
+    await pass(CERTAIN_MS);
+    // Nothing of what it is about shows, which is not everything.
+    expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+    await confirmUnblocking();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "flust can't confirm that it is unblocked.",
+    );
+    expect(screen.getByText('Confirm')).toBeOnTheScreen();
+    expect(phone.blocks).toEqual(apps('a', 'b'));
+  });
+
+  it('are named as they were asked while the state is not known yet', async () => {
+    const phone = await phoneThatBlocks(apps('a', 'b'));
+    await openBlocks(phone);
+    await choose(phone, apps('b'));
+    phone.broken = { getBlocks: 'never' };
+    await relaunch(phone, 0, '/blocked-apps');
+    expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+    expect(screen.queryByText('You asked to unblock everything.')).toBeNull();
+  });
+
+  it('ask for nothing when the picker ends as it was opened', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone);
+    phone.picks = (shown) => ({ ...shown, apps: [...shown.apps].reverse() });
+    await press('Change what is blocked');
+    nothingWaits();
+    await press('Unblock everything');
+    await pass(MS_PER_MINUTE);
+    await press('Change what is blocked');
+    expect(phone.pickers.at(-1)).toEqual(NOTHING);
+    waits(19);
+    expect(phone.calls).not.toContain('addBlocks');
+  });
+
+  describe('added while everything waits to be unblocked', () => {
+    it('take 20 minutes of their own before they can go', async () => {
+      const phone = await phoneThatBlocks(apps('a'));
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(FILTER_WAIT_MS);
+      await choose(phone, apps('new'));
+      waits(20);
+      expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+      await pass(FILTER_WAIT_MS);
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(apps('new'));
+    });
+
+    it('take them too when flust is closed as they are added', async () => {
+      const phone = await phoneThatBlocks(apps('a'));
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(FILTER_WAIT_MS);
+      hold(phone, 'addBlocks');
+      await choose(phone, apps('new'));
+      phone.held = {};
+      phone.blocks = apps('a', 'new');
+      await openBlocks(phone);
+      expect(screen.getByText('You asked to unblock everything.')).toBeOnTheScreen();
+      waits(20);
+    });
+  });
+
+  // A tap on a reminder opens another home over the screen, which stays mounted under it.
+  describe('on two screens at once', () => {
+    async function openAgain() {
+      await act(async () => mockApp.tapReminder('/'));
+      await pass(0);
+      expect(screen).toHavePathname('/');
+      await act(async () => router.push('/blocked-apps'));
+      await pass(0);
+    }
+
+    // To the first of the two, through the home that the reminder opened.
+    async function backToTheFirst() {
+      for (const path of ['/', '/blocked-apps']) {
+        await act(async () => router.back());
+        await pass(0);
+        expect(screen).toHavePathname(path);
+      }
+    }
+
+    async function addOnTheSecond() {
+      const phone = await phoneThatBlocks(apps('a'));
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(18 * MS_PER_MINUTE);
+      await openAgain();
+      waits(2);
+      await choose(phone, apps('a', 'new'));
+      return phone;
+    }
+
+    it('have one wait, which an addition starts again on both', async () => {
+      const phone = await phoneThatBlocks(apps('a'));
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(18 * MS_PER_MINUTE);
+      await openAgain();
+      await choose(phone, apps('new'));
+      waits(20);
+      await pass(2 * MS_PER_MINUTE);
+      await backToTheFirst();
+      waits(18);
+      expect(screen.queryByText('Confirm')).toBeNull();
+      expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+      await pass(18 * MS_PER_MINUTE);
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(apps('new'));
+    });
+
+    it('drop the request of both when it is chosen again on one', async () => {
+      const phone = await addOnTheSecond();
+      nothingWaits();
+      await pass(2 * MS_PER_MINUTE);
+      await backToTheFirst();
+      nothingWaits();
+      expect(screen.queryByText('Confirm')).toBeNull();
+      expect(phone.blocks).toEqual(apps('a', 'new'));
+      expect(await savedRequest(phone)).toBeNull();
+    });
+
+    // The time is saved every ten seconds, which the covered screen must not do with its own.
+    it.each([0, 1, 6, 7, 8, 9, 10, 11, 17, 18, 60, 117, 121])(
+      'keep the new wait when flust is closed %i seconds after the addition',
+      async (seconds) => {
+        const phone = await phoneThatBlocks(apps('a'));
+        await openBlocks(phone);
+        await press('Unblock everything');
+        await pass(18 * MS_PER_MINUTE + 3 * MS_PER_SECOND);
+        await openAgain();
+        await choose(phone, apps('new'));
+        await pass(seconds * MS_PER_SECOND);
+        expect((await savedRequest(phone))?.leftMs).toBe(FULL_REQUEST_MS - seconds * MS_PER_SECOND);
+        await openBlocks(phone);
+        await pass(FILTER_WAIT_MS - seconds * MS_PER_SECOND - CERTAIN_MS - MS_PER_SECOND);
+        expect(screen.queryByText('Confirm')).toBeNull();
+        await pass(MS_PER_SECOND);
+        await confirmUnblocking();
+        expect(phone.blocks).toEqual(apps('new'));
+      },
+    );
+
+    it('close the sheet of the first when the request changes on the second', async () => {
+      const phone = await phoneThatBlocks(apps('a'));
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(FILTER_WAIT_MS);
+      await press('Confirm');
+      expect(screen.getByText('Unblock everything?')).toBeOnTheScreen();
+      await openAgain();
+      await choose(phone, apps('new'));
+      await backToTheFirst();
+      expect(screen.queryByText('Unblock')).toBeNull();
+      waits(20);
+      await pass(FILTER_WAIT_MS);
+      expect(screen.queryByText('Unblock')).toBeNull();
+      expect(phone.blocks).toEqual(apps('a', 'new'));
+    });
+
+    it('unblock once, and say nothing wrong on the other', async () => {
+      const phone = await phoneThatBlocks(apps('a', 'b'));
+      await openBlocks(phone);
+      await choose(phone, apps('b'));
+      await pass(FILTER_WAIT_MS);
+      await openAgain();
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(apps('b'));
+      await pass(SEEN_MS);
+      expect(screen.queryByRole('alert')).toBeNull();
+      await backToTheFirst();
+      await pass(SEEN_MS);
+      expect(screen.queryByRole('alert')).toBeNull();
+      nothingWaits();
+      expect(screen.getByText(ON)).toBeOnTheScreen();
+    });
+  });
+
+  // Whatever the screen shows, what is saved decides.
+  it('stay when the request saved is not the one confirmed', async () => {
+    const phone = await phoneThatBlocks(apps('a', 'b'));
+    await openBlocks(phone);
+    await choose(phone, apps('b'));
+    await pass(FILTER_WAIT_MS);
+    await press('Confirm');
+    const at = { wall: Date.now(), elapsed: mockApp.elapsed, boot: null };
+    const other = { removal: apps('a'), leftMs: FULL_REQUEST_MS };
+    await withStorage(phone, async (open) => unwrap(await open.blocks.saveRequest(other, at)));
+    await press('Unblock');
+    expect(phone.blocks).toEqual(apps('a', 'b'));
+    expect(screen.getByRole('alert')).toHaveTextContent(/^flust couldn't unblock what you asked/);
+    waits(20);
+  });
+
+  it('end the request without a word when they are unblocked later than flust waits', async () => {
+    const phone = await phoneThatBlocks(apps('a', 'b'));
+    await openBlocks(phone);
+    await choose(phone, apps('b'));
+    await pass(FILTER_WAIT_MS);
+    phone.late = { removeBlocks: 9 * MS_PER_SECOND };
+    await confirmUnblocking();
+    await pass(8 * MS_PER_SECOND);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "flust can't confirm that it is unblocked.",
+    );
+    await pass(10 * MS_PER_SECOND);
+    await comeBack();
+    await pass(SEEN_MS);
+    expect(phone.blocks).toEqual(apps('b'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    nothingWaits();
+    expect(screen.queryByText('Confirm')).toBeNull();
+    expect(await savedRequest(phone)).toBeNull();
+  });
+
+  // Unblocked late, then chosen again: the request still saved must not take it out at once.
+  it('take 20 minutes again when what a request is about is added again', async () => {
+    const phone = await phoneThatBlocks(apps('a', 'b'));
+    await openBlocks(phone);
+    await choose(phone, apps('b'));
+    await waitThenSave();
+    phone.blocks = apps('b');
+    hold(phone, 'addBlocks');
+    await choose(phone, apps('a', 'b'));
+    phone.held = {};
+    phone.blocks = apps('a', 'b');
+    await openBlocks(phone);
+    expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+    expect(screen.queryByText('Confirm')).toBeNull();
+    waits(20);
+  });
+
+  it('are asked about again when the access never reads as given', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    await openBlocks(phone, 'never');
+    expect(screen.getByText("flust can't confirm that blocking is on.")).toBeOnTheScreen();
+    await press('Check access');
+    expect(phone.dialogs).toBe(0);
+    expect(screen.getByText(ON)).toBeOnTheScreen();
+    expect(phone.calls).not.toContain('addBlocks');
+  });
+
+  it('that are gone from Screen Time can be given up with no wait', async () => {
+    const phone = await phoneThatBlocks(NOTHING);
+    await openBlocks(phone);
+    expect(screen.getByText(INACTIVE)).toBeOnTheScreen();
+    expect(screen.getByText('What you chose is no longer in Screen Time.')).toBeOnTheScreen();
+    await press('Stop blocking');
+    expect(screen.getByText(NONE)).toBeOnTheScreen();
+    expect(phone.calls).not.toContain('clearBlocks');
+  });
+
+  it('cannot be given up with no wait while Screen Time holds them', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    Object.assign(phone.withoutAccess, { reads: false, clears: true });
+    phone.removeAccess({ seen: 'next-launch' });
+    await openBlocks(phone);
+    await press('Stop blocking');
+    phone.giveAccess({ seen: 'next-launch' });
+    await openBlocks(phone);
+    expect(screen.queryByText(NONE)).toBeNull();
+    expect(phone.blocks).toEqual(CHOICE);
+    expect(screen.getByText('Unblock everything')).toBeOnTheScreen();
+  });
+
+  it('say so when the store does not read back what it was given', async () => {
+    const phone = await phoneThatBlocks(apps('a'));
+    phone.keepsBlocks = false;
+    await openBlocks(phone);
+    await choose(phone, apps('b'));
+    expect(phone.blocks).toEqual(apps('a'));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "flust couldn't apply what you chose. Try again.",
+    );
+    // Nothing was applied, so nothing waits either.
+    nothingWaits();
+    expect(screen.getByText(ON)).toBeOnTheScreen();
+  });
+
+  it('are there when only the answer of Screen Time was lost', async () => {
+    const phone = await phoneThatBlocks(apps('a'));
+    await openBlocks(phone);
+    const add = mockApp.module?.addBlocks;
+    Object.assign(mockApp.module ?? {}, {
+      addBlocks: async (items: BlockedItems) => {
+        await add?.(items);
+        throw new Error('No answer');
+      },
+    });
+    await choose(phone, apps('b'));
+    expect(phone.blocks).toEqual(apps('a', 'b'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    waits(20);
+  });
+
+  it('stay when the store does not take them out, and the request with them', async () => {
+    const phone = await phoneThatBlocks(apps('a', 'b'));
+    await openBlocks(phone);
+    await choose(phone, apps('a'));
+    phone.keepsBlocks = false;
+    await pass(FILTER_WAIT_MS);
+    await confirmUnblocking();
+    expect(phone.blocks).toEqual(apps('a', 'b'));
+    expect(screen.getByRole('alert')).toHaveTextContent(/^flust couldn't unblock what you asked/);
+  });
+
+  describe('at most as many as Apple takes', () => {
+    const many = (count: number) => Array.from({ length: count }, (_, index) => `app${index}`);
+
+    it('refuse a choice that is over by itself', async () => {
+      const phone = await phoneThatBlocks(apps('a'));
+      await openBlocks(phone);
+      await choose(phone, apps(...many(51)));
+      expect(phone.blocks).toEqual(apps('a'));
+      expect(screen.getByRole('alert')).toHaveTextContent(/^Apple takes at most 50 apps/);
+      nothingWaits();
+    });
+
+    it('keep what was taken out as a request when one is exchanged for another', async () => {
+      const full = many(50);
+      const phone = await phoneThatBlocks(apps(...full));
+      await openBlocks(phone);
+      const swapped = apps(...full.slice(1), 'new');
+      await choose(phone, swapped);
+      expect(phone.blocks).toEqual(apps(...full));
+      expect(phone.calls).not.toContain('addBlocks');
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /takes\. Nothing was added\. Confirm what you remove first/,
+      );
+      expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
+      waits(20);
+
+      // Asked again meanwhile, nothing changes, the wait neither.
+      await pass(5 * MS_PER_MINUTE);
+      await choose(phone, swapped);
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        /takes\. Nothing was added\. Confirm what you remove first/,
+      );
+      waits(15);
+
+      await pass(15 * MS_PER_MINUTE);
+      await confirmUnblocking();
+      await choose(phone, swapped);
+      expect(phone.blocks).toEqual(swapped);
+    });
+
+    it('leave a request for everything as it is when one more does not fit', async () => {
+      const phone = await phoneThatBlocks(apps(...many(50)));
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(FILTER_WAIT_MS);
+      await choose(phone, apps('new'));
+      expect(screen.getByRole('alert')).toHaveTextContent(/Nothing was added\. Confirm what/);
+      expect(screen.getByText('You asked to unblock everything.')).toBeOnTheScreen();
+      await confirmUnblocking();
+      expect(phone.blocks).toEqual(NOTHING);
+    });
+
+    it('say it too when only the phone finds it', async () => {
+      const phone = await phoneThatBlocks(apps('a'));
+      phone.broken = { addBlocks: 'too-many' };
+      await openBlocks(phone);
+      await choose(phone, apps('a', 'b'));
+      expect(screen.getByRole('alert')).toHaveTextContent(/^Apple takes at most 50 apps/);
+    });
+  });
+
+  // Offline, Apple's request fails: it is not made when flust has its access.
+  it('can be changed with no network', async () => {
+    const phone = await phoneThatBlocks(apps('a'));
+    phone.broken = { requestAuthorization: 'offline' };
+    await openBlocks(phone);
+    await choose(phone, apps('a', 'b'));
+    expect(phone.blocks).toEqual(apps('a', 'b'));
+    expect(phone.calls).not.toContain('requestAuthorization');
+  });
+
+  describe("while Apple's dialog for the access has no answer", () => {
+    async function askedForNothing() {
+      const phone = await phoneThatBlocks(apps('a', 'b'));
+      await openBlocks(phone);
+      await choose(phone, apps('b'));
+      await waitThenSave();
+      await relaunch(phone, 'never', '/settings');
+      await act(async () => router.push('/blocked-apps'));
+      await pass(CERTAIN_MS);
+      const answer = hold(phone, 'requestAuthorization');
+      phone.pickers = [];
+      phone.picks = () => apps('c');
+      await press('Change what is blocked');
+      await pass(ASKING_SHOWN_MS);
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+      return { phone, answer };
+    }
+
+    it('let a request that is ready be confirmed', async () => {
+      const { phone, answer } = await askedForNothing();
+      await confirmUnblocking();
+      expect(screen.queryByText(ASKED)).toBeNull();
+      expect(phone.blocks).toEqual(apps('b'));
+      answer();
+      await pass(CERTAIN_MS);
+      expect(phone.pickers).toEqual([]);
+    });
+
+    it('open no picker over the screen that follows', async () => {
+      const { phone, answer } = await askedForNothing();
+      await act(async () => router.back());
+      await pass(0);
+      answer();
+      await pass(CERTAIN_MS);
+      expect(phone.pickers).toEqual([]);
+      expect(phone.blocks).toEqual(apps('a', 'b'));
+    });
+  });
+
+  it('need the access, and nothing opens without it', async () => {
+    const phone = await newPhone();
+    phone.answers = 'refuse';
+    await launch(phone, '/blocked-apps');
+    await choose(phone, CHOICE, 'Choose what to block');
+    await pass(CERTAIN_MS);
+    expect(phone.pickers).toEqual([]);
+    expect(phone.blocks).toEqual(NOTHING);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "Without access to Screen Time, flust can't block anything.",
+    );
+  });
+
+  async function eraseAll() {
+    await press('Erase your data');
+    await press('Erase everything');
+    await pass(STEP_LIMIT_MS);
+  }
+
+  it('go with everything else when it is erased', async () => {
+    const phone = await phoneThatBlocks(CHOICE, HELD);
+    await relaunch(phone, 0, '/erase');
+    await eraseAll();
+    expect(phone.blocks).toEqual(NOTHING);
+    expect(phone.policy).toBe('none');
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+  });
+
+  it('may be left by an erase, which says so, and then take the wait', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    phone.broken = { clearBlocks: 'not-cleared' };
+    await relaunch(phone, 0, '/erase');
+    await eraseAll();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    phone.broken = {};
+    await press('Continue');
+    await seedJourney(phone.storage, journeyOf(NOW));
+    await openBlocks(phone);
+    expect(screen.getByText(ON)).toBeOnTheScreen();
+    await press('Unblock everything');
+    waits(20);
+  });
+
+  describe('after a restore', () => {
+    async function restore(phone: Phone) {
+      await relaunch(phone, 0, '/restore');
+      await press('Choose the file');
+      await fireEvent.changeText(screen.getByLabelText('Passphrase'), 'correct horse battery');
+      await press('Restore');
+      await press('Replace');
+      await pass(CERTAIN_MS);
+    }
+
+    it('stay on the same iPhone, with a new wait', async () => {
+      const phone = await phoneThatBlocks(CHOICE);
+      mockApp.backup = await backupOf(phone);
+      await openBlocks(phone);
+      await press('Unblock everything');
+      await pass(FILTER_WAIT_MS - MS_PER_MINUTE);
+      await restore(phone);
+      expect(phone.blocks).toEqual(CHOICE);
+      await openBlocks(phone);
+      expect(screen.getByText(ON)).toBeOnTheScreen();
+      nothingWaits();
+      await press('Unblock everything');
+      waits(20);
+    });
+
+    it('are still to be chosen again when the access was removed before it', async () => {
+      const phone = await phoneThatBlocks(CHOICE);
+      mockApp.backup = await backupOf(phone);
+      phone.removeAccess({ seen: 'at-once' });
+      await openBlocks(phone);
+      await restore(phone);
+      phone.giveAccess({ seen: 'next-launch' });
+      await openBlocks(phone);
+      expect(screen.queryByText(ON)).toBeNull();
+      expect(screen.getByText('What you chose may not block anything any more.')).toBeOnTheScreen();
+    });
+
+    it('are to be chosen again on another iPhone, since the backup has nothing of them', async () => {
+      const first = await phoneThatBlocks(CHOICE);
+      await openBlocks(first);
+      await press('Unblock everything');
+      mockApp.backup = await backupOf(first);
+      expect(new TextDecoder().decode(mockApp.backup)).not.toMatch(/insta|social|blocks-/);
+
+      const second = await newPhone();
+      await restore(second);
+      await openBlocks(second);
+      expect(screen.getByText(NONE)).toBeOnTheScreen();
+      expect(screen.getByText(/^A backup doesn't keep what you chose/)).toBeOnTheScreen();
+      expect(second.calls).not.toContain('requestAuthorization');
+    });
+  });
+
+  it('close the picker when flust locks', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    mockApp.security = { kind: 'passcode' };
+    await withStorage(phone, (open) => open.lock.saveSettings({ enabled: true, delay: 0 }));
+    await relaunch(phone, 0, '/');
+    await press('Enter passcode');
+    await act(async () => router.push('/blocked-apps'));
+    await pass(CERTAIN_MS);
+    phone.picks = () => NOTHING;
+    const done = hold(phone, 'pickBlocks');
+    await press('Change what is blocked');
+    // The picker no longer counts as a system screen, which would hold the lock back.
+    await pass(UNANSWERED_MS);
+    await become('background');
+    await pass(0);
+    await comeBack();
+    await pass(0);
+    expect(screen.getByText('Enter passcode')).toBeOnTheScreen();
+    expect(phone.calls).toContain('closePicker');
+    done();
+    await pass(CERTAIN_MS);
+    expect(await savedRequest(phone)).toBeNull();
+    expect(phone.blocks).toEqual(CHOICE);
+  });
+
+  it('do not exist on Android', async () => {
+    const phone = await phoneThatBlocks(CHOICE);
+    jest.replaceProperty(Platform, 'OS', 'android');
+    mockApp.module = null;
+    await launch(phone, '/settings');
+    expect(screen.queryByText('Blocked apps')).toBeNull();
+    await act(async () => router.push('/blocked-apps'));
+    await pass(0);
+    expect(screen.queryByText('Blocked apps')).toBeNull();
+    expect(phone.calls).toEqual([]);
   });
 });

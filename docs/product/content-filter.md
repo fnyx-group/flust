@@ -231,6 +231,10 @@ The Swift of `modules/flust-filter` makes the calls to Apple ([0057](../decision
 
 The wording for people is: "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled." The filter screen adds that it can be removed in Settings, with no wait.
 
+### Blocked apps
+
+Next to the filter, the person can block apps, whole categories and sites that they choose in Apple's picker ([0071](../decisions/0071-block-apps-on-iphone.md)). flust knows how many, never which ones. What is chosen is blocked at once. What is taken out stays blocked for 20 minutes, then until it is confirmed. The filter and the blocked apps share the access to Screen Time and nothing else: turning one off leaves the other as it is. Erasing everything removes both.
+
 ### Known limits
 
 1. An adult can remove the authorization in the Settings with Face ID, without any delay. flust cannot see it before it is opened again. The filter screen says this in advance.

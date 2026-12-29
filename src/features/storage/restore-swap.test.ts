@@ -12,8 +12,8 @@ async function setUp({
   committed?: Awaited<ReturnType<Parameters<typeof createRestoreSwap>[0]['commitRestore']>>;
 } = {}) {
   const events: string[] = [];
-  const { lock } = unwrap(await openStorage(createFakeStorage().deps));
-  const storage = { lock, close: jest.fn(async () => undefined) };
+  const { lock, blocks } = unwrap(await openStorage(createFakeStorage().deps));
+  const storage = { lock, blocks, close: jest.fn(async () => undefined) };
   const swap = createRestoreSwap({
     prepareRestore: async (inUse) => {
       expect(inUse.lock).toBe(lock);

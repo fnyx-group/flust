@@ -195,6 +195,8 @@ The filter has two controls only, Filter and, on Android, Strict YouTube. While 
 
 Turning the filter or Strict YouTube on is immediate. Turning either off waits 20 minutes, then asks once more, and the request expires after 10 minutes without an answer ([0040](../decisions/0040-filter-delay.md)). Moving the phone's date does not shorten the wait, on Android or on iOS, apart from one rare kind of restart on Android ([threat model](../security/threat-model.md)). flust says when the filter is inactive and why, on the filter screen and with a chip on home. A Licenses screen in About shows the license texts of the lists and of the app's libraries ([0043](../decisions/0043-third-party-licenses.md)). On the iPhone, it shows the libraries of the iPhone app and the sources of the 45 names its filter adds.
 
+On the iPhone, "Apps bloquées", under the filter in the settings, blocks the apps, categories and sites that the person chooses in Apple's picker, until they remove them. flust never knows which ones. Adding is immediate, and removing takes the same wait as the filter ([0071](../decisions/0071-block-apps-on-iphone.md)).
+
 The onboarding gets a filter step, with a "Plus tard" choice. On Android it shows Google Play's disclosure before the VPN consent, and on iOS what the filter changes, before the access to Screen Time ([0042](../decisions/0042-filter-onboarding-and-disclosure.md)).
 
 ## V0.3

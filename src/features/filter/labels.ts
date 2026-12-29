@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import type { FilterRequestPhase } from '@/domain/filter-request';
 import {
   filterView,
   vpnStatus,
@@ -67,7 +68,7 @@ export function remainingLabel(t: TFunction, ms: number): string {
 }
 
 // What screen readers hear, again each time it changes: each minute, and once for the last one.
-export function requestLine(t: TFunction, pending: PendingRequest): string | null {
+export function requestLine(t: TFunction, pending: FilterRequestPhase): string | null {
   if (pending.phase === 'waiting') {
     return pending.waitMs < MS_PER_MINUTE
       ? t('filter.request.waitingLast')
@@ -82,7 +83,7 @@ export function requestLine(t: TFunction, pending: PendingRequest): string | nul
 }
 
 // The same without the time, which shows under it in large numbers.
-export function shortRequestLine(t: TFunction, { phase }: PendingRequest): string {
+export function shortRequestLine(t: TFunction, { phase }: FilterRequestPhase): string {
   return t(phase === 'confirm' ? 'filter.request.before.confirm' : 'filter.request.before.waiting');
 }
 

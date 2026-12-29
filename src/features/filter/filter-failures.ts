@@ -43,7 +43,7 @@ export function filterFailures(repository: FilterRepository): FilterFailures {
   return created;
 }
 
-function createLastFailure<T>(): LastFailure<T> {
+export function createLastFailure<T>(): LastFailure<T> {
   let held: Held<T> | null = null;
   let shownOn: object | null = null;
   let last = 0;

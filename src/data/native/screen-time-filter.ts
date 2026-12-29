@@ -21,10 +21,25 @@ export function screenTimeBridge(): ScreenTimeBridge | null {
   return bridge;
 }
 
-// What erasing everything does to the filter. On iOS it clears Apple's store. On Android the filter
-// stays on, so that erasing is not a way around its delay (docs/decisions/0040-filter-delay.md).
+// What erasing everything does to the filter. On iOS it clears Apple's store, and the one of the
+// blocked apps: each is tried whatever comes of the other. On Android the filter stays on, so that
+// erasing is not a way around its delay (docs/decisions/0040-filter-delay.md).
 export async function eraseFilter(): Promise<void> {
   if (Platform.OS !== 'ios') return;
-  const cleared = await screenTimeBridge()?.turnOff();
-  if (cleared?.ok !== true) throw new Error('The Screen Time filter could not be cleared.');
+  const bridge = screenTimeBridge();
+  const cleared = await Promise.all([bridge?.turnOff(), bridge?.blocks.clear()]);
+  if (cleared.some((store) => store?.ok !== true)) {
+    throw new Error('What Screen Time holds for flust could not be cleared.');
+  }
+}
+
+// Closes the picker of the apps to block, if it is open: it would show over the lock screen, with
+// what the person chose. Never rejects, since the lock does not wait for it.
+export async function closeAppPicker(): Promise<void> {
+  if (Platform.OS !== 'ios') return;
+  try {
+    await requireOptionalNativeModule<NativeScreenTime>('FlustFilter')?.closePicker();
+  } catch {
+    // Nothing is open.
+  }
 }
