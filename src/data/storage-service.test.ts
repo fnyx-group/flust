@@ -231,38 +231,6 @@ describe('storage service', () => {
       expect(fake.keyStore.value).not.toBeNull();
     });
   });
-
-  // Android can mount the app again while a recording has its row, but not its file yet.
-  it('cleans up the videos once per process', async () => {
-    const fake = createFakeStorage();
-    const service = createStorageService(fake.deps);
-    const storage = unwrap(await service.open());
-    const origin = { day: 1, at: 0, offset: 0 };
-    const { id } = unwrap(await storage.videos.create(origin));
-
-    unwrap(await service.open());
-    fake.disk.videos.add(id);
-    expect(await storage.videos.markComplete(id, { durationMs: 1, sizeBytes: 1 })).toEqual(
-      ok(undefined),
-    );
-
-    fake.disk.videos.add('ee'.repeat(16));
-    unwrap(await createStorageService(fake.deps).open());
-    expect([...fake.disk.videos]).toEqual([id]);
-  });
-
-  it('cleans up at the first open that succeeds', async () => {
-    const fake = createFakeStorage();
-    fake.disk.videos.add('ee'.repeat(16));
-    fake.keyStore.failGet = true;
-    const service = createStorageService(fake.deps);
-    await service.open();
-    expect(fake.disk.videos.size).toBe(1);
-
-    fake.keyStore.failGet = false;
-    unwrap(await service.open());
-    expect(fake.disk.videos.size).toBe(0);
-  });
 });
 
 describe('storage service restore', () => {

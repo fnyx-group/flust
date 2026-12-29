@@ -2,5 +2,5 @@
   "name": "flust-video",
   "version": "0.1.0",
   "private": true,
-  "description": "The encrypted video journal on Android: the file format, with AES-256-GCM in chunks, and the folder of the videos. The erase marker, on Android and iOS."
+  "description": "The erase marker, on Android and iOS. Named after the video journal, an idea whose code was removed."
 }

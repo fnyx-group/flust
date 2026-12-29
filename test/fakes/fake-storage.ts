@@ -14,7 +14,6 @@ export function createFakeStorage(options?: FakeDiskOptions) {
     randomBytes,
     driver: disk.driver,
     files: disk.files,
-    videoFiles: disk.videoFiles,
   };
 
   // A second connection to the database, keyed like the app's, to set up or inspect rows.

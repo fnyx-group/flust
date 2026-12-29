@@ -88,7 +88,6 @@ Also in the app, but protecting no data:
 - MD5 on Android, to check the font files in the cache (expo-asset).
 - The `androidxBiometric` key, AES-CBC, which the AndroidX biometric library creates in the Keystore on Android 10 to test for strong biometrics. flust encrypts nothing with it.
 - The algorithms in OpenSSL's `libcrypto.so` that neither SQLCipher nor the backup call.
-- On Android, the format of the video journal, which is kept as an idea: AES-256-GCM in chunks of 64 KiB, each with a 12-byte nonce and a 16-byte tag, under a random 256-bit key for each video, which would be kept in the database, with Android's cipher. The code is in the app, but no video is recorded while the journal is not built ([0053](../decisions/0053-video-journal-encryption.md)).
 
 The readable export of V0.3 is not encrypted and adds no cryptography ([0055](../decisions/0055-readable-export.md)).
 

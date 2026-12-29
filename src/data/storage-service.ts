@@ -4,7 +4,6 @@ import { openStorage, type OpenStorageError, type Storage } from '@/data/open-st
 import { resetStorage, type ResetStorageError } from '@/data/reset-storage';
 import { commitRestore, prepareRestore, type RestoreError } from '@/data/restore-database';
 import { BACKUP_TEMP_NAME, type StorageDeps } from '@/data/storage-deps';
-import { cleanUpVideos } from '@/data/video-cleanup';
 import { err, ok, type Result } from '@/domain/result';
 import { createEraseSteps, type EraseSteps } from '@/lib/erase-steps';
 
@@ -36,9 +35,6 @@ export type StorageService = {
 // it, a reset could delete the key a first launch had just stored, and leave a database no key
 // opens. The attempt then closes what it opened, since the reset would delete it or the restore
 // replace it, and the open starts again after them.
-//
-// The videos are cleaned up once per process. Android can mount the app again while it runs, and
-// a recording being started then has its row before its file: it must not be marked as missing.
 export function createStorageService(
   deps: StorageDeps,
   migrations: readonly Migration[] = MIGRATIONS,
@@ -49,16 +45,9 @@ export function createStorageService(
   // The attempt of the open under way, if any. It never waits for the chain of resets, so a reset
   // can wait for it.
   let attempt: Promise<unknown> = Promise.resolve();
-  let cleaned = false;
   // Storages opened and not closed yet. Android can mount the app a second time while the first
   // one is still there, each with its own storage.
   let openCount = 0;
-
-  const cleanUpOnce: typeof cleanUpVideos = async (db, files) => {
-    if (cleaned) return;
-    cleaned = true;
-    await cleanUpVideos(db, files);
-  };
 
   async function openAfterResets(): Promise<Result<Storage, OpenStorageError>> {
     for (;;) {
@@ -78,7 +67,7 @@ export function createStorageService(
   async function tryOpen(
     waitedFor: Promise<unknown>,
   ): Promise<Result<Storage, OpenStorageError> | 'again'> {
-    const opened = await openStorage(deps, migrations, cleanUpOnce);
+    const opened = await openStorage(deps, migrations);
     if (resets === waitedFor) return opened.ok ? ok(counted(opened.value)) : opened;
     if (opened.ok) {
       try {

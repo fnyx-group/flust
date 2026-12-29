@@ -31,8 +31,6 @@ import {
 } from '@/data/storage-deps';
 import { createKey, readKey, type StorageKey } from '@/data/storage-key';
 import { createUrgeRepository, type UrgeRepository } from '@/data/urge-repository';
-import { cleanUpVideos } from '@/data/video-cleanup';
-import { createVideoRepository, type VideoRepository } from '@/data/video-repository';
 import { validCipherLibrary } from '@/domain/error-log';
 import { err, ok, type Result } from '@/domain/result';
 
@@ -42,7 +40,6 @@ export type Storage = {
   readonly urges: UrgeRepository;
   readonly checkIns: CheckInRepository;
   readonly journal: JournalRepository;
-  readonly videos: VideoRepository;
   readonly profile: ProfileRepository;
   readonly ranks: RankRepository;
   readonly onboarding: OnboardingRepository;
@@ -72,12 +69,9 @@ type OpenResult = Result<{ readonly db: Database }, OpenStorageError>;
 export async function openStorage(
   deps: StorageDeps,
   migrations: readonly Migration[] = MIGRATIONS,
-  cleanUp: typeof cleanUpVideos = cleanUpVideos,
 ): Promise<StorageResult> {
   try {
     const opened = await open(deps, migrations);
-    // Only once the database has opened for good: one that did not says nothing about the videos.
-    if (opened.ok) await cleanUp(opened.value.db, deps.videoFiles);
     return opened.ok ? ok(toStorage(deps, opened.value.db)) : opened;
   } catch {
     return err('storage-unavailable');
@@ -334,7 +328,6 @@ function toStorage(deps: StorageDeps, db: Database): Storage {
     urges: createUrgeRepository(db),
     checkIns: createCheckInRepository(db),
     journal: createJournalRepository(db),
-    videos: createVideoRepository(db, deps.randomBytes, deps.videoFiles),
     profile: createProfileRepository(db),
     ranks: createRankRepository(db),
     onboarding: createOnboardingRepository(db),

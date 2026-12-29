@@ -14,7 +14,6 @@ import { createFakeKeyStore, createFakeRandomBytes } from '@test/fakes/fake-key-
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { NO_PROTECTION_SETTINGS } from '@test/protection';
 
-const VIDEO = 'a0'.repeat(16);
 const ENTRY = toEntry({ at: 1, kind: 'backup-discarded' });
 
 // Every step of an erase, in order, named after what it does.
@@ -22,15 +21,11 @@ const STEPS = [
   'pause reminders',
   'write marker',
   'clear reminders',
-  'stop recorder',
-  'stop player',
   'close',
   `remove ${BACKUP_TEMP_NAME}`,
   `remove ${BACKUP_NAME}`,
   `remove ${DATABASE_NAME}`,
   'remove key',
-  'list videos',
-  'remove video',
   'clear filter',
   'remove log',
   'remove log key',
@@ -57,7 +52,6 @@ function createPhone() {
     broken: null as { step: Step; how: 'fails' | 'hangs'; reached: () => void } | null,
     left: () => [
       ...fake.disk.stored.keys(),
-      ...fake.disk.videos,
       ...(fake.keyStore.value === null ? [] : ['key']),
       ...(phone.log === null ? [] : ['log']),
       ...(logKeyStore.value === null ? [] : ['log key']),
@@ -84,7 +78,7 @@ function createPhone() {
 
   // One run of the app: everything in memory is new.
   function process(clearFilter = async () => void (phone.filter = false)) {
-    const { files, videoFiles } = fake.disk;
+    const { files } = fake.disk;
     const eraseSteps = createEraseSteps();
     const storageDeps: Parameters<typeof createStorageService>[0] = {
       ...fake.deps,
@@ -103,12 +97,6 @@ function createPhone() {
         set: (value) => fake.keyStore.set(value),
         remove: step('remove key', async () => fake.keyStore.remove()),
       },
-      videoFiles: {
-        list: step('list videos', async () => videoFiles.list()),
-        remove: (name) => step('remove video', async () => videoFiles.remove(name))(),
-      },
-      stopRecorder: step('stop recorder', async () => undefined),
-      stopPlayer: step('stop player', async () => undefined),
     };
     const service = createStorageService(storageDeps, undefined, eraseSteps);
     const logFile: BinaryFile = {
@@ -205,7 +193,6 @@ async function full() {
     }),
   );
   await app.errorLog.record(ENTRY);
-  fake.disk.videos.add(VIDEO);
   await fake.disk.files.copy(DATABASE_NAME, BACKUP_NAME);
   await fake.disk.files.copy(DATABASE_NAME, BACKUP_TEMP_NAME);
   const oldKey = fake.keyStore.value;
@@ -242,7 +229,6 @@ async function expectNew(
   expect(phone.marker).toBe(false);
   expect(phone.reminders).toBe(0);
   expect(phone.filter).toBe(filter);
-  expect([...fake.disk.videos]).toEqual([]);
   expect([...fake.disk.stored.keys()]).toEqual([DATABASE_NAME]);
 }
 
@@ -287,15 +273,14 @@ describe('a restart after an erase cut short', () => {
     await expectNew(all, { storage, errorLog: next.errorLog });
   });
 
-  // Failing to stop or to close leaves nothing behind, so that erase is already finished.
-  const harmless: readonly Step[] = ['stop recorder', 'stop player', 'close'];
   // The filter has its own tests below.
   const ofTheData = afterMarker.filter((step) => step !== 'clear filter');
 
   it.each(ofTheData)('never reopens old data when "%s" fails', async (step) => {
     const all = await full();
     await erase(all, step, 'fails');
-    const finished = harmless.includes(step);
+    // Failing to close leaves nothing behind, so that erase is already finished.
+    const finished = step === 'close';
     expect(all.app.steps.at(-1)).toBe(finished ? 'erased' : 'erase-failed');
     expect(all.phone.marker).toBe(!finished);
     expect(all.phone.events).not.toContain('open database');
@@ -307,7 +292,7 @@ describe('a restart after an erase cut short', () => {
     await expectNew(all, { storage, errorLog: next.errorLog });
   });
 
-  it.each(ofTheData.filter((step) => !harmless.includes(step)))(
+  it.each(ofTheData.filter((step) => step !== 'close'))(
     'opens nothing while "%s" still fails, then starts as new',
     async (step) => {
       const all = await full();

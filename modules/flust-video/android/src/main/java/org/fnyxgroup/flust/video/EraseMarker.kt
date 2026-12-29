@@ -4,9 +4,9 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
-// An empty file that says an erase of everything has begun and is not finished. It sits next to the
-// video folder, never in it. Writing and removing it both wait for the storage, so that a power loss
-// neither forgets an erase nor brings a finished one back, over what the person recorded since.
+// An empty file that says an erase of everything has begun and is not finished. Writing and removing it
+// both wait for the storage, so that a power loss neither forgets an erase nor brings a finished one
+// back, over what the person recorded since.
 class EraseMarker(
   private val directory: File,
   // Forces the folder's list of files to the storage.

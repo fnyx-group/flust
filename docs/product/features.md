@@ -227,7 +227,7 @@ Ideas are not planned for a version. They may be planned later.
 
 ### Video journal
 
-Kept as an idea since December 2026: its own recorder and player, in Kotlin and Swift, and the camera and microphone permissions cost more than the journal brings over written notes. The design is in [0053](../decisions/0053-video-journal-encryption.md). The encrypted video format, the video table and the cleanup at launch are already in the app. The cleanup runs at each launch, with no video to handle.
+Kept as an idea since December 2026: its own recorder and player, in Kotlin and Swift, and the camera and microphone permissions cost more than the journal brings over written notes. The design is in [0053](../decisions/0053-video-journal-encryption.md). The code of the encrypted video format was removed from the app and can be found in the history ([0053](../decisions/0053-video-journal-encryption.md#update-2026-12-28-the-video-code-is-removed)).
 
 An encrypted video journal. Videos would be recorded in the app and stored encrypted on the device. The recording would be encrypted before it reaches the disk, and each video would have its own key ([0053](../decisions/0053-video-journal-encryption.md)). It would come to Android first.
 
