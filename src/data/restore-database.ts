@@ -146,6 +146,7 @@ async function checkReadable(db: Database): Promise<void> {
     settings.loadTheme(),
     settings.loadLowMoodDismissedDay(),
     createReminderRepository(db).load(),
+    createReminderRepository(db).loadAnswers(),
     createLockRepository(db).loadSettings(),
   ];
   for (const read of await Promise.all(reads)) {

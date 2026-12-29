@@ -84,3 +84,7 @@ A restore replaced the app lock with the one of the backup. A backup made before
 - When it is off, the one of the backup applies. On a new phone, from the welcome screen, there is nothing to keep, and a person who had the lock on finds it again. It asks for the phone's own check, never for something from the old phone, and stays paused on a phone without a screen lock, so it locks nobody out. A lock ticked in the onboarding under way is not on yet, and goes with the draft.
 - The restored database holds the kept lock before it takes the place of the data, so a launch after a crash finds it too. When the lock of the phone cannot be read, nothing is restored and nothing changes.
 - The format of the backup does not change: it still holds the lock.
+
+## Update, 2026-12-30: the suggested reminder
+
+The answers to the reminders suggested from the statistics join the settings of a backup, so that a suggestion refused on one phone does not come back on the next ([0072](0072-reminder-suggestion.md)). The reminder of a yes is with the others. The format and the version of the schema do not change.

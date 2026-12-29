@@ -3,6 +3,7 @@ import { DEFAULT_REMINDER_SETTINGS, hasTimedRiskMoment, REMINDER_KINDS } from '@
 import {
   formatReminderTime,
   notificationLabels,
+  harderHoursSubtitle,
   notificationText,
   remindersValue,
   wheelRowLabels,
@@ -72,7 +73,37 @@ describe('remindersValue', () => {
     expect(
       remindersValue(english, { ...DEFAULT_REMINDER_SETTINGS, ranks: true }, 'en', false),
     ).toBeUndefined();
+    const harderHours = { on: true, weekday: 1, minute: 1170 } as const;
+    expect(
+      remindersValue(english, { ...DEFAULT_REMINDER_SETTINGS, harderHours }, 'en', false),
+    ).toBeUndefined();
     expect(remindersValue(french, DEFAULT_REMINDER_SETTINGS, 'fr', false)).toBe('Désactivés');
+  });
+});
+
+describe('harderHoursSubtitle', () => {
+  it('names the day it comes, or every day', () => {
+    expect(harderHoursSubtitle(french, 'fr', { weekday: 1, minute: 1170 })).toBe(
+      "Le dimanche, d'apr\u00e8s tes statistiques.",
+    );
+    expect(harderHoursSubtitle(english, 'en', { weekday: null, minute: 1170 })).toBe(
+      "Every day, spaced out when you don't open flust.",
+    );
+  });
+
+  it('reads right in English for the seven days', () => {
+    const weekdays = [1, 2, 3, 4, 5, 6, 7] as const;
+    expect(
+      weekdays.map((weekday) => harderHoursSubtitle(english, 'en', { weekday, minute: 1170 })),
+    ).toEqual([
+      'On Sundays.',
+      'On Mondays.',
+      'On Tuesdays.',
+      'On Wednesdays.',
+      'On Thursdays.',
+      'On Fridays.',
+      'On Saturdays.',
+    ]);
   });
 });
 

@@ -40,7 +40,7 @@ export const MIN_EVENTS = 3;
 export const TOP_COUNT = 5;
 
 export const HOURS_PER_SLOT = 4;
-const SLOT_COUNT = 24 / HOURS_PER_SLOT;
+export const SLOT_COUNT = 24 / HOURS_PER_SLOT;
 
 export type CalendarDayStatus = WeekDayStatus | 'future';
 
@@ -156,15 +156,20 @@ function ranking<Id extends string>(ids: readonly Id[], order: readonly Id[]): R
 // the index of the slot with strictly the most events, null on a tie.
 export type RiskyHours = { readonly slots: readonly number[]; readonly leading: number | null };
 
-// The lapses and the starts of the visits to the emergency screen, by local hour. A visit that
-// ended in a lapse is left out, since its lapse is counted already. Lapses and visits store no
-// UTC offset (0016), so their hour is read with today's offset rules, as the week strip reads
-// their day. Check-ins have no hour (0018). Null until there are MIN_EVENTS events.
-export function riskyHours(facts: StatisticsFacts, offsetAt: UtcOffsetAt): RiskyHours | null {
-  const times = [
+// The lapses and the starts of the visits to the emergency screen. A visit that ended in a lapse is
+// left out, since its lapse is counted already.
+export function hardTimes(facts: StatisticsFacts): Timestamp[] {
+  return [
     ...facts.lapses.map((lapse) => lapse.at),
     ...facts.urges.filter((urge) => urge.outcome !== 'lapse').map((urge) => urge.startedAt),
   ];
+}
+
+// The hard times by local hour. Lapses and visits store no UTC offset (0016), so their hour is read
+// with today's offset rules, as the week strip reads their day. Check-ins have no hour (0018). Null
+// until there are MIN_EVENTS events.
+export function riskyHours(facts: StatisticsFacts, offsetAt: UtcOffsetAt): RiskyHours | null {
+  const times = hardTimes(facts);
   if (times.length < MIN_EVENTS) return null;
   const slots = Array.from({ length: SLOT_COUNT }, () => 0);
   for (const time of times) {

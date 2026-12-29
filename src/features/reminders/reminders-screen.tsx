@@ -7,6 +7,7 @@ import type { RiskMomentId } from '@/domain/presets';
 import {
   allRemindersOff,
   hasTimedRiskMoment,
+  movedTo,
   setCheckInReminder,
   type MinuteOfDay,
   type ReminderSettings,
@@ -15,7 +16,7 @@ import { useLock } from '@/features/lock/lock-context';
 import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { askForNotifications } from '@/features/reminders/ask-for-notifications';
-import { formatReminderTime } from '@/features/reminders/labels';
+import { formatReminderTime, harderHoursSubtitle } from '@/features/reminders/labels';
 import { NotificationPreview } from '@/features/reminders/notification-preview';
 import { notifier } from '@/features/reminders/notifier';
 import type { NotificationPermission } from '@/features/reminders/notifier-types';
@@ -41,6 +42,9 @@ type Loaded = {
   riskMoments: readonly RiskMomentId[] | null;
 };
 
+// The reminders whose time can be changed.
+type TimedReminder = 'checkIn' | 'harderHours';
+
 // Every reminder is off until it is turned on here. The permission is asked only then, and a
 // refusal leaves the reminder off with a way to the system settings. Without the permission,
 // every reminder is off, as the sync stores them, so turning one on never brings back the others.
@@ -52,7 +56,7 @@ export function RemindersScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [notice, setNotice] = useState<'save-failed' | 'load-failed' | null>(null);
-  const [editing, setEditing] = useState<MinuteOfDay | null>(null);
+  const [editing, setEditing] = useState<TimedReminder | null>(null);
   const [{ hour12 }] = useState(deviceCalendar);
 
   const readPermission = useCallback(() => {
@@ -159,14 +163,27 @@ export function RemindersScreen() {
     await save(change(on));
   }
 
-  function timeChip(minute: MinuteOfDay) {
+  const { harderHours } = settings;
+
+  function saveTime(reminder: TimedReminder, minute: MinuteOfDay) {
+    if (reminder === 'checkIn') {
+      return save({ ...settings, checkIn: { ...settings.checkIn, minute } });
+    }
+    return save({
+      ...settings,
+      harderHours:
+        harderHours === null ? null : { ...harderHours, ...movedTo(harderHours, minute) },
+    });
+  }
+
+  function timeChip(reminder: TimedReminder, minute: MinuteOfDay) {
     const time = formatReminderTime(i18n.language, minute, hour12);
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('reminders.time', { time })}
+        accessibilityLabel={t('reminders.time', { title: t(`reminders.${reminder}.title`), time })}
         accessibilityHint={t('reminders.timeHint')}
-        onPress={() => setEditing(minute)}
+        onPress={() => setEditing(reminder)}
         style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
       >
         <Text style={styles.chipText}>{time}</Text>
@@ -181,7 +198,7 @@ export function RemindersScreen() {
         <RowGroup>
           <SwitchRow
             title={t('reminders.checkIn.title')}
-            accessory={settings.checkIn.on && timeChip(settings.checkIn.minute)}
+            accessory={settings.checkIn.on && timeChip('checkIn', settings.checkIn.minute)}
             value={settings.checkIn.on}
             onChange={(on) =>
               void toggle(
@@ -198,6 +215,20 @@ export function RemindersScreen() {
             disabled={!timedMoments && !settings.riskHours}
             onChange={(on) => void toggle((value) => ({ ...settings, riskHours: value }), on)}
           />
+          {harderHours !== null && (
+            <SwitchRow
+              title={t('reminders.harderHours.title')}
+              subtitle={harderHoursSubtitle(t, i18n.language, harderHours)}
+              accessory={harderHours.on && timeChip('harderHours', harderHours.minute)}
+              value={harderHours.on}
+              onChange={(on) =>
+                void toggle(
+                  (value) => ({ ...settings, harderHours: { ...harderHours, on: value } }),
+                  on,
+                )
+              }
+            />
+          )}
           <SwitchRow
             title={t('reminders.ranks.title')}
             value={settings.ranks}
@@ -231,8 +262,8 @@ export function RemindersScreen() {
       </ScrollView>
       {editing !== null && (
         <TimeWheelSheet
-          title={t('reminders.checkIn.title')}
-          minute={editing}
+          title={t(`reminders.${editing}.title`)}
+          minute={(editing === 'checkIn' ? settings.checkIn : harderHours)?.minute ?? 0}
           language={i18n.language}
           hour12={hour12}
           labels={{
@@ -244,7 +275,7 @@ export function RemindersScreen() {
           }}
           onSave={(minute) => {
             setEditing(null);
-            void save({ ...settings, checkIn: { ...settings.checkIn, minute } });
+            void saveTime(editing, minute);
           }}
           onCancel={() => setEditing(null)}
         />

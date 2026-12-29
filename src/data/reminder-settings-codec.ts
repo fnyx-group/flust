@@ -1,4 +1,5 @@
 import { isRecord, parseJson } from '@/data/json-codec';
+import { isWeekday } from '@/domain/local-time';
 import {
   DEFAULT_REMINDER_SETTINGS,
   isMinuteOfDay,
@@ -20,8 +21,16 @@ export function decodeReminderSettings(text: string | null): ReminderSettings {
     checkIn: decodeTimed(value.checkIn, defaults.checkIn),
     riskHours: value.riskHours === true,
     ranks: value.ranks === true,
+    harderHours: decodeHarderHours(value.harderHours),
     checkInSince: Number.isSafeInteger(value.checkInSince) ? Number(value.checkInSince) : null,
   };
+}
+
+// Without a day and a time that can be read, there is no reminder to show or to plan.
+function decodeHarderHours(value: unknown): ReminderSettings['harderHours'] {
+  if (!isRecord(value) || !isMinuteOfDay(value.minute)) return null;
+  if (value.weekday !== null && !isWeekday(value.weekday)) return null;
+  return { on: value.on === true, weekday: value.weekday, minute: value.minute };
 }
 
 function decodeTimed(

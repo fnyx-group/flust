@@ -392,7 +392,7 @@ With the development build, on the emulator or a phone, with test data:
 4. Save in Documents: "Sauvegarde enregistrée" names the file. A second backup with the same name in the same folder is numbered, and the screen gives the new name.
 5. Push a file larger than a backup, `head -c 5000 /dev/urandom > old.flustbackup` then `adb push old.flustbackup /sdcard/Documents/`, choose it in the dialog and replace it: `adb shell ls -l /sdcard/Documents` shows the size of a backup, and the file opens as in step 7.
 6. flust has no lasting access: in `adb shell dumpsys activity permissions`, the app's package holds only the saved files, each with `persisted=0x0`, and no `tree` on a folder.
-7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the low mood day, the reminders and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
 8. On the production APK, steps 3 and 4 again.
 9. Delete the test files from Documents.
 
@@ -436,6 +436,19 @@ With the development build, on the emulator or a phone, after an onboarding a fe
 5. "Ce qui revient souvent" and "Heures plus dures" say that there is not enough yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.
 6. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
 7. Largest font size: the dates and lengths of the streaks wrap instead of clipping, the calendar keeps seven columns.
+
+### Suggested reminder
+
+With the development build, on an emulator whose date is set by hand, after an onboarding with a start two months back and no reminder on ([0072](../decisions/0072-reminder-suggestion.md)):
+
+1. On four Sundays in a row, set the date to that Sunday at 21:00, open flust, tap "J'ai une envie", then "J'ai tenu". Set the date to the Monday after the last one: under "Heures plus dures", the statistics suggest a reminder on Sundays at 19:30, and say 4 weeks of the last 8. Before the fourth Sunday, there was no card.
+2. Log a lapse now: the card is gone. Undo it: the card is back.
+3. "Oui, je veux bien": Android asks for notifications, for the first time. Refuse: the card says that they are blocked. "Ouvrir les réglages", allow them, come back: the line is gone. "Oui, je veux bien" again: a line says where the reminder is, and TalkBack reads it.
+4. Réglages, Rappels: "Heures plus dures" is on, with its time, which can be changed. Moved to 00:15, its line says the Monday, and back to 19:30, the Sunday. With a screen reader, each time is read with the name of its row. `adb shell dumpsys alarm | grep flust` lists it on the next Sunday. When it comes, its text is "Comment ça va ?" and a tap opens home.
+5. Turn it off, then on again: it stays in the list. Come back to the statistics: no card.
+6. With flust opened only on a Sunday after its time, `adb shell dumpsys alarm | grep flust` lists the reminder on the next Sunday, and no return message that day.
+7. Start again from new data and answer "Non merci": the card goes, and does not come back after a relaunch, nor after a backup is restored on another phone.
+8. In both themes, with the largest font size and on a small screen: the texts wrap, both buttons are whole, and the reminder's time goes under its text in the reminders screen.
 
 ### Discreet mode
 

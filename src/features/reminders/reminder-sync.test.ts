@@ -97,6 +97,18 @@ describe('syncReminders', () => {
     );
   });
 
+  it('plans the reminder accepted from the statistics, with the text of the risk moments', async () => {
+    const storage = await setUp();
+    const harderHours = { on: true, weekday: null, minute: 19 * 60 + 30 } as const;
+    unwrap(await storage.reminders.save({ ...DEFAULT_REMINDER_SETTINGS, harderHours }));
+    const { notifier, planned } = fakeNotifier();
+    expect(await sync(storage, notifier)).toBe('planned');
+    expect(new Set(planned[0]?.map((n) => n.body))).toEqual(
+      new Set(['text risk-hours', 'text return']),
+    );
+    expect(new Set(planned[0]?.map((n) => n.route))).toEqual(new Set(['/']));
+  });
+
   it('cancels everything while notifications are not allowed', async () => {
     const storage = await setUp();
     unwrap(await storage.reminders.save(CHECK_IN_ON));

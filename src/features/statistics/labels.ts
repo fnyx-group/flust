@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 
+import { dayBefore, SUGGESTION_WEEKS, type ReminderSuggestion } from '@/domain/reminder-suggestion';
 import { dateOfDay, utcToLocal, type UtcOffsetAt } from '@/domain/local-time';
 import {
   HOURS_PER_SLOT,
@@ -10,8 +11,9 @@ import {
 import { streakDisplay, type StreakDisplay } from '@/domain/streak';
 import type { Timestamp } from '@/domain/time';
 import { counterParts } from '@/features/home/labels';
+import { formatReminderTime } from '@/features/reminders/labels';
 import { formatClockTime } from '@/features/shared/clock-time';
-import { formatDate } from '@/features/shared/format-date';
+import { formatDate, formatWeekday } from '@/features/shared/format-date';
 import { isFirstMinute, shortHoursMinutes, spokenStreak } from '@/features/shared/streak-labels';
 import { formatMonth } from '@/features/shared/time-picker/format';
 
@@ -142,6 +144,45 @@ export function leadingSlotText(
   hour12: boolean,
 ): string {
   return t('statistics.hours.leading', slotBounds(t, language, slot, hour12));
+}
+
+export type SuggestionText = {
+  readonly pattern: string;
+  readonly source: string;
+  readonly question: string;
+};
+
+// What was counted, then the question: "Le dimanche, c'est souvent plus dur entre 20 h et minuit."
+// The hours after midnight are named after the night, since they feel like the end of the day before.
+export function suggestionText(
+  t: TFunction,
+  language: string,
+  { moment, count, reminder }: ReminderSuggestion,
+  hour12: boolean,
+): SuggestionText {
+  const bounds = slotBounds(t, language, moment.slot, hour12);
+  const counted = { number: count, of: SUGGESTION_WEEKS };
+  const time = formatReminderTime(language, reminder.minute, hour12);
+  if (moment.weekday === null || reminder.weekday === null) {
+    return {
+      pattern: t('statistics.suggestion.anyDay', bounds),
+      source: t('statistics.suggestion.days', counted),
+      question: t('statistics.suggestion.askAnyDay', { time }),
+    };
+  }
+  const weekday = formatWeekday(language, moment.weekday);
+  const before = formatWeekday(language, dayBefore(moment.weekday));
+  return {
+    pattern:
+      moment.slot === 0
+        ? t('statistics.suggestion.night', { ...bounds, before, weekday })
+        : t('statistics.suggestion.weekday', { ...bounds, weekday }),
+    source: t('statistics.suggestion.weeks', counted),
+    question: t('statistics.suggestion.askWeekday', {
+      weekday: formatWeekday(language, reminder.weekday),
+      time,
+    }),
+  };
 }
 
 function slotBounds(

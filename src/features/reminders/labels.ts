@@ -2,13 +2,16 @@ import type { TFunction } from 'i18next';
 
 import { hourRows, minuteRows } from '@/domain/time-wheel';
 import {
+  anyReminderOn,
   hourAndMinute,
   type MinuteOfDay,
   type ReminderKind,
   type ReminderSettings,
+  type TimedMoment,
 } from '@/domain/reminders';
 import type { NotificationLabels } from '@/features/reminders/notifier-types';
 import { formatClockTime } from '@/features/shared/clock-time';
+import { formatWeekday } from '@/features/shared/format-date';
 
 const NOTIFICATION_TEXT = {
   'check-in': 'reminders.notifications.check-in',
@@ -45,8 +48,18 @@ export function remindersValue(
   hour12: boolean,
 ): string | undefined {
   if (settings.checkIn.on) return formatReminderTime(language, settings.checkIn.minute, hour12);
-  if (settings.riskHours || settings.ranks) return undefined;
+  if (anyReminderOn(settings)) return undefined;
   return t('reminders.off');
+}
+
+// "Le dimanche, d'après tes statistiques.": which days the reminder accepted from them comes.
+export function harderHoursSubtitle(
+  t: TFunction,
+  language: string,
+  { weekday }: TimedMoment,
+): string {
+  if (weekday === null) return t('reminders.harderHours.anyDay');
+  return t('reminders.harderHours.weekday', { weekday: formatWeekday(language, weekday) });
 }
 
 export type WheelRowLabels = {

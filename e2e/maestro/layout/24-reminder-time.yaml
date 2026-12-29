@@ -6,4 +6,4 @@ appId: org.fnyxgroup.flust
     permissions:
       notifications: allow
 - tapOn: Bilan du soir
-- assertVisible: Heure du rappel, .*
+- assertVisible: Bilan du soir, heure du rappel, .*

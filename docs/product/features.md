@@ -102,6 +102,7 @@ Local reminders, all off until turned on, each with a switch:
 - Evening check-in, at a chosen time (21 h by default). Opens the check-in.
 - Risk hours: before "In bed at night" (22:30) and on "The weekend" (Saturday 10:00), when those risk moments are chosen. Other risk moments have no time. They come at their moment even on a day that already has other reminders.
 - New ranks: when the next rank is reached, in the daytime, never in the six hours after a lapse is logged.
+- Harder hours: before the time that the [statistics](#statistics) found harder. It is in the list only once the person has said yes to that suggestion, and its time can be changed. A weekly one due on the day of the last message, below, takes its place.
 
 Reminders thin out when the app is not opened, and stop after a week with one last message: "How are you doing these days?" There is no reminder after a lapse. See [0022](../decisions/0022-reminder-schedule.md).
 
@@ -186,6 +187,8 @@ The onboarding gets a filter step, with a "Plus tard" choice. On Android it show
 
 They are on Android and iOS, on a screen opened from the "Parcours" tab. The streak in progress and the total of clean days follow the calendar, with a line that says what the total counts, since they can differ. The calendar shows one month at a time, its clean days like the week strip, and a day with a lapse with a grey ring, never a cross or red. The streaks are listed latest first, with their dates and length, and no record. The urges held are the times the person pressed "J'ai tenu", in all and this month, in one sentence with no percentage and no target. A visit left without an answer is never said to be held or lost, and one opened again within 20 minutes counts once. Frequent contexts count the risk moments of lapses and check-ins, and the places of lapses. Risky hours count lapses and visits to the emergency screen in six slots of four hours. Contexts and hours show from three events, and say there is not enough data yet before. Everything is computed on the phone, and the journal is never read ([0059](../decisions/0059-statistics.md)).
 
+Under the hours, a card can suggest one reminder: "Le dimanche, c'est souvent plus dur entre 20 h et minuit.", what was counted, then "Tu veux un rappel juste avant, le dimanche à 19 h 30 ?", with a yes and a no. It needs lapses or visits to the emergency screen at that time on four of the last eight weeks for a weekday, or on sixteen days spread over the weeks for any day, and at least half of all of them. It never shows in the six hours after a lapse is logged. The same time is never suggested twice, and another one waits eight weeks ([0072](../decisions/0072-reminder-suggestion.md)).
+
 ### Discreet mode
 
 A neutral notebook, "Carnet", in place of flust on the home screen, chosen in the settings. On Android the icon and name change on the home screen and in recent apps, and the small icon of notifications becomes the notebook. On iOS only the icon changes. The name flust stays at the top of notifications, in the phone's settings and on the store, and the screen says so. The app closes on Android as the icon changes. Erasing everything keeps the notebook. Inside the app, nothing changes ([0060](../decisions/0060-discreet-mode.md)).
@@ -251,5 +254,5 @@ The person can mark a video as a good day, and take the mark off. flust never ma
 
 What the statistics show could also help in time. The journal would never be read, and everything would stay on the phone.
 
-- A plan or a reminder suggested for the hour or the context where urges and lapses come most often.
+- A plan suggested for the hour or the context where urges and lapses come most often. The reminder for the hour is done ([Statistics](#statistics)).
 - After frequent lapses over a long period, a gentle suggestion to talk to someone, with a link to the help page.

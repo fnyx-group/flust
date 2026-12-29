@@ -41,3 +41,7 @@ The statistics now say how many urges the person held, in all and in the current
 - A very short visit counts: the length says nothing sure, and the person said they held. So does one followed by a lapse.
 - The month is the current one in the phone's zone, whatever the month shown by the calendar. A month without any is left out of the sentence rather than given as a zero.
 - Nothing is added to the database: the outcome of each visit was already stored ([0016](0016-lapse-records-and-urge-events.md)).
+
+## Update, 2026-12-30: a suggested reminder
+
+Under the harder hours, flust can suggest a reminder before the ones that come most often. It counts the same lapses and visits, with thresholds of its own: three events are enough to draw bars, not to suggest something. The rule is in [0072](0072-reminder-suggestion.md). The reminders of the risk moments still keep their fixed times.

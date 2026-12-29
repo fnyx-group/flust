@@ -5,6 +5,7 @@ import { AccessibilityInfo, Linking, Platform } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { DEFAULT_LOCK_SETTINGS, type LockSettings } from '@/domain/lock';
+import { DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
 import { err } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { DiscreetScreen } from '@/features/discreet/discreet-screen';
@@ -273,7 +274,7 @@ describe('the reminders', () => {
     await press('switch', /^Evening check-in/);
     const before = unwrap(await storage.reminders.load());
     const chooseHour = async (answer: 'Save' | 'Cancel') => {
-      await press('button', /^Reminder time, /);
+      await press('button', /, reminder time, /);
       await fireEvent(screen.getByLabelText('Hours'), 'accessibilityAction', {
         nativeEvent: { actionName: 'increment' },
       });
@@ -287,7 +288,9 @@ describe('the reminders', () => {
       ...before,
       checkIn: { ...checkIn, minute: checkIn.minute + 60 },
     });
-    expect(screen.getByRole('button', { name: 'Reminder time, 22:00' })).toBeOnTheScreen();
+    expect(
+      screen.getByRole('button', { name: 'Evening check-in, reminder time, 22:00' }),
+    ).toBeOnTheScreen();
   });
 
   it('name the two moments that have a time, and say when the moments cannot be read', async () => {
@@ -315,7 +318,7 @@ describe('the reminders', () => {
     expect(screen.queryByText(BLOCKED)).toBeNull();
     await press('switch', CHECK_IN);
     expect(checkIn()).toBeChecked();
-    expect(screen.getByRole('button', { name: /^Reminder time, / })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: /, reminder time, / })).toBeOnTheScreen();
     expect(await stored()).toBe(true);
     expect(planned).toHaveBeenCalledTimes(1);
     stop();
@@ -336,6 +339,72 @@ describe('the reminders', () => {
     expect(mockPhone.asked).toBe(1);
   });
 
+  it('list the one accepted from the statistics, to change its time or turn it off', async () => {
+    await open('/reminders');
+    expect(screen.queryByRole('switch', { name: 'Hours from your statistics' })).toBeNull();
+    const accepted = {
+      ...DEFAULT_REMINDER_SETTINGS,
+      harderHours: { on: true, weekday: 1, minute: 19 * 60 + 30 },
+    } as const;
+    unwrap(await storage.reminders.save(accepted));
+    await screen.unmount();
+    await open('/reminders', { keepStorage: true });
+
+    const reminder = () => screen.getByRole('switch', { name: 'Hours from your statistics' });
+    expect(reminder()).toBeChecked();
+    expect(screen.getByText('On Sundays.')).toBeOnTheScreen();
+    await press('button', 'Hours from your statistics, reminder time, 19:30');
+    const hours = screen.getByLabelText('Hours');
+    await fireEvent(hours, 'accessibilityAction', { nativeEvent: { actionName: 'decrement' } });
+    await press('button', 'Save');
+    expect(
+      screen.getByRole('button', { name: 'Hours from your statistics, reminder time, 18:30' }),
+    ).toBeOnTheScreen();
+    expect(unwrap(await storage.reminders.load())).toEqual({
+      ...accepted,
+      harderHours: { on: true, weekday: 1, minute: 18 * 60 + 30 },
+    });
+
+    // Off, it stays in the list, to be turned on again.
+    await press('switch', 'Hours from your statistics');
+    expect(reminder()).not.toBeChecked();
+    expect(screen.queryByRole('button', { name: /, reminder time, / })).toBeNull();
+    expect(unwrap(await storage.reminders.load()).harderHours).toEqual({
+      on: false,
+      weekday: 1,
+      minute: 18 * 60 + 30,
+    });
+  });
+
+  it('names the reminder of each time, and moves a weekly one with its night', async () => {
+    await open('/reminders');
+    const settings = {
+      ...DEFAULT_REMINDER_SETTINGS,
+      checkIn: { on: true, minute: 21 * 60 },
+      harderHours: { on: true, weekday: 7, minute: 23 * 60 + 30 },
+    } as const;
+    unwrap(await storage.reminders.save(settings));
+    await screen.unmount();
+    await open('/reminders', { keepStorage: true });
+    expect(
+      screen.getByRole('button', { name: 'Evening check-in, reminder time, 21:00' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('On Saturdays.')).toBeOnTheScreen();
+
+    await press('button', 'Hours from your statistics, reminder time, 23:30');
+    for (let hour = 23; hour > 0; hour -= 1) {
+      await fireEvent(screen.getByLabelText('Hours'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'decrement' },
+      });
+    }
+    await press('button', 'Save');
+    expect(screen.getByText('On Sundays.')).toBeOnTheScreen();
+    expect(unwrap(await storage.reminders.load())).toEqual({
+      ...settings,
+      harderHours: { on: true, weekday: 1, minute: 30 },
+    });
+  });
+
   // The sync stores them as off at the next return to the app: until then, the screen must not say
   // that one will come.
   it('show as off while notifications are not allowed, whatever is stored', async () => {
@@ -346,6 +415,7 @@ describe('the reminders', () => {
         checkIn: { on: true, minute: 21 * 60 },
         riskHours: true,
         ranks: true,
+        harderHours: { on: true, weekday: 1, minute: 19 * 60 + 30 },
         checkInSince: 1,
       }),
     );
@@ -354,7 +424,7 @@ describe('the reminders', () => {
 
     expect(await stored()).toBe(true);
     for (const reminder of screen.getAllByRole('switch')) expect(reminder).not.toBeChecked();
-    expect(screen.queryByRole('button', { name: /^Reminder time, / })).toBeNull();
+    expect(screen.queryByRole('button', { name: /, reminder time, / })).toBeNull();
     expect(screen.getByText(BLOCKED)).toBeOnTheScreen();
   });
 

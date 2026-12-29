@@ -804,6 +804,18 @@
       "total": "Total",
       "spoken": "{{label}}, {{value}}",
       "note": "The total only counts full 24-hour days."
+    },
+    "suggestion": {
+      "weekday": "On {{weekday}}s, it's often harder between {{start}} and {{end}}.",
+      "night": "In the night from {{before}} to {{weekday}}, it's often harder between {{start}} and {{end}}.",
+      "anyDay": "When it's hard, it's often between {{start}} and {{end}}.",
+      "weeks": "{{number}} of the last {{of}} weeks, based on your lapses and the times you tapped \"I have an urge\".",
+      "days": "{{number}} days in the last {{of}} weeks, based on your lapses and the times you tapped \"I have an urge\".",
+      "askWeekday": "Would you like a reminder just before, on {{weekday}}s at {{time}}?",
+      "askAnyDay": "Would you like a reminder just before, every day at {{time}}?",
+      "yes": "Yes, please",
+      "no": "No, thanks",
+      "accepted": "Done. Your reminder is in flust's settings, under Reminders."
     }
   },
   "reminders": {
@@ -816,10 +828,15 @@
       "subtitle": "In the evening or at the weekend, depending on the ones you chose.",
       "unavailable": "First add \"At night in bed\" or \"The weekend\" to your hard moments, in Reasons and plans."
     },
+    "harderHours": {
+      "title": "Hours from your statistics",
+      "weekday": "On {{weekday}}s.",
+      "anyDay": "Every day, spaced out when you don't open flust."
+    },
     "ranks": {
       "title": "New ranks"
     },
-    "time": "Reminder time, {{time}}",
+    "time": "{{title}}, reminder time, {{time}}",
     "timeHint": "Opens the time picker",
     "sheet": {
       "hours": "Hours",
