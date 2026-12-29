@@ -21,7 +21,7 @@ import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLPeerUnverifiedException
 import kotlin.concurrent.thread
 
-class DotClientTest {
+class ResolverClientTest {
   private var clock = 0L
   private val opened = mutableListOf<Fake>()
   private var transportClosed = false
@@ -48,7 +48,7 @@ class DotClientTest {
     }
   }
 
-  private fun client(answersPerConnection: Int = 2) = DotClient(
+  private fun client(answersPerConnection: Int = 2) = ResolverClient(
     connect = { Fake(answersPerConnection).also { opened += it }.connection },
     now = { clock },
     closeTransport = { transportClosed = true },
@@ -95,7 +95,7 @@ class DotClientTest {
   fun doesNotRetryAKeptConnectionThatTimedOut() {
     var timesOut = false
     var connects = 0
-    val client = DotClient(
+    val client = ResolverClient(
       connect = {
         connects++
         DotConnection(
@@ -113,6 +113,30 @@ class DotClientTest {
 
     assertThrows(SocketTimeoutException::class.java) { client.exchange(byteArrayOf(2), Timeouts.QUERY) }
     assertEquals(1, connects)
+  }
+
+  // Over HTTP/2, a resolver says when it closes a connection.
+  @Test
+  fun doesNotKeepAConnectionThatTheResolverCloses() {
+    var closed = 0
+    val client = ResolverClient(
+      connect = {
+        object : ResolverConnection {
+          override var lastUsed = 0L
+          override val reusable = false
+
+          override fun exchange(query: ByteArray, readMillis: Int) = ANSWER
+
+          override fun close() {
+            closed++
+          }
+        }
+      },
+      now = { clock },
+    )
+    repeat(2) { client.exchange(byteArrayOf(1), Timeouts.QUERY) }
+
+    assertEquals(2, closed)
   }
 
   @Test
@@ -145,7 +169,7 @@ class DotClientTest {
     val waiting = CountDownLatch(1)
     val unblocked = CountDownLatch(1)
     var closed = false
-    val client = DotClient(
+    val client = ResolverClient(
       connect = {
         DotConnection(
           object : InputStream() {
@@ -184,8 +208,8 @@ class DotClientTest {
   // The filter stopped while the connection was being opened.
   @Test
   fun closesAConnectionThatOpensAfterTheClientClosed() {
-    lateinit var client: DotClient
-    client = DotClient(
+    lateinit var client: ResolverClient
+    client = ResolverClient(
       connect = {
         client.close()
         Fake(1).also { opened += it }.connection
@@ -269,13 +293,15 @@ class ResolverChainTest {
     var failure: Exception? = null
     var readFailure: IOException? = null
     var transportClosed = false
+    var onConnect = {}
     val timeouts = mutableListOf<Timeouts>()
     val readBudgets = mutableListOf<Int>()
     val queries = mutableListOf<ByteArray>()
     val connections = mutableListOf<Closed>()
-    val client = DotClient(
+    val client = ResolverClient(
       { budgets ->
         timeouts += budgets
+        onConnect()
         failure?.let { throw it }
         connection()
       },
@@ -380,6 +406,8 @@ class ResolverChainTest {
       listOf("dns.quad9.net" to "Quad9", "dot.sb" to "DNS.SB", "security.cloudflare-dns.com" to "Cloudflare"),
       Resolvers.CHAIN.map { it.host }.zip(Resolvers.NAMES),
     )
+    assertEquals(Resolvers.NAMES.take(3).map { "$it (HTTPS)" }, Resolvers.NAMES.drop(3))
+    assertEquals(Resolvers.NAMES.size, (Resolvers.CHAIN + Resolvers.HTTPS_CHAIN).size)
     val bridge = TestData.repositoryFile("src/features/filter/filter-bridge.ts").readText()
     val declared = checkNotNull(Regex("""const RESOLVERS = \[([^\]]*)\] as const;""").find(bridge)) {
       "RESOLVERS not found in filter-bridge.ts"
@@ -884,6 +912,268 @@ class ResolverChainTest {
     chain.recheck()
     background.runAll()
     assertEquals(probes, quad9.probes)
+  }
+
+  // The same resolvers over HTTPS, for a network that blocks port 853.
+  private val httpsAll = List(3) { FakeResolver() }
+  private val both by lazy {
+    ResolverChain(all.map { it.client }, background, { background.time }, https = httpsAll.map { it.client })
+  }
+
+  private fun askBoth(): ByteArray = both.exchange(TestData.query("example.org"))
+
+  private fun startBoth() {
+    both.start(setOf(100L))
+    background.runAll()
+  }
+
+  private val overHttps get() = httpsAll.sumOf { it.connects }
+
+  @Test
+  fun neverTriesHttpsWhileOneResolverAnswersOverTls() {
+    quad9.rcode = Dns.REFUSED
+    dnssb.failure = timeout
+    startBoth()
+    askBoth()
+    cloudflare.rcode = Dns.SERVFAIL
+    cloudflare.probeRcode = Dns.NOERROR
+    askBoth()
+    background.runAll()
+    both.recheck()
+    both.networkWorks()
+    both.networksChanged(setOf(200L))
+    background.runAll()
+    background.advance(3_600_000)
+
+    assertEquals(0, overHttps)
+    assertEquals(2, both.active())
+  }
+
+  // The first lookup on a network that drops port 853 goes on by itself, once each resolver had its
+  // second to connect.
+  @Test
+  fun goesOnOverHttpsWithTheSameLookupWhenPort853IsBlocked() {
+    breakAll(timeout)
+    both.start(setOf(100L))
+
+    assertEquals(Dns.NOERROR, rcode(askBoth()))
+    assertEquals(listOf(1, 1, 1), all.map { it.connects })
+    assertEquals(listOf(Timeouts.QUERY), httpsAll[0].timeouts)
+    // The probes over HTTPS do not wait for those of DNS over TLS to end.
+    assertEquals(6, background.tasks.size)
+    // The next one does not wait on port 853.
+    askBoth()
+    assertEquals(listOf(1, 1, 1), all.map { it.connects })
+    background.runAll()
+    assertEquals(3, both.active())
+    assertFalse(both.silent)
+  }
+
+  @Test
+  fun findsTheWayThroughHttpsBeforeAnyAppAsks() {
+    breakAll(timeout)
+    startBoth()
+
+    assertEquals(listOf(1, 1, 1), httpsAll.map { it.probes })
+    assertEquals(3, both.active())
+    assertFalse(both.silent)
+  }
+
+  // In France, Quad9 refuses to answer over HTTPS as well.
+  @Test
+  fun followsTheSameOrderOverHttps() {
+    breakAll(ConnectException("Connection refused"))
+    httpsAll[0].rcode = Dns.REFUSED
+    startBoth()
+    askBoth()
+    assertEquals(4, both.active())
+    assertEquals(listOf(0, 1, 0), httpsAll.map { it.asked() })
+
+    httpsAll[1].failure = SocketException("Connection reset")
+    askBoth()
+    assertEquals(listOf(0, 1, 1), httpsAll.map { it.asked() })
+  }
+
+  // The planned probes of DNS over TLS go on: 30 seconds, 2 and 10 minutes, then every hour.
+  @Test
+  fun comesBackToTlsAsSoonAsItWorksAgain() {
+    breakAll(timeout)
+    startBoth()
+    askBoth()
+    breakAll(null)
+    background.advance(30_000)
+    assertEquals(0, both.active())
+    assertTrue(httpsAll.flatMap { it.connections }.all { it.closed })
+
+    val before = overHttps
+    askBoth()
+    assertEquals(1, quad9.asked())
+    // The plans over HTTPS are gone too.
+    httpsAll.forEach { it.failure = timeout }
+    background.advance(3_600_000)
+    assertEquals(before, overHttps)
+  }
+
+  @Test
+  fun startsWithTlsAgainOnAnotherNetwork() {
+    breakAll(timeout)
+    startBoth()
+    breakAll(null)
+    val before = overHttps
+    both.networksChanged(setOf(200L))
+    assertNull(both.active())
+    askBoth()
+    background.runAll()
+
+    assertEquals(1, quad9.asked())
+    assertEquals(0, both.active())
+    assertEquals(before, overHttps)
+  }
+
+  // After an outage of hours, HTTPS may answer first. The next probe of DNS over TLS was an hour away.
+  @Test
+  fun triesTlsAgainAsSoonAsHttpsAnswersAfterALongOutage() {
+    breakAll(timeout)
+    httpsAll.forEach { it.failure = timeout }
+    startBoth()
+    repeat(4) { background.advance(3_600_000) }
+    assertTrue(both.silent)
+    httpsAll.forEach { it.failure = null }
+    val tries = quad9.connects
+    both.recheck()
+    background.runAll()
+
+    assertEquals(3, both.active())
+    assertTrue(quad9.connects > tries)
+    breakAll(null)
+    background.advance(30_000)
+    assertEquals(0, both.active())
+  }
+
+  // The network works again while HTTPS answers: the lookups stay on it until DNS over TLS passes.
+  @Test
+  fun keepsHttpsWhileItTriesTlsOnANetworkThatWorksAgain() {
+    breakAll(timeout)
+    startBoth()
+    both.networkWorks()
+
+    assertEquals(3, background.tasks.size)
+    assertEquals(3, both.active())
+    askBoth()
+    background.runAll()
+    assertEquals(3, both.active())
+    breakAll(null)
+    both.networkWorks()
+    background.runAll()
+    assertEquals(0, both.active())
+  }
+
+  @Test
+  fun saysThatNoResolverAnswersOnlyOnceBothWaysFailed() {
+    breakAll(timeout)
+    httpsAll.forEach { it.failure = timeout }
+    both.start(setOf(100L))
+    repeat(3) { background.tasks.removeFirst()() }
+    assertFalse(both.silent)
+    assertEquals(3, background.tasks.size)
+    background.runAll()
+    assertTrue(both.silent)
+    assertThrows(IOException::class.java) { askBoth() }
+
+    httpsAll[2].failure = null
+    both.recheck()
+    background.runAll()
+    assertFalse(both.silent)
+    assertEquals(5, both.active())
+  }
+
+  // A lookup or a probe over HTTPS that ends after DNS over TLS came back says nothing of the next time.
+  @Test
+  fun forgetsWhatHttpsWasDoingOnceTlsAnswers() {
+    breakAll(timeout)
+    startBoth()
+    httpsAll[0].failure = SocketException("Connection reset")
+    httpsAll[0].onConnect = {
+      httpsAll[0].onConnect = {}
+      breakAll(null)
+      both.networkWorks()
+      background.runAll()
+      assertEquals(0, both.active())
+    }
+    askBoth()
+
+    assertTrue(background.tasks.isEmpty())
+    assertEquals(0, both.active())
+    val before = overHttps
+    background.advance(3_600_000)
+    assertEquals(before, overHttps)
+
+    // Blocked again: the lookup that failed then does not count against the first resolver.
+    httpsAll[0].failure = null
+    breakAll(timeout)
+    val asked = httpsAll[0].asked()
+    askBoth()
+    assertEquals(asked + 1, httpsAll[0].asked())
+  }
+
+  // Quad9 passes a probe while the lookup waits for the last of the others.
+  @Test
+  fun leavesHttpsAloneWhenTlsComesBackDuringTheLookup() {
+    breakAll(timeout)
+    both.start(setOf(100L))
+    cloudflare.onConnect = {
+      quad9.failure = null
+      background.runAll()
+    }
+    assertThrows(IOException::class.java) { askBoth() }
+
+    assertEquals(0, overHttps)
+    assertEquals(0, both.active())
+  }
+
+  // What failed over HTTPS before does not count the next time.
+  @Test
+  fun triesEveryResolverOverHttpsWhenThePortIsBlockedAgain() {
+    breakAll(timeout)
+    httpsAll[0].failure = timeout
+    startBoth()
+    assertEquals(4, both.active())
+    breakAll(null)
+    background.advance(30_000)
+    assertEquals(0, both.active())
+
+    httpsAll[0].failure = null
+    breakAll(timeout)
+    askBoth()
+    assertEquals(1, httpsAll[0].asked())
+  }
+
+  // What a network that blocks both ways costs in an hour, and one that blocks port 853 alone.
+  @Test
+  fun triesHttpsNoMoreOftenThanTls() {
+    breakAll(timeout)
+    httpsAll.forEach { it.failure = timeout }
+    startBoth()
+    var tls = quad9.connects
+    var https = httpsAll[0].connects
+    repeat(3_600) {
+      assertThrows(IOException::class.java) { askBoth() }
+      background.advance(1_000)
+    }
+    assertTrue("${quad9.connects - tls} tries", quad9.connects - tls in 300..390)
+    assertTrue("${httpsAll[0].connects - https} tries", httpsAll[0].connects - https in 300..390)
+
+    httpsAll.forEach { it.failure = null }
+    both.networksChanged(setOf(200L))
+    background.runAll()
+    tls = quad9.connects
+    https = overHttps
+    repeat(3_600) {
+      askBoth()
+      background.advance(1_000)
+    }
+    assertEquals(3, quad9.connects - tls)
+    assertTrue("${overHttps - https} connections", overHttps - https <= 1)
   }
 
   @Test

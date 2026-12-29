@@ -190,14 +190,23 @@ class FilterVpnService : VpnService() {
       val established = builder(TunnelRoutes.DNS[generation], session).establish() ?: return fail(StopReason.NO_CONSENT)
       descriptor = established
       val trust = SystemTrust.context()
-      val clients = Resolvers.CHAIN.map { endpoint ->
+      val client = { endpoint: ResolverEndpoint ->
         val transport = ResolverTransport(endpoint, { socket -> protect(socket) }, trust)
-        DotClient(transport::connect, SystemClock::elapsedRealtime, transport::close)
+        ResolverClient(transport::connect, SystemClock::elapsedRealtime, transport::close)
       }
-      // A probe can wait up to 22 seconds on a network that says nothing: those of the next network
-      // need threads of their own meanwhile.
-      val threads = BackgroundThreads(clients.size * NETWORKS_AT_ONCE)
-      val chain = ResolverChain(clients, threads, SystemClock::elapsedRealtime, tunnel?.chain?.silent == true)
+      // The resolvers speak HTTP/2 only to a client that asks for it in the TLS handshake, which Android
+      // lets an app do from version 10.
+      val https = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) Resolvers.HTTPS_CHAIN else emptyList()
+      // A probe can wait up to 22 seconds on a network that says nothing, over DNS over TLS then over
+      // HTTPS: those of the next network need threads of their own meanwhile.
+      val threads = BackgroundThreads(Resolvers.CHAIN.size * NETWORKS_AT_ONCE)
+      val chain = ResolverChain(
+        Resolvers.CHAIN.map(client),
+        threads,
+        SystemClock::elapsedRealtime,
+        silent = tunnel?.chain?.silent == true,
+        https = https.map(client),
+      )
       val engine = FilterEngine(prepared.lists, config, chain, chain::stop, SystemClock::elapsedRealtime)
       started = engine
       val reader = Thread({

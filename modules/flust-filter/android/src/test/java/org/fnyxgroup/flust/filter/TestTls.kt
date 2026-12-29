@@ -4,6 +4,7 @@ import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.file.Files
 import java.security.KeyStore
@@ -12,11 +13,13 @@ import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLServerSocket
+import javax.net.ssl.SSLSocket
 import javax.net.ssl.TrustManagerFactory
 import kotlin.concurrent.thread
 
 // Certificates made with the JDK's keytool for each run, so no key is committed: a test CA, server
-// certificates it signs, and a self-signed one. A local DNS over TLS server answers every query.
+// certificates it signs, and a self-signed one. A local server answers every query, over DNS over TLS or
+// DNS over HTTPS.
 object TestTls {
   private const val PASSWORD = "test-only"
   private val directory: File by lazy { Files.createTempDirectory("flust-tls").toFile().apply { deleteOnExit() } }
@@ -77,8 +80,14 @@ object TestTls {
   }.getCertificateChain("server")
 
   // `answers` false completes the handshake, then reads queries and never answers them, as a
-  // resolver that stopped answering would.
-  class Server(store: File, private val answers: Boolean = true) : AutoCloseable {
+  // resolver that stopped answering would. `protocols`: what the server speaks over HTTPS, "h2" for
+  // DNS over HTTPS. Null for DNS over TLS. `talk`: what it does after the handshake instead of answering.
+  class Server(
+    store: File,
+    private val answers: Boolean = true,
+    private val protocols: List<String>? = null,
+    private val talk: ((SSLSocket) -> Unit)? = null,
+  ) : AutoCloseable {
     val accepted = AtomicInteger()
     private val socket: SSLServerSocket
     val port: Int
@@ -89,8 +98,12 @@ object TestTls {
         init(keys, PASSWORD.toCharArray())
       }
       val context = SSLContext.getInstance("TLS").apply { init(managers.keyManagers, null, null) }
-      socket = context.serverSocketFactory.createServerSocket(0, 8, loopback) as SSLServerSocket
+      socket = context.serverSocketFactory.createServerSocket() as SSLServerSocket
+      // Little room for what is not read, so that a resolver that reads nothing is soon felt.
+      if (talk != null) socket.receiveBufferSize = 4_096
+      socket.bind(InetSocketAddress(loopback, 0), 8)
       port = socket.localPort
+      protocols?.let { spoken -> socket.sslParameters = socket.sslParameters.apply { applicationProtocols = spoken.toTypedArray() } }
       thread(isDaemon = true) {
         while (!socket.isClosed) {
           val client = try {
@@ -99,8 +112,23 @@ object TestTls {
             break
           }
           accepted.incrementAndGet()
-          thread(isDaemon = true) { answer(client) }
+          thread(isDaemon = true) {
+            when {
+              talk != null -> talk(client as SSLSocket, talk)
+              protocols == null -> answer(client)
+              else -> answerOverHttps(client)
+            }
+          }
         }
+      }
+    }
+
+    private fun talk(client: SSLSocket, talk: (SSLSocket) -> Unit) = client.use {
+      try {
+        it.startHandshake()
+        talk(it)
+      } catch (done: Exception) {
+        // The client closed the connection.
       }
     }
 
@@ -114,6 +142,24 @@ object TestTls {
           val answer = TestData.response(query, listOf(Triple(Dns.TYPE_A, 60L, byteArrayOf(9, 9, 9, 9))))
           output.writeShort(answer.size)
           output.write(answer)
+          output.flush()
+        }
+      } catch (done: Exception) {
+        // The client closed the connection, or the handshake failed.
+      }
+    }
+
+    private fun answerOverHttps(client: Socket) = client.use {
+      try {
+        val input = it.getInputStream()
+        val output = it.getOutputStream()
+        input.readNBytes(TestHttp2.PREFACE.size)
+        output.write(TestHttp2.frame(TestHttp2.SETTINGS))
+        while (true) {
+          val frame = TestHttp2.read(input) ?: break
+          if (frame.type != TestHttp2.DATA) continue
+          val answer = TestData.response(frame.payload, listOf(Triple(Dns.TYPE_A, 60L, byteArrayOf(9, 9, 9, 9))))
+          output.write(TestHttp2.answer(answer, frame.stream))
           output.flush()
         }
       } catch (done: Exception) {

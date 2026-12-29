@@ -39,7 +39,7 @@ Play counts as collected any data the app sends off the device, including to a s
 - Data collected: yes, web browsing (the names of the allowed sites the phone looks up), only when the filter is on. They go to the resolver that answers, with the phone's IP address. Blocked names never leave the phone.
 - Data shared: no. Each resolver is a service provider that answers the lookups on the person's behalf. Quad9's policy is not to log client IP addresses, DNS.SB says it logs no query, and Cloudflare deletes the truncated addresses within 25 hours, which flust cannot verify ([threat model](../security/threat-model.md)). What each operator keeps, aggregates and passes to research or threat intelligence partners is in [Content filter](../product/content-filter.md#resolver).
 - Processed ephemerally: yes. flust keeps no name after its answer and has no server. The resolvers use each name to answer it, under the policies above.
-- Encrypted in transit: yes, DNS over TLS.
+- Encrypted in transit: yes, DNS over TLS or DNS over HTTPS.
 - Optional: the person chooses to turn the filter on. Without it, nothing is sent.
 - Deletion: nothing is kept, so there is nothing to delete.
 
