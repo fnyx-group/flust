@@ -9,6 +9,8 @@ appId: org.fnyxgroup.flust
 - assertVisible: Since .*
 - assertVisible: '.*, today'
 - scrollUntilVisible:
+    element: When you tap "I held on" during an urge, it's kept here\.
+- scrollUntilVisible:
     element: Harder hours
 - assertVisible: Not enough yet to see a pattern\.
 - runFlow: ../common/back.yaml

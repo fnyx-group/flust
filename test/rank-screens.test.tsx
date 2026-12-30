@@ -7,7 +7,8 @@ import { openStorage, type Storage } from '@/data/open-storage';
 import type { Journey } from '@/domain/journey';
 import { EMPTY_DRAFT } from '@/domain/onboarding';
 import { RANKS } from '@/domain/ranks';
-import { MS_PER_DAY } from '@/domain/time';
+import { MS_PER_DAY, MS_PER_MINUTE } from '@/domain/time';
+import type { UrgeOutcome } from '@/domain/urge';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { CollectionScreen } from '@/features/ranks/collection-screen';
 import { JourneyScreen } from '@/features/ranks/journey-screen';
@@ -203,6 +204,29 @@ describe('the figures of the statistics', () => {
     await open('/statistics', { fontScale });
     const figures = screen.getByLabelText('Total, 25 days').parent;
     expect(styleOf(figures).flexDirection).toBe(direction);
+  });
+});
+
+describe('the urges of the statistics', () => {
+  const visit = async (startedAt: number, outcome: UrgeOutcome) => {
+    const id = unwrap(await storage.urges.start(startedAt));
+    unwrap(await storage.urges.finish(id, startedAt + MS_PER_MINUTE, outcome));
+  };
+
+  it('count the ones held, and nothing else', async () => {
+    await visit(NOW - MS_PER_DAY, 'held');
+    await visit(NOW - 2 * MS_PER_DAY, 'closed');
+    await visit(NOW - 3 * MS_PER_DAY, 'lapse');
+    await open('/statistics');
+    expect(screen.getByText(/^You held on once/)).toBeOnTheScreen();
+  });
+
+  it('say how they are counted before the first one', async () => {
+    await visit(NOW - MS_PER_DAY, 'closed');
+    await open('/statistics');
+    expect(
+      screen.getByText('When you tap "I held on" during an urge, it\'s kept here.'),
+    ).toBeOnTheScreen();
   });
 });
 

@@ -774,6 +774,15 @@
       "spoken": "{{dates}}, {{length}}",
       "older": "Voir les plus anciennes"
     },
+    "held": {
+      "label": "Envies",
+      "all_one": "Tu as tenu une fois.",
+      "all_other": "Tu as tenu {{count}} fois.",
+      "thisMonth_one": "Tu as tenu une fois ce mois-ci.",
+      "thisMonth_other": "Tu as tenu {{count}} fois ce mois-ci.",
+      "both": "Tu as tenu {{total}} fois, dont {{thisMonth}} ce mois-ci.",
+      "none": "Quand tu touches \"J'ai tenu\" pendant une envie, c'est gardé ici."
+    },
     "contexts": {
       "label": "Ce qui revient souvent",
       "places": "Lieux"

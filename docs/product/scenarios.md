@@ -196,7 +196,10 @@ Notification text is always neutral and never reveals what the app is about.
 | Two moments or slots tie at the top | Both are listed by count; the hours name no leading slot.                                                                              |
 | A move to another time zone         | Past lapses and visits are read in the new zone, as the week strip reads them.                                                         |
 | A journey of several years          | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                         |
-| Reading fails                       | The calendar and the streaks stay. Contexts and hours say they could not be read, with "Réessayer".                                    |
+| Reading fails                       | The calendar and the streaks stay. One card in place of the rest says it could not be read, with "Réessayer".                          |
+| No urge held yet                    | A line says that "J'ai tenu" is kept there. No zero, and nothing about the visits without an answer.                                   |
+| "J'ai tenu" pressed twice in a row  | Visits opened less than 20 minutes after the last one counted are the same urge, and count once.                                       |
+| A lapse after "J'ai tenu"           | The urge held stays counted: the person said so.                                                                                       |
 
 ## Discreet mode
 

@@ -3,15 +3,17 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
+import { localDayNumber } from '@/domain/local-time';
 import {
   frequentMoments,
   frequentPlaces,
+  heldUrges,
   riskyHours,
   type Ranking,
   type StatisticsFacts,
 } from '@/domain/statistics';
 import { streakStart } from '@/domain/streak';
-import { ClockContext } from '@/features/clock/clock-context';
+import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
 import { useGoBack } from '@/features/navigation/use-go-back';
@@ -21,7 +23,7 @@ import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
 import { CleanDaysCalendar } from '@/features/statistics/clean-days-calendar';
 import { CountBars, type CountBar } from '@/features/statistics/count-bars';
 import { Figures } from '@/features/statistics/figures';
-import { leadingSlotText, slotText, spokenCount } from '@/features/statistics/labels';
+import { heldText, leadingSlotText, slotText, spokenCount } from '@/features/statistics/labels';
 import { StreakList } from '@/features/statistics/streak-list';
 import { useStatisticsFacts, type FactsState } from '@/features/statistics/use-statistics-facts';
 import { useStorage } from '@/features/storage/storage-context';
@@ -41,7 +43,7 @@ export function StatisticsScreen() {
 }
 
 // The calendar and the streaks come from the journey already loaded, so they show at once; the
-// contexts and hours wait for their read, and only they are replaced when it fails.
+// urges, contexts and hours wait for their read, and only they are replaced when it fails.
 function Statistics({ journey }: { journey: Journey }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -69,8 +71,8 @@ function Statistics({ journey }: { journey: Journey }) {
   );
 }
 
-// Contexts and hours come from the same read: while it runs their cards are empty, and when it
-// fails one card says so, once, with a way to try again.
+// Urges, contexts and hours come from the same read: while it runs their places are empty, and when
+// it fails one card says so, once, with a way to try again.
 function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -88,6 +90,10 @@ function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
   return (
     <>
       <View style={styles.section}>
+        <SectionLabel>{t('statistics.held.label')}</SectionLabel>
+        {facts !== null && <Held facts={facts} />}
+      </View>
+      <View style={styles.section}>
         <SectionLabel>{t('statistics.contexts.label')}</SectionLabel>
         <View style={styles.card}>{facts !== null && <Contexts facts={facts} />}</View>
       </View>
@@ -96,6 +102,16 @@ function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
         <View style={styles.card}>{facts !== null && <Hours facts={facts} />}</View>
       </View>
     </>
+  );
+}
+
+function Held({ facts }: { facts: StatisticsFacts }) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
+  const held = heldUrges(facts, today, deviceOffsetAt);
+  return (
+    <Text style={held.total > 0 ? styles.paragraph : styles.notEnough}>{heldText(t, held)}</Text>
   );
 }
 

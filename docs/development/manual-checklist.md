@@ -432,9 +432,10 @@ With the development build, on the emulator or a phone, after an onboarding a fe
 1. Parcours, "Statistiques", then the calendar button beside the title: both open the statistics. The calendar shows the current month, the clean days filled in violet, today with a ring in the text color, the day of the lapse with a grey ring, no cross and no red. "23 jours propres en novembre 2026" counts only the filled days.
 2. The previous month arrow goes back to the month of the start, then is disabled; the next one stops at the current month. On Android, every filled day and every ring stays round from one month to the other, and so does the day chosen in the calendar of a lapse or of the start, after another one was.
 3. "En cours" and "Cumul" give the streak and the total of clean days, the same as home, side by side, then one above the other with the largest font. "Séries": the streak in progress first, in violet, then the one the lapse ended, with its dates.
-4. "Ce qui revient souvent" and "Heures plus dures" say that there is not enough yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.
-5. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
-6. Largest font size: the dates and lengths of the streaks wrap instead of clipping, the calendar keeps seven columns.
+4. "Envies" reads "Tu as tenu une fois ce mois-ci.". Tap "J'ai une envie" then "J'ai tenu" again twice in a row, more than 20 minutes after the first one: it reads "Tu as tenu 2 fois ce mois-ci.". Close another visit with the cross: nothing changes.
+5. "Ce qui revient souvent" and "Heures plus dures" say that there is not enough yet; log two more lapses with a context at the same hour and come back: the bars of the contexts and of the hours show, gold, and the hours name the slot. Places wait for three lapses with a place.
+6. TalkBack: each day reads "12 novembre, jour propre", the weekday initials are skipped, each bar reads "Le stress, 3 fois".
+7. Largest font size: the dates and lengths of the streaks wrap instead of clipping, the calendar keeps seven columns.
 
 ### Discreet mode
 
