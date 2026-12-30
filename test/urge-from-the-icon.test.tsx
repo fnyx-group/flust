@@ -5,7 +5,7 @@ import { AppState, Platform, TextInput } from 'react-native';
 import { openStorage, type Storage } from '@/data/open-storage';
 import type { StorageService } from '@/data/storage-service';
 import { MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
-import { URGE_WAVE_MS } from '@/domain/urge';
+import { COUNTDOWN_MS } from '@/domain/urge';
 import { i18n } from '@/lib/i18n';
 import { createEraseSteps } from '@/lib/erase-steps';
 
@@ -285,7 +285,7 @@ describe('on an urge screen left open', () => {
     await launch(phone);
     await tapIcon();
     await go('background');
-    sleep(URGE_WAVE_MS - MS_PER_MINUTE);
+    sleep(COUNTDOWN_MS - MS_PER_MINUTE);
     await tapIcon();
     await go('active');
 

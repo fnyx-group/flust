@@ -6,7 +6,7 @@ import {
   countdownParts,
   isUrgeOutcome,
   URGE_OUTCOMES,
-  URGE_WAVE_MS,
+  COUNTDOWN_MS,
 } from '@/domain/urge';
 
 describe('countdownMs', () => {
@@ -15,16 +15,16 @@ describe('countdownMs', () => {
     expect(countdownMs(3 * MS_PER_MINUTE)).toBe(17 * MS_PER_MINUTE);
   });
 
-  it('stays at zero once the wave is over', () => {
-    expect(countdownMs(URGE_WAVE_MS)).toBe(0);
-    expect(countdownMs(3 * URGE_WAVE_MS)).toBe(0);
+  it('stays at zero once the time is over', () => {
+    expect(countdownMs(COUNTDOWN_MS)).toBe(0);
+    expect(countdownMs(3 * COUNTDOWN_MS)).toBe(0);
   });
 
-  it('always lies between zero and the full wave', async () => {
+  it('always lies between zero and the full countdown', async () => {
     await fc.assert(
       fc.property(fc.double({ noNaN: true }), (elapsed) => {
         const left = countdownMs(elapsed);
-        return left >= 0 && left <= URGE_WAVE_MS;
+        return left >= 0 && left <= COUNTDOWN_MS;
       }),
     );
   });
@@ -32,9 +32,9 @@ describe('countdownMs', () => {
 
 describe('countdownParts', () => {
   it('rounds up to the second', () => {
-    expect(countdownParts(URGE_WAVE_MS)).toEqual({ minutes: 20, seconds: 0 });
-    expect(countdownParts(URGE_WAVE_MS - 400)).toEqual({ minutes: 20, seconds: 0 });
-    expect(countdownParts(URGE_WAVE_MS - MS_PER_SECOND)).toEqual({ minutes: 19, seconds: 59 });
+    expect(countdownParts(COUNTDOWN_MS)).toEqual({ minutes: 20, seconds: 0 });
+    expect(countdownParts(COUNTDOWN_MS - 400)).toEqual({ minutes: 20, seconds: 0 });
+    expect(countdownParts(COUNTDOWN_MS - MS_PER_SECOND)).toEqual({ minutes: 19, seconds: 59 });
     expect(countdownParts(1)).toEqual({ minutes: 0, seconds: 1 });
     expect(countdownParts(0)).toEqual({ minutes: 0, seconds: 0 });
   });

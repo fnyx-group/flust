@@ -76,7 +76,7 @@
     "iconAction": "Respirer",
     "close": "Fermer",
     "title": "Respire, ça va passer",
-    "subtitle": "Souvent, ça retombe en 15 à 30 minutes.",
+    "subtitle": "Souvent, ça retombe en quelques minutes. Parfois, c'est plus long.",
     "countdownSpoken": "Encore {{time}}",
     "waveOver": "C'est passé ?",
     "breathing": {

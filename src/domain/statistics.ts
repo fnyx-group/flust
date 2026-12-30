@@ -10,7 +10,7 @@ import {
 import { PLACE_IDS, RISK_MOMENT_IDS, type PlaceId, type RiskMomentId } from '@/domain/presets';
 import { isClockBehind, streakSegments } from '@/domain/streak';
 import { elapsedMs, MS_PER_DAY, MS_PER_MINUTE, type Timestamp } from '@/domain/time';
-import { URGE_WAVE_MS, type UrgeOutcome } from '@/domain/urge';
+import { COUNTDOWN_MS, type UrgeOutcome } from '@/domain/urge';
 import { dayStatus, journeyDays, type WeekDayStatus } from '@/domain/week';
 
 // The statistics are computed on the device from what is already stored: the journey, the
@@ -184,7 +184,7 @@ export function riskyHours(facts: StatisticsFacts, offsetAt: UtcOffsetAt): Risky
 export type HeldUrges = { readonly total: number; readonly thisMonth: number };
 
 // The visits the person ended with "I held on". One left without an answer is neither held nor lost,
-// and is not counted. A visit opened less than the length of an urge after the last one counted is the
+// and is not counted. A visit opened less than a countdown after the last one counted is the
 // same urge, such as one opened again by mistake, so the count grows by three an hour at most. The
 // person is taken at their word: a short visit counts, and so does one followed by a lapse.
 export function heldUrges(facts: StatisticsFacts, today: number, offsetAt: UtcOffsetAt): HeldUrges {
@@ -195,7 +195,7 @@ export function heldUrges(facts: StatisticsFacts, today: number, offsetAt: UtcOf
   const counted: Timestamp[] = [];
   for (const startedAt of held) {
     const last = counted.at(-1);
-    if (last === undefined || startedAt - last >= URGE_WAVE_MS) counted.push(startedAt);
+    if (last === undefined || startedAt - last >= COUNTDOWN_MS) counted.push(startedAt);
   }
   const month = yearMonthOf(today);
   const thisMonth = counted.filter((startedAt) => {

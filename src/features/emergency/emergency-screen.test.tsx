@@ -204,7 +204,7 @@ it('keeps the title, the plan and the reasons', async () => {
   for (const text of [
     'If stress builds up, then Call Camille',
     'My family',
-    'It often eases within 15 to 30 minutes.',
+    'It often eases within a few minutes. Sometimes it takes longer.',
   ]) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }

@@ -440,7 +440,7 @@ A full screen without the tab bar, dark in both themes, with the system bars of 
 4. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, rests while the breath is held and closes on the exhale, down to 79 percent of its size, its lines closing on one another. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once, when the screen opens and when another one is chosen, such as "Inspire 3 s, encore 1 s, expire 6 s". The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
 5. "Ton plan", or "Tes plans" with several (section label, secondary text), then one sentence per plan (20/600, text color).
 6. "Tes raisons" (section label), then one line per reason (16/400, text color).
-7. "Souvent, ça retombe en 15 à 30 minutes." (15/400, line height 22, secondary text).
+7. "Souvent, ça retombe en quelques minutes. Parfois, c'est plus long." (15/400, line height 22, secondary text).
 
 Pinned under the column:
 
