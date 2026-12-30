@@ -356,8 +356,9 @@ export const sizes = {
   stepButton: 48,
   // The phone or the message at the end of a help number.
   callButton: 52,
-  // The wave of the home screen, on a screen as wide as the boards.
-  wave: 155,
+  // The wave of the home screen where it has all its room, on a screen as wide as the boards. It is drawn
+  // 20 points higher, over the space around it.
+  wave: 214,
   // The line over the active tab.
   tabLineWidth: 30,
   tabLineHeight: 3,

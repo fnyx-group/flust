@@ -1,0 +1,109 @@
+import type { WavePress, WaveShape } from '@/ui/wave';
+import { LEAST_PRESS, waveReach } from '@/ui/wave';
+
+// How a wave moves from one drawing to the next, and when it rests. Worklets: they run between two
+// drawings, off the JavaScript thread.
+
+// How long a wave goes on by itself once it is in view or once the last finger has left it. It then
+// slows down and rests, and draws nothing more. Most phones have turned their screen off by then
+// (docs/decisions/0070-lines-that-move.md).
+export const WAVE_AWAKE_SECONDS = 60;
+
+// In seconds: the shorter, the quicker it gets there. The lines part in a moment, and take three
+// times as long to close.
+const GAINS_SPEED = 1.5;
+const FOLLOWS_FINGER = 0.07;
+const PARTS = 1 / 7;
+const CLOSES = 1 / 2.2;
+
+// Slower than this, in shares of its own speed, nothing is seen to move.
+const LEAST_PACE = 0.01;
+
+// The time between two drawings, in seconds. The quickest points of the wave of home go by about a point
+// and a half in between, and most of the others by much less.
+export const SLOW_DRAWING = 1 / 30;
+export const FAST_DRAWING = 1 / 60;
+
+export type WaveMotion = {
+  // The seconds it has moved for, at its full speed. The shape depends on nothing else.
+  readonly moved: number;
+  // Its speed, from 0 at rest to 1.
+  readonly pace: number;
+  // The seconds left before it slows down.
+  readonly awake: number;
+  readonly press: WavePress;
+};
+
+// Where the finger is, while there is one.
+export type Finger = { readonly x: number; readonly y: number } | null;
+
+// How much of a distance is left after some seconds, for a move that slows down as it arrives: it
+// never goes past its end, so nothing bounces.
+function left(seconds: number, quickness: number): number {
+  'worklet';
+  return Math.exp(-seconds / quickness);
+}
+
+function follow(press: WavePress, finger: Finger, seconds: number): WavePress {
+  'worklet';
+  if (finger === null) return { ...press, depth: press.depth * left(seconds, CLOSES) };
+  const depth = 1 - (1 - press.depth) * left(seconds, PARTS);
+  // The lines still closed part where the finger is. Open ones go there.
+  if (press.depth <= LEAST_PRESS) return { ...finger, depth };
+  const behind = left(seconds, FOLLOWS_FINGER);
+  return {
+    x: finger.x + (press.x - finger.x) * behind,
+    y: finger.y + (press.y - finger.y) * behind,
+    depth,
+  };
+}
+
+export function nextWave(motion: WaveMotion, finger: Finger, seconds: number): WaveMotion {
+  'worklet';
+  const awake = finger === null ? Math.max(0, motion.awake - seconds) : WAVE_AWAKE_SECONDS;
+  const target = awake > 0 ? 1 : 0;
+  const pace = target + (motion.pace - target) * left(seconds, GAINS_SPEED);
+  return {
+    moved: motion.moved + pace * seconds,
+    pace,
+    awake,
+    press: follow(motion.press, finger, seconds),
+  };
+}
+
+export function isAtRest({ pace, awake, press }: WaveMotion): boolean {
+  'worklet';
+  return awake === 0 && pace < LEAST_PACE && press.depth <= LEAST_PRESS;
+}
+
+const TURN = 2 * Math.PI;
+
+// The curve goes this far on each side of its middle, in points, at the highest moment of the home
+// wave.
+const HOME_HIGHEST = 117;
+
+// In a lower drawing, the wave is lower. To take more of its height, it is drawn up to this much larger
+// at its lowest moments, and no larger at its highest ones, which already reach the edges.
+const MOST_GAIN = 1.35;
+const GAIN_EDGE = 6;
+
+function gainAt(high: number, room: number, shape: Pick<WaveShape, 'angle' | 'fan'>): number {
+  'worklet';
+  const gain = Math.min(MOST_GAIN, HOME_HIGHEST / room);
+  if (gain <= 1) return 1;
+  const taken = (high * waveReach(shape)) / HOME_HIGHEST;
+  return gain / (1 + (gain ** GAIN_EDGE - 1) * taken ** GAIN_EDGE) ** (1 / GAIN_EDGE);
+}
+
+// The wave of home, for a drawing with this much room on each side of its middle. Four slow periods
+// that share no multiple anyone could wait for: it never comes back to the same movement.
+export function homeWave(moved: number, room: number): WaveShape {
+  'worklet';
+  const high = 1.12 + 0.13 * Math.sin((moved * TURN) / 17);
+  const shape = {
+    angle: (moved * TURN) / 9 + 0.7 * Math.sin((moved * TURN) / 23),
+    fan: 1.25 + 0.3 * Math.sin((moved * TURN) / 31),
+  };
+  const rise = (gainAt(high, room, shape) * high * room) / HOME_HIGHEST;
+  return { ...shape, rise, calm: 0 };
+}

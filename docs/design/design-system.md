@@ -208,7 +208,7 @@ The emblems of the ranks and the breathing flower are the same drawing, petals m
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
 
-The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) slowly for 35 seconds each time home comes into view, then rests.
+The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse changes neither its height nor its lines. It [moves](#motion) while someone is there to see it, then rests, and its lines part under a finger.
 
 The flower around a shield (`IconFlower`) is on the filter screen and the filter step of the onboarding, with 7 petals. On both, only its outline shows until the filter is on, in the outline color.
 
@@ -230,11 +230,13 @@ Four drawings move: the breathing flower, the wave of home, the flower of a new 
 | `cruise`          | Constant speed between two `inOut` | A long movement, from rest to rest          |
 
 - Nothing bounces, flashes or shakes, and no sound or vibration goes with a movement.
-- A movement that repeats goes around, it does not swing: its position, its size and its angle follow a circle, so that one of them always moves and nothing stops at a turn.
+- A movement that repeats never stops at a turn: when one part of it turns back, another one is moving.
 - What the person came to do never waits for a movement: buttons show and work from the first frame, and screen readers get every text at once.
 - With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background. A movement that is over draws nothing.
 
-The wave of home slides by 12 points on each side, leans by 0.8 degree, and gets lower by a tenth and by 3 points, in two turns: it takes 7 seconds to reach its speed and 7 seconds to leave it. If home is left in the middle, the wave stays where it was, and leaves from there at the return. The loop of the welcome screen follows the same two turns: it turns by 8 degrees on each side, and gets smaller by 6 percent at most.
+Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its highest moments go into the space around it, 8 points above and 12 under it. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
+
+The loop of the welcome screen makes two turns of 14 seconds, with 7 seconds to reach its speed and 7 to leave it: it turns by 8 degrees on each side, and gets smaller by 6 percent at most.
 
 ## Icons
 
@@ -297,13 +299,13 @@ Full screens shown over the others (emergency, note, lapse, rank unlocked) slide
 From top to bottom, with the screen padding of 20:
 
 1. A header row placed like the screen titles of the other tabs, at the same top padding and 44 points tall: the brand lockup on the left (line height 40, so the letters are not cut on Android) and, on the right, a tag for the content filter. "Filtre actif" shows only when the filter screen says that the filter protects, "Filtre inactif" when it does not, "Filtre sans réponse" when no resolver answers it on Android, "Filtre à régler" when Android cuts the internet with it, and "Filtre à vérifier" on the iPhone while flust cannot confirm it. The last four are on the caution surface, so that they never look like the first. There is no tag while the filter is off or its state is not known yet. The tag opens the filter screen and reads as a button. When large text or a narrow screen leaves too little room beside the lockup, it goes under it.
-2. One block, without a card, centered vertically in the free space above the rows, with at least 12 points above and below it and 8 between its parts: the date ("Mardi 22 décembre", row style), the streak counter and the wave. The free space goes above and below the block, never between its parts.
+2. One block, without a card, centered vertically above the rows, with at least 12 points above and below it and 8 between its parts: the date ("Mardi 22 décembre", row style), the streak counter and the wave. The wave takes the free height, up to its largest. What is left goes above and below the block, never between its parts.
 3. Two rows: the current rank, then the check-in.
 4. Pinned at the bottom, above the tab bar and outside the scrolling content: the "J'ai une envie" button, then the discreet "J'ai eu un écart" text button. The urge button is the most important action, so it is always on screen without scrolling, whatever the text and display size.
 
 The week strip is not on home: it is on the "Parcours" tab, under the current rank.
 
-The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the content does not fit, the wave gets lower, from 155 points on a 390 point wide screen down to 60, then the content above the pinned buttons scrolls, and the header and the buttons stay in place. Below 667 points, such as at 640, the content may scroll. After a lapse the wave keeps its height, since a lower one would look like a loss: the supportive line goes into the free space under it, and the content scrolls by what that line and the undo line take beyond it, while they show.
+The home screen does not scroll at the default text size on a phone from 667 points tall, the iPhone SE. When the content does not fit, the wave gets lower, from 214 points on a 390 point wide screen down to 60, then the content above the pinned buttons scrolls, and the header and the buttons stay in place. Below 667 points, such as at 640, the content may scroll. After a lapse the wave keeps its height, since a lower one would look like a loss: the supportive line goes under it, and the content scrolls by what that line and the undo line take beyond the free space, while they show.
 
 `fitHome` in `src/features/home/home-fit.ts` gives the height of the wave from the height measured between the header and the pinned buttons and the measured heights of the texts and the rows, at any text scale, and its tests cover each case.
 

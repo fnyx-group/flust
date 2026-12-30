@@ -39,6 +39,8 @@ module.exports = {
     '^lucide-react-native/icons/(.*)$':
       '<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js',
   },
+  // The worklets run on the JavaScript thread in the tests, as on the web: there is no native side.
+  resolver: '<rootDir>/test/worklets-resolver.js',
   setupFilesAfterEnv: ['<rootDir>/test/setup.ts'],
   // The longest test, which opens every screen from the settings, takes seven seconds on a busy
   // machine, over the usual five. This leaves room for a busier one: a test cut short can make the

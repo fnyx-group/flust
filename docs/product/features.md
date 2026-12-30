@@ -19,7 +19,7 @@ The onboarding runs once, on first launch. Its steps are:
 The home screen shows:
 
 - whether the content filter protects, when flust knows it,
-- the date and the current streak, which opens the "Parcours" tab, over a wave that gets denser with the first ranks and that a lapse never changes,
+- the date and the current streak, which opens the "Parcours" tab, over a moving wave that parts under a finger, gets denser with the first ranks and stays the same after a lapse,
 - the current rank and the total of clean days out of those of the next rank, or the time left to the first one, which also opens that tab,
 - the check-in,
 - the emergency button that opens the emergency screen, always on screen, then the lapse link.
