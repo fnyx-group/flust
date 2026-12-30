@@ -85,3 +85,13 @@ Cream backgrounds and violet cards on every screen left no color for what needs 
 The owner chose a lock screen on the violet of the mark, in both themes, with its cover. It has the colors of the welcome screen, so the two share the theme `violet`. The system bars have dark icons while the lock or its cover shows, and those of the theme come back with the unlock, or with the help opened from the lock screen.
 
 On this violet, a disabled text at the usual 40 percent reaches 2.23:1. A theme now says how far its buttons fade when they are off: 55 percent on the violet, for 3:1, and still 40 elsewhere.
+
+## Update 2026-12-30: a violet splash
+
+The owner chose the violet of the lock screen and of the welcome screen for the splash too, on every phone, with the images of [0026](0026-android-splash-symbol.md#update-2026-12-30-the-symbol-on-violet). What comes after it does not change: safe mode, an erase cut short and the storage failure screens stay dark, and so does the window behind the app.
+
+- `plugins/with-android-dark-window.ts` now asks for dark icons in both system bars during the splash, and `UIStatusBarStyle` does the same for the launch screen of iOS.
+- From Android 13, the system does not follow that request while the splash shows. It chooses the shade of the icons from the luminance of the background, and asks for dark ones only above 0.5. This violet is at 0.33, so the icons can be white, at 2.73:1. Only a lighter violet would change that, and the splash would no longer match the screens after it.
+- On Android 12 and 12L, the status bar takes the theme of the app while the splash fades, so its icons can be white for that moment over the violet lock screen or welcome screen.
+- On iOS, the shade of `Info.plist` lasts until React Native starts. The icons then follow the phone's theme, and are white from the time JavaScript draws the dark theme until the first screen: they can turn white over the end of the splash.
+- The dark window can now be seen where the dark splash hid it. With the filter on, when flust is opened again after it was swiped away, the splash does not wait for the first screen, and a dark moment can come between the two.

@@ -24,10 +24,10 @@ fi
 # Four times the final size at least, then the mean of each block of pixels: clean edges, and no
 # color that is not in the drawing, unlike the default filter. At 96 dpi,
 # a file is drawn at its own size: 384 dpi is enough for the icons and the symbol, and the lockup,
-# only 423 px wide for an image of 1200 px, needs 1152.
+# only 180 px wide for an image of 1080 px, needs 2304.
 small=(-filter Box -depth 8 -strip -define png:color-type=6)
 
-# draw <dpi> <svg> <png> <size> [options]: the whole file at a size, such as 1024x1024 or 1200x.
+# draw <dpi> <svg> <png> <size> [options]: the whole file at a size, such as 1024x1024 or x535.
 draw() {
   "${convert[@]}" -background none -density "$1" "msvg:$brand/$2" "${small[@]}" \
     -resize "$4" "${@:5}" "$output/$3"
@@ -45,6 +45,8 @@ mkdir -p "$output/brand" "$output/images"
 draw 384 flust_icone-app_carree.svg images/icon.png 1024x1024 -alpha off -define png:color-type=2
 layer flust_symbole_noir.svg images/android-icon-foreground.png
 layer flust_symbole_blanc.svg images/android-icon-monochrome.png
-draw 384 flust_icone-app_arrondie.svg brand/flust-app-icon.png 1024x1024
-# The splash of iOS, dark on every phone.
-draw 1152 flust-lockup.svg brand/flust-lockup.png 1200x
+# The splash, violet on every phone. On Android, the symbol alone, in the same square as AppSymbol
+# (src/ui/brand/app-icon.tsx): 840 px high, 82 percent of the image. On iOS, the name under it, as
+# BrandLockup draws them (src/ui/brand/brand-lockup.tsx): one unit of the file is one point.
+draw 512 flust_symbole_noir.svg brand/flust-symbol.png x1004 -gravity center -extent 1024x1024
+draw 2304 flust-lockup-violet.svg brand/flust-lockup-violet.png 1080x1080

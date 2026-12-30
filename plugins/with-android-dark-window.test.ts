@@ -9,14 +9,14 @@ const styles = () => ({
   },
 });
 
-it('gives the splash white icons, then the status bar those of the theme shown, once', () => {
+it('gives the splash dark icons, then the status bar those of the theme shown, once', () => {
   const [app, splash, ...others] = setBarIcons(setBarIcons(styles())).resources.style ?? [];
   expect(app?.item).toEqual([
     { $: { name: 'android:windowLightStatusBar' }, _: '?attr/isLightTheme' },
   ]);
   expect(splash?.item).toEqual([
-    { $: { name: 'android:windowLightStatusBar' }, _: 'false' },
-    { $: { name: 'android:windowLightNavigationBar' }, _: 'false' },
+    { $: { name: 'android:windowLightStatusBar' }, _: 'true' },
+    { $: { name: 'android:windowLightNavigationBar' }, _: 'true' },
   ]);
   expect(others).toEqual([]);
 });
