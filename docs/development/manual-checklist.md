@@ -260,6 +260,21 @@ TalkBack is in Settings, Accessibility, TalkBack. The font scale can be set with
 3. Countries: the tag of the country, at the top right, lists the countries in alphabetical order in French, then in English after switching the language, with "Autre pays" last. Mexico shows the Línea de la Vida and 911, and its call row opens the dialer with 800 911 2000. With the phone's region set to Germany, the screen opens on Germany.
 4. Low mood card: check in with a mood of 1 or 2 on three days in a row, by setting the date forward in Settings, System, Date and time, with the automatic time off. Home shows the card first, over the date: the suggestion to talk to someone, the emergency line, "Numéros d'aide" and the close button, all of it without scrolling, on the smallest phone at hand too. It opens the help screen, and closing it hides it until the next day. At font scale 2.0 and the largest display size, "Numéros d'aide" comes first in the card and shows without scrolling, and nothing in the card is cut or breaks inside a word. The layout matrix does not show it, since three days of check-ins cannot be made in one run ([0050](../decisions/0050-layout-matrix.md)).
 
+### Trusted person
+
+On an Android phone with a SIM card, with your own second number or someone who agreed ([0075](../decisions/0075-trusted-person.md)):
+
+1. Settings, "Personne de confiance": type a name and a number with spaces. The keyboard offers no contact, and Gboard shows its incognito icon. Save: the settings show "Ajoutée", without the name.
+2. Urge screen, "Parler à quelqu'un": the 3114 comes first, then "Ta personne de confiance". "Écrire à" opens the messages app with the number and "Salut, tu as un moment ? J'aimerais te parler.", whole, with its accents once you have written a text with some. Nothing is sent. Do it with Google Messages, Samsung Messages and another app at hand. The same from an exercise.
+3. "Ou appeler" opens the phone app with the number, and nothing is dialed.
+4. A number typed with `+33` and one with `0033` reach the same person.
+5. With the lock on, "Besoin d'aide ?" on the lock screen shows no name and no section for them.
+6. On a device without a messages app, the line gives the number.
+7. Share the error report after step 6: it holds neither the name nor the number.
+8. Export the data: the file does not have the name. Make a backup, remove the person, restore: they are back.
+9. TalkBack: the row reads "Écrire à Léa. Ton message est prêt. C'est toi qui l'envoies.", then its hint. The reason of a refused number is read at once.
+10. Font scale 2.0 and the largest display size, in both themes: no word of the help or of the screen is cut, and with the keyboard open each field can be read.
+
 ### Languages
 
 1. French and English: every screen reads in the chosen language.
@@ -392,7 +407,7 @@ With the development build, on the emulator or a phone, with test data:
 4. Save in Documents: "Sauvegarde enregistrée" names the file. A second backup with the same name in the same folder is numbered, and the screen gives the new name.
 5. Push a file larger than a backup, `head -c 5000 /dev/urandom > old.flustbackup` then `adb push old.flustbackup /sdcard/Documents/`, choose it in the dialog and replace it: `adb shell ls -l /sdcard/Documents` shows the size of a backup, and the file opens as in step 7.
 6. flust has no lasting access: in `adb shell dumpsys activity permissions`, the app's package holds only the saved files, each with `persisted=0x0`, and no `tree` on a folder.
-7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the breathing rhythm, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the breathing rhythm, the trusted person when there is one, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
 8. On the production APK, steps 3 and 4 again.
 9. Delete the test files from Documents.
 
@@ -646,3 +661,4 @@ The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, th
     - It opens the urge screen with flust closed from the app switcher, then in the background, and behind the lock with Face ID.
     - With the notebook icon: the same action, once.
     - With the export dialog open: the urge screen is under it once it is closed.
+21. Trusted person ([0075](../decisions/0075-trusted-person.md)): steps 1 to 5 and 8 to 10 of [Trusted person](#trusted-person). "Écrire à" opens Messages with the number and the whole text, accents included. Apple does not document the text of the link, so look at it on each large version of iOS. "Ou appeler" shows the system's question before the call. On an iPad or an iPod without calls, the line gives the number.

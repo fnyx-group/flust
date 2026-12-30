@@ -1,6 +1,7 @@
 import { BACKUP_TABLES, type BackupSnapshot } from '@/data/backup-repository';
 import { openStorage } from '@/data/open-storage';
 import { DATABASE_NAME } from '@/data/storage-deps';
+import { parseTrustedPerson } from '@/domain/trusted-person';
 import { URGE_OUTCOMES } from '@/domain/urge';
 import {
   buildExport,
@@ -145,6 +146,21 @@ describe('readable export', () => {
       riskMoments: [en.presets.riskMoments.stress, en.presets.riskMoments.weekend],
       plans: ['If stress builds up, then I go out for a ten-minute walk.'],
     });
+  });
+
+  it('says nothing of the trusted person', async () => {
+    const fake = await setUp();
+    await seedJourney(fake, journeyOf(Date.UTC(2026, 10, 1)));
+    const written = { name: 'Zoélie', number: '06 39 98 01 23', message: 'Tu peux parler ?' };
+    unwrap(await fake.storage.trustedPerson.save(unwrap(parseTrustedPerson(written))));
+
+    const snapshot = unwrap(await fake.storage.backup.read(NOW));
+    expect(JSON.stringify(snapshot)).toContain('Zoélie');
+    const file = JSON.stringify(buildExport(snapshot, deps));
+
+    for (const text of ['Zoélie', '39 98', '0639980123', 'Tu peux parler', 'trusted']) {
+      expect(file).not.toContain(text);
+    }
   });
 
   it('keeps a value flust cannot read as it was stored, so that nothing goes missing', () => {

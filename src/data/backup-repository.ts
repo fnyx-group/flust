@@ -39,6 +39,7 @@ export const BACKUP_SETTINGS = [
   SETTING_KEYS.reminders,
   SETTING_KEYS.reminderSuggestion,
   SETTING_KEYS.lock,
+  SETTING_KEYS.trustedPerson,
 ] as const;
 
 export const SNAPSHOT_FORMAT = 1;
@@ -56,7 +57,8 @@ export type BackupSnapshot = {
 export type BackupRepository = {
   // The snapshot as UTF-8 JSON, the bytes the backup encrypts. The caller clears them after use.
   snapshot(now: number): Promise<Result<Uint8Array, StorageError>>;
-  // The same snapshot, read the same way, for the readable export (docs/decisions/0055-readable-export.md).
+  // The same snapshot, read the same way, for the readable export (docs/decisions/0055-readable-export.md),
+  // which leaves out the settings.
   read(now: number): Promise<Result<BackupSnapshot, StorageError>>;
 };
 

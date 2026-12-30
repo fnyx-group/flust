@@ -1,3 +1,4 @@
+import type { BackupSnapshot } from '@/data/backup-repository';
 import { latestVersion } from '@/data/migrate';
 import { MIGRATIONS } from '@/data/migrations';
 import type { Migration } from '@/data/migrations/migration';
@@ -13,6 +14,7 @@ import type { LockSettings } from '@/domain/lock';
 import { DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
 import { err } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
+import { parseTrustedPerson } from '@/domain/trusted-person';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
@@ -129,6 +131,62 @@ describe('restore', () => {
 
     expect(unwrap(await restored.reminders.load())).toEqual(settings);
     expect(unwrap(await restored.reminders.loadAnswers())).toEqual(answers);
+  });
+
+  const PERSON = unwrap(
+    parseTrustedPerson({ name: 'Léa', number: '06 39 98 01 23', message: 'Tu peux parler ?' }),
+  );
+
+  async function withPerson() {
+    const old = await setUp();
+    await seedJourney(old, journeyOf(START));
+    unwrap(await old.storage.trustedPerson.save(PERSON));
+    return old;
+  }
+
+  it('brings back the trusted person, in place of the one of the phone', async () => {
+    const plain = unwrap(await (await withPerson()).storage.backup.snapshot(NOW));
+    const phone = await setUp();
+    const other = parseTrustedPerson({ name: 'Sam', number: '06 39 98 01 24', message: '' });
+    unwrap(await phone.storage.trustedPerson.save(unwrap(other)));
+
+    const restored = unwrap(await restoreOn(phone, plain));
+
+    expect(unwrap(await restored.trustedPerson.load())).toEqual(PERSON);
+  });
+
+  it.each([
+    ['a code for the phone', '{"name":"Léa","number":"**21*0639980123#"}'],
+    ['nothing readable', 'Léa'],
+  ])('leaves out a person with %s, and restores the rest', async (_, value) => {
+    const old = await backedUp();
+    const settings = { ...(old.settings as Record<string, string>), 'trusted-person': value };
+    const phone = await setUp();
+
+    const restored = unwrap(await restoreOn(phone, encode({ ...old, settings })));
+
+    expect(unwrap(await restored.trustedPerson.load())).toBeNull();
+    expect(unwrap(await restored.settings.loadLanguage())).toBe('fr');
+    expect(unwrap(await restored.backup.read(NOW)).settings).not.toHaveProperty('trusted-person');
+  });
+
+  it('has nobody after a backup made before there was a trusted person', async () => {
+    const restored = unwrap(await restoreOn(await withPerson(), encode(await backedUp())));
+
+    expect(unwrap(await restored.trustedPerson.load())).toBeNull();
+    expect(unwrap(await restored.settings.loadLanguage())).toBe('fr');
+  });
+
+  // The version of the schema is the one of the flust before, which leaves out a setting it does not
+  // know (snapshot-codec.test.ts): it opens this backup, without the person.
+  it('changes neither the format nor the schema of a backup', async () => {
+    const plain = unwrap(await (await withPerson()).storage.backup.snapshot(NOW));
+    const { format, schemaVersion, settings } = JSON.parse(
+      new TextDecoder().decode(plain),
+    ) as BackupSnapshot;
+
+    expect({ format, schemaVersion }).toEqual({ format: 1, schemaVersion: 7 });
+    expect(Object.keys(settings)).toEqual(['trusted-person']);
   });
 
   it.each<[string, LockSettings, LockSettings, LockSettings]>([

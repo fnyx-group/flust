@@ -18,7 +18,8 @@ type UrgeWay =
 // What brings the urge screen to the front, from the open screens, the one in front last. While its
 // countdown runs, an urge screen is never opened twice: it would record a second visit. The help over
 // it closes. Anything else over it, such as the note it offers to write, may hold a text not saved
-// yet: it stays, and the urge screen is right under it.
+// yet: it stays, and the urge screen is under it, with the help in between when the trusted person was
+// opened from there.
 //
 // Once its countdown is over, it was for another urge: a new one takes its place, over the rest. So it
 // is for the calm screen after "I held on", which would otherwise wait under the new one.

@@ -68,24 +68,72 @@ export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
         {!stacked && <ActionIcon action={first} />}
       </Pressable>
       {others.map((action) => (
-        <Pressable
+        <OtherActionRow
           key={action}
-          accessibilityRole="button"
+          label={textRowLabel(t, entry)}
           accessibilityLabel={spokenAction(t, entry, action)}
           accessibilityHint={actionHint(t, action)}
           onPress={() => onOpen(entry, action)}
-          style={({ pressed }) => [
-            styles.row,
-            styles.inline,
-            styles.other,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.otherLabel}>{textRowLabel(t, entry)}</Text>
-        </Pressable>
+        />
       ))}
       {failure !== null && <HelpFailure message={failure} />}
     </View>
+  );
+}
+
+type OtherActionRowProps = {
+  label: string;
+  accessibilityLabel: string;
+  accessibilityHint: string;
+  onPress: () => void;
+};
+
+// The other way to reach the same service or the same person, short, under the first one.
+export function OtherActionRow({ label, onPress, ...spoken }: OtherActionRowProps) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      {...spoken}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, styles.inline, styles.other, pressed && styles.pressed]}
+    >
+      <Text style={styles.otherLabel}>{label}</Text>
+    </Pressable>
+  );
+}
+
+type PersonActionRowProps = {
+  name: string;
+  detail: string;
+  action: HelpAction;
+  accessibilityHint: string;
+  onPress: () => void;
+};
+
+// The row of someone the person knows: as the ones of the services, without a number.
+export function PersonActionRow({
+  name,
+  detail,
+  action,
+  accessibilityHint,
+  onPress,
+}: PersonActionRowProps) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[name, detail].join('. ')}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, styles.inline, pressed && styles.pressed]}
+    >
+      <View style={[styles.texts, styles.fill]}>
+        <Text style={styles.name}>{name}</Text>
+        <Text style={styles.detail}>{detail}</Text>
+      </View>
+      <ActionIcon action={action} />
+    </Pressable>
   );
 }
 
@@ -103,7 +151,7 @@ function ActionIcon({ action }: { action: HelpAction }) {
 }
 
 // The number or the address to use by hand, under the row that could not open.
-function HelpFailure({ message }: { message: string }) {
+export function HelpFailure({ message }: { message: string }) {
   const styles = useStyles();
   return (
     <Text accessibilityRole="alert" style={styles.failure}>

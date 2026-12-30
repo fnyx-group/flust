@@ -3,12 +3,17 @@ import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testin
 import { AccessibilityInfo, Dimensions, Linking, StyleSheet, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
+import { openStorage, type Storage } from '@/data/open-storage';
 import { HELP_REGIONS, helpEntries } from '@/domain/help-resources';
 import { HelpRows } from '@/features/help/help-row';
 import { HelpScreen } from '@/features/help/help-screen';
 import { spokenAction } from '@/features/help/labels';
+import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { unwrap } from '@test/arbitraries';
+import { createFakeStorage } from '@test/fakes/fake-storage';
 
+jest.mock('@/data/native', () => ({}));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'fr', regionCode: 'FR' }],
 }));
@@ -16,6 +21,7 @@ jest.mock('expo-localization', () => ({
 const french = createI18n('fr');
 const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 const LARGEST_TEXT = 2;
+let storage: Storage;
 
 function textScale(fontScale: number) {
   const window = { width: 360, height: 780, scale: 2, fontScale };
@@ -24,13 +30,18 @@ function textScale(fontScale: number) {
 
 const Help = () => (
   <I18nextProvider i18n={french}>
-    <HelpScreen />
+    <StorageContext value={storage}>
+      <HelpScreen />
+    </StorageContext>
   </I18nextProvider>
 );
 
 const open = () => renderRouter({ index: () => null, help: Help }, { initialUrl: '/help' });
 
-beforeEach(() => textScale(1));
+beforeEach(async () => {
+  textScale(1);
+  storage = unwrap(await openStorage(createFakeStorage().deps));
+});
 afterEach(() => {
   Dimensions.set(initial);
   jest.restoreAllMocks();

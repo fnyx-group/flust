@@ -33,6 +33,7 @@ import {
   RemindersIcon,
   SupportIcon,
   ThemeIcon,
+  TrustedPersonIcon,
 } from '@/ui/icons';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
@@ -54,6 +55,8 @@ export function SettingsScreen() {
   const [reminders, setReminders] = useState<ReminderSettings | null>(null);
   const [{ hour12 }] = useState(deviceCalendar);
   const [planCount, setPlanCount] = useState<number | null>(null);
+  // Without the name: the settings are open to anyone who looks at the screen.
+  const [hasTrustedPerson, setHasTrustedPerson] = useState(false);
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [language, setLanguage] = useState<LanguagePreference | null>(null);
   const [theme, setTheme] = useState<ThemePreference | null>(null);
@@ -66,6 +69,10 @@ export function SettingsScreen() {
       let active = true;
       void storage.profile.loadEntries().then((result) => {
         if (active && result.ok) setPlanCount(result.value.plans.length);
+      });
+      void storage.trustedPerson.load().then((result) => {
+        if (!active || !result.ok) return;
+        setHasTrustedPerson(result.value !== null && result.value !== 'unreadable');
       });
       // Reminders read as off while notifications are not allowed, as on their screen.
       void Promise.all([storage.reminders.load(), notifier.getPermission()]).then(
@@ -110,6 +117,12 @@ export function SettingsScreen() {
             icon={ReasonsIcon}
             value={planCount === null ? undefined : planCountLabel(t, planCount)}
             onPress={() => router.push('/reasons-and-plans')}
+          />
+          <NavRow
+            label={t('settings.trustedPerson')}
+            icon={TrustedPersonIcon}
+            value={hasTrustedPerson ? t('settings.trustedPersonAdded') : undefined}
+            onPress={() => router.push('/trusted-person')}
           />
           <NavRow
             label={t('settings.reminders')}

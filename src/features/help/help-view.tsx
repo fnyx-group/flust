@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Linking, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -38,11 +38,20 @@ type Failure = { key: string; message: string };
 
 const DIRECTORY = 'directory';
 
+type HelpViewProps = {
+  onBack: () => void;
+  // Someone the person knows, from the screen that may read storage. It goes under the listening
+  // lines, or under the emergency numbers of a country without one: a professional comes first.
+  person?: ReactNode;
+  // At the end, for someone who has added nobody.
+  offer?: ReactNode;
+};
+
 // Calls and text messages open the phone's own apps, and the directory opens outside flust: flust
 // itself sends nothing. The chosen country is not stored, and nothing records that this screen
 // was opened. It reads the region of the phone and nothing else, neither storage nor the router, so
 // that it also opens on the lock screen and where flust fails (help-in-place.tsx).
-export function HelpView({ onBack }: { onBack: () => void }) {
+export function HelpView({ onBack, person, offer }: HelpViewProps) {
   const { dark } = useTheme();
   const styles = useStyles();
   const { t, i18n } = useTranslation();
@@ -121,6 +130,7 @@ export function HelpView({ onBack }: { onBack: () => void }) {
             </RowGroup>
           </View>
         )}
+        {listen.length > 0 && person}
         <View style={styles.section}>
           <SectionLabel over="emergency">{t('help.emergencies')}</SectionLabel>
           <RowGroup>
@@ -134,6 +144,7 @@ export function HelpView({ onBack }: { onBack: () => void }) {
             ))}
           </RowGroup>
         </View>
+        {listen.length === 0 && person}
         <View style={styles.section}>
           <Text style={styles.footerText}>{t('help.directoryIntro')}</Text>
           <Button
@@ -156,6 +167,7 @@ export function HelpView({ onBack }: { onBack: () => void }) {
           )}
         </View>
         {month !== null && <Text style={styles.checked}>{t('help.checked', { month })}</Text>}
+        {offer}
       </ScrollView>
       {/* The sheet has the theme of the app, as every other one. */}
       <ThemeProvider name={dark ? 'dark' : 'light'}>

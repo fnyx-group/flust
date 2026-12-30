@@ -313,6 +313,32 @@ Notification text is always neutral and never reveals what the app is about.
 | Backup without a theme       | The app is dark after the restore.                                                                                   |
 | Everything erased            | The app is dark again.                                                                                               |
 
+## Trusted person
+
+| Case                                                    | Expected behavior                                                                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Nobody added                                            | One plain button at the end of the help, "Ajouter une personne de confiance". Nothing else speaks of it.                        |
+| Added from the help                                     | Once saved, the help comes back with the person in it.                                                                          |
+| Number with spaces, dots, dashes, brackets, `+` or `00` | Accepted, and shown as it was typed.                                                                                            |
+| Number with letters, `*` or `#`, too short or too long  | Refused, with what is wrong. The field keeps what was typed.                                                                    |
+| `+33 06` or `+33 (0)6`                                  | Refused: the line says to remove the first 0. flust does not remove it.                                                         |
+| `+39 (0)6`, or another country                          | Refused: the line asks for the number as it is dialed from abroad, and does not say to remove the 0, which Italy keeps.         |
+| A number of the help, such as 3114 or +32 800 32 123    | Refused: the line asks for the number of someone the person knows.                                                              |
+| `&`, `+` or `%` in the text                             | Refused: some messages apps would cut it.                                                                                       |
+| Text emptied                                            | The one of flust is back, in the language of the app.                                                                           |
+| "Écrire à Léa"                                          | The messages app opens with the number and the text. The person sends it, changes it or leaves. flust records nothing.          |
+| "Ou appeler Léa"                                        | The phone app opens with the number. On an iPhone, the system asks first.                                                       |
+| No messages or phone app, such as a tablet              | A calm line gives the number, to use by hand or from another app.                                                               |
+| flust locked before nothing opens                       | The line with the number is there after the unlock, and is read aloud only then.                                                |
+| Person removed                                          | A sheet asks first. The name, the number and the text are deleted, and the messages already sent stay in the phone.             |
+| Something stored that cannot be read                    | The help shows nobody. The settings screen says so and offers to remove it. A restore leaves it out.                            |
+| Language changed with the form open                     | The text of flust in the field is not taken for the person's own.                                                               |
+| Help on the lock screen or on a failure screen          | The numbers only. Nothing says that there is a trusted person.                                                                  |
+| Storage slow or not readable                            | The numbers show at once, alone. The settings screen offers to try again, never an empty form over someone.                     |
+| Country without a listening line                        | The person comes after the emergency numbers.                                                                                   |
+| Backup and restore                                      | The person is in the backup. A backup made before there was one restores with nobody, and an older flust leaves the person out. |
+| Export                                                  | The person is not in it.                                                                                                        |
+
 ## Privacy
 
 | Case             | Expected behavior                               |
