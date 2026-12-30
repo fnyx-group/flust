@@ -187,19 +187,23 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Statistics
 
-| Case                                | Expected behavior                                                                                                                      |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| First day, nothing logged           | The calendar shows today in progress and the days before the start dimmed, one streak in progress, and "not enough data yet" below.    |
-| A lapse today                       | Today has the grey ring of a day with a lapse, a new streak starts, and the previous one is listed with its dates. No record is named. |
-| A check-in skipped                  | Nothing changes: a missing check-in is never shown, in the calendar or anywhere else.                                                  |
-| Fewer than three events             | Contexts and hours say there is not enough data yet. Places wait for three lapses with a place.                                        |
-| Two moments or slots tie at the top | Both are listed by count; the hours name no leading slot.                                                                              |
-| A move to another time zone         | Past lapses and visits are read in the new zone, as the week strip reads them.                                                         |
-| A journey of several years          | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                         |
-| Reading fails                       | The calendar and the streaks stay. One card in place of the rest says it could not be read, with "Réessayer".                          |
-| No urge held yet                    | A line says that "J'ai tenu" is kept there. No zero, and nothing about the visits without an answer.                                   |
-| "J'ai tenu" pressed twice in a row  | Visits opened less than 20 minutes after the last one counted are the same urge, and count once.                                       |
-| A lapse after "J'ai tenu"           | The urge held stays counted: the person said so.                                                                                       |
+| Case                                 | Expected behavior                                                                                                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| First day, nothing logged            | The calendar shows today in progress and the days before the start dimmed, one streak in progress, and "not enough data yet" below.                                                    |
+| A lapse today                        | Today has the grey ring of a day with a lapse, a new streak starts, and the previous one is listed with its dates. No record is named.                                                 |
+| A check-in skipped                   | Nothing changes: a missing check-in is never shown, in the calendar or anywhere else.                                                                                                  |
+| Fewer than three events              | Contexts and hours say there is not enough data yet. Places wait for three lapses with a place.                                                                                        |
+| Two moments or slots tie at the top  | Both are listed by count; the hours name no leading slot.                                                                                                                              |
+| A move to another time zone          | Past lapses and visits are read in the new zone, as the week strip reads them.                                                                                                         |
+| A journey of several years           | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                                                                         |
+| Reading fails                        | The calendar and the streaks stay. One card in place of the rest says it could not be read, with "Réessayer".                                                                          |
+| No urge held yet                     | A line says that "J'ai tenu" is kept there. No zero, and nothing about the visits without an answer.                                                                                   |
+| "J'ai tenu" pressed twice in a row   | Visits opened less than 20 minutes after the last one counted are the same urge, and count once.                                                                                       |
+| One very bad evening                 | However many lapses and visits it had, it counts as one evening, and suggests no reminder.                                                                                             |
+| A suggestion refused                 | The card goes. The same time is never suggested again, for one weekday or for any day, and another one not before eight weeks. If the no cannot be stored, the card stays and says so. |
+| A yes, notifications refused         | No reminder is added. The card stays, with the way to the phone's settings and the same two answers.                                                                                   |
+| A lapse logged with a suggestion due | The suggestion waits until six hours after the lapse was logged.                                                                                                                       |
+| A lapse after "J'ai tenu"            | The urge held stays counted: the person said so.                                                                                                                                       |
 
 ## Discreet mode
 

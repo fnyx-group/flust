@@ -24,6 +24,7 @@ import { CleanDaysCalendar } from '@/features/statistics/clean-days-calendar';
 import { CountBars, type CountBar } from '@/features/statistics/count-bars';
 import { Figures } from '@/features/statistics/figures';
 import { heldText, leadingSlotText, slotText, spokenCount } from '@/features/statistics/labels';
+import { ReminderSuggestionCard } from '@/features/statistics/reminder-suggestion-card';
 import { StreakList } from '@/features/statistics/streak-list';
 import { useStatisticsFacts, type FactsState } from '@/features/statistics/use-statistics-facts';
 import { useStorage } from '@/features/storage/storage-context';
@@ -101,6 +102,7 @@ function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
         <SectionLabel>{t('statistics.hours.label')}</SectionLabel>
         <View style={styles.card}>{facts !== null && <Hours facts={facts} />}</View>
       </View>
+      {facts !== null && <ReminderSuggestionCard facts={facts} />}
     </>
   );
 }

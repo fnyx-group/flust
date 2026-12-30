@@ -804,6 +804,18 @@
       "total": "Cumul",
       "spoken": "{{label}}, {{value}}",
       "note": "Le cumul compte des jours entiers de 24 heures."
+    },
+    "suggestion": {
+      "weekday": "Le {{weekday}}, c'est souvent plus dur entre {{start}} et {{end}}.",
+      "night": "Dans la nuit du {{before}} au {{weekday}}, c'est souvent plus dur entre {{start}} et {{end}}.",
+      "anyDay": "Quand c'est dur, c'est souvent entre {{start}} et {{end}}.",
+      "weeks": "{{number}} semaines sur les {{of}} dernières, d'après tes écarts et les fois où tu as touché \"J'ai une envie\".",
+      "days": "{{number}} jours sur les {{of}} dernières semaines, d'après tes écarts et les fois où tu as touché \"J'ai une envie\".",
+      "askWeekday": "Tu veux un rappel juste avant, le {{weekday}} à {{time}} ?",
+      "askAnyDay": "Tu veux un rappel juste avant, tous les jours à {{time}} ?",
+      "yes": "Oui, je veux bien",
+      "no": "Non merci",
+      "accepted": "C'est noté. Ton rappel est dans les réglages de flust, sous Rappels."
     }
   },
   "reminders": {
@@ -816,10 +828,15 @@
       "subtitle": "Le soir ou le week-end, selon ceux que tu as choisis.",
       "unavailable": "Ajoute d'abord \"Le soir au lit\" ou \"Le week-end\" à tes moments à risque, dans Raisons et plans."
     },
+    "harderHours": {
+      "title": "Heures plus dures",
+      "weekday": "Le {{weekday}}, d'après tes statistiques.",
+      "anyDay": "Avant les heures que tes statistiques montrent."
+    },
     "ranks": {
       "title": "Nouveaux rangs"
     },
-    "time": "Heure du rappel, {{time}}",
+    "time": "{{title}}, heure du rappel, {{time}}",
     "timeHint": "Ouvre le choix de l'heure",
     "sheet": {
       "hours": "Heures",

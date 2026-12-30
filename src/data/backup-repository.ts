@@ -36,6 +36,7 @@ export const BACKUP_SETTINGS = [
   SETTING_KEYS.announcedSeal,
   SETTING_KEYS.lowMoodDismissedDay,
   SETTING_KEYS.reminders,
+  SETTING_KEYS.reminderSuggestion,
   SETTING_KEYS.lock,
 ] as const;
 

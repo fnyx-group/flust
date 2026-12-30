@@ -10,6 +10,7 @@ import {
   spokenCount,
   spokenDay,
   streakRowText,
+  suggestionText,
 } from '@/features/statistics/labels';
 import { createI18n } from '@/lib/i18n';
 import { fixedOffset } from '@test/zones';
@@ -172,6 +173,62 @@ describe('held urges', () => {
     expect(heldText(english, { total: 1, thisMonth: 0 })).toBe('You held on once.');
     expect(heldText(english, { total: 12, thisMonth: 1 })).toBe(
       'You held on 12 times, 1 of them this month.',
+    );
+  });
+});
+
+describe('a suggested reminder', () => {
+  const NNBSP = '\u202f';
+  const sunday = {
+    moment: { weekday: 1, slot: 5 },
+    count: 5,
+    reminder: { weekday: 1, minute: 19 * 60 + 30 },
+  } as const;
+
+  it('names the weekday, what was counted and the time', () => {
+    expect(suggestionText(french, 'fr', sunday, false)).toEqual({
+      pattern: `Le dimanche, c'est souvent plus dur entre 20${NBSP}h et minuit.`,
+      source:
+        '5 semaines sur les 8 derni\u00e8res, d\'apr\u00e8s tes \u00e9carts et les fois o\u00f9 tu as touch\u00e9 "J\'ai une envie".',
+      question: `Tu veux un rappel juste avant, le dimanche \u00e0 19${NBSP}h${NBSP}30${NNBSP}?`,
+    });
+    expect(suggestionText(english, 'en', sunday, false)).toEqual({
+      pattern: "On Sundays, it's often harder between 20:00 and midnight.",
+      source:
+        '5 of the last 8 weeks, based on your lapses and the times you tapped "I have an urge".',
+      question: 'Would you like a reminder just before, on Sundays at 19:30?',
+    });
+  });
+
+  it('names the night of the hours after midnight, reminded the evening before', () => {
+    const night = {
+      moment: { weekday: 1, slot: 0 },
+      count: 4,
+      reminder: { weekday: 7, minute: 23 * 60 + 30 },
+    } as const;
+    const text = suggestionText(french, 'fr', night, false);
+    expect(text.pattern).toBe(
+      `Dans la nuit du samedi au dimanche, c'est souvent plus dur entre 0${NBSP}h et 4${NBSP}h.`,
+    );
+    expect(text.question).toContain('le samedi \u00e0 23');
+  });
+
+  it('names no weekday when it is about any of them', () => {
+    const any = {
+      moment: { weekday: null, slot: 5 },
+      count: 20,
+      reminder: { weekday: null, minute: 19 * 60 + 30 },
+    } as const;
+    expect(suggestionText(english, 'en', any, false)).toEqual({
+      pattern: "When it's hard, it's often between 20:00 and midnight.",
+      source:
+        '20 days in the last 8 weeks, based on your lapses and the times you tapped "I have an urge".',
+      question: 'Would you like a reminder just before, every day at 19:30?',
+    });
+    const text = suggestionText(french, 'fr', any, false);
+    expect(text.pattern).toBe(`Quand c'est dur, c'est souvent entre 20${NBSP}h et minuit.`);
+    expect(text.question).toBe(
+      `Tu veux un rappel juste avant, tous les jours \u00e0 19${NBSP}h${NBSP}30${NNBSP}?`,
     );
   });
 });

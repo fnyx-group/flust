@@ -10,6 +10,7 @@ import {
   type DatabaseDriver,
 } from '@/data/storage-deps';
 import type { LockSettings } from '@/domain/lock';
+import { DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
 import { err } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { journeyOf, unwrap } from '@test/arbitraries';
@@ -110,7 +111,24 @@ describe('restore', () => {
 
     const restored = unwrap(await restoreOn(await setUp(), encode({ ...snapshot, settings })));
 
-    expect(unwrap(await restored.reminders.load())).toEqual(reminders);
+    // Nor did it hold a reminder suggested from the statistics.
+    expect(unwrap(await restored.reminders.load())).toEqual({ ...reminders, harderHours: null });
+    expect(unwrap(await restored.reminders.loadAnswers())).toEqual({ answered: [], day: null });
+  });
+
+  it('brings back the suggested reminder and the answers, so none is suggested twice', async () => {
+    const old = await setUp();
+    await seedJourney(old, journeyOf(START));
+    const answers = { answered: [{ weekday: 1, slot: 5 }], day: 20_400 } as const;
+    const harderHours = { on: true, weekday: 1, minute: 1170 } as const;
+    const settings = { ...DEFAULT_REMINDER_SETTINGS, harderHours };
+    unwrap(await old.storage.reminders.saveAnswers(answers, settings));
+    const plain = unwrap(await old.storage.backup.snapshot(START));
+
+    const restored = unwrap(await restoreOn(await setUp(), plain));
+
+    expect(unwrap(await restored.reminders.load())).toEqual(settings);
+    expect(unwrap(await restored.reminders.loadAnswers())).toEqual(answers);
   });
 
   it.each<[string, LockSettings, LockSettings, LockSettings]>([

@@ -32,7 +32,7 @@ The check-in does not mention the lapse.
 
 The statistics screen shows patterns from lapses, visits to the emergency screen and check-ins: the frequent contexts, the places, and the risky hours, in plain words when one part of the day stands out, for example "It's often harder between 20:00 and midnight." See [Features](features.md#statistics) and [0059](../decisions/0059-statistics.md).
 
-flust does not suggest a plan or a reminder from these patterns. That is kept as an idea ([Features](features.md#suggestions-from-patterns)).
+When one time of the week clearly stands out over the last eight weeks, flust suggests a reminder before it, once, on the same screen. It states what it counted, never a cause, and never shows in the six hours after a lapse is logged ([0072](../decisions/0072-reminder-suggestion.md)). flust does not suggest a plan from these patterns. That is kept as an idea ([Features](features.md#suggestions-from-patterns)).
 
 The patterns are computed on the device only. Nothing is sent anywhere.
 
@@ -48,7 +48,7 @@ The patterns are computed on the device only. Nothing is sent anywhere.
 
 ## Special cases
 
-- Frequent lapses do not lead to any suggestion today: only low moods do, below. A gentle suggestion to talk to someone is kept as an idea ([Features](features.md#suggestions-from-patterns)).
+- However frequent, lapses never lead flust to suggest talking to someone today: only low moods do, below. A gentle suggestion to talk to someone is kept as an idea ([Features](features.md#suggestions-from-patterns)).
 - When the three most recent check-ins of the last 14 local days all have a mood of 1 or 2, home shows a calm card. It suggests talking to someone close or to a professional, and reminds the user to call the local emergency number if they are in danger. It can be closed for the day, and opens the help page with the numbers of the device's country. See [0018](../decisions/0018-daily-check-in.md) and [0027](../decisions/0027-offline-help-resources.md).
 - The app never reads the journal. The patterns use lapses, visits to the emergency screen and check-ins only, and the calm card the check-ins only.
 - A lapse logged by mistake can be undone from the "Undo the lapse" button under "Lapse logged." on the home screen, until local midnight and never less than an hour after it was logged. One that is later than the phone's time, such as after the clock was ahead, can be undone until real time reaches it: the line then gives its date, and a sheet asks first, since it may be an old lapse seen with the clock behind. The previous streak, the answers and the plan are restored. See [0016](../decisions/0016-lapse-records-and-urge-events.md).

@@ -1,6 +1,13 @@
 import * as fc from 'fast-check';
 
-import { localDayNumber, utcToLocal, weekdayOf } from '@/domain/local-time';
+import {
+  dateOfDay,
+  localDayNumber,
+  localToUtc,
+  utcToLocal,
+  weekdayOf,
+  type Weekday,
+} from '@/domain/local-time';
 import { RISK_MOMENT_IDS } from '@/domain/presets';
 import {
   allRemindersOff,
@@ -10,6 +17,7 @@ import {
   hourAndMinute,
   isMinuteOfDay,
   isReminderKind,
+  movedTo,
   MINUTES_PER_DAY,
   planReminders,
   REMINDER_KINDS,
@@ -21,7 +29,7 @@ import {
 } from '@/domain/reminders';
 import { RANKS } from '@/domain/ranks';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
-import { journeyOf } from '@test/arbitraries';
+import { journeyOf, unwrap } from '@test/arbitraries';
 import { zoneOffsetAt } from '@test/zones';
 
 const paris = zoneOffsetAt('Europe/Paris');
@@ -58,6 +66,15 @@ const settingsArb: fc.Arbitrary<ReminderSettings> = fc.record({
   checkIn: fc.record({ on: fc.boolean(), minute: fc.nat({ max: MINUTES_PER_DAY - 1 }) }),
   riskHours: fc.boolean(),
   ranks: fc.boolean(),
+  harderHours: fc.option(
+    fc.record({
+      on: fc.boolean(),
+      weekday: fc.constantFrom(null, 1, 4, 7),
+      // Not the time of the risk moment of the evening, which a test below looks for by its time.
+      minute: fc.nat({ max: MINUTES_PER_DAY - 1 }).filter((minute) => minute !== 22 * 60 + 30),
+    }),
+    { nil: null },
+  ),
   checkInSince: fc.option(fc.integer({ min: -10, max: 10 }), { nil: null }),
 });
 
@@ -225,6 +242,73 @@ describe('planReminders', () => {
     expect(today.map((reminder) => reminder.kind)).toEqual(['check-in', 'risk-hours']);
   });
 
+  it('plans the reminder accepted from the statistics like those of the risk moments', () => {
+    const plan = (weekday: Weekday | null, minute: number, on = true) =>
+      planReminders(
+        input({ settings: only({ harderHours: { on, weekday, minute } }) }),
+        NOW,
+        paris,
+      );
+    // Sunday 8 March, once, then the return message, and every day spaced as the evening is.
+    expect(plan(1, 1170).map(({ kind, local }) => [kind, local.day, local.hour])).toEqual([
+      ['risk-hours', 8, 19],
+      ['return', 9, 19],
+    ]);
+    expect(daysOf(plan(null, 1170), 'risk-hours')).toEqual([0, 1, 2, 4]);
+    expect(plan(1, 1170, false)).toEqual([]);
+  });
+
+  // Opened only on Sundays at 21:00, it was always left out, after a return message at 19:00.
+  it.each([
+    ['after it', 19 * 60 + 30],
+    ['before it', 9 * 60 + 30],
+    ['at its time', 19 * 60],
+  ])('puts the accepted reminder in place of the return message, %s', (_, minute) => {
+    const settings = only({ harderHours: { on: true, weekday: 1, minute } });
+    for (let week = 0; week < 6; week += 1) {
+      // Sunday 8 March at 21:00 in Paris, then each Sunday, across the change to summer time.
+      const now = unwrap(
+        localToUtc({ ...dateOfDay(TODAY + 6 + 7 * week), hour: 21, minute: 0 }, paris),
+      );
+      const plan = planReminders(input({ settings }), now, paris);
+      expect(plan.map(({ kind }) => kind)).toEqual(['risk-hours']);
+      expect(localDayNumber(plan[0]?.at ?? 0, paris)).toBe(TODAY + 13 + 7 * week);
+      expect(plan[0]?.local).toMatchObject({ hour: Math.floor(minute / 60), minute: minute % 60 });
+    }
+  });
+
+  it('keeps the return message when the accepted reminder comes before its day', () => {
+    // On a Sunday at 18:00, it comes the same evening.
+    const settings = only({ harderHours: { on: true, weekday: 1, minute: 19 * 60 + 30 } });
+    const plan = planReminders(input({ settings }), Date.UTC(2026, 2, 8, 17), paris);
+    expect(plan.map(({ kind, local }) => [kind, local.day])).toEqual([
+      ['risk-hours', 8],
+      ['return', 15],
+    ]);
+  });
+
+  it('sends nothing else on the day the accepted reminder ends the plan', () => {
+    const settings = only({
+      checkIn: { on: true, minute: 21 * 60 },
+      harderHours: { on: true, weekday: 1, minute: 22 * 60 },
+    });
+    // Sunday at 22:30, with today's check-in: the seventh day would have the next one.
+    const now = Date.UTC(2026, 2, 8, 21, 30);
+    const plan = planReminders(input({ settings, checkInDays: [TODAY + 6] }), now, paris);
+    expect(plan.filter(({ local }) => local.day === 15).map(({ kind }) => kind)).toEqual([
+      'risk-hours',
+    ]);
+  });
+
+  it('does not remind twice at the same time', () => {
+    const settings = only({
+      riskHours: true,
+      harderHours: { on: true, weekday: null, minute: 22 * 60 + 30 },
+    });
+    const plan = planReminders(input({ settings, riskMoments: ['in-bed-at-night'] }), NOW, paris);
+    expect(daysOf(plan, 'risk-hours')).toEqual([0, 1, 2, 4]);
+  });
+
   it('times the rank reminder for when it is reached, in the daytime', () => {
     // Started at 23:00, so the first rank is reached at night and waits for 09:00.
     const start = Date.UTC(2026, 2, 1, 22);
@@ -305,14 +389,20 @@ describe('planReminders', () => {
   });
 
   describe('for any settings, zone and history', () => {
-    it('plans only the future, in order, and ends with the return message', async () => {
+    it('plans only the future, in order, and ends on the day of the return message', async () => {
       await fc.assert(
         fc.property(planArb, (arb) => {
           const { plan, offsetAt, today } = planFrom(arb);
           if (!anyReminderOn(arb.settings)) return expect(plan).toEqual([]);
-          expect(plan.at(-1)?.kind).toBe('return');
-          expect(plan.filter((reminder) => reminder.kind === 'return')).toHaveLength(1);
-          expect(localDayNumber(plan.at(-1)?.at ?? 0, offsetAt)).toBe(today + RETURN_GAP_DAYS);
+          // The weekly reminder accepted from the statistics can stand in for it.
+          const last = plan.at(-1);
+          const { harderHours } = arb.settings;
+          if (last?.kind !== 'return') {
+            expect(last?.kind).toBe('risk-hours');
+            expect(harderHours).toMatchObject({ on: true, weekday: expect.any(Number) });
+          }
+          expect(plan.slice(0, -1).map((reminder) => reminder.kind)).not.toContain('return');
+          expect(localDayNumber(last?.at ?? 0, offsetAt)).toBe(today + RETURN_GAP_DAYS);
           plan.forEach((reminder, index) => {
             expect(reminder.at).toBeGreaterThan(arb.now);
             if (index > 0) expect(reminder.at).toBeGreaterThanOrEqual(plan[index - 1]?.at ?? 0);
@@ -404,17 +494,58 @@ describe('setCheckInReminder', () => {
   });
 });
 
+describe('movedTo', () => {
+  const at = (weekday: Weekday | null, hour: number, minute = 0) => ({
+    weekday,
+    minute: hour * 60 + minute,
+  });
+
+  it.each([
+    ['past midnight', at(7, 23, 30), at(1, 0, 15)],
+    ['back before midnight', at(1, 0, 15), at(7, 23, 30)],
+    ['from the end of the week to its start', at(6, 23, 30), at(7, 3, 59)],
+    ['within the evening', at(1, 19, 30), at(1, 23, 55)],
+    ['within the night', at(1, 0, 15), at(1, 2)],
+    ['earlier the same day', at(1, 19, 30), at(1, 4)],
+    ['from the first minute of the evening', at(1, 18), at(2, 0, 15)],
+    ['on any day', at(null, 23, 30), at(null, 0, 15)],
+  ])('keeps the reminder with its night, %s', (_, from, to) => {
+    expect(movedTo(from, to.minute)).toEqual(to);
+    expect(movedTo(to, from.minute)).toEqual(from);
+  });
+
+  it.each([
+    ['the morning', at(1, 7, 30), at(1, 3, 30)],
+    ['the first minute of the day', at(1, 4), at(1, 3, 59)],
+    ['the last minute of the afternoon', at(1, 17, 59), at(1, 0, 15)],
+  ])('keeps the weekday between %s and the night, both ways', (_, from, to) => {
+    expect(movedTo(from, to.minute)).toEqual(to);
+    expect(movedTo(to, from.minute)).toEqual(from);
+  });
+
+  it('comes back to the same day however many times it crosses midnight', () => {
+    const start = at(7, 23, 30);
+    let moment = start;
+    for (let i = 0; i < 10; i += 1) moment = movedTo(movedTo(moment, 15), start.minute);
+    expect(moment).toEqual(start);
+  });
+});
+
 describe('allRemindersOff', () => {
   it('turns every reminder off and keeps the chosen time', () => {
     const on: ReminderSettings = {
       checkIn: { on: true, minute: 20 * 60 },
       riskHours: true,
       ranks: true,
+      harderHours: { on: true, weekday: 1, minute: 1170 },
       checkInSince: 100,
     };
     const off = allRemindersOff(on);
     expect(anyReminderOn(off)).toBe(false);
-    expect(off).toMatchObject({ checkIn: { minute: 20 * 60 } });
+    expect(off).toMatchObject({
+      checkIn: { minute: 20 * 60 },
+      harderHours: { on: false, weekday: 1, minute: 1170 },
+    });
     expect(setCheckInReminder(off, true, 120).checkInSince).toBe(120);
   });
 });

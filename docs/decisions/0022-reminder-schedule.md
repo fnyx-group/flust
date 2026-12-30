@@ -49,3 +49,11 @@ The return message now says "How are you doing these days?", and the one before 
 - On a Saturday after 10:00, the reminder of the weekend is planned for the next Saturday. It was looked for on that day only, and left out. It still never comes after the return message.
 - On Android, delivering a reminder takes only that one off the stored list. Doze can hold two alarms and let them through together: the first one delivered took the other, already past, with it, and that one never showed.
 - The reminders screen says that notifications are blocked only once they were refused or turned off. A phone that was never asked has nothing blocked: turning a reminder on asks.
+
+## Update, 2026-12-30: a reminder from the statistics
+
+A reminder accepted from the statistics ([0072](0072-reminder-suggestion.md)) is planned like those of the risk moments. With a weekday, it comes once, the next time that day and time are still to come. Without one, it comes on days 0, 1, 2 and 4. It has the same text and opens home. When it falls at the very time of a risk moment, one of the two is planned.
+
+When the next weekly one falls on the day of the return message, seven days ahead, it takes the place of that message, whichever of the two would come first, and nothing follows it. Otherwise it would come after the return message, and be left out of every plan for someone who opens flust once a week, on that day and after its time. The plan still ends with one last notification, then silence.
+
+It goes off with the others when notifications are no longer allowed.

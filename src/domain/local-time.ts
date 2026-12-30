@@ -1,3 +1,4 @@
+import { isOneOf } from '@/domain/guards';
 import { err, ok, type Result } from '@/domain/result';
 import { isValidTimestamp, MS_PER_DAY, MS_PER_MINUTE, type Timestamp } from '@/domain/time';
 
@@ -17,7 +18,9 @@ export type UtcOffsetAt = (utc: Timestamp) => number;
 export type LocalToUtcError = 'invalid-local-date-time';
 
 // Days in Date.UTC fields start at 0 for Sunday; expo-localization numbers them from 1.
-export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+export const isWeekday = isOneOf(WEEKDAYS);
 
 const MIN_YEAR = 1970;
 const MAX_YEAR = 9999;

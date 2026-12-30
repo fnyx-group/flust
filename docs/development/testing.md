@@ -105,6 +105,8 @@ Tests target business logic and sensitive code:
 
 `src/domain/statistics.test.ts` checks the statistics in Paris, New York and Tokyo, across a summer time change: the calendar agrees with the week strip on any journey, and the streaks add up to the total clean days ([0059](../decisions/0059-statistics.md)).
 
+`src/domain/reminder-suggestion.test.ts` checks the suggested reminder at the edge of each threshold: the weeks, the days, the share of all the events, one single bad day, a backdated lapse, the change to summer time, another zone, and the wait after an answer ([0072](../decisions/0072-reminder-suggestion.md)).
+
 `src/domain/ranks.test.ts` checks the yearly seals with fast-check: the year never goes back as the total grows, the days of the year stay between 0 and 364, a seal is never announced below year 2 or twice, and the next one is reached at the first instant of its year ([0061](../decisions/0061-yearly-seals.md)).
 
 `fc.assert` and `fc.sample` return a promise, so each test awaits them, and a helper around them is awaited too. A property left alone would not fail its own test: ESLint rejects it ([Conventions](conventions.md#lint-rules)).

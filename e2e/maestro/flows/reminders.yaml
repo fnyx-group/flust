@@ -18,7 +18,7 @@ appId: org.fnyxgroup.flust
     commands:
       - assertVisible: .*flust.* Would Like to Send You Notifications
       - tapOn: Allow
-- assertVisible: Reminder time, (9:00.PM|21:00)
+- assertVisible: Evening check-in, reminder time, (9:00.PM|21:00)
 - runFlow: ../common/back.yaml
 - assertVisible: Reminders, (9:00.PM|21:00)
 - tapOn: Reminders, .*

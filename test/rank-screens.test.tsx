@@ -26,6 +26,7 @@ import { createFakeStorage } from './fakes/fake-storage';
 // The journey, the collection, the statistics and a new rank, with the ways from one to another.
 
 jest.mock('@/data/native', () => ({}));
+jest.mock('@/features/reminders/notifier', () => ({ notifier: {} }));
 jest.mock('@/features/shared/flust-privacy', () => ({ flustPrivacy: { elapsedMs: () => 1_000 } }));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],

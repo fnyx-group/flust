@@ -24,10 +24,15 @@ export type MinuteOfDay = number;
 
 export const MINUTES_PER_DAY = 24 * 60;
 
+// A time of the week. A weekday of null means every day.
+export type TimedMoment = { readonly weekday: Weekday | null; readonly minute: MinuteOfDay };
+
 export type ReminderSettings = {
   readonly checkIn: { readonly on: boolean; readonly minute: MinuteOfDay };
   readonly riskHours: boolean;
   readonly ranks: boolean;
+  // The reminder that the statistics suggested and the person accepted (0072), null before any.
+  readonly harderHours: (TimedMoment & { readonly on: boolean }) | null;
   // The local day the check-in reminder was last turned on. Before any check-in, spacing counts
   // from the day before it, so the first evening is reminded.
   readonly checkInSince: number | null;
@@ -37,6 +42,7 @@ export const DEFAULT_REMINDER_SETTINGS: ReminderSettings = {
   checkIn: { on: false, minute: 21 * 60 },
   riskHours: false,
   ranks: false,
+  harderHours: null,
   checkInSince: null,
 };
 
@@ -45,7 +51,9 @@ export function isMinuteOfDay(value: unknown): value is MinuteOfDay {
 }
 
 export function anyReminderOn(settings: ReminderSettings): boolean {
-  return settings.checkIn.on || settings.riskHours || settings.ranks;
+  return (
+    settings.checkIn.on || settings.riskHours || settings.ranks || settings.harderHours?.on === true
+  );
 }
 
 // Every reminder off, kept that way until each is turned on again, such as when notifications
@@ -55,6 +63,7 @@ export function allRemindersOff(settings: ReminderSettings): ReminderSettings {
     checkIn: { ...settings.checkIn, on: false },
     riskHours: false,
     ranks: false,
+    harderHours: settings.harderHours === null ? null : { ...settings.harderHours, on: false },
     checkInSince: null,
   };
 }
@@ -71,10 +80,25 @@ export function setCheckInReminder(
   };
 }
 
-// Risk moments with a time of their own. The others, such as stress, have no hour to remind
-// before. A weekday of null means every day.
-type TimedMoment = { readonly weekday: Weekday | null; readonly minute: MinuteOfDay };
+// The hours before this one belong to the night of the evening before, as in the statistics.
+const NIGHT_END: MinuteOfDay = 4 * 60;
+const EVENING_START: MinuteOfDay = 18 * 60;
 
+// The same reminder at another time. A weekly one stays with its night: from Saturday at 23:30 to a
+// quarter past midnight, it goes to Sunday, and back. Between the day and the night, it keeps its
+// weekday: a Sunday morning moved to 03:30 is still on Sunday.
+export function movedTo(moment: TimedMoment, minute: MinuteOfDay): TimedMoment {
+  const { weekday } = moment;
+  if (weekday === null) return { weekday, minute };
+  let daysLater = 0;
+  if (moment.minute >= EVENING_START && minute < NIGHT_END) daysLater = 1;
+  if (moment.minute < NIGHT_END && minute >= EVENING_START) daysLater = -1;
+  // Local day 3, 1970-01-04, was a Sunday, the weekday 1.
+  return { weekday: weekdayOf(weekday + 2 + daysLater), minute };
+}
+
+// Risk moments with a time of their own. The others, such as stress, have no hour to remind
+// before.
 const SATURDAY: Weekday = 7;
 
 const TIMED_RISK_MOMENTS: Partial<Record<RiskMomentId, TimedMoment>> = {
@@ -82,8 +106,12 @@ const TIMED_RISK_MOMENTS: Partial<Record<RiskMomentId, TimedMoment>> = {
   weekend: { weekday: SATURDAY, minute: 10 * 60 },
 };
 
+export function timedRiskMoments(moments: readonly RiskMomentId[]): TimedMoment[] {
+  return moments.flatMap((moment) => TIMED_RISK_MOMENTS[moment] ?? []);
+}
+
 export function hasTimedRiskMoment(moments: readonly RiskMomentId[]): boolean {
-  return moments.some((moment) => TIMED_RISK_MOMENTS[moment] !== undefined);
+  return timedRiskMoments(moments).length > 0;
 }
 
 export type PlannedReminder = {
@@ -122,6 +150,10 @@ const HOURS_AFTER_LAPSE_MS = 6 * MS_PER_HOUR;
 // Every reminder until the return message, planned at once. Nothing runs in the background, so
 // the list already holds the spacing: if the app is never opened again it runs out, ends with
 // the return message, and flust stays silent. Opening the app plans again from that day.
+//
+// The weekly reminder accepted from the statistics takes the place of the return message when both
+// are for the same day. After that message, it would never come for someone who opens flust once a
+// week, on that day and after its time.
 export function planReminders(
   input: ReminderPlanInput,
   now: Timestamp,
@@ -134,12 +166,18 @@ export function planReminders(
   const returnMinute = settings.checkIn.on ? settings.checkIn.minute : RETURN_MINUTE;
   const back = at(returnDay, returnMinute, 'return', true, offsetAt);
   if (back === null) return [];
-  const beforeReturn = (reminder: PlannedReminder) => reminder.at > now && reminder.at < back.at;
-  const checkIns = checkInReminders(input, today, offsetAt).filter(beforeReturn);
-  const risk = riskReminders(input, today, now, offsetAt).filter(beforeReturn);
-  const rank = rankReminder(input, now, offsetAt);
-  const extra = rank !== null && rank.at < back.at ? [rank] : [];
-  return [...checkIns, ...risk, ...extra, back].sort((a, b) => a.at - b.at);
+  const harder = settings.harderHours?.on === true ? [settings.harderHours] : [];
+  const harderHours = momentReminders(harder, today, now, offsetAt);
+  const last =
+    harderHours.find((reminder) => localDayNumber(reminder.at, offsetAt) >= returnDay) ?? back;
+  const end = Math.min(back.at, last.at);
+  const risk = settings.riskHours ? timedRiskMoments(input.riskMoments) : [];
+  const others = [
+    ...checkInReminders(input, today, offsetAt),
+    ...oneForEachTime([...momentReminders(risk, today, now, offsetAt), ...harderHours]),
+    ...present(rankReminder(input, now, offsetAt)),
+  ].filter((reminder) => reminder.at > now && reminder.at < end);
+  return [...others, last].sort((a, b) => a.at - b.at);
 }
 
 function checkInReminders(
@@ -159,19 +197,18 @@ function checkInReminders(
     .flatMap((day) => present(at(day, settings.checkIn.minute, 'check-in', true, offsetAt)));
 }
 
+// The risk moments, and the reminder accepted from the statistics, which comes with the same text and
+// the same spacing.
+//
 // A daily moment comes on the days spaced from today. A weekly one is already sparse: it comes once,
 // the next time it is still to come.
-function riskReminders(
-  { settings, riskMoments }: ReminderPlanInput,
+function momentReminders(
+  moments: readonly TimedMoment[],
   today: number,
   now: Timestamp,
   offsetAt: UtcOffsetAt,
 ): PlannedReminder[] {
-  if (!settings.riskHours) return [];
-  return riskMoments.flatMap((moment) => {
-    const timed = TIMED_RISK_MOMENTS[moment];
-    if (timed === undefined) return [];
-    const { weekday, minute } = timed;
+  return moments.flatMap(({ weekday, minute }) => {
     const on = (day: number) => present(at(day, minute, 'risk-hours', true, offsetAt));
     if (weekday === null) return OPENED_GAPS.flatMap((gap) => on(today + gap));
     return nextDays(today, weekday)
@@ -179,6 +216,10 @@ function riskReminders(
       .filter((reminder) => reminder.at > now)
       .slice(0, 1);
   });
+}
+
+function oneForEachTime(reminders: readonly PlannedReminder[]): PlannedReminder[] {
+  return [...new Map(reminders.map((reminder) => [reminder.at, reminder])).values()];
 }
 
 // Up to the day of the return message, which is today's weekday again: once today's time has

@@ -1,3 +1,5 @@
+import type { Weekday } from '@/domain/local-time';
+
 // Creating a formatter costs far more than using one, and each row of a list formats its date, so
 // formatters are kept per language and options.
 const formatters = new Map<string, Intl.DateTimeFormat>();
@@ -29,6 +31,11 @@ export function formatDate(
     .formatToParts(utc)
     .map(({ type, value }) => (type === 'day' && value === '1' ? '1er' : value))
     .join('');
+}
+
+// "dimanche", "Sunday". 2 January 2000 was a Sunday, the weekday 1.
+export function formatWeekday(language: string, weekday: Weekday): string {
+  return formatDate(language, { weekday: 'long' }, Date.UTC(2000, 0, 1 + weekday));
 }
 
 // For a date that stands alone, or starts a line.
