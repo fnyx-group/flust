@@ -1,4 +1,4 @@
-import { URGE_WAVE_MS } from '@/domain/urge';
+import { COUNTDOWN_MS } from '@/domain/urge';
 import {
   isUrgeOver,
   readUrgeClock,
@@ -18,7 +18,7 @@ beforeEach(() => {
 describe('the open urge screens', () => {
   it('are over once their countdown is, each on its own', () => {
     const closeOld = registerUrge('old', { openedAt: readUrgeClock(), replace: jest.fn() });
-    mockClock.now += URGE_WAVE_MS - 1;
+    mockClock.now += COUNTDOWN_MS - 1;
     expect(isUrgeOver('old')).toBe(false);
     mockClock.now += 1;
     const closeNew = registerUrge('new', { openedAt: readUrgeClock(), replace: jest.fn() });

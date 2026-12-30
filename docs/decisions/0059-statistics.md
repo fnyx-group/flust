@@ -37,7 +37,7 @@ The risky hours are now called "Heures plus dures", and the frequent contexts "C
 The statistics now say how many urges the person held, in all and in the current month: "Tu as tenu 12 fois, dont 3 ce mois-ci."
 
 - Only a visit ended with "J'ai tenu" counts. One closed without an answer, or cut short, has no known end: it is neither held nor lost, and the screen does not mention it. There is no share of the urges held, no target and no streak of them, since each would turn the other visits into failures.
-- A visit opened less than 20 minutes after the last one counted, the length of an urge on the emergency screen, is the same urge. So a second visit by mistake, or a button pressed again and again, adds three an hour at most. The time between two starts is used rather than the end of the first one, which can be far ahead after a change of the phone's clock.
+- A visit opened less than 20 minutes after the last one counted, the countdown of the emergency screen, is the same urge. So a second visit by mistake, or a button pressed again and again, adds three an hour at most. The time between two starts is used rather than the end of the first one, which can be far ahead after a change of the phone's clock.
 - A very short visit counts: the length says nothing sure, and the person said they held. So does one followed by a lapse.
 - The month is the current one in the phone's zone, whatever the month shown by the calendar. A month without any is left out of the sentence rather than given as a zero.
 - Nothing is added to the database: the outcome of each visit was already stored ([0016](0016-lapse-records-and-urge-events.md)).

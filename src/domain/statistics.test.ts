@@ -19,7 +19,7 @@ import {
 } from '@/domain/statistics';
 import { streakSegments, totalCleanDays } from '@/domain/streak';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE, wholeDays } from '@/domain/time';
-import { URGE_WAVE_MS } from '@/domain/urge';
+import { COUNTDOWN_MS } from '@/domain/urge';
 import { weekStrip } from '@/domain/week';
 import { journeyFrom, journeyInput, journeyOf, unwrap } from '@test/arbitraries';
 import { fixedOffset, zoneOffsetAt } from '@test/zones';
@@ -483,8 +483,8 @@ describe('heldUrges', () => {
 
   it('counts a visit opened again during the same urge once', () => {
     const at = parisTime(4, 2, 21);
-    expect(count([held(at), held(at + URGE_WAVE_MS - 1)]).total).toBe(1);
-    expect(count([held(at), held(at + URGE_WAVE_MS)]).total).toBe(2);
+    expect(count([held(at), held(at + COUNTDOWN_MS - 1)]).total).toBe(1);
+    expect(count([held(at), held(at + COUNTDOWN_MS)]).total).toBe(2);
     // In whatever order they come, and with an unanswered visit between them.
     expect(
       count([

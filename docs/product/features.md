@@ -36,7 +36,7 @@ Ranks reward total clean days. The "Parcours" tab shows the current rank, what i
 
 The emergency screen helps the user get through an urge. It contains:
 
-- a 20 minute urge surfing countdown,
+- a 20 minute countdown, the time that the user gives themselves before deciding anything,
 - guided breathing, with the phone's screen kept on until the end of the countdown, in one of three rhythms, chosen on the screen and remembered ([0074](../decisions/0074-more-ways-through-an-urge.md)):
   - "Longue expiration", the default: 3 seconds in, 1 second more, 6 seconds out,
   - "Régulière": 5 seconds in, 5 seconds out,
@@ -47,6 +47,12 @@ The emergency screen helps the user get through an urge. It contains:
   - "Reviens ici", a moment with the five senses,
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
+
+The 20 minutes are a choice of flust, not the length of an urge. The screen says "It often eases within a few minutes. Sometimes it takes longer." and gives no other number:
+
+- For tobacco, the [NHS](https://www.nhs.uk/better-health/quit-smoking/staying-smoke-free/understand-your-smoking-triggers-and-cravings/) says that cravings usually last a few minutes only. For alcohol and other drugs, [Queensland Health](https://www.adis.health.qld.gov.au/sites/default/files/resource/file/Cravings_Fact_Sheet_v1_lc.pdf) says a matter of minutes, and advises putting the decision off for 5 minutes, half an hour or longer.
+- For alcohol, the [treatment manual of Project MATCH](https://webarchive.library.unt.edu/web/20170213230800/https://pubs.niaaa.nih.gov/publications/ProjectMatch/match03.pdf) says a few minutes, and at most a few hours.
+- None of these passages cites a measurement, and no study that measures it for pornography was found.
 
 Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Nothing is recorded of the exercises, not even the two numbers. Three buttons above the exits offer the exercises, to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these three buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
 

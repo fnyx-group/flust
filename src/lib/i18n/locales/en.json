@@ -76,7 +76,7 @@
     "iconAction": "Breathe",
     "close": "Close",
     "title": "Breathe, this will pass",
-    "subtitle": "It often eases within 15 to 30 minutes.",
+    "subtitle": "It often eases within a few minutes. Sometimes it takes longer.",
     "countdownSpoken": "{{time}} left",
     "waveOver": "Has it passed?",
     "breathing": {

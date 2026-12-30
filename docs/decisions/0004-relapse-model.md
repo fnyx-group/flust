@@ -2,7 +2,7 @@
 
 ## Context
 
-Most abstinence trackers reset everything after a lapse. The abstinence violation effect (Marlatt) shows that treating a lapse as total failure makes a full relapse more likely. flust needs a model that keeps the motivation of a streak without turning a single lapse into a spiral.
+Most abstinence trackers reset everything after a lapse. According to the abstinence violation effect (Marlatt), treating a lapse as total failure makes a full relapse more likely, which studies on tobacco do not all find ([Relapse](../product/relapse.md#background)). flust needs a model that keeps the motivation of a streak without turning a single lapse into a spiral.
 
 Three options were considered:
 

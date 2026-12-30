@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
-import { URGE_WAVE_MS } from '@/domain/urge';
+import { COUNTDOWN_MS } from '@/domain/urge';
 import { ClockContext } from '@/features/clock/clock-context';
 import { createTickClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
@@ -64,7 +64,7 @@ it('keeps the screen on while the breathing runs in front', async () => {
 
 it('lets the phone sleep at the end of the countdown', async () => {
   await breathe();
-  await act(async () => jest.advanceTimersByTimeAsync(URGE_WAVE_MS - 1_000));
+  await act(async () => jest.advanceTimersByTimeAsync(COUNTDOWN_MS - 1_000));
   expect(mockPhone.on.size).toBe(1);
   await act(async () => jest.advanceTimersByTimeAsync(1_000));
   expect(mockPhone.on.size).toBe(0);

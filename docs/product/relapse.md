@@ -4,7 +4,7 @@ This document describes how flust responds when the user logs a lapse.
 
 ## Background
 
-The design is based on the abstinence violation effect described by Marlatt. After breaking a rule of abstinence, people tend to see the lapse as proof of personal failure ("I have ruined everything"), which makes further use more likely. The goal of flust is to stop a single lapse from turning into a spiral.
+The design starts from the abstinence violation effect described by Marlatt: after breaking a rule of abstinence, someone may see the lapse as proof of personal failure ("I have ruined everything"), which would make further use more likely. Studies on tobacco disagree about it: in [one of them](https://pmc.ncbi.nlm.nih.gov/articles/PMC3296289/), with 203 smokers, guilt and self-blame after a first lapse did not predict a relapse. The same study found that the less confident people were after a lapse, the sooner the next one came, and calls its support for Marlatt's model mixed. Never shaming the person does not depend on it. The goal of flust is to stop a single lapse from turning into a spiral.
 
 ## In the moment
 
