@@ -37,6 +37,7 @@ import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
 import { maxFontScale, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { Title } from '@/ui/title';
 import { useLargeText } from '@/ui/use-large-text';
 import { useTextScale } from '@/ui/use-text-scale';
 
@@ -169,9 +170,9 @@ function Emergency() {
             <CountdownChip />
           </View>
           <View style={styles.intro}>
-            <Text accessibilityRole="header" style={styles.title}>
+            <Title type="heading" centered>
               {t('emergency.title')}
-            </Text>
+            </Title>
             <WaveOver said={saidOver} onSaid={setSaidOver} />
           </View>
           {!pinsQuickActions && (
@@ -257,12 +258,6 @@ const useStyles = makeStyles(({ colors }) => ({
   intro: {
     gap: spacing.xs,
     marginTop: spacing.xs,
-  },
-  // One short line, so that the flower comes first.
-  title: {
-    ...typography.heading,
-    textAlign: 'center',
-    color: colors.text,
   },
   waveOver: {
     ...typography.row,
