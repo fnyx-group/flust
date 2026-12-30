@@ -10,12 +10,14 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { NO_ATTEMPTS, recordFailure, type Attempts } from '@/domain/lock';
+import { FixedTheme } from '@/features/appearance/fixed-theme-screen';
 import { useCountdown } from '@/features/clock/use-countdown';
 import { HelpInPlace } from '@/features/help/help-in-place';
 import { countsAsAttempt } from '@/features/lock/auth-outcome';
 import { waitLabel } from '@/features/lock/labels';
 import { authenticateHoweverLate, type DeviceSecurity } from '@/features/lock/local-auth';
 import { useLock } from '@/features/lock/lock-context';
+import { LockWave } from '@/features/lock/lock-wave';
 import { whenUnanswered } from '@/features/lock/unanswered';
 import { useStorage } from '@/features/storage/storage-context';
 import { BrandLockup } from '@/ui/brand/brand-lockup';
@@ -42,7 +44,6 @@ type Attempt = { givenUp: boolean; helped: boolean };
 // The system prompt offers the device passcode itself. With biometrics, "Enter passcode" opens
 // the same prompt; without them, the passcode is the only way, so it is the main button.
 export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScreenProps) {
-  const styles = useStyles();
   const { t } = useTranslation();
   const storage = useStorage();
   const lock = useLock();
@@ -179,24 +180,61 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
     );
   }
 
-  const biometric = security.kind === 'biometric';
   const buttons = (
+    <LockButtons
+      biometric={security.kind === 'biometric'}
+      message={waiting ? waitLabel(t, remaining) : lockout ? t('lock.lockout') : null}
+      busy={busy}
+      waiting={waiting}
+      onUnlock={() => void unlock()}
+      onHelp={openHelp}
+    />
+  );
+  return (
+    <FixedTheme name="violet">
+      {largeText ? <ScrolledLock>{buttons}</ScrolledLock> : <FittedLock>{buttons}</FittedLock>}
+    </FixedTheme>
+  );
+}
+
+type LockButtonsProps = {
+  biometric: boolean;
+  message?: string | null;
+  // While the phone is asked.
+  busy: boolean;
+  // Between two attempts: the help stays within reach.
+  waiting?: boolean;
+  onUnlock: () => void;
+  onHelp: () => void;
+};
+
+function LockButtons({
+  biometric,
+  message = null,
+  busy,
+  waiting = false,
+  onUnlock,
+  onHelp,
+}: LockButtonsProps) {
+  const styles = useStyles();
+  const { t } = useTranslation();
+  return (
     <View style={styles.bottom}>
-      {(waiting || lockout) && (
+      {message !== null && (
         <Text accessibilityLiveRegion="polite" style={styles.message}>
-          {waiting ? waitLabel(t, remaining) : t('lock.lockout')}
+          {message}
         </Text>
       )}
       <Button
         label={biometric ? t('lock.unlock') : t('lock.usePasscode')}
-        onPress={() => void unlock()}
+        onPress={onUnlock}
         disabled={busy || waiting}
       />
       {biometric && (
         <Button
           variant="plain"
           label={t('lock.usePasscode')}
-          onPress={() => void unlock()}
+          onPress={onUnlock}
           disabled={busy || waiting}
         />
       )}
@@ -204,19 +242,24 @@ export function LockScreen({ security, attempts, onAttempts, onUnlock }: LockScr
         variant="plain"
         label={t('help.title')}
         accessibilityHint={t('help.openHint')}
-        onPress={openHelp}
+        onPress={onHelp}
         disabled={busy}
       />
     </View>
   );
-  if (largeText) return <ScrolledLock>{buttons}</ScrolledLock>;
-  // The lockup scrolls when it does not fit, and the buttons stay in place.
+}
+
+// The wave has the height that the rest leaves. Without any left, the lockup scrolls, and the buttons
+// stay in place.
+function FittedLock({ children }: { children: ReactNode }) {
+  const styles = useStyles();
   return (
     <Screen bottomInset>
-      <ScrollView>
+      <ScrollView style={styles.fitted} alwaysBounceVertical={false}>
         <Lockup />
       </ScrollView>
-      {buttons}
+      <LockWave />
+      {children}
     </Screen>
   );
 }
@@ -228,8 +271,14 @@ function ScrolledLock({ children }: { children: ReactNode }) {
   const { more, watch } = useMoreBelow();
   return (
     <Screen bottomInset>
-      <ScrollView contentContainerStyle={styles.scrolled} alwaysBounceVertical={false} {...watch}>
+      <ScrollView
+        style={styles.edgeToEdge}
+        contentContainerStyle={styles.scrolled}
+        alwaysBounceVertical={false}
+        {...watch}
+      >
         <Lockup />
+        <LockWave />
         {children}
       </ScrollView>
       <View style={styles.edge}>
@@ -239,15 +288,38 @@ function ScrolledLock({ children }: { children: ReactNode }) {
   );
 }
 
+const nothing = () => undefined;
+
 // Shown the moment the app leaves the foreground, until it is back and has decided whether to
-// ask again. It looks like the lock screen without its buttons, so nothing jumps either way.
-export function LockCover() {
+// ask again. It looks like the lock screen without its buttons, so nothing jumps either way: they
+// are there, unseen and out of reach, for the wave to have the same height. The wave is still, and
+// the lock screen moves it from there.
+export function LockCover({ biometric }: { biometric: boolean }) {
+  return (
+    <FixedTheme name="violet">
+      <Cover biometric={biometric} />
+    </FixedTheme>
+  );
+}
+
+function Cover({ biometric }: { biometric: boolean }) {
   const styles = useStyles();
   const { t } = useTranslation();
+  const largeText = useLargeText();
   return (
     <Screen bottomInset>
       <View accessible accessibilityLabel={t('lock.cover')} style={styles.cover}>
         <Lockup covered />
+        <LockWave covered />
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          style={styles.invisible}
+        >
+          <LockButtons biometric={biometric} busy onUnlock={nothing} onHelp={nothing} />
+        </View>
+        {largeText && <View style={styles.edge} />}
       </View>
     </Screen>
   );
@@ -267,29 +339,41 @@ function Lockup({ covered = false }: { covered?: boolean }) {
   );
 }
 
-const TOP_SHARE = 0.1;
+// Of the height of the window, under the top padding of the screen. The symbol, which has a margin of
+// 11 points in its own box, then starts 101 points from the top on a window 844 points high (12%) and
+// 91 on one 568 high (16%).
+const TOP_SHARE = 0.035;
 
 const useStyles = makeStyles(({ colors }) => ({
+  // As high as the lockup, or lower when it does not fit.
+  fitted: {
+    flexGrow: 0,
+  },
+  // Over the padding of the screen, so that the wave reaches both edges.
+  edgeToEdge: {
+    marginHorizontal: -spacing.screen,
+  },
+  scrolled: {
+    flexGrow: 1,
+    paddingHorizontal: spacing.screen,
+  },
   // A cover hides its content whatever its height.
   cover: {
     flex: 1,
     overflow: 'hidden',
+    marginHorizontal: -spacing.screen,
+    paddingHorizontal: spacing.screen,
   },
   lockup: {
     alignItems: 'center',
-    gap: spacing.xs,
   },
   status: {
     ...typography.bodyLarge,
-    color: colors.textSecondary,
+    color: colors.text,
   },
-  // Keeps the lockup where the lock screen puts it.
+  // Keeps the rest where the lock screen puts it.
   invisible: {
     opacity: 0,
-  },
-  scrolled: {
-    flexGrow: 1,
-    justifyContent: 'space-between',
   },
   // The room of the sign, kept so that nothing moves when it shows.
   edge: {

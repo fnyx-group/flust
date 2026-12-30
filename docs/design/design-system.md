@@ -59,11 +59,11 @@ In this document, violet is the accent, green the calm color, gold the moment co
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide ?" in the settings, is in the text color, like the other rows.
 
-The light theme has a plain white ground, and its greys are neutral. Every screen has the same ground, but for the welcome screen and a yearly seal, which are violet, and the urge screen, always dark.
+The light theme has a plain white ground, and its greys are neutral. Every screen has the same ground, but for the welcome screen, the lock screen and a yearly seal, which are violet, and the urge screen, always dark.
 
 A colored card is a warning, and nothing else: what is not encrypted, what cannot be undone, the passphrase. A hint, a reminder or a reassuring sentence is a line of text. The plain surface color stays for what is a thing of its own: a calendar, bars, the look of a notification, the message about a low mood, a suggested reminder.
 
-The welcome screen is on the violet of the mark in both themes, with text close to black, a black button and the dark icons of a light screen in the system bars. Its language sheet has the same colors.
+The welcome screen is on the violet of the mark in both themes, with text close to black, a black button and the dark icons of a light screen in the system bars. Its language sheet has the same colors. The [lock screen](#lock) and its cover are on the same violet. There, a disabled button keeps 55 percent of its color rather than 40, since a text that fades into the violet is lost sooner.
 
 The cards that warn have their own surface and text colors, and no border. An icon is in the text color, without a tile.
 
@@ -71,11 +71,11 @@ No gradients. No emojis.
 
 ### Colors in code
 
-A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each circle. There are two for the whole app, `light` and `dark`, and `seal` for the screen of a yearly seal. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
+A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each circle. There are two for the whole app, `light` and `dark`, then `seal` for the screen of a yearly seal and `violet` for the welcome screen and the lock screen. A component never imports a palette, which ESLint checks: it reads the theme it is in when it renders, through `src/ui/theme-context.tsx`.
 
 - `makeStyles(({ colors }) => ({ ... }))` replaces `StyleSheet.create` for styles that use a color. It returns the `useStyles` hook of the component, and builds one style sheet per theme, once. Styles without a color stay in `StyleSheet.create`.
 - `useTheme()` gives the colors passed as props, such as those of an icon.
-- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, `seal` for a yearly seal, `violet` for the welcome screen. It also asks for the system bars of that theme while the screen is in view. The root error boundary has its own provider, with the same theme.
+- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, `seal` for a yearly seal, `violet` for the welcome screen. It also asks for the system bars of that theme while the screen is in view. `FixedTheme`, in the same file, does the same for the lock screen and its cover, which are not routes. The root error boundary has its own provider, with the same theme.
 
 Sizes, spacing and typography are the same in every theme and stay in `src/ui/theme.ts`. A `typography` entry has no color: the style that uses it sets one. The brand mark and the notebook app icon of the discreet mode never change with the theme: their colors are in `src/ui/fixed-colors.ts`.
 
@@ -210,17 +210,19 @@ A small emblem has fewer lines, about one for three points of its size: closer t
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse says nothing through it either: it only leaves room for the line that shows that day. It [moves](#motion) while someone is there to see it, then rests, and its lines part under a finger.
 
+The wave of the [lock screen](#lock) is the same sheet, with 32 lines in a darker violet, `#6A4DCC`. Its lines never follow the ranks: it says nothing of the person to whoever holds the phone. It is decoration, at 2.17:1 on the violet.
+
 The flower around a shield (`IconFlower`) is on the filter screen and the filter step of the onboarding, with 7 petals. On both, only its outline shows until the filter is on, in the outline color.
 
 The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide. It [moves](#motion). It takes only the height that the texts leave, and goes away under 120 points.
 
 The [exercises](#exercises) of the urge screen are made of lines too. A tile of the puzzle has eight lines, 1.25 points wide in the outline color, and 2 points in the color of the wave once it is joined. A ring is six circles, drawn the same way. The wave to ride has 35 lines, and a ball of 22 points in the text color on its crest. In the list, each exercise has a drawing of 84 points, in the color of the wave.
 
-No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the breathing guide, the calm screen after "J'ai tenu", the exercises, the ranks and the state of the filter. A message, a setting or an empty list has its words.
+No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the lock screen, the breathing guide, the calm screen after "J'ai tenu", the exercises, the ranks and the state of the filter. A message, a setting or an empty list has its words.
 
 ## Motion
 
-Seven drawings move: the breathing flower, the wave of home, the one of the [calm screen](#calm-screen), the wave to ride and the lines of the other [exercises](#exercises), the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the flower of the filter, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Eight drawings move: the breathing flower, the wave of home, the one of the [lock screen](#lock), the one of the [calm screen](#calm-screen), the wave to ride and the lines of the other [exercises](#exercises), the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the flower of the filter, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -234,11 +236,13 @@ Seven drawings move: the breathing flower, the wave of home, the one of the [cal
 - Nothing bounces, flashes or shakes, and no sound or vibration goes with a movement.
 - A movement that repeats never stops at a turn: when one part of it turns back, another one is moving.
 - What the person came to do never waits for a movement: buttons show and work from the first frame, and screen readers get every text at once.
-- With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background. A movement that is over draws nothing.
+- With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background, the lock screen aside. A movement that is over draws nothing.
 
 Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its lines stay in its height, even at their highest moments and under a finger, and 12 points stay free above and under it: they never reach "sans interruption", the line of a lapse or the rows. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
 
 As the breathing flower opens, its lines grow apart and turn away from one another, the outer ones the most, and the whole flower turns by 8 degrees. It follows `curves.inOut` for the time of the phase, and draws nothing while the breath is held. A fill in the same color lies under the lines: it is solid where they touch, clear at the tips of the petals, and covers them whole as they close, so that the closed flower is one bright shape. The drawing depends only on how open the flower is, never on the rhythm.
+
+The wave of the lock screen moves like the one of home, at 60 percent of its speed. It leaves from rest, rests after 60 seconds too, and does not answer a finger. On the cover it is still.
 
 The wave of the calm screen arrives high and quick, and settles in 6.5 seconds into nearly level lines that drift slowly. It rests like the wave of home, and does not answer a finger.
 
@@ -302,7 +306,7 @@ Pushed screens have a header row with the back button on the left and, when ther
 
 The emergency screen is not a tab. It is reached from the emergency button on the home screen.
 
-The home header shows the [mark](#mark), 34 points wide, with the name next to it in the text color. The lock screen shows the mark with the name under it, centered.
+The home header shows the [mark](#mark), 34 points wide, with the name next to it in the text color. The lock screen shows the symbol of the mark with the name under it, centered.
 
 What has just come answers no tap for 400 ms: a new screen, the one uncovered under it, a sheet, a step of the onboarding. The second tap of a double tap then does nothing ([0048](../decisions/0048-router-per-root.md#update-2026-12-28-a-late-tap-does-nothing)). Scrolling, writing and the tab bar never wait. Everything that is pressed uses `Pressable` from `src/ui/pressable.tsx`, which sees to it; ESLint rejects the one of `react-native` elsewhere.
 
@@ -751,9 +755,9 @@ When the reminders cannot be read, a line, "Impossible d'ouvrir tes rappels.", a
 
 ## Lock
 
-The lock screen shows the 120 point app icon with "flust" (58/700) under it, a tenth of the screen from the top, then "Verrouillé" in secondary text. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. Under them, "Besoin d'aide ?" (text button) opens the [help](#help). While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons that unlock are disabled, not the help. While the phone is asked, they all are. Above a text scale of 1.3, the buttons scroll with the rest, since they can be taller than a small phone: they are at the bottom when everything fits, and otherwise the line and the chevron of the [message screens](#safe-mode) show until the end is in view.
+The lock screen is on the violet of the mark in both themes, edge to edge, with text close to black, a black button and dark icons in the system bars. It shows the black symbol of the mark without its square, in a box of 112 points, with "flust" (58/700) under it, then "Verrouillé" in the text color. That box is under the top padding of the screens, 60 points or the height of the status bar when it is higher, and 3.5 percent of the height of the screen, a share left out above a text scale of 1.3. The symbol itself then starts 101 points from the top on a screen 844 points high, 12 percent of it, and 91 on one 568 points high, 16 percent. Under them, a [wave](#line-drawings) goes from one edge of the screen to the other, in the height that is left, up to 280 points. It gets lower before anything scrolls, and goes away under 96 points. At the bottom, "Déverrouiller" (primary) and "Entrer le code" (text button) when biometrics are enrolled; "Entrer le code" alone, as primary, otherwise. Under them, "Besoin d'aide ?" (text button) opens the [help](#help). While a wait runs, a line above the buttons reads "Réessaie dans 30 s." and the buttons that unlock are disabled, not the help. While the phone is asked, they all are. Above a text scale of 1.3, the buttons scroll with the rest, since they can be taller than a small phone: they are at the bottom when everything fits, and otherwise the line and the chevron of the [message screens](#safe-mode) show until the end is in view.
 
-When the app leaves the foreground, a cover with the same lockup, at the same place and without buttons, hides its content until it comes back.
+When the app leaves the foreground, a cover hides its content until it comes back. It has the same violet, the same lockup and the same wave at the same place, still, without "Verrouillé" nor buttons. It hides with its first drawing, and the wave comes with the next one. The help opened from the lock screen has the theme of the app.
 
 The settings screen of the lock, "Verrouillage": the back button and title, then, scrolling, the "Verrouiller avec Face ID" switch row (the method named as the system names it, "Verrouiller flust" without one), over "Avec le code du téléphone en secours" for a face or a finger only, and, when on, "Redemander après" (section label) over the delays as [radio rows](#controls). Then notices in body text, and a line in detail style: "flust masque son contenu dans les apps récentes."
 
@@ -791,7 +795,7 @@ Notifications are always neutral and never reveal what the app is about. They ha
 
 ## Screens
 
-The pictures are 390 points wide, at twice their size, and show each screen whole, even where a phone scrolls. They are in the dark theme, the default. Three are in the light theme, to compare.
+The pictures are 390 points wide, at twice their size, and show each screen whole, even where a phone scrolls. They are in the dark theme, the default. Three are in the light theme, to compare. The welcome screen, the lock screen and a yearly seal are violet in both.
 
 They are drawn from the screens of the app, run in its tests over a made-up journey of 54 days, whose styles a browser lays out with the app's fonts: a phone can break a line or draw a letter a little differently.
 

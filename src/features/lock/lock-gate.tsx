@@ -191,7 +191,11 @@ function Gate({ loaded, children }: GateProps) {
         </View>
         {hidden && (
           <View style={StyleSheet.absoluteFill}>
-            {status === 'locked' ? lockScreen : <LockCover />}
+            {status === 'locked' ? (
+              lockScreen
+            ) : (
+              <LockCover biometric={security.kind === 'biometric'} />
+            )}
           </View>
         )}
       </OverlaysHiddenContext>

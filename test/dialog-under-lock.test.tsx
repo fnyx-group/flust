@@ -33,7 +33,11 @@ const mockModule = {
   seal: jest.fn(),
   closeDialog: jest.fn(async () => undefined),
 };
-jest.mock('expo', () => ({ requireNativeModule: () => mockModule }));
+jest.mock('expo', () => ({
+  requireNativeModule: () => mockModule,
+  // The status bar, which is not there in the tests.
+  requireOptionalNativeModule: () => null,
+}));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
   getCalendars: () => [{ timeZone: 'Europe/Paris' }],

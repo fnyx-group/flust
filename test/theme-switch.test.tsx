@@ -535,6 +535,8 @@ describe('the setting', () => {
 
 describe('with the lock on', () => {
   const isLocked = () => screen.queryByRole('button', { name: 'Enter passcode' }) !== null;
+  const textColor = (text: string) =>
+    StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
 
   async function lockedPhone() {
     mockApp.security = { kind: 'passcode' };
@@ -544,12 +546,56 @@ describe('with the lock on', () => {
     });
   }
 
-  it('stays locked when the phone changes theme, and shows nothing behind', async () => {
+  // Of the closest view around a text that has one.
+  function backgroundUnder(text: string) {
+    let host = screen.getByText(text, { includeHiddenElements: true }).parent;
+    const colorOf = () => StyleSheet.flatten<ViewStyle>(host?.props.style)?.backgroundColor;
+    while (host !== null && colorOf() === undefined) host = host.parent;
+    return colorOf();
+  }
+
+  it('stays locked when the phone changes theme, violet in both, and shows nothing behind', async () => {
     await launch(await lockedPhone());
+    for (const theme of ['light', 'dark', 'light'] as const) {
+      await phoneBecomes(theme);
+      expect(isLocked()).toBe(true);
+      expect(backgroundUnder('Locked')).toBe(violet.colors.background);
+      expect(textColor('Locked')).toBe(violet.colors.text);
+      expect(mockApp.darkBars).toBe(false);
+    }
+  });
+
+  it('has dark icons in the system bars over a dark app, on the lock and on its cover only', async () => {
+    await launch(await lockedPhone(), '/', 'dark');
+    expect(mockApp.darkBars).toBe(false);
+    await press('Enter passcode');
+    expect(isLocked()).toBe(false);
+    expect(mockApp.darkBars).toBe(true);
+
+    await become('background');
+    await pass(0);
+    expect(backgroundUnder('Locked')).toBe(violet.colors.background);
+    expect(mockApp.darkBars).toBe(false);
+    await pass(MS_PER_HOUR);
+    await become('active');
+    await pass(0);
     expect(isLocked()).toBe(true);
-    await phoneBecomes('dark');
+    expect(mockApp.darkBars).toBe(false);
+    await press('Enter passcode');
+    expect(mockApp.darkBars).toBe(true);
+  });
+
+  it('gives the help opened from it the theme of the app', async () => {
+    await launch(await lockedPhone(), '/', 'dark');
+    await fireEvent.press(screen.getByRole('button', { name: /^Need help/ }));
+    await pass(1_000);
+    expect(isLocked()).toBe(false);
     expect(coloredIn('dark')).toBe(true);
+    expect(mockApp.darkBars).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await pass(1_000);
     expect(isLocked()).toBe(true);
+    expect(mockApp.darkBars).toBe(false);
   });
 
   it('takes the system bars back from the urge screen while it is locked', async () => {
@@ -587,6 +633,8 @@ describe('with the lock on', () => {
     expect(isLocked()).toBe(true);
     await phoneBecomes('light');
     expect(isLocked()).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Enter passcode' }));
+    await pass(0);
     expect(coloredIn('light')).toBe(true);
   });
 });

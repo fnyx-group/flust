@@ -1,4 +1,5 @@
 import type { Rank } from '@/domain/ranks';
+import { disabledOpacity } from '@/ui/theme';
 
 // theme.test.ts only reads #RRGGBB. The type refuses another notation, and the test the length.
 type HexColor = `#${string}`;
@@ -68,6 +69,8 @@ export type Theme = {
   readonly colors: Colors;
   // The color of each circle of ranks, for shapes and for text.
   readonly circleColors: Readonly<Record<Rank['circle'], HexColor>>;
+  // Of a button that is off.
+  readonly disabledOpacity: number;
 };
 
 const light: Theme = {
@@ -103,6 +106,7 @@ const light: Theme = {
     locked: '#85828D',
   },
   circleColors: { 1: '#127459', 2: '#6140C4', 3: '#945900', 4: '#B34318', 5: '#201739' },
+  disabledOpacity,
 };
 
 const dark: Theme = {
@@ -138,6 +142,7 @@ const dark: Theme = {
     locked: '#7E7C85',
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
+  disabledOpacity,
 };
 
 // Every theme of the app. theme.test.ts checks the contrast of each one. Components never import
@@ -160,7 +165,8 @@ export const seal: Theme = {
   circleColors: { ...light.circleColors, 5: '#36246B' },
 };
 
-// The welcome screen, on the same violet, with the roles of the sheet of languages that opens on it.
+// The welcome screen, with the roles of the sheet of languages that opens on it, and the lock screen,
+// both on the same violet.
 export const violet: Theme = {
   ...seal,
   colors: {
@@ -172,5 +178,8 @@ export const violet: Theme = {
     accent: '#201739',
     accentText: '#201739',
     accentSurface: '#C8BAFF',
+    wave: '#6A4DCC',
   },
+  // A text that fades into the violet is lost sooner than on white: this keeps it at 3:1.
+  disabledOpacity: 0.55,
 };

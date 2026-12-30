@@ -79,3 +79,9 @@ Cream backgrounds and violet cards on every screen left no color for what needs 
 - Violet marks what is active, chosen or done, and the main button. A section label is in secondary text over a group of rows, and in the text color over a paragraph or a question.
 - A colored card is a warning: a file that is not encrypted, a passphrase that cannot be found again, what cannot be undone. The quiet and calm tones of `HintCard` are gone, and what they held is a line of text. The tag of a filter that does not protect, or that flust cannot confirm, is on the caution surface too. The plans, the days that a lapse keeps, the state of the filter and the chosen file have no card either.
 - The accent surface, `#EFEBFF` in the light theme, is only for a choice that is made.
+
+## Update 2026-12-30: a violet lock screen
+
+The owner chose a lock screen on the violet of the mark, in both themes, with its cover. It has the colors of the welcome screen, so the two share the theme `violet`. The system bars have dark icons while the lock or its cover shows, and those of the theme come back with the unlock, or with the help opened from the lock screen.
+
+On this violet, a disabled text at the usual 40 percent reaches 2.23:1. A theme now says how far its buttons fade when they are off: 55 percent on the violet, for 3:1, and still 40 elsewhere.

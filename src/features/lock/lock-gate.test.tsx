@@ -337,6 +337,38 @@ it('has its mark at the same place under the cover', async () => {
   await act(async () => Dimensions.set(initial));
 });
 
+// The buttons keep their room under the cover, unseen, or the wave would change height.
+it.each([
+  ['biometric', 'Unlock', 1],
+  ['passcode', 'Enter passcode', 1],
+  ['biometric', 'Unlock', 1.5],
+] as const)('leaves the wave the same room under the cover, %s', async (kind, main, fontScale) => {
+  const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
+  const window = { width: 390, height: 844, scale: 2, fontScale };
+  Dimensions.set({ window, screen: window });
+  // What is over and under the wave.
+  const taken = () => {
+    const wave = screen.getByTestId('lock-wave', { includeHiddenElements: true });
+    const others = wave.parent?.children.filter((part) => part !== wave) ?? [];
+    return others.map((part) =>
+      typeof part === 'string' ? 0 : heightOf(part, window.width - 2 * spacing.screen, fontScale),
+    );
+  };
+  jest.mocked(deviceSecurity).mockResolvedValue({ kind } as DeviceSecurity);
+  await launch(0);
+  const locked = taken();
+  expect(locked).toHaveLength(2);
+  await fireEvent.press(screen.getByRole('button', { name: main }));
+  await act(async () => undefined);
+  await go('background');
+  expect(screen.getByLabelText('Hidden')).toBeOnTheScreen();
+  expect(screen.queryAllByRole('button')).toEqual([]);
+  // With large text, the sign that more is below has its room outside the scroll.
+  expect(taken()).toEqual(fontScale === 1 ? locked : [...locked, spacing.m]);
+  jest.mocked(deviceSecurity).mockResolvedValue({ kind: 'passcode' });
+  await act(async () => Dimensions.set(initial));
+});
+
 describe('the lock screen', () => {
   const button = (name: string) => screen.getByRole('button', { name });
   function scrolls(name: string): boolean {
@@ -396,9 +428,8 @@ describe('the lock screen', () => {
     await launch(0);
     jest.mocked(authenticate).mockResolvedValueOnce('lockout');
     await fireEvent.press(unlock());
-    expect(
-      screen.getByText('Too many attempts. Unlock the phone, then try again.'),
-    ).toBeOnTheScreen();
+    const message = screen.getByText('Too many attempts. Unlock the phone, then try again.');
+    expect(message.props.accessibilityLiveRegion).toBe('polite');
     expect(isLocked()).toBe(true);
   });
 
@@ -418,5 +449,14 @@ describe('the lock screen', () => {
     expect(screen.getByText('Locked', { includeHiddenElements: true })).toHaveStyle({
       opacity: 0,
     });
+    // The buttons only hold their room.
+    const buttons = screen.getAllByRole('button', { includeHiddenElements: true });
+    expect(buttons).toHaveLength(2);
+    for (const held of buttons) {
+      expect(held).toBeDisabled();
+      const wrapper = held.parent?.parent;
+      expect(wrapper).toHaveStyle({ opacity: 0 });
+      expect(wrapper?.props.pointerEvents).toBe('none');
+    }
   });
 });
