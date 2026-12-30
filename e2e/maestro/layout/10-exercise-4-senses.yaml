@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- tapOn: Revenir à la liste
+- scrollUntilVisible:
+    element: Reviens ici.*
+- tapOn: Reviens ici.*
+- assertVisible: 5 choses que tu vois
+- assertVisible: J'ai tenu

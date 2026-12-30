@@ -1,6 +1,14 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { AccessibilityInfo, Dimensions, StyleSheet, Text, type ViewStyle } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  type ViewStyle,
+} from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
@@ -15,6 +23,7 @@ import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
+import { systemBack, withSystemBack } from '@test/system-back';
 
 // The urge screen, over the real database and navigation: what stays in place at each size.
 
@@ -64,7 +73,7 @@ async function open(width: number, height: number, fontScale = 1) {
       emergency: EmergencyScreen,
       held: HeldScreen,
       note: () => null,
-      help: () => null,
+      help: withSystemBack(() => null),
       lapse: Lapse,
     },
     { initialUrl: '/emergency' },
@@ -78,8 +87,22 @@ function scrolls(name: string): boolean {
   return host !== null;
 }
 
+// How far from the edge of the screen the scroll around it starts: what scrolls is cut there.
+function leftOfScroll(inside: ReturnType<typeof screen.getByRole>): number {
+  let host = inside.parent;
+  while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
+  let left = 0;
+  for (; host !== null; host = host.parent) {
+    const style = StyleSheet.flatten<ViewStyle>(host.props.style as ViewStyle);
+    left += Number(style?.marginHorizontal ?? 0);
+    if (host.type !== 'RCTScrollView') left += Number(style?.paddingLeft ?? 0);
+  }
+  return left;
+}
+
 const HELD = 'I held on';
 const LAPSE = 'I had a lapse';
+const BUSY = 'Keep busy';
 const WRITE = 'Write';
 const TALK = 'Dark thoughts? Talk to someone';
 
@@ -110,7 +133,7 @@ it.each([
   [360, 780],
 ])('keeps the exits, a note and the help in place on a %s by %s screen', async (width, height) => {
   await open(width, height);
-  for (const name of [HELD, LAPSE, WRITE, TALK]) expect(scrolls(name)).toBe(false);
+  for (const name of [HELD, LAPSE, BUSY, WRITE, TALK]) expect(scrolls(name)).toBe(false);
 });
 
 it.each([
@@ -119,10 +142,10 @@ it.each([
 ])('keeps the exits in place with %s, and scrolls the rest', async (_, width, height, scale) => {
   await open(width, height, scale);
   for (const name of [HELD, LAPSE]) expect(scrolls(name)).toBe(false);
-  for (const name of [WRITE, TALK]) expect(scrolls(name)).toBe(true);
-  // The help first, over the flower, and the note under it.
+  for (const name of [BUSY, WRITE, TALK]) expect(scrolls(name)).toBe(true);
+  // The help first, over the flower, and the two others under it.
   const drawn = JSON.stringify(screen.toJSON());
-  const places = [TALK, 'Breathing guide', WRITE].map((name) => drawn.indexOf(`"${name}"`));
+  const places = [TALK, 'Breathing guide', BUSY, WRITE].map((name) => drawn.indexOf(`"${name}"`));
   expect(Math.min(...places)).toBeGreaterThan(0);
   expect(places).toEqual([...places].sort((a, b) => a - b));
 });
@@ -261,6 +284,205 @@ describe('the rhythm of the breathing', () => {
   });
 });
 
+describe('the exercises', () => {
+  const EXERCISES = ['Join the wave', 'Ride the urge', 'Come back here'];
+  const press = (name: string | RegExp) => fireEvent.press(screen.getByRole('button', { name }));
+  const exercise = (name: string) => new RegExp(`^${name}, `);
+  const list = () => screen.queryByRole('header', { name: 'Do something else for a while' });
+  const guide = () => screen.queryByLabelText('Breathing guide');
+  async function into(name: string) {
+    await press(BUSY);
+    await pass();
+    await press(exercise(name));
+    await pass();
+  }
+  // As Android does: the last one that listens answers first.
+  function listenToBack() {
+    const listening: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, listener) => {
+      listening.push(listener);
+      return {
+        remove: () => {
+          listening.splice(listening.indexOf(listener), 1);
+        },
+      };
+    });
+    return () =>
+      act(async () => void [...listening].reverse().some((listener) => listener({} as never)));
+  }
+
+  it.each([
+    [390, 844, 1],
+    [360, 780, 1],
+    [320, 711, 2],
+    [360, 480, 1],
+  ])(
+    'keep "I held on", the help and the countdown in place, %s by %s, text %s',
+    async (...size) => {
+      await open(...size);
+      await press(BUSY);
+      await pass();
+      const inPlace = () => {
+        for (const name of [HELD, 'Talk to someone']) expect(scrolls(name)).toBe(false);
+        expect(screen.getByRole('timer')).toBeOnTheScreen();
+        expect(screen.queryByRole('button', { name: LAPSE })).toBeNull();
+      };
+      inPlace();
+      for (const name of EXERCISES) {
+        await press(exercise(name));
+        await pass();
+        expect(list()).toBeNull();
+        inPlace();
+        await press('Back to the list');
+        await pass();
+        expect(list()).toBeOnTheScreen();
+      }
+    },
+  );
+
+  // The lines of the puzzle and the wave go from one edge to the other.
+  it.each(EXERCISES)('leave "%s" the whole width of the screen', async (name) => {
+    await open(360, 780);
+    await into(name);
+    expect(leftOfScroll(screen.getByRole('header'))).toBe(0);
+  });
+
+  it('go back to the list, then to a new breath, by the button of the phone too', async () => {
+    const back = listenToBack();
+    await open(360, 780);
+    await into('Ride the urge');
+    await back();
+    expect(list()).toBeOnTheScreen();
+    await back();
+    expect(guide()).toBeOnTheScreen();
+    expect(screen).toHavePathname('/emergency');
+    await press(BUSY);
+    await pass();
+    await press('Back to the breathing');
+    expect(guide()).toBeOnTheScreen();
+  });
+
+  it('leave the rhythm as it was chosen, stored or not', async () => {
+    jest.spyOn(storage.settings, 'saveBreathingRhythm').mockResolvedValue(err('storage-failed'));
+    await open(360, 780);
+    await press('Rhythm, Long exhale');
+    await pass();
+    await fireEvent.press(screen.getByRole('radio', { name: /4 seconds each time/ }));
+    await pass();
+    await into('Join the wave');
+    await press('Back to the list');
+    await press('Back to the breathing');
+    // From its first breath.
+    expect(screen.getByRole('button', { name: 'Rhythm, Square' })).toBeOnTheScreen();
+    expect(screen.getByText('4', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it.each(['ios', 'android'] as const)('let "Has it passed?" be said once, on %s', async (os) => {
+    jest.replaceProperty(Platform, 'OS', os);
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    announce.mockClear();
+    const said = () => announce.mock.calls.filter(([text]) => text === 'Has it passed?').length;
+    const live = () =>
+      screen.getByText('Has it passed?').props.accessibilityLiveRegion as string | undefined;
+    await open(360, 780);
+    await pass(20 * MS_PER_MINUTE);
+    await pass(1_000);
+    expect(live()).toBe('polite');
+    expect(said()).toBe(os === 'ios' ? 1 : 0);
+    await into('Join the wave');
+    await press('Back to the list');
+    await press('Back to the breathing');
+    await pass();
+    expect(live()).toBe('none');
+    expect(said()).toBe(os === 'ios' ? 1 : 0);
+  });
+
+  it('are left for the title of the screen, read once, then the rhythm', async () => {
+    await open(360, 780);
+    await into('Join the wave');
+    await press('Back to the list');
+    await pass();
+    const announced = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    announced.mockClear();
+    await press('Back to the breathing');
+    await pass(1_000);
+    expect(announced.mock.calls.map(([text]) => text)).toEqual([
+      'Breathe, this will pass',
+      'Breathe in 3 s, again 1 s, breathe out 6 s',
+    ]);
+  });
+
+  it('are one visit with the breathing, whose countdown goes on', async () => {
+    const start = jest.spyOn(storage.urges, 'start');
+    const finish = jest.spyOn(storage.urges, 'finish');
+    await open(360, 780);
+    await into('Join the wave');
+    await pass(3 * MS_PER_MINUTE);
+    expect(screen.getByRole('timer', { name: '17 minutes left' })).toBeOnTheScreen();
+    await press('Back to the list');
+    await press('Back to the breathing');
+    expect(screen.getByRole('timer', { name: '17 minutes left' })).toBeOnTheScreen();
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it.each(EXERCISES)('end the visit as held from "%s", once', async (name) => {
+    const finish = jest.spyOn(storage.urges, 'finish');
+    await open(360, 780);
+    await into(name);
+    const held = screen.getByRole('button', { name: HELD });
+    await fireEvent.press(held);
+    await fireEvent.press(held);
+    await pass();
+    expect(screen).toHavePathname('/held');
+    expect(finish.mock.calls.map(([, , ended]) => ended)).toEqual(['held']);
+  });
+
+  it('open the help over them, and are found as they were', async () => {
+    await open(360, 780);
+    await into('Come back here');
+    await press('Skip');
+    await pass();
+    await press('Talk to someone');
+    await pass();
+    expect(screen).toHavePathname('/help');
+    await systemBack();
+    await pass();
+    expect(screen.getByRole('header', { name: '4 things you can touch' })).toBeOnTheScreen();
+  });
+
+  it('store nothing, not even the two numbers', async () => {
+    const stored = async () => unwrap(await storage.backup.read(0));
+    await open(360, 780);
+    const before = await stored();
+    await into('Ride the urge');
+    await press('Ride it');
+    await pass(10_000);
+    await press("That's enough");
+    await fireEvent(screen.getByRole('adjustable'), 'accessibilityAction', {
+      nativeEvent: { actionName: 'decrement' },
+    });
+    await press('See');
+    expect(screen.getByRole('header', { name: 'From 7 to 6.' })).toBeOnTheScreen();
+    await press('Back to the list');
+    await pass();
+    await press(exercise('Come back here'));
+    await pass();
+    await press('Ring 1 of 5');
+    await press('Back to the list');
+    await pass();
+    await press(exercise('Join the wave'));
+    await pass(5_000);
+    expect(await stored()).toEqual(before);
+    // Left, an exercise has forgotten everything.
+    await press('Back to the list');
+    await pass();
+    await press(exercise('Ride the urge'));
+    await pass();
+    expect(screen.getByRole('adjustable').props.accessibilityValue).toMatchObject({ now: 7 });
+  });
+});
+
 it.each([
   [TALK, '/help'],
   [WRITE, '/note'],
@@ -325,14 +547,6 @@ describe('after "I held on"', () => {
     await open(360, 780);
     await press(HELD);
     await pass(1_000);
-    let host = screen.getByRole('header', { name: 'You held on.' }).parent;
-    while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
-    let left = 0;
-    for (; host !== null; host = host.parent) {
-      const style = StyleSheet.flatten<ViewStyle>(host.props.style as ViewStyle);
-      left += Number(style?.marginHorizontal ?? 0);
-      if (host.type !== 'RCTScrollView') left += Number(style?.paddingLeft ?? 0);
-    }
-    expect(left).toBe(0);
+    expect(leftOfScroll(screen.getByRole('header', { name: 'You held on.' }))).toBe(0);
   });
 });

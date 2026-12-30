@@ -188,3 +188,40 @@ export function wavePath({ lines, height }: WaveSheet, shape: WaveShape, press: 
   }
   return path;
 }
+
+// Halves of a curve: enough to find a place to a fifth of a point.
+const HALVINGS = 10;
+// The lines next to one another are nearly at the same height: a few of them find the top of all.
+const CREST_LINES = 12;
+
+// How high a curve is at a distance from the left edge. The points of a line always go to the right.
+function heightAt(x: number, [ax, ay]: Point, [bx, by]: Point, [cx, cy]: Point, [dx, dy]: Point) {
+  'worklet';
+  const at = (time: number, a: number, b: number, c: number, d: number) => {
+    const rest = 1 - time;
+    return rest * rest * (rest * a + 3 * time * b) + time * time * (3 * rest * c + time * d);
+  };
+  let from = 0;
+  let to = 1;
+  for (let halving = 0; halving < HALVINGS; halving += 1) {
+    const time = (from + to) / 2;
+    if (at(time, ax, bx, cx, dx) < x) from = time;
+    else to = time;
+  }
+  return at((from + to) / 2, ay, by, cy, dy);
+}
+
+// The top of the wave at a distance from the left edge, across from its middle: where something rides
+// it. For a wave without calm nor finger.
+export function crestAt(shape: WaveShape, x: number): number {
+  'worklet';
+  let top = Infinity;
+  for (let line = 0; line < CREST_LINES; line += 1) {
+    const share = line / (CREST_LINES - 1);
+    const [start, leave, reach, half, goOn, arrive, end] = lineAt(share, shape, shape.rise);
+    const across =
+      x < half[0] ? heightAt(x, start, leave, reach, half) : heightAt(x, half, goOn, arrive, end);
+    top = Math.min(top, across);
+  }
+  return top;
+}

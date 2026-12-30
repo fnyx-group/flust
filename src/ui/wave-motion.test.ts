@@ -1,13 +1,19 @@
 import { FAST_DRAWING, SLOW_DRAWING } from '@/ui/motion';
-import { NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
+import { crestAt, NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
 import {
   homeWave,
   isAtRest,
+  isRideAtRest,
+  nextRide,
   nextWave,
+  onTheCrest,
+  RIDE_MARGIN,
+  ridingWave,
   SETTLES_SECONDS,
   settlingWave,
   WAVE_AWAKE_SECONDS,
   type Finger,
+  type RideMotion,
   type WaveMotion,
 } from '@/ui/wave-motion';
 
@@ -196,3 +202,50 @@ function crests(path: string): { x: number; y: number }[] {
       return dots;
     });
 }
+
+describe('the ride', () => {
+  const start = onTheCrest(0, 0.8, WAVE_WIDTH / 2);
+  function ridden(seconds: number, from: RideMotion, finger: number | null, rise = 0.8) {
+    const rides = [from];
+    for (let gone = 0; gone < seconds - SLOW_DRAWING / 2; gone += SLOW_DRAWING) {
+      rides.push(nextRide(rides.at(-1) ?? from, finger, rise, SLOW_DRAWING));
+    }
+    return rides.slice(1);
+  }
+  const end = (rides: RideMotion[]) => rides.at(-1) ?? start;
+  const overCrest = ({ moved, rise, x, y }: RideMotion) => y - crestAt(ridingWave(moved, rise), x);
+
+  it('follows the finger, on the top of the wave', () => {
+    const there = end(ridden(1, start, 300));
+    expect(there.x).toBeCloseTo(300, 0);
+    for (const ride of ridden(8, there, 300)) expect(Math.abs(overCrest(ride))).toBeLessThan(6);
+  });
+
+  it('drifts alone from side to side, far from the edges, without a jump', () => {
+    const rides = ridden(WAVE_AWAKE_SECONDS, start, null);
+    const places = rides.map(({ x }) => x);
+    expect(Math.max(...places) - Math.min(...places)).toBeGreaterThan(100);
+    expect(Math.min(...places)).toBeGreaterThan(RIDE_MARGIN);
+    expect(Math.max(...places)).toBeLessThan(WAVE_WIDTH - RIDE_MARGIN);
+    rides.slice(1).forEach((ride, index) => {
+      expect(Math.abs(ride.x - (rides[index]?.x ?? 0))).toBeLessThan(5);
+      expect(Math.abs(ride.y - (rides[index]?.y ?? 0))).toBeLessThan(8);
+    });
+  });
+
+  it('rises and falls slowly to the height that is asked for', () => {
+    const rises = ridden(3, start, null, 0.2).map(({ rise }) => rise);
+    expect(rises).toEqual([...rises].sort((a, b) => b - a));
+    expect(rises[0]).toBeGreaterThan(0.7);
+    expect(rises.at(-1)).toBeCloseTo(0.2, 2);
+  });
+
+  it('rests after a minute alone, never under a finger', () => {
+    const alone = ridden(WAVE_AWAKE_SECONDS + 15, start, null);
+    expect(alone.slice(0, 1_700).some((ride) => isRideAtRest(ride, 0.8))).toBe(false);
+    expect(isRideAtRest(end(alone), 0.8)).toBe(true);
+    // Another height wakes it.
+    expect(isRideAtRest(end(alone), 0.5)).toBe(false);
+    expect(ridden(120, start, 100).some((ride) => isRideAtRest(ride, 0.8))).toBe(false);
+  });
+});

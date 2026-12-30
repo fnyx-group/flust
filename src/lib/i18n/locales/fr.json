@@ -106,6 +106,87 @@
         "square": "Inspire 4 s, retiens 4 s, expire 4 s, retiens 4 s"
       }
     },
+    "exercises": {
+      "open": "M'occuper",
+      "title": "Fais autre chose un moment",
+      "toBreathing": "Revenir à la respiration",
+      "toList": "Revenir à la liste",
+      "puzzle": {
+        "name": "Relie l'onde",
+        "detail": "Un petit puzzle pour occuper les yeux et les mains",
+        "hint": "Se joue surtout avec les yeux. Avec un lecteur d'écran, chaque morceau dit par quels côtés il est ouvert.",
+        "rule": "Tourne les morceaux jusqu'à n'avoir qu'une seule onde.",
+        "ends": "L'onde entre à gauche, ligne {{entry}}, et sort à droite, ligne {{exit}}.",
+        "solved": "Tout est relié.",
+        "another": "Une autre",
+        "next": "Un nouveau puzzle, {{rows}} lignes et {{columns}} colonnes.",
+        "tile": "Ligne {{row}}, colonne {{column}}, {{state}}",
+        "tileHint": "Tourne le morceau",
+        "joined": "ouvert {{first}} et {{second}}, relié",
+        "apart": "ouvert {{first}} et {{second}}, pas relié",
+        "sides": {
+          "top": "en haut",
+          "right": "à droite",
+          "bottom": "en bas",
+          "left": "à gauche"
+        }
+      },
+      "surf": {
+        "name": "Surfer l'envie",
+        "detail": "La regarder passer sans la suivre",
+        "before": "Ton envie est forte comment ?",
+        "beforeText": "Donne-lui un chiffre, comme tu la sens.",
+        "slider": "Force de l'envie, de 0 à 10",
+        "value": "{{value}} sur 10",
+        "least": "Presque rien",
+        "most": "Très forte",
+        "ride": "Surfer",
+        "sentences": {
+          "come": "Laisse-la venir, sans lutter.",
+          "body": "Où est-ce que tu la sens dans ton corps ?",
+          "breathe": "Respire avec elle.",
+          "nothing": "Tu n'as rien d'autre à faire.",
+          "above": "Reste juste au-dessus."
+        },
+        "follow": "Suis l'onde du doigt.",
+        "wave": "Une onde qui passe, à regarder. Les phrases suffisent.",
+        "enough": "C'est bon",
+        "after": "Et maintenant ?",
+        "afterText": "Le chiffre qui te vient.",
+        "see": "Voir",
+        "change": "De {{before}} à {{after}}.",
+        "still": "Toujours {{number}}.",
+        "results": {
+          "lower": "C'est toi qui l'as mesuré.",
+          "same": "Tu peux refaire un tour, ou essayer autre chose.",
+          "higher": "Ça arrive. Refais un tour, ou parle à quelqu'un."
+        },
+        "again": "Refaire un tour"
+      },
+      "senses": {
+        "name": "Reviens ici",
+        "detail": "Un moment avec tes cinq sens",
+        "things": {
+          "see": "choses que tu vois",
+          "touch": "choses que tu touches",
+          "hear": "sons que tu entends",
+          "smell": "odeurs que tu sens",
+          "taste": "goût dans ta bouche"
+        },
+        "rules": {
+          "see": "Touche un rond pour chacune, à ton rythme.",
+          "touch": "Touche un rond pour chacune, à ton rythme.",
+          "hear": "Touche un rond pour chacun, à ton rythme.",
+          "smell": "Touche un rond pour chacune, à ton rythme.",
+          "taste": "Touche le rond, à ton rythme."
+        },
+        "ring": "Rond {{number}} sur {{count}}",
+        "skip": "Passer",
+        "here": "Tu es là.",
+        "hereText": "Prends ton temps.",
+        "again": "Recommencer"
+      }
+    },
     "plan": "Ton plan",
     "plans": "Tes plans",
     "reasons": "Tes raisons",

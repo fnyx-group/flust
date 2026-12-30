@@ -11,8 +11,9 @@ type ButtonProps = {
   label: string;
   onPress: () => void;
   // Danger and destructive are for actions that delete something: filled, or plain text. Compact is
-  // the main action of a header, beside its close button.
-  variant?: 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive' | 'compact';
+  // the main action of a header, beside its close button. Pill is what moves an exercise on, over the
+  // main action of its screen.
+  variant?: 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive' | 'compact' | 'pill';
   // Fills a primary button, for a screen with a color of its own. It reads on the background, so the
   // label takes the color of the background.
   color?: string;
@@ -115,6 +116,10 @@ const useStyles = makeStyles(({ colors }) => ({
     borderRadius: radii.pill,
     backgroundColor: colors.accent,
   },
+  pill: {
+    paddingHorizontal: 20,
+    backgroundColor: colors.surface,
+  },
   // The same room on both sides keeps the label in the middle.
   besideIcon: {
     paddingHorizontal: sizes.buttonIconInset + sizes.icon + spacing.xs,
@@ -154,6 +159,11 @@ const useStyles = makeStyles(({ colors }) => ({
     fontFamily: fonts.semiBold,
     color: colors.onAccent,
   },
+  pillLabel: {
+    ...typography.textButton,
+    fontFamily: fonts.semiBold,
+    color: colors.text,
+  },
 }));
 
 // The styles of each variant, by name: the sheet itself depends on the theme.
@@ -164,6 +174,7 @@ const CONTAINERS = {
   danger: ['block', 'danger'],
   destructive: ['plain'],
   compact: ['compact'],
+  pill: ['compact', 'pill'],
 } as const;
 const LABELS = {
   primary: 'primaryLabel',
@@ -172,6 +183,7 @@ const LABELS = {
   danger: 'dangerLabel',
   destructive: 'destructiveLabel',
   compact: 'compactLabel',
+  pill: 'pillLabel',
 } as const;
 const ICON_COLORS = {
   primary: 'onButton',
@@ -180,4 +192,5 @@ const ICON_COLORS = {
   danger: 'onDanger',
   destructive: 'danger',
   compact: 'onAccent',
+  pill: 'text',
 } as const;

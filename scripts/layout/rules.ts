@@ -221,6 +221,12 @@ function overlap(a: Box, b: Box): { width: number; height: number } {
   };
 }
 
+// A row as wide as the view that scrolls it. The two are rounded to whole pixels apart, so one of its
+// sides may be a pixel short.
+function fillsWidth(box: Box, around: Box): boolean {
+  return box.left <= around.left + 1 && box.right >= around.right - 1;
+}
+
 // Outside a view that scrolls, the screen has margins: a node that reaches a side of its window is
 // cut there. Inside one, controls and texts reach its sides by design, a chip starting a row as
 // much as a text that fills its line, so a cut shows as a control whose label reaches the same
@@ -236,6 +242,7 @@ function cutAtSide({ node, clip }: Placed): boolean {
     side === 'left' ? box.left <= clip.bounds.left : box.right >= clip.bounds.right;
   if (!isScroller(clip)) return reaches(node.bounds, 'left') || reaches(node.bounds, 'right');
   if (!node.clickable) return false;
+  if (fillsWidth(node.bounds, clip.bounds)) return false;
   const left = reaches(node.bounds, 'left');
   if (left === reaches(node.bounds, 'right')) return false;
   if (left && isSwitch(node)) return false;

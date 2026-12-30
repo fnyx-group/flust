@@ -5,18 +5,28 @@ import { Pressable } from '@/ui/pressable';
 import { pressedOpacity, radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
+type BusyActionProps = { onBusy: () => void };
 type WriteActionProps = { onWrite: () => void };
 type TalkActionProps = { onTalk: () => void };
 
-// Two other ways through the moment, side by side.
-export function QuickActions({ onWrite, onTalk }: WriteActionProps & TalkActionProps) {
+type QuickActionsProps = BusyActionProps & WriteActionProps & TalkActionProps;
+
+// Three other ways through the moment, side by side.
+export function QuickActions({ onBusy, onWrite, onTalk }: QuickActionsProps) {
   const styles = useStyles();
   return (
     <View style={styles.row}>
+      <BusyAction onBusy={onBusy} />
       <WriteAction onWrite={onWrite} />
       <TalkAction wide onTalk={onTalk} />
     </View>
   );
+}
+
+// The exercises.
+export function BusyAction({ onBusy }: BusyActionProps) {
+  const { t } = useTranslation();
+  return <QuickAction label={t('emergency.exercises.open')} onPress={onBusy} />;
 }
 
 // A note, which is offered with every plan and not only one that says to write.
@@ -46,7 +56,7 @@ type QuickActionProps = {
   label: string;
   accessibilityLabel?: string;
   accessibilityHint?: string;
-  // Takes the room the other one leaves.
+  // Takes the room the others leave.
   wide?: boolean;
   onPress: () => void;
 };
@@ -86,7 +96,8 @@ const useStyles = makeStyles(({ colors }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 14,
+    // Three of them on a line of 320 points, the labels of the first two whole.
+    paddingHorizontal: 12,
     paddingVertical: spacing.s,
     borderRadius: radii.button,
     backgroundColor: colors.surface,
@@ -109,6 +120,7 @@ const useStyles = makeStyles(({ colors }) => ({
   label: {
     ...typography.segment,
     lineHeight: 18,
+    textAlign: 'center',
     color: colors.text,
   },
 }));

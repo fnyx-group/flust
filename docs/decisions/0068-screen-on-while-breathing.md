@@ -16,3 +16,7 @@ The breathing guide of the emergency screen is followed with the eyes, without a
 - The battery drains a little more, for 20 minutes at most for each visit.
 - A phone left on the emergency screen stays open and lit for that long: the app lock counts time away from flust, not time without a touch. The button on the side still turns the screen off, and the lock then applies as usual.
 - The development build always keeps the screen on, so this is checked on a release build ([manual checklist](../development/manual-checklist.md#screen-on-while-breathing)).
+
+## Update 2026-12-30: the exercises
+
+The exercises take the place of the breathing on the same screen ([0074](0074-more-ways-through-an-urge.md)). The screen stays on for them too, until the end of the same countdown: the senses and the sentences are followed without a touch as well.

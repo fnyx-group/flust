@@ -16,11 +16,18 @@ import { CountdownChip } from '@/features/emergency/countdown-chip';
 import { KeepScreenOn } from '@/features/emergency/keep-screen-on';
 import { readUrgeClock } from '@/features/emergency/open-urges';
 import { PlanList, ReasonsList } from '@/features/emergency/plans-and-reasons';
-import { QuickActions, TalkAction, WriteAction } from '@/features/emergency/quick-actions';
+import {
+  BusyAction,
+  QuickActions,
+  TalkAction,
+  WriteAction,
+} from '@/features/emergency/quick-actions';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
 import { useGivesWay } from '@/features/emergency/use-gives-way';
 import { useRhythm } from '@/features/emergency/use-rhythm';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
+import { Exercises } from '@/features/exercises/exercises';
+import { announce } from '@/features/filter/use-announce-change';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
@@ -62,6 +69,9 @@ function Emergency() {
   const [clock] = useState(() => createElapsedClock(nativeElapsedClockDeps));
   const [profile, setProfile] = useState<Profile | null>(null);
   const { rhythm, choose } = useRhythm(storage.settings);
+  // The exercises take the place of the breathing: the visit and the countdown go on.
+  const [busy, setBusy] = useState(false);
+  const [saidOver, setSaidOver] = useState(false);
   const visit = useRef<UrgeVisit | null>(null);
   // Set once the lapse screen has taken the visit over: it ends the visit from then on.
   const handedOff = useRef(false);
@@ -118,13 +128,32 @@ function Emergency() {
   const plans = profile?.plans ?? [];
   const reasons = profile?.reasons ?? [];
   // With large text or on a low screen, the exits alone stay in place. The help then goes over the
-  // flower, where it is whole without scrolling (test/breathing-fit.test.ts), and the note under it.
+  // flower, where it is whole without scrolling (test/breathing-fit.test.ts), and the two others
+  // under it.
   const pinsQuickActions = !large && inside >= LEAST_FOR_QUICK_ACTIONS;
 
   // Both open over this screen, which stays open with its visit and its countdown running. Opening
   // the help is not recorded.
   const write = () => router.push('/note');
   const talk = () => router.push('/help');
+
+  // The list and the exercises say their own titles. This one is read before the breathing comes back
+  // and says its rhythm.
+  const breathe = () => {
+    announce(t('emergency.title'), true);
+    setBusy(false);
+  };
+
+  if (busy) {
+    return (
+      <Screen bottomInset>
+        <ClockContext value={clock}>
+          <KeepScreenOn />
+          <Exercises onBack={breathe} onHeld={held} onTalk={talk} />
+        </ClockContext>
+      </Screen>
+    );
+  }
 
   return (
     <Screen bottomInset>
@@ -143,7 +172,7 @@ function Emergency() {
             <Text accessibilityRole="header" style={styles.title}>
               {t('emergency.title')}
             </Text>
-            <WaveOver />
+            <WaveOver said={saidOver} onSaid={setSaidOver} />
           </View>
           {!pinsQuickActions && (
             <View style={styles.talk}>
@@ -156,14 +185,21 @@ function Emergency() {
             onChoose={choose}
           />
           <View style={styles.after}>
-            {!pinsQuickActions && <WriteAction onWrite={write} />}
+            {!pinsQuickActions && (
+              <View style={styles.under}>
+                <BusyAction onBusy={() => setBusy(true)} />
+                <WriteAction onWrite={write} />
+              </View>
+            )}
             {plans.length > 0 && <PlanList plans={plans} />}
             {reasons.length > 0 && <ReasonsList reasons={reasons} />}
             <Text style={styles.note}>{t('emergency.subtitle')}</Text>
           </View>
         </ScrollView>
         <View style={styles.pinned}>
-          {pinsQuickActions && <QuickActions onWrite={write} onTalk={talk} />}
+          {pinsQuickActions && (
+            <QuickActions onBusy={() => setBusy(true)} onWrite={write} onTalk={talk} />
+          )}
           <View style={styles.exits}>
             <Button label={t('emergency.held')} onPress={held} />
             <Button variant="plain" label={t('emergency.lapse')} onPress={lapse} />
@@ -178,20 +214,26 @@ function isWaveOver(elapsed: number): boolean {
   return countdownMs(elapsed) === 0;
 }
 
-// Shown once the countdown reaches zero, and announced once.
-function WaveOver() {
+type WaveOverProps = { said: boolean; onSaid: (said: true) => void };
+
+// Shown once the countdown reaches zero, and announced once in the visit: not again each time the
+// breathing comes back after an exercise.
+function WaveOver({ said, onSaid }: WaveOverProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const over = useClock(isWaveOver);
   const text = t('emergency.waveOver');
+  const [silent] = useState(said);
 
   useEffect(() => {
-    if (over && Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(text);
-  }, [over, text]);
+    if (!over || silent) return;
+    onSaid(true);
+    if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(text);
+  }, [over, onSaid, silent, text]);
 
   if (!over) return null;
   return (
-    <Text accessibilityLiveRegion="polite" style={styles.waveOver}>
+    <Text accessibilityLiveRegion={silent ? 'none' : 'polite'} style={styles.waveOver}>
       {text}
     </Text>
   );
@@ -233,6 +275,12 @@ const useStyles = makeStyles(({ colors }) => ({
   after: {
     gap: spacing.m,
     marginTop: spacing.m,
+  },
+  // Side by side, or one over the other when the text is too large for that.
+  under: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.s,
   },
   note: {
     ...typography.paragraphSmall,

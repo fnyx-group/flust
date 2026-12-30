@@ -1,5 +1,5 @@
 import type { WavePress, WaveShape } from '@/ui/wave';
-import { LEAST_PRESS, waveReach } from '@/ui/wave';
+import { crestAt, LEAST_PRESS, NO_PRESS, WAVE_WIDTH, waveReach } from '@/ui/wave';
 
 // How a wave moves from one drawing to the next, and when it rests. Worklets: they run between two
 // drawings, off the JavaScript thread.
@@ -122,4 +122,84 @@ export function settlingWave(moved: number, height: number): WaveShape {
     rise: ((1.75 - 0.9 * settled) * height) / SETTLING_HEIGHT,
     calm: 0.94 * settled,
   };
+}
+
+// The wave of "Surfer l'envie" (docs/decisions/0074-more-ways-through-an-urge.md). A ball rides it:
+// `rise` is how high the wave goes, on its way to the one that was asked for, `heading` is where the
+// ball goes, `x` and `y` where it is, `y` across from the middle of the wave.
+export type RideMotion = WaveMotion & {
+  readonly rise: number;
+  readonly heading: number;
+  readonly x: number;
+  readonly y: number;
+};
+
+// The ball stays this far from the edges.
+export const RIDE_MARGIN = 16;
+
+// In seconds, as above.
+const CHANGES_RISE = 1 / 3;
+const STEERS = 1 / 9;
+const DRIFTS = 1 / 0.7;
+const FOLLOWS_CREST = 0.047;
+
+// Nothing is seen to move under these distances.
+const LEAST_RISE = 0.004;
+const LEAST_STEP = 0.5;
+
+const RIDE_TURN = TURN / 8;
+
+export function ridingWave(moved: number, rise: number): WaveShape {
+  'worklet';
+  return { angle: moved * RIDE_TURN, fan: 1.3, rise, calm: 0 };
+}
+
+// The ball put down on a wave that does not move, or before it does.
+export function onTheCrest(moved: number, rise: number, x: number): RideMotion {
+  'worklet';
+  return {
+    moved,
+    pace: 0,
+    awake: WAVE_AWAKE_SECONDS,
+    press: NO_PRESS,
+    rise,
+    heading: x,
+    x,
+    y: crestAt(ridingWave(moved, rise), x),
+  };
+}
+
+// Without a finger, the ball goes slowly from one side to the other. `finger` is where it is held,
+// from the left edge.
+export function nextRide(
+  ride: RideMotion,
+  finger: number | null,
+  rise: number,
+  seconds: number,
+): RideMotion {
+  'worklet';
+  // The lines do not part under this finger, which only says where to go.
+  const held = finger === null ? null : { x: finger, y: 0 };
+  const wave = { ...nextWave(ride, held, seconds), press: NO_PRESS };
+  const reached = rise + (ride.rise - rise) * left(seconds, CHANGES_RISE);
+  const aside = WAVE_WIDTH / 2 + 90 * Math.sin((wave.moved * RIDE_TURN) / 3);
+  const heading = finger ?? aside + (ride.heading - aside) * left(seconds, DRIFTS);
+  const x = heading + (ride.x - heading) * left(seconds, STEERS);
+  const crest = crestAt(ridingWave(wave.moved, reached), x);
+  return {
+    ...wave,
+    rise: reached,
+    heading,
+    x,
+    y: crest + (ride.y - crest) * left(seconds, FOLLOWS_CREST),
+  };
+}
+
+export function isRideAtRest(ride: RideMotion, rise: number): boolean {
+  'worklet';
+  return (
+    isAtRest(ride) &&
+    Math.abs(ride.rise - rise) < LEAST_RISE &&
+    Math.abs(ride.x - ride.heading) < LEAST_STEP
+  );
 }

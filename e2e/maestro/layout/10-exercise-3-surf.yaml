@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- tapOn: Revenir à la liste
+- scrollUntilVisible:
+    element: Surfer l'envie.*
+- tapOn: Surfer l'envie.*
+- assertVisible: Ton envie est forte comment.*
+- assertVisible: J'ai tenu

@@ -106,6 +106,87 @@
         "square": "Breathe in 4 s, hold 4 s, breathe out 4 s, hold 4 s"
       }
     },
+    "exercises": {
+      "open": "Keep busy",
+      "title": "Do something else for a while",
+      "toBreathing": "Back to the breathing",
+      "toList": "Back to the list",
+      "puzzle": {
+        "name": "Join the wave",
+        "detail": "A small puzzle to keep your eyes and hands busy",
+        "hint": "Mostly played with the eyes. With a screen reader, each piece says which sides are open.",
+        "rule": "Turn the pieces until there is only one wave.",
+        "ends": "The wave comes in on the left, row {{entry}}, and goes out on the right, row {{exit}}.",
+        "solved": "It's all joined.",
+        "another": "Another one",
+        "next": "A new puzzle, {{rows}} rows and {{columns}} columns.",
+        "tile": "Row {{row}}, column {{column}}, {{state}}",
+        "tileHint": "Turns the piece",
+        "joined": "open {{first}} and {{second}}, joined",
+        "apart": "open {{first}} and {{second}}, not joined",
+        "sides": {
+          "top": "at the top",
+          "right": "on the right",
+          "bottom": "at the bottom",
+          "left": "on the left"
+        }
+      },
+      "surf": {
+        "name": "Ride the urge",
+        "detail": "Watch it go by without following it",
+        "before": "How strong is the urge?",
+        "beforeText": "Give it a number, the way it feels.",
+        "slider": "Strength of the urge, from 0 to 10",
+        "value": "{{value}} out of 10",
+        "least": "Barely there",
+        "most": "Very strong",
+        "ride": "Ride it",
+        "sentences": {
+          "come": "Let it come, without fighting it.",
+          "body": "Where do you feel it in your body?",
+          "breathe": "Breathe with it.",
+          "nothing": "You have nothing else to do.",
+          "above": "Stay just above it."
+        },
+        "follow": "Follow the wave with your finger.",
+        "wave": "A wave going by, to look at. The sentences are enough.",
+        "enough": "That's enough",
+        "after": "And now?",
+        "afterText": "The number that comes to you.",
+        "see": "See",
+        "change": "From {{before}} to {{after}}.",
+        "still": "Still {{number}}.",
+        "results": {
+          "lower": "You measured it yourself.",
+          "same": "You can go again, or try something else.",
+          "higher": "It happens. Go again, or talk to someone."
+        },
+        "again": "Go again"
+      },
+      "senses": {
+        "name": "Come back here",
+        "detail": "A moment with your five senses",
+        "things": {
+          "see": "things you can see",
+          "touch": "things you can touch",
+          "hear": "sounds you can hear",
+          "smell": "things you can smell",
+          "taste": "taste in your mouth"
+        },
+        "rules": {
+          "see": "Touch a ring for each one, at your own pace.",
+          "touch": "Touch a ring for each one, at your own pace.",
+          "hear": "Touch a ring for each one, at your own pace.",
+          "smell": "Touch a ring for each one, at your own pace.",
+          "taste": "Touch the ring, at your own pace."
+        },
+        "ring": "Ring {{number}} of {{count}}",
+        "skip": "Skip",
+        "here": "You are here.",
+        "hereText": "Take your time.",
+        "again": "Start again"
+      }
+    },
     "plan": "Your plan",
     "plans": "Your plans",
     "reasons": "Your reasons",

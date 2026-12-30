@@ -24,6 +24,30 @@ appId: org.fnyxgroup.flust
     element: Square.*
 - tapOn: Square.*
 - assertVisible: Rhythm, Square
+# The exercises, inside the same screen.
+- scrollUntilVisible:
+    element: Keep busy
+- tapOn: Keep busy
+- assertVisible: Do something else for a while
+- scrollUntilVisible:
+    element: Come back here.*
+- tapOn: Come back here.*
+- assertVisible: 5 things you can see
+- scrollUntilVisible:
+    element: Skip
+- tapOn: Skip
+- assertVisible: 4 things you can touch
+- assertVisible: I held on
+- tapOn: Back to the list
+- scrollUntilVisible:
+    element: Join the wave.*
+- tapOn: Join the wave.*
+- scrollUntilVisible:
+    element: Row 1, column 1.*
+- tapOn: Row 1, column 1.*
+- tapOn: Back to the list
+- tapOn: Back to the breathing
+- assertVisible: Breathe, this will pass
 # With large text, each card is below the fold: scroll to it rather than assert it.
 - scrollUntilVisible:
     element: Your plan

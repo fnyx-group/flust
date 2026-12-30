@@ -41,10 +41,14 @@ The emergency screen helps the user get through an urge. It contains:
   - "Longue expiration", the default: 3 seconds in, 1 second more, 6 seconds out,
   - "Régulière": 5 seconds in, 5 seconds out,
   - "Carrée": 4 seconds in, 4 held, 4 out, 4 held,
+- three exercises for someone who would rather do something else, opened by "M'occuper", while the countdown goes on:
+  - "Relie l'onde", a small puzzle to turn until one wave goes through it, in three sizes, without a score or a time,
+  - "Surfer l'envie", a number from 0 to 10, a wave to follow with the finger, then a number again,
+  - "Reviens ici", a moment with the five senses,
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
 
-Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Two buttons above the exits offer to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these two buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
+Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Nothing is recorded of the exercises, not even the two numbers. Three buttons above the exits offer the exercises, to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these three buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
 
 A long press on flust's icon offers "Respirer", which opens this screen straight away, after the unlock when the lock is on. The name and its icon say nothing of what flust is about. It is there once the onboarding is over ([0073](../decisions/0073-urge-from-the-icon.md)).
 
