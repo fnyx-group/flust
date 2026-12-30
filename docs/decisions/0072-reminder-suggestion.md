@@ -34,7 +34,7 @@ The reminder:
 When it shows:
 
 - On the statistics screen, under the harder hours it comes from. Home keeps its place for the urge button, the streak and the low mood card, and does not scroll on a small phone. The person reads the statistics when they have the time to think about them, not in the middle of an urge.
-- Never in the six hours after a lapse is logged, the window of the support line ([0016](0016-lapse-records-and-urge-events.md)), counted from when it was logged and not from when it happened.
+- Never in the six hours after a lapse is logged, the window that also holds the rank unlocks ([0016](0016-lapse-records-and-urge-events.md)), counted from when it was logged and not from when it happened.
 - Never while the reminder of an earlier suggestion is on, nor when a reminder that is on already comes at that time: one of a risk moment from an hour before to the end of the slot, or the check-in within an hour, on either side of midnight.
 - An answer, yes or no, is kept with its day, in the settings under `reminder-suggestion`. The same moment is never suggested again. An answer for one weekday also holds for any day at that time, and an answer for any day for each weekday at that time. Another moment can come after 56 full days, once none of the days behind the last suggestion count any more. An answer given with the clock ahead makes flust wait longer, never less. When an answer cannot be stored, the card stays and says so.
 

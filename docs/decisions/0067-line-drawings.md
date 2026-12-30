@@ -76,3 +76,9 @@ The same wave and the same flower on some twenty screens no longer said anything
 ## Update 2026-12-30: the wave and the breathing flower draw their lines again
 
 The wave of home is no longer one image that slides: each of its lines moves, and it rests after 60 seconds instead of 35 ([0070](0070-lines-that-move.md)). What the wave says and its number of lines stay as above. It takes more of the free height of home. The breathing flower is no longer one image that shrinks either: its lines grow apart and turn as it opens, at the same size and in the same rhythm. `react-native-reanimated` is now used, for these two drawings. A third drawing of the same kind, a wave that calms down, is on the screen that follows "J'ai tenu". The other movements of this decision do not change.
+
+## Update 2026-12-30: the wave leaves room for the line of a lapse
+
+The wave kept its height after a lapse, so that it would not look like a loss, and the content scrolled instead. On a phone of 411 by 914 points, the row of the check-in was then cut in half until midnight, which looked worse. The wave now gets lower by the line that shows that day, and by nothing more: at the default text size, home stays whole. A low wave has fewer lines, as on a small screen.
+
+The lines went into the space around the wave, up to "sans interruption", and could reach it. They now stay in the height of the wave, with 12 points free above and under it. `home-fit.test.ts` looks for the highest and the lowest points of the movement, with and without a finger.

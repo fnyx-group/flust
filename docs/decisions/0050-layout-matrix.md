@@ -26,7 +26,7 @@ Home pins the check-in line, the urge button and the lapse link under its scroll
   - the journal with a note;
   - the reminders screen with the check-in reminder on and its time chip, after Maestro grants the notification permission;
   - the filter's disclosure sheet, then the filter on and inactive, with its reason and button, then a request to turn it off, with its countdown and the button that cancels it. Before the inactive one the script turns on a strict Private DNS, which goes around the filter, and puts the setting back after its dump and when the run stops;
-  - home with the undo line of a lapse just logged;
+  - home with the line of a lapse just logged and its undo;
   - the lock turned on with the emulator's PIN, then the lock screen. They come last, so that no other flow runs with the lock on.
 - The dump is Maestro's, not `uiautomator dump`, which waits for an idle screen that the emergency screen's breathing guide never gives.
 
@@ -49,3 +49,11 @@ Home has no quote any more. `fitHome` only gives the height of the wave, down to
 ## Update, 2026-12-28: the low mood card comes first
 
 The card was the last thing of the scrolling content, and its button to the help numbers was under the pinned buttons on most phones: 45 to 193 points were hidden from 375 by 667 to 393 by 852. Taking the wave away was not enough on the two lower ones, so the card comes first, over the date, and `fitHome` leaves the wave out when it has less than its 60 points beside the card. `src/features/home/low-mood-card.test.tsx` measures what is drawn with the font files, on the phones where it must be whole, and at a text scale of 2.0 on 320 by 711 points, where its button must be in view.
+
+## Update, 2026-12-30: the undo of a lapse leaves the pinned block
+
+The undo is now in the line under the wave, in the scrolling content, so the pinned block is the urge button and the lapse link, at any time. It takes less than its share at 2.0 on the largest display of the emulator: the lapse link leaves it only in a lower window or with larger text, such as the accessibility sizes of iOS. `fitHome` gives the height of the wave down to 40 points, the line of the lapse included, and the content scrolls when that is not enough.
+
+By the sums of `home-fit.test.ts`, home is whole at the default size on the iPhone SE, 667 points tall, but not on an Android screen of that height, whose bars leave it less room: it takes 690 points with the gestures and 720 with the three buttons. It was already so before this change. `--matrix` and `--full-matrix` therefore end with home on a screen 720 dp tall, 750 by 1440 pixels at 320 dpi, instead of 667.
+
+The swipe that must not move home is also made on the day of a lapse, from 780 dp tall. It starts from the top of home, since a flow that had to scroll could leave it at its end.

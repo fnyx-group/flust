@@ -26,7 +26,7 @@ appId: org.fnyxgroup.flust
       - scrollUntilVisible:
           element: Save
       - tapOn: Save
-      - assertVisible: Lapse logged.
+      - assertVisible: It's good that you logged it\.
 - tapOn: Journey
 - scrollUntilVisible:
     element: Statistics

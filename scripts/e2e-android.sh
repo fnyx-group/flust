@@ -13,7 +13,7 @@
 # scripts/check-layout.ts (docs/decisions/0050-layout-matrix.md). --layout runs only them, at the
 # font scale and density given or the emulator's own. --matrix runs them at the corners of the
 # font scales and display sizes Android offers, then checks that home fits without scrolling
-# 667 points tall. --full-matrix runs them at every combination, a check of several hours before
+# 720 points tall. --full-matrix runs them at every combination, a check of several hours before
 # a release.
 # The dumps are kept in a folder whose path is printed at the end.
 # Usage: scripts/e2e-android.sh [--apk <app-release.apk>] [--font-scale <scale>] [--density <dpi>]
@@ -287,10 +287,11 @@ check_layout() {
 
 # Runs the layout flows in order at a font scale, a density and an optional screen size, and
 # checks a dump of each screen. At font scale 1.0 or below and a default display, home must also
-# fit without scrolling: a swipe on it must not move anything.
+# fit without scrolling, on the day of a lapse too from 780 dp tall: a swipe on it must not move
+# anything.
 # Usage: layout_pass <font scale> <density> [<width>x<height>] [<last flow>]
 layout_pass() {
-  local scale=$1 dpi=$2 size=${3:-} last=${4:-} name flow file width status_bottom nav_top fits x from_y to_y
+  local scale=$1 dpi=$2 size=${3:-} last=${4:-} name flow file width height status_bottom nav_top fits x from_y to_y
   local physical failed=0 checked=0
   physical=$("$adb" shell wm density | awk '/Physical density/ { print $3 }')
   display_changed=true
@@ -299,7 +300,7 @@ layout_pass() {
   "$adb" shell wm density "$dpi" >/dev/null
   sleep 2
   read -r status_bottom nav_top < <(bar_edges)
-  width=$("$adb" shell wm size | awk -F'[ x]' '/Override size/ { o = $3 } /Physical size/ { p = $3 } END { print o ? o : p }')
+  read -r width height < <("$adb" shell wm size | awk -F'[ x]' '/Override size/ { o = $3 " " $4 } /Physical size/ { p = $3 " " $4 } END { print o ? o : p }')
   fits=false
   awk -v s="$scale" 'BEGIN { exit !(s <= 1.0) }' && [[ -n $size || $dpi -le $physical ]] && fits=true
   echo "Layout at font scale $scale, $dpi dpi${size:+, $size}"
@@ -319,7 +320,7 @@ layout_pass() {
     restore_private_dns
     check_layout --width "$width" --density "$dpi" \
       --status-bar-bottom "$status_bottom" --navigation-bar-top "$nav_top" "$file" | sed 's/^/  /' || failed=1
-    if $fits && [[ $name == *-home ]]; then
+    if $fits && { [[ $name == *-home ]] || { [[ $name == *-home-lapse ]] && ((height * 160 >= 780 * dpi)); }; }; then
       # Inside the scrolling content, read from the dump: a swipe that starts on the pinned
       # buttons scrolls nothing, and the check would always pass.
       local swipe
@@ -327,12 +328,17 @@ layout_pass() {
         --status-bar-bottom "$status_bottom" --navigation-bar-top "$nav_top" "$file") ||
         { echo "  $name: nothing to swipe" >&2; return 1; }
       read -r x from_y to_y <<<"$swipe"
+      # From the top: a flow that had to scroll may have left home at its end, where a swipe up moves
+      # nothing.
+      "$adb" shell input swipe "$x" "$to_y" "$x" "$from_y" 300
+      sleep 1
+      dump_screen "${file%.json}-top.json" || return 1
       "$adb" shell input swipe "$x" "$from_y" "$x" "$to_y" 300
       sleep 1
       dump_screen "${file%.json}-swiped.json" || return 1
       check_layout --unscrolled --width "$width" --density "$dpi" \
         --status-bar-bottom "$status_bottom" --navigation-bar-top "$nav_top" \
-        "$file" "${file%.json}-swiped.json" | sed 's/^/  /' || failed=1
+        "${file%.json}-top.json" "${file%.json}-swiped.json" | sed 's/^/  /' || failed=1
     fi
     checked=$((checked + 1))
     [[ $name != "$last" ]] || break
@@ -363,8 +369,9 @@ layout_check() {
       layout_pass 2.0 "$smallest" || failed=1
       layout_pass 2.0 "$largest" || failed=1
     fi
-    # The iPhone SE's height: 667 dp is 1334 pixels at 320 dpi, 750 pixels wide.
-    layout_pass 1.0 320 750x1334 08-home || failed=1
+    # The lowest screen where home is whole with the three buttons of the system: 720 dp is 1440
+    # pixels at 320 dpi, 750 pixels wide.
+    layout_pass 1.0 320 750x1440 08-home || failed=1
   elif $layout; then
     local current=$previous_scale
     [[ $current != null ]] || current=1.0

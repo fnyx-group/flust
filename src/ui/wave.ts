@@ -15,9 +15,8 @@ const RANKS_TO_MOST = 6;
 // Lines closer than this melt into a flat shape: a low wave has fewer of them.
 const POINTS_PER_LINE = 3;
 
-// The sheet gets denser with each of the first six ranks. A rank is never lost, so a lapse never
-// thins it out. It is a texture, not a measure: the numbers around it say the days. `height` is the
-// one it has on screen, in points.
+// The sheet gets denser with each of the first six ranks, which are never lost. It is a texture, not a
+// measure: the numbers around it say the days. `height` is the one it has on screen, in points.
 export function waveLines(unlockedRanks: number, height: number): number {
   const share = Math.min(1, unlockedRanks / RANKS_TO_MOST);
   const lines = FEWEST_LINES + Math.round((MOST_LINES - FEWEST_LINES) * share);

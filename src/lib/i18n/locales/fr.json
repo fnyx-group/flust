@@ -41,7 +41,6 @@
     },
     "lapse": {
       "link": "J'ai eu un écart",
-      "noted": "Écart noté.",
       "dated": "Écart du {{date}}.",
       "undo": "Annuler l'écart",
       "undoSpoken": "Annuler l'écart noté",

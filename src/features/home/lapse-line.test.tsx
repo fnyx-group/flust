@@ -5,20 +5,22 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import type { Journey } from '@/domain/journey';
-import type { LapseRecord } from '@/domain/lapse';
+import { undoDeadline, type LapseRecord } from '@/domain/lapse';
 import { utcToLocal } from '@/domain/local-time';
 import { MS_PER_DAY, MS_PER_MINUTE } from '@/domain/time';
 import { ClockContext } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
-import { UndoLine } from '@/features/home/lapse-lines';
+import { LapseLine } from '@/features/home/lapse-line';
 import { SessionContext, type Session } from '@/features/session/session-context';
 import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { formatDateTime } from '@/features/shared/time-picker/format';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { spacing, typography } from '@/ui/theme';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
+import { fontOf } from '@test/font-file';
 import { seedJourney } from '@test/seed';
 import { touch } from '@test/touch';
 
@@ -27,11 +29,15 @@ jest.mock('expo-localization', () => ({
   getCalendars: () => [{}],
 }));
 
+type LineStyle = (typeof typography)['body' | 'textButton'];
+
 const i18n = createI18n('en');
 const NOW = Date.UTC(2026, 11, 28, 12);
 const START = NOW - 50 * MS_PER_DAY;
 const UNDO = 'Undo the lapse you logged';
+const SUPPORT = "It's good that you logged it.";
 const setLapses = jest.fn();
+const onHeight = jest.fn();
 const DATED = formatDateTime(
   'en',
   utcToLocal(NOW + 30 * MS_PER_DAY, deviceOffsetAt),
@@ -60,7 +66,7 @@ function Home({ initial }: { initial: { journey: Journey; latestLapse: LapseReco
       <StorageContext value={storage}>
         <SessionContext value={session}>
           <ClockContext value={clock}>
-            <UndoLine {...state} onHeight={() => undefined} />
+            <LapseLine {...state} onHeight={onHeight} />
           </ClockContext>
         </SessionContext>
       </StorageContext>
@@ -92,6 +98,7 @@ async function showAfterLapseAt(...times: number[]) {
 beforeEach(() => {
   jest.useFakeTimers({ now: NOW });
   setLapses.mockClear();
+  onHeight.mockClear();
 });
 afterEach(() => jest.useRealTimers());
 
@@ -100,7 +107,7 @@ afterEach(() => jest.useRealTimers());
 it('undoes a lapse still to come, once the person has seen its date and confirmed', async () => {
   await showAfterLapseAt(NOW + 30 * MS_PER_DAY);
   expect(screen.getByText(`Lapse of ${DATED}.`)).toBeOnTheScreen();
-  expect(screen.queryByText('Lapse logged.')).toBeNull();
+  expect(screen.queryByText(SUPPORT)).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: UNDO }));
   await settle();
   expect(screen.getByText(`It is the one of ${DATED}.`, { exact: false })).toBeOnTheScreen();
@@ -121,8 +128,10 @@ it('undoes a lapse still to come, once the person has seen its date and confirme
 
 it('undoes a lapse just logged at once, without a date', async () => {
   await showAfterLapseAt(NOW);
-  expect(screen.getByText('Lapse logged.')).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole('button', { name: UNDO }));
+  expect(screen.getByText(SUPPORT)).toBeOnTheScreen();
+  const undo = screen.getByRole('button', { name: UNDO });
+  expect(undo).toHaveStyle({ minHeight: 48 });
+  await fireEvent.press(undo);
   await settle();
   expect(setLapses).toHaveBeenCalledTimes(1);
 });
@@ -143,7 +152,50 @@ it('undoes one lapse only for a double tap', async () => {
   expect(unwrap(await storage.journey.load())).toEqual(journeyOf(START));
 });
 
-it('offers no undo the day after a lapse', async () => {
+it('says that it did not work, and lets the person try again', async () => {
+  await showAfterLapseAt(NOW);
+  jest.spyOn(storage.lapses, 'undo').mockResolvedValueOnce({ ok: false, error: 'storage-failed' });
+  await fireEvent.press(screen.getByRole('button', { name: UNDO }));
+  await settle();
+  expect(screen.getByRole('alert')).toHaveTextContent("Couldn't undo it. Try again.");
+  // What gives its height holds this text too.
+  const [measured] = screen.container.queryAll((node) => 'onLayout' in node.props);
+  expect(measured).toHaveTextContent(SUPPORT, { exact: false });
+  expect(measured).toHaveTextContent("Couldn't undo it. Try again.", { exact: false });
+  await act(async () => jest.advanceTimersByTimeAsync(1_000));
+  await fireEvent.press(screen.getByRole('button', { name: UNDO }));
+  await settle();
+  expect(setLapses).toHaveBeenCalledTimes(1);
+});
+
+it('says nothing the day after a lapse', async () => {
   await showAfterLapseAt(NOW - MS_PER_DAY);
+  expect(screen.queryByText(SUPPORT)).toBeNull();
   expect(screen.queryByRole('button', { name: UNDO })).toBeNull();
+  expect(onHeight.mock.calls).toEqual([[0]]);
+});
+
+it('shows its two parts until midnight, then says at once that it takes no height', async () => {
+  const midnight = undoDeadline(NOW, deviceOffsetAt);
+  await showAfterLapseAt(NOW);
+  await act(async () => jest.advanceTimersByTimeAsync(midnight - NOW - MS_PER_MINUTE));
+  expect(screen.getByText(SUPPORT)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: UNDO })).toBeOnTheScreen();
+  expect(onHeight).not.toHaveBeenCalled();
+  await act(async () => jest.advanceTimersByTimeAsync(MS_PER_MINUTE));
+  expect(screen.queryByText(SUPPORT)).toBeNull();
+  expect(screen.queryByRole('button', { name: UNDO })).toBeNull();
+  expect(onHeight.mock.calls).toEqual([[0]]);
+});
+
+// home-fit.test.ts counts on it.
+it.each(['fr', 'en'] as const)('is on one row in %s at the default text size', (language) => {
+  const { t } = createI18n(language);
+  const width = (text: string, { fontFamily, fontSize, letterSpacing }: LineStyle) =>
+    fontOf(fontFamily).width(text) * fontSize + text.length * letterSpacing;
+  const line =
+    width(t('home.lapse.support'), typography.body) +
+    spacing.s +
+    width(t('home.lapse.undo'), typography.textButton);
+  expect(line).toBeLessThan(360 - 2 * spacing.screen);
 });

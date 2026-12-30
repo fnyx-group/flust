@@ -150,7 +150,7 @@ Any error of SQLite while the database opened, such as a full disk, a lock or a 
 
 One lapse dated before the start made the whole journey `journey-corrupted`, and flust offered to erase everything, the journal included. flust never writes such a row, so it can only come from a bug, a file edited by hand or damage that no check saw.
 
-- The journey goes without that lapse, and without one whose date is no date. The streak, the total, the calendar and the ranks count from the start and the lapses that remain. The statistics leave it out too, with its place and its context, and so do the undo and the line of support on home.
+- The journey goes without that lapse, and without one whose date is no date. The streak, the total, the calendar and the ranks count from the start and the lapses that remain. The statistics leave it out too, with its place and its context, and so does the line on home that offers its undo.
 - Its row is not touched. It stays in the backup and in the readable export, as stored, and a backup that holds one can be restored.
 - The error log keeps one `lapse-left-out` entry, its kind only ([0029](0029-local-error-log.md)).
 - An invalid start still leads to the reset screen, which offers only to try again or to erase: without it, there is nothing to count from. No path of the app is known to create one. Offering the readable export there first was considered and left for later, since storage is closed and the lock is not above that screen.
