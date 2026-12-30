@@ -49,7 +49,7 @@ The breathing flower was one image too: it shrank and turned back in one piece. 
 
 ### When a wave rests
 
-- The wave of home goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it. The wave of the calm screen follows the same rule, without the touch.
+- The wave of home goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it. The wave of the calm screen follows the same rule, without the touch. The one of "Surfer l'envie" has a longer limit while it is ridden, 5 minutes after the last touch, with the sentences that go by over it ([0074](0074-more-ways-through-an-urge.md)).
 - Home is read in a few seconds, so nearly nobody sees it stop. Most phones turn their screen off after 30 seconds or a minute without a touch. The limit is for the others, set to stay on for longer or left on a charger: they would redraw a decoration for as long as they are lit.
 - At rest, no frame is asked for.
 - It stops at once when its screen is not in view, when the app is locked or in the background, and leaves again from where it was. With Reduce Motion on, it shows one shape, still, and does not answer a finger (`src/features/shared/use-motion.ts`).

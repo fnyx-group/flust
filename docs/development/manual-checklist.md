@@ -546,6 +546,19 @@ On a real phone, with a release build, since the development build always keeps 
 4. TalkBack and VoiceOver: the rhythm is read once as the screen opens, the chosen one and never another before it. The button reads "Rythme, Carrée", each choice reads its name and its line, and the new rhythm is read once the sheet has closed.
 5. Phone of 360 by 780 points with the three buttons of the system, default text size, with a plan of three lines: the whole plan is over the buttons without scrolling. At the largest text size, "Idées noires ?" comes before the name of the rhythm.
 
+### Exercises of the urge screen
+
+"M'occuper" on the urge screen ([0074](../decisions/0074-more-ways-through-an-urge.md)), on Android and iOS, on the slowest phone at hand too:
+
+1. The list, then each exercise: the countdown goes on at the top, and "J'ai tenu" and "Parler à quelqu'un" stay at the bottom. The back button, and the button and the gesture of Android, go to the list, then to the breathing, never to home.
+2. "Relie l'onde": tap quickly on several tiles, and several times on one: each turns the right number of quarters, without a jump, and the lines of two joined tiles meet. Finish one: the light runs along the wave, and "Une autre" gives a larger puzzle. On the smallest phone, the puzzle of 5 by 6 can be tapped without a mistake.
+3. "Surfer l'envie": drag the slider, tap on it, and drag up and down from it: the first two change the number, the last one scrolls when the screen can scroll. The wave rises with the number. "Surfer": the ball stays on the crest and follows the finger without a delay, up to both edges. While the sentences go by, nothing moves under them, at the largest text size too. Without a finger, the wave and the sentences stop together after 5 minutes, and then `adb shell dumpsys gfxinfo org.fnyxgroup.flust` counts no new frame. A touch starts both again.
+4. "Reviens ici": touch the rings, wait for the next sense, skip one, up to "Tu es là.".
+5. Open the help from the middle of each exercise and come back, then lock and unlock the phone: the exercise is as it was, and nothing has moved meanwhile.
+6. TalkBack and VoiceOver: each title is read as it comes. Finish the first puzzle by ear: a tile that is turned says its new open sides once, not twice, and "Une autre" says that a new puzzle has come. The slider reads its number and changes with a swipe up or down. The sentences are read once each. The rings say whether they are selected.
+7. Largest text size, on the smallest phone: everything can be reached by scrolling, and "J'ai tenu" and the help stay in place.
+8. Reduce Motion: the tiles turn at once, the wave is still, and the ball goes only where the finger is.
+
 ### Line drawings
 
 On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-drawings.md)). The screens are drawn on a computer in the tests, so nothing here has been measured before.
@@ -555,7 +568,7 @@ On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-
 3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is, at the speed it would have had.
 4. Remove animations on: the flower stays open and still, and the text goes on.
 5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, with dark icons. Back home, the icons are dark.
-6. Urge screen, with a plan, on the smallest phone at hand at the default text size, with the three buttons of the system then with gestures: the flower, the whole plan, "Écrire", "Parler à quelqu'un", "J'ai tenu" and "J'ai eu un écart" show without scrolling.
+6. Urge screen, with a plan, on the smallest phone at hand at the default text size, with the three buttons of the system then with gestures: the flower, the whole plan, "M'occuper", "Écrire", "Parler à quelqu'un", "J'ai tenu" and "J'ai eu un écart" show without scrolling.
 7. Home, in both themes: the wave reaches both edges of the screen, each line moves on its own without a jump, no line is cut above or below, nor reaches a text or the line over the rows, and the lines stay sharp and apart. It slows down to rest after 60 seconds. Open another tab or leave flust while it moves, and come back: it leaves again from where it was. With Remove animations on, it never moves and does not answer a finger.
    - Smoothness, first on the slowest phone at hand and with a date 45 days back, since the wave has the most lines from the rank "Rivage" ([0070](../decisions/0070-lines-that-move.md)): reset `gfxinfo` as above, wait 30 seconds with the wave moving, and note the late frames and the 90th and 99th percentiles. Then scroll home and change tab while it moves: neither is slower than with Remove animations on. On an iPhone, look at the same with the Core Animation tool of Instruments.
    - Rest: reset `gfxinfo` again 80 seconds after the last touch, with the screen set to stay on, and wait a minute: almost no frame is drawn.

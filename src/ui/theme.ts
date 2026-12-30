@@ -92,6 +92,14 @@ export const typography = {
     fontVariant: ['tabular-nums'],
   },
   breathingPhase: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 22 },
+  // How many things to notice, in an exercise of the urge screen.
+  senseNumber: {
+    fontFamily: fonts.semiBold,
+    fontSize: 104,
+    lineHeight: 120,
+    letterSpacing: tracking(104, -0.05),
+    fontVariant: ['tabular-nums'],
+  },
   timeChip: { fontFamily: fonts.medium, fontSize: 18, fontVariant: ['tabular-nums'] },
   stepperValue: { fontFamily: fonts.medium, fontSize: 28, fontVariant: ['tabular-nums'] },
   helpNumber: { fontFamily: fonts.medium, fontSize: 24, fontVariant: ['tabular-nums'] },
@@ -252,6 +260,8 @@ export const maxFontScale = {
   // 52 point seconds count may not grow.
   breathingPhase: 1.5,
   breathingCount: 1,
+  // The numbers of the exercises, already 72 and 104 points high.
+  exerciseNumber: 1,
   // Already 72 points high, and three digits must fit beside the emblem on a small screen.
   lapseSummary: 1.1,
   // Seven cells share the width of a calendar, 45 points each on a 360 point screen, and the ring of

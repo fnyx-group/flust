@@ -1,0 +1,7 @@
+appId: org.fnyxgroup.flust
+---
+- scrollUntilVisible:
+    element: M'occuper
+- tapOn: M'occuper
+- assertVisible: Fais autre chose un moment
+- assertVisible: J'ai tenu

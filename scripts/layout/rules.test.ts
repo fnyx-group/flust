@@ -369,6 +369,19 @@ describe('layoutProblems', () => {
     ).toEqual(['"Bilan du soir" [200,483][1028,599] is cut at the side']);
   });
 
+  // As drawn on the emulator in large text: the row of an exercise, a pixel short on the left.
+  it('passes a row as wide as the view that scrolls it, but for a rounding', () => {
+    expect(
+      problems(
+        dump(
+          scroll('[52,462][1028,1778]', [
+            button("Relie l'onde", '[53,1085][1028,1281]', '[53,1139][1028,1263]'),
+          ]),
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it('passes what reaches a side of the view that scrolls it by design', () => {
     expect(
       problems(

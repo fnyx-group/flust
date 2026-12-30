@@ -67,6 +67,28 @@ it.each([
   expect(above + flower + spacing.m + plan + pinned).toBeLessThanOrEqual(height);
 });
 
+// "Keep busy" and "Write" stay on one line, and the help has the rest: one line from 360 points, two on
+// a narrower screen.
+it.each(['fr', 'en'] as const)('puts the three buttons side by side in %s', (language) => {
+  const { t } = createI18n(language);
+  const { segment, caption } = typography;
+  const width = (text: string, { fontFamily, fontSize }: typeof segment | typeof caption) =>
+    fontOf(fontFamily).width(text) * fontSize;
+  const label = (key: 'emergency.exercises.open' | 'emergency.writeNote') =>
+    width(t(key), segment) + 2 * 12;
+  const left = (screen: number) =>
+    screen -
+    2 * spacing.screen -
+    2 * spacing.s -
+    label('emergency.exercises.open') -
+    label('emergency.writeNote') -
+    2 * 12;
+  expect(left(360)).toBeGreaterThan(width(t('emergency.talk'), segment));
+  const words = [...t('emergency.talk').split(' '), t('emergency.talkFor')];
+  const widest = Math.max(...words.map((word) => width(word, caption)));
+  expect(left(320)).toBeGreaterThan(widest);
+});
+
 const LARGEST_TEXT = 2;
 
 type Type = { fontFamily: Parameters<typeof fontOf>[0]; fontSize: number; letterSpacing?: number };
@@ -104,7 +126,7 @@ describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s',
       block(t('emergency.countdown', { count: 20 }), tag, tagRoom) + 2 * 5,
     );
     const title = block(t('emergency.title'), heading, line, heading.lineHeight);
-    const helpRoom = line - 2 * 14;
+    const helpRoom = line - 2 * 12;
     const help =
       2 * spacing.s +
       block(t('emergency.talkFor'), caption, helpRoom, 16) +

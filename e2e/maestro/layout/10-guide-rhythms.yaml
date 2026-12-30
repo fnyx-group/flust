@@ -1,6 +1,9 @@
 # The list of the breathing rhythms, over the urge screen.
 appId: org.fnyxgroup.flust
 ---
+# Back from the last exercise to the breathing.
+- tapOn: Revenir à la liste
+- tapOn: Revenir à la respiration
 - scrollUntilVisible:
     element: Rythme, Longue expiration
 - tapOn: Rythme, Longue expiration

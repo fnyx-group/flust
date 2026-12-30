@@ -12,20 +12,31 @@ type TitleProps = {
   centered?: boolean;
   // The width that something else takes on the same line, its gap included.
   beside?: number;
+  // What a screen reader says, when it needs more than the words of the title.
+  spoken?: string;
+  // Whether it is read as it comes in the place of another one (src/ui/in-place.tsx).
+  announced?: boolean;
 };
 
 const OF_SCREENS: readonly TitleType[] = ['screenTitle', 'welcomeTitle'];
 
 // The title of a screen, of a sheet or of an empty list.
-export function Title({ children, type, centered = false, beside = 0 }: TitleProps) {
+export function Title({
+  children,
+  type,
+  centered = false,
+  beside = 0,
+  spoken = children,
+  announced = OF_SCREENS.includes(type),
+}: TitleProps) {
   const styles = useStyles();
   const scale = useTitleScale(children, type, beside);
-  useAnnounceInPlace(children, OF_SCREENS.includes(type));
+  useAnnounceInPlace(spoken, announced);
   return (
     <Text
       accessibilityRole="header"
       // The sentence of the translation, without the hyphens changed below.
-      accessibilityLabel={children}
+      accessibilityLabel={spoken}
       allowFontScaling={false}
       style={[styles.title, scaledType(typography[type], scale), centered && styles.centered]}
     >

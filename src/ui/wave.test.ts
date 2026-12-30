@@ -1,6 +1,14 @@
 import * as fc from 'fast-check';
 
-import { NO_PRESS, WAVE_UNIT, WAVE_WIDTH, waveLines, wavePath, type WaveShape } from '@/ui/wave';
+import {
+  crestAt,
+  NO_PRESS,
+  WAVE_UNIT,
+  WAVE_WIDTH,
+  waveLines,
+  wavePath,
+  type WaveShape,
+} from '@/ui/wave';
 import { homeWave } from '@/ui/wave-motion';
 
 type Dot = { x: number; y: number };
@@ -190,5 +198,21 @@ describe('a finger on the wave', () => {
         ),
       );
     },
+  );
+});
+
+it('knows the top of the wave anywhere, as it is drawn', async () => {
+  const lines = { lines: 35, height: 270 };
+  await fc.assert(
+    fc.property(
+      angle,
+      fc.double({ min: 0.1, max: 1, noNaN: true }),
+      fc.double({ min: 0, max: WAVE_WIDTH, noNaN: true }),
+      (at, rise, x) => {
+        const shape = { angle: at, fan: 1.3, rise, calm: 0 };
+        const drawn = linesOf(wavePath(lines, shape, NO_PRESS)).map((line) => heightAt(line, x));
+        expect(Math.abs(135 + crestAt(shape, x) - Math.min(...drawn))).toBeLessThan(1.5);
+      },
+    ),
   );
 });

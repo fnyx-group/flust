@@ -173,7 +173,7 @@ The number and its unit do not grow with the system text size, since they are al
 
 ### Text size
 
-Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter and the breathing seconds (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3. The titles of screens grow up to 1.6, to about 54 points, and the other titles stop at that same size: those of sheets, the name of the current rank and of a new one, the title of an empty list, the day of a note and the welcome title. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
+Text grows with the system text size. Above a text scale of 1.3, layouts change instead of clipping: the collection of the ranks shows 2 columns, a note in the journal has its date over it and a title of up to three lines, and the help rows stack. At any size, a segmented control keeps its labels whole: its segments go on one row while every label fits on one line, else in rows of two when there are four, else one per row. A navigation row puts its value under its label when both no longer fit on one line, so that neither breaks inside its words. A few texts sit in places of fixed size and grow only up to a cap: the streak counter, the breathing seconds and the numbers of the exercises (1, no growth), the days kept on the lapse screen (1.1), the wheel rows (1.2), the tab labels (1.3; on iOS a long press shows them large), the breathing phase name (1.5), the calendar days (1.8). The name "flust" grows up to 1.3. The titles of screens grow up to 1.6, to about 54 points, and the other titles stop at that same size: those of sheets, the name of the current rank and of a new one, the title of an empty list, the day of a note and the welcome title. The title field of a note does not grow, to leave room to write, and is never smaller than the text of the note ([Note](#note)). A title also stops growing where its longest word fills the line, so that no word is broken. [Decision 0032](../decisions/0032-accessibility-pass.md) gives the reason for each.
 
 ## Layout
 
@@ -214,11 +214,13 @@ The flower around a shield (`IconFlower`) is on the filter screen and the filter
 
 The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide. It [moves](#motion). It takes only the height that the texts leave, and goes away under 120 points.
 
-No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the breathing guide, the calm screen after "J'ai tenu", the ranks and the state of the filter. A message, a setting or an empty list has its words.
+The [exercises](#exercises) of the urge screen are made of lines too. A tile of the puzzle has eight lines, 1.25 points wide in the outline color, and 2 points in the color of the wave once it is joined. A ring is six circles, drawn the same way. The wave to ride has 35 lines, and a ball of 22 points in the text color on its crest. In the list, each exercise has a drawing of 84 points, in the color of the wave.
+
+No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the breathing guide, the calm screen after "J'ai tenu", the exercises, the ranks and the state of the filter. A message, a setting or an empty list has its words.
 
 ## Motion
 
-Five drawings move: the breathing flower, the wave of home, the one of the [calm screen](#calm-screen), the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the flower of the filter, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Seven drawings move: the breathing flower, the wave of home, the one of the [calm screen](#calm-screen), the wave to ride and the lines of the other [exercises](#exercises), the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the flower of the filter, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -240,6 +242,10 @@ As the breathing flower opens, its lines grow apart and turn away from one anoth
 
 The wave of the calm screen arrives high and quick, and settles in 6.5 seconds into nearly level lines that drift slowly. It rests like the wave of home, and does not answer a finger.
 
+The wave to ride goes by in 8 seconds. It rises or falls to the number that is chosen in about a second. Its ball goes to the finger along the crest, and drifts slowly from side to side without one. While it is ridden, it and the sentences go on for 5 minutes after the last touch, then stop together, until the next touch. At the other steps it rests like the wave of home, and wakes at another number or the next step. With Reduce Motion on, it is still, and the ball only goes where the finger is.
+
+In the puzzle, a tile turns in 260 ms and its lines light up in 350 ms. Once the wave is whole, a light runs along it, 55 ms from a tile to the next. A ring that is touched grows by a quarter in 500 ms as it lights up.
+
 The loop of the welcome screen makes two turns of 14 seconds, with 7 seconds to reach its speed and 7 to leave it: it turns by 8 degrees on each side, and gets smaller by 6 percent at most.
 
 ## Icons
@@ -259,26 +265,28 @@ The action of a long press on flust's icon, "Respirer", has the "wind" icon of L
 
 ## Controls
 
-| Control           | Shape                                                                                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Primary button    | Height 56, radius 17, filled. The icon of a button that shares or leaves the app is 19 points from the right end                                                                                                   |
-| Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                                                                                                       |
-| Destructive       | The primary shape in the danger color, or a text button in that color                                                                                                                                              |
-| Text button       | Height 48, text color                                                                                                                                                                                              |
-| Compact button    | Height 48, pill, accent fill: "Enregistrer" of a note                                                                                                                                                              |
-| Round button      | 48 points wide and high, all of it a touch target, without an outline: back, close, the calendar. The icon lines up with the text at the edge of the screen. For a new note, a disk of 42 points in the text color |
-| Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600                                                                                         |
-| Chip              | Height 48, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                                                                                     |
-| Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                                                                                                       |
-| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text                                                                                      |
-| Row               | Height 57, a separator line under it and above the first of a group, no card. An icon on home and in the settings, label, value, then a chevron or a switch                                                        |
-| Delete row        | A row in the danger color, without a chevron: "Supprimer la note"                                                                                                                                                  |
-| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                                                                                   |
-| Selection field   | The shape of a field, with a chevron down at its end. It opens a sheet of options: the moment of a plan                                                                                                            |
-| Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end, and a line under its label when the label alone does not say what it is. Chosen: accent surface, and a check on a disk        |
-| Radio row         | A row with a mark of 23 points at its end. Chosen: a ring and a check in the text color                                                                                                                            |
-| Warning           | Radius 15, padding 15, an icon of 19 points at the top left, on the caution or danger surface. A first sentence can stand out, over the rest                                                                       |
-| Tag               | Height 36, pill, surface color, or caution surface for something to look at, an icon of 16 points when it has one. The touch target is 48 when it can be pressed                                                   |
+| Control           | Shape                                                                                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Primary button    | Height 56, radius 17, filled. The icon of a button that shares or leaves the app is 19 points from the right end                                                                                                         |
+| Secondary button  | The same shape, a 1 point outline in secondary text, no fill                                                                                                                                                             |
+| Destructive       | The primary shape in the danger color, or a text button in that color                                                                                                                                                    |
+| Text button       | Height 48, text color                                                                                                                                                                                                    |
+| Compact button    | Height 48, pill, accent fill: "Enregistrer" of a note                                                                                                                                                                    |
+| Pill button       | The shape of a compact button, on the surface color, its label in the text color and centered: what moves an exercise on, over the main button                                                                           |
+| Round button      | 48 points wide and high, all of it a touch target, without an outline: back, close, the calendar. The icon lines up with the text at the edge of the screen. For a new note, a disk of 42 points in the text color       |
+| Segmented control | Surface color, radius 14, padding 4. The chosen segment, radius 11, is on the panel color with an outline, its text in 600                                                                                               |
+| Chip              | Height 48, pill, a 1 point outline. Chosen, it is filled with the text color and shows a check                                                                                                                           |
+| Switch            | 46 by 28, knob 22. The accent when on, the knob on the right                                                                                                                                                             |
+| Field             | Height 55, more with several lines, radius 14, a 1 point outline, its label above. With the focus: 1.7 points, in accent text                                                                                            |
+| Row               | Height 57, a separator line under it and above the first of a group, no card. An icon on home and in the settings, label, value, then a chevron or a switch                                                              |
+| Delete row        | A row in the danger color, without a chevron: "Supprimer la note"                                                                                                                                                        |
+| Mood              | A tile of height 58, radius 16, 9 points apart, on the surface color, with a face of 35 points. Chosen: accent fill, bolder face                                                                                         |
+| Selection field   | The shape of a field, with a chevron down at its end. It opens a sheet of options: the moment of a plan                                                                                                                  |
+| Choice            | A card of height 59, radius 16, 8 points apart, with a mark of 23 points at its end, and a line under its label when the label alone does not say what it is. Chosen: accent surface, and a check on a disk              |
+| Radio row         | A row with a mark of 23 points at its end. Chosen: a ring and a check in the text color                                                                                                                                  |
+| Warning           | Radius 15, padding 15, an icon of 19 points at the top left, on the caution or danger surface. A first sentence can stand out, over the rest                                                                             |
+| Slider            | A track of 6 points in the separator color, filled with the accent up to a thumb of 28 points, 48 points high to touch. What each end means is under it (15/400, secondary text). A drag or a tap chooses a whole number |
+| Tag               | Height 36, pill, surface color, or caution surface for something to look at, an icon of 16 points when it has one. The touch target is 48 when it can be pressed                                                         |
 
 A tap anywhere in a field, or on the card of a choice that is written, opens the keyboard, on its mark too.
 
@@ -436,12 +444,34 @@ A full screen without the tab bar, dark in both themes, with the system bars of 
 
 Pinned under the column:
 
-1. Two quick buttons side by side, on the surface color with the radius of a button, 52 points high, with a 14/500 label: "Écrire", as wide as its text, which opens a new note over the screen, and "Parler à quelqu'un", on the rest of the line, which opens the help screen over the emergency screen, which keeps running underneath. It is for dark thoughts rather than urges, and says so: "Idées noires ?" (13/400, secondary text) sits over its label, and screen readers read "Idées noires ? Parler à quelqu'un".
+1. Three quick buttons side by side, on the surface color with the radius of a button, 52 points high, with a 14/500 label: "M'occuper", as wide as its text, which opens the [exercises](#exercises), "Écrire", as wide as its text too, which opens a new note over the screen, and "Parler à quelqu'un", on the rest of the line, which opens the help screen over the emergency screen, which keeps running underneath. It is for dark thoughts rather than urges, and says so: "Idées noires ?" (13/400, secondary text) sits over its label, and screen readers read "Idées noires ? Parler à quelqu'un".
 2. "J'ai tenu" (primary) and "J'ai eu un écart" (text button).
 
-Someone opens this screen in a hard moment. On a phone from 360 by 780 points, at the default text size, the flower, a plan of three lines, the quick buttons and the two exits show together without scrolling: the flower gives up some of its size for that, down to the least that leaves 21 points of petals around the disk once it is closed (`flowerSize`). Above a text scale of 1.3, or on a screen with less than 480 points inside its padding, the exits alone stay pinned. The help then goes over the flower, alone on its line, so that it is whole without scrolling on a screen of 320 by 711 points at a text scale of 2.0, the three buttons of the system included, and "Écrire" goes right under the flower.
+Someone opens this screen in a hard moment. On a phone from 360 by 780 points, at the default text size, the flower, a plan of three lines, the quick buttons and the two exits show together without scrolling: the flower gives up some of its size for that, down to the least that leaves 21 points of petals around the disk once it is closed (`flowerSize`). Above a text scale of 1.3, or on a screen with less than 480 points inside its padding, the exits alone stay pinned. The help then goes over the flower, alone on its line, so that it is whole without scrolling on a screen of 320 by 711 points at a text scale of 2.0, the three buttons of the system included, and "M'occuper" and "Écrire" go right under the flower, side by side when they fit.
 
 The plans and the reasons only show when they have content.
+
+## Exercises
+
+They take the place of the breathing inside the emergency screen ([0074](../decisions/0074-more-ways-through-an-urge.md)), dark like it. All of them have the same frame:
+
+- A header row that stays in place: the back button, "Revenir à la liste" or "Revenir à la respiration" for screen readers, and the countdown.
+- A title in the middle (heading style, a header for screen readers, read when it changes), then one line under it (16/400, line height 24, secondary text). Both scroll with the rest, and each step or new puzzle starts from the top.
+- What the exercise holds, in the height that is left, then a pill button that moves it on.
+- Pinned at the bottom, "J'ai tenu" (primary) and "Parler à quelqu'un" (text button). They are there at every step.
+
+**"Fais autre chose un moment"**, the list: three rows with a separator between them, centered in the height. Each has its drawing, its name (20/600) and a line (15/400, secondary text): "Relie l'onde", "Un petit puzzle pour occuper les yeux et les mains"; "Surfer l'envie", "La regarder passer sans la suivre"; "Reviens ici", "Un moment avec tes cinq sens". Above a text scale of 1.3, the drawings go away.
+
+**"Relie l'onde"**: "Tourne les morceaux jusqu'à n'avoir qu'une seule onde.", then the tiles, square and side by side without a gap, 74 points at most and 48 at least. Lines come from the left edge of the screen to the first tile, lit, and go from the last one to the right edge. The tiles that the wave reaches from the left are lit. Once all of them are, the line says "Tout est relié." and "Une autre" appears, in a room that was kept for it.
+
+**"Surfer l'envie"**, in four steps, with the wave always in the middle, 270 points high at most and 120 at least:
+
+1. "Ton envie est forte comment ?", "Donne-lui un chiffre, comme tu la sens.": the number (72/600), the slider from "Presque rien" to "Très forte", which starts at 7, and "Surfer".
+2. A sentence for 7 seconds, then the next one, over "Suis l'onde du doigt.", and "C'est bon" whenever the person wants. The title keeps the room of the highest sentence, at any text size, so that the wave and the button stay where they are.
+3. "Et maintenant ?", "Le chiffre qui te vient.": the slider, from the first number, and "Voir".
+4. "De 9 à 5.", "C'est toi qui l'as mesuré."; "Toujours 7.", "Tu peux refaire un tour, ou essayer autre chose."; or "De 4 à 8.", "Ça arrive. Refais un tour, ou parle à quelqu'un.". No color and no sign tells them apart. Then "Refaire un tour".
+
+**"Reviens ici"**: a number (104/600), what to notice as the title, such as "choses que tu vois", then a ring of 84 points for each, three in a row at most. A ring that was touched stays lit. The next sense comes 750 ms after the last ring, or with "Passer". At the end, "Tu es là." and "Prends ton temps." over five lit rings, and "Recommencer".
 
 ## Calm screen
 
