@@ -6,8 +6,8 @@ appId: org.fnyxgroup.flust
 - scrollUntilVisible:
     element: Save
 - tapOn: Save
-# The undo line stays on screen with the buttons, so it is gone rather than out of view.
-- assertVisible: Lapse logged.
+# At the default size nothing scrolls, so the line is gone rather than out of view.
+- assertVisible: It's good that you logged it\.
 - tapOn: Undo the lapse you logged
 - assertVisible: I had a lapse
-- assertNotVisible: Lapse logged.
+- assertNotVisible: It's good that you logged it\.

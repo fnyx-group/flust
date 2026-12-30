@@ -22,3 +22,7 @@ The home screen shows values that change with time: the streak counter, in hours
 ## Update, 2026-12-27: no more quotes
 
 The daily quote was removed from home. The supportive line in the hours after a lapse reads the same clock, and still shows and goes away by itself.
+
+## Update, 2026-12-30: until midnight
+
+The supportive line now holds the undo too, and goes away with it, at local midnight ([0016](0016-lapse-records-and-urge-events.md#update-2026-12-30-one-line-for-the-support-and-the-undo)). Like the date, it can go up to a minute late.

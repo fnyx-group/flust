@@ -28,3 +28,7 @@ Lapses were stored as bare timestamps, and two lapses can share the same time, s
 Once the clock was right again, such a lapse was still to come. Home counted nothing, no other lapse could be logged until real time reached it, a month later for a clock a month ahead, and the undo was gone, since the clock had moved back further than its window. The undo is now offered as long as the last lapse logged is later than the phone's time. Nothing tells that case from a clock that is behind now, where the lapse is a true one, maybe old, and the one before it would be offered next. So, outside its usual window, the line gives the date of the lapse, and the undo asks for a confirmation that gives it again. The support line and the hold on rank unlocks keep their window.
 
 Logging a lapse can also store ranks, which an undo leaves as they are ([0015](0015-rank-unlock-announcement.md#update-2026-12-28-a-lapse-stores-the-ranks-it-would-take-away)).
+
+## Update, 2026-12-30: one line for the support and the undo
+
+Home had two lines after a lapse, the supportive one for six hours and the one of the undo until midnight. They are now one, which shows for as long as the undo is offered. The hold on rank unlocks keeps its six hours.

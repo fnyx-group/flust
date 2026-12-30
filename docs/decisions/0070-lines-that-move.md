@@ -25,7 +25,7 @@ The breathing flower was one image too: it shrank and turned back in one piece. 
 - In a drawing lower than the mock-up, the wave is up to 1.35 times larger than its height alone would make it, except at its highest moments, which already reach the edges. Its crests usually take 86 % of the room there, against 72 % in the mock-up.
 - The lines part under a finger, by 36 points at most and a fifth of the height in a low drawing, so that none is pushed out of it. They close in about two seconds without passing their place.
 - The view only listens to touches and never asks to answer them: the scroll of home starts on the wave as anywhere else. On Android, the scroll then takes the touch away, and the lines close. On iOS, the scroll may leave the touch to the view inside it: the lines then follow the finger until it is lifted. This has not been tried on an iPhone. The wave has no action, and stays hidden from screen readers.
-- What it says does not change: nothing. Its lines still grow denser with the first six ranks, and a lapse changes neither its lines nor its movement.
+- What it says does not change: nothing. Its lines still grow denser with the first six ranks, and a lapse does not change its movement.
 
 ### The breathing flower
 
@@ -65,7 +65,7 @@ The breathing flower was one image too: it shrank and turned back in one piece. 
 - The gestures of `react-native-gesture-handler`: a gesture on the wave would have to be made to agree with the scroll. Listening to touches cannot take one.
 - A movement without an end.
 - A calm screen that closes by itself: a screen reader or a slow reader would lose it. Or the same words on the urge screen, over the flower and the countdown that go on.
-- A wave that keeps some height free for the lines that show after a lapse: it would be lower every day, by up to 84 points, for the few hours after a lapse.
+- A wave that always keeps some height free for the line that shows after a lapse: it would be lower every day, for one day.
 
 ## Consequences
 
@@ -87,7 +87,7 @@ Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium draw
 - These times count the stroke and its outline, which `react-native-svg` also computes on Android. They leave out what else Android does for each drawing: Reanimated updates the tree of views, `react-native-svg` reads the text of the path in Java and makes a new image, and the image is copied to the screen.
 - **Nothing has been measured on a phone.** A phone is expected to take three to eight times longer, so 5 to 23 ms for the wave and 13 to 56 ms for the flower, with a drawing every 33 ms, without what the line above leaves out. On slow phones, the flower may come late. The first 5 seconds of the calm screen need a drawing every 17 ms, for 4 to 16 ms of work: a slow phone skips some. The cost on an iPhone, where Core Graphics draws, is not known. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps. If the slowest phone is late, the first things to lower are the number of lines and `SLOW_DRAWING`.
 - The flower costs the most, and moves for 10 of the 14 seconds of a breath, on a screen that is kept on for 20 minutes at most.
-- Home has less empty space than before on a high phone. In the hours after a lapse, when the wave keeps its height, the supportive line and the undo line make home scroll by up to 84 points, where part of them used to fit in that space. The supportive line and the buttons stay in view, and the rows are what scrolls.
+- Home has less empty space than before on a high phone. On the day of a lapse, the wave gets lower to leave room for one more line ([0067](0067-line-drawings.md#update-2026-12-30-the-wave-leaves-room-for-the-line-of-a-lapse)).
 - Home draws for longer than before, and with the processor. The battery is on the checklist too.
 - The loop of the welcome screen and the flower of a new rank keep the still images of 0067.
 - In the tests, the worklets run on the JavaScript thread: `test/worklets-resolver.js` picks the files that Reanimated and Worklets have for that.

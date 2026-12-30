@@ -7,7 +7,7 @@ import type { CheckIn } from '@/domain/check-in';
 import { localDayNumber } from '@/domain/local-time';
 import { EMPTY_DRAFT } from '@/domain/onboarding';
 import { MS_PER_DAY } from '@/domain/time';
-import { availableBeforeLapse } from '@/features/home/home-fit';
+import { heightOverActions } from '@/features/home/home-fit';
 import { HomeScreen } from '@/features/home/home-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { SessionContext, type Session } from '@/features/session/session-context';
@@ -118,10 +118,10 @@ describe.each(['fr', 'en'] as const)('the low mood card in %s', (language) => {
     await openHome(language, phone);
     const tabBar = 49 + inset;
     const body = height - spacing.screenTop - sizes.homeHeader - tabBar - spacing.screen;
-    const pinned = { urge: sizes.button, lapse: sizes.textButton, undo: 0 };
+    const pinned = { urge: sizes.button, lapse: sizes.textButton };
     const { card } = ends(phone, language);
     expect(card).toBeGreaterThan(100);
-    expect(card).toBeLessThanOrEqual(availableBeforeLapse(body, pinned, height));
+    expect(card).toBeLessThanOrEqual(heightOverActions(body, pinned, height));
   });
 
   // With the three buttons of the system, and the tag of the filter under the name flust.
@@ -130,9 +130,9 @@ describe.each(['fr', 'en'] as const)('the low mood card in %s', (language) => {
     await openHome(language, phone);
     const header = 52 + spacing.m + 42;
     const body = phone.height - spacing.screenTop - header - (49 + 48) - spacing.screen;
-    const pinned = { urge: 66, lapse: 57, undo: 0 };
+    const pinned = { urge: 66, lapse: 57 };
     const { help } = ends(phone, language);
     expect(help).toBeGreaterThan(50);
-    expect(help).toBeLessThanOrEqual(availableBeforeLapse(body, pinned, phone.height));
+    expect(help).toBeLessThanOrEqual(heightOverActions(body, pinned, phone.height));
   });
 });

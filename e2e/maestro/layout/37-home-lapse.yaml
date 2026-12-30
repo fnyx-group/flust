@@ -1,5 +1,5 @@
-# Home with the undo line, which shows from a lapse until local midnight: the relaunch keeps the
-# data and opens home.
+# Home with the line of a lapse and its undo, which shows from a lapse until local midnight: the
+# relaunch keeps the data and opens home.
 appId: org.fnyxgroup.flust
 ---
 - launchApp
@@ -14,9 +14,11 @@ appId: org.fnyxgroup.flust
     element: Enregistrer
     direction: DOWN
 - tapOn: Enregistrer
-# With the largest text and display, the undo line no longer lets the actions stay pinned: it
-# scrolls with them, under the fold.
+# With the largest text and display, the line under the wave is under the fold.
 - scrollUntilVisible:
-    element: Écart noté\.
+    element: C'est bien de l'avoir noté\.
+    direction: DOWN
+- scrollUntilVisible:
+    element: Annuler l'écart noté
     direction: DOWN
 - assertVisible: J'ai une envie

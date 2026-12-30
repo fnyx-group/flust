@@ -88,11 +88,12 @@ it('only listens to touches: the scroll, the taps and screen readers never meet 
   });
 });
 
-it('keeps the height home gives it, and draws up to the texts around it', async () => {
+it('draws in the height home gives it, and never over the texts around it', async () => {
   await render(wave());
   expect(styleOf(sea()).height).toBe(HEIGHT);
   const [svg] = screen.container.queryAll((node) => node.type === 'RNSVGSvgView');
-  expect(styleOf(svg)).toMatchObject({ width: WIDTH, height: HEIGHT + 20 });
+  expect(styleOf(svg)).toMatchObject({ width: WIDTH, height: HEIGHT });
+  expect(sea().queryAll((node) => styleOf(node).top !== undefined)).toEqual([]);
 });
 
 it('draws whole numbers, even while the window has no width', async () => {

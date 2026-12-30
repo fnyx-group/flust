@@ -20,8 +20,8 @@ Every question can be left without an answer. "Save", always in view, logs the l
 
 ## The following hours
 
-- For six hours after the lapse is logged, one short supportive line shows on home, under the wave: "It's good that you logged it."
-- No rank unlock screen appears during those hours. A rank reached meanwhile shows on the badge at once and is announced when they end.
+- Until local midnight, and at least an hour after the lapse is logged, one short line shows on home, under the wave: "It's good that you logged it.", with the button that undoes the lapse.
+- No rank unlock screen appears for six hours after the lapse is logged. A rank reached meanwhile shows on the badge at once and is announced when they end.
 - If reminders are on, the app sends at most one gentle reminder. Its text is neutral, like every notification.
 
 ## The next days
@@ -51,7 +51,7 @@ The patterns are computed on the device only. Nothing is sent anywhere.
 - However frequent, lapses never lead flust to suggest talking to someone today: only low moods do, below. A gentle suggestion to talk to someone is kept as an idea ([Features](features.md#suggestions-from-patterns)).
 - When the three most recent check-ins of the last 14 local days all have a mood of 1 or 2, home shows a calm card. It suggests talking to someone close or to a professional, and reminds the user to call the local emergency number if they are in danger. It can be closed for the day, and opens the help page with the numbers of the device's country. See [0018](../decisions/0018-daily-check-in.md) and [0027](../decisions/0027-offline-help-resources.md).
 - The app never reads the journal. The patterns use lapses, visits to the emergency screen and check-ins only, and the calm card the check-ins only.
-- A lapse logged by mistake can be undone from the "Undo the lapse" button under "Lapse logged." on the home screen, until local midnight and never less than an hour after it was logged. One that is later than the phone's time, such as after the clock was ahead, can be undone until real time reaches it: the line then gives its date, and a sheet asks first, since it may be an old lapse seen with the clock behind. The previous streak, the answers and the plan are restored. See [0016](../decisions/0016-lapse-records-and-urge-events.md).
+- A lapse logged by mistake can be undone from the "Undo" button that follows "It's good that you logged it." on the home screen, until local midnight and never less than an hour after it was logged. One that is later than the phone's time, such as after the clock was ahead, can be undone until real time reaches it: the line then gives its date, and a sheet asks first, since it may be an old lapse seen with the clock behind. The previous streak, the answers and the plan are restored. See [0016](../decisions/0016-lapse-records-and-urge-events.md).
 
 ## Related documents
 

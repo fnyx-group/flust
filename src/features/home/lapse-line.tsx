@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
-import { inSupportWindow, undoOffer, type LapseRecord, type UndoOffer } from '@/domain/lapse';
+import { undoOffer, type LapseRecord, type UndoOffer } from '@/domain/lapse';
 import { utcToLocal } from '@/domain/local-time';
 import { useClock } from '@/features/clock/clock-context';
 import { undoLapse } from '@/features/lapse/undo-lapse';
@@ -15,36 +15,27 @@ import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { controlOpacity } from '@/ui/control-opacity';
 import { useIgnoreLateTaps } from '@/ui/late-taps';
 import { Pressable } from '@/ui/pressable';
-import { fonts, sizes, spacing, typography } from '@/ui/theme';
+import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-// One short line under the wave during the hours after a lapse, read without scrolling. Plain text: no
-// color, no record, no animation.
-export function SupportLine({ latestLapse }: { latestLapse: LapseRecord | null }) {
-  const styles = useStyles();
-  const { t } = useTranslation();
-  const supports = useClock((now) => inSupportWindow(latestLapse, now));
-  if (!supports) return null;
-  return <Text style={styles.support}>{t('home.lapse.support')}</Text>;
-}
-
-type UndoLineProps = {
+type LapseLineProps = {
   journey: Journey;
   latestLapse: LapseRecord | null;
-  // The line's height, and 0 once it hides. Moving the line elsewhere reports nothing in between,
-  // so the home screen never sees it gone while it only moves.
+  // The line's height, and 0 while it does not show.
   onHeight: (height: number) => void;
 };
 
-// "Lapse noted." and the undo button, until local midnight and at least an hour after the lapse
-// was logged. A lapse later than the phone's time keeps them longer: the line then gives its date, and
-// the undo asks first, since it may be an old one seen with the clock behind.
-export function UndoLine({ journey, latestLapse, onHeight }: UndoLineProps) {
+// One line under the wave, "It's good that you logged it." and the undo button, until local midnight
+// and at least an hour after the lapse was logged. Plain text: no color, no record, no animation. A
+// lapse later than the phone's time keeps it longer: it then gives its date, and the undo asks first,
+// since it may be an old one seen with the clock behind.
+export function LapseLine({ journey, latestLapse, onHeight }: LapseLineProps) {
   const offer = useClock((now) => undoOffer(latestLapse, now, deviceOffsetAt));
   const shown = offer !== null && latestLapse !== null;
-  // The link that logs a lapse takes its place as it goes away, or the undo of the lapse before.
+  // As it goes away, what is around it moves, or the undo of the lapse before takes its place.
   useIgnoreLateTaps(shown && String(latestLapse.id));
-  useEffect(() => {
+  // Before the next drawing, so that the wave takes the room of the line at once.
+  useLayoutEffect(() => {
     if (!shown) onHeight(0);
   }, [shown, onHeight]);
   if (offer === null || latestLapse === null) return null;
@@ -100,8 +91,8 @@ function Undo({ journey, record, offer, onHeight }: UndoProps) {
   return (
     <View style={styles.undo} onLayout={(event) => onHeight(event.nativeEvent.layout.height)}>
       <View style={styles.undoRow}>
-        <Text style={styles.noted}>
-          {offer === 'just-logged' ? t('home.lapse.noted') : t('home.lapse.dated', { date })}
+        <Text style={styles.text}>
+          {offer === 'just-logged' ? t('home.lapse.support') : t('home.lapse.dated', { date })}
         </Text>
         <Pressable
           accessibilityRole="button"
@@ -116,7 +107,11 @@ function Undo({ journey, record, offer, onHeight }: UndoProps) {
         </Pressable>
       </View>
       {failed && (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.noted}>
+        <Text
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={[styles.text, styles.failed]}
+        >
           {t('home.lapse.undoFailed')}
         </Text>
       )}
@@ -138,34 +133,31 @@ function Undo({ journey, record, offer, onHeight }: UndoProps) {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  support: {
-    ...typography.paragraph,
-    textAlign: 'center',
-    color: colors.textSecondary,
-  },
   undo: {
     alignItems: 'center',
-    gap: spacing.xs,
   },
   undoRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.s,
+    columnGap: spacing.s,
   },
-  noted: {
-    ...typography.caption,
+  text: {
+    ...typography.body,
     textAlign: 'center',
     color: colors.textSecondary,
+  },
+  // Over the line of the first row.
+  failed: {
+    paddingBottom: spacing.s,
   },
   undoButton: {
     minHeight: sizes.touchTarget,
     justifyContent: 'center',
   },
   undoLabel: {
-    ...typography.caption,
-    fontFamily: fonts.medium,
+    ...typography.textButton,
     color: colors.text,
     textDecorationLine: 'underline',
   },

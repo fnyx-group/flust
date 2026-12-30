@@ -12,15 +12,15 @@ import { nativeClockDeps } from '@/features/clock/native-clock';
 import { CheckInLine } from '@/features/home/check-in-line';
 import { FilterChip } from '@/features/home/filter-chip';
 import {
-  availableBeforeLapse,
   fitHome,
+  heightOverActions,
   homeSpacing,
   homeWaveHeight,
   pinsAllActions,
   type HomeFitInput,
 } from '@/features/home/home-fit';
 import { HomeWave } from '@/features/home/home-wave';
-import { SupportLine, UndoLine } from '@/features/home/lapse-lines';
+import { LapseLine } from '@/features/home/lapse-line';
 import { LowMoodCard } from '@/features/home/low-mood-card';
 import { measuring } from '@/features/home/measuring';
 import { RankLine } from '@/features/home/rank-line';
@@ -57,8 +57,8 @@ type HomeProps = {
   latestLapse: LapseRecord | null;
 };
 
-// This component never reads the clock: only the date, the counter, the wave, the rank row, the
-// support line, the check-in row and the low mood card subscribe to it, so a tick re-renders them and
+// This component never reads the clock: only the date, the counter, the wave, the line after a lapse,
+// the rank row, the check-in row and the low mood card subscribe to it, so a tick re-renders them and
 // nothing else. A lapse moves the streak start, which the clock's ticks are aligned to, so it
 // gets a new clock.
 function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps) {
@@ -76,23 +76,16 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
   }, []);
   const measure = (part: MeasuredPart) => (event: LayoutChangeEvent) =>
     record(part, event.nativeEvent.layout.height);
-  // Stable, since the undo line reports its height from an effect.
-  const measureUndo = useCallback((height: number) => record('undo', height), [record]);
+  // Stable, since the line reports from an effect that it does not show.
+  const measureLapseLine = useCallback((height: number) => record('lapseLine', height), [record]);
   const wave = fitOf(measured, { windowHeight, waveMax });
   const pinsAll = pinsAllOf(measured, windowHeight);
   const contentMeasuring = measuring(wave === null);
   const actionsMeasuring = measuring(pinsAll === null);
   const lapse = (
-    <>
-      <View onLayout={measure('lapse')}>
-        <Button
-          variant="plain"
-          label={t('home.lapse.link')}
-          onPress={() => router.push('/lapse')}
-        />
-      </View>
-      <UndoLine journey={journey} latestLapse={latestLapse} onHeight={measureUndo} />
-    </>
+    <View onLayout={measure('lapse')}>
+      <Button variant="plain" label={t('home.lapse.link')} onPress={() => router.push('/lapse')} />
+    </View>
   );
   return (
     <Screen>
@@ -128,8 +121,8 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
                   height={wave ?? waveMax}
                 />
               )}
-              <SupportLine latestLapse={latestLapse} />
             </View>
+            <LapseLine journey={journey} latestLapse={latestLapse} onHeight={measureLapseLine} />
             <View onLayout={measure('rows')}>
               <RowGroup>
                 <RankLine
@@ -154,7 +147,7 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
   );
 }
 
-type MeasuredPart = 'body' | 'counter' | 'rows' | 'notices' | 'urge' | 'lapse' | 'undo';
+type MeasuredPart = 'body' | 'counter' | 'lapseLine' | 'rows' | 'notices' | 'urge' | 'lapse';
 
 type Measured = Partial<Record<MeasuredPart, number>>;
 
@@ -162,10 +155,11 @@ type FitOptions = Pick<HomeFitInput, 'waveMax'> & { readonly windowHeight: numbe
 
 // null until every part has been measured once.
 function fitOf(measured: Measured, { windowHeight, waveMax }: FitOptions): number | null {
-  const { body, counter, rows, notices, urge, lapse, undo = 0 } = measured;
+  const { body, counter, lapseLine, rows, notices, urge, lapse } = measured;
   if (
     body === undefined ||
     counter === undefined ||
+    lapseLine === undefined ||
     rows === undefined ||
     notices === undefined ||
     urge === undefined ||
@@ -175,18 +169,17 @@ function fitOf(measured: Measured, { windowHeight, waveMax }: FitOptions): numbe
   }
   return fitHome({
     waveMax,
-    available: availableBeforeLapse(body, { urge, lapse, undo }, windowHeight),
-    heights: { counter, rows, notices },
+    available: heightOverActions(body, { urge, lapse }, windowHeight),
+    heights: { counter, lapseLine, rows, notices },
   });
 }
 
 // null until the pinned block has been measured once. Its parts keep their height wherever they
-// are laid out, so moving them never changes the result. The undo line reports its height only
-// while it shows.
+// are laid out, so moving them never changes the result.
 function pinsAllOf(measured: Measured, windowHeight: number): boolean | null {
-  const { urge, lapse, undo = 0 } = measured;
+  const { urge, lapse } = measured;
   if (urge === undefined || lapse === undefined) return null;
-  return pinsAllActions({ urge, lapse, undo }, windowHeight);
+  return pinsAllActions({ urge, lapse }, windowHeight);
 }
 
 const styles = StyleSheet.create({
@@ -209,7 +202,7 @@ const styles = StyleSheet.create({
     marginHorizontal: -spacing.screen,
   },
   // flexGrow lets the middle take the free height when everything fits. The content scrolls above
-  // the buttons only when fitHome cannot make it fit, with large text or in the hours after a lapse.
+  // the buttons only when fitHome cannot make it fit, with large text or on a low screen.
   content: {
     flexGrow: 1,
     paddingHorizontal: spacing.screen,
@@ -223,20 +216,19 @@ const styles = StyleSheet.create({
     paddingVertical: homeSpacing.middlePadding,
   },
   counter: {
-    gap: spacing.xxs,
+    gap: homeSpacing.underDate,
   },
   // Outside the scroll view, so the urge button is always on screen, whatever the text and
-  // display size. The lapse link and the undo line stay with it while the block
-  // takes at most PINNED_MAX_SHARE of the window. Both blocks stay unseen for their first layout,
-  // until their parts are measured, so a too tall first layout does not flash.
+  // display size. The lapse link stays with it while the block takes at most PINNED_MAX_SHARE of the
+  // window. Both blocks stay unseen for their first layout, until their parts are measured, so a too
+  // tall first layout does not flash.
   actions: {
     gap: homeSpacing.actionsGap,
     paddingTop: homeSpacing.actionsPadding,
   },
-  // Under the rows: they scroll into view, like the rest of the content at the sizes where they leave
-  // the pinned block.
+  // Under the rows: the lapse link scrolls into view, like the rest of the content at the sizes where
+  // it leaves the pinned block.
   scrolledActions: {
-    gap: homeSpacing.actionsGap,
     paddingTop: homeSpacing.actionsPadding,
   },
 });

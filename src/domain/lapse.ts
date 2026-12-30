@@ -143,7 +143,7 @@ export function ranksKeptByLapse(
   );
 }
 
-// The hours after a lapse is logged, when home shows a supportive line and no unlock screen.
+// The hours after a lapse is logged, when no unlock screen shows and no reminder is suggested.
 export function inSupportWindow(record: LapseRecord | null, now: Timestamp): boolean {
   if (record === null || record.recordedAt === null) return false;
   return withinWindow(record.recordedAt, record.recordedAt + SUPPORT_WINDOW_MS, now);
