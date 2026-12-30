@@ -89,6 +89,11 @@
     "plans": "Tes plans",
     "reasons": "Tes raisons",
     "held": "J'ai tenu",
+    "calm": {
+      "held": "Tu as tenu.",
+      "text": "Prends ton temps.",
+      "home": "Revenir à l'accueil"
+    },
     "lapse": "J'ai eu un écart",
     "writeNote": "Écrire",
     "talkFor": "Idées noires ?",

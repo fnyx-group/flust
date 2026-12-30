@@ -39,7 +39,7 @@ The emergency screen helps the user get through an urge. It contains:
 - a 20 minute urge surfing countdown,
 - guided breathing: 4 seconds in, 4 seconds hold, 6 seconds out, with the phone's screen kept on until the end of the countdown,
 - the user's if/then plan and reasons,
-- two exits: "I held on" and "I had a lapse".
+- two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
 
 Each visit is recorded with its start, end and outcome, for future statistics. Two buttons above the exits offer to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these two buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
 

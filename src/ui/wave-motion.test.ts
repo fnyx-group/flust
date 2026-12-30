@@ -4,6 +4,8 @@ import {
   homeWave,
   isAtRest,
   nextWave,
+  SETTLES_SECONDS,
+  settlingWave,
   WAVE_AWAKE_SECONDS,
   type Finger,
   type WaveMotion,
@@ -134,27 +136,63 @@ describe('the wave of home', () => {
   });
 });
 
+describe('a wave that settles', () => {
+  const HEIGHT = 300;
+  const at = (moved: number) => settlingWave(moved, HEIGHT);
+  const speed = (moved: number) => (at(moved + 0.01).angle - at(moved).angle) / 0.01;
+
+  it('slows down to a drift, without a jolt as it gets there', () => {
+    expect(speed(0)).toBeGreaterThan(2.5);
+    const speeds = Array.from({ length: 80 }, (_, step) => speed(step / 10));
+    speeds.slice(1).forEach((next, index) => {
+      expect(next).toBeLessThan((speeds[index] ?? 0) + 1e-6);
+    });
+    expect(speed(SETTLES_SECONDS + 5)).toBeCloseTo(0.34);
+    expect(speed(SETTLES_SECONDS - 0.02)).toBeCloseTo(0.34, 1);
+  });
+
+  it('ends nearly flat and keeps that shape', () => {
+    expect(at(0).calm).toBe(0);
+    expect(at(SETTLES_SECONDS).calm).toBeCloseTo(0.94);
+    const { angle: _, ...settled } = at(SETTLES_SECONDS);
+    expect(at(60)).toMatchObject(settled);
+  });
+
+  it('never leaves its drawing', () => {
+    for (let moved = 0; moved < 12; moved += 0.05) {
+      const seen = crests(wavePath({ lines: 42, height: HEIGHT }, at(moved), NO_PRESS)).filter(
+        ({ x }) => x >= 0 && x <= WAVE_WIDTH,
+      );
+      expect(Math.min(...seen.map(({ y }) => y))).toBeGreaterThan(1);
+      expect(Math.max(...seen.map(({ y }) => y))).toBeLessThan(HEIGHT - 1);
+    }
+  });
+});
+
 // Points along the lines, in points from the top left corner of the drawing.
 function crests(path: string): { x: number; y: number }[] {
   return path
     .split('M')
     .slice(1)
     .flatMap((line) => {
-      const n = (line.match(/-?\d+/g) ?? []).map((value) => Number(value) / 10);
-      const [ax = 0, ay = 0, bx = 0, by = 0, cx = 0, cy = 0, dx = 0, dy = 0] = n;
-      const [fx = 0, fy = 0, gx = 0, gy = 0] = n.slice(8);
-      const curves = [
-        [ax, ay, bx, by, cx, cy, dx, dy],
-        [dx, dy, 2 * dx - cx, 2 * dy - cy, fx, fy, gx, gy],
-      ] as const;
-      return curves.flatMap(([x0, y0, x1, y1, x2, y2, x3, y3]) =>
-        Array.from({ length: 13 }, (_, step) => {
+      const numbers = (line.match(/-?\d+/g) ?? []).map((value) => Number(value) / 10);
+      const [x = 0, y = 0, outX = 0, outY = 0, ...rest] = numbers;
+      let from = { x, y };
+      let out = { x: outX, y: outY };
+      const dots: { x: number; y: number }[] = [];
+      for (let index = 0; index < rest.length; index += 4) {
+        const [backX = 0, backY = 0, endX = 0, endY = 0] = rest.slice(index, index + 4);
+        for (let step = 0; step <= 12; step += 1) {
           const u = step / 12;
           const v = 1 - u;
-          const at = (p: number, q: number, r: number, s: number) =>
-            v ** 3 * p + 3 * v * v * u * q + 3 * v * u * u * r + u ** 3 * s;
-          return { x: at(x0, x1, x2, x3), y: at(y0, y1, y2, y3) };
-        }),
-      );
+          const at = (a: number, b: number, c: number, d: number) =>
+            v ** 3 * a + 3 * v * v * u * b + 3 * v * u * u * c + u ** 3 * d;
+          dots.push({ x: at(from.x, out.x, backX, endX), y: at(from.y, out.y, backY, endY) });
+        }
+        // The next curve goes on without a corner.
+        from = { x: endX, y: endY };
+        out = { x: 2 * endX - backX, y: 2 * endY - backY };
+      }
+      return dots;
     });
 }

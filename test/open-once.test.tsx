@@ -214,7 +214,7 @@ const OPENS: Record<string, readonly string[]> = {
   '/about': ['/licenses', '/error-report'],
   '/filter': ['/licenses'],
   '/reasons-and-plans': ['/reason', '/plan'],
-  '/emergency': ['/note', '/help', '/lapse'],
+  '/emergency': ['/note', '/help', '/lapse', '/held'],
 };
 
 const routes = ['src/app', 'src/app/(tabs)']
@@ -303,7 +303,26 @@ describe('over the urge screen', () => {
     const phone = await phoneWith(true);
     const app = await launch(phone, '/emergency');
     await tapTogether(button('I held on'), button('I had a lapse'));
+    expect(app.getPathname()).toBe('/held');
+    expect(await outcomes(phone)).toEqual(['held']);
+    await tapTwice(button('Back to home'));
     expect(app.getPathname()).toBe('/');
+    expect(await outcomes(phone)).toEqual(['held']);
+  });
+
+  // The back button of Android and the swipe of iOS.
+  it('goes home from the calm screen with a back, and not to the urge screen', async () => {
+    const phone = await phoneWith(true);
+    const app = await launch(phone, '/');
+    const home = openScreens(app);
+    await tapTwice(button('I have an urge'));
+    await tapTwice(button('I held on'));
+    expect(app.getPathname()).toBe('/held');
+    expect(openScreens(app)).toBe(home + 1);
+    await act(async () => router.back());
+    await pass(1_000);
+    expect(app.getPathname()).toBe('/');
+    expect(openScreens(app)).toBe(home);
     expect(await outcomes(phone)).toEqual(['held']);
   });
 

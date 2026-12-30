@@ -86,7 +86,8 @@ function Emergency() {
 
   function held() {
     // Not after the other exit, tapped just before: the lapse screen then ends the visit.
-    if (router.back()) void visit.current?.finish('held', Date.now());
+    // The visit ends here, whatever becomes of the screen that opens.
+    if (router.replace('/held')) void visit.current?.finish('held', Date.now());
   }
 
   // The visit ends on the lapse screen: as a lapse once it is saved, as closed if the user goes

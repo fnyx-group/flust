@@ -248,13 +248,15 @@ describe('a change of the phone on an open screen', () => {
 });
 
 // On Android, a background that comes later to such a view would be square (src/ui/kept-view.tsx).
-it.each([...screens, '/emergency', '/rank-unlocked?days=60&ranks=white-mage'] satisfies Href[])(
-  'keeps the round views of %s',
-  async (url) => {
-    await launch(await newPhone(), url);
-    expect(roundViewsNotKept()).toEqual([]);
-  },
-);
+it.each([
+  ...screens,
+  '/emergency',
+  '/held',
+  '/rank-unlocked?days=60&ranks=white-mage',
+] satisfies Href[])('keeps the round views of %s', async (url) => {
+  await launch(await newPhone(), url);
+  expect(roundViewsNotKept()).toEqual([]);
+});
 
 // The buttons that are only an icon, on every screen that has one. The filter, which is not there in
 // these tests, has the header of the others.
@@ -275,13 +277,16 @@ describe('the urge screen', () => {
   const titleColor = (text: string | RegExp) =>
     StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
 
-  it('is dark in both themes, and the system bars with it', async () => {
-    await launch(await newPhone(followsPhone), '/emergency');
-    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.text);
+  it.each([
+    ['/emergency', /^Breathe, /],
+    ['/held', 'You held on.'],
+  ] as const)('is dark in both themes, and the system bars with it, %s', async (url, title) => {
+    await launch(await newPhone(followsPhone), url);
+    expect(titleColor(title)).toBe(themes.dark.colors.text);
     expect(mockApp.darkBars).toBe(true);
     await phoneBecomes('dark');
     await phoneBecomes('light');
-    expect(titleColor(/^Breathe, /)).toBe(themes.dark.colors.text);
+    expect(titleColor(title)).toBe(themes.dark.colors.text);
     expect(mockApp.darkBars).toBe(true);
   });
 

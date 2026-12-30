@@ -27,4 +27,6 @@ appId: org.fnyxgroup.flust
 - scrollUntilVisible:
     element: I held on
 - tapOn: I held on
+- assertVisible: You held on\.
+- tapOn: Back to home
 - assertVisible: I have an urge

@@ -89,6 +89,11 @@
     "plans": "Your plans",
     "reasons": "Your reasons",
     "held": "I held on",
+    "calm": {
+      "held": "You held on.",
+      "text": "Take your time.",
+      "home": "Back to home"
+    },
     "lapse": "I had a lapse",
     "writeNote": "Write",
     "talkFor": "Dark thoughts?",

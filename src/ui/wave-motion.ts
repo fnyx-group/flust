@@ -102,3 +102,24 @@ export function homeWave(moved: number, room: number): WaveShape {
   const rise = (gainAt(high, room, shape) * high * room) / HOME_HIGHEST;
   return { ...shape, rise, calm: 0 };
 }
+
+// How long a wave that arrives agitated takes to calm down, in seconds.
+export const SETTLES_SECONDS = 6.5;
+
+// Its height in the mock-up, in points: the lines are as high as the room allows.
+const SETTLING_HEIGHT = 340;
+
+// A wave that arrives high and quick, and ends in nearly parallel lines that drift slowly.
+export function settlingWave(moved: number, height: number): WaveShape {
+  'worklet';
+  const share = Math.min(1, moved / SETTLES_SECONDS);
+  const settled = share * share * (3 - 2 * share);
+  // The angle goes 2.94 radians a second at first and 0.34 at the end: this is where that leads.
+  const quick = 2.6 * SETTLES_SECONDS * (share - share ** 3 + share ** 4 / 2);
+  return {
+    angle: 0.34 * moved + quick,
+    fan: 1.9 - 0.9 * settled,
+    rise: ((1.75 - 0.9 * settled) * height) / SETTLING_HEIGHT,
+    calm: 0.94 * settled,
+  };
+}
