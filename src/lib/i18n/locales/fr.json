@@ -327,6 +327,8 @@
     "reasonsAndPlans": "Raisons et plans",
     "planCount_one": "{{count}} plan",
     "planCount_other": "{{count}} plans",
+    "trustedPerson": "Personne de confiance",
+    "trustedPersonAdded": "Ajoutée",
     "language": "Langue",
     "languageHint": "Ouvre la liste des langues",
     "deviceLanguage": "Langue de l'appareil",
@@ -1237,6 +1239,49 @@
     "textFailed": "Les messages ne se sont pas ouverts. Tu peux écrire au {{number}} toi-même.",
     "linkFailed": "Le lien ne s'est pas ouvert. L'adresse est {{address}}.",
     "checked": "Numéros vérifiés en {{month}}"
+  },
+  "trustedPerson": {
+    "title": "Ta personne de confiance",
+    "intro": "Quelqu'un à qui parler quand c'est dur. Tu retrouveras cette personne dans \"Besoin d'aide ?\" et derrière \"Parler à quelqu'un\".",
+    "name": "Son prénom",
+    "number": "Son numéro",
+    "message": "Ton message",
+    "defaultMessage": "Salut, tu as un moment ? J'aimerais te parler.",
+    "messageHelp": "flust ouvre tes messages avec ce texte, et c'est toi qui envoies.",
+    "privacy": "Son prénom et son numéro restent chiffrés dans flust. Un message ou un appel passe par ton téléphone, comme d'habitude. flust ne le protège plus, et il y laisse une trace.",
+    "loadFailed": "Ça ne s'est pas ouvert. Réessaie.",
+    "unreadable": "flust n'arrive plus à lire ce qui était gardé ici. Tu peux le retirer, ou remplir à nouveau les champs.",
+    "remove": "Retirer cette personne",
+    "removeConfirm": {
+      "title": "Retirer {{name}} ?",
+      "unreadable": "Retirer cette personne ?",
+      "cancel": "Annuler",
+      "confirm": "Retirer"
+    },
+    "write": "Écrire à {{name}}",
+    "writeDetail": "Ton message est prêt. C'est toi qui l'envoies.",
+    "writeHint": "Ouvre les messages avec ton texte",
+    "writeFailed": "Les messages ne se sont pas ouverts. Tu peux l'appeler, ou lui écrire depuis une autre app, au {{number}}.",
+    "call": "Ou appeler {{name}}",
+    "callSpoken": "Appeler {{name}}",
+    "callHint": "Ouvre le téléphone avec son numéro",
+    "callFailed": "L'appel ne s'est pas lancé. Tu peux composer le {{number}} toi-même.",
+    "offer": "Ajouter une personne de confiance",
+    "errors": {
+      "name-empty": "Il manque son prénom.",
+      "name-too-long": "Ce prénom est trop long. Raccourcis-le.",
+      "number-empty": "Il manque son numéro.",
+      "number-not-a-number": "Écris le numéro avec des chiffres, et un + au début si besoin.",
+      "number-too-short": "Ce numéro est trop court. Il manque peut-être des chiffres.",
+      "number-too-long": "Ce numéro est trop long. Il y a peut-être des chiffres en trop.",
+      "number-trunk-zero": "Après +33 ou un autre indicatif, retire le premier 0.",
+      "number-bracketed-zero": "Écris le numéro comme il se compose depuis l'étranger, sans parenthèses.",
+      "number-help-number": "C'est un numéro d'aide. Mets celui de quelqu'un que tu connais.",
+      "message-too-long": "Ton message est trop long. Raccourcis-le.",
+      "message-signs": "Retire les signes &, + et % de ton message. Certaines apps le couperaient.",
+      "save-failed": "Ça n'a pas été enregistré. Réessaie.",
+      "remove-failed": "Ça n'a pas été retiré. Réessaie."
+    }
   },
   "errors": {
     "fallback": {

@@ -218,6 +218,7 @@ const screens: Href[] = [
   '/reminders',
   '/lock-settings',
   '/reasons-and-plans',
+  '/trusted-person',
   '/backup',
   '/restore',
   '/export',

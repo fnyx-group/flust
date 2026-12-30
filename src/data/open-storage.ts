@@ -30,6 +30,10 @@ import {
   type StorageDeps,
 } from '@/data/storage-deps';
 import { createKey, readKey, type StorageKey } from '@/data/storage-key';
+import {
+  createTrustedPersonRepository,
+  type TrustedPersonRepository,
+} from '@/data/trusted-person-repository';
 import { createUrgeRepository, type UrgeRepository } from '@/data/urge-repository';
 import { validCipherLibrary } from '@/domain/error-log';
 import { err, ok, type Result } from '@/domain/result';
@@ -49,6 +53,7 @@ export type Storage = {
   readonly filter: FilterRepository;
   readonly backup: BackupRepository;
   readonly statistics: StatisticsRepository;
+  readonly trustedPerson: TrustedPersonRepository;
   close(): Promise<void>;
 };
 
@@ -337,6 +342,7 @@ function toStorage(deps: StorageDeps, db: Database): Storage {
     filter: createFilterRepository(db),
     backup: createBackupRepository(db),
     statistics: createStatisticsRepository(db),
+    trustedPerson: createTrustedPersonRepository(db),
     close: () => db.close(),
   };
 }

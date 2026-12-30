@@ -35,6 +35,7 @@ import SquarePen from 'lucide-react-native/icons/square-pen';
 import SunMoon from 'lucide-react-native/icons/sun-moon';
 import Timer from 'lucide-react-native/icons/timer';
 import TriangleExclamationPoint from 'lucide-react-native/icons/triangle-exclamation-point';
+import UserRound from 'lucide-react-native/icons/user-round';
 import X from 'lucide-react-native/icons/x';
 import type { ComponentType } from 'react';
 
@@ -86,6 +87,7 @@ export const CheckInIcon = icon(SquarePen);
 export const CountdownIcon = icon(Timer);
 export const CalendarIcon = icon(CalendarDays);
 export const ReasonsIcon = icon(Signpost);
+export const TrustedPersonIcon = icon(UserRound);
 export const RemindersIcon = icon(Bell);
 export const HiddenIcon = icon(EyeOff);
 export const ShownIcon = icon(Eye);

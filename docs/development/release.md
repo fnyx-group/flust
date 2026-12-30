@@ -294,6 +294,14 @@ When it fails, or when the CVE list names the reference code (step 5 of the rele
 
 The policy is in another repository, `fnyx-group/website`, on the `confidentialite` page. It is updated by a pull request there, published with the version that needs it. Google Play's Data safety form must say the same.
 
+With the trusted person ([0075](../decisions/0075-trusted-person.md)), the policy must say:
+
+- What is kept: the first name and the number of one person, and a text, typed by the user. flust does not read the contacts.
+- Where: on the phone only, encrypted, and in the encrypted backup the user makes. Until the user removes the person, erases everything or uninstalls flust.
+- What leaves: nothing by itself. When the user taps to write or call, the messages or phone app gets the number, and the text for a message. What is sent is an ordinary message, outside flust.
+
+Play's Data safety form: the name and the number are neither collected nor shared, since the user starts each message and each call.
+
 If the video journal is built, the policy must say:
 
 - What is recorded: the picture and the sound of a video, only while the person records.

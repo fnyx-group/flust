@@ -327,6 +327,8 @@
     "reasonsAndPlans": "Reasons and plans",
     "planCount_one": "{{count}} plan",
     "planCount_other": "{{count}} plans",
+    "trustedPerson": "Trusted person",
+    "trustedPersonAdded": "Added",
     "language": "Language",
     "languageHint": "Opens the list of languages",
     "deviceLanguage": "Device language",
@@ -1237,6 +1239,49 @@
     "textFailed": "Messages didn't open. You can text {{number}} yourself.",
     "linkFailed": "The link didn't open. The address is {{address}}.",
     "checked": "Numbers checked in {{month}}"
+  },
+  "trustedPerson": {
+    "title": "Your trusted person",
+    "intro": "Someone to talk to when it gets hard. You'll find them in \"Need help?\" and behind \"Talk to someone\".",
+    "name": "Their first name",
+    "number": "Their number",
+    "message": "Your message",
+    "defaultMessage": "Hey, do you have a moment? I'd like to talk to you.",
+    "messageHelp": "flust opens your messages with this text, and you're the one who sends it.",
+    "privacy": "Their name and number stay encrypted in flust. A message or a call goes through your phone, as usual. flust no longer protects it, and it leaves a trace there.",
+    "loadFailed": "That didn't open. Try again.",
+    "unreadable": "flust can't read what was kept here anymore. You can remove it, or fill in the fields again.",
+    "remove": "Remove this person",
+    "removeConfirm": {
+      "title": "Remove {{name}}?",
+      "unreadable": "Remove this person?",
+      "cancel": "Cancel",
+      "confirm": "Remove"
+    },
+    "write": "Message {{name}}",
+    "writeDetail": "Your message is ready. You're the one who sends it.",
+    "writeHint": "Opens messages with your text",
+    "writeFailed": "Messages didn't open. You can call them, or write to them from another app, at {{number}}.",
+    "call": "Or call {{name}}",
+    "callSpoken": "Call {{name}}",
+    "callHint": "Opens the phone app with their number",
+    "callFailed": "The call didn't start. You can dial {{number}} yourself.",
+    "offer": "Add a trusted person",
+    "errors": {
+      "name-empty": "Their first name is missing.",
+      "name-too-long": "That name is too long. Shorten it.",
+      "number-empty": "Their number is missing.",
+      "number-not-a-number": "Write the number with digits, and a + at the start if needed.",
+      "number-too-short": "That number is too short. Some digits may be missing.",
+      "number-too-long": "That number is too long. It may have extra digits.",
+      "number-trunk-zero": "After +44 or another country code, remove the first 0.",
+      "number-bracketed-zero": "Write the number as it's dialed from abroad, without brackets.",
+      "number-help-number": "That's a help number. Use the number of someone you know.",
+      "message-too-long": "Your message is too long. Shorten it.",
+      "message-signs": "Take the signs &, + and % out of your message. Some apps would cut it.",
+      "save-failed": "That wasn't saved. Try again.",
+      "remove-failed": "That wasn't removed. Try again."
+    }
   },
   "errors": {
     "fallback": {

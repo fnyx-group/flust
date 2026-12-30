@@ -536,7 +536,7 @@ A note that cannot be opened shows the close button and a calm centered message 
 
 A tab screen, scrolling, with 24 points between blocks: the "Réglages" screen title with the [mark](#mark), 46 points wide, at the other end of its line, then three groups of rows. The mark is decoration here. Each row holds an icon in the text color, its label (row style), its value (detail style, secondary text) on the right when it has one, and a chevron. A value that flust does not know, such as a setting that cannot be read, is left out.
 
-1. Without a label: "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Rappels" (bell), with the check-in time ("21 h"), else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Langue" (globe), with "Langue de l'appareil", "Français" or "English"; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone".
+1. Without a label: "Raisons et plans" (signpost), with the number of plans ("2 plans"); "Personne de confiance" (a person), with "Ajoutée" when there is one, never the name; "Rappels" (bell), with the check-in time ("21 h"), else nothing when another reminder is on, else "Désactivés", reading as off while notifications are not allowed; "Langue" (globe), with "Langue de l'appareil", "Français" or "English"; "Apparence" (sun and moon), with "Sombre", "Clair" or "Comme le téléphone".
 2. "Confidentialité" (section label): "Filtre" (shield, with a check when the filter is on), with "Activé", "Désactivé" or "Inactif", or nothing while the state is not known; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Tes données" (box), which opens [the data screen](#data).
 3. "Ressources" (section label): "Besoin d'aide ?" (heart and two hands), which opens the help screen, and "À propos" (info).
 
@@ -593,6 +593,19 @@ A reason or a plan opens its own screen: the back button, then the title ("Nouve
 
 The plan editor shows "Si" (section label) over an outlined field with the moment and a chevron, which opens the sheet of moments, worded in the condition form of the plan sentence so "Si" reads on; "Alors", in the same style, over the list of actions, with "Écrire le mien" as the last choice; then the whole plan sentence (20/600), as the urge screen will show it.
 
+## Trusted person
+
+A screen pushed over the tabs or over the help, with the frame of a reason: the back button, the title "Ta personne de confiance", then, scrolling:
+
+1. Where the person will be found (body, secondary text).
+2. "Son prénom" and "Son numéro", two fields under their labels, the second with the phone keypad. No suggestion and no autofill.
+3. "Ton message", a field with the text of flust already in it, over "flust ouvre tes messages avec ce texte, et c'est toi qui envoies." (secondary text).
+4. What stays encrypted and what does not, once (secondary text).
+
+When something is stored that flust cannot read, the fields are empty and a line in text color comes first: "flust n'arrive plus à lire ce qui était gardé ici. Tu peux le retirer, ou remplir à nouveau les champs."
+
+At the bottom, "Enregistrer" (primary), enabled once something has changed and both the name and the number are filled, then "Retirer cette personne" (red text button), which asks first in a sheet. A line over them, announced, says what is wrong with a field, and the keyboard closes to leave it room. The field keeps what was typed.
+
 ## About
 
 A screen pushed over the tabs. Under the back button, scrolling, with 24 points between blocks:
@@ -645,6 +658,8 @@ A screen pushed over the others: the back button, with the country at the other 
 4. "Autres pays" (15/400, secondary text) over the "Trouver une ligne d'écoute" secondary button, a link to findahelpline.com, shown for every country.
 5. If the phone, the messages or the link cannot open, a line in text color (15/400, line height 22) under the row or the button that was tapped gives the number or the address to use by hand. Screen readers hear it at once.
 6. "Numéros vérifiés en novembre 2026" (body, secondary text), the month of the oldest check of the list shown.
+
+Inside flust, someone with a [trusted person](#trusted-person) finds them between the listening lines and "Urgences", or after "Urgences" when the country has no listening line: "Ta personne de confiance" (section label) over one row, "Écrire à Léa" (row style) with "Ton message est prêt. C'est toi qui l'envoies." (detail style, secondary text) and the green round button with a message bubble, then a second, short row, "Ou appeler Léa" (row style, secondary text). The button stays beside the texts at any text size. When nothing opens, the line of point 5 gives the number. Someone who has added nobody has "Ajouter une personne de confiance" (text button) at the very end instead.
 
 On the lock screen and the screens of a failure, the same screen shows in the place of the other one, without a slide, and its back button returns there. If it cannot be drawn, what shows has "Besoin d'aide ?", one secondary button for each number, "3114, Prévention du suicide", and "Retour" (text button).
 

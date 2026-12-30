@@ -366,7 +366,50 @@ export function helpEntries(
 
 export function dialUrl(helpEntry: HelpEntry, action: HelpAction): string {
   const scheme = action === 'call' ? 'tel' : 'sms';
-  return `${scheme}:${helpEntry.display.replace(/ /g, '')}`;
+  return `${scheme}:${digitsOf(helpEntry.display)}`;
+}
+
+const CALLING_CODES: Record<HelpCountry, string> = {
+  FR: '33',
+  BE: '32',
+  CH: '41',
+  CA: '1',
+  US: '1',
+  GB: '44',
+  IE: '353',
+  LU: '352',
+  MC: '377',
+  DE: '49',
+  ES: '34',
+  IT: '39',
+  NL: '31',
+  PT: '351',
+  MX: '52',
+  BR: '55',
+  CO: '57',
+};
+
+// Every way to dial the numbers of the list, digits only: as the service writes them, and after the
+// code of their country, with their first 0 or without it.
+const LOCAL_HELP_NUMBERS = new Set(ALL_HELP_ENTRIES.map(({ display }) => digitsOf(display)));
+const INTERNATIONAL_HELP_NUMBERS = new Set(
+  HELP_REGIONS.filter((region) => region !== 'other').flatMap((country) =>
+    COUNTRY_ENTRIES[country].flatMap(({ display }) => {
+      const digits = digitsOf(display);
+      return [digits, digits.replace(/^0/, '')].map((number) => CALLING_CODES[country] + number);
+    }),
+  ),
+);
+
+function digitsOf(display: string): string {
+  return display.replace(/ /g, '');
+}
+
+// Whether this is one of the numbers of the list, in any country: digits, after a + or not.
+export function isHelpNumber(dialed: string): boolean {
+  if (LOCAL_HELP_NUMBERS.has(dialed)) return true;
+  const international = /^(?:\+|00)(\d+)$/.exec(dialed)?.[1];
+  return international !== undefined && INTERNATIONAL_HELP_NUMBERS.has(international);
 }
 
 export const REVIEW_MAX_DAYS = 400;

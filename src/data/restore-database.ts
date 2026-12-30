@@ -15,6 +15,7 @@ import { parseSnapshot, type SnapshotError } from '@/data/snapshot-codec';
 import { mayPass } from '@/data/sqlite-error';
 import { BACKUP_NAME, BACKUP_TEMP_NAME, type StorageDeps } from '@/data/storage-deps';
 import { readKey } from '@/data/storage-key';
+import { createTrustedPersonRepository } from '@/data/trusted-person-repository';
 import { err, ok, type Result } from '@/domain/result';
 
 // 'refused' when the content has the shape of a backup but this flust cannot read it back, such
@@ -67,6 +68,7 @@ export async function prepareRestore(
       const kept = await createLockRepository(db).saveSettings(lock.value);
       if (!kept.ok) throw new Error('The lock of the phone was not kept.');
     }
+    await dropUnreadablePerson(db);
     await checkReadable(db);
     const toClose = db;
     db = null;
@@ -84,6 +86,16 @@ export async function prepareRestore(
 // follows a crash here does the same. Before this, the data in use stays as it was.
 export async function commitRestore(files: StorageDeps['files']): Promise<void> {
   await files.move(BACKUP_TEMP_NAME, BACKUP_NAME);
+}
+
+// The number may come from a file that someone else made. One that flust would not take when typed
+// is not brought back: the rest of the backup is worth restoring without it.
+async function dropUnreadablePerson(db: Database): Promise<void> {
+  const repository = createTrustedPersonRepository(db);
+  const stored = await repository.load();
+  if (!stored.ok || stored.value !== 'unreadable') return;
+  const removed = await repository.remove();
+  if (!removed.ok) throw new Error('The unreadable person was not removed.');
 }
 
 // Column names come from the schema, never from the file, and values are bound: the file only
@@ -149,6 +161,7 @@ async function checkReadable(db: Database): Promise<void> {
     createReminderRepository(db).load(),
     createReminderRepository(db).loadAnswers(),
     createLockRepository(db).loadSettings(),
+    createTrustedPersonRepository(db).load(),
   ];
   for (const read of await Promise.all(reads)) {
     if (!read.ok) throw new Refused('A row cannot be read back.');

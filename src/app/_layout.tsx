@@ -119,6 +119,7 @@ function RootStack() {
         <Stack.Screen name="reasons-and-plans" />
         <Stack.Screen name="reason" />
         <Stack.Screen name="plan" />
+        <Stack.Screen name="trusted-person" />
         <Stack.Screen name="language" />
         <Stack.Screen name="appearance" />
         <Stack.Screen name="data" />

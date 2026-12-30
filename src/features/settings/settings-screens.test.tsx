@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import { Text } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
+import { parseTrustedPerson } from '@/domain/trusted-person';
 import { BackupScreen } from '@/features/backup/backup-screen';
 import { ExportScreen } from '@/features/export/export-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
@@ -62,8 +63,9 @@ const session = { journey: journeyOf(0) } as Session;
 
 const Destination = () => <Text>Destination</Text>;
 
-async function open(route: string) {
+async function open(route: string, prepare?: (opened: Storage) => Promise<unknown>) {
   storage = unwrap(await openStorage(createFakeStorage().deps));
+  await prepare?.(storage);
   const wrapper = ({ children }: PropsWithChildren) => (
     <I18nextProvider i18n={i18n}>
       <LockContext value={lock}>
@@ -88,6 +90,7 @@ async function open(route: string) {
       erase: EraseScreen,
       settings: SettingsScreen,
       'reasons-and-plans': Destination,
+      'trusted-person': Destination,
       reminders: Destination,
       appearance: Destination,
       filter: Destination,
@@ -130,6 +133,7 @@ it.each(['backup', 'restore', 'export', 'erase'])(
 
 it.each([
   ['Reasons and plans', 'reasons-and-plans'],
+  ['Trusted person', 'trusted-person'],
   ['Reminders', 'reminders'],
   ['Language', 'language'],
   ['Appearance', 'appearance'],
@@ -146,6 +150,20 @@ it.each([
   });
   await act(async () => fireEvent.press(row));
   expect(screen).toHavePathname(`/${route}`);
+});
+
+it('says in the settings that there is a trusted person, not who', async () => {
+  const written = { name: 'Zoélie', number: '06 39 98 01 23', message: '' };
+  await open('/settings', ({ trustedPerson }) =>
+    trustedPerson.save(unwrap(parseTrustedPerson(written))),
+  );
+  expect(screen.getByRole('button', { name: 'Trusted person, Added' })).toBeOnTheScreen();
+  expect(screen.queryByText(/Zoélie|39 98/)).toBeNull();
+});
+
+it('says nothing beside the trusted person when there is nobody', async () => {
+  await open('/settings');
+  expect(screen.getByRole('button', { name: 'Trusted person' })).toBeOnTheScreen();
 });
 
 it('asks for the reminders to be planned again in the new language', async () => {

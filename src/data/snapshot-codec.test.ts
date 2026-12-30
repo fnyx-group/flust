@@ -31,6 +31,16 @@ describe('parseSnapshot', () => {
     expect(parse(value)).toEqual({ ok: false, error: 'not-a-backup' });
   });
 
+  // Such as the trusted person, for a flust that had none.
+  it('leaves out a setting it does not know', () => {
+    const settings = { language: 'fr', 'setting-of-a-later-flust': '{}' };
+    expect(parse({ ...VALID, settings })).toMatchObject({
+      ok: true,
+      value: { settings: { language: 'fr' } },
+    });
+    expect(JSON.stringify(parse({ ...VALID, settings }))).not.toContain('later-flust');
+  });
+
   it('asks for an update before looking at the rest', () => {
     expect(parse({ format: 2, schemaVersion: 1 })).toEqual({ ok: false, error: 'too-new' });
     expect(parse({ format: 1, schemaVersion: 6 })).toEqual({ ok: false, error: 'too-new' });

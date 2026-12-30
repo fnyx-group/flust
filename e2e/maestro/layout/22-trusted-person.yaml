@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- back
+- scrollUntilVisible:
+    element: Personne de confiance.*
+    direction: DOWN
+- tapOn: Personne de confiance.*
+- assertVisible: Retour

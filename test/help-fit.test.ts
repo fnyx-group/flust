@@ -46,6 +46,15 @@ it.each(['fr', 'en'] as const)('breaks no word and no group of a number in %s', 
   expect(broken).toEqual([]);
 });
 
+// These rows have no number, and keep their button beside them at any size.
+it.each(['fr', 'en'] as const)('breaks no word of the trusted person in %s', (language) => {
+  const { t } = createI18n(language);
+  const room = textRoom('over', { number: '', name: '', width: 320, fontScale: 2 });
+  const name = 'Maximilienne';
+  expect(widest(t('trustedPerson.write', { name }), typography.row, 2)).toBeLessThan(room);
+  expect(widest(t('trustedPerson.writeDetail'), typography.detail, 2)).toBeLessThan(room);
+});
+
 it('keeps a short number, its name and the button on one line on a common phone', () => {
   const { t } = createI18n('fr');
   const layouts = ALL_HELP_ENTRIES.filter(({ display }) => display.length <= 4).map((entry) =>

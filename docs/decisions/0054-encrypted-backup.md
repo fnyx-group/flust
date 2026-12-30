@@ -92,3 +92,7 @@ The answers to the reminders suggested from the statistics join the settings of 
 ## Update 2026-12-30: the breathing rhythm
 
 The chosen rhythm of the breathing joins the settings of a backup, like the theme ([0074](0074-more-ways-through-an-urge.md)). The format and the version of the schema do not change. After the restore of a backup without it, the breathing has its default rhythm.
+
+## Update, 2026-12-30: the trusted person
+
+The trusted person, with their name, their number and the text for them, joins the settings of a backup ([0075](0075-trusted-person.md)). The format and the version of the schema do not change. A flust before this one leaves the person out, and after the restore of a backup without one there is nobody.

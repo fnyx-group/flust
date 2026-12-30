@@ -54,7 +54,7 @@ The 20 minutes are a choice of flust, not the length of an urge. The screen says
 - For alcohol, the [treatment manual of Project MATCH](https://webarchive.library.unt.edu/web/20170213230800/https://pubs.niaaa.nih.gov/publications/ProjectMatch/match03.pdf) says a few minutes, and at most a few hours.
 - None of these passages cites a measurement, and no study that measures it for pornography was found.
 
-Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Nothing is recorded of the exercises, not even the two numbers. Three buttons above the exits offer the exercises, to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these three buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
+Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Nothing is recorded of the exercises, not even the two numbers. Three buttons above the exits offer the exercises, to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these three buttons and the exits show without scrolling. The help also holds the [trusted person](#trusted-person).
 
 A long press on flust's icon offers "Respirer", which opens this screen straight away, after the unlock when the lock is on. The name and its icon say nothing of what flust is about. It is there once the onboarding is over ([0073](../decisions/0073-urge-from-the-icon.md)).
 
@@ -92,6 +92,7 @@ The user can edit their reasons, their risk moments and their if/then plans at a
 The settings show only what works in this version:
 
 - "Raisons et plans", with the number of plans.
+- "Personne de confiance", with "Ajoutée" once there is one, never the name.
 - "Rappels": the check-in time, else nothing when another reminder is on, else "Désactivés" when none is on.
 - "Langue": the device language, French or English, applied at once and stored.
 - "Apparence": dark, the default, light or the phone's theme, applied at once and stored.
@@ -155,6 +156,12 @@ A list of help numbers, bundled with the app, chosen by the device region, with 
 Every region also shows a link to findahelpline.com, for helplines in other countries, which opens outside flust.
 
 Buttons open the phone app or the messages app with the number filled in. flust sends nothing and records nothing. Each number keeps its official sources and the day it was checked, and is checked again every year ([0027](../decisions/0027-offline-help-resources.md)). The help resources open from the settings, from the emergency screen and from the low mood card, never from the lapse screen. They also open from the lock screen, without unlocking, and from the screens that say that flust fails, with nothing there that leads into the app.
+
+### Trusted person
+
+The user can keep one person they trust: a first name, a number and a text, all typed, without access to the contacts. In the help, after the professional lines, "Écrire à Léa" opens the messages app with the number and the text ready, and "Ou appeler Léa" the phone app. The user sends or calls, never flust. The text, "Salut, tu as un moment ? J'aimerais te parler.", names neither flust nor the reason, and can be replaced by their own.
+
+The person is added, changed and removed in the settings. They are in the encrypted backup, not in the export, and the help of the lock screen does not show them. Someone who has added nobody sees one plain button at the end of the help ([0075](../decisions/0075-trusted-person.md)).
 
 ### Errors and safe mode
 

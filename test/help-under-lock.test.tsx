@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { openStorage } from '@/data/open-storage';
+import { parseTrustedPerson } from '@/domain/trusted-person';
 import type { AuthOutcome } from '@/features/lock/auth-outcome';
 import { hold, onReleased, takeHeld } from '@/features/lock/held-navigation';
 import {
@@ -58,6 +59,8 @@ const systemBack = () => act(async () => void [...backs].reverse().some((answer)
 async function launch() {
   const storage = unwrap(await openStorage(createFakeStorage().deps));
   unwrap(await storage.lock.saveSettings({ enabled: true, delay: 0 }));
+  const written = { name: 'Zoélie', number: '06 39 98 01 23', message: '' };
+  unwrap(await storage.trustedPerson.save(unwrap(parseTrustedPerson(written))));
   await render(
     <I18nextProvider i18n={createI18n('fr')}>
       <StorageContext value={storage}>
@@ -126,6 +129,7 @@ describe.each([
   });
 
   it("shows the numbers of the phone's country, and nothing of the person", () => {
+    expect(screen.queryByText(/Zoélie|39 98|personne de confiance/)).toBeNull();
     expect(helps()).toBe(true);
     expect(button('Pays, Belgique')).toBeOnTheScreen();
     expect(screen.queryByText('Privé')).toBeNull();

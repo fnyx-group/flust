@@ -16,6 +16,10 @@ export async function writeSetting(tx: Executor, key: string, value: string): Pr
   );
 }
 
+export async function removeSetting(tx: Executor, key: string): Promise<void> {
+  await tx.run('DELETE FROM setting WHERE key = ?', [key]);
+}
+
 export const SETTING_KEYS = {
   language: 'language',
   theme: 'theme',
@@ -29,4 +33,5 @@ export const SETTING_KEYS = {
   filterRequest: 'filter-request',
   filterWanted: 'filter-wanted',
   announcedSeal: 'announced-seal',
+  trustedPerson: 'trusted-person',
 } as const;

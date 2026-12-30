@@ -1,4 +1,4 @@
-import { usePreventRemove } from 'expo-router';
+import { usePreventRemove, type Href } from 'expo-router';
 import { useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +28,8 @@ type EditorShellProps = {
   canSave: boolean;
   save: Run;
   removal?: Removal;
+  // Where the screen goes back to when it opened with nothing under it.
+  backTo?: Href;
   // A line under the content, such as why a plan cannot be deleted.
   note?: string;
   children: ReactNode;
@@ -35,22 +37,23 @@ type EditorShellProps = {
 
 type Sheet = { kind: 'leave'; leave: () => void } | { kind: 'remove' } | null;
 
-// The frame of the reason and plan screens. Every way out, the back button, Android back or a
-// gesture, asks first when there are unsaved changes, and nothing can leave while a save or a
-// removal runs. The screen closes once either is stored.
+// The frame of the reason, plan and trusted person screens. Every way out, the back button, Android
+// back or a gesture, asks first when there are unsaved changes, and nothing can leave while a save or
+// a removal runs. The screen closes once either is stored.
 export function EditorShell({
   title,
   dirty,
   canSave,
   save,
   removal,
+  backTo = '/reasons-and-plans',
   note,
   children,
 }: EditorShellProps) {
   const styles = useStyles();
   const follow = useFollowedScroll(useReduceMotion() !== false);
-  const goBack = useGoBack('/reasons-and-plans');
-  const closeSaved = useGoBack('/reasons-and-plans', { afterSave: true });
+  const goBack = useGoBack(backTo);
+  const closeSaved = useGoBack(backTo, { afterSave: true });
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   // Set once the screen may close without asking: after a save, a removal or a discard.
