@@ -72,7 +72,7 @@ beforeEach(() => {
 // The choice is never written in clear on the phone.
 afterEach(() => expect(SystemUI.setBackgroundColorAsync).not.toHaveBeenCalled());
 
-// The splash screen is dark, and so is what comes before storage opens. The system is asked for
+// What comes after the splash screen and before storage opens is dark. The system is asked for
 // nothing yet: that would hide the phone's theme, and show a dark screen once it has to be light.
 it.each(['light', 'dark'] as const)(
   'is dark until the choice is known, then takes the theme of a %s phone at once',

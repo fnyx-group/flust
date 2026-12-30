@@ -16,7 +16,7 @@ import {
   FILTER_VPN_SERVICE,
 } from './plugins/with-android-filter';
 import { TESTED_PODS } from './plugins/with-ios-unit-tests';
-import { themes } from './src/ui/palettes';
+import { themes, violet } from './src/ui/palettes';
 
 const staticConfig = appJson.expo as ExpoConfig;
 const blockedInEveryVariant = staticConfig.android?.blockedPermissions ?? [];
@@ -140,26 +140,26 @@ function modsOf(config: ExpoConfig): ModConfig | undefined {
 describe('what the phone draws before the first screen', () => {
   const splash = staticConfig.plugins?.find((plugin) => plugin[0] === 'expo-splash-screen')?.[1];
 
-  it("is in the dark theme, whatever the phone's", () => {
-    const { background } = themes.dark.colors;
-    expect(staticConfig.android?.backgroundColor).toBe(background);
+  it("is a violet splash over a dark window, whatever the phone's theme", () => {
+    expect(staticConfig.android?.backgroundColor).toBe(themes.dark.colors.background);
     expect(splash).toMatchObject({
-      backgroundColor: background,
-      image: './assets/brand/flust-lockup.png',
+      backgroundColor: violet.colors.background,
+      image: './assets/brand/flust-lockup-violet.png',
+      android: { image: './assets/brand/flust-symbol.png' },
     });
     expect(splash).not.toHaveProperty('dark');
-    expect(staticConfig.ios?.infoPlist?.UIStatusBarStyle).toBe('UIStatusBarStyleLightContent');
+    expect(staticConfig.ios?.infoPlist?.UIStatusBarStyle).toBe('UIStatusBarStyleDarkContent');
   });
 
   it.each([['production'], [undefined], ['development']])(
-    'has white icons in both system bars of Android in the %s variant',
+    'asks for dark icons in both system bars of Android in the %s variant',
     async (variant) => {
       const splash = (await stylesFor(variant)).find(
         ({ $ }) => $.name === 'Theme.App.SplashScreen',
       );
       expect(splash?.item).toEqual([
-        { $: { name: 'android:windowLightStatusBar' }, _: 'false' },
-        { $: { name: 'android:windowLightNavigationBar' }, _: 'false' },
+        { $: { name: 'android:windowLightStatusBar' }, _: 'true' },
+        { $: { name: 'android:windowLightNavigationBar' }, _: 'true' },
       ]);
     },
   );

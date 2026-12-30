@@ -41,7 +41,7 @@ Once, on the first bundle built for Google Play, then again whenever the build s
 
 ### Startup
 
-1. Cold start: the splash shows the mark (Android 12 and later), then the first screen, with no blank frame.
+1. Cold start: the splash is violet, with the black symbol of the mark, whole and centered, and on an iPhone the name under it. Then the first screen comes, with no blank frame. With the lock on, on an iPhone at the default text size, the lock screen shows the same mark at the same size, higher.
 2. In airplane mode: a first launch and a relaunch work ([Testing](testing.md#storage), item 10).
 3. Low memory: open a note draft and the onboarding halfway, then kill the app from the background with `adb shell am kill org.fnyxgroup.flust`. Both come back as they were.
 
@@ -285,9 +285,9 @@ On an Android phone with a SIM card, with your own second number or someone who 
 
 Tests cover the colors, the setting and a change of theme on each screen. These steps cover what the system draws ([0064](../decisions/0064-light-and-dark-themes.md)). Run them on a recent Android and on an iPhone.
 
-1. A new install on a light phone, then on a dark one: the splash is dark, then the welcome screen violet with dark icons in both system bars, with no light flash from the tap on the icon to that screen. The step after it, and the system bars there, have the dark theme. On a light iPhone, note whether the icons of the status bar turn dark over the splash, and for how long.
-2. With "Clair", a cold start on a light then a dark phone: the splash is dark, then the first screen is light, with dark icons in the status bar and no other flash. With the lock on, the first screen is violet, with dark icons in both bars, and the light screen comes after the unlock. The same on Android 12 or 12L, where the system sets the bars again as the splash goes away.
-3. With "Comme le téléphone", a cold start on a light then a dark phone: the splash is dark, then the first screen and both system bars match the phone, with no dark screen of flust before a light one.
+1. A new install on a light phone, then on a dark one: the splash is violet, then the welcome screen has the same violet with dark icons in both system bars, with no light or dark flash from the tap on the icon to that screen. During the splash, the icons are dark up to Android 12L, and can be white from Android 13, where the system chooses them ([0064](../decisions/0064-light-and-dark-themes.md#update-2026-12-30-a-violet-splash)). The step after it, and the system bars there, have the dark theme. On a light then a dark iPhone, note whether the icons of the status bar turn white over the splash, and for how long.
+2. With "Clair", a cold start on a light then a dark phone: the splash is violet, then the first screen is light, with dark icons in the status bar and no other flash. With the lock on, the first screen is violet, with dark icons in both bars, and the light screen comes after the unlock. The same on Android 12 or 12L, where the system sets the bars again as the splash goes away.
+3. With "Comme le téléphone", a cold start on a light then a dark phone: the splash is violet, then the first screen and both system bars match the phone, with no dark screen of flust before a light one.
 4. With "Comme le téléphone", write a few words in a new note, then change the phone's theme from the quick settings: the screen changes, the words and the keyboard stay, and the note is not saved or lost. On iOS, the keyboard takes the theme too.
 5. With "Comme le téléphone" and the lock on, change the phone's theme on the lock screen, then with flust in the background past the delay: flust stays locked, violet with dark icons in both system bars, and the recent apps show nothing of it. Once unlocked, and on the help opened from the lock screen, the colors and the bars are those of the theme.
 6. Choose the theme the phone does not have: every screen, both system bars and the option sheets match flust. On Android, the file dialogs of a backup belong to the system and follow the phone.
@@ -296,7 +296,7 @@ Tests cover the colors, the setting and a change of theme on each screen. These 
 9. With "Comme le téléphone", let the phone change at sunset, or move its clock with a schedule on, with flust open: flust follows it.
 10. On a light phone, safe mode (see above) is dark, bars included.
 11. Erase everything with "Clair": the welcome screen is violet, and the step after it dark.
-12. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen. Do it again the other way round, then change the theme with flust open.
+12. On Android, with "Comme le téléphone" and the filter on, swipe flust away, change the phone's theme, then reopen flust: it has the new theme from its first screen. Do it again the other way round, then change the theme with flust open. Reopen it with the lock on too, and note whether a dark moment shows between the violet splash and the first screen.
 
 ### Titles and numbers
 

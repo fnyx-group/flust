@@ -33,3 +33,11 @@ On iOS, the word of the lockup is redrawn in the new font of the app, which is n
 ## Update 2026-12-27: a dark splash on every phone
 
 The dark theme is now the default of flust, and the choice of another one is not known before the encrypted database opens ([0064](0064-light-and-dark-themes.md#update-2026-12-27-dark-by-default)). The splash has the dark background on every phone, whatever its theme, with the same images: the mark on Android, the lockup with a light word on iOS. The lockup image with a dark word is no longer drawn.
+
+## Update 2026-12-30: the symbol on violet
+
+The owner chose a violet splash, like the lock screen and the welcome screen ([0064](0064-light-and-dark-themes.md#update-2026-12-30-a-violet-splash)). The square of the mark has the same violet and would not show, so the splash shows the symbol without it.
+
+- On Android, the image is `assets/brand/flust-symbol.png`, drawn from `flust_symbole_noir.svg`. It is 1024 px square and 112 dp wide, the box of the symbol on the lock screen. The symbol is 92 dp high, and its corners stay 55 dp from the center, inside the system's circle, whose radius is 96 dp.
+- On iOS, the lockup is `assets/brand/flust-lockup-violet.png`, drawn from `flust-lockup-violet.svg`. It is the drawing of the lock screen on an iPhone at the default text size: the symbol in a box of 112 points, and the name under it at 58 points, in `#0C0914`. With the lock on, the same mark then shows on both screens, higher on the second one. Without its square, the symbol beside the name looked small and far from it. The name is made of the outlines of the other lockups, since a launch screen cannot use a font of the app. The image is 180 points square, with the drawing in its middle.
+- `flust-app-icon.png` and `flust-lockup.png` are no longer drawn. The SVG files they came from stay.

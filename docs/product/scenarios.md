@@ -301,17 +301,17 @@ Notification text is always neutral and never reveals what the app is about.
 
 ## Theme
 
-| Case                         | Expected behavior                                                                                                    |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Nothing chosen, the default  | The app is dark, whatever the phone's theme.                                                                         |
-| Theme chosen in the settings | It is applied at once and at each launch, whatever the phone's theme.                                                |
-| Same as phone, when chosen   | The app follows the phone's theme, also after a change made while it runs, in the background or locked.              |
-| Before storage opens         | The splash screen, safe mode and the storage failure screens are dark: the choice is only in the encrypted settings. |
-| Light theme shown at launch  | The splash screen is dark, then the app is light from its first screen.                                              |
-| Change of theme during use   | Nothing is closed: what is being typed stays, and a locked app stays locked.                                         |
-| Unknown stored theme         | The app is dark.                                                                                                     |
-| Backup without a theme       | The app is dark after the restore.                                                                                   |
-| Everything erased            | The app is dark again.                                                                                               |
+| Case                         | Expected behavior                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Nothing chosen, the default  | The app is dark, whatever the phone's theme.                                                                                   |
+| Theme chosen in the settings | It is applied at once and at each launch, whatever the phone's theme.                                                          |
+| Same as phone, when chosen   | The app follows the phone's theme, also after a change made while it runs, in the background or locked.                        |
+| Before storage opens         | The splash screen is violet, safe mode and the storage failure screens are dark: the choice is only in the encrypted settings. |
+| Light theme shown at launch  | The splash screen is violet, then the app is light from its first screen.                                                      |
+| Change of theme during use   | Nothing is closed: what is being typed stays, and a locked app stays locked.                                                   |
+| Unknown stored theme         | The app is dark.                                                                                                               |
+| Backup without a theme       | The app is dark after the restore.                                                                                             |
+| Everything erased            | The app is dark again.                                                                                                         |
 
 ## Trusted person
 

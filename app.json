@@ -12,7 +12,7 @@
       "buildNumber": "1",
       "infoPlist": {
         "NSFaceIDUsageDescription": "flust uses Face ID to keep your space private.",
-        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+        "UIStatusBarStyle": "UIStatusBarStyleDarkContent"
       },
       "config": {
         "usesNonExemptEncryption": true
@@ -43,12 +43,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#15141A",
-          "image": "./assets/brand/flust-lockup.png",
-          "imageWidth": 243,
+          "backgroundColor": "#A38BFF",
+          "image": "./assets/brand/flust-lockup-violet.png",
+          "imageWidth": 180,
           "android": {
-            "image": "./assets/brand/flust-app-icon.png",
-            "imageWidth": 96
+            "image": "./assets/brand/flust-symbol.png",
+            "imageWidth": 112
           }
         }
       ],
