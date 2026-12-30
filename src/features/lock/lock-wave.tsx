@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useAnimatedProps } from 'react-native-reanimated';
+import { useDerivedValue } from 'react-native-reanimated';
 
 import { useLivingWave } from '@/features/shared/use-living-wave';
 import { useLockMotion } from '@/features/shared/use-motion';
 import { spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/theme-context';
-import { NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
+import { sheetFor, wavePaths } from '@/ui/wave';
 import { WaveDrawing } from '@/ui/wave-drawing';
-import { lockWave } from '@/ui/wave-motion';
-
-const LINES = 32;
+import { HOME_SHARES, lockWave } from '@/ui/wave-motion';
 
 const MOST_HEIGHT = 280;
-// Lower, nothing is drawn: the lines would melt into a flat shape.
+// Lower, nothing is drawn: the veils would melt into a flat strip.
 const LEAST_HEIGHT = 96;
 // Its highest moments stay this far from the texts and the buttons.
 const CLEAR = spacing.s;
@@ -23,7 +20,7 @@ const CLEAR = spacing.s;
 let lastRoom = 0;
 
 // From one edge of the screen to the other, in the height that the texts and the buttons leave.
-// Decoration: it says nothing of the person, and its lines do not follow the ranks.
+// Decoration: it says nothing of the person.
 //
 // The cover hides flust with its first drawing, and its wave, which is still, comes with the next.
 export function LockWave({ covered = false }: { covered?: boolean }) {
@@ -47,18 +44,15 @@ export function LockWave({ covered = false }: { covered?: boolean }) {
 }
 
 function MovingWave({ covered, height }: { covered: boolean; height: number }) {
-  const { colors } = useTheme();
   // Never 0, which it can be for a moment: the drawing divides by it.
   const width = Math.max(1, useWindowDimensions().width);
   const motion = useLockMotion();
   const { wave } = useLivingWave(covered ? 'paused' : motion);
-  const drawn = (height * WAVE_WIDTH) / width;
-  const path = useAnimatedProps(() => ({
-    d: wavePath({ lines: LINES, height: drawn }, lockWave(wave.get().moved, drawn / 2), NO_PRESS),
-  }));
+  const sheet = sheetFor({ width, height }, [HOME_SHARES]);
+  const paths = useDerivedValue(() => wavePaths(sheet, lockWave(wave.get().moved), []));
   return (
     <View style={styles.drawing}>
-      <WaveDrawing path={path} color={colors.wave} width={width} height={height} />
+      <WaveDrawing paths={paths} width={width} height={height} />
     </View>
   );
 }

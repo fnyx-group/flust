@@ -22,7 +22,7 @@ Both themes have the same roles. The app is in the dark theme, unless the light 
 | Accent          | `#7452DF` | `#A38BFF` | Violet shapes: progress, clean days, choices, switches                     |
 | On accent       | `#FFFFFF` | `#0E0A14` | Text and icons on the accent                                               |
 | Accent text     | `#6140C4` | `#B9A6FF` | Violet text: the streak in progress, the outline of a field with the focus |
-| Wave            | `#7451EF` | `#B59BFF` | The lines of the wave of home                                              |
+| Wave            | `#7451EF` | `#B59BFF` | The lines of the exercises                                                 |
 | Breath          | `#6A4DCC` | `#BEA6FF` | The petals of the breathing flower near its heart, on a dark screen only   |
 | Breath edge     | `#38277E` | `#604AB0` | Their outer edge                                                           |
 | Calm            | `#127459` | `#90D7B6` | The round button of a help number                                          |
@@ -68,7 +68,7 @@ The welcome screen is on the violet of the mark in both themes, with text close 
 
 The cards that warn have their own surface and text colors, and no border. An icon is in the text color, without a tile.
 
-No gradients, but for the petals of the breathing flower, which would be one flat spot without a shade. No emojis.
+No gradients, but for the petals of the breathing flower and the veils of the waves, which would be flat spots without a shade. No emojis.
 
 ### Colors in code
 
@@ -210,15 +210,23 @@ A small emblem has fewer lines, about one for three points of its size: closer t
 
 The breathing flower has no line. It has eight full petals, rounded at the tips, light near the heart and darker toward the edge, each one turned a little over the next. Its heart is a round hole in the color of the screen, which holds the words and keeps its size. It is computed too, and decorative ([0070](../decisions/0070-lines-that-move.md#update-2026-12-30-a-flower-with-full-petals)).
 
-The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse says nothing through it either: it only leaves room for the line that shows that day. It [moves](#motion) while someone is there to see it, then rests, and its lines part under a finger.
+The waves are not made of lines: thin lines close to one another shimmer as they move ([0070](../decisions/0070-lines-that-move.md#update-2026-12-30-veils-of-silk-that-answer-a-tap)). A wave is four veils of silk from one edge of the screen to the other, translucent, that slide over one another. A veil is never thinner than 3 points. From one side to the other, each goes softly through three violets:
 
-The wave of the [lock screen](#lock) is the same sheet, with 32 lines in a darker violet, `#6A4DCC`. Its lines never follow the ranks: it says nothing of the person to whoever holds the phone. It is decoration, at 2.17:1 on the violet.
+| Theme       | Deep      | Mid       | Bright    | Opacity                        |
+| ----------- | --------- | --------- | --------- | ------------------------------ |
+| Light       | `#5F3FD6` | `#7F5CF2` | `#9E84FF` | 80 % on the sides, 72 % inside |
+| Dark        | `#5C46B0` | `#8B6EF0` | `#A38BFF` | 80 % on the sides, 72 % inside |
+| Lock screen | `#5B3FBC` | `#6A4DCC` | `#7D61DE` | 34 % on the sides, 26 % inside |
+
+The wave of home is not a chart: it says nothing, and the numbers around it say the days. It is the same at every rank. It fills the height that home gives it. A lapse says nothing through it either: it only leaves room for the line that shows that day. It [moves](#motion) while someone is there to see it, then rests, and its veils part where they are tapped.
+
+The wave of the [lock screen](#lock) is the same, in a darker violet than the ground, and faint. It says nothing of the person to whoever holds the phone. It is decoration, under 3:1 on the violet even where the four veils lie over one another, and no text is over it.
 
 The flower around a shield (`IconFlower`) is on the filter screen and the filter step of the onboarding, with 7 petals. On both, only its outline shows until the filter is on, in the outline color.
 
 The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide. It [moves](#motion). It takes only the height that the texts leave, and goes away under 120 points.
 
-The [exercises](#exercises) of the urge screen are made of lines too. A tile of the puzzle has eight lines, 1.25 points wide in the outline color, and 2 points in the color of the wave once it is joined. A ring is six circles, drawn the same way. The wave to ride has 35 lines, and a ball of 22 points in the text color on its crest. In the list, each exercise has a drawing of 84 points, in the color of the wave.
+The [exercises](#exercises) of the urge screen are made of lines too. A tile of the puzzle has eight lines, 1.25 points wide in the outline color, and 2 points in the color of the wave once it is joined. A ring is six circles, drawn the same way. The wave to ride has the four veils and the colors of home, but one veil makes its crest and the others stay under it, so that it reads as a swell. A ball of 22 points in the text color rides the crest. In the list, each exercise has a drawing of 84 points, in the color of the wave.
 
 On ["Prendre un moment"](#prendre-un-moment), the flower is the button of the breathing, and each tile shows a piece of its exercise: six tiles of the puzzle, four of them lit, and a ring.
 
@@ -242,17 +250,17 @@ Eight drawings move: the breathing flower, the wave of home, the one of the [loc
 - What the person came to do never waits for a movement: buttons show and work from the first frame, and screen readers get every text at once.
 - With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background, the lock screen aside. A movement that is over draws nothing.
 
-Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its lines stay in its height, even at their highest moments and under a finger, and 12 points stay free above and under it: they never reach "sans interruption", the line of a lapse or the rows. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
+Each edge of the veils of home moves on its own, along slow periods that share no multiple, so the wave never comes back to the same movement. The veils stay in their height, even at their highest moments and after four taps in the same place, and 12 points stay free above and under it: they never reach "sans interruption", the line of a lapse or the rows. A short tap parts them there, by about 30 points, less in a low wave. The opening then runs to both sides and fades in about a second and a half, while the wave goes up to twice as fast. Several taps add up, four at most. A hold, a drag or a scroll does nothing to the wave, and is never held back. The wave goes on for 60 seconds after home came into view or after the last tap on it, then slows down and rests until a tap or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
 
 As the breathing flower opens, its petals get longer, from 81 percent of their full reach to all of it, their shade spreads, and they turn by 12 degrees. It follows `curves.inOut` for the time of the phase, and rests while the breath is held. The drawing depends only on how open the flower is, never on the rhythm. When another rhythm is chosen, it closes from where it is in `durations.fade`, then opens with the new breath. The native driver moves two still images, the open flower and the closed one, and blends them: nothing is drawn again.
 
 The flower of "Prendre un moment" opens and closes a little, between 52 and 92 percent, in turns of `durations.swell`. It leaves from rest, and rests again after four turns, a little more than a minute, until the screen comes back into view. With Reduce Motion on, it stays 80 percent open.
 
-The wave of the lock screen moves like the one of home, at 60 percent of its speed. It leaves from rest, rests after 60 seconds too, and does not answer a finger. On the cover it is still.
+The wave of the lock screen moves like the one of home, at 60 percent of its speed. It leaves from rest, rests after 60 seconds too, and does not answer a tap. On the cover it is still.
 
-The wave of the calm screen arrives high and quick, and settles in 6.5 seconds into nearly level lines that drift slowly. It rests like the wave of home, and does not answer a finger.
+The wave of the calm screen arrives high and quick, and settles in 6.5 seconds into nearly level veils that drift slowly. It rests like the wave of home, and does not answer a tap.
 
-The wave to ride goes by in 8 seconds. It rises or falls to the number that is chosen in about a second. Its ball goes to the finger along the crest, and drifts slowly from side to side without one. While it is ridden, it and the sentences go on for 5 minutes after the last touch, then stop together, until the next touch. At the other steps it rests like the wave of home, and wakes at another number or the next step. With Reduce Motion on, it is still, and the ball only goes where the finger is.
+The swell of the wave to ride goes by in 12.5 seconds. The wave rises or falls to the number that is chosen in about a second. Its ball goes to the finger along the crest, over all the veils, and drifts slowly from side to side without one. While it is ridden, it and the sentences go on for 5 minutes after the last touch, then stop together, until the next touch. At the other steps it rests like the wave of home, and wakes at another number or the next step. With Reduce Motion on, it is still, and the ball only goes where the finger is.
 
 In the puzzle, a tile turns in 260 ms and its lines light up in 350 ms. Once the wave is whole, a light runs along it, 55 ms from a tile to the next. A ring that is touched grows by a quarter in 500 ms as it lights up.
 
@@ -502,7 +510,7 @@ What they open has a close button at the top left, and "Terminer" (primary) pinn
 
 ## Calm screen
 
-After "J'ai tenu", in the place of the emergency screen, and dark in both themes like it. Centered in the free space: "Tu as tenu." (44/700, a header for screen readers), "Prends ton temps." (16/400, secondary text), then a wave of 42 lines from one edge of the screen to the other, in the height that the texts leave, 340 points at most, that arrives agitated and [calms down](#motion). Lower than 210 points, it has a line for each 5 points of its height, and under 100 it is not drawn. With large text, the texts scroll.
+After "J'ai tenu", in the place of the emergency screen, and dark in both themes like it. Centered in the free space: "Tu as tenu." (44/700, a header for screen readers), "Prends ton temps." (16/400, secondary text), then a [wave](#line-drawings) from one edge of the screen to the other, in the height that the texts leave, 340 points at most, that arrives agitated and [calms down](#motion). Under 100 points, it is not drawn. With large text, the texts scroll.
 
 Pinned at the bottom, "Revenir à l'accueil" (primary) works at once. It reads "Revenir" when the screen under it is not home. The screen says only what the person has just said. It never says that the urge is over.
 

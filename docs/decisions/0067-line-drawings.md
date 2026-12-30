@@ -90,3 +90,10 @@ The lock screen has a drawing again: the wave of home, slower and in a darker vi
 ## Update 2026-12-30: the breathing flower is still images again
 
 The breathing flower has full petals and no line any more. It is made of two still images that the native driver moves, as in this decision ([0070](0070-lines-that-move.md#update-2026-12-30-a-flower-with-full-petals)).
+
+## Update 2026-12-30: the waves that move have no lines any more
+
+On a real iPhone, the thin lines of the wave shimmered as they moved, which was unpleasant to look at. The wave of home, the one of the lock screen, the one of the calm screen and the one of "Surfer l'envie" are now four translucent veils that slide over one another, without a line ([0070](0070-lines-that-move.md#update-2026-12-30-veils-of-silk-that-answer-a-tap)).
+
+- The number of lines grew with the first six ranks. The veils do not depend on the ranks: the row of the rank already says it, and four fills leave nothing to count.
+- What does not move, or moves in one piece, keeps its lines: the emblems, the loop, the tiles and the rings, the flower of a new rank and the one of the filter.

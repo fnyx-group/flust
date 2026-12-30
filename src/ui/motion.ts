@@ -2,7 +2,7 @@ import { Easing } from 'react-native';
 
 // The motion of every drawing of flust: three durations and two curves (docs/design/design-system.md,
 // Motion). The native driver plays what moves a still image, and the functions for it only prepare
-// numbers, once. Lines that move are drawn again instead (docs/decisions/0070-lines-that-move.md).
+// numbers, once. The waves are drawn again instead (docs/decisions/0070-lines-that-move.md).
 
 export const durations = {
   // A text that appears.
@@ -13,8 +13,8 @@ export const durations = {
   swell: 14_000,
 } as const;
 
-// The time between two drawings of lines that move, in seconds. The quickest points of the wave
-// of home go by about a point and a half in between. What goes faster takes the second one.
+// The time between two drawings of what is drawn again as it moves, in seconds. The edges of the wave
+// of home go by less than a point in between. What goes faster takes the second one.
 export const SLOW_DRAWING = 1 / 30;
 export const FAST_DRAWING = 1 / 60;
 

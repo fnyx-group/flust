@@ -69,8 +69,22 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
   const { colors, circleColors } = theme;
 
   it('writes every color as #RRGGBB', () => {
-    for (const group of [colors, circleColors]) {
+    const { deep, mid, bright } = theme.veils;
+    for (const group of [colors, circleColors, { deep, mid, bright }]) {
       for (const color of Object.values(group)) expect(color).toMatch(/^#[0-9A-F]{6}$/i);
+    }
+  });
+
+  // Over white as over black: blue first, red next, and far from grey.
+  it('keeps the veils violet over the background, and in sight', () => {
+    const { deep, mid, bright, opacity } = theme.veils;
+    const ground = rgb(colors.background);
+    for (const color of [deep, mid, bright]) {
+      const [r, g, b] = blend(rgb(color), ground, opacity.middle);
+      expect(b).toBeGreaterThan(r);
+      expect(r).toBeGreaterThan(g);
+      expect(b - g).toBeGreaterThan(55);
+      expect(ratio([r, g, b], ground)).toBeGreaterThan(1.8);
     }
   });
 
@@ -235,10 +249,18 @@ describe('contrast of the violet screens', () => {
     expect(disabledOpacity).toBeLessThan(pressedOpacity);
   });
 
-  // Decoration, under 3:1 on purpose: its lines are seen, and the texts around it come first.
+  // Decoration, under 3:1 on purpose, even where the four veils lie over one another: the texts around
+  // the wave come first.
   it('shows the wave as a darker violet, fainter than any text', () => {
-    const wave = contrast(colors.wave, colors.background);
-    expect(wave).toBeGreaterThan(2);
-    expect(wave).toBeLessThan(contrast(colors.textSecondary, colors.background));
+    const { deep, mid, bright, opacity } = violet.veils;
+    const ground = rgb(colors.background);
+    const text = contrast(colors.textSecondary, colors.background);
+    for (const color of [deep, mid, bright].map(rgb)) {
+      const one = blend(color, ground, opacity.middle);
+      expect(ratio(one, ground)).toBeGreaterThan(1.1);
+      const all = [1, 2, 3, 4].reduce((under) => blend(color, under, opacity.sides), ground);
+      expect(ratio(all, ground)).toBeLessThan(3);
+      expect(ratio(all, ground)).toBeLessThan(text);
+    }
   });
 });

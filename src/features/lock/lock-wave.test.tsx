@@ -1,15 +1,20 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, type ViewStyle } from 'react-native';
+import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 
 import { LockWave } from '@/features/lock/lock-wave';
 import type { Motion } from '@/features/shared/use-motion';
-import { WAVE_AWAKE_SECONDS } from '@/ui/wave-motion';
-import { movingPath } from '@test/moving-path';
+import { sheetFor, wavePaths } from '@/ui/wave';
+import { WAVE_AWAKE_SECONDS } from '@/ui/wave-life';
+import { HOME_SHARES } from '@/ui/wave-motion';
+import { veilsOf } from '@test/drawn-veils';
+import { movingVeils } from '@test/moving-veils';
 
 let mockMotion: Motion = 'moving';
 jest.mock('@/features/shared/use-motion', () => ({ useLockMotion: () => mockMotion }));
 jest.mock('react-native-svg', () =>
-  jest.requireActual<typeof import('@test/moving-path')>('@test/moving-path').svgWithMovingPath(),
+  jest
+    .requireActual<typeof import('@test/moving-veils')>('@test/moving-veils')
+    .svgWithMovingVeils(),
 );
 
 const pass = (seconds: number) => act(async () => jest.advanceTimersByTimeAsync(seconds * 1_000));
@@ -37,21 +42,43 @@ afterEach(async () => {
 
 it('moves slowly, then rests', async () => {
   await show();
-  const first = movingPath();
+  const first = movingVeils();
   await pass(3);
-  expect(movingPath()).not.toBe(first);
+  expect(movingVeils()).not.toEqual(first);
   await pass(WAVE_AWAKE_SECONDS + 15);
-  const resting = movingPath();
+  const resting = movingVeils();
   await pass(600);
-  expect(movingPath()).toBe(resting);
+  expect(movingVeils()).toEqual(resting);
+});
+
+it('is the wave of home, at 60 percent of its speed', async () => {
+  await show();
+  await pass(20);
+  const now = veilsOf(movingVeils());
+  const sheet = sheetFor({ width: Dimensions.get('window').width, height: 280 }, [HOME_SHARES]);
+  // How far it is from the wave of home at some moment.
+  const off = (time: number) => {
+    const home = veilsOf(wavePaths(sheet, { ...HOME_SHARES, time }, []));
+    return Math.max(
+      ...home.flatMap(({ upper }, veil) =>
+        upper.map(({ y }, dot) => Math.abs(y - (now[veil]?.upper[dot]?.y ?? NaN))),
+      ),
+    );
+  };
+  const moments = Array.from({ length: 400 }, (_, step) => step / 20);
+  const found = moments.reduce((best, time) => (off(time) < off(best) ? time : best));
+  expect(off(found)).toBeLessThan(1);
+  // It leaves from the shape of home at 3.7 seconds, and from rest, which makes it a second and a half
+  // late.
+  expect(Math.abs(found - (3.7 + 0.6 * 18.5))).toBeLessThan(0.3);
 });
 
 it.each<Motion>(['still', 'unknown', 'paused'])('does not move while %s', async (motion) => {
   mockMotion = motion;
   await show();
-  const first = movingPath();
+  const first = movingVeils();
   await pass(5);
-  expect(movingPath()).toBe(first);
+  expect(movingVeils()).toEqual(first);
 });
 
 it('takes the height that is left, and goes away when it is too low', async () => {
@@ -86,16 +113,16 @@ describe('on the cover', () => {
     await render(<LockWave covered />);
     expect(drawings()).toEqual([]);
     await leave(300);
-    const first = movingPath();
+    const first = movingVeils();
     await pass(5);
-    expect(movingPath()).toBe(first);
+    expect(movingVeils()).toEqual(first);
   });
 
   it('gives way to a lock screen that has it from its first drawing, in the same shape', async () => {
     await show(<LockWave covered />, 200);
-    const covered = { path: movingPath(), height: heightOf(drawings()[0]) };
+    const covered = { path: movingVeils(), height: heightOf(drawings()[0]) };
     await screen.unmount();
     await render(<LockWave />);
-    expect({ path: movingPath(), height: heightOf(drawings()[0]) }).toEqual(covered);
+    expect({ path: movingVeils(), height: heightOf(drawings()[0]) }).toEqual(covered);
   });
 });

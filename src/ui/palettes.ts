@@ -35,7 +35,7 @@ type Colors = {
   // Choices that are made.
   readonly accentSurface: HexColor;
 
-  // The lines of the waves and of the loops.
+  // The lines of the exercises.
   readonly wave: HexColor;
   // The petals of the breathing flower, near its heart and at their edge. They show on the night theme
   // only.
@@ -65,12 +65,22 @@ type Colors = {
   readonly locked: HexColor;
 };
 
+// The veils of the waves. Each one goes through the three colors from one side of the screen to the
+// other, and lets what is behind it show, the most in its middle.
+export type Veils = {
+  readonly deep: HexColor;
+  readonly mid: HexColor;
+  readonly bright: HexColor;
+  readonly opacity: { readonly sides: number; readonly middle: number };
+};
+
 export type Theme = {
   // Whether the background is dark, for the system bars and the navigation library.
   readonly dark: boolean;
   readonly colors: Colors;
   // The color of each circle of ranks, for shapes and for text.
   readonly circleColors: Readonly<Record<Rank['circle'], HexColor>>;
+  readonly veils: Veils;
   // Of a button that is off.
   readonly disabledOpacity: number;
 };
@@ -109,6 +119,12 @@ const light: Theme = {
     locked: '#85828D',
   },
   circleColors: { 1: '#127459', 2: '#6140C4', 3: '#945900', 4: '#B34318', 5: '#201739' },
+  veils: {
+    deep: '#5F3FD6',
+    mid: '#7F5CF2',
+    bright: '#9E84FF',
+    opacity: { sides: 0.8, middle: 0.72 },
+  },
   disabledOpacity,
 };
 
@@ -146,6 +162,12 @@ const dark: Theme = {
     locked: '#7E7C85',
   },
   circleColors: { 1: '#90D7B6', 2: '#B29AFF', 3: '#FFD479', 4: '#FFAC86', 5: '#E7DAFF' },
+  veils: {
+    deep: '#5C46B0',
+    mid: '#8B6EF0',
+    bright: '#A38BFF',
+    opacity: { sides: 0.8, middle: 0.72 },
+  },
   disabledOpacity,
 };
 
@@ -182,7 +204,13 @@ export const violet: Theme = {
     accent: '#201739',
     accentText: '#201739',
     accentSurface: '#C8BAFF',
-    wave: '#6A4DCC',
+  },
+  // Darker than the ground, and faint: the lock screen stays quiet.
+  veils: {
+    deep: '#5B3FBC',
+    mid: '#6A4DCC',
+    bright: '#7D61DE',
+    opacity: { sides: 0.34, middle: 0.26 },
   },
   // A text that fades into the violet is lost sooner than on white: this keeps it at 3:1.
   disabledOpacity: 0.55,

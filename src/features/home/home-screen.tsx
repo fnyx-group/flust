@@ -57,7 +57,7 @@ type HomeProps = {
   latestLapse: LapseRecord | null;
 };
 
-// This component never reads the clock: only the date, the counter, the wave, the line after a lapse,
+// This component never reads the clock: only the date, the counter, the line after a lapse,
 // the rank row, the check-in row and the low mood card subscribe to it, so a tick re-renders them and
 // nothing else. A lapse moves the streak start, which the clock's ticks are aligned to, so it
 // gets a new clock.
@@ -114,13 +114,7 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
                 <TodayLine />
                 <StreakCounter journey={journey} />
               </View>
-              {wave !== 0 && (
-                <HomeWave
-                  journey={journey}
-                  unlockedRanks={unlockedRanks}
-                  height={wave ?? waveMax}
-                />
-              )}
+              {wave !== 0 && <HomeWave height={wave ?? waveMax} />}
             </View>
             <LapseLine journey={journey} latestLapse={latestLapse} onHeight={measureLapseLine} />
             <View onLayout={measure('rows')}>
@@ -196,16 +190,17 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
   },
-  // Over the padding of the screen, so that the wave reaches both edges.
+  // Over the padding of the screen, so that the wave reaches both edges. It clips what it holds, so it
+  // goes a point past them: on Android, it could otherwise start a pixel inside.
   scroll: {
     flex: 1,
-    marginHorizontal: -spacing.screen,
+    marginHorizontal: -spacing.screen - 1,
   },
   // flexGrow lets the middle take the free height when everything fits. The content scrolls above
   // the buttons only when fitHome cannot make it fit, with large text or on a low screen.
   content: {
     flexGrow: 1,
-    paddingHorizontal: spacing.screen,
+    paddingHorizontal: spacing.screen + 1,
   },
   // The counter and the wave are one block: the free space goes above and below it,
   // never between its parts. The padding is the least space left around it.

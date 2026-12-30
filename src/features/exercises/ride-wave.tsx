@@ -1,27 +1,19 @@
 import { useState } from 'react';
 import { useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
-import Animated, { useAnimatedProps, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useDerivedValue } from 'react-native-reanimated';
 
 import { waveRise } from '@/domain/urge-rating';
 import { useRide, type RideLife } from '@/features/exercises/use-ride';
 import { useMotion, type Motion } from '@/features/shared/use-motion';
+import { BALL, ridePaths } from '@/ui/ride-veils';
 import { radii, spacing } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
-import { NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
+import { makeStyles } from '@/ui/theme-context';
 import { WaveDrawing } from '@/ui/wave-drawing';
 import { ridingWave } from '@/ui/wave-motion';
+import { WAVE_WIDTH } from '@/ui/wave-path';
 
-const LINES = 35;
 const MOST_HEIGHT = 270;
 const LEAST_HEIGHT = 120;
-
-const BALL = 22;
-// Its middle, over the line it rides.
-const OVER_THE_CREST = 15;
-
-// The highest crest of the highest wave, with the ball on it, across from the middle, in points of a
-// screen as wide as the boards. A lower room makes every wave lower.
-const HIGHEST = 153;
 
 type RideWaveProps = {
   // How strong the urge was said to be: the wave is as high.
@@ -70,29 +62,32 @@ export function RideWave({ rating, ridden, life, onHold, label }: RideWaveProps)
 type RideProps = Omit<RideWaveProps, 'label'> & { motion: Motion; height: number };
 
 function Ride({ motion, height, rating, ridden, life, onHold }: RideProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   // Never 0, which it can be for a moment: the drawing divides by it.
   const width = Math.max(1, useWindowDimensions().width);
   const point = width / WAVE_WIDTH;
-  const drawn = height / point;
-  const { ride, steer } = useRide(motion, (waveRise(rating) * drawn) / 2 / HIGHEST, life);
+  const { ride, sheet, steer } = useRide(motion, {
+    rise: waveRise(rating),
+    width,
+    height,
+    life,
+  });
 
-  const path = useAnimatedProps(() => {
+  const paths = useDerivedValue(() => {
     const { moved, rise } = ride.get();
-    return { d: wavePath({ lines: LINES, height: drawn }, ridingWave(moved, rise), NO_PRESS) };
+    return ridePaths(sheet, ridingWave(moved, rise));
   });
   const place = useAnimatedStyle(() => {
     const { x, y } = ride.get();
     return {
       transform: [
         { translateX: x * point - BALL / 2 },
-        { translateY: height / 2 + (y - OVER_THE_CREST) * point - BALL / 2 },
+        { translateY: height / 2 + y * point - BALL / 2 },
       ],
     };
   });
 
-  // It only listens to the touches, as the wave of home does: the screen still scrolls from here.
+  // It only listens to the touches, never answers them: the screen still scrolls from here.
   const follow = ({ nativeEvent }: GestureResponderEvent) => steer(nativeEvent.locationX / point);
   const hold = (event: GestureResponderEvent) => {
     follow(event);
@@ -112,7 +107,7 @@ function Ride({ motion, height, rating, ridden, life, onHold }: RideProps) {
       onTouchCancel={leave}
       style={styles.sea}
     >
-      <WaveDrawing path={path} color={colors.wave} width={width} height={height} />
+      <WaveDrawing paths={paths} width={width} height={height} />
       {ridden && <Animated.View testID="ball" style={[styles.ball, place]} />}
     </View>
   );

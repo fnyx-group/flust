@@ -14,11 +14,10 @@ export function ratingChange(before: number, after: number): RatingChange {
   return after < before ? 'lower' : 'higher';
 }
 
-// How high the wave of the exercise goes, 1 for the curve as it is drawn: nearly flat at 0. A worklet,
-// for a number on its way from one rating to another.
+// How high the wave of the exercise goes, up to 1: nearly flat for a rating of 0. It grows more and
+// more from one number to the next, so that the high ones do not all look the same.
 export function waveRise(rating: number): number {
-  'worklet';
-  return 0.12 + 0.125 * rating;
+  return 0.1 + 0.9 * (rating / HIGHEST_RATING) ** 1.4;
 }
 
 // Each sentence of the ride stays this long, and they come back after the last one.

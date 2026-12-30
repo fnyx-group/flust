@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { useDrawings } from '@/features/shared/use-drawings';
 import type { Motion } from '@/features/shared/use-motion';
 import { FAST_DRAWING, SLOW_DRAWING } from '@/ui/motion';
-import { NO_PRESS } from '@/ui/wave';
 import {
   isAtRest,
   nextWave,
+  runsFast,
+  tapWave,
   WAVE_AWAKE_SECONDS,
-  type Finger,
+  type Going,
   type WaveMotion,
-} from '@/ui/wave-motion';
+  type WaveTap,
+} from '@/ui/wave-life';
 
 // After a frame that took longer, the wave goes on from where it was rather than jump.
 const LONGEST_SECONDS = 0.1;
@@ -21,77 +23,76 @@ type LivingWaveOptions = {
   stillAt?: number;
   // Whether it already moves when it first shows, rather than leave from rest.
   arrivesMoving?: boolean;
-  // For how long the lines go fast enough to be drawn twice as often, in seconds of movement.
+  // For how long the wave goes fast enough to be drawn twice as often, in seconds of movement.
   fastUntil?: number;
 };
 
+type Place = Pick<WaveTap, 'x' | 'y'>;
+
 export type LivingWave = {
   readonly wave: SharedValue<WaveMotion>;
-  // Parts the lines there, or closes them again.
-  readonly touch: (finger: Finger) => void;
+  // Answers a tap there, and wakes the wave.
+  readonly tap: (place: Place) => void;
 };
 
-// A wave that moves by itself while it is in view, then rests, until a finger or a return wakes it
+const restingAt = (moved: number, pace: number): WaveMotion => ({
+  moved,
+  pace,
+  awake: WAVE_AWAKE_SECONDS,
+  rush: 0,
+  taps: [],
+});
+
+// A wave that moves by itself while it is in view, then rests, until a tap or a return wakes it
 // (WAVE_AWAKE_SECONDS). Stopped in the middle, it leaves again from where it was.
 export function useLivingWave(
   motion: Motion,
   { stillAt = 0, arrivesMoving = false, fastUntil = 0 }: LivingWaveOptions = {},
 ): LivingWave {
-  const wave = useSharedValue<WaveMotion>({
-    moved: motion === 'still' ? stillAt : 0,
-    pace: arrivesMoving ? 1 : 0,
-    awake: WAVE_AWAKE_SECONDS,
-    press: NO_PRESS,
-  });
-  const finger = useSharedValue<Finger>(null);
-  const touched = useRef(false);
-  // What the next drawing starts with. Reading the wave from here to change it would make JavaScript
-  // wait for the UI thread.
-  const starts = useSharedValue<Partial<WaveMotion> | null>(null);
+  const wave = useSharedValue(restingAt(motion === 'still' ? stillAt : 0, arrivesMoving ? 1 : 0));
+  // What the next drawing starts with, and the taps that came since the last one. Reading the wave from
+  // here to change it would make JavaScript wait for the UI thread.
+  const starts = useSharedValue<Partial<Going> | null>(null);
+  const came = useSharedValue<readonly Place[]>([]);
 
   const next = useCallback(
     (seconds: number) => {
       'worklet';
-      const after = nextWave(
-        { ...wave.get(), ...starts.get() },
-        finger.get(),
-        Math.min(seconds, LONGEST_SECONDS),
-      );
+      let before: WaveMotion = { ...wave.get(), ...starts.get() };
+      for (const place of came.get()) before = tapWave(before, place);
+      const after = nextWave(before, Math.min(seconds, LONGEST_SECONDS));
       starts.set(null);
+      came.set([]);
       wave.set(after);
       if (isAtRest(after)) return null;
-      return after.moved < fastUntil ? FAST_DRAWING : SLOW_DRAWING;
+      return after.moved < fastUntil || runsFast(after) ? FAST_DRAWING : SLOW_DRAWING;
     },
-    [fastUntil, finger, starts, wave],
+    [came, fastUntil, starts, wave],
   );
 
   useEffect(() => {
-    if (motion === 'still') {
-      wave.set({ moved: stillAt, pace: 0, awake: WAVE_AWAKE_SECONDS, press: NO_PRESS });
-    }
+    if (motion === 'still') wave.set(restingAt(stillAt, 0));
     if (motion !== 'moving') return;
+    // Out of sight: it will leave from rest, for as long as the first time, and a tap that no drawing
+    // has answered yet is forgotten.
     return () => {
-      // Out of sight: it will leave from rest, for as long as the first time.
-      touched.current = false;
-      finger.set(null);
       starts.set({ pace: 0, awake: WAVE_AWAKE_SECONDS });
+      came.set([]);
     };
-  }, [finger, motion, starts, stillAt, wave]);
+  }, [came, motion, starts, stillAt, wave]);
 
   const wake = useDrawings(motion, next);
 
-  const touch = useCallback(
-    (to: Finger) => {
+  const tap = useCallback(
+    (place: Place) => {
       if (motion !== 'moving') return;
-      finger.set(to);
-      const comes = to !== null && !touched.current;
-      touched.current = to !== null;
-      if (!comes) return;
-      // Even a tap over before the next frame wakes the wave.
-      starts.set({ awake: WAVE_AWAKE_SECONDS });
+      came.modify((places) => {
+        'worklet';
+        return [...places, place];
+      });
       wake();
     },
-    [finger, motion, starts, wake],
+    [came, motion, wake],
   );
-  return { wave, touch };
+  return { wave, tap };
 }

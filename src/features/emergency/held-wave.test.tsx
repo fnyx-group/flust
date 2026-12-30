@@ -2,13 +2,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { HeldWave } from '@/features/emergency/held-wave';
 import type { Motion } from '@/features/shared/use-motion';
-import { WAVE_AWAKE_SECONDS } from '@/ui/wave-motion';
-import { movingPath } from '@test/moving-path';
+import { WAVE_AWAKE_SECONDS } from '@/ui/wave-life';
+import { veilsOf } from '@test/drawn-veils';
+import { drawingsOfVeils, movingVeils } from '@test/moving-veils';
 
 let mockMotion: Motion = 'moving';
 jest.mock('@/features/shared/use-motion', () => ({ useMotion: () => mockMotion }));
 jest.mock('react-native-svg', () =>
-  jest.requireActual<typeof import('@test/moving-path')>('@test/moving-path').svgWithMovingPath(),
+  jest
+    .requireActual<typeof import('@test/moving-veils')>('@test/moving-veils')
+    .svgWithMovingVeils(),
 );
 
 const pass = (seconds: number) => act(async () => jest.advanceTimersByTimeAsync(seconds * 1_000));
@@ -23,16 +26,15 @@ async function open(height = 340) {
   return view;
 }
 
-// How far the lines go from being level, in the units of the drawing.
+// How far the edges of the veils go from being level, in points.
 function slope(): number {
-  const lines = movingPath().split('M').slice(1);
   return Math.max(
-    ...lines.map((line) => {
-      const heights = (line.match(/-?\d+/g) ?? [])
-        .map(Number)
-        .filter((_, index) => index % 2 === 1);
-      return Math.max(...heights) - Math.min(...heights);
-    }),
+    ...veilsOf(movingVeils())
+      .flatMap(({ upper, lower }) => [upper, lower])
+      .map((edge) => {
+        const heights = edge.map(({ y }) => y);
+        return Math.max(...heights) - Math.min(...heights);
+      }),
   );
 }
 
@@ -45,7 +47,7 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-it('arrives agitated, and calms down into nearly level lines in about 6.5 seconds', async () => {
+it('arrives agitated, and calms down into nearly level veils in about 6.5 seconds', async () => {
   await open();
   await pass(0.1);
   const agitated = slope();
@@ -57,31 +59,45 @@ it('arrives agitated, and calms down into nearly level lines in about 6.5 second
   expect(calm).toBeLessThan(agitated / 5);
 });
 
+it('is drawn twice as often for its first 4 seconds, when it goes fast', async () => {
+  await open();
+  const drawnIn = async (seconds: number) => {
+    const before = drawingsOfVeils();
+    await pass(seconds);
+    return drawingsOfVeils() - before;
+  };
+  expect(await drawnIn(3.5)).toBeGreaterThan(3.5 * 50);
+  await pass(1);
+  const slower = await drawnIn(3);
+  expect(slower).toBeGreaterThan(3 * 25);
+  expect(slower).toBeLessThan(3 * 40);
+});
+
 it('drifts for a while, then rests', async () => {
   await open();
   await pass(10);
-  const drifting = movingPath();
+  const drifting = movingVeils();
   await pass(5);
-  expect(movingPath()).not.toBe(drifting);
+  expect(movingVeils()).not.toEqual(drifting);
   await pass(WAVE_AWAKE_SECONDS);
-  const resting = movingPath();
+  const resting = movingVeils();
   await pass(60);
-  expect(movingPath()).toBe(resting);
+  expect(movingVeils()).toEqual(resting);
 });
 
-it('shows the calm lines at once with reduce motion on, and never moves', async () => {
+it('shows the calm veils at once with reduce motion on, and never moves', async () => {
   mockMotion = 'still';
   await open();
-  const still = movingPath();
+  const still = movingVeils();
   const calm = slope();
   await pass(10);
-  expect(movingPath()).toBe(still);
+  expect(movingVeils()).toEqual(still);
 
   mockMotion = 'moving';
   await screen.unmount();
   await open();
   await pass(7);
-  expect(Math.abs(slope() - calm)).toBeLessThan(100);
+  expect(Math.abs(slope() - calm)).toBeLessThan(10);
 });
 
 it('does not move under the lock or in the background', async () => {
@@ -90,9 +106,9 @@ it('does not move under the lock or in the background', async () => {
   mockMotion = 'paused';
   await rerender(<HeldWave />);
   await pass(0);
-  const left = movingPath();
+  const left = movingVeils();
   await pass(30);
-  expect(movingPath()).toBe(left);
+  expect(movingVeils()).toEqual(left);
 });
 
 it('draws nothing before it knows whether it may move, nor without room', async () => {

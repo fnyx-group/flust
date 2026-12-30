@@ -1,61 +1,44 @@
-import { useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
-import { useAnimatedProps } from 'react-native-reanimated';
+import { useWindowDimensions, View } from 'react-native';
+import { useDerivedValue } from 'react-native-reanimated';
 
-import type { Journey } from '@/domain/journey';
-import { rankProgress, type RankId } from '@/domain/ranks';
-import { totalCleanDays } from '@/domain/streak';
-import { useClock } from '@/features/clock/clock-context';
 import { useLivingWave } from '@/features/shared/use-living-wave';
 import { useMotion } from '@/features/shared/use-motion';
+import { useShortTap } from '@/features/shared/use-short-tap';
 import { spacing } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
-import { WAVE_WIDTH, waveLines, wavePath } from '@/ui/wave';
+import { makeStyles } from '@/ui/theme-context';
+import { sheetFor, wavePaths } from '@/ui/wave';
 import { WaveDrawing } from '@/ui/wave-drawing';
-import { homeWave } from '@/ui/wave-motion';
-
-type HomeWaveProps = { journey: Journey; unlockedRanks: readonly RankId[]; height: number };
+import { HOME_SHARES, homeWave } from '@/ui/wave-motion';
+import { WAVE_WIDTH } from '@/ui/wave-path';
 
 // From one edge of the screen to the other, and never over or under its own height: home keeps the
-// texts away from it (homeSpacing). Decoration: its lines grow denser with the ranks, but
-// the row under it is what says them.
+// texts away from it (homeSpacing). Decoration: it says nothing of the person.
 //
-// The lines part under a finger. The view only listens to the touches and never asks to answer
-// them, so the scroll of home starts as anywhere else. On Android, the scroll then takes the touch away
-// and the lines close. On iOS, it may leave it, and the lines follow the finger until it is lifted.
-export function HomeWave({ journey, unlockedRanks, height }: HomeWaveProps) {
-  const { colors } = useTheme();
+// The veils part where they are tapped. A hold, a drag or a scroll does nothing to them, and starts as
+// anywhere else (useShortTap).
+export function HomeWave({ height }: { height: number }) {
   const styles = useStyles();
   // Never 0, which it can be for a moment: the drawing divides by it.
   const width = Math.max(1, useWindowDimensions().width);
-  const ranks = useClock(
-    (now) => rankProgress(unlockedRanks, totalCleanDays(journey, now)).unlocked.length,
-  );
-  const { wave, touch } = useLivingWave(useMotion());
+  const { wave, tap } = useLivingWave(useMotion());
 
   const point = width / WAVE_WIDTH;
-  const lines = waveLines(ranks, height);
-  const drawn = height / point;
-  const path = useAnimatedProps(() => {
-    const { moved, press } = wave.get();
-    return { d: wavePath({ lines, height: drawn }, homeWave(moved, drawn / 2), press) };
+  const sheet = sheetFor({ width, height }, [HOME_SHARES]);
+  const paths = useDerivedValue(() => {
+    const { moved, taps } = wave.get();
+    return wavePaths(sheet, homeWave(moved), taps);
   });
-
-  const follow = ({ nativeEvent: { locationX, locationY } }: GestureResponderEvent) =>
-    touch({ x: locationX / point, y: (locationY - height / 2) / point });
-  const leave = () => touch(null);
+  const touches = useShortTap(({ x, y }) => tap({ x: x / point, y: (y - height / 2) / point }));
 
   return (
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       pointerEvents="box-only"
-      onTouchStart={follow}
-      onTouchMove={follow}
-      onTouchEnd={leave}
-      onTouchCancel={leave}
+      {...touches}
       style={[styles.sea, { height }]}
     >
-      <WaveDrawing path={path} color={colors.wave} width={width} height={height} />
+      <WaveDrawing paths={paths} width={width} height={height} />
     </View>
   );
 }

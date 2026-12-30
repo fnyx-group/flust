@@ -49,7 +49,7 @@ The breathing flower was one image too: it shrank and turned back in one piece. 
 
 ### When a wave rests
 
-- The wave of home goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it. The wave of the calm screen follows the same rule, without the touch. The one of "Surfer l'envie" has a longer limit while it is ridden, 5 minutes after the last touch, with the sentences that go by over it ([0074](0074-more-ways-through-an-urge.md)).
+- The wave of home goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-life.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it. The wave of the calm screen follows the same rule, without the touch. The one of "Surfer l'envie" has a longer limit while it is ridden, 5 minutes after the last touch, with the sentences that go by over it ([0074](0074-more-ways-through-an-urge.md)).
 - Home is read in a few seconds, so nearly nobody sees it stop. Most phones turn their screen off after 30 seconds or a minute without a touch. The limit is for the others, set to stay on for longer or left on a charger: they would redraw a decoration for as long as they are lit.
 - At rest, no frame is asked for.
 - It stops at once when its screen is not in view, when the app is locked or in the background, and leaves again from where it was. With Reduce Motion on, it shows one shape, still, and does not answer a finger (`src/features/shared/use-motion.ts`).
@@ -139,3 +139,68 @@ Measured as above, on the same laptop, busy with other work:
 The same flower is the button that opens the breathing from "Parcours" ([0074](0074-more-ways-through-an-urge.md#update-2026-12-30-a-moment-at-any-time)). The native driver moves its two images there too. It opens and closes a little, between 52 and 92 percent, in turns of 14 seconds. It follows no rhythm. After four turns, a little more than a minute, it rests until the screen comes back into view, like the wave of home. With Reduce Motion on, it stays 80 percent open.
 
 This flower is larger than the one of the urge screen, and so is the one of "Respirer". On a screen 390 points wide, at three pixels per point, each takes between 7 and 8 MB. While "Respirer" is open, both are in memory, about 15 MB in all, and the urge screen opened over it from the icon adds its own. The one under is not taken away: it would have to be drawn again on the way back, and would show late, as the screen over it slides down.
+
+## Update 2026-12-30: veils of silk that answer a tap
+
+### Why the lines went
+
+- The wave of home had 20 to 50 lines, 0.92 point wide and a few points apart or less. On a real iPhone, it flickered. Between two drawings, a line went by up to a point and a half, more than its own width: each pixel kept turning from lit to dark and back.
+- Measured on 135 drawings at 30 a second, two pixels per point: 7.9 % of the pixels of the old wave went up and back down, or the opposite, by 8 levels of 255 or more from one drawing to the next. With the veils, 0.013 %.
+- The lines also answered a finger that stayed on them, and a finger that stays on home scrolls it.
+
+### The veils
+
+- Four veils (`src/ui/wave.ts`), each between two edges that go up and down on their own, filled with a violet that lets the one behind show. Their formulas are the ones of the mock-up "Soie", and so are their speeds, but for the wave of "Surfer l'envie".
+- On a screen 390 points wide, the shape of the mock-up is 178 points high. It is made larger or smaller to fill the height that home gives it, up to 234 points. `sheetFor` finds this size from the highest place each edge can ever reach, so nothing leaves the height at any moment. Half of the time, the veils take more than 95 % of it.
+- In the mock-up, the two edges of a veil cross now and then, and it is as thin as a line there. Here they come near and part again: 8 points for the shape of the mock-up, and never less than 3 points on the screen, whatever its width, in the lowest wave and after four taps in the same place.
+- The colors of a veil change from one side of the screen to the other, along an ease in 12 steps (`src/ui/wave-shade.ts`). A straight gradient through three colors shows an upright crease at the middle one. The colors are in the themes: the light one has its own, or the white behind would make the veils pale.
+- An edge is 16 curves. Each has the right height and the right slope at both ends, so a few are enough: they are within 0.4 point of the formulas.
+- The drawing goes two points past each side of the screen. Android puts every view on a whole pixel, so a wave that goes over the padding of its screen could start two pixels inside and leave a dark line at the edge.
+- `src/ui/wave-drawing.tsx` fills the veils. `MovingLines` is gone: the waves and the breathing flower were the only ones to use it.
+
+### A tap
+
+- A tap parts the edges over it from the ones under it, by about 30 points for the shape of the mock-up. The opening then runs to both sides and fades in about a second and a half. The wave goes up to twice as fast for a moment.
+- Only a short tap of one finger counts, under 400 ms and within 10 points (`src/features/shared/use-short-tap.ts`). iOS does not tell the wave about a second finger next to it, so the end of the tap looks for any finger that is still on the screen. A hold, a drag and a scroll do nothing to the wave, and are never held back: the view still only listens. The distance is measured on the screen, since a view that scrolls stays under the finger.
+- Taps add up, four at most, and one more makes the oldest close quickly. An edge is pushed less and less as it nears the top or the bottom of the wave. Written as `part` does it, no tap can send an edge out of the height, so the 12 points over and under the wave of home stay free. A veil that is pressed there gets thinner, and stops at the 3 points (`partVeil`).
+- The minute before the rest starts again at each tap. With Reduce Motion on, a tap does nothing.
+
+### The other waves
+
+- Lock screen: the veils of home at 60 percent of their speed, in a darker violet at 26 to 34 percent of opacity. On the cover they are still, in the same shape.
+- Calm screen: the veils arrive high and quick, and settle into nearly level ones in 6.5 seconds, as the lines did.
+- "Surfer l'envie" has veils of its own (`src/ui/ride-veils.ts`). In the wave of home, the highest edge is now one veil, now another, and a ball on any of them floats in the middle of the others. Here, the veil at the back makes the crest: a single swell, a little sharper at its top than in its hollow, that goes by in 12.5 seconds. The other veils follow it less and less from the top to the bottom, and slide and cross one another under it, never over it. The ball is on the crest, whole under the top of the drawing, at any speed of the finger. The height goes from nearly level at 0 to the whole room at 10. It grows more and more from one number to the next, or 7 would look like 10.
+- None of them answers a tap.
+
+### How often it is drawn
+
+- 30 times a second, as before. The edges of the wave of home go by 0.7 point at most between two drawings, and those of the highest ride by 1.2 points. On a screen of 60 or 120 Hz, this is one frame in two or in four, so the drawings are evenly spaced. 60 a second would cost twice as much for the whole minute, for steps that are already small on shapes without a line.
+- 60 times a second for a second and a half after a tap (`runsFast` in `src/ui/wave-life.ts`), since the opening goes by much faster, and for the first 4 seconds of the calm screen. The ball is drawn 60 times a second under a finger, as before.
+
+### Costs
+
+Measured on the same laptop as above, busy with other work, in the same way, on a screen 360 points wide. The old waves were measured again on the same day, faster than in the first table, so only the figures of this one compare with one another. The two lines of "Surfer l'envie" come from a later run, with the laptop busier: the veils of home took 2 to 2.7 ms in it.
+
+| Drawing                                             | Time for one  |
+| --------------------------------------------------- | ------------- |
+| Old wave of home, 50 lines, 2 pixels per point      | 0.8 to 1 ms   |
+| Old wave of the calm screen, 42 lines               | 0.5 to 0.7 ms |
+| Veils of home, 2 pixels per point, as in flust      | 1.8 to 2.2 ms |
+| The same after one tap                              | 1.9 to 2.2 ms |
+| The same after four taps                            | 2 to 2.5 ms   |
+| Veils of the calm screen                            | 2.1 to 2.6 ms |
+| Veils of the lock screen                            | 2.1 to 2.5 ms |
+| Veils of "Surfer l'envie", for a rating of 7        | 1.7 to 2.4 ms |
+| The same for a rating of 10                         | 2.1 to 3.1 ms |
+| Veils of home, 3 pixels per point                   | 3.5 to 4.7 ms |
+| The text of the four paths, in Node without its JIT | 0.2 to 0.3 ms |
+| The same after four taps                            | 0.3 to 0.6 ms |
+
+- A drawing costs about twice as much as before, nearly all of it for the pixels of the four fills. It follows the number of pixels, so the image keeps two for a point. At one and a half, a third less, the edges show steps.
+- It stays far under the old breathing flower, 4.3 to 7 ms in the first table.
+- **Nothing has been measured on a phone.** With the factor of three to eight above, a drawing of home would take 5 to 18 ms every 33 ms, and every 17 ms for a second and a half after a tap: a slow phone may skip some there. If it is late, the first things to lower are `MOST_PIXELS` in `src/ui/wave-drawing.tsx` and `RUNS_FAST_SECONDS`. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps.
+
+### Rejected options
+
+- Twelve wider lines, further apart, over a fill: about half the cost, but the owner preferred the silk.
+- A shape under the finger for as long as it stays: it asks for a hold, which scrolls.

@@ -1,142 +1,66 @@
-import type { WavePress, WaveShape } from '@/ui/wave';
-import { crestAt, LEAST_PRESS, NO_PRESS, WAVE_WIDTH, waveReach } from '@/ui/wave';
+import { ballAt, rideSheetFor, type RideSheet } from '@/ui/ride-veils';
+import type { WaveShape, WaveShares } from '@/ui/wave';
+import { goOn, isStill, left, WAVE_AWAKE_SECONDS, type Going } from '@/ui/wave-life';
+import { WAVE_WIDTH, type Size } from '@/ui/wave-path';
 
-// How a wave moves from one drawing to the next, and when it rests. Worklets: they run between two
-// drawings, off the JavaScript thread.
+// The movement of each wave: its shape at any moment. Worklets: they run between two drawings, off the
+// JavaScript thread.
 
-// How long a wave goes on by itself once it is in view or once the last finger has left it. It then
-// slows down and rests, and draws nothing more. Most phones have turned their screen off by then
-// (docs/decisions/0070-lines-that-move.md).
-export const WAVE_AWAKE_SECONDS = 60;
-
-// In seconds: the shorter, the quicker it gets there. The lines part in a moment, and take three
-// times as long to close.
-const GAINS_SPEED = 1.5;
-const FOLLOWS_FINGER = 0.07;
-const PARTS = 1 / 7;
-const CLOSES = 1 / 2.2;
-
-// Slower than this, in shares of its own speed, nothing is seen to move.
-const LEAST_PACE = 0.01;
-
-export type WaveMotion = {
-  // The seconds it has moved for, at its full speed. The shape depends on nothing else.
-  readonly moved: number;
-  // Its speed, from 0 at rest to 1.
-  readonly pace: number;
-  // The seconds left before it slows down.
-  readonly awake: number;
-  readonly press: WavePress;
-};
-
-// Where the finger is, while there is one.
-export type Finger = { readonly x: number; readonly y: number } | null;
-
-// How much of a distance is left after some seconds, for a move that slows down as it arrives: it
-// never goes past its end, so nothing bounces.
-function left(seconds: number, quickness: number): number {
+// From one shape to another, `share` of the way.
+function between(from: WaveShares, to: WaveShares, share: number): WaveShares {
   'worklet';
-  return Math.exp(-seconds / quickness);
-}
-
-function follow(press: WavePress, finger: Finger, seconds: number): WavePress {
-  'worklet';
-  if (finger === null) return { ...press, depth: press.depth * left(seconds, CLOSES) };
-  const depth = 1 - (1 - press.depth) * left(seconds, PARTS);
-  // The lines still closed part where the finger is. Open ones go there.
-  if (press.depth <= LEAST_PRESS) return { ...finger, depth };
-  const behind = left(seconds, FOLLOWS_FINGER);
   return {
-    x: finger.x + (press.x - finger.x) * behind,
-    y: finger.y + (press.y - finger.y) * behind,
-    depth,
+    swell: from.swell + (to.swell - from.swell) * share,
+    body: from.body + (to.body - from.body) * share,
   };
 }
 
-export function nextWave(motion: WaveMotion, finger: Finger, seconds: number): WaveMotion {
+// The wave of home, from the moment that its mock-up starts at.
+const HOME_STARTS = 8;
+export const HOME_SHARES = { swell: 1, body: 1 } as const;
+
+export function homeWave(moved: number): WaveShape {
   'worklet';
-  const awake = finger === null ? Math.max(0, motion.awake - seconds) : WAVE_AWAKE_SECONDS;
-  const target = awake > 0 ? 1 : 0;
-  const pace = target + (motion.pace - target) * left(seconds, GAINS_SPEED);
-  return {
-    moved: motion.moved + pace * seconds,
-    pace,
-    awake,
-    press: follow(motion.press, finger, seconds),
-  };
+  return { ...HOME_SHARES, time: HOME_STARTS + moved };
 }
 
-export function isAtRest({ pace, awake, press }: WaveMotion): boolean {
-  'worklet';
-  return awake === 0 && pace < LEAST_PACE && press.depth <= LEAST_PRESS;
-}
-
-const TURN = 2 * Math.PI;
-
-// The curve goes this far on each side of its middle, in points, at the highest moment of the home
-// wave.
-const HOME_HIGHEST = 117;
-
-// In a lower drawing, the wave is lower. To take more of its height, it is drawn up to this much larger
-// at its lowest moments, and no larger at its highest ones, which already reach the edges.
-const MOST_GAIN = 1.35;
-const GAIN_EDGE = 6;
-
-function gainAt(high: number, room: number, shape: Pick<WaveShape, 'angle' | 'fan'>): number {
-  'worklet';
-  const gain = Math.min(MOST_GAIN, HOME_HIGHEST / room);
-  if (gain <= 1) return 1;
-  const taken = (high * waveReach(shape)) / HOME_HIGHEST;
-  return gain / (1 + (gain ** GAIN_EDGE - 1) * taken ** GAIN_EDGE) ** (1 / GAIN_EDGE);
-}
-
-// The wave of home, for a drawing with this much room on each side of its middle. Four slow periods
-// that share no multiple anyone could wait for: it never comes back to the same movement.
-export function homeWave(moved: number, room: number): WaveShape {
-  'worklet';
-  const high = 1.12 + 0.13 * Math.sin((moved * TURN) / 17);
-  const shape = {
-    angle: (moved * TURN) / 9 + 0.7 * Math.sin((moved * TURN) / 23),
-    fan: 1.25 + 0.3 * Math.sin((moved * TURN) / 31),
-  };
-  const rise = (gainAt(high, room, shape) * high * room) / HOME_HIGHEST;
-  return { ...shape, rise, calm: 0 };
-}
-
-// The wave of the lock screen is the one of home, slower, from the shape it has in the mock-up.
+// The wave of the lock screen is the one of home, slower.
 const LOCK_STARTS = 3.7;
 const LOCK_PACE = 0.6;
 
-export function lockWave(moved: number, room: number): WaveShape {
+export function lockWave(moved: number): WaveShape {
   'worklet';
-  return homeWave(LOCK_STARTS + LOCK_PACE * moved, room);
+  return { ...HOME_SHARES, time: LOCK_STARTS + LOCK_PACE * moved };
 }
 
 // How long a wave that arrives agitated takes to calm down, in seconds.
 export const SETTLES_SECONDS = 6.5;
 
-// Its height in the mock-up, in points: the lines are as high as the room allows.
-const SETTLING_HEIGHT = 340;
+export const AGITATED_SHARES = { swell: 1.6, body: 0.8 } as const;
+export const SETTLED_SHARES = { swell: 0.2, body: 1 } as const;
 
-// A wave that arrives high and quick, and ends in nearly parallel lines that drift slowly.
-export function settlingWave(moved: number, height: number): WaveShape {
+// How fast it goes, in seconds of the wave of home a second.
+const ARRIVES_PACE = 2.8;
+const DRIFTS_PACE = 0.6;
+
+// A wave that arrives high and quick, and ends in nearly level veils that drift slowly.
+export function settlingWave(moved: number): WaveShape {
   'worklet';
   const share = Math.min(1, moved / SETTLES_SECONDS);
   const settled = share * share * (3 - 2 * share);
-  // The angle goes 2.94 radians a second at first and 0.34 at the end: this is where that leads.
-  const quick = 2.6 * SETTLES_SECONDS * (share - share ** 3 + share ** 4 / 2);
+  // Its speed goes from the first pace to the second one along the same ease: this is where that leads.
+  const quick =
+    (ARRIVES_PACE - DRIFTS_PACE) * SETTLES_SECONDS * (share - share ** 3 + share ** 4 / 2);
   return {
-    angle: 0.34 * moved + quick,
-    fan: 1.9 - 0.9 * settled,
-    rise: ((1.75 - 0.9 * settled) * height) / SETTLING_HEIGHT,
-    calm: 0.94 * settled,
+    ...between(AGITATED_SHARES, SETTLED_SHARES, settled),
+    time: DRIFTS_PACE * moved + quick,
   };
 }
 
 // The wave of "Surfer l'envie" (docs/decisions/0074-more-ways-through-an-urge.md). A ball rides it:
 // `rise` is how high the wave goes, on its way to the one that was asked for, `heading` is where the
-// ball goes, `x` and `y` where it is, `y` across from the middle of the wave.
-export type RideMotion = WaveMotion & {
+// ball goes, `x` and `y` where its middle is, `y` down from the middle of the drawing.
+export type RideMotion = Going & {
   readonly rise: number;
   readonly heading: number;
   readonly x: number;
@@ -150,64 +74,78 @@ export const RIDE_MARGIN = 16;
 const CHANGES_RISE = 1 / 3;
 const STEERS = 1 / 9;
 const DRIFTS = 1 / 0.7;
-const FOLLOWS_CREST = 0.047;
 
 // Nothing is seen to move under these distances.
 const LEAST_RISE = 0.004;
 const LEAST_STEP = 0.5;
 
-const RIDE_TURN = TURN / 8;
+// The ball goes from one side to the other and back in 24 seconds.
+const BALL_TURN = (2 * Math.PI) / 24;
 
-export function ridingWave(moved: number, rise: number): WaveShape {
-  'worklet';
-  return { angle: moved * RIDE_TURN, fan: 1.3, rise, calm: 0 };
+const HIGHEST_RIDE = { swell: 1, body: 1 } as const;
+const LOWEST_RIDE = { swell: 0, body: 0.35 } as const;
+
+// One size for every number, so that the wave gets higher with it.
+export function rideSheet(size: Size): RideSheet {
+  return rideSheetFor(size, [LOWEST_RIDE, HIGHEST_RIDE]);
 }
 
+// `rise` goes from 0, level veils close to one another, to 1.
+export function ridingWave(moved: number, rise: number): WaveShape {
+  'worklet';
+  return { ...between(LOWEST_RIDE, HIGHEST_RIDE, rise), time: moved };
+}
+
+type RidePlace = { readonly moved: number; readonly rise: number; readonly x: number };
+
 // The ball put down on a wave that does not move, or before it does.
-export function onTheCrest(moved: number, rise: number, x: number): RideMotion {
+export function onTheCrest(place: RidePlace, sheet: RideSheet): RideMotion {
   'worklet';
   return {
-    moved,
+    ...place,
     pace: 0,
     awake: WAVE_AWAKE_SECONDS,
-    press: NO_PRESS,
-    rise,
-    heading: x,
-    x,
-    y: crestAt(ridingWave(moved, rise), x),
+    heading: place.x,
+    y: ballAt(sheet, ridingWave(place.moved, place.rise), place.x),
   };
 }
 
-// Without a finger, the ball goes slowly from one side to the other. `finger` is where it is held,
-// from the left edge.
+type RideAsked = {
+  // Where the finger holds the ball, from the left edge. Without one, the ball goes slowly from one
+  // side to the other.
+  readonly finger: number | null;
+  readonly rise: number;
+  readonly sheet: RideSheet;
+};
+
 export function nextRide(
   ride: RideMotion,
-  finger: number | null,
-  rise: number,
+  { finger, rise, sheet }: RideAsked,
   seconds: number,
 ): RideMotion {
   'worklet';
-  // The lines do not part under this finger, which only says where to go.
-  const held = finger === null ? null : { x: finger, y: 0 };
-  const wave = { ...nextWave(ride, held, seconds), press: NO_PRESS };
-  const reached = rise + (ride.rise - rise) * left(seconds, CHANGES_RISE);
-  const aside = WAVE_WIDTH / 2 + 90 * Math.sin((wave.moved * RIDE_TURN) / 3);
+  const going = goOn(ride, seconds);
+  const aside = WAVE_WIDTH / 2 + 90 * Math.sin(going.moved * BALL_TURN);
   const heading = finger ?? aside + (ride.heading - aside) * left(seconds, DRIFTS);
-  const x = heading + (ride.x - heading) * left(seconds, STEERS);
-  const crest = crestAt(ridingWave(wave.moved, reached), x);
+  const place = {
+    moved: going.moved,
+    rise: rise + (ride.rise - rise) * left(seconds, CHANGES_RISE),
+    x: heading + (ride.x - heading) * left(seconds, STEERS),
+  };
   return {
-    ...wave,
-    rise: reached,
+    ...place,
+    pace: going.pace,
+    // A finger keeps it going for as long as it stays, and a while after.
+    awake: finger === null ? going.awake : WAVE_AWAKE_SECONDS,
     heading,
-    x,
-    y: crest + (ride.y - crest) * left(seconds, FOLLOWS_CREST),
+    y: ballAt(sheet, ridingWave(place.moved, place.rise), place.x),
   };
 }
 
 export function isRideAtRest(ride: RideMotion, rise: number): boolean {
   'worklet';
   return (
-    isAtRest(ride) &&
+    isStill(ride) &&
     Math.abs(ride.rise - rise) < LEAST_RISE &&
     Math.abs(ride.x - ride.heading) < LEAST_STEP
   );

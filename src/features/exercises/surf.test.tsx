@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { I18nextProvider } from 'react-i18next';
 
@@ -7,8 +7,11 @@ import { Surf } from '@/features/exercises/surf';
 import type { Motion } from '@/features/shared/use-motion';
 import { createI18n } from '@/lib/i18n';
 import { InPlace } from '@/ui/in-place';
+import { BALL } from '@/ui/ride-veils';
+import { WAVE_WIDTH } from '@/ui/wave-path';
+import { heightAt, veilsOf } from '@test/drawn-veils';
 import { fakePlaces } from '@test/fakes/fake-places';
-import { movingPath } from '@test/moving-path';
+import { movingVeils } from '@test/moving-veils';
 
 let mockMotion: Motion = 'moving';
 jest.mock('@/features/shared/use-motion', () => ({
@@ -16,7 +19,9 @@ jest.mock('@/features/shared/use-motion', () => ({
   useInView: () => mockMotion !== 'paused',
 }));
 jest.mock('react-native-svg', () =>
-  jest.requireActual<typeof import('@test/moving-path')>('@test/moving-path').svgWithMovingPath(),
+  jest
+    .requireActual<typeof import('@test/moving-veils')>('@test/moving-veils')
+    .svgWithMovingVeils(),
 );
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
@@ -49,11 +54,14 @@ afterEach(async () => {
   jest.restoreAllMocks();
 });
 
+const leave = (height: number) =>
+  fireEvent(screen.getByTestId('ride', { includeHiddenElements: true }), 'layout', {
+    nativeEvent: { layout: { height } },
+  });
+
 async function open() {
   const { rerender } = await render(exercise());
-  await fireEvent(screen.getByTestId('ride', { includeHiddenElements: true }), 'layout', {
-    nativeEvent: { layout: { height: 200 } },
-  });
+  await leave(200);
   await pass(100);
   return async (motion: Motion) => {
     mockMotion = motion;
@@ -130,7 +138,7 @@ const ball = () => {
   const { transform } = StyleOf(screen.getByTestId('ball', { includeHiddenElements: true }));
   return transform[0]?.translateX ?? NaN;
 };
-type Moved = { transform: { translateX?: number }[] };
+type Moved = { transform: { translateX?: number; translateY?: number }[] };
 function StyleOf(host: ReturnType<typeof screen.getByTestId>): Moved {
   const { jestAnimatedStyle } = host.props as { jestAnimatedStyle: { value: Moved } };
   return jestAnimatedStyle.value;
@@ -153,6 +161,61 @@ it('has a ball that goes where the finger is, only on the wave of the ride', asy
   await finger('touchEnd');
 });
 
+// In points of the drawing, down from its top.
+const point = Dimensions.get('window').width / WAVE_WIDTH;
+const crest = () => veilsOf(movingVeils(), 12)[0]?.upper ?? [];
+function ballPlace() {
+  const { transform } = StyleOf(screen.getByTestId('ball', { includeHiddenElements: true }));
+  const [x = NaN, y = NaN] = [transform[0]?.translateX, transform[1]?.translateY];
+  return { x: (x + BALL / 2) / point, y: (y + BALL / 2) / point };
+}
+
+it('keeps the ball on the crest of the wave, whatever its size', async () => {
+  await open();
+  await press('Ride it');
+  for (const height of [200, 130, 260]) {
+    await leave(height);
+    for (const x of [40, 300]) {
+      await finger('touchStart', x * point);
+      await pass(1_500);
+      const { x: across, y } = ballPlace();
+      expect(across).toBeCloseTo(x, 0);
+      const away = Math.min(...crest().map((dot) => Math.hypot(dot.x - across, dot.y - y)));
+      expect(away * point).toBeGreaterThan(BALL / 2 - 0.5);
+      expect(away * point).toBeLessThan(BALL / 2 + 3);
+      expect(y).toBeLessThan(heightAt(crest(), across));
+      await finger('touchEnd');
+    }
+  }
+});
+
+// Between the highest and the lowest place of the crest over a whole swell.
+async function swell() {
+  const ys: number[] = [];
+  for (let gone = 0; gone < 13; gone += 1) {
+    await pass(1_000);
+    ys.push(...crest().map(({ y }) => y));
+  }
+  return Math.max(...ys) - Math.min(...ys);
+}
+
+it('has a higher wave for a higher number, and in a higher room', async () => {
+  await open();
+  const swells: number[] = [];
+  for (const wanted of [2, 7, 10]) {
+    await choose(wanted);
+    // The time to rise to it.
+    await pass(3_000);
+    swells.push(await swell());
+  }
+  const [two = NaN, seven = NaN, ten = NaN] = swells;
+  expect(seven).toBeGreaterThan(2 * two);
+  expect(ten).toBeGreaterThan(1.3 * seven);
+  await leave(130);
+  await pass(1_000);
+  expect(await swell()).toBeLessThan(0.75 * ten);
+});
+
 // Five minutes, and the time that the wave takes to slow down.
 const RIDE = 5 * 60_000;
 const SLOWS = 30_000;
@@ -162,26 +225,26 @@ it('stops the wave and the sentences together, five minutes after the last touch
   await press('Ride it');
   await pass(RIDE - 1_000);
   await finger('touchStart', 40);
-  const [moving, sentence] = [movingPath(), title()];
+  const [moving, sentence] = [movingVeils(), title()];
   // A finger that stays is a touch that goes on.
   await pass(RIDE + 60_000);
-  expect(movingPath()).not.toBe(moving);
+  expect(movingVeils()).not.toEqual(moving);
   await finger('touchEnd');
   await pass(RIDE - 1_000);
-  const [late, lateSentence] = [movingPath(), title()];
+  const [late, lateSentence] = [movingVeils(), title()];
   await pass(500);
-  expect(movingPath()).not.toBe(late);
+  expect(movingVeils()).not.toEqual(late);
   await pass(500);
   await pass(SLOWS);
-  const [stopped, last] = [movingPath(), title()];
+  const [stopped, last] = [movingVeils(), title()];
   await pass(60_000);
-  expect(movingPath()).toBe(stopped);
+  expect(movingVeils()).toEqual(stopped);
   expect(title()).toBe(last);
   expect([sentence, lateSentence, last].every((text) => SENTENCES.includes(text))).toBe(true);
   await finger('touchStart', 200);
   await finger('touchEnd');
   await pass(7_000);
-  expect(movingPath()).not.toBe(stopped);
+  expect(movingVeils()).not.toEqual(stopped);
   expect(title()).not.toBe(last);
 });
 
@@ -190,7 +253,8 @@ it('leaves from rest after a pause', async () => {
   await press('Ride it');
   await pass(20_000);
   const numbers = () =>
-    movingPath()
+    movingVeils()
+      .join(' ')
       .match(/-?[\d.]+/g)
       ?.map(Number) ?? [];
   const moves = async (ms: number) => {
@@ -240,34 +304,34 @@ it('starts each step from its top, and not each sentence', async () => {
 it('rests after a minute out of the ride, and wakes for the next step', async () => {
   await open();
   await pass(90_000);
-  const resting = movingPath();
+  const resting = movingVeils();
   await pass(60_000);
-  expect(movingPath()).toBe(resting);
+  expect(movingVeils()).toEqual(resting);
   await press('Ride it');
   await pass(2_000);
-  expect(movingPath()).not.toBe(resting);
+  expect(movingVeils()).not.toEqual(resting);
 });
 
 it('stops under something else', async () => {
   const become = await open();
   await pass(5_000);
   await become('paused');
-  const stopped = movingPath();
+  const stopped = movingVeils();
   await pass(30_000);
-  expect(movingPath()).toBe(stopped);
+  expect(movingVeils()).toEqual(stopped);
 });
 
 it('has a still wave with Reduce Motion on, whose ball only follows the finger', async () => {
   mockMotion = 'still';
   await open();
   await press('Ride it');
-  const still = movingPath();
+  const still = movingVeils();
   const place = ball();
   await pass(20_000);
-  expect(movingPath()).toBe(still);
+  expect(movingVeils()).toEqual(still);
   expect(ball()).toBe(place);
   await finger('touchStart', 40);
   await pass(100);
   expect(ball()).toBeLessThan(place);
-  expect(movingPath()).toBe(still);
+  expect(movingVeils()).toEqual(still);
 });
