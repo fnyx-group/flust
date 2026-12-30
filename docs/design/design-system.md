@@ -255,6 +255,8 @@ An icon is there to act or to find, not to decorate:
 
 The mark of flust, the emblems, the seal, the notebook of the discreet mode, the app icons and the notification icon are flust's own drawings.
 
+The action of a long press on flust's icon, "Respirer", has the "wind" icon of Lucide on Android, in grey (#5F5E68) on a light disk (#F2F2F4), and the "wind" symbol of the system on iOS. Neither has the accent color nor the symbol, in any mode.
+
 ## Controls
 
 | Control           | Shape                                                                                                                                                                                                              |
@@ -444,7 +446,7 @@ The plans and the reasons only show when they have content.
 
 After "J'ai tenu", in the place of the emergency screen, and dark in both themes like it. Centered in the free space: "Tu as tenu." (44/700, a header for screen readers), "Prends ton temps." (16/400, secondary text), then a wave of 42 lines from one edge of the screen to the other, in the height that the texts leave, 340 points at most, that arrives agitated and [calms down](#motion). Lower than 210 points, it has a line for each 5 points of its height, and under 100 it is not drawn. With large text, the texts scroll.
 
-Pinned at the bottom, "Revenir à l'accueil" (primary) works at once. The screen says only what the person has just said. It never says that the urge is over.
+Pinned at the bottom, "Revenir à l'accueil" (primary) works at once. It reads "Revenir" when the screen under it is not home. The screen says only what the person has just said. It never says that the urge is over.
 
 ## Lapse screen
 

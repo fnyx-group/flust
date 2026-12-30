@@ -30,3 +30,7 @@ Android shows the launcher icon and label of the activity or alias the launcher 
 ## Update, 2026-12-27: shorter texts
 
 Neither this screen nor the reminders screen says any more that the previews on the lock screen are hidden from the phone's settings. The return reminder now says "Comment tu vas en ce moment ?".
+
+## Update, 2026-12-30: the action of the icon
+
+A long press on the icon offers "Respirer", with a neutral icon ([0073](0073-urge-from-the-icon.md)). On Android it is attached to the launcher entry that is on: a change of identity turns the new entry on, moves the action, then turns the other entry off. An action dragged to the home screen follows too.

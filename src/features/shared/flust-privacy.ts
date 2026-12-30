@@ -1,4 +1,4 @@
-import { requireOptionalNativeModule } from 'expo';
+import { requireOptionalNativeModule, type EventSubscription } from 'expo';
 
 // modules/flust-privacy. setSecure, bootCount and setDarkSystemBars exist on Android only,
 // passcodeNotSet and closeShareSheet on iOS only. Null
@@ -12,6 +12,10 @@ type FlustPrivacy = {
   closeShareSheet?(): Promise<void>;
   identity?(): Promise<unknown>;
   setIdentity?(identity: string): Promise<unknown>;
+  setIconAction?(label: string): Promise<unknown>;
+  clearIconAction?(): Promise<unknown>;
+  takeIconTap?(): Promise<unknown>;
+  addListener?(event: 'onIconTap', listener: () => void): EventSubscription;
 };
 
 export const flustPrivacy = requireOptionalNativeModule<FlustPrivacy>('FlustPrivacy');

@@ -1,8 +1,11 @@
+import { useRootNavigationState, useRoute } from 'expo-router';
+import { useState } from 'react';
 import { Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { NightScreen } from '@/features/appearance/night-screen';
 import { HeldWave } from '@/features/emergency/held-wave';
+import { useGivesWay } from '@/features/emergency/use-gives-way';
 import { useRouter } from '@/features/navigation/use-router';
 import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
@@ -25,6 +28,13 @@ function Held() {
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
+  const { key } = useRoute();
+  const screens = useRootNavigationState().routes.at(-1)?.state?.routes ?? [];
+  // Home is the first screen of the stack. The urge screen opened from the icon can be over another
+  // one, such as a note: the button then leads back to it. Read once, since this screen has left the
+  // stack while it fades out.
+  const [overHome] = useState(() => screens.findIndex((screen) => screen.key === key) <= 1);
+  useGivesWay(null);
   return (
     <Screen bottomInset>
       <ScrollView
@@ -38,7 +48,10 @@ function Held() {
         <Text style={styles.text}>{t('emergency.calm.text')}</Text>
         <HeldWave />
       </ScrollView>
-      <Button label={t('emergency.calm.home')} onPress={() => router.back()} />
+      <Button
+        label={t(overHome ? 'emergency.calm.home' : 'emergency.calm.back')}
+        onPress={() => router.back()}
+      />
     </Screen>
   );
 }

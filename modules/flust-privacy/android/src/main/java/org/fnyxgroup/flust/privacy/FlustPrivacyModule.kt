@@ -28,6 +28,8 @@ class FlustPrivacyModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("FlustPrivacy")
 
+    Events(ICON_TAP_EVENT)
+
     // elapsedRealtime keeps counting while the phone sleeps, unlike the clock behind
     // performance.now(), and changing the date and time does not move it.
     Function("elapsedMs") { SystemClock.elapsedRealtime().toDouble() }
@@ -69,7 +71,31 @@ class FlustPrivacyModule : Module() {
           if (on) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
           PackageManager.DONT_KILL_APP,
         )
+        // Between the two: the new entry is on, and the action has not gone with the old one yet.
+        if (on) moveIconAction(context, identity)
       }
+    }
+
+    // The action of a long press on the icon, whose label is in the language of flust
+    // (docs/decisions/0073-urge-from-the-icon.md).
+    AsyncFunction("setIconAction") { label: String ->
+      val context = appContext.reactContext ?: throw NoContextException()
+      val shown = LauncherIdentity.current { state(context, it) }
+      IconAction(context).show(label, component(context, shown))
+    }
+
+    AsyncFunction("clearIconAction") {
+      val context = appContext.reactContext ?: throw NoContextException()
+      IconAction(context).hide()
+    }
+
+    // When that action was tapped, on the clock of elapsedMs, once. Null when it was not.
+    AsyncFunction("takeIconTap") { IconTap.current.take() }
+
+    // ActivityPrivacy has read the intent. Without what was tapped: JavaScript takes it, whether it
+    // hears this or only starts later.
+    OnNewIntent {
+      if (IconTap.current.waiting) sendEvent(ICON_TAP_EVENT, emptyMap<String, Any>())
     }
 
     // OnActivityEntersForeground can fire on the JS thread, and only the UI thread may touch the
@@ -88,6 +114,16 @@ class FlustPrivacyModule : Module() {
       activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     } else {
       activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    }
+  }
+
+  // The icon changes even when the phone refuses the action.
+  private fun moveIconAction(context: Context, identity: LauncherIdentity) {
+    try {
+      IconAction(context).moveTo(component(context, identity))
+    } catch (refused: RuntimeException) {
+      // Whatever the reason, the old entry must still be turned off. The next launch sets the action
+      // again.
     }
   }
 
@@ -110,4 +146,8 @@ class FlustPrivacyModule : Module() {
 
   private class NoActivityException :
     CodedException("No activity to protect from screenshots")
+
+  private companion object {
+    const val ICON_TAP_EVENT = "onIconTap"
+  }
 }

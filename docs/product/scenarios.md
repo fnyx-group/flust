@@ -92,6 +92,10 @@ Notification text is always neutral and never reveals what the app is about.
 | Lapse logged                               | No reminder follows a lapse. A rank reached in the six hours after it is announced once they end, in the daytime.                                                                                                                                                                  |
 | Notification tapped while locked           | The app asks to unlock first, then opens the reminder's screen.                                                                                                                                                                                                                    |
 | Notification tapped, help open on the lock | It waits for the unlock in the same way. The help stays.                                                                                                                                                                                                                           |
+| Action of the icon tapped while locked     | The app asks to unlock first, then opens the urge screen. Of a notification and the action tapped while locked, the last one opens.                                                                                                                                                |
+| A tap given up at the lock                 | The action of the icon tapped, or a notification while flust was running, then the lock screen left. An unlock within five minutes opens its screen. A later one opens flust as usual.                                                                                             |
+| The same, flust swiped away                | Opened from its icon, flust opens as usual after the unlock.                                                                                                                                                                                                                       |
+| A notification that starts a locked flust  | There is no limit: its screen opens at the unlock, even later.                                                                                                                                                                                                                     |
 | Everything erased                          | Planned and delivered reminders are cancelled before the data is erased.                                                                                                                                                                                                           |
 | iOS limit of 64 pending notifications      | A plan holds about twenty notifications at most, a week ahead, well under the limit.                                                                                                                                                                                               |
 
@@ -217,6 +221,7 @@ Notification text is always neutral and never reveals what the app is about.
 | A backup restored on another phone          | The other phone keeps its own icon: a backup does not carry the choice.                                                                |
 | The launcher drops the shortcut             | The app stays in the app list under its new name. The screen said to look for it there.                                                |
 | The phone's language differs from the app's | The launcher names the notebook in the phone's language, the app in its own.                                                           |
+| The action of the icon in discreet mode     | It is still there once, under the notebook, with the same name and grey icon.                                                          |
 
 ## Emergency screen
 
@@ -230,9 +235,15 @@ Notification text is always neutral and never reveals what the app is about.
 | Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether it has passed.                                                                                                                  |
 | App killed on the screen         | The visit stays recorded with its start, without an end or an outcome.                                                                                                                               |
 | "I held on", twice in a row      | The visit is saved once as held, and one calm screen opens.                                                                                                                                          |
-| Back on the calm screen          | Home, never the emergency screen.                                                                                                                                                                    |
+| Back on the calm screen          | Home, never the emergency screen. When the emergency screen was opened from the icon over another screen, that one, and the button reads "Go back".                                                  |
 | Calm screen under the lock       | The lock covers it. The wave stops, and goes on from there after the unlock.                                                                                                                         |
 | App killed on the calm screen    | The visit stays recorded as held.                                                                                                                                                                    |
+| From the icon, over a screen     | The urge screen opens over it, and closing it goes back there. A note being written keeps its text.                                                                                                  |
+| From the icon, already open      | While the countdown runs, nothing changes, and no other visit is recorded. The help over it closes. A note over it stays, with its text.                                                             |
+| From the icon, left open earlier | Once the 20 minutes are over, the old visit ends as closed, and a new screen opens with its own visit. A note over the old one stays, with its text.                                                 |
+| From the icon, calm screen open  | The new urge screen takes its place, and the visit held stays recorded.                                                                                                                              |
+| From the icon, a sheet open      | The sheet closes, and comes back with the screen it was on.                                                                                                                                          |
+| From the icon, no journey yet    | There is none. One left on the home screen of Android after an erase opens flust on the onboarding, and nothing else when it ends.                                                                   |
 
 ## Help resources
 

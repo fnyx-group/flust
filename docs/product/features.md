@@ -43,6 +43,8 @@ The emergency screen helps the user get through an urge. It contains:
 
 Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Two buttons above the exits offer to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these two buttons and the exits show without scrolling. Other help actions, such as writing to someone, are added with the features they open.
 
+A long press on flust's icon offers "Respirer", which opens this screen straight away, after the unlock when the lock is on. The name and its icon say nothing of what flust is about. It is there once the onboarding is over ([0073](../decisions/0073-urge-from-the-icon.md)).
+
 ### Lapse screen
 
 The lapse screen opens when the user logs a lapse. It keeps total clean days and rank, restarts the streak, and offers optional questions. See [Relapse](relapse.md).
@@ -191,7 +193,7 @@ Under the hours, a card can suggest one reminder: "Le dimanche, c'est souvent pl
 
 ### Discreet mode
 
-A neutral notebook, "Carnet", in place of flust on the home screen, chosen in the settings. On Android the icon and name change on the home screen and in recent apps, and the small icon of notifications becomes the notebook. On iOS only the icon changes. The name flust stays at the top of notifications, in the phone's settings and on the store, and the screen says so. The app closes on Android as the icon changes. Erasing everything keeps the notebook. Inside the app, nothing changes ([0060](../decisions/0060-discreet-mode.md)).
+A neutral notebook, "Carnet", in place of flust on the home screen, chosen in the settings. On Android the icon and name change on the home screen and in recent apps, and the small icon of notifications becomes the notebook. On iOS only the icon changes. The name flust stays at the top of notifications, in the phone's settings and on the store, and the screen says so. The app closes on Android as the icon changes. Erasing everything keeps the notebook. The action of a long press on the icon stays, under the notebook. Inside the app, nothing changes ([0060](../decisions/0060-discreet-mode.md)).
 
 ### Yearly seals
 

@@ -21,3 +21,7 @@ Any web page can try to open a scheme and see whether something answers, which t
 - No web page or other app can detect flust through a scheme, or open one of its screens.
 - Sharing a link into flust, or a widget that opens a screen, would need this decision revisited, for example with verified App Links bound to a domain.
 - `scripts/check-ios-release.sh` fails on a `CFBundleURLTypes` in the `Info.plist` of the built app. CI runs it on a production simulator build ([0037](0037-ci-native-builds.md)). That opening `flust://emergency` in Safari does nothing is still checked by hand ([Manual checklist](../development/manual-checklist.md#ios)).
+
+## Update, 2026-12-30: the action of the icon needs no scheme
+
+The action of a long press on flust's icon opens the urge screen without a link: on Android, an intent with a secret that only flust and the phone hold, on iOS, a quick action handed over by the system ([0073](0073-urge-from-the-icon.md)). Nothing changes here. While the app is locked, its tap is held like a notification tap.

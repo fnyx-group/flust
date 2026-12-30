@@ -73,6 +73,7 @@
     "filterHint": "Ouvre le filtre"
   },
   "emergency": {
+    "iconAction": "Respirer",
     "close": "Fermer",
     "title": "Respire, ça va passer",
     "subtitle": "Souvent, ça retombe en 15 à 30 minutes.",
@@ -92,7 +93,8 @@
     "calm": {
       "held": "Tu as tenu.",
       "text": "Prends ton temps.",
-      "home": "Revenir à l'accueil"
+      "home": "Revenir à l'accueil",
+      "back": "Revenir"
     },
     "lapse": "J'ai eu un écart",
     "writeNote": "Écrire",

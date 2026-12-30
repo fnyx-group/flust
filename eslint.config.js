@@ -261,7 +261,7 @@ const plainRouter = {
     'src/features/navigation/use-router.ts',
     'src/features/ranks/use-rank-unlock-trigger.ts',
     'src/features/reminders/use-notification-taps.ts',
-    'src/features/lock/use-held-navigation.ts',
+    'src/features/navigation/use-open-outside.ts',
   ],
   message:
     'Use useRouter from @/features/navigation/use-router: a double tap would open a screen twice with this one.',

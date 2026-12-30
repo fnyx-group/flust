@@ -10,7 +10,7 @@ import expo.modules.core.interfaces.ReactActivityLifecycleListener
 class FlustPrivacyPackage : Package {
   override fun createReactActivityLifecycleListeners(
     activityContext: Context,
-  ): List<ReactActivityLifecycleListener> = listOf(ActivityPrivacy())
+  ): List<ReactActivityLifecycleListener> = listOf(ActivityPrivacy(activityContext))
 
   override fun createApplicationLifecycleListeners(
     context: Context,

@@ -94,6 +94,7 @@
 - [0069 DNS over HTTPS where port 853 is blocked](decisions/0069-filter-through-https.md): the same three resolvers over HTTP/2 on port 443, once DNS over TLS has failed on the network, from Android 10, with a small client of flust's own.
 - [0070 Lines that move](decisions/0070-lines-that-move.md): the wave of home and the breathing flower drawn again 30 times a second on the UI thread with Reanimated, thin lines at two pixels per point to keep it cheap, lines that part under a finger, a wave that rests after 60 seconds, a flower drawn from how open it is, and a calm screen after "J'ai tenu".
 - [0072 A reminder suggested from the statistics](decisions/0072-reminder-suggestion.md): one reminder before the weekday or the hours where lapses and urges come most often, from four weeks of eight and half of everything, asked once on the statistics screen, never right after a lapse.
+- [0073 The urge screen from the icon](decisions/0073-urge-from-the-icon.md): one neutral action on a long press, in a few lines of flust's own native code, that no other app can imitate, behind the lock and with the icon of the discreet mode.
 
 ## Development
 
