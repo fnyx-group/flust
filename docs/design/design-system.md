@@ -214,11 +214,11 @@ The flower around a shield (`IconFlower`) is on the filter screen and the filter
 
 The loop is one ellipse, drawn 72 times as its center goes around a closed path and it makes half a turn. The welcome screen has it as a knot, in black, up to 353 points wide. It [moves](#motion). It takes only the height that the texts leave, and goes away under 120 points.
 
-No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the breathing guide, the ranks and the state of the filter. A message, a setting or an empty list has its words.
+No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the breathing guide, the calm screen after "J'ai tenu", the ranks and the state of the filter. A message, a setting or an empty list has its words.
 
 ## Motion
 
-Four drawings move: the breathing flower, the wave of home, the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the flower of the filter, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
+Five drawings move: the breathing flower, the wave of home, the one of the [calm screen](#calm-screen), the flower of a new rank or seal, and the loop of the welcome screen. The emblems of home, "Parcours" and the collection, and the flower of the filter, stay still. `src/ui/motion.ts` has the values, and every movement uses them:
 
 | Name              | Value                              | For                                         |
 | ----------------- | ---------------------------------- | ------------------------------------------- |
@@ -237,6 +237,8 @@ Four drawings move: the breathing flower, the wave of home, the flower of a new 
 Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its highest moments go into the space around it, 8 points above and 12 under it. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
 
 As the breathing flower opens, its lines grow apart and turn away from one another, the outer ones the most, and the whole flower turns by 8 degrees. It follows `curves.inOut` for the time of the phase and draws nothing on the hold. A fill in the same color lies under the lines: it is solid where they touch, clear at the tips of the petals, and covers them whole as they close, so that the closed flower is one bright shape. The drawing depends only on how open the flower is, never on the rhythm.
+
+The wave of the calm screen arrives high and quick, and settles in 6.5 seconds into nearly level lines that drift slowly. It rests like the wave of home, and does not answer a finger.
 
 The loop of the welcome screen makes two turns of 14 seconds, with 7 seconds to reach its speed and 7 to leave it: it turns by 8 degrees on each side, and gets smaller by 6 percent at most.
 
@@ -294,7 +296,7 @@ The home header shows the [mark](#mark), 34 points wide, with the name next to i
 
 What has just come answers no tap for 400 ms: a new screen, the one uncovered under it, a sheet, a step of the onboarding. The second tap of a double tap then does nothing ([0048](../decisions/0048-router-per-root.md#update-2026-12-28-a-late-tap-does-nothing)). Scrolling, writing and the tab bar never wait. Everything that is pressed uses `Pressable` from `src/ui/pressable.tsx`, which sees to it; ESLint rejects the one of `react-native` elsewhere.
 
-Full screens shown over the others (emergency, note, lapse, rank unlocked) slide up from the bottom as cards, without the swipe to dismiss. They are not native modals, which would sit above the lock cover. With Reduce Motion on, every screen fades in instead of sliding.
+Full screens shown over the others (emergency, note, lapse, rank unlocked) slide up from the bottom as cards, without the swipe to dismiss. The calm screen fades in, in the place of the urge screen. They are not native modals, which would sit above the lock cover. With Reduce Motion on, every screen fades in instead of sliding.
 
 ## Home
 
@@ -435,6 +437,12 @@ Pinned under the column:
 Someone opens this screen in a hard moment. On a phone from 360 by 780 points, at the default text size, the flower, a plan of three lines, the quick buttons and the two exits show together without scrolling: the flower gives up some of its size for that, down to the least that leaves 21 points of petals around the disk once it is closed (`flowerSize`). Above a text scale of 1.3, or on a screen with less than 480 points inside its padding, the exits alone stay pinned. The help then goes over the flower, alone on its line, so that it is whole without scrolling on a screen of 320 by 711 points at a text scale of 2.0, the three buttons of the system included, and "Écrire" goes right under the flower.
 
 The plans and the reasons only show when they have content.
+
+## Calm screen
+
+After "J'ai tenu", in the place of the emergency screen, and dark in both themes like it. Centered in the free space: "Tu as tenu." (44/700, a header for screen readers), "Prends ton temps." (16/400, secondary text), then a wave of 42 lines from one edge of the screen to the other, in the height that the texts leave, 340 points at most, that arrives agitated and [calms down](#motion). Lower than 210 points, it has a line for each 5 points of its height, and under 100 it is not drawn. With large text, the texts scroll.
+
+Pinned at the bottom, "Revenir à l'accueil" (primary) works at once. The screen says only what the person has just said. It never says that the urge is over.
 
 ## Lapse screen
 

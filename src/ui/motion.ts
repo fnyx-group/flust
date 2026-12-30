@@ -14,7 +14,7 @@ export const durations = {
 } as const;
 
 // The time between two drawings of lines that move, in seconds. The quickest points of the wave
-// of home go by about a point and a half in between, and the lines of the flower by less than one.
+// of home go by about a point and a half in between, and the lines of the flower by less than one. What goes faster takes the second one.
 export const SLOW_DRAWING = 1 / 30;
 export const FAST_DRAWING = 1 / 60;
 

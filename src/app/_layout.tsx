@@ -102,6 +102,14 @@ function RootStack() {
           name="emergency"
           options={{ ...covering, contentStyle: { backgroundColor: fixedBackgrounds.dark } }}
         />
+        {/* It takes the place of the urge screen, which is as dark: a fade, not one more slide. */}
+        <Stack.Screen
+          name="held"
+          options={{
+            animation: 'fade',
+            contentStyle: { backgroundColor: fixedBackgrounds.dark },
+          }}
+        />
         <Stack.Screen name="check-in" />
         <Stack.Screen name="note" options={covering} />
         <Stack.Screen name="reasons-and-plans" />

@@ -222,6 +222,10 @@ Notification text is always neutral and never reveals what the app is about.
 | No touch while breathing         | The screen stays on until the countdown reaches zero. Under a note, the help or the lock, and in the background, the phone sleeps as usual ([0068](../decisions/0068-screen-on-while-breathing.md)). |
 | Countdown reaches zero           | The countdown stays at "0 min restante" and a calm line asks whether it has passed.                                                                                                                  |
 | App killed on the screen         | The visit stays recorded with its start, without an end or an outcome.                                                                                                                               |
+| "I held on", twice in a row      | The visit is saved once as held, and one calm screen opens.                                                                                                                                          |
+| Back on the calm screen          | Home, never the emergency screen.                                                                                                                                                                    |
+| Calm screen under the lock       | The lock covers it. The wave stops, and goes on from there after the unlock.                                                                                                                         |
+| App killed on the calm screen    | The visit stays recorded as held.                                                                                                                                                                    |
 
 ## Help resources
 

@@ -6,6 +6,8 @@ The wave of home was one still image that slid by 12 points and rested after 35 
 
 The breathing flower was one image too: it shrank and turned back in one piece. In the mock-up, its lines grow apart and turn away from one another as it opens, so that the petals open.
 
+"J'ai tenu" closed the urge screen and led back to home at once. In the mock-up, it is answered with a wave that arrives agitated and calms down.
+
 ## Decision
 
 ### Drawing again, at a low cost
@@ -35,12 +37,22 @@ The breathing flower was one image too: it shrank and turned back in one piece. 
 - The first line keeps its size, so the flower opens outward from the disk. Its size, open and closed, and its place on the screen do not change.
 - At each phase, and at each return, the flower starts from the time of the text and moves until the end of the phase. Nothing is drawn on the hold, nor while the screen is covered, locked or in the background. With Reduce Motion on, the flower is open and still.
 
-### When the wave rests
+### The calm screen after "J'ai tenu"
 
-- The wave goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it.
+- "J'ai tenu" ends the visit as held, as before, and opens a screen (`src/app/held.tsx`) in the place of the urge screen. The visit is saved from the button, whatever happens to the screen that opens. A second tap does nothing, and a back leads home.
+- It says "Tu as tenu.", what the person has just said, and "Prends ton temps." It does not say that the urge is over, nor that it went well: flust does not know. It counts nothing and gives no reward.
+- The wave takes 6.5 seconds to settle into nearly level lines, then drifts slowly. "Revenir à l'accueil" works from the first frame: nobody has to wait for the wave. With Reduce Motion on, the level lines show at once.
+- This wave means something, the opposite of the one of home: it comes after what the person has said, never by itself.
+- It runs from one edge of the screen to the other, like the one of home.
+- Its lines go fast for the first 5 seconds, which take 60 drawings a second (`FAST_DRAWING`). Their quickest points go by up to 2.7 points between two drawings at the start, and by less than a point from the change to 30 drawings a second.
+- It is dark in both themes, like the screen it follows, so that nothing flashes in the evening.
+
+### When a wave rests
+
+- The wave of home goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it. The wave of the calm screen follows the same rule, without the touch.
 - Home is read in a few seconds, so nearly nobody sees it stop. Most phones turn their screen off after 30 seconds or a minute without a touch. The limit is for the others, set to stay on for longer or left on a charger: they would redraw a decoration for as long as they are lit.
 - At rest, no frame is asked for.
-- It stops at once when home is not in view, when the app is locked or in the background, and leaves again from where it was. With Reduce Motion on, it shows one shape, still, and does not answer a finger (`src/features/shared/use-motion.ts`).
+- It stops at once when its screen is not in view, when the app is locked or in the background, and leaves again from where it was. With Reduce Motion on, it shows one shape, still, and does not answer a finger (`src/features/shared/use-motion.ts`).
 
 ## Rejected options
 
@@ -52,11 +64,12 @@ The breathing flower was one image too: it shrank and turned back in one piece. 
 - Its lines at their true width, as filled bands: as bright as the mock-up, for about twice the cost.
 - The gestures of `react-native-gesture-handler`: a gesture on the wave would have to be made to agree with the scroll. Listening to touches cannot take one.
 - A movement without an end.
+- A calm screen that closes by itself: a screen reader or a slow reader would lose it. Or the same words on the urge screen, over the flower and the countdown that go on.
 - A wave that keeps some height free for the lines that show after a lapse: it would be lower every day, by up to 84 points, for the few hours after a lapse.
 
 ## Consequences
 
-Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium drawing on the processor, which uses the same Skia as Android. The wave has 50 lines and its largest size, on a screen 360 points wide, and the flower 48 at its largest size:
+Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium drawing on the processor, which uses the same Skia as Android. The wave of home has 50 lines and its largest size, on a screen 360 points wide, the flower 48 at its largest size, and the wave of the calm screen 42:
 
 | Drawing                                                         | Time for one    |
 | --------------------------------------------------------------- | --------------- |
@@ -67,10 +80,12 @@ Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium draw
 | Flower, true width, 3 pixels per point                          | 11.5 to 14.7 ms |
 | Flower, thin lines over a fill, 2 pixels per point, as in flust | 4.3 to 7 ms     |
 | Flower, thin lines alone                                        | 3.5 to 5.2 ms   |
+| Calm screen, true width, 3 pixels per point                     | 5.3 to 6.2 ms   |
+| Calm screen, two thin lines, 2 pixels per point, as in flust    | 1.2 to 2 ms     |
 | The text of the path, in Node without its JIT compiler          | 0.2 to 0.9 ms   |
 
 - These times count the stroke and its outline, which `react-native-svg` also computes on Android. They leave out what else Android does for each drawing: Reanimated updates the tree of views, `react-native-svg` reads the text of the path in Java and makes a new image, and the image is copied to the screen.
-- **Nothing has been measured on a phone.** A phone is expected to take three to eight times longer, so 5 to 23 ms for the wave and 13 to 56 ms for the flower, with a drawing every 33 ms, without what the line above leaves out. On slow phones, the flower may come late. The cost on an iPhone, where Core Graphics draws, is not known. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps. If the slowest phone is late, the first things to lower are the number of lines and `SLOW_DRAWING`.
+- **Nothing has been measured on a phone.** A phone is expected to take three to eight times longer, so 5 to 23 ms for the wave and 13 to 56 ms for the flower, with a drawing every 33 ms, without what the line above leaves out. On slow phones, the flower may come late. The first 5 seconds of the calm screen need a drawing every 17 ms, for 4 to 16 ms of work: a slow phone skips some. The cost on an iPhone, where Core Graphics draws, is not known. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps. If the slowest phone is late, the first things to lower are the number of lines and `SLOW_DRAWING`.
 - The flower costs the most, and moves for 10 of the 14 seconds of a breath, on a screen that is kept on for 20 minutes at most.
 - Home has less empty space than before on a high phone. In the hours after a lapse, when the wave keeps its height, the supportive line and the undo line make home scroll by up to 84 points, where part of them used to fit in that space. The supportive line and the buttons stay in view, and the rows are what scrolls.
 - Home draws for longer than before, and with the processor. The battery is on the checklist too.

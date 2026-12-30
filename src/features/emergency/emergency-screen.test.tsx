@@ -1,12 +1,13 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
-import { AccessibilityInfo, Dimensions, Text } from 'react-native';
+import { AccessibilityInfo, Dimensions, StyleSheet, Text, type ViewStyle } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { parseCustomText } from '@/domain/custom-text';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { EmergencyScreen } from '@/features/emergency/emergency-screen';
+import { HeldScreen } from '@/features/emergency/held-screen';
 import { handedOffVisit } from '@/features/emergency/visit-handoff';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { StorageContext } from '@/features/storage/storage-context';
@@ -60,6 +61,7 @@ async function open(width: number, height: number, fontScale = 1) {
       _layout: { unstable_settings: { anchor: 'index' }, default: Root },
       index: () => null,
       emergency: EmergencyScreen,
+      held: HeldScreen,
       note: () => null,
       help: () => null,
       lapse: Lapse,
@@ -125,14 +127,14 @@ it.each([
 });
 
 it.each([
-  [HELD, 'held'],
-  ['Close', 'closed'],
-])('records the visit left by "%s" as %s, once', async (name, outcome) => {
+  [HELD, 'held', '/held'],
+  ['Close', 'closed', '/'],
+])('records the visit left by "%s" as %s, once', async (name, outcome, path) => {
   const finish = jest.spyOn(storage.urges, 'finish');
   await open(360, 780);
   await fireEvent.press(screen.getByRole('button', { name }));
   await pass();
-  expect(screen).toHavePathname('/');
+  expect(screen).toHavePathname(path);
   expect(finish.mock.calls.map(([, , ended]) => ended)).toEqual([outcome]);
 });
 
@@ -203,4 +205,69 @@ it.each([
   await fireEvent.press(screen.getByRole('button', { name }));
   await pass();
   expect(screen).toHavePathname(path);
+});
+
+describe('after "I held on"', () => {
+  const HOME = 'Back to home';
+  const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+  it('saves the visit without waiting for the screen that opens, and once for two taps', async () => {
+    const finish = jest.spyOn(storage.urges, 'finish');
+    await open(360, 780);
+    const button = screen.getByRole('button', { name: HELD });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    // Nothing has been drawn or moved meanwhile.
+    await act(async () => undefined);
+    expect(finish.mock.calls.map(([, , ended]) => ended)).toEqual(['held']);
+    await pass(10_000);
+    expect(finish).toHaveBeenCalledTimes(1);
+    expect(screen).toHavePathname('/held');
+  });
+
+  it('opens a calm screen that only says what was tapped, with its button ready', async () => {
+    await open(360, 780);
+    await press(HELD);
+    await act(async () => undefined);
+    expect(screen.getByRole('header', { name: 'You held on.' })).toBeOnTheScreen();
+    expect(screen.getByText('Take your time.')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: HOME })).toBeEnabled();
+  });
+
+  it('goes home from its button, once for two taps', async () => {
+    const finish = jest.spyOn(storage.urges, 'finish');
+    await open(360, 780);
+    await press(HELD);
+    await pass(1_000);
+    const button = screen.getByRole('button', { name: HOME });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    await pass();
+    expect(screen).toHavePathname('/');
+    expect(finish).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps its button in place with large text on a small screen, and scrolls the rest', async () => {
+    await open(320, 568, 2);
+    await press(HELD);
+    await pass(1_000);
+    expect(scrolls(HOME)).toBe(false);
+  });
+
+  // What scrolls cuts what goes past it, and the wave goes from one edge of the screen to the other.
+  it('leaves the wave the whole width of the screen', async () => {
+    await open(360, 780);
+    await press(HELD);
+    await pass(1_000);
+    let host = screen.getByRole('header', { name: 'You held on.' }).parent;
+    while (host !== null && host.type !== 'RCTScrollView') host = host.parent;
+    let left = 0;
+    for (; host !== null; host = host.parent) {
+      const style = StyleSheet.flatten<ViewStyle>(host.props.style as ViewStyle);
+      left += Number(style?.marginHorizontal ?? 0);
+      if (host.type !== 'RCTScrollView') left += Number(style?.paddingLeft ?? 0);
+    }
+    expect(left).toBe(0);
+  });
 });
