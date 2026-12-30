@@ -11,7 +11,7 @@ The content filter must be hard to weaken in a weak moment and easy to strengthe
 - Cancelling is immediate. The filter keeps protecting until the request is confirmed. A request about something already off, such as a filter turned off in the system settings, is cleared.
 - The request lives in the encrypted database (`filter-request` setting), with the time left, the wall time, the phone's elapsed time since boot (`SystemClock.elapsedRealtime`) and the boot count (`Settings.Global.BOOT_COUNT`, read through `modules/flust-privacy`).
 - On reading it back, within the same boot only the elapsed clock counts, so the date and time settings and a restart of the app change nothing. After a reboot, the time since boot counts, never more than the wall clock moved since the request was saved: the time the phone was off is never credited, and a userspace reboot, which counts a new boot while the elapsed clock keeps running, does not credit the phone's whole uptime. Where there is no boot count, as on iOS until lot 3, the wall clock counts and a clock set back gives nothing, as in [0024](0024-lock-wait.md).
-- While the screen is open, the countdown runs on the continuous clock of [0024](0024-lock-wait.md) and is saved every ten seconds, through the same hook as the lock wait (`src/features/clock/use-countdown.ts`).
+- While the screen is open, the countdown runs on the continuous clock of [0024](0024-lock-wait.md) and is saved every ten seconds, as for the lock wait.
 - The confirmation is a sheet, not the device authentication: the 20 minutes are the friction. Neither of its buttons is red, since turning the filter off can be undone at once.
 - No notification when the wait ends.
 
@@ -39,7 +39,7 @@ The first case cannot tell a reboot followed by a longer uptime from no reboot. 
 - A request that has run out on the longer time is expired, even if the wait is not certain to be over.
 - Once the wait is over on the certain time, the window runs on the longer one. Until then, the longer time changes nothing else.
 
-From the same save, an iPhone therefore never leaves more time to confirm than Android would. In exchange, a date moved forward past the end of a request, at most 30 minutes ahead, ends it when the filter screen opens again, if the phone has been up that long. The filter stays on, and a new request waits 20 minutes. A smaller move can shorten the window, never the wait. A date set back changes nothing without a reboot. After one, it can hide the longer time, as it does on Android.
+From the same save, an iPhone therefore never leaves more time to confirm than Android would. In exchange, a date moved forward past the end of a request, at most 30 minutes ahead, ends it when the filter screen opens again, or since the update of 2026-12-30 when flust starts again, if the phone has been up that long. The filter stays on, and a new request waits 20 minutes. A smaller move can shorten the window, never the wait. A date set back changes nothing without a reboot. After one, it can hide the longer time, as it does on Android.
 
 What the rule asks of the clock, `CLOCK_MONOTONIC_RAW` in `modules/flust-privacy`, checked on 22 December 2026:
 
@@ -54,3 +54,17 @@ Three details go with the rule:
 - The time left is saved as a whole number of milliseconds, rounded up. The iOS clock has fractions, which made the saved request unreadable and lost it.
 
 The stored value keeps its format, which has had the elapsed time since its first version. A value without it reads as no request, so the filter stays on. The lock wait keeps the rule of [0024](0024-lock-wait.md).
+
+## Update, 2026-12-30: one request for every screen
+
+The filter's screen can be open twice: a tap on a reminder opens another home over it, and it stays mounted. Each screen kept its own copy of the request, counted it and saved it every ten seconds. A request cancelled on the second screen could still be confirmed on the first, came back after a restart once the covered screen had saved it again, and took the place of a new one with the time of the old one.
+
+The request is now held in one place that every screen reads (`src/features/filter/stored-request.ts`), on Android and on the iPhone. The apps blocked on an iPhone use the same code for theirs ([0071](0071-block-apps-on-iphone.md)). The wait, the window and the stored format do not change, and a request saved by an earlier version is read as before.
+
+- Cancelling, asking again and the time left are the same on every screen. While a confirmed request is being applied, no screen can cancel it.
+- A request about something that is already off is dropped by the place that holds it, which reads the filter itself at that moment. A screen only says when to look: one that is covered may still show the filter off, as it was before it was turned on again on the other screen.
+- When it is confirmed, flust reads the saved request again. Another one, a wait that is not over, or a request that cannot be read turns nothing off, and the screen says that the filter could not be turned off.
+- The request is read from the database once for each launch, no longer each time the screen opens. On an iPhone, a date moved forward can therefore end a request only when flust starts again.
+- A cancel that could not be written is written again when the screen next opens.
+- A cancel is lost if flust is closed before a slow storage has written it. The request then comes back at the next launch, with the time that really passed since it was made.
+- Known limit: a request that was just applied can come back in the same way, if flust is closed before a slow storage has cleared it. It is dropped when the filter's screen finds the filter, or Strict YouTube, still off. If it was turned on again meanwhile, the request waits or asks to be confirmed, with the time that really passed, and nothing turns off without that confirmation. Clearing it before it is applied would lose it when the filter cannot be turned off.

@@ -16,7 +16,7 @@ import { flustPrivacy } from '@/features/shared/flust-privacy';
 import { StorageContext } from '@/features/storage/storage-context';
 
 jest.mock('@/features/filter/filter-native', () => {
-  const filter = { weaken: jest.fn(async () => 'off') };
+  const filter = { weaken: jest.fn(async () => 'off'), status: jest.fn() };
   return { appFilter: () => filter };
 });
 
@@ -139,6 +139,46 @@ describe('useFilterRequest', () => {
     expect(result.current.pending?.kind).toBe('filter');
   });
 
+  // Of the filter as it reads now, whatever a screen shows.
+  describe('dropped once what it is about is off', () => {
+    const status = appFilter({} as FilterRepository).status as jest.Mock;
+    const reads = (enabled: boolean, youtubeStrict: boolean) =>
+      status.mockReturnValue({ available: true, running: enabled, enabled, youtubeStrict });
+    const waiting = (kind: FilterRequest['kind']) =>
+      jest.fn(async () => ok({ kind, leftMs: FILTER_WAIT_MS }));
+
+    it.each([
+      ['filter', true, true, false],
+      ['filter', true, false, false],
+      ['filter', false, true, true],
+      ['youtube', true, true, false],
+      ['youtube', true, false, true],
+      ['youtube', false, true, true],
+    ] as const)('%s, filter on: %s, Strict YouTube: %s', async (kind, on, strict, dropped) => {
+      reads(on, strict);
+      const filter = repository({ loadRequest: waiting(kind) });
+      const { result } = await render(filter);
+      await waitFor(() => expect(result.current.pending).not.toBeNull());
+      await act(async () => result.current.dropIfOver());
+      expect(result.current.pending === null).toBe(dropped);
+      expect(filter.clearRequest).toHaveBeenCalledTimes(dropped ? 1 : 0);
+    });
+
+    it('but not over a new one that is being saved', async () => {
+      reads(true, false);
+      const save = deferred<Result<void, 'storage-failed'>>();
+      const saveRequest = jest.fn(() => save.promise);
+      const { result } = await render(repository({ loadRequest: waiting('youtube'), saveRequest }));
+      await waitFor(() => expect(result.current.pending).not.toBeNull());
+      await act(async () => void result.current.ask('filter'));
+      await act(async () => result.current.dropIfOver());
+      await act(async () => save.resolve(ok(undefined)));
+      expect(result.current.pending?.kind).toBe('filter');
+      await act(async () => result.current.dropIfOver());
+      expect(result.current.pending?.kind).toBe('filter');
+    });
+  });
+
   // The clear must land after the save it follows, or the cancelled request would come back.
   it('clears a request cancelled while it was being saved, after the save', async () => {
     const save = deferred<Result<void, 'storage-failed'>>();
@@ -207,6 +247,25 @@ describe('useFilterRequest', () => {
 
     expect(result.current.pending).toMatchObject({ kind: 'filter', phase: 'confirm' });
     expect(result.current.failure).toBe('unconfirmed');
+  });
+
+  // Whatever the screen shows, what is saved decides.
+  it.each<[string, Result<FilterRequest | null, 'storage-failed'>]>([
+    ['gone', ok(null)],
+    ['another one', ok({ ...READY, kind: 'youtube' })],
+    ['one that still waits', ok({ ...READY, leftMs: FILTER_CONFIRM_MS + MS_PER_MINUTE })],
+    ['not readable', err('storage-failed')],
+  ])('turns nothing off when the saved request is %s', async (_, saved) => {
+    const loadRequest = jest.fn(async (): Promise<typeof saved> => saved);
+    loadRequest.mockResolvedValueOnce(ok(READY));
+    const { result } = await render(repository({ loadRequest }));
+    await waitFor(() => expect(result.current.pending?.phase).toBe('confirm'));
+
+    await act(() => result.current.confirm());
+
+    expect(stop).not.toHaveBeenCalled();
+    expect(result.current.failure).toBe('failed.filter');
+    if (saved.ok) expect(result.current.pending?.kind).toBe(saved.value?.kind);
   });
 
   it('applies a request once when it is confirmed twice', async () => {

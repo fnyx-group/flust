@@ -1,6 +1,7 @@
 // What the filter of each platform reports, and the one state the app shows from it
 // (docs/product/content-filter.md, Known limits).
 
+import type { FilterRequestKind } from '@/domain/filter-request';
 import type { ScreenTimeInactiveReason, ScreenTimeView } from '@/domain/screen-time';
 
 export const FILTER_STOP_REASONS = [
@@ -117,6 +118,14 @@ function stoppedReason(status: VpnFilterStatus): FilterInactiveReason {
 export function isTurnedOn(status: AppFilterStatus): boolean {
   const vpn = vpnStatus(status);
   return vpn === null ? filterView(status).state === 'on' : vpn.enabled === true;
+}
+
+// Whether a request has nothing left to wait for: what it is about is already off, or was turned off
+// and flust cannot confirm it, which the state says and offers to check.
+export function isRequestOver(kind: FilterRequestKind, status: AppFilterStatus): boolean {
+  const { state } = filterView(status);
+  if (state === 'off' || state === 'unconfirmed-off') return true;
+  return kind === 'youtube' && vpnStatus(status)?.youtubeStrict === false;
 }
 
 // Whether the filter does its work, whatever keeps the sites from opening.

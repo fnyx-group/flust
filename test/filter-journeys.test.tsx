@@ -519,6 +519,131 @@ describe('a request that fails while another screen covers the filter', () => {
   });
 });
 
+// A tap on a reminder opens another home over the filter's screen, which stays mounted under it.
+describe('a request to turn the filter off, with the filter open twice', () => {
+  const CANCEL = 'Cancel the request';
+  const waits = (minutes: number) =>
+    expect(screen.getByLabelText(`You can confirm in ${minutes} min.`)).toBeOnTheScreen();
+  const nothingWaits = () => {
+    expect(screen.queryByText(CANCEL)).toBeNull();
+    expect(screen.queryByText('Confirm')).toBeNull();
+  };
+
+  async function askThenOpenAgain(ms: number) {
+    const phone = await newPhone(HELD);
+    await relaunch(phone, 0, '/filter');
+    await pass(CERTAIN_MS);
+    await fireEvent.press(theSwitch());
+    // `pass` moves the phone's clock before the date, which must not drift apart from it here.
+    for (let left = ms; left > 0; left -= MS_PER_MINUTE) await pass(Math.min(left, MS_PER_MINUTE));
+    await openAgain();
+    return phone;
+  }
+
+  async function openAgain() {
+    await act(async () => mockApp.tapReminder('/'));
+    await pass(0);
+    expect(screen).toHavePathname('/');
+    await act(async () => router.push('/filter'));
+    await pass(0);
+  }
+
+  async function backToTheFirst() {
+    for (const path of ['/', '/filter']) {
+      await act(async () => router.back());
+      await pass(0);
+      expect(screen).toHavePathname(path);
+    }
+  }
+
+  it('is cancelled on both', async () => {
+    const phone = await askThenOpenAgain(FILTER_WAIT_MS);
+    await press(CANCEL);
+    nothingWaits();
+    await backToTheFirst();
+    nothingWaits();
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    expect(phone.policy).toBe('current');
+    expect(phone.calls).not.toContain('turnOff');
+  });
+
+  // The first screen goes on showing the filter off, as it was when it was covered.
+  it.each(['second', 'first'])(
+    'waits when the filter was turned on over a screen that shows it off, then goes off from the %s',
+    async (confirmedOn) => {
+      const phone = await newPhone();
+      await launch(phone, '/filter');
+      expect(theSwitch()).not.toBeChecked();
+      await openAgain();
+      await turnOnFromTheSwitch();
+      expect(phone.policy).toBe('current');
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      waits(20);
+      await pass(5 * MS_PER_MINUTE);
+      waits(15);
+      if (confirmedOn === 'first') await backToTheFirst();
+      waits(15);
+      await pass(15 * MS_PER_MINUTE);
+      await press('Confirm');
+      await press('Turn off');
+      expect(phone.policy).toBe('none');
+      nothingWaits();
+      if (confirmedOn === 'second') await backToTheFirst();
+      nothingWaits();
+      expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+    },
+  );
+
+  it('waits 20 minutes again on both when it is asked again after a cancel', async () => {
+    const phone = await askThenOpenAgain(18 * MS_PER_MINUTE);
+    waits(2);
+    await press(CANCEL);
+    await fireEvent.press(theSwitch());
+    await pass(0);
+    waits(20);
+    await pass(5 * MS_PER_MINUTE);
+    await backToTheFirst();
+    waits(15);
+    await pass(15 * MS_PER_MINUTE);
+    await press('Confirm');
+    await press('Turn off');
+    expect(phone.policy).toBe('none');
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+  });
+
+  // The time is saved every ten seconds, which the covered screen must not do with its own.
+  it.each([0, 6, 7, 8, 10, 11, 60])(
+    'stays cancelled when flust is closed %i seconds later',
+    async (seconds) => {
+      const phone = await askThenOpenAgain(18 * MS_PER_MINUTE + 3 * MS_PER_SECOND);
+      await press(CANCEL);
+      await pass(seconds * MS_PER_SECOND);
+      await relaunch(phone, 0, '/filter');
+      await pass(CERTAIN_MS);
+      nothingWaits();
+      expect(theSwitch()).toBeChecked();
+    },
+  );
+
+  it.each([0, 6, 7, 8, 10, 11, 60])(
+    'keeps the new wait when flust is closed %i seconds after it was asked again',
+    async (seconds) => {
+      const phone = await askThenOpenAgain(18 * MS_PER_MINUTE + 3 * MS_PER_SECOND);
+      await press(CANCEL);
+      await fireEvent.press(theSwitch());
+      await pass(seconds * MS_PER_SECOND);
+      await relaunch(phone, 0, '/filter');
+      await pass(FILTER_WAIT_MS - (seconds + 1) * MS_PER_SECOND);
+      expect(screen.queryByText('Confirm')).toBeNull();
+      await pass(MS_PER_SECOND);
+      await press('Confirm');
+      await press('Turn off');
+      expect(phone.policy).toBe('none');
+    },
+  );
+});
+
 // Not documented: when flust sees it, and what it can still read of the store.
 describe('the access removed in the Settings', () => {
   it.each([
@@ -1392,6 +1517,32 @@ describe('the blocked apps', () => {
       await confirmUnblocking();
       expect(phone.blocks).toEqual(apps('new'));
     });
+
+    // The first screen goes on showing that nothing is blocked, as when it was covered.
+    it.each(['second', 'first'])(
+      'wait when they were chosen over a screen that shows none, then go from the %s',
+      async (confirmedOn) => {
+        const phone = await newPhone({ authorization: 'approved' });
+        await openBlocks(phone);
+        expect(screen.getByText(NONE)).toBeOnTheScreen();
+        await openAgain();
+        await choose(phone, apps('a'), 'Choose what to block');
+        expect(phone.blocks).toEqual(apps('a'));
+        await press('Unblock everything');
+        waits(20);
+        await pass(5 * MS_PER_MINUTE);
+        waits(15);
+        if (confirmedOn === 'first') await backToTheFirst();
+        waits(15);
+        await pass(15 * MS_PER_MINUTE);
+        await confirmUnblocking();
+        expect(phone.blocks).toEqual(NOTHING);
+        nothingWaits();
+        if (confirmedOn === 'second') await backToTheFirst();
+        nothingWaits();
+        expect(screen.getByText(NONE)).toBeOnTheScreen();
+      },
+    );
 
     it('drop the request of both when it is chosen again on one', async () => {
       const phone = await addOnTheSecond();
