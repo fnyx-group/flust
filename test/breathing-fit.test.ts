@@ -1,4 +1,4 @@
-import { diskSize, FLOWER_CLOSED, flowerSize } from '@/features/emergency/breathing-drawing';
+import { flowerSize, heartSize } from '@/features/emergency/breathing-drawing';
 import { RHYTHM_IDS, RHYTHMS } from '@/domain/breathing';
 import { createI18n } from '@/lib/i18n';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
@@ -9,42 +9,56 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' 
 
 const { breathingPhase, breathingCount } = typography;
 
-// How wide a disk is at a distance above its center.
-const chord = (disk: number, above: number) => 2 * Math.sqrt((disk / 2) ** 2 - above ** 2);
-
-it.each(['fr', 'en'] as const)(
-  'keeps the phase and the seconds inside the disk in %s',
-  (language) => {
-    const { t } = createI18n(language);
-    for (const scale of [1, 1.3, maxFontScale.breathingPhase]) {
-      const disk = diskSize(scale);
-      const phaseHeight = breathingPhase.lineHeight * scale;
-      const top = (phaseHeight + breathingCount.lineHeight) / 2;
-      for (const { phase } of RHYTHM_IDS.flatMap((id) => RHYTHMS[id])) {
-        const words = t(`emergency.breathing.${phase}`);
-        const width =
-          fontOf(breathingPhase.fontFamily).width(words) * breathingPhase.fontSize * scale;
-        expect(width).toBeLessThan(chord(disk, top - 3 * scale));
-      }
-    }
-  },
-);
-
-const TALL = 900;
 const LOW = 300;
 
-it('leaves petals to see around the disk, even closed on a small screen with large text', () => {
-  for (const scale of [1, maxFontScale.breathingPhase]) {
-    const disk = diskSize(scale);
-    const closed = flowerSize(320, LOW, disk) * FLOWER_CLOSED;
-    expect(closed - disk).toBeGreaterThan(40);
-  }
+// Between a word and the petals, at the least.
+const CLEAR = 12;
+
+type Line = typeof breathingPhase | typeof breathingCount;
+
+// Where the ink of a line is, from its top. Its glyphs are in the middle of its height.
+function inkOf(text: string, { fontFamily, fontSize, lineHeight }: Line, scale: number) {
+  const font = fontOf(fontFamily);
+  const size = fontSize * scale;
+  const baseline = (lineHeight * scale + (font.ascent - font.descent) * size) / 2;
+  const inks = [...text].flatMap((character) => font.ink(character) ?? []);
+  return {
+    top: baseline - Math.max(...inks.map(({ top }) => top)) * size,
+    bottom: baseline + Math.max(...inks.map(({ bottom }) => bottom)) * size,
+    width: font.width(text) * size,
+  };
+}
+
+// The petals go under the heart and never over it, so the edge of the heart is the nearest they come,
+// at every moment of the breath. The heart keeps its size.
+describe.each(['fr', 'en'] as const)('the words of the breathing in %s', (language) => {
+  const { t } = createI18n(language);
+  it.each([1, 1.15, 1.3, maxFontScale.breathingPhase])(
+    'stay away from the petals at %s',
+    (scale) => {
+      // The lowest and the narrowest screens have the smallest flower.
+      const radius = heartSize(flowerSize(320, LOW, scale), scale) / 2;
+      const middle = (breathingPhase.lineHeight * scale + breathingCount.lineHeight) / 2;
+      for (const { phase, seconds } of RHYTHM_IDS.flatMap((id) => RHYTHMS[id])) {
+        const word = inkOf(t(`emergency.breathing.${phase}`), breathingPhase, scale);
+        const count = inkOf(String(seconds), breathingCount, 1);
+        const corners = [
+          [word.width / 2, middle - word.top],
+          [count.width / 2, breathingPhase.lineHeight * scale + count.bottom - middle],
+        ] as const;
+        for (const [x, y] of corners) expect(radius - Math.hypot(x, y)).toBeGreaterThan(CLEAR);
+        // The seconds stay apart from the word over them.
+        expect(breathingPhase.lineHeight * scale + count.top - word.bottom).toBeGreaterThan(6);
+      }
+    },
+  );
 });
 
+const TALL = 900;
+
 it('fits the narrowest screen, and stops growing on a wide one', () => {
-  const disk = diskSize(1);
-  expect(flowerSize(320, TALL, disk)).toBeLessThan(320);
-  expect(flowerSize(800, TALL, disk)).toBe(flowerSize(430, TALL, disk));
+  expect(flowerSize(320, TALL, 1)).toBeLessThan(320);
+  expect(flowerSize(800, TALL, 1)).toBe(flowerSize(430, TALL, 1));
 });
 
 // The default line of a text without a line height, in shares of its size.
@@ -63,7 +77,7 @@ it.each([
   const above = sizes.iconButton + spacing.xs + heading.lineHeight + sizes.touchTarget;
   const pinned =
     spacing.m + sizes.quickAction + spacing.m + sizes.button + spacing.xs + sizes.textButton;
-  const flower = flowerSize(width, height, diskSize(1));
+  const flower = flowerSize(width, height, 1);
   expect(above + flower + spacing.m + plan + pinned).toBeLessThanOrEqual(height);
 });
 

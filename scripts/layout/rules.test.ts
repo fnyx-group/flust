@@ -125,8 +125,10 @@ function home(scrolledBy = 0, counter = 'Série en cours'): string {
   );
 }
 
-// The styles of words: the number of the streak has no size of its own.
-type Style = Exclude<keyof typeof typography, 'streakNumber'>;
+// The number of the streak has no size of its own, and the seconds of the breathing are never a word:
+// their lines are as close as the numbers need.
+type NumberStyle = 'streakNumber' | 'breathingCount';
+type Style = Exclude<keyof typeof typography, NumberStyle>;
 
 // The words of the translations that the rules measure.
 const WORDS = [
@@ -475,7 +477,7 @@ describe('layoutProblems', () => {
   });
 
   const styles = (Object.keys(typography) as (keyof typeof typography)[]).filter(
-    (style): style is Style => style !== 'streakNumber',
+    (style): style is Style => style !== 'streakNumber' && style !== 'breathingCount',
   );
 
   it.each(styles)('tells a whole word from a broken one in the style %s', (style) => {

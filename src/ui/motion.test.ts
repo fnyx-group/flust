@@ -1,10 +1,24 @@
-import { cruise, curves, eased, inDegrees, turning } from '@/ui/motion';
+import * as fc from 'fast-check';
+
+import { cruise, curves, eased, inDegrees, restOf, turning } from '@/ui/motion';
+
+const share = fc.double({ min: 0, max: 1, noNaN: true });
 
 it.each(Object.entries(curves))('goes from rest to its end without passing it, %s', (_, curve) => {
   const values = Array.from({ length: 101 }, (__, step) => curve(step / 100));
   expect(values[0]).toBeCloseTo(0);
   expect(values.at(-1)).toBeCloseTo(1);
   expect(values).toEqual([...values].sort((a, b) => a - b));
+});
+
+it('takes a curve up again where the whole one would be', async () => {
+  await fc.assert(
+    fc.property(fc.double({ min: 0, max: 0.95, noNaN: true }), share, (gone, time) => {
+      const { inOut } = curves;
+      const taken = inOut(gone) + (1 - inOut(gone)) * restOf(inOut, gone)(time);
+      expect(taken).toBeCloseTo(inOut(gone + (1 - gone) * time), 6);
+    }),
+  );
 });
 
 describe('a cruise', () => {

@@ -30,6 +30,20 @@ import { systemBack, withSystemBack } from '@test/system-back';
 // The urge screen, over the real database and navigation: what stays in place at each size.
 
 jest.mock('@/data/native', () => ({}));
+// The petals, and how many times they came.
+const mockPetals = { mounts: 0 };
+jest.mock('@/features/emergency/full-petals', () => {
+  const { createElement, useEffect } = jest.requireActual<typeof import('react')>('react');
+  const { FullPetals } = jest.requireActual<typeof import('@/features/emergency/full-petals')>(
+    '@/features/emergency/full-petals',
+  );
+  return {
+    FullPetals: function Counted(props: React.ComponentProps<typeof FullPetals>) {
+      useEffect(() => void (mockPetals.mounts += 1), []);
+      return createElement(FullPetals, props);
+    },
+  };
+});
 jest.mock('@/features/shared/flust-privacy', () => ({ flustPrivacy: { elapsedMs: () => 0 } }));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
@@ -289,6 +303,24 @@ describe('the rhythm of the breathing', () => {
     expect(phase()).toBe('Hold');
     expect(start).toHaveBeenCalledTimes(1);
     expect(unwrap(await storage.settings.loadBreathingRhythm())).toBe('square');
+  });
+
+  it('draws the petals once, with a stored rhythm and through each change', async () => {
+    unwrap(await storage.settings.saveBreathingRhythm('square'));
+    mockPetals.mounts = 0;
+    await open(360, 780);
+    await pass(1_000);
+    expect(screen.getByRole('button', { name: 'Rhythm, Square' })).toBeOnTheScreen();
+    expect(mockPetals.mounts).toBe(1);
+    const petals = () => screen.container.queryAll(({ type }) => type === 'RNSVGUse');
+    const drawn = petals();
+    expect(drawn.length).toBeGreaterThan(0);
+    const props = drawn.map((petal) => petal.props);
+    await choose('Square', 'through the nose');
+    await choose('Long exhale', 'out for 5 seconds');
+    await pass(1_000);
+    expect(mockPetals.mounts).toBe(1);
+    petals().forEach((petal, index) => expect(petal.props).toBe(props[index]));
   });
 
   it('goes on with its breath when it is chosen again', async () => {

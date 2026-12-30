@@ -37,8 +37,10 @@ type Colors = {
 
   // The lines of the waves and of the loops.
   readonly wave: HexColor;
-  // The breathing flower, which shows on the night theme only.
+  // The petals of the breathing flower, near its heart and at their edge. They show on the night theme
+  // only.
   readonly breath: HexColor;
+  readonly breathEdge: HexColor;
 
   // Calm and protection: privacy, plans, listening lines.
   readonly calm: HexColor;
@@ -93,6 +95,7 @@ const light: Theme = {
     accentSurface: '#EFEBFF',
     wave: '#7451EF',
     breath: '#6A4DCC',
+    breathEdge: '#38277E',
     calm: '#127459',
     moment: '#945900',
     cautionSurface: '#FDEBC9',
@@ -128,7 +131,8 @@ const dark: Theme = {
     accentText: '#B9A6FF',
     accentSurface: '#362E4C',
     wave: '#B59BFF',
-    breath: '#C3A8FF',
+    breath: '#BEA6FF',
+    breathEdge: '#604AB0',
     calm: '#90D7B6',
     moment: '#FFD479',
     cautionSurface: '#392E1E',

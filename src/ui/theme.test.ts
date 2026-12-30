@@ -175,6 +175,14 @@ describe.each<[string, Theme]>(Object.entries(themes))('contrast of the %s theme
   });
 });
 
+// The petals fade toward their edge, on purpose: the light of their heart is what is seen first, and
+// the words say the breath.
+it('shows the edge of the breathing flower fainter than its heart, and still apart', () => {
+  const { breath, breathEdge, background } = themes.dark.colors;
+  expect(contrast(breathEdge, background)).toBeGreaterThan(2.5);
+  expect(contrast(breathEdge, background)).toBeLessThan(contrast(breath, background) / 2);
+});
+
 describe('contrast of the yearly seal', () => {
   const { colors, circleColors } = seal;
 

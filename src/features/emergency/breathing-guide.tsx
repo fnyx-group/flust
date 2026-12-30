@@ -26,21 +26,28 @@ export function BreathingGuide({ size, rhythm, onChoose }: BreathingGuideProps) 
   return (
     <>
       <RhythmPicker selected={rhythm.id} onSelect={onChoose} />
-      {/* The key starts a new breath with each rhythm. The same one, chosen again, goes on. */}
-      <Breath key={rhythm.id} rhythm={rhythm.id} known={rhythm.known} size={size} />
+      <Breath rhythm={rhythm} size={size} />
     </>
   );
 }
 
-type BreathProps = { rhythm: RhythmId; known: boolean; size: number };
+type BreathProps = { rhythm: Rhythm; size: number };
 
-// A clock of its own, so that the first breath starts at its first second, and the seconds change
-// with the phases, whatever the time on the clock of the screen.
-function Breath(props: BreathProps) {
-  const [clock] = useState(() => createElapsedClock(nativeElapsedClockDeps));
+const startBreath = (rhythm: RhythmId) => ({
+  rhythm,
+  clock: createElapsedClock(nativeElapsedClockDeps),
+});
+
+// Another rhythm starts a new breath, and the same one, chosen again, goes on. Each breath has a clock
+// of its own, so that it starts at its first second, and the seconds change with the phases, whatever
+// the time on the clock of the screen. The flower stays: only its clock and its words start again, and
+// its petals are never drawn twice.
+function Breath({ rhythm: { id, known }, size }: BreathProps) {
+  const [breath, setBreath] = useState(() => startBreath(id));
+  if (breath.rhythm !== id) setBreath(startBreath(id));
   return (
-    <ClockContext value={clock}>
-      <BreathingFlower {...props} />
+    <ClockContext value={breath.clock}>
+      <BreathingFlower rhythm={breath.rhythm} known={known} size={size} />
     </ClockContext>
   );
 }

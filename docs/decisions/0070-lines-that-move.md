@@ -102,3 +102,34 @@ The rhythm of 4, 4 and 6 seconds gives way to three others, chosen on the urge s
 - The cover shows the same wave, still. The cover must hide flust at once: its first drawing has no wave, which comes once its place is known, and no frame is asked for.
 - The lock screen starts from the shape and the height of the cover, so that nothing jumps when it takes its place. For that, the cover lays out the buttons too, unseen and out of reach.
 - Not measured on a phone, like the others. It has fewer lines than the wave of home can have, and nothing else moves on that screen.
+
+## Update 2026-12-30: a flower with full petals
+
+On a phone, the 48 thin lines of the breathing flower flicker as they move: each one is thinner than a pixel, and falls on other pixels at each drawing. The words in the heart were also too close to the lines. The flower changes its drawing, on the urge screen, which was the only one to have it. Its rhythm, its place, what it does with Reduce Motion on and when it stops stay as above.
+
+- Eight rounded full petals, without a line, from `#BEA6FF` near the heart to `#604AB0` at the edge. Each one is turned a little over the next, as before.
+- The mock-up fills one outline 27 times for each drawing, from the outside in, each time smaller, lighter and turned back. flust fills it the same way, but only twice: once for the open flower, in 36 fills, and once for the closed one, in 24. These are two still images, as in [0067](0067-line-drawings.md#decision). The native driver turns them, resizes them and blends them (`src/features/emergency/full-petals.tsx`).
+- Every flower in between comes out of the two. They have the same outline once at the same size, and `closedShare` says how much of the closed one lies over the open one for the shade to be the one of the mock-up. Compared pixel by pixel with the mock-up in Chromium, the petals differ by 3 levels out of 255 on average, open or half open, and by 1 once closed.
+- Another rhythm starts another breath, from a closed flower. The images stay, and the flower closes in 400 ms from where it is, then opens with the new breath. The stored rhythm, which comes a moment after the screen, does the same, so the petals are drawn once for each opening of the screen.
+- Two things differ from the mock-up on purpose. It has more fills, since the edges of 27 show as bands when one looks closely. And the outer fills turn back a little less: turned evenly, the light ones stick out of the outline by a point or two on one side of each petal.
+- The phase name keeps its size and the seconds go from 52 to 44 points, closer under it. The heart is at least 128 points wide instead of 120. The nearest corner of a word is 12 points away from the petals in English, for "Breathe out", and 23 in French, for "Retiens". They were 4 and 14 points away before. `test/breathing-fit.test.ts` measures every phase, in both languages, at each text size allowed there.
+- On the lowest screens, the closed flower is so small that its heart covers the hollows between the petals: only the eight tips show for a moment.
+
+### Its cost
+
+Measured as above, on the same laptop, busy with other work:
+
+| Drawing                                               | Time        | How often                 |
+| ----------------------------------------------------- | ----------- | ------------------------- |
+| Thin lines over a fill, 2 pixels per point, as before | 4.3 to 7 ms | 30 times a second         |
+| The two images of full petals, 3 pixels per point     | 10 to 13 ms | Once, as the screen opens |
+
+- While the flower moves, the graphics processor places two images, and neither JavaScript nor `react-native-svg` has anything to do. It moves at the pace of the screen instead of 30 times a second.
+- The two images take about 6 MB at three pixels per point while the screen is open.
+- **Nothing has been measured on a phone.** With the same factor as above, the two images take 30 to 100 ms on a phone, once, while the screen opens. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps.
+
+### Rejected options
+
+- Drawing the petals again 30 times a second, with the 27 fills of the mock-up: that costs nearly as much as the lines.
+- One petal with a gradient, drawn eight times: a radial gradient cannot follow petals that turn over one another. Its hollows get dark on both sides, and the flower loses its relief. `react-native-svg` does not move the focus of a gradient on Android either.
+- One image only, resized: the light heart of the petals would shrink with it, under the heart, and the closed flower would be dark.

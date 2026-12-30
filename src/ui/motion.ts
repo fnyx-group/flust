@@ -14,24 +14,25 @@ export const durations = {
 } as const;
 
 // The time between two drawings of lines that move, in seconds. The quickest points of the wave
-// of home go by about a point and a half in between, and the lines of the flower by less than one. What goes faster takes the second one.
+// of home go by about a point and a half in between. What goes faster takes the second one.
 export const SLOW_DRAWING = 1 / 30;
 export const FAST_DRAWING = 1 / 60;
 
 type Curve = (time: number) => number;
 
-// On the UI thread too, where the breathing flower takes it.
-export function inOut(time: number): number {
-  'worklet';
-  return (1 - Math.cos(Math.PI * time)) / 2;
-}
-
 export const curves = {
   // For what arrives: quick at first, then slower and slower, never past its end.
   out: Easing.out(Easing.cubic),
   // For what goes and comes back.
-  inOut,
+  inOut: (time) => (1 - Math.cos(Math.PI * time)) / 2,
 } as const satisfies Record<string, Curve>;
+
+// The rest of a curve once a share of its time is gone, so that a movement taken up in the middle goes
+// on at the speed it would have had.
+export function restOf(curve: Curve, gone: number): Curve {
+  const reached = curve(gone);
+  return (time) => (curve(gone + (1 - gone) * time) - reached) / (1 - reached);
+}
 
 // A long movement at a constant speed, which it takes a share of the time to reach and as long to
 // leave, along the ease in and out: from rest to rest, without a jolt.

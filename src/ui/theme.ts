@@ -85,10 +85,11 @@ export const typography = {
     letterSpacing: tracking(72, -0.05),
     fontVariant: ['tabular-nums'],
   },
+  // Close under the phase name, so that the two stay away from the petals around them.
   breathingCount: {
     fontFamily: fonts.medium,
-    fontSize: 52,
-    lineHeight: 60,
+    fontSize: 44,
+    lineHeight: 46,
     fontVariant: ['tabular-nums'],
   },
   breathingPhase: { fontFamily: fonts.regular, fontSize: 17, lineHeight: 22 },
@@ -256,8 +257,8 @@ export const maxFontScale = {
     (typography.screenTitle.fontSize * TITLE_CAP) / typography.currentRankName.fontSize,
   // Beside or under the mark, which keeps its size.
   brand: 1.3,
-  // On the disk at the center of the breathing flower, which grows a little with the phase name. The
-  // 52 point seconds count may not grow.
+  // In the heart of the breathing flower, which grows a little with the phase name. The seconds, 44
+  // points high, may not grow.
   breathingPhase: 1.5,
   breathingCount: 1,
   // The numbers of the exercises, already 72 and 104 points high.

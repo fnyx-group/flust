@@ -86,3 +86,7 @@ The lines went into the space around the wave, up to "sans interruption", and co
 ## Update 2026-12-30: a wave on the lock screen
 
 The lock screen has a drawing again: the wave of home, slower and in a darker violet, on the violet of the mark ([0064](0064-light-and-dark-themes.md#update-2026-12-30-a-violet-lock-screen)). It is the one image of that screen, and says nothing of the person. The lock no longer has the theme of the app: it asks for its own system bars, over those of the screen under it.
+
+## Update 2026-12-30: the breathing flower is still images again
+
+The breathing flower has full petals and no line any more. It is made of two still images that the native driver moves, as in this decision ([0070](0070-lines-that-move.md#update-2026-12-30-a-flower-with-full-petals)).

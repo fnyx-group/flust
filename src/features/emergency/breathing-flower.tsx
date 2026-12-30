@@ -1,55 +1,24 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo, Platform, Text, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useAnimatedProps, useSharedValue } from 'react-native-reanimated';
 
 import { breathingStep, type RhythmId } from '@/domain/breathing';
-import { MS_PER_SECOND } from '@/domain/time';
 import { useClock, useTickClock } from '@/features/clock/clock-context';
-import { sameFields } from '@/features/clock/minute-clock';
-import {
-  diskSize,
-  PETAL_SHADE,
-  PETAL_TURNS,
-  petalCover,
-  petalPath,
-  petalShape,
-} from '@/features/emergency/breathing-drawing';
+import { sameFields, type TickClock } from '@/features/clock/minute-clock';
+import { heartSize } from '@/features/emergency/breathing-drawing';
+import { FullPetals } from '@/features/emergency/full-petals';
 import { breathingLabel, spokenRhythm } from '@/features/emergency/labels';
-import { useDrawings } from '@/features/shared/use-drawings';
 import { useMotion } from '@/features/shared/use-motion';
-import { MovingLines } from '@/ui/moving-lines';
-import { inOut, SLOW_DRAWING } from '@/ui/motion';
-import { PETALS_BOX } from '@/ui/petals';
+import { curves, durations, restOf } from '@/ui/motion';
 import { maxFontScale, typography } from '@/ui/theme';
-import { makeStyles, useTheme } from '@/ui/theme-context';
+import { makeStyles } from '@/ui/theme-context';
 import { useTextScale } from '@/ui/use-text-scale';
 
-// One phase of the breath, how open the flower is at its start and at its end, and how far into it
-// the flower is.
-type Breath = {
-  readonly from: number;
-  readonly to: number;
-  readonly progress: number;
-  readonly seconds: number;
-};
-
-const OPEN: Breath = { from: 1, to: 1, progress: 1, seconds: 0 };
-
-function breathAt(rhythm: RhythmId, elapsed: number): Breath {
-  const { from, to, progress, msLeft } = breathingStep(rhythm, elapsed);
-  // Nothing moves on the hold.
-  if (from === to) return { ...OPEN, from, to };
-  return { from, to, progress, seconds: msLeft / (1 - progress) / MS_PER_SECOND };
+// Slow at both ends of each phase.
+function openness(rhythm: RhythmId, elapsed: number): number {
+  const { from, to, progress } = breathingStep(rhythm, elapsed);
+  return from + (to - from) * curves.inOut(progress);
 }
-
-// Slow at both ends.
-function openness({ from, to, progress }: Breath): number {
-  'worklet';
-  return from + (to - from) * inOut(progress);
-}
-
-const BOX = { x: -PETALS_BOX / 2, y: -PETALS_BOX / 2, width: PETALS_BOX, height: PETALS_BOX };
 
 // The selectors of the clock, the same from one render to the next.
 function stepsOf(rhythm: RhythmId) {
@@ -64,7 +33,7 @@ function stepsOf(rhythm: RhythmId) {
 
 type BreathingFlowerProps = {
   size: number;
-  // The same for as long as the flower is mounted: another rhythm starts another breath.
+  // Another one comes with a clock of its own, which starts another breath.
   rhythm: RhythmId;
   // Whether the rhythm is the one the person chose, and not the default while it is being read.
   known: boolean;
@@ -79,7 +48,6 @@ type BreathingFlowerProps = {
 // re-reads the focused element when its description changes. React Native has no accessibility
 // focus event to do more.
 export function BreathingFlower({ size, rhythm, known }: BreathingFlowerProps) {
-  const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const motion = useMotion();
@@ -87,15 +55,10 @@ export function BreathingFlower({ size, rhythm, known }: BreathingFlowerProps) {
   const steps = useMemo(() => stepsOf(rhythm), [rhythm]);
   const shown = useClock(steps.shown, sameFields);
   const index = useClock(steps.index);
-  const [first] = useState(() => (motion === 'still' ? OPEN : breathAt(rhythm, clock.exactNow())));
-  const breath = useSharedValue(first);
-  const petals = useAnimatedProps(() => ({ d: petalPath(openness(breath.get())) }));
-  const shape = useAnimatedProps(() => ({ d: petalShape(openness(breath.get())) }));
-  const cover = useAnimatedProps(() => {
-    const open = openness(breath.get());
-    return { d: petalShape(open), fillOpacity: petalCover(open) };
-  });
-  const [spoken] = useState(() => spokenRhythm(t, rhythm));
+  const [open] = useState(() => new Animated.Value(openness(rhythm, clock.exactNow())));
+  // The clock of the last movement.
+  const followed = useRef<TickClock | null>(null);
+  const spoken = spokenRhythm(t, rhythm);
   const label = breathingLabel(t, shown.phase);
 
   useEffect(() => {
@@ -103,30 +66,51 @@ export function BreathingFlower({ size, rhythm, known }: BreathingFlowerProps) {
     if (known) AccessibilityInfo.announceForAccessibilityWithOptions(spoken, { queue: true });
   }, [known, spoken]);
 
-  const next = useCallback(
-    (seconds: number) => {
-      'worklet';
-      const before = breath.get();
-      if (before.progress >= 1) return null;
-      const progress = Math.min(1, before.progress + seconds / before.seconds);
-      breath.set({ ...before, progress });
-      return progress < 1 ? SLOW_DRAWING : null;
-    },
-    [breath],
-  );
-  const start = useDrawings(motion, next);
-
-  // Set again at each phase and each time the screen is back in view, from where the elapsed time
-  // puts it: a flower that was stopped meanwhile would otherwise lag behind the text. The screen
-  // comes back between two ticks, so the time is read then and not taken from the last one.
+  // Starts again at each phase and each time the screen is back in view, from where the elapsed time
+  // puts it: a movement that was stopped meanwhile would otherwise lag behind the text. The screen
+  // comes back between two ticks, so the time is read then and not taken from the last one. It then
+  // moves along the rest of the curve, as if it had never stopped.
+  //
+  // Another breath starts closed, and may come while the flower is wide open. It then closes from where
+  // it is, to where the new breath will be a moment later, and goes on from there.
   useEffect(() => {
-    if (motion === 'still') breath.set(OPEN);
+    if (motion === 'still') {
+      open.setValue(1);
+      // The end of a movement that was just stopped comes after this, with the value it had reached.
+      // The end of a movement that takes no time comes last, with this one.
+      Animated.timing(open, { toValue: 1, duration: 0, useNativeDriver: true }).start();
+    }
     if (motion !== 'moving') return;
-    breath.set(breathAt(rhythm, clock.exactNow()));
-    start();
-  }, [index, motion, breath, clock, rhythm, start]);
+    const now = clock.exactNow();
+    const another = followed.current !== null && followed.current !== clock;
+    followed.current = clock;
+    const joinedAt = another ? now + durations.fade : now;
+    const { from, to, progress, msLeft } = breathingStep(rhythm, joinedAt);
+    if (!another) open.setValue(openness(rhythm, now));
+    // Nothing moves on the hold.
+    if (from === to) return;
+    const rest = Animated.timing(open, {
+      toValue: to,
+      duration: msLeft,
+      easing: restOf(curves.inOut, progress),
+      useNativeDriver: true,
+    });
+    const breath = another
+      ? Animated.sequence([
+          Animated.timing(open, {
+            toValue: openness(rhythm, joinedAt),
+            duration: durations.fade,
+            easing: curves.inOut,
+            useNativeDriver: true,
+          }),
+          rest,
+        ])
+      : rest;
+    breath.start();
+    return () => breath.stop();
+  }, [index, motion, open, clock, rhythm]);
 
-  const disk = diskSize(useTextScale(maxFontScale.breathingPhase));
+  const heart = heartSize(size, useTextScale(maxFontScale.breathingPhase));
 
   return (
     <View style={styles.container}>
@@ -138,17 +122,9 @@ export function BreathingFlower({ size, rhythm, known }: BreathingFlowerProps) {
         style={[styles.area, { width: size, height: size }]}
       >
         <View style={[styles.flower, motion === 'unknown' && styles.hidden]}>
-          <MovingLines
-            path={petals}
-            color={colors.breath}
-            width={size}
-            height={size}
-            box={BOX}
-            copies={PETAL_TURNS}
-            under={{ shape, cover, shade: PETAL_SHADE }}
-          />
+          <FullPetals size={size} open={open} />
         </View>
-        <View style={[styles.disk, { width: disk, height: disk, borderRadius: disk / 2 }]}>
+        <View style={[styles.heart, { width: heart, height: heart, borderRadius: heart / 2 }]}>
           <Text maxFontSizeMultiplier={maxFontScale.breathingPhase} style={styles.phase}>
             {label}
           </Text>
@@ -181,8 +157,8 @@ const useStyles = makeStyles(({ colors }) => ({
   hidden: {
     opacity: 0,
   },
-  // Over the lines, so that the text is always on a plain background.
-  disk: {
+  // Over the petals, so that the text is always on a plain background.
+  heart: {
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,
