@@ -1,0 +1,19 @@
+<!-- The "wind" icon of Lucide, in grey on a light disk. Before Android 8, which has no adaptive
+     icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="48dp"
+  android:height="48dp"
+  android:viewportWidth="48"
+  android:viewportHeight="48">
+  <path
+    android:fillColor="#FFF2F2F4"
+    android:pathData="M24,2A22,22 0,1 1,24 46A22,22 0,1 1,24 2Z" />
+  <group android:translateX="12" android:translateY="12">
+    <path
+      android:pathData="M12.8,19.6A2,2 0,1 0,14 16H2M17.5,8A2.5,2.5 0,1 1,19.5 12H2M9.8,4.4A2,2 0,1 1,11 8H2"
+      android:strokeColor="#FF5F5E68"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:strokeWidth="2" />
+  </group>
+</vector>

@@ -10,9 +10,11 @@ import { I18nextProvider } from 'react-i18next';
 import { AppTheme } from '@/features/appearance/app-theme';
 import { LaunchGate } from '@/features/errors/launch-gate';
 import { installErrorHandlers } from '@/features/errors/report-error';
+import { useIconAction } from '@/features/emergency/use-icon-action';
 import { useFilterResume } from '@/features/filter/use-filter-resume';
 import { LockGate } from '@/features/lock/lock-gate';
 import { useHeldNavigation } from '@/features/lock/use-held-navigation';
+import { CoveredSheets } from '@/features/navigation/covered-sheets';
 import { useCurrentRoot } from '@/features/navigation/current-root';
 import { isSealScreen } from '@/features/ranks/unlock-params';
 import { useNotificationTaps } from '@/features/reminders/use-notification-taps';
@@ -87,10 +89,12 @@ function RootStack() {
   useReminderSync();
   useNotificationTaps(isCurrentRoot);
   useHeldNavigation(isCurrentRoot);
+  useIconAction(isCurrentRoot);
   useFilterResume();
   return (
     <Stack
       screenListeners={LISTENERS}
+      screenLayout={({ children }) => <CoveredSheets>{children}</CoveredSheets>}
       screenOptions={{ headerShown: false, ...(reduceMotion && { animation: 'fade' }) }}
     >
       {/* Without a journey, the restore screen is open too: the onboarding is named so that a

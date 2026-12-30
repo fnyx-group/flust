@@ -464,6 +464,21 @@ With the development build, on the emulator or a phone, with a reminder on and t
 8. Update: install the APK of the previous release, put its icon on the home screen, then install this one over it. Note whether the launcher keeps the shortcut; the app list must show flust.
 9. TalkBack: the two choices read as radio buttons with their name and subtitle.
 
+### Action of the icon
+
+With the release APK, on a phone, and on the launchers at hand ([0073](../decisions/0073-urge-from-the-icon.md)):
+
+1. After an install, before the onboarding ends: a long press on the icon offers nothing of flust's own. Once it has ended: "Respirer", with a grey icon. In English, "Breathe", as soon as the language changes in flust, whatever the phone's.
+2. flust closed, then in the background on home: the action opens the urge screen, with nothing else flashing before it, and closing it shows home. Note what the start screen looks like when flust was closed. Recent apps show flust once, and nothing named after the action.
+3. flust left on a note with a text not saved, with the keyboard up: the urge screen opens without the keyboard, and closing it shows the note with its text. Again with the question asked by the close button of the note left open: it does not cover the urge screen, and is back after.
+4. On the urge screen, then with the help over it: the same urge screen, whose countdown goes on. With a note over it: the note, with its text. The statistics count one visit. The next day, with that urge screen left open: the action opens a new one, at 20:00, and the statistics count two. Again with a note over the old one: closing the new one shows the note, with its text.
+5. With the lock on and "Immédiatement", flust closed, then in the background: the lock screen, with "Besoin d'aide ?", then the urge screen once unlocked. Unlock refused, then flust swiped away from recent apps and opened from its icon: home, not the urge screen, also with the filter on. Lock and unlock once more: still home. The statistics count no visit. The action again, then the lock screen left for more than five minutes: home once unlocked.
+6. From recent apps after the action, once flust was closed by the system (`adb shell am kill org.fnyxgroup.flust`): no second visit.
+7. Drag the action to the home screen. Its small badge is flust's icon. "Mode discret", "Carnet": the long press on the notebook offers "Respirer" once, the badge of the one on the home screen is the notebook, and both work. Back to "flust": the same with flust's icon.
+8. Erase everything: the long press offers nothing any more. The one left on the home screen opens the onboarding, and going through it does not end on the urge screen.
+9. `adb shell am start -n org.fnyxgroup.flust/.DefaultIdentity --es breathe guess` opens flust on the screen it was on, not the urge screen.
+10. With the filter on and flust swiped away from recent apps: the action opens the urge screen.
+
 ### Yearly seals
 
 With the development build, on the emulator, a reminder for ranks on, and the date set by hand ([0061](../decisions/0061-yearly-seals.md)):
@@ -605,3 +620,8 @@ The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, th
     - Ask again, keep the filter screen open and the phone awake for 2 minutes, restart the iPhone, wait 5 minutes and open flust: the wait left is about 18 minutes minus the time since boot, never less. This also checks that the clock of `modules/flust-privacy` starts again at boot.
     - On an iPhone restarted less than 5 minutes ago, ask again, restart it, and open flust 10 minutes later: the wait left is more than 10 minutes and less than 20, and no confirmation shows.
     - Keep the filter screen open until "Confirmer" shows and for at least 10 seconds more, so that this state is saved, restart the iPhone, and open flust more than 10 minutes later: the request is gone and the filter is on.
+20. Action of the icon ([0073](../decisions/0073-urge-from-the-icon.md)), as on Android ([Action of the icon](#action-of-the-icon)), items 1 to 5 and 8, which nothing but an iPhone can show:
+    - A long press on the icon offers "Respirer" above the system's own actions, with the "wind" symbol, and nothing of the kind before the onboarding ends or after an erase.
+    - It opens the urge screen with flust closed from the app switcher, then in the background, and behind the lock with Face ID.
+    - With the notebook icon: the same action, once.
+    - With the export dialog open: the urge screen is under it once it is closed.

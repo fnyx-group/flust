@@ -1,12 +1,14 @@
 package org.fnyxgroup.flust.privacy
 
 import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.WindowManager
 import expo.modules.core.interfaces.ReactActivityLifecycleListener
 
-class ActivityPrivacy : ReactActivityLifecycleListener {
+class ActivityPrivacy(private val context: Context) : ReactActivityLifecycleListener {
   private var keyboard: NoPersonalizedLearning? = null
 
   override fun onCreate(activity: Activity, savedInstanceState: Bundle?) {
@@ -14,6 +16,15 @@ class ActivityPrivacy : ReactActivityLifecycleListener {
       activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
     keyboard = NoPersonalizedLearning(activity.window.decorView).also { it.attach() }
+    IconTap.current.forget()
+    IconAction(context).receive(activity.intent)
+  }
+
+  // Before FlustPrivacyModule hears of it. JavaScript may not run yet: Android can start again an
+  // activity whose process is gone, and then give it the intent.
+  override fun onNewIntent(intent: Intent?): Boolean {
+    IconAction(context).receive(intent)
+    return false
   }
 
   override fun onDestroy(activity: Activity) {

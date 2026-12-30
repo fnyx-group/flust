@@ -73,6 +73,7 @@
     "filterHint": "Opens the filter"
   },
   "emergency": {
+    "iconAction": "Breathe",
     "close": "Close",
     "title": "Breathe, this will pass",
     "subtitle": "It often eases within 15 to 30 minutes.",
@@ -92,7 +93,8 @@
     "calm": {
       "held": "You held on.",
       "text": "Take your time.",
-      "home": "Back to home"
+      "home": "Back to home",
+      "back": "Go back"
     },
     "lapse": "I had a lapse",
     "writeNote": "Write",
