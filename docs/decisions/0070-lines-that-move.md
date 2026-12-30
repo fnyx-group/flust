@@ -95,3 +95,10 @@ Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium draw
 ## Update 2026-12-30: three rhythms
 
 The rhythm of 4, 4 and 6 seconds gives way to three others, chosen on the urge screen ([0074](0074-more-ways-through-an-urge.md)). They are in `src/domain/breathing.ts`. The drawing did not change: the flower now also rests closed, on the second hold of the square rhythm. With the long exhale and the even rhythm, nothing is held, so the flower moves all the time.
+
+## Update 2026-12-30: the wave of the lock screen
+
+- The lock screen has the wave of home, at 60 percent of its speed, with 32 lines whatever the rank. The ranks are not loaded at a locked launch, and nothing there may say them. It rests after 60 seconds like the others, and stops in the background, as while Android shows its prompt for the code.
+- The cover shows the same wave, still. The cover must hide flust at once: its first drawing has no wave, which comes once its place is known, and no frame is asked for.
+- The lock screen starts from the shape and the height of the cover, so that nothing jumps when it takes its place. For that, the cover lays out the buttons too, unseen and out of reach.
+- Not measured on a phone, like the others. It has fewer lines than the wave of home can have, and nothing else moves on that screen.

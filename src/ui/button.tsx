@@ -35,7 +35,7 @@ export function Button({
   accessibilityHint,
   accessibilityRole = 'button',
 }: ButtonProps) {
-  const { colors } = useTheme();
+  const { colors, disabledOpacity } = useTheme();
   const styles = useStyles();
   // With large text, the label takes the room of the icon.
   const large = useLargeText();
@@ -51,7 +51,7 @@ export function Button({
         CONTAINERS[variant].map((name) => styles[name]),
         color !== undefined && { backgroundColor: color },
         shown && styles.besideIcon,
-        controlOpacity(pressed, disabled),
+        controlOpacity(pressed, disabled, disabledOpacity),
       ]}
     >
       {shown && (

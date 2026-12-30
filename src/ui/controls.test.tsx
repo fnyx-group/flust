@@ -23,7 +23,7 @@ import { SwitchRow } from '@/ui/switch-row';
 import { TagButton } from '@/ui/tag';
 import { TextField } from '@/ui/text-field';
 import { disabledOpacity, sizes, spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/theme-context';
+import { ThemeProvider, useTheme } from '@/ui/theme-context';
 
 const nothing = () => undefined;
 
@@ -87,6 +87,15 @@ describe('Button', () => {
     expect(styleOf(button).opacity).toBe(disabledOpacity);
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  it('is dimmed less on the violet, where it would be lost', async () => {
+    await render(
+      <ThemeProvider name="violet">
+        <Button variant="plain" label="Entrer le code" disabled onPress={nothing} />
+      </ThemeProvider>,
+    );
+    expect(styleOf(screen.getByRole('button')).opacity).toBeGreaterThan(disabledOpacity);
   });
 });
 

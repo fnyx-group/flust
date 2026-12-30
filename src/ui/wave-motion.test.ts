@@ -4,6 +4,7 @@ import {
   homeWave,
   isAtRest,
   isRideAtRest,
+  lockWave,
   nextRide,
   nextWave,
   onTheCrest,
@@ -83,6 +84,25 @@ describe('the lines under a finger', () => {
     expect(x).toBeGreaterThan(110);
     expect(x).toBeLessThan(190);
     expect(last(after(0.5, open, { x: 200, y: 0 })).press.x).toBeCloseTo(200, 0);
+  });
+});
+
+describe('the wave of the lock screen', () => {
+  // The room on each side, in the lowest and the highest drawing it has.
+  it.each([48, 80, 140])('stays in a drawing with %d points on each side', (room) => {
+    const heights = Array.from({ length: 2_400 }, (_, half) => {
+      const path = wavePath({ lines: 32, height: 2 * room }, lockWave(half / 2, room), NO_PRESS);
+      const seen = crests(path).filter(({ x }) => x >= 0 && x <= WAVE_WIDTH);
+      return Math.max(...seen.map(({ y }) => Math.abs(y - room))) / room;
+    });
+    expect(Math.max(...heights)).toBeLessThanOrEqual(1.005);
+    expect(Math.max(...heights)).toBeGreaterThan(0.9);
+  });
+
+  it('is slower than the one of home', () => {
+    const turned = (wave: typeof homeWave) => wave(30, 100).angle - wave(0, 100).angle;
+    expect(turned(lockWave)).toBeGreaterThan(0);
+    expect(turned(lockWave)).toBeLessThan(0.75 * turned(homeWave));
   });
 });
 

@@ -103,6 +103,15 @@ export function homeWave(moved: number, room: number): WaveShape {
   return { ...shape, rise, calm: 0 };
 }
 
+// The wave of the lock screen is the one of home, slower, from the shape it has in the mock-up.
+const LOCK_STARTS = 3.7;
+const LOCK_PACE = 0.6;
+
+export function lockWave(moved: number, room: number): WaveShape {
+  'worklet';
+  return homeWave(LOCK_STARTS + LOCK_PACE * moved, room);
+}
+
 // How long a wave that arrives agitated takes to calm down, in seconds.
 export const SETTLES_SECONDS = 6.5;
 

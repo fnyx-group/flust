@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react-native';
+import { useLayoutEffect } from 'react';
+import { AppState } from 'react-native';
 
 import type { AppActivity } from '@/features/clock/minute-clock';
-import { useMotion } from '@/features/shared/use-motion';
+import { useInView, useLockMotion, useMotion } from '@/features/shared/use-motion';
 
 const mockPhone: {
   reduceMotion: boolean | null;
@@ -29,7 +31,13 @@ jest.mock('@/features/clock/native-clock', () => ({
 const become = (activity: AppActivity) =>
   act(async () => mockPhone.listeners.forEach((listener) => listener(activity)));
 
+const { currentState } = AppState;
+afterEach(() => {
+  AppState.currentState = currentState;
+});
+
 beforeEach(() => {
+  AppState.currentState = 'active';
   Object.assign(mockPhone, { reduceMotion: false, focused: true, locked: false });
   mockPhone.listeners.clear();
 });
@@ -66,4 +74,61 @@ it('pauses in the background, and stops listening once closed', async () => {
   expect(result.current).toBe('moving');
   await unmount();
   expect(mockPhone.listeners.size).toBe(0);
+});
+
+it('moves on the lock screen while flust is locked, and pauses in the background', async () => {
+  mockPhone.locked = true;
+  mockPhone.focused = false;
+  const { result } = await renderHook(() => useLockMotion());
+  expect(result.current).toBe('moving');
+  await become('background');
+  expect(result.current).toBe('paused');
+});
+
+// flust can lock while it is away, and Android can draw a screen again there.
+describe('on a screen that first shows in the background', () => {
+  it.each([
+    ['the lock screen', useLockMotion],
+    ['any other', useMotion],
+  ])('is paused until flust is back in front: %s', async (_, useIt) => {
+    AppState.currentState = 'background';
+    const seen: string[] = [];
+    const { result } = await renderHook(() => {
+      const motion = useIt();
+      seen.push(motion);
+      return motion;
+    });
+    expect(new Set(seen)).toEqual(new Set(['paused']));
+    await become('foreground');
+    expect(result.current).toBe('moving');
+  });
+
+  it('does not count as seen', async () => {
+    AppState.currentState = 'background';
+    const { result } = await renderHook(() => useInView());
+    expect(result.current).toBe(false);
+    await become('foreground');
+    expect(result.current).toBe(true);
+  });
+
+  it.each([
+    ['active', 'moving'],
+    ['background', 'paused'],
+  ])('hears that flust became %s before it listened', async (state, motion) => {
+    AppState.currentState = state === 'active' ? 'background' : 'active';
+    const { result } = await renderHook(() => {
+      useLayoutEffect(() => {
+        AppState.currentState = state;
+      }, []);
+      return useMotion();
+    });
+    expect(result.current).toBe(motion);
+  });
+});
+
+// On iOS, under the notification center or the prompt of Face ID, where the screen still shows.
+it('moves while flust is inactive', async () => {
+  AppState.currentState = 'inactive';
+  const { result } = await renderHook(() => useLockMotion());
+  expect(result.current).toBe('moving');
 });

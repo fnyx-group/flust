@@ -14,5 +14,6 @@ describe('controlOpacity', () => {
 
   it('keeps a disabled control faint when it is touched', () => {
     expect(controlOpacity(true, true)).toEqual({ opacity: disabledOpacity });
+    expect(controlOpacity(true, true, 0.5)).toEqual({ opacity: 0.5 });
   });
 });

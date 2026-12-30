@@ -1,4 +1,5 @@
 import { seal, themes, violet, type Theme } from '@/ui/palettes';
+import { pressedOpacity } from '@/ui/theme';
 
 type Color = keyof Theme['colors'];
 type Rgb = readonly [number, number, number];
@@ -189,9 +190,9 @@ describe('contrast of the yearly seal', () => {
   });
 });
 
-// The welcome screen, and the sheet of languages that opens on it.
-describe('contrast of the welcome screen', () => {
-  const { colors } = violet;
+// The welcome screen, the sheet of languages that opens on it, and the lock screen.
+describe('contrast of the violet screens', () => {
+  const { colors, disabledOpacity } = violet;
 
   it.each<[Color, Color]>([
     ['text', 'background'],
@@ -213,5 +214,23 @@ describe('contrast of the welcome screen', () => {
     ['background', 'text'],
   ])('shows %s on %s at 3:1 or more', (foreground, background) => {
     expect(contrast(colors[foreground], colors[background])).toBeGreaterThanOrEqual(SHAPE);
+  });
+
+  // During a wait on the lock screen, where the label and the button fade together.
+  it('keeps the buttons that are off readable, and fainter than pressed ones', () => {
+    const [violetOf, black, label] = [colors.background, colors.button, colors.onButton].map(rgb);
+    if (!violetOf || !black || !label) throw new Error('No color.');
+    const faded = (color: Rgb) => blend(color, violetOf, disabledOpacity);
+    expect(ratio(faded(label), faded(black))).toBeGreaterThanOrEqual(TEXT);
+    expect(contrast(colors.text, colors.background, disabledOpacity)).toBeGreaterThanOrEqual(SHAPE);
+    expect(contrast(colors.text, colors.background, pressedOpacity)).toBeGreaterThanOrEqual(TEXT);
+    expect(disabledOpacity).toBeLessThan(pressedOpacity);
+  });
+
+  // Decoration, under 3:1 on purpose: its lines are seen, and the texts around it come first.
+  it('shows the wave as a darker violet, fainter than any text', () => {
+    const wave = contrast(colors.wave, colors.background);
+    expect(wave).toBeGreaterThan(2);
+    expect(wave).toBeLessThan(contrast(colors.textSecondary, colors.background));
   });
 });

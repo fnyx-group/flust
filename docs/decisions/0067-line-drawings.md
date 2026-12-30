@@ -82,3 +82,7 @@ The wave of home is no longer one image that slides: each of its lines moves, an
 The wave kept its height after a lapse, so that it would not look like a loss, and the content scrolled instead. On a phone of 411 by 914 points, the row of the check-in was then cut in half until midnight, which looked worse. The wave now gets lower by the line that shows that day, and by nothing more: at the default text size, home stays whole. A low wave has fewer lines, as on a small screen.
 
 The lines went into the space around the wave, up to "sans interruption", and could reach it. They now stay in the height of the wave, with 12 points free above and under it. `home-fit.test.ts` looks for the highest and the lowest points of the movement, with and without a finger.
+
+## Update 2026-12-30: a wave on the lock screen
+
+The lock screen has a drawing again: the wave of home, slower and in a darker violet, on the violet of the mark ([0064](0064-light-and-dark-themes.md#update-2026-12-30-a-violet-lock-screen)). It is the one image of that screen, and says nothing of the person. The lock no longer has the theme of the app: it asks for its own system bars, over those of the screen under it.
