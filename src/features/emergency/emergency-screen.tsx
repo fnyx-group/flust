@@ -10,7 +10,7 @@ import { NightScreen } from '@/features/appearance/night-screen';
 import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createElapsedClock } from '@/features/clock/elapsed-clock';
 import { nativeElapsedClockDeps } from '@/features/clock/native-clock';
-import { diskSize, flowerSize } from '@/features/emergency/breathing-drawing';
+import { flowerSize } from '@/features/emergency/breathing-drawing';
 import { BreathingGuide } from '@/features/emergency/breathing-guide';
 import { CountdownChip } from '@/features/emergency/countdown-chip';
 import { KeepScreenOn } from '@/features/emergency/keep-screen-on';
@@ -123,7 +123,7 @@ function Emergency() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const large = useLargeText();
-  const disk = diskSize(useTextScale(maxFontScale.breathingPhase));
+  const textScale = useTextScale(maxFontScale.breathingPhase);
   const inside = height - Math.max(spacing.screenTop, insets.top) - insets.bottom - spacing.screen;
 
   const plans = profile?.plans ?? [];
@@ -181,7 +181,7 @@ function Emergency() {
             </View>
           )}
           <BreathingGuide
-            size={flowerSize(width, inside, disk)}
+            size={flowerSize(width, inside, textScale)}
             rhythm={rhythm}
             onChoose={choose}
           />

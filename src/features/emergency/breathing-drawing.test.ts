@@ -1,139 +1,131 @@
 import * as fc from 'fast-check';
 
 import {
-  FLOWER_CLOSED,
-  PETAL_SHADE,
-  PETAL_TURNS,
-  petalCover,
-  petalPath,
-  petalShape,
+  CLOSED_REACH,
+  closedShare,
+  flowerSize,
+  heartSize,
+  imageSize,
+  OUTLINE,
+  OUTLINE_BOX,
+  outerSize,
+  outerTurn,
+  petalFills,
 } from '@/features/emergency/breathing-drawing';
-import { PETALS_BOX, petalsPath } from '@/ui/petals';
 
 type Point = [x: number, y: number];
 
-const EDGE = PETALS_BOX / 2;
-// How far the tips of the petals go in the box.
-const TIP = 1280;
+// The formula of the mock-up, in tenths of its unit.
+const radiusAt = (angle: number) => 860 + 440 * ((1 + Math.cos(8 * angle)) / 2) ** 0.9;
+const TIP = 1300;
 
-// Two for each line: from the hollow to the next tip, then from the tip toward the hollow.
-const piecesOf = (path: string) =>
-  path
-    .split('M')
-    .slice(1)
-    .map((line) => {
-      const numbers = (line.match(/-?\d+/g) ?? []).map(Number);
-      return Array.from({ length: numbers.length / 2 }, (_, index): Point => [
-        numbers[2 * index] ?? 0,
-        numbers[2 * index + 1] ?? 0,
-      ]);
+// Points along each curve of the outline.
+const points = (() => {
+  const [start = '', ...curves] = OUTLINE.slice(1, -1).split('C');
+  const pairs = (text: string) => {
+    const numbers = text.split(' ').map(Number);
+    return Array.from({ length: numbers.length / 2 }, (_, index): Point => [
+      numbers[2 * index] ?? NaN,
+      numbers[2 * index + 1] ?? NaN,
+    ]);
+  };
+  let from = pairs(start)[0] as Point;
+  return curves.flatMap((curve) => {
+    const [a, b, to] = pairs(curve) as [Point, Point, Point];
+    const along = Array.from({ length: 10 }, (_, step): Point => {
+      const t = step / 10;
+      const at = (axis: 0 | 1) =>
+        (1 - t) ** 3 * from[axis] +
+        3 * (1 - t) ** 2 * t * a[axis] +
+        3 * (1 - t) * t ** 2 * b[axis] +
+        t ** 3 * to[axis];
+      return [at(0), at(1)];
     });
-const fromTip = (open: number) => piecesOf(petalPath(open)).filter((_, piece) => piece % 2 === 1);
-const toNextTip = (open: number) => piecesOf(petalPath(open)).filter((_, piece) => piece % 2 === 0);
-const tips = (open: number) => fromTip(open).map((line) => line[0] as Point);
-const radius = ([x, y]: Point) => Math.hypot(x, y);
-const angle = ([x, y]: Point) => Math.atan2(x, -y);
-const farthest = (open: number) => Math.max(...tips(open).map(radius));
+    from = to;
+    return along;
+  });
+})();
 
+const placed = ([x, y]: Point, [a, b, c, d]: readonly number[]): Point => [
+  (a ?? NaN) * x + (c ?? NaN) * y,
+  (b ?? NaN) * x + (d ?? NaN) * y,
+];
+// How far a point is out of the outline, along the line from the center.
+const beyond = ([x, y]: Point) => Math.hypot(x, y) - radiusAt(Math.atan2(x, -y));
+
+const STILLS = [0, 1];
 const openings = fc.double({ min: 0, max: 1, noNaN: true });
 
-it('joins its eight petals into closed lines, however open it is', async () => {
-  expect(PETAL_TURNS).toHaveLength(8);
-  await fc.assert(
-    fc.property(openings, (open) => {
-      const ends = toNextTip(open).map((line) => line.at(-1) as Point);
-      for (const [index, [x, y]] of tips(open).entries()) {
-        const [endX, endY] = ends[index] as Point;
-        // The start of the next petal: this one, turned by an eighth.
-        const half = Math.SQRT1_2;
-        expect(Math.abs(endX - (x - y) * half)).toBeLessThan(2);
-        expect(Math.abs(endY - (x + y) * half)).toBeLessThan(2);
-      }
-    }),
-  );
+it('draws the eight petals of the mock-up in one short closed line', () => {
+  expect(points).toHaveLength(8 * 8 * 10);
+  expect(OUTLINE).toMatch(/^M[^MZ]+Z$/);
+  expect(OUTLINE.length).toBeLessThan(3_000);
+  for (const point of points) expect(Math.abs(beyond(point))).toBeLessThan(1.5);
 });
 
-it('stays inside its box, and draws a short path', async () => {
-  await fc.assert(
-    fc.property(openings, (open) => {
-      const path = petalPath(open);
-      expect(tips(open)).toHaveLength(48);
-      const all = [...piecesOf(path), ...piecesOf(petalShape(open))];
-      expect(Math.max(...all.flat(2).map(Math.abs))).toBeLessThan(EDGE);
-      expect(path.length).toBeLessThan(4_000);
-    }),
-  );
+it('keeps the whole outline in its image', () => {
+  const farthest = Math.max(...points.flat().map(Math.abs));
+  expect(farthest).toBeGreaterThan(0.98 * TIP);
+  expect(farthest).toBeLessThan(OUTLINE_BOX / 2);
 });
 
-it('grows as it opens, from the size that leaves room for the disk', () => {
-  expect(farthest(0) / TIP).toBeCloseTo(FLOWER_CLOSED, 2);
-  expect(farthest(1) / TIP).toBeCloseTo(0.96, 2);
-  const sizes = [0, 0.2, 0.4, 0.6, 0.8, 1].map(farthest);
-  expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+it.each(STILLS)('goes from the edge of the petals to the heart without a step, open %s', (open) => {
+  const fills = petalFills(open);
+  expect(fills[0]?.share).toBe(1);
+  expect(fills[0]?.transform.map(Math.abs)).toEqual([1, 0, 0, 1, 0, 0]);
+  expect(fills.at(-1)?.share).toBe(0);
+  const sizes = fills.map(({ transform: [a, b] }) => Math.hypot(a, b));
+  expect((sizes.at(-1) ?? 0) * outerSize(open)).toBeCloseTo(0.62);
+  // A step this small is a point and a half on the largest flower.
+  for (const [index, size] of sizes.slice(1).entries()) {
+    expect((sizes[index] ?? 0) - size).toBeGreaterThan(0);
+    expect((sizes[index] ?? 0) - size).toBeLessThan(0.0105);
+  }
 });
 
-it('turns its lines away from one another as it opens, and not in one piece', () => {
-  const spread = (open: number) => {
-    const angles = tips(open).map(angle);
-    return (angles.at(-1) ?? 0) - (angles[0] ?? 0);
+it.each(STILLS)('never fills out of the outline, open %s', (open) => {
+  for (const { transform } of petalFills(open)) {
+    for (const point of points) expect(beyond(placed(point, transform))).toBeLessThan(1.5);
+  }
+});
+
+it('turns the petals, more once open', () => {
+  const turned = (open: number) => {
+    const [a = 0, b = 0] = petalFills(open).at(-1)?.transform ?? [];
+    return -Math.atan2(b, a);
   };
-  expect(spread(1)).toBeGreaterThan(1.8 * spread(0));
-
-  const gap = (open: number) => {
-    const sizes = tips(open).map(radius);
-    return (sizes.at(-1) ?? 0) - (sizes[0] ?? 0);
-  };
-  expect(gap(1)).toBeGreaterThan(1.8 * gap(0));
+  expect(turned(0)).toBeCloseTo(0.132, 2);
+  expect(turned(1)).toBeCloseTo(0.268, 2);
+  expect(outerTurn(0)).toBeCloseTo(0.066, 2);
+  expect(outerTurn(1)).toBeCloseTo(0.274, 2);
 });
 
-it('moves by less than two points between two drawings close in time', () => {
-  // A point is about 8 units on the largest flower. The quickest moment of an inhale opens it by a
-  // seventieth in a thirtieth of a second.
-  const [before, after] = [piecesOf(petalPath(0.5)), piecesOf(petalPath(0.5 + 1 / 70))];
-  before.flat().forEach(([x, y], index) => {
-    const [toX, toY] = after.flat()[index] as Point;
-    expect(Math.hypot(toX - x, toY - y)).toBeLessThan(16);
-  });
-});
-
-it('opens nearly on the flower of the emblems', () => {
-  const emblem = piecesOf(
-    petalsPath({
-      lobes: 8,
-      lines: 48,
-      inner: 0.55,
-      outer: 0.96,
-      twist: (0.63 * 4.01) / 8,
-      turn: 0.14,
-    }),
-  );
-  tips(1).forEach((tip, index) => {
-    const [x, y] = emblem[index]?.[0] as Point;
-    expect(Math.hypot(tip[0] - x, tip[1] - y)).toBeLessThan(30);
-  });
-});
-
-it('fills one closed shape under the lines, from the first one to the last', async () => {
+it('shows the closed image alone once closed, the open one once open', async () => {
+  expect(closedShare(0)).toBe(1);
+  expect(closedShare(1)).toBe(0);
+  // Where a petal has this size, its shade is the one that the mock-up computes for this opening.
+  const shade = (open: number, size: number) =>
+    1 - ((1 - size) * outerSize(open)) / (outerSize(open) - 0.62);
   await fc.assert(
     fc.property(openings, (open) => {
-      const shape = petalShape(open);
-      expect(shape).toMatch(/^M[^MZ]+Z$/);
-      const sizes = (piecesOf(shape)[0] ?? []).map(radius);
-      const [first, last] = [tips(open)[0] as Point, tips(open).at(-1) as Point].map(radius);
-      // Its tips are the ones of the first and of the last line.
-      expect(sizes.some((size) => Math.abs(size - (first ?? 0)) < 2)).toBe(true);
-      expect(sizes.some((size) => Math.abs(size - (last ?? 0)) < 2)).toBe(true);
+      const blended = closedShare(open) * shade(0, 0.9) + (1 - closedShare(open)) * shade(1, 0.9);
+      expect(blended).toBeCloseTo(shade(open, 0.9));
     }),
   );
 });
 
-it('is solid when it is closed, and lets the ground show between the lines when it is open', () => {
-  expect(petalCover(0)).toBe(1);
-  expect(petalCover(1)).toBe(0);
-  const covers = [0, 0.2, 0.4, 0.6, 0.8, 1].map(petalCover);
-  expect(covers).toEqual([...covers].sort((a, b) => b - a));
-  const opacities = PETAL_SHADE.stops.map(({ opacity }) => opacity);
-  expect(opacities[0]).toBe(1);
-  expect(opacities.at(-1)).toBe(1);
-  expect(Math.min(...opacities)).toBeLessThan(0.5);
+it('keeps the flower in its square, and its heart as in the mock-up', () => {
+  const tips = (size: number, open: number) =>
+    (imageSize(size) * outerSize(open) * TIP) / OUTLINE_BOX;
+  expect(tips(315, 1)).toBeCloseTo((0.96 * 130 * 315) / 258);
+  expect(tips(315, 1)).toBeLessThan(315 / 2);
+  expect(tips(315, 0)).toBeCloseTo(CLOSED_REACH * 315);
+  expect(heartSize(344, 1) / 344).toBeCloseTo(108 / 258, 2);
+});
+
+it('leaves petals to see around the heart, even closed on a small screen with large text', () => {
+  for (const scale of [1, 1.5]) {
+    const size = flowerSize(320, 300, scale);
+    expect(2 * CLOSED_REACH * size - heartSize(size, scale)).toBeGreaterThanOrEqual(39);
+  }
 });

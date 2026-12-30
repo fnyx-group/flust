@@ -23,7 +23,8 @@ Both themes have the same roles. The app is in the dark theme, unless the light 
 | On accent       | `#FFFFFF` | `#0E0A14` | Text and icons on the accent                                               |
 | Accent text     | `#6140C4` | `#B9A6FF` | Violet text: the streak in progress, the outline of a field with the focus |
 | Wave            | `#7451EF` | `#B59BFF` | The lines of the wave of home                                              |
-| Breath          | `#6A4DCC` | `#C3A8FF` | The breathing flower, on the dark urge screen only                         |
+| Breath          | `#6A4DCC` | `#BEA6FF` | The petals of the breathing flower near its heart, on a dark screen only   |
+| Breath edge     | `#38277E` | `#604AB0` | Their outer edge                                                           |
 | Calm            | `#127459` | `#90D7B6` | The round button of a help number                                          |
 | Moment          | `#945900` | `#FFD479` | The bars of the statistics                                                 |
 | Caution surface | `#FDEBC9` | `#392E1E` | Cards that warn when nothing is erased, with `#533511` or `#FFE7BD`        |
@@ -44,7 +45,7 @@ Each circle of ranks has its color, for its emblems and its text:
 | IV     | `#B34318` | `#FFAC86` |
 | V      | `#201739` | `#E7DAFF` |
 
-Every text color reaches 4.5:1 on the backgrounds it is used on, tinted fills included, and the shapes that carry information 3:1: the accent, the circle colors, the outlines of controls, both states of a switch, the lines of the emblems, locked or not, the breathing flower and the ring of a day with a lapse in the calendar. The separator color stays under 3:1. It is for lines, for the tracks of bars and for the rings of the week strip, which only say that a day is not clean, as the missing check does. `src/ui/theme.test.ts` checks each pair, in every theme. The mark's violet `#A38BFF` is under 3:1 on the light backgrounds, so the light theme uses darker violets for shapes and for text. The panel is close to the surface, so the chosen segment also has an outline.
+Every text color reaches 4.5:1 on the backgrounds it is used on, tinted fills included, and the shapes that carry information 3:1: the accent, the circle colors, the outlines of controls, both states of a switch, the lines of the emblems, locked or not, the breathing flower near its heart and the ring of a day with a lapse in the calendar. The separator color stays under 3:1. It is for lines, for the tracks of bars and for the rings of the week strip, which only say that a day is not clean, as the missing check does. The petals of the breathing flower fade to 2.7:1 at their edge: the words in the heart say the breath, and the petals only go with them. `src/ui/theme.test.ts` checks each pair, in every theme. The mark's violet `#A38BFF` is under 3:1 on the light backgrounds, so the light theme uses darker violets for shapes and for text. The panel is close to the surface, so the chosen segment also has an outline.
 
 ### Color meanings
 
@@ -67,7 +68,7 @@ The welcome screen is on the violet of the mark in both themes, with text close 
 
 The cards that warn have their own surface and text colors, and no border. An icon is in the text color, without a tile.
 
-No gradients. No emojis.
+No gradients, but for the petals of the breathing flower, which would be one flat spot without a shade. No emojis.
 
 ### Colors in code
 
@@ -123,7 +124,7 @@ Counters use tabular numbers so digits do not shift as they change.
 | Heading              | 24        | 600    | -0.02   | Line height 30: sheets                                      |
 | Brand lockup         | 33        | 700    | -0.055  | Line height 40: home header, About                          |
 | Brand, stacked       | 58        | 700    | -0.055  | Lock screen                                                 |
-| Breathing count      | 52        | 500    |         | Line height 60                                              |
+| Breathing count      | 44        | 500    |         | Line height 46                                              |
 | Lapse summary number | 56        | 700    | -0.03   | Line height 64                                              |
 | Filter countdown     | 72        | 600    | -0.05   | Line height 84, its units in 24/500, secondary text         |
 | Stepper value        | 28        | 500    |         |                                                             |
@@ -197,16 +198,17 @@ Scrolling content never stretches at its ends on Android: the over-scroll effect
 
 ## Line drawings
 
-The emblems of the ranks and the breathing flower are the same drawing, petals made of fine lines: one closed curve with lobes, repeated from the inside out, each time larger and turned a little further. The breathing flower draws them again as it [opens](#motion). They are computed, never images, in one color, without a fill except under the lines of the breathing flower, and always decorative: screen readers skip them ([0067](../decisions/0067-line-drawings.md)).
+The emblems of the ranks are petals made of fine lines: one closed curve with lobes, repeated from the inside out, each time larger and turned a little further. They are computed, never images, in one color, without a fill, and always decorative: screen readers skip them ([0067](../decisions/0067-line-drawings.md)).
 
 | Drawing                         | Lobes                     | Lines                    | Line width, in points |
 | ------------------------------- | ------------------------- | ------------------------ | --------------------- |
 | Emblem                          | 3, 4, 6, 8, 12, by circle | 6 at 24 points, up to 48 | 0.6 to 1              |
 | Locked emblem                   | Those of its circle       | The first and the last   | 1                     |
-| Breathing flower                | 8                         | 48                       | 0.44                  |
 | Around the shield of the filter | 7                         | 32                       | 0.4                   |
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
+
+The breathing flower has no line. It has eight full petals, rounded at the tips, light near the heart and darker toward the edge, each one turned a little over the next. Its heart is a round hole in the color of the screen, which holds the words and keeps its size. It is computed too, and decorative ([0070](../decisions/0070-lines-that-move.md#update-2026-12-30-a-flower-with-full-petals)).
 
 The wave of home is a sheet of 20 to 50 lines, 0.92 point wide, from one edge of the screen to the other. It is a texture and not a chart: it says nothing, and the numbers around it say the days. It gets denser with each of the first six ranks. A lower wave, on a small screen or with large text, has fewer lines, one for three points of its height. A lapse says nothing through it either: it only leaves room for the line that shows that day. It [moves](#motion) while someone is there to see it, then rests, and its lines part under a finger.
 
@@ -240,7 +242,7 @@ Eight drawings move: the breathing flower, the wave of home, the one of the [loc
 
 Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its lines stay in its height, even at their highest moments and under a finger, and 12 points stay free above and under it: they never reach "sans interruption", the line of a lapse or the rows. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
 
-As the breathing flower opens, its lines grow apart and turn away from one another, the outer ones the most, and the whole flower turns by 8 degrees. It follows `curves.inOut` for the time of the phase, and draws nothing while the breath is held. A fill in the same color lies under the lines: it is solid where they touch, clear at the tips of the petals, and covers them whole as they close, so that the closed flower is one bright shape. The drawing depends only on how open the flower is, never on the rhythm.
+As the breathing flower opens, its petals get longer, from 81 percent of their full reach to all of it, their shade spreads, and they turn by 12 degrees. It follows `curves.inOut` for the time of the phase, and rests while the breath is held. The drawing depends only on how open the flower is, never on the rhythm. When another rhythm is chosen, it closes from where it is in `durations.fade`, then opens with the new breath. The native driver moves two still images, the open flower and the closed one, and blends them: nothing is drawn again.
 
 The wave of the lock screen moves like the one of home, at 60 percent of its speed. It leaves from rest, rests after 60 seconds too, and does not answer a finger. On the cover it is still.
 
@@ -443,7 +445,7 @@ A full screen without the tab bar, dark in both themes, with the system bars of 
 1. A header row: the close button on the left, the countdown on the right (a tag with a timer). It shows whole minutes, rounded up, from "20 min restantes" down to "0 min restante". Screen readers read it in words, such as "Encore 19 minutes".
 2. "Respire, ça va passer" on one centered line (heading style), a header for screen readers. Once the countdown reaches zero, "C'est passé ?" (row style) appears under it and is announced once.
 3. The name of the rhythm (text button style, secondary text) and a chevron down, centered, 48 points high. It opens a sheet, "Rythme", with the three rhythms as choices, each with a line that says what it is (detail, secondary text): "Longue expiration", the default, "Régulière" and "Carrée". A choice applies at once, starts a new breath and is remembered ([0074](../decisions/0074-more-ways-through-an-urge.md)). Screen readers read "Rythme, Longue expiration".
-4. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, rests while the breath is held and closes on the exhale, down to 79 percent of its size, its lines closing on one another. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once, when the screen opens and when another one is chosen, such as "Inspire 3 s, encore 1 s, expire 6 s". The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
+4. The breathing guide: a [flower](#line-drawings) with eight full petals in the breath colors, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, rests while the breath is held and closes on the exhale, down to 81 percent of its size. Its heart, a disk in the background color, holds the phase name (17/400) and the seconds left in the phase (44/500). It takes 42 percent of the width of the flower, and 128 points at least, more with a larger phase name, up to its cap, so that every word stays 12 points away from the petals at every moment, and about twice that in French (`test/breathing-fit.test.ts`). The heart and its text do not move. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once, when the screen opens and when another one is chosen, such as "Inspire 3 s, encore 1 s, expire 6 s". The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
 5. "Ton plan", or "Tes plans" with several (section label, secondary text), then one sentence per plan (20/600, text color).
 6. "Tes raisons" (section label), then one line per reason (16/400, text color).
 7. "Souvent, ça retombe en quelques minutes. Parfois, c'est plus long." (15/400, line height 22, secondary text).
@@ -453,7 +455,7 @@ Pinned under the column:
 1. Three quick buttons side by side, on the surface color with the radius of a button, 52 points high, with a 14/500 label: "M'occuper", as wide as its text, which opens the [exercises](#exercises), "Écrire", as wide as its text too, which opens a new note over the screen, and "Parler à quelqu'un", on the rest of the line, which opens the help screen over the emergency screen, which keeps running underneath. It is for dark thoughts rather than urges, and says so: "Idées noires ?" (13/400, secondary text) sits over its label, and screen readers read "Idées noires ? Parler à quelqu'un".
 2. "J'ai tenu" (primary) and "J'ai eu un écart" (text button).
 
-Someone opens this screen in a hard moment. On a phone from 360 by 780 points, at the default text size, the flower, a plan of three lines, the quick buttons and the two exits show together without scrolling: the flower gives up some of its size for that, down to the least that leaves 21 points of petals around the disk once it is closed (`flowerSize`). Above a text scale of 1.3, or on a screen with less than 480 points inside its padding, the exits alone stay pinned. The help then goes over the flower, alone on its line, so that it is whole without scrolling on a screen of 320 by 711 points at a text scale of 2.0, the three buttons of the system included, and "M'occuper" and "Écrire" go right under the flower, side by side when they fit.
+Someone opens this screen in a hard moment. On a phone from 360 by 780 points, at the default text size, the flower, a plan of three lines, the quick buttons and the two exits show together without scrolling: the flower gives up some of its size for that, down to the least that leaves 20 points of petals around its heart once it is closed (`flowerSize`). Above a text scale of 1.3, or on a screen with less than 480 points inside its padding, the exits alone stay pinned. The help then goes over the flower, alone on its line, so that it is whole without scrolling on a screen of 320 by 711 points at a text scale of 2.0, the three buttons of the system included, and "M'occuper" and "Écrire" go right under the flower, side by side when they fit.
 
 The plans and the reasons only show when they have content.
 

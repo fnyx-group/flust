@@ -3,14 +3,13 @@ import { Component } from 'react';
 let drawn: string | undefined;
 
 // Reanimated gives the path to the view past React, so nothing of it shows in the rendered tree.
-// What fills the shape under the lines moves too: only the lines have a stroke.
-class MovingPath extends Component<{ d?: string; stroke?: string }> {
+class MovingPath extends Component<{ d?: string }> {
   override componentDidMount() {
-    if (this.props.stroke !== undefined) drawn = this.props.d;
+    drawn = this.props.d;
   }
   // Its version for the tests hands every prop over as a style.
   setNativeProps({ style }: { style?: { d?: string } }) {
-    if (this.props.stroke !== undefined) drawn = style?.d ?? drawn;
+    drawn = style?.d ?? drawn;
   }
   override componentWillUnmount() {
     drawn = undefined;
