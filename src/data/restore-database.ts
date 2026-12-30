@@ -1,4 +1,5 @@
 import { BACKUP_TABLES, type BackupSnapshot } from '@/data/backup-repository';
+import { createBlocksRepository, type BlocksRepository } from '@/data/blocks-repository';
 import { createCheckInRepository } from '@/data/check-in-repository';
 import { createDatabase, type Database, type Executor } from '@/data/database';
 import { createJournalRepository } from '@/data/journal-repository';
@@ -22,6 +23,11 @@ import { err, ok, type Result } from '@/domain/result';
 // as a row a column does not allow. 'storage-failed' when the phone could not write the copy.
 export type RestoreError = SnapshotError | 'refused' | 'storage-failed';
 
+export type PhoneSettings = {
+  readonly lock: Pick<LockRepository, 'loadSettings'>;
+  readonly blocks: Pick<BlocksRepository, 'loadVoided'>;
+};
+
 class Refused extends Error {}
 
 // A full or busy phone fails here as well, and says nothing against the backup.
@@ -34,12 +40,14 @@ function refusal(error: unknown): unknown {
 // snapshot's version, its rows, the migrations that came after, then must pass quick_check and be
 // read back by the repositories the app uses. Any failure deletes it.
 //
-// `phoneLock` reads the lock of the data in use. When it is on, it stays as it is: a backup could
-// otherwise turn it off, or give whoever picks the phone up longer before it asks. The restored
-// database holds it before it takes its place, so no launch in between opens without it.
+// `phone` reads what stays from the data in use. A lock that is on stays as it is: a backup could
+// otherwise turn it off, or give whoever picks the phone up longer before it asks. The apps that an
+// iPhone blocks stay in Apple's store, and so does what flust knows of an access removed since they
+// were chosen: it would otherwise say that they are blocked. The restored database holds both
+// before it takes its place, so no launch in between opens without them.
 export async function prepareRestore(
   deps: Pick<StorageDeps, 'keyStore' | 'driver' | 'files'>,
-  phoneLock: Pick<LockRepository, 'loadSettings'>,
+  phone: PhoneSettings,
   plain: Uint8Array,
   migrations: readonly Migration[],
 ): Promise<Result<void, RestoreError>> {
@@ -47,8 +55,9 @@ export async function prepareRestore(
   if (!snapshot.ok) return snapshot;
   const key = await readKey(deps.keyStore);
   if (!key.ok || key.value === null) return err('storage-failed');
-  const lock = await phoneLock.loadSettings();
-  if (!lock.ok) return err('storage-failed');
+  const lock = await phone.lock.loadSettings();
+  const voided = await phone.blocks.loadVoided();
+  if (!lock.ok || !voided.ok) return err('storage-failed');
 
   let db: Database | null = null;
   try {
@@ -69,6 +78,10 @@ export async function prepareRestore(
       if (!kept.ok) throw new Error('The lock of the phone was not kept.');
     }
     await dropUnreadablePerson(db);
+    if (voided.value !== null) {
+      const kept = await createBlocksRepository(db).saveVoided(voided.value);
+      if (!kept.ok) throw new Error('What is voided on the phone was not kept.');
+    }
     await checkReadable(db);
     const toClose = db;
     db = null;

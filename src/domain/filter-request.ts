@@ -12,26 +12,31 @@ export const isFilterRequestKind = isOneOf(FILTER_REQUEST_KINDS);
 
 // One countdown over the wait and the confirmation window together: the request asks for
 // confirmation once only the window is left, and expires at zero.
-export type FilterRequest = { readonly kind: FilterRequestKind; readonly leftMs: number };
+export type FilterRequest = { readonly kind: FilterRequestKind } & Waiting;
+
+// Any request that waits by these rules, such as one to unblock apps (domain/app-blocks.ts).
+export type Waiting = { readonly leftMs: number };
 
 export type FilterRequestPhase =
   | { readonly phase: 'waiting'; readonly waitMs: number }
   | { readonly phase: 'confirm'; readonly confirmMs: number }
   | { readonly phase: 'expired' };
 
+export const FULL_REQUEST_MS = FILTER_WAIT_MS + FILTER_CONFIRM_MS;
+
 // Turning the filter off replaces a request about YouTube strict, with a full wait of its own.
 export function requestWeakening(kind: FilterRequestKind): FilterRequest {
-  return { kind, leftMs: FILTER_WAIT_MS + FILTER_CONFIRM_MS };
+  return { kind, leftMs: FULL_REQUEST_MS };
 }
 
-export function requestPhase(request: FilterRequest): FilterRequestPhase {
+export function requestPhase(request: Waiting): FilterRequestPhase {
   if (request.leftMs <= 0) return { phase: 'expired' };
   if (request.leftMs <= FILTER_CONFIRM_MS) return { phase: 'confirm', confirmMs: request.leftMs };
   return { phase: 'waiting', waitMs: request.leftMs - FILTER_CONFIRM_MS };
 }
 
 // Time only ever moves the request forward.
-export function elapseRequest(request: FilterRequest, ms: number): FilterRequest {
+export function elapseRequest<T extends Waiting>(request: T, ms: number): T {
   return { ...request, leftMs: Math.max(0, request.leftMs - Math.max(0, ms)) };
 }
 
@@ -44,8 +49,8 @@ export type ClockReading = {
   readonly boot: number | null;
 };
 
-export type SavedFilterRequest = {
-  readonly request: FilterRequest;
+export type SavedRequest<T extends Waiting> = {
+  readonly request: T;
   readonly at: ClockReading;
 };
 
@@ -78,7 +83,7 @@ function timeSinceBoot(saved: ClockReading, now: ClockReading): number {
 
 // The wait ends on the time that certainly passed. The request expires, and its window runs, on
 // the time that may have passed, so an old request never stays open to confirmation.
-export function resumeRequest(saved: SavedFilterRequest, now: ClockReading): FilterRequest {
+export function resumeRequest<T extends Waiting>(saved: SavedRequest<T>, now: ClockReading): T {
   const { least, most } = timeSinceSaved(saved.at, now);
   const certain = elapseRequest(saved.request, least);
   const latest = elapseRequest(saved.request, most);

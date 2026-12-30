@@ -60,7 +60,7 @@ function encode(snapshot: unknown): Uint8Array {
 
 // Restores on another phone: prepare while its storage is open, close it, commit, open again.
 async function restoreOn(fake: Awaited<ReturnType<typeof setUp>>, plain: Uint8Array) {
-  const prepared = await prepareRestore(fake.deps, fake.storage.lock, plain, MIGRATIONS);
+  const prepared = await prepareRestore(fake.deps, fake.storage, plain, MIGRATIONS);
   if (!prepared.ok) return prepared;
   await fake.storage.close();
   await commitRestore(fake.deps.files);
@@ -221,10 +221,35 @@ describe('restore', () => {
     expect(unwrap(await restored.lock.loadSettings())).toEqual(LOCK(true, 0));
   });
 
+  // Apple's store stays through a restore, and flust would say that what it holds blocks.
+  it('keeps what is voided of the apps blocked on this phone, and it alone', async () => {
+    const snapshot = await backedUp();
+    const phone = await setUp();
+    const since = { apps: ['new'], categories: [], sites: [] };
+    unwrap(await phone.storage.blocks.saveVoided(since));
+    unwrap(await phone.storage.blocks.saveWanted(true));
+
+    const restored = unwrap(await restoreOn(phone, encode(snapshot)));
+
+    expect(unwrap(await restored.blocks.loadVoided())).toEqual(since);
+    expect(unwrap(await restored.blocks.loadWanted())).toBeNull();
+  });
+
+  it('changes nothing when what is voided cannot be read', async () => {
+    const snapshot = await backedUp();
+    const phone = await setUp();
+    const blocks = { loadVoided: async () => err('storage-failed' as const) };
+    const unread = { ...phone.storage, blocks };
+    expect(await prepareRestore(phone.deps, unread, encode(snapshot), MIGRATIONS)).toEqual(
+      err('storage-failed'),
+    );
+  });
+
   it('changes nothing when the lock of the phone cannot be read', async () => {
     const snapshot = await backedUp();
     const phone = await setUp();
-    const unread = { loadSettings: async () => err('storage-failed' as const) };
+    const lock = { loadSettings: async () => err('storage-failed' as const) };
+    const unread = { ...phone.storage, lock };
 
     expect(await prepareRestore(phone.deps, unread, encode(snapshot), MIGRATIONS)).toEqual(
       err('storage-failed'),
@@ -280,7 +305,7 @@ describe('restore', () => {
     const phone = await setUp();
 
     expect(
-      await prepareRestore(phone.deps, phone.storage.lock, encode(change(snapshot)), MIGRATIONS),
+      await prepareRestore(phone.deps, phone.storage, encode(change(snapshot)), MIGRATIONS),
     ).toEqual({
       ok: false,
       error: 'too-new',
@@ -308,7 +333,7 @@ describe('restore', () => {
   ])('refuses %s as not a backup', async (_, plain) => {
     const phone = await setUp();
 
-    expect(await prepareRestore(phone.deps, phone.storage.lock, plain, MIGRATIONS)).toEqual({
+    expect(await prepareRestore(phone.deps, phone.storage, plain, MIGRATIONS)).toEqual({
       ok: false,
       error: 'not-a-backup',
     });
@@ -342,7 +367,7 @@ describe('restore', () => {
     await seedJourney(phone, journeyOf(Date.UTC(2026, 11, 1)));
 
     expect(
-      await prepareRestore(phone.deps, phone.storage.lock, encode(change(snapshot)), MIGRATIONS),
+      await prepareRestore(phone.deps, phone.storage, encode(change(snapshot)), MIGRATIONS),
     ).toEqual({
       ok: false,
       error: 'refused',
@@ -385,12 +410,7 @@ describe('restore', () => {
     };
 
     expect(
-      await prepareRestore(
-        { ...phone.deps, driver },
-        phone.storage.lock,
-        encode(snapshot),
-        MIGRATIONS,
-      ),
+      await prepareRestore({ ...phone.deps, driver }, phone.storage, encode(snapshot), MIGRATIONS),
     ).toEqual(err('storage-failed'));
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
   });
@@ -409,10 +429,7 @@ describe('restore', () => {
     };
 
     expect(
-      await prepareRestore(phone.deps, phone.storage.lock, encode(snapshot), [
-        ...MIGRATIONS,
-        later,
-      ]),
+      await prepareRestore(phone.deps, phone.storage, encode(snapshot), [...MIGRATIONS, later]),
     ).toEqual(err(error));
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
   });
@@ -422,9 +439,7 @@ describe('restore', () => {
     const phone = await setUp();
     phone.keyStore.value = null;
 
-    expect(
-      await prepareRestore(phone.deps, phone.storage.lock, encode(snapshot), MIGRATIONS),
-    ).toEqual({
+    expect(await prepareRestore(phone.deps, phone.storage, encode(snapshot), MIGRATIONS)).toEqual({
       ok: false,
       error: 'storage-failed',
     });
@@ -434,7 +449,7 @@ describe('restore', () => {
     const snapshot = await backedUp();
     const phone = await setUp();
     await seedJourney(phone, journeyOf(Date.UTC(2026, 11, 1)));
-    unwrap(await prepareRestore(phone.deps, phone.storage.lock, encode(snapshot), MIGRATIONS));
+    unwrap(await prepareRestore(phone.deps, phone.storage, encode(snapshot), MIGRATIONS));
     await phone.storage.close();
 
     const reopened = unwrap(await openStorage(phone.deps));

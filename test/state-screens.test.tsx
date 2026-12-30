@@ -265,8 +265,8 @@ it.each([
   [
     'a filter left',
     <FilterLeftScreen key="" onContinue={nothing} />,
-    "flust couldn't turn off Apple's filter. It may still be on.",
-    "flust n'a pas pu désactiver le filtre d'Apple. Il est peut-être encore actif.",
+    "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.",
+    "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple ou le blocage d'apps est peut-être encore actif.",
   ],
 ])('says what flust knows of %s, in both languages', async (_, element, inEnglish, inFrench) => {
   await show(element, 1, 'en');
@@ -283,7 +283,7 @@ it('says nothing of a backup when there was nothing to lose', async () => {
 
 it('says that the filter may still be on, how to remove it, and what comes later', async () => {
   await show(<FilterLeftScreen onContinue={nothing} />);
-  for (const text of [/It may still be on/, /open Settings, then Screen Time/, /20 minute wait/]) {
+  for (const text of [/may still be on/, /open Settings, then Screen Time/, /20 minute wait/]) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }
 });

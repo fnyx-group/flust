@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 
 import { closeFileDialog } from '@/data/native/file-dialogs';
+import { closeAppPicker } from '@/data/native/screen-time-filter';
 import type { Storage } from '@/data/open-storage';
 import {
   DEFAULT_LOCK_SETTINGS,
@@ -77,6 +78,7 @@ async function load(storage: Storage): Promise<Loaded> {
       whenUnanswered,
       () => {
         void closeFileDialog();
+        void closeAppPicker();
         void closeShareSheet();
       },
     ),

@@ -6,12 +6,8 @@ import { createScreenTimeBridge } from '@/data/screen-time-bridge';
 import { filterView } from '@/domain/filter-state';
 import type { SavedChoice, ScreenTimeState } from '@/domain/screen-time';
 import { err, ok } from '@/domain/result';
-import {
-  ASKING_SHOWN_MS,
-  createScreenTimeFilter,
-  DOUBT_READS,
-  DOUBT_STEP_MS,
-} from '@/features/filter/screen-time-filter';
+import { createScreenTimeFilter } from '@/features/filter/screen-time-filter';
+import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-keeper';
 import type { AppActivity } from '@/features/clock/minute-clock';
 import { createLockController } from '@/features/lock/lock-controller';
 import { UNANSWERED_MS, whenUnanswered } from '@/features/lock/unanswered';
@@ -387,7 +383,7 @@ describe('the restore of a backup', () => {
     unwrap(await storage.filter.saveWanted(wantedBefore));
     const backup = unwrap(await storage.backup.snapshot(Date.UTC(2026, 11, 12)));
     unwrap(await storage.filter.saveWanted(true));
-    unwrap(await prepareRestore(fake.deps, storage.lock, backup, MIGRATIONS));
+    unwrap(await prepareRestore(fake.deps, storage, backup, MIGRATIONS));
     await storage.close();
     await commitRestore(fake.deps.files);
 

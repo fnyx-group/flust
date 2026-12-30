@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { filterView } from '@/domain/filter-state';
 import { DEFAULT_REMINDER_SETTINGS, type ReminderSettings } from '@/domain/reminders';
 import { toThemePreference, type ThemePreference } from '@/features/appearance/theme-preference';
+import { blocksValue } from '@/features/blocks/labels';
+import { useBlocksStatus } from '@/features/blocks/use-app-blocks';
 import { readIdentity, type Identity } from '@/features/discreet/identity';
 import { identityValue } from '@/features/discreet/labels';
 import { filterValue } from '@/features/filter/labels';
@@ -22,6 +24,7 @@ import { useStorage } from '@/features/storage/storage-context';
 import { toPreference, type LanguagePreference } from '@/lib/i18n/language';
 import { AppIcon } from '@/ui/brand/app-icon';
 import {
+  BlocksIcon,
   DataIcon,
   DiscreetIcon,
   FilterIcon,
@@ -44,7 +47,7 @@ import { SectionLabel } from '@/ui/section-label';
 import { sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-// Only what works in this version: the filter shows only where it exists. The values are read again
+// Only what works in this version: the filter and the blocked apps show only where they exist. The values are read again
 // each time the tab comes into focus, since the screens behind the rows change them.
 export function SettingsScreen() {
   const styles = useStyles();
@@ -63,6 +66,7 @@ export function SettingsScreen() {
   const version = appVersion();
   const { status: filterStatus } = useFilterStatus();
   const filter = filterView(filterStatus);
+  const { status: blocks } = useBlocksStatus();
 
   useFocusEffect(
     useCallback(() => {
@@ -158,6 +162,14 @@ export function SettingsScreen() {
                 icon={filter.state === 'on' ? FilterOnIcon : FilterIcon}
                 value={filterValue(t, filter)}
                 onPress={() => router.push('/filter')}
+              />
+            )}
+            {blocks !== null && (
+              <NavRow
+                label={t('settings.blocks')}
+                icon={BlocksIcon}
+                value={blocksValue(t, blocks)}
+                onPress={() => router.push('/blocked-apps')}
               />
             )}
             <NavRow

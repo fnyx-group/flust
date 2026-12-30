@@ -349,6 +349,7 @@
     "lock": "App lock",
     "help": "Need help?",
     "filter": "Filter",
+    "blocks": "Blocked apps",
     "backup": "Backup",
     "restore": "Restore a backup",
     "export": "Export your data",
@@ -492,7 +493,7 @@
     "back": "Back",
     "title": "Erase everything",
     "what": "Everything flust holds will be deleted from this phone.",
-    "filter": "If the filter is on, it is turned off too.",
+    "filter": "If the filter or app blocking is on, it is turned off too.",
     "stays": "The filter and the app icon stay as they are.",
     "final": "This is permanent.",
     "noRecovery": "A backup can only restore what was saved in it.",
@@ -501,7 +502,7 @@
     "confirm": {
       "title": "Erase for good?",
       "message": "Everything flust holds will be deleted. This is permanent.",
-      "messageFilter": "Everything flust holds will be deleted. This is permanent. If the filter is on, it is turned off too.",
+      "messageFilter": "Everything flust holds will be deleted. This is permanent. If the filter or app blocking is on, it is turned off too.",
       "cancel": "Cancel",
       "erase": "Erase everything"
     },
@@ -514,10 +515,10 @@
     },
     "filterLeft": {
       "title": "Your data has been erased",
-      "body": "flust couldn't turn off Apple's filter. It may still be on.",
-      "settings": "To remove it, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
-      "later": "You can also continue. If the filter is still on, you can turn it off in flust, after the 20 minute wait.",
-      "failed": "flust still couldn't turn it off.",
+      "body": "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.",
+      "settings": "To remove them, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
+      "later": "You can also continue. If either is still on, you can turn it off in flust, after the 20 minute wait.",
+      "failed": "flust still couldn't remove everything.",
       "retry": "Try again",
       "continue": "Continue"
     },
@@ -1508,6 +1509,80 @@
     "measuredNoStart": "The tunnel hasn't started since flust opened.",
     "measuredResolver": "Lookups go to {{name}}.",
     "measuredNoResolver": "No resolver in use."
+  },
+  "blocks": {
+    "back": "Back",
+    "title": "Blocked apps",
+    "status": {
+      "on": "Blocking is on.",
+      "off": "Nothing is blocked.",
+      "inactive": "Blocking isn't working right now.",
+      "voided": "What you chose may not block anything any more.",
+      "voided-part": "Some of what you chose may not block anything any more.",
+      "unconfirmed": "flust can't confirm that blocking is on.",
+      "unconfirmed-off": "flust can't confirm that everything is unblocked.",
+      "checking": "Checking what is blocked.",
+      "unknown": "flust can't tell whether blocking is on."
+    },
+    "value": {
+      "on_one": "{{count}} chosen",
+      "on_other": "{{count}} chosen",
+      "off": "None",
+      "inactive": "Inactive",
+      "unconfirmed": "Needs checking"
+    },
+    "count": {
+      "apps_one": "{{count}} app",
+      "apps_other": "{{count}} apps",
+      "categories_one": "{{count}} category",
+      "categories_other": "{{count}} categories",
+      "sites_one": "{{count}} site",
+      "sites_other": "{{count}} sites"
+    },
+    "unknownNames": "flust knows how many, not which ones. Apple doesn't give it the names.",
+    "removed": "What you chose is no longer in Screen Time.",
+    "voided": "Access to Screen Time was removed in the meantime, and Apple then cancels what you had chosen. Choose again to block it again.",
+    "voidedPart": "Access to Screen Time was removed in the meantime, and Apple then cancels what you had chosen before. What you have chosen since is blocked.",
+    "held": "What you chose is still there, but flust can't confirm its access to Screen Time.",
+    "mayReturn": "Blocking can come back if you give flust access to Screen Time again.",
+    "action": {
+      "again": "Choose again",
+      "giveAccess": "Give access again",
+      "access": "Check access",
+      "check": "Try again"
+    },
+    "choose": "Choose what to block",
+    "change": "Change what is blocked",
+    "unblockAll": "Unblock everything",
+    "forget": "Stop blocking",
+    "what": "Choose apps, sites, or whole categories such as social networks. They are blocked right away, and stay blocked until you remove them.",
+    "sites": "Blocking the Instagram app may not block Instagram in Safari. For that, choose the site too.",
+    "delay": "If you remove something, it stays blocked for 20 minutes, then flust asks you to confirm.",
+    "brake": "It's a brake for hard moments, not a wall. You can remove it in Settings with no wait, and flust only sees it when it next opens.",
+    "backup": "A backup doesn't keep what you chose. On another iPhone, you'll have to choose again.",
+    "picker": {
+      "title": "To block",
+      "cancel": "Cancel",
+      "done": "Done"
+    },
+    "problem": {
+      "too-many": "Apple takes at most 50 apps, 50 categories and 50 sites. Nothing changed. Try choosing a whole category instead.",
+      "too-many-swapped": "With what is still blocked, this goes over the 50 Apple takes. Nothing was added. Confirm what you remove first, after the wait, then add the rest.",
+      "not-authorized": "Without access to Screen Time, flust can't block anything.",
+      "unavailable": "flust couldn't apply what you chose. Try again."
+    },
+    "request": {
+      "staysTitle": "Blocking stays on",
+      "about": "Waiting to unblock {{items}}.",
+      "aboutAll": "You asked to unblock everything.",
+      "confirmTitle": "Unblock {{items}}?",
+      "confirmAllTitle": "Unblock everything?",
+      "confirm": "Unblock",
+      "saveFailed": "The request wasn't saved. What you wanted to remove stays blocked.",
+      "kept": "flust couldn't unblock what you asked. It stays blocked.",
+      "unconfirmed": "flust can't confirm that it is unblocked.",
+      "changed": "flust no longer finds this choice as it was in Screen Time, so it can't unblock it. What is blocked stays blocked. You can ask to unblock everything."
+    }
   },
   "licenses": {
     "title": "Licenses",

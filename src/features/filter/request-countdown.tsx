@@ -1,15 +1,15 @@
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import type { FilterRequestPhase } from '@/domain/filter-request';
 import { countdownParts, requestLine, shortRequestLine } from '@/features/filter/labels';
-import type { PendingRequest } from '@/features/filter/use-filter-request';
 import { countdownUnit, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-// The time left of a request to weaken the filter. The numbers change each second, so
+// The time left of a request to weaken the filter or to unblock apps. The numbers change each second, so
 // screen readers skip them: the line above says the time in whole minutes, and is read again as it
 // changes.
-export function RequestCountdown({ pending }: { pending: PendingRequest }) {
+export function RequestCountdown({ pending }: { pending: FilterRequestPhase }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const line = requestLine(t, pending);

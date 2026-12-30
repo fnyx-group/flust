@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 import { watchFilterStatus } from '@/features/filter/filter-changes';
 import type { Held, LastFailure } from '@/features/filter/filter-failures';
 import { announce } from '@/features/filter/use-announce-change';
-import { isAway } from '@/features/filter/use-filter-status';
+import { isAway } from '@/features/filter/use-refresh-while-shown';
 import { useLock } from '@/features/lock/lock-context';
 
 // How long a screen shows a failure before the person counts as having seen it. A tap on a reminder

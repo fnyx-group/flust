@@ -27,6 +27,7 @@ import {
   spokenRequest,
 } from '@/features/filter/labels';
 import { RequestCountdown } from '@/features/filter/request-countdown';
+import { RequestFooter } from '@/features/filter/request-footer';
 import { useAnnounceChange } from '@/features/filter/use-announce-change';
 import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
@@ -36,7 +37,6 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
-import { Button } from '@/ui/button';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
@@ -267,24 +267,14 @@ export function FilterScreen() {
         )}
         {vpn !== null && filterMeasureOn() && <FilterMeasure />}
       </ScrollView>
-      {pending !== null && pending.phase !== 'expired' && (
-        <View style={styles.footer}>
-          {/* Over the other one, which keeps its place: a tap on it as the wait ends still cancels. */}
-          {pending.phase === 'confirm' && (
-            <Button
-              variant="secondary"
-              label={t('filter.request.confirmOpen')}
-              disabled={working}
-              onPress={request.openConfirm}
-            />
-          )}
-          <Button
-            label={t('filter.request.cancel')}
-            // Confirmed, the request can no longer be taken back.
-            disabled={request.busy}
-            onPress={cancel}
-          />
-        </View>
+      {pending !== null && (
+        <RequestFooter
+          phase={pending.phase}
+          working={working}
+          busy={request.busy}
+          onConfirm={request.openConfirm}
+          onCancel={cancel}
+        />
       )}
       <FilterDisclosureSheet
         visible={enabling.disclosing}
@@ -321,9 +311,5 @@ const useStyles = makeStyles(({ colors }) => ({
   note: {
     ...typography.paragraph,
     color: colors.textSecondary,
-  },
-  footer: {
-    gap: spacing.m,
-    paddingTop: spacing.m,
   },
 }));

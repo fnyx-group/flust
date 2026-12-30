@@ -1,8 +1,17 @@
 import type { NativeScreenTime } from '@/data/screen-time-bridge';
+import {
+  covers,
+  isNothing,
+  isTooMany,
+  NOTHING,
+  union,
+  without,
+  type BlockedItems,
+} from '@/domain/app-blocks';
 import type { ScreenTimeFailure, ScreenTimeState } from '@/domain/screen-time';
 
-// The iPhone's side of the filter: the access the person gives and Apple's store, which outlive
-// flust, behind the functions of modules/flust-filter/ios. It does what the Swift module does and
+// The iPhone's side of the filter and of the blocked apps: the access the person gives and Apple's
+// two stores, which outlive flust, behind the functions of modules/flust-filter/ios. It does what the Swift module does and
 // what Apple documents. What Apple does not document is marked below: a test that relies on it
 // covers a possibility, not a fact, and docs/development/manual-checklist.md checks it on a real
 // iPhone.
@@ -24,6 +33,15 @@ export type FakePhone = {
   authorization: ScreenTimeState['authorization'];
   // What the store holds, whether flust can read it or not.
   policy: ScreenTimeState['policy'];
+  // What the store of the blocked apps holds, by the same rules.
+  blocks: BlockedItems;
+  // What is chosen when the person ends the picker, from what it opened on, or null when they
+  // cancel.
+  picks: (shown: BlockedItems) => BlockedItems | null;
+  // What the picker opened on, each time.
+  pickers: BlockedItems[];
+  // Whether the store of the blocked apps keeps what it is given. Apple's setters report no error.
+  keepsBlocks: boolean;
   // What the person does in the system's dialog. A refusal that resolves to 'denied' instead of
   // failing is not documented.
   answers: 'allow' | 'close' | 'refuse';
@@ -81,6 +99,10 @@ export function createFakeScreenTime(state: Partial<ScreenTimeState> = {}) {
     access: accessOf(state),
     authorization: state.authorization ?? 'not-determined',
     policy: state.policy ?? 'none',
+    blocks: NOTHING,
+    picks: () => null,
+    pickers: [],
+    keepsBlocks: true,
     answers: 'allow',
     dialogs: 0,
     withoutAccess: { reads: true, clears: true, writes: false },
@@ -113,6 +135,14 @@ export function createFakeScreenTime(state: Partial<ScreenTimeState> = {}) {
 
   const open = () => phone.access === 'given' && phone.authorization === 'approved';
   const held = () => (open() || phone.withoutAccess.reads ? phone.policy : 'none');
+  const heldBlocks = () => (open() || phone.withoutAccess.reads ? phone.blocks : NOTHING);
+  let closePicker: () => void = () => undefined;
+
+  // As AppBlocks.swift: what does not read back is taken back.
+  function changeBlocks(next: BlockedItems, takes: boolean) {
+    if (!takes || !phone.keepsBlocks) throw screenTimeError('not-applied');
+    phone.blocks = next;
+  }
 
   function launch(): NativeScreenTime {
     run += 1;
@@ -160,6 +190,35 @@ export function createFakeScreenTime(state: Partial<ScreenTimeState> = {}) {
           if (open() || phone.withoutAccess.clears) phone.policy = 'none';
           // As far as the module can read.
           if (held() !== 'none') throw screenTimeError('not-cleared');
+        }),
+      getBlocks: () =>
+        answer('getBlocks', () => ({ authorization: phone.authorization, ...heldBlocks() })),
+      pickBlocks: (items) => {
+        phone.pickers.push(items);
+        const closed = new Promise<null>((resolve) => {
+          closePicker = () => resolve(null);
+        });
+        return Promise.race([answer('pickBlocks', () => phone.picks(items)), closed]);
+      },
+      closePicker: () => answer('closePicker', () => closePicker()),
+      addBlocks: (items) =>
+        answer('addBlocks', () => {
+          if (phone.authorization !== 'approved') throw screenTimeError('not-authorized');
+          const next = union(heldBlocks(), items);
+          if (isTooMany(next)) throw screenTimeError('too-many');
+          // Written even when it is all held: Apple may have voided it.
+          changeBlocks(next, open() || phone.withoutAccess.writes);
+        }),
+      removeBlocks: (items) =>
+        answer('removeBlocks', () => {
+          const next = without(heldBlocks(), items);
+          if (covers(next, heldBlocks())) return;
+          changeBlocks(next, open() || phone.withoutAccess.clears);
+        }),
+      clearBlocks: () =>
+        answer('clearBlocks', () => {
+          if (open() || phone.withoutAccess.clears) phone.blocks = NOTHING;
+          if (!isNothing(heldBlocks())) throw screenTimeError('not-cleared');
         }),
     };
   }

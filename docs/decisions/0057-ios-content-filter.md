@@ -80,7 +80,7 @@ Erasing everything also clears the store. The filter adds no cryptography of our
 - iOS 26 URL filter: the one way found to apply lists of this size, but it needs a server that answers private lookups (PIR). To revisit after 1.0.
 - Content filter extension: supervised devices and child accounts only ([TN3134](https://developer.apple.com/documentation/technotes/tn3134-network-extension-provider-deployment)).
 - Local VPN: "Do not use a packet tunnel provider to implement a network content filter" ([TN3120](https://developer.apple.com/documentation/technotes/tn3120-expected-use-cases-for-network-extension-packet-tunnel-providers)).
-- Blocking apps: Apple allows up to 50, but flust has no list of apps to block.
+- Blocking apps: Apple allows up to 50, but flust has no list of apps to block. Since then, the person chooses them ([0071](0071-block-apps-on-iphone.md)).
 
 ## Consequences
 

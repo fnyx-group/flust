@@ -4,7 +4,7 @@ import path from 'node:path';
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import { eraseFilter, screenTimeBridge } from '@/data/native/screen-time-filter';
+import { closeAppPicker, eraseFilter, screenTimeBridge } from '@/data/native/screen-time-filter';
 
 jest.mock('expo', () => ({ requireOptionalNativeModule: jest.fn() }));
 
@@ -14,12 +14,20 @@ const swift = fs.readFileSync(
   'utf8',
 );
 
-function setUp(turnOff: () => Promise<void> = async () => undefined) {
+const nothing = async () => undefined;
+
+function setUp({ turnOff = nothing, clearBlocks = nothing } = {}) {
   const native = {
     getState: jest.fn(),
     requestAuthorization: jest.fn(),
     turnOn: jest.fn(),
     turnOff: jest.fn(turnOff),
+    getBlocks: jest.fn(),
+    pickBlocks: jest.fn(),
+    closePicker: jest.fn(nothing),
+    addBlocks: jest.fn(),
+    removeBlocks: jest.fn(),
+    clearBlocks: jest.fn(clearBlocks),
   };
   lookUp.mockReturnValue(native);
   return native;
@@ -47,8 +55,21 @@ describe('screenTimeBridge', () => {
   });
 });
 
+describe('closeAppPicker', () => {
+  it('closes the picker on iOS, and does nothing on Android', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    const native = setUp();
+    void closeAppPicker();
+    expect(native.closePicker).toHaveBeenCalledTimes(1);
+
+    jest.replaceProperty(Platform, 'OS', 'android');
+    void closeAppPicker();
+    expect(native.closePicker).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('eraseFilter', () => {
-  it("clears Apple's store on iOS, and asks for nothing", async () => {
+  it("clears both of Apple's stores on iOS, and asks for nothing", async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     const native = setUp();
 
@@ -56,18 +77,26 @@ describe('eraseFilter', () => {
 
     expect(lookUp).toHaveBeenCalledWith('FlustFilter');
     expect(native.turnOff).toHaveBeenCalledTimes(1);
+    expect(native.clearBlocks).toHaveBeenCalledTimes(1);
     expect(native.requestAuthorization).not.toHaveBeenCalled();
     expect(native.turnOn).not.toHaveBeenCalled();
   });
 
-  it('fails when the store still holds the filter', async () => {
-    jest.replaceProperty(Platform, 'OS', 'ios');
-    setUp(async () => {
-      throw Object.assign(new Error('The Screen Time filter failed'), { code: 'not-cleared' });
-    });
+  it.each(['turnOff', 'clearBlocks'] as const)(
+    'fails when %s leaves something, and still clears the other store',
+    async (stuck) => {
+      jest.replaceProperty(Platform, 'OS', 'ios');
+      const native = setUp({
+        [stuck]: async () => {
+          throw Object.assign(new Error('Screen Time failed'), { code: 'not-cleared' });
+        },
+      });
 
-    await expect(eraseFilter()).rejects.toThrow('could not be cleared');
-  });
+      await expect(eraseFilter()).rejects.toThrow('could not be cleared');
+      expect(native.turnOff).toHaveBeenCalledTimes(1);
+      expect(native.clearBlocks).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('fails in an iOS build without the module, rather than leave the filter unseen', async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');

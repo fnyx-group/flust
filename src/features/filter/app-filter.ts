@@ -3,6 +3,7 @@ import type { AppFilterStatus } from '@/domain/filter-state';
 import type { ScreenTimeProblem } from '@/domain/screen-time';
 import { applyWeakening, enableFilter } from '@/features/filter/filter-actions';
 import type { FilterBridge } from '@/features/filter/filter-bridge';
+import type { SystemScreen } from '@/features/filter/screen-time-keeper';
 
 export type EnableProblem = 'refused' | 'failed' | ScreenTimeProblem;
 
@@ -21,7 +22,7 @@ export type EnableOptions = {
   readonly disclosed: boolean;
   // Runs a dialog of the system that hides flust, so that the app lock does not take it for a
   // departure.
-  readonly systemScreen: <T>(task: () => Promise<T>) => Promise<T>;
+  readonly systemScreen: SystemScreen;
 };
 
 // Where a turning on, or the end of a turning off, stands. 'waiting': the access was asked for a
@@ -54,7 +55,7 @@ export type AppFilter = {
   // For a request that was confirmed and that flust could not confirm it applied: asks for the
   // access, then turns the filter off. It never turns it on. Gives what the person can do about a
   // request that failed, or null.
-  finishTurningOff(systemScreen: EnableOptions['systemScreen']): Promise<ScreenTimeProblem | null>;
+  finishTurningOff(systemScreen: SystemScreen): Promise<ScreenTimeProblem | null>;
 };
 
 // Android answers at once and resumes on its own (use-filter-resume.ts).

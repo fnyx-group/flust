@@ -34,6 +34,7 @@ export const SCREEN_TIME_FAILURES = [
   'not-cleared',
   'not-restored',
   'interrupted',
+  'too-many',
 ] as const;
 export type ScreenTimeFailure = (typeof SCREEN_TIME_FAILURES)[number];
 

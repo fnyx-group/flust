@@ -64,7 +64,7 @@ appId: org.fnyxgroup.flust
 - scrollUntilVisible:
     element: Erase everything
 - tapOn: Erase everything
-- assertVisible: If the filter is on, it is turned off too.
+- assertVisible: If the filter or app blocking is on, it is turned off too.
 - tapOn: Erase your data
 - assertVisible: Erase for good\?
 # The button of the sheet, and not the title of the screen under it.

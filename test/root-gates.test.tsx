@@ -33,7 +33,7 @@ type MockPhone = {
   // What the iPhone's module does to Apple's store.
   turnFilterOff: () => Promise<void>;
   // New for each phone: flust makes the calls to one module wait for each other.
-  module: { turnOff: () => Promise<void> } | null;
+  module: { turnOff: () => Promise<void>; clearBlocks: () => Promise<void> } | null;
   closeStorage: (() => Promise<void>) | null;
   service: StorageService | null;
 };
@@ -197,6 +197,7 @@ function newPhone() {
         mockPhone.events.push('filter');
         return mockPhone.turnFilterOff();
       },
+      clearBlocks: async () => undefined,
     },
     closeStorage: null,
     service: createStorageService(storageDeps, undefined, steps),
@@ -244,7 +245,8 @@ it('finishes an erase before it counts the launch or opens the database', async 
   expect(mockPhone.marker).toBe(false);
 });
 
-const FILTER_LEFT = "flust couldn't turn off Apple's filter. It may still be on.";
+const FILTER_LEFT =
+  "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.";
 const refuse = () => Promise.reject(new Error('not-cleared'));
 
 async function eraseEverything() {
@@ -281,7 +283,7 @@ describe("an erase that leaves only Apple's filter", () => {
     await fireEvent.press(screen.getByText('Try again'));
     await pass(0);
     expect(mockPhone.events).toEqual(['filter']);
-    expect(screen.getByText("flust still couldn't turn it off.")).toBeOnTheScreen();
+    expect(screen.getByText("flust still couldn't remove everything.")).toBeOnTheScreen();
 
     mockPhone.turnFilterOff = async () => undefined;
     await fireEvent.press(screen.getByText('Try again'));
@@ -324,11 +326,13 @@ describe("an erase that leaves only Apple's filter", () => {
     await pass(0);
     await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
-    expect(screen.getByText('If the filter is on, it is turned off too.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('If the filter or app blocking is on, it is turned off too.'),
+    ).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Erase your data'));
     expect(
       screen.getByText(
-        'Everything flust holds will be deleted. This is permanent. If the filter is on, it is turned off too.',
+        'Everything flust holds will be deleted. This is permanent. If the filter or app blocking is on, it is turned off too.',
       ),
     ).toBeOnTheScreen();
     await eraseEverything();
@@ -450,7 +454,7 @@ describe('erasing data that cannot be read', () => {
   });
 
   it('says that the filter goes too on an iPhone, and stays on Android with the icon', async () => {
-    const GOES = 'If the filter is on, it is turned off too.';
+    const GOES = 'If the filter or app blocking is on, it is turned off too.';
     const STAYS = 'The filter and the app icon stay as they are.';
     for (const [os, line, other] of [
       ['ios', GOES, STAYS],

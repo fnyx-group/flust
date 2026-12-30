@@ -1,4 +1,5 @@
 import { createScreenTimeBridge, type NativeScreenTime } from '@/data/screen-time-bridge';
+import { NOTHING } from '@/domain/app-blocks';
 import { SCREEN_TIME_FAILURES } from '@/domain/screen-time';
 import { err, ok } from '@/domain/result';
 import { STEP_LIMIT_MS } from '@/lib/erase-steps';
@@ -51,6 +52,60 @@ describe('the Screen Time bridge', () => {
       expect(await bridge.request()).toEqual(err('unavailable'));
     },
   );
+});
+
+describe('the blocked apps, over the bridge', () => {
+  const ITEMS = { apps: ['a'], categories: ['b'], sites: ['c'] };
+  const WORDS = { title: 'To block', cancel: 'Cancel', done: 'Done' };
+
+  it('are read, chosen, added, removed and cleared', async () => {
+    const { bridge, phone } = setUp();
+    phone.picks = () => ITEMS;
+    expect(await bridge.blocks.pick(NOTHING, WORDS)).toEqual(ok(ITEMS));
+    expect(phone.blocks).toEqual(NOTHING);
+    expect(await bridge.blocks.add(ITEMS)).toEqual(ok(undefined));
+    expect(await bridge.blocks.read()).toEqual({ authorization: 'approved', items: ITEMS });
+    expect(await bridge.blocks.remove({ ...NOTHING, apps: ['a'] })).toEqual(ok(undefined));
+    expect(phone.blocks).toEqual({ ...ITEMS, apps: [] });
+    expect(await bridge.blocks.clear()).toEqual(ok(undefined));
+    expect(phone.blocks).toEqual(NOTHING);
+    expect(phone.calls).not.toContain('turnOff');
+  });
+
+  it('are not guessed from an answer flust does not know', async () => {
+    const answer = async () => ({ authorization: 'approved', apps: 'all' });
+    const { bridge } = setUp({ getBlocks: answer, pickBlocks: answer });
+    expect(await bridge.blocks.read()).toBeNull();
+    expect(await bridge.blocks.pick(NOTHING, WORDS)).toEqual(err('unavailable'));
+  });
+
+  it('do not wait for a call about the filter that never answers', async () => {
+    const { bridge, phone } = setUp();
+    phone.broken = { getState: 'never' };
+    void bridge.read();
+    expect(await bridge.blocks.add(ITEMS)).toEqual(ok(undefined));
+  });
+
+  // One is made at every launch: the filter could never be turned on again.
+  it('do not hold the request of the filter when a reading never answers', async () => {
+    const { bridge, phone } = setUp();
+    phone.broken = { getBlocks: 'never' };
+    void bridge.blocks.read();
+    void bridge.blocks.request();
+    expect(await bridge.request()).toEqual(ok('approved'));
+    expect(phone.calls).toEqual(['getBlocks', 'requestAuthorization']);
+  });
+
+  it('share the one dialog with the filter', async () => {
+    const { bridge, phone } = setUp();
+    phone.access = 'never';
+    const answer = hold(phone, 'requestAuthorization');
+    const asked = [bridge.blocks.request(), bridge.request()];
+    await new Promise((resolve) => setImmediate(resolve));
+    answer();
+    expect(await Promise.all(asked)).toEqual([ok('approved'), ok('approved')]);
+    expect(phone.dialogs).toBe(1);
+  });
 });
 
 describe('the calls to Screen Time', () => {

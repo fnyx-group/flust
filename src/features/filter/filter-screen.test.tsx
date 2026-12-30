@@ -11,7 +11,7 @@ import { err } from '@/domain/result';
 import type { ScreenTimeState } from '@/domain/screen-time';
 import { readFilterClock } from '@/features/filter/filter-clock';
 import { FilterScreen } from '@/features/filter/filter-screen';
-import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-filter';
+import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/screen-time-keeper';
 import { SEEN_MS } from '@/features/filter/use-last-failure';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { useFilterResume } from '@/features/filter/use-filter-resume';

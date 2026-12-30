@@ -1,13 +1,17 @@
 import ExpoModulesCore
 
-// The iPhone filter for JavaScript. The rules are in ScreenTimeFilter.swift, which knows nothing of
-// Expo. Each failure rejects with a code of FilterFailure.
+// The iPhone filter and the blocked apps for JavaScript. The rules are in ScreenTimeFilter.swift and
+// AppBlocks.swift, which know nothing of Expo. Each failure rejects with a code of FilterFailure.
 public class FlustFilterModule: Module {
   private let filter = ScreenTimeFilter(
     authorization: SystemAuthorization(), store: SystemFilterStore())
+  private let blocks = AppBlocks(authorization: SystemAuthorization(), store: SystemBlockStore())
+  private let picker = AppPicker()
 
   public func definition() -> ModuleDefinition {
     let filter = self.filter
+    let blocks = self.blocks
+    let picker = self.picker
 
     Name("FlustFilter")
 
@@ -30,6 +34,45 @@ public class FlustFilterModule: Module {
     AsyncFunction("turnOff") { () async throws in
       try await Self.coded { try await filter.turnOff() }
     }
+
+    // The authorization and what is blocked, as lists of opaque values. Shows nothing.
+    AsyncFunction("getBlocks") { () async throws -> [String: Any] in
+      let authorization = await blocks.authorizationStatus()
+      let held = try await Self.coded { try await blocks.held().lists }
+      var answer: [String: Any] = held
+      answer["authorization"] = authorization.rawValue
+      return answer
+    }
+
+    // Apple's picker, only after a tap. Resolves to all that is chosen, or to null when the person
+    // cancels or flust closes it, and changes nothing.
+    AsyncFunction("pickBlocks") {
+      [weak self] (items: [String: [String]], words: [String: String]) async throws
+        -> [String: [String]]? in
+      try await Self.coded {
+        let chosen = try await picker.choose(
+          from: BlockedItems(items), words: PickerWords(words),
+          over: { self?.appContext?.utilities?.currentViewController() })
+        return chosen?.lists
+      }
+    }
+
+    // Called when flust locks.
+    AsyncFunction("closePicker") { () async in
+      await picker.close()
+    }
+
+    AsyncFunction("addBlocks") { (items: [String: [String]]) async throws in
+      try await Self.coded { try await blocks.add(BlockedItems(items)) }
+    }
+
+    AsyncFunction("removeBlocks") { (items: [String: [String]]) async throws in
+      try await Self.coded { try await blocks.remove(BlockedItems(items)) }
+    }
+
+    AsyncFunction("clearBlocks") { () async throws in
+      try await Self.coded { try await blocks.clear() }
+    }
   }
 
   private static func coded<T>(_ work: () async throws -> T) async throws -> T {
@@ -37,7 +80,7 @@ public class FlustFilterModule: Module {
       return try await work()
     } catch let failure as FilterFailure {
       throw Exception(
-        name: "FilterFailure", description: "The Screen Time filter failed: \(failure.rawValue)",
+        name: "FilterFailure", description: "Screen Time failed: \(failure.rawValue)",
         code: failure.rawValue)
     }
   }

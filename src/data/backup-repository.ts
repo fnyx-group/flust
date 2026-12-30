@@ -28,8 +28,9 @@ export const TABLES_LEFT_OUT = [
   'video',
 ] as const;
 
-// The attempts of the lock, a request to stop the filter, whether the iPhone filter should be on and
-// a prompt for notifications left without an answer belong to this phone.
+// The attempts of the lock, a request to stop the filter, whether the iPhone filter should be on, all
+// that concerns the apps blocked on an iPhone and a prompt for notifications left without an answer
+// belong to this phone.
 export const BACKUP_SETTINGS = [
   SETTING_KEYS.language,
   SETTING_KEYS.theme,

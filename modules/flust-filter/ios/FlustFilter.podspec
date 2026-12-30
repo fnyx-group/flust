@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'FlustFilter'
   s.version        = '0.1.0'
-  s.summary        = 'The content filter on iOS, with Screen Time.'
-  s.description    = 'Turns on the adult filter of Screen Time with at most 45 names added, turns it off, and reads what the system holds.'
+  s.summary        = 'The content filter and the blocked apps on iOS, with Screen Time.'
+  s.description    = 'Turns on the adult filter of Screen Time with at most 45 names added, turns it off, blocks the apps, categories and sites the person chooses, and reads what the system holds.'
   s.license        = 'MPL-2.0'
   s.author         = 'flust'
   s.homepage       = 'https://docs.expo.dev/modules/'
@@ -12,7 +12,7 @@ Pod::Spec.new do |s|
   s.static_framework = true
 
   s.dependency 'ExpoModulesCore'
-  s.frameworks = 'FamilyControls', 'ManagedSettings'
+  s.frameworks = 'FamilyControls', 'ManagedSettings', 'SwiftUI'
 
   # Tests/ holds the XCTest unit tests, built only by the test spec, which the Podfile asks for when
   # FLUST_IOS_TESTS is set (plugins/with-ios-unit-tests.ts, docs/decisions/0063-ios-unit-tests.md).
