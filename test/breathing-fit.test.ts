@@ -1,4 +1,4 @@
-import { flowerSize, heartSize } from '@/features/emergency/breathing-drawing';
+import { flowerSize, heartSize, leastFlower } from '@/features/emergency/breathing-drawing';
 import { RHYTHM_IDS, RHYTHMS } from '@/domain/breathing';
 import { createI18n } from '@/lib/i18n';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
@@ -7,14 +7,14 @@ import { fontOf } from './font-file';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
-const { breathingPhase, breathingCount } = typography;
+const { breathingPhase, breathingCount, quote } = typography;
 
 const LOW = 300;
 
 // Between a word and the petals, at the least.
 const CLEAR = 12;
 
-type Line = typeof breathingPhase | typeof breathingCount;
+type Line = typeof breathingPhase | typeof breathingCount | typeof quote;
 
 // Where the ink of a line is, from its top. Its glyphs are in the middle of its height.
 function inkOf(text: string, { fontFamily, fontSize, lineHeight }: Line, scale: number) {
@@ -50,6 +50,17 @@ describe.each(['fr', 'en'] as const)('the words of the breathing in %s', (langua
         // The seconds stay apart from the word over them.
         expect(breathingPhase.lineHeight * scale + count.top - word.bottom).toBeGreaterThan(6);
       }
+    },
+  );
+
+  // On the flower that opens the breathing from the journey tab.
+  it.each([1, maxFontScale.breathingPhase])(
+    'leave room for the name of the button at %s',
+    (scale) => {
+      const word = inkOf(t('moment.breathe'), quote, scale);
+      const middle = (quote.lineHeight * scale) / 2;
+      const corner = Math.hypot(word.width / 2, Math.max(middle - word.top, word.bottom - middle));
+      expect(heartSize(leastFlower(scale), scale) / 2 - corner).toBeGreaterThan(CLEAR);
     },
   );
 });

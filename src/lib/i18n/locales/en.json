@@ -205,6 +205,30 @@
     "countdown_one": "{{count}} min left",
     "countdown_other": "{{count}} min left"
   },
+  "moment": {
+    "title": "Take a moment",
+    "back": "Back",
+    "subtitle": "Whenever you like, even without an urge.",
+    "breathe": "Breathe",
+    "breatheHint": "Opens a breathing guide",
+    "start": "Touch the flower to start",
+    "close": "Close",
+    "finish": "Done",
+    "puzzle": "A small puzzle",
+    "senses": "With your five senses",
+    "rhythms": {
+      "names": {
+        "long-exhale": "Long",
+        "even": "Even",
+        "square": "Square"
+      },
+      "details": {
+        "long-exhale": "Two breaths in, then a long breath out",
+        "even": "Breathe in for 5 seconds, out for 5 seconds",
+        "square": "Four parts of 4 seconds"
+      }
+    }
+  },
   "lapse": {
     "back": "Back",
     "title": "It happens",

@@ -60,7 +60,7 @@ In this document, violet is the accent, green the calm color, gold the moment co
 - Amber is for a warning when nothing is erased: the cards of the backup and of the export.
 - Red, the danger color, is only for destructive actions (erasing everything, deleting a note, removing a reason or a plan, clearing the error report) and for the emergency numbers of the help screen. It is never used on the lapse screens, the counter, the week strip or the ranks: no circle color is red, and a test checks that each differs from the danger color. The way to the help numbers, such as "Besoin d'aide ?" in the settings, is in the text color, like the other rows.
 
-The light theme has a plain white ground, and its greys are neutral. Every screen has the same ground, but for the welcome screen, the lock screen and a yearly seal, which are violet, and the urge screen, always dark.
+The light theme has a plain white ground, and its greys are neutral. Every screen has the same ground, but for the welcome screen, the lock screen and a yearly seal, which are violet, and the urge screen and ["Prendre un moment"](#prendre-un-moment), always dark.
 
 A colored card is a warning, and nothing else: what is not encrypted, what cannot be undone, the passphrase. A hint, a reminder or a reassuring sentence is a line of text. The plain surface color stays for what is a thing of its own: a calendar, bars, the look of a notification, the message about a low mood, a suggested reminder.
 
@@ -76,7 +76,7 @@ A theme (`src/ui/palettes.ts`) holds the colors above, and the color of each cir
 
 - `makeStyles(({ colors }) => ({ ... }))` replaces `StyleSheet.create` for styles that use a color. It returns the `useStyles` hook of the component, and builds one style sheet per theme, once. Styles without a color stay in `StyleSheet.create`.
 - `useTheme()` gives the colors passed as props, such as those of an icon.
-- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, `seal` for a yearly seal, `violet` for the welcome screen. It also asks for the system bars of that theme while the screen is in view. `FixedTheme`, in the same file, does the same for the lock screen and its cover, which are not routes. The root error boundary has its own provider, with the same theme.
+- `ThemeProvider` sets the theme by its name. `AppTheme` (`src/features/appearance/app-theme.tsx`) has the one of the whole app, and gives the theme to the navigation library, the system bars and what the system draws inside flust; `FixedThemeScreen` (`src/features/appearance/fixed-theme-screen.tsx`) keeps a screen in its own theme: `dark` for the urge screen, "Prendre un moment" and what it opens, `seal` for a yearly seal, `violet` for the welcome screen. It also asks for the system bars of that theme while the screen is in view. `FixedTheme`, in the same file, does the same for the lock screen and its cover, which are not routes. The root error boundary has its own provider, with the same theme.
 
 Sizes, spacing and typography are the same in every theme and stay in `src/ui/theme.ts`. A `typography` entry has no color: the style that uses it sets one. The brand mark and the notebook app icon of the discreet mode never change with the theme: their colors are in `src/ui/fixed-colors.ts`.
 
@@ -133,7 +133,7 @@ Counters use tabular numbers so digits do not shift as they change.
 | Wheel, other rows    | 19        | 400    |         |                                                             |
 | Reminder time        | 18        | 500    |         | On its chip                                                 |
 | Breathing phase      | 17        | 400    |         | Line height 22                                              |
-| Plan sentence        | 20        | 600    | -0.01   | Line height 26                                              |
+| Plan sentence        | 20        | 600    | -0.01   | Line height 26, also for "Respirer" in a flower             |
 | Card title           | 17        | 600    | -0.023  | Notes                                                       |
 | Rank badge name      | 15        | 600    | -0.01   | Total on the Journey tab, notification preview              |
 | Row                  | 16        | 500    | -0.01   |                                                             |
@@ -220,7 +220,9 @@ The loop is one ellipse, drawn 72 times as its center goes around a closed path 
 
 The [exercises](#exercises) of the urge screen are made of lines too. A tile of the puzzle has eight lines, 1.25 points wide in the outline color, and 2 points in the color of the wave once it is joined. A ring is six circles, drawn the same way. The wave to ride has 35 lines, and a ball of 22 points in the text color on its crest. In the list, each exercise has a drawing of 84 points, in the color of the wave.
 
-No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the lock screen, the breathing guide, the calm screen after "J'ai tenu", the exercises, the ranks and the state of the filter. A message, a setting or an empty list has its words.
+On ["Prendre un moment"](#prendre-un-moment), the flower is the button of the breathing, and each tile shows a piece of its exercise: six tiles of the puzzle, four of them lit, and a ring.
+
+No other screen has a drawing. A drawing stays where it is the subject, or the one image of a screen: home, the welcome screen, the lock screen, the breathing guide, the calm screen after "J'ai tenu", the exercises, "Prendre un moment", the ranks and the state of the filter. A message, a setting or an empty list has its words.
 
 ## Motion
 
@@ -243,6 +245,8 @@ Eight drawings move: the breathing flower, the wave of home, the one of the [loc
 Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its lines stay in its height, even at their highest moments and under a finger, and 12 points stay free above and under it: they never reach "sans interruption", the line of a lapse or the rows. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
 
 As the breathing flower opens, its petals get longer, from 81 percent of their full reach to all of it, their shade spreads, and they turn by 12 degrees. It follows `curves.inOut` for the time of the phase, and rests while the breath is held. The drawing depends only on how open the flower is, never on the rhythm. When another rhythm is chosen, it closes from where it is in `durations.fade`, then opens with the new breath. The native driver moves two still images, the open flower and the closed one, and blends them: nothing is drawn again.
+
+The flower of "Prendre un moment" opens and closes a little, between 52 and 92 percent, in turns of `durations.swell`. It leaves from rest, and rests again after four turns, a little more than a minute, until the screen comes back into view. With Reduce Motion on, it stays 80 percent open.
 
 The wave of the lock screen moves like the one of home, at 60 percent of its speed. It leaves from rest, rests after 60 seconds too, and does not answer a finger. On the cover it is still.
 
@@ -312,7 +316,7 @@ The home header shows the [mark](#mark), 34 points wide, with the name next to i
 
 What has just come answers no tap for 400 ms: a new screen, the one uncovered under it, a sheet, a step of the onboarding. The second tap of a double tap then does nothing ([0048](../decisions/0048-router-per-root.md#update-2026-12-28-a-late-tap-does-nothing)). Scrolling, writing and the tab bar never wait. Everything that is pressed uses `Pressable` from `src/ui/pressable.tsx`, which sees to it; ESLint rejects the one of `react-native` elsewhere.
 
-Full screens shown over the others (emergency, note, lapse, rank unlocked) slide up from the bottom as cards, without the swipe to dismiss. The calm screen fades in, in the place of the urge screen. They are not native modals, which would sit above the lock cover. With Reduce Motion on, every screen fades in instead of sliding.
+Full screens shown over the others (emergency, note, lapse, rank unlocked, and what "Prendre un moment" opens) slide up from the bottom as cards, without the swipe to dismiss. The calm screen fades in, in the place of the urge screen. They are not native modals, which would sit above the lock cover. With Reduce Motion on, every screen fades in instead of sliding.
 
 ## Home
 
@@ -356,13 +360,13 @@ The total is the real one. Each streak counts its own whole days, so a lapse can
 
 ## Ranks
 
-The "Parcours" tab ("Journey" in English) shows where the person stands, and leads to the collection of the ranks and to the statistics. From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
+The "Parcours" tab ("Journey" in English) shows where the person stands, and leads to the collection of the ranks, to the statistics and to a moment to take. From top to bottom, in a scrolling screen with the screen padding of 20 and 24 points between blocks:
 
 1. The "Parcours" screen title and, on the right, a round button with a calendar, which opens the statistics: the calendar of clean days is at their top.
 2. The rank, centered: its emblem, 200 points wide at most and a quarter of the height of the window, and its name (current rank name style). With a yearly seal, the name reads "Océan, an II" and the seal mark sits at the center of the emblem.
 3. The total on the left ("54 jours cumulés", 15/600), the threshold of the next rank on the right ("60 jours", detail), the graduated bar, then "Encore 6 jours avant Écume." (detail, secondary text). Before day one: the first rank, locked, "Premier jour", "24 heures" and "Source dans 16 h 20". From Ocean on, the line is about the current year only, like the bar: "70 jours cumulés depuis l'an II" ("depuis Océan" in the first year), "365 jours", then "Encore 295 jours avant l'an III.". The whole total is on home and in the statistics.
 4. The week strip.
-5. Two rows between lines: "Tes 12 rangs", which opens the collection, and "Statistiques".
+5. Three rows between lines: "Tes 12 rangs", which opens the collection, "Statistiques", and "[Prendre un moment](#prendre-un-moment)".
 6. The rule, "Un écart ne te fait pas perdre ton rang." (16/400, line height 24, secondary text).
 
 The graduated bar has one mark for each hour of the first day, then for each day up to the next rank. Past 60 days it has 60 marks, each worth several days, and from Ocean on it shows the days of the current year. Marks are 18 points tall, every fifth one 24, 2 points apart. The filled ones have the color of the circle and the others the separator color. A mark is filled once all of its time has passed, so the bar is never full before the rank is reached. It is decorative: the texts around it say the same numbers, and screen readers read the rank, the total and what is left as one label.
@@ -480,6 +484,21 @@ They take the place of the breathing inside the emergency screen ([0074](../deci
 4. "De 9 à 5.", "C'est toi qui l'as mesuré."; "Toujours 7.", "Tu peux refaire un tour, ou essayer autre chose."; or "De 4 à 8.", "Ça arrive. Refais un tour, ou parle à quelqu'un.". No color and no sign tells them apart. Then "Refaire un tour".
 
 **"Reviens ici"**: a number (104/600), what to notice as the title, such as "choses que tu vois", then a ring of 84 points for each, three in a row at most. A ring that was touched stays lit. The next sense comes 750 ms after the last ring, or with "Passer". At the end, "Tu es là." and "Prends ton temps." over five lit rings, and "Recommencer".
+
+## Prendre un moment
+
+A screen pushed over the tabs from "Parcours", for any time: the breathing and two of the exercises, without an urge ([0074](../decisions/0074-more-ways-through-an-urge.md#update-2026-12-30-a-moment-at-any-time)). It is dark in both themes, and so is what it opens: the petals of the flower only have colors for a dark ground, and a light screen between "Parcours" and the breathing would flash. From top to bottom:
+
+1. The back button, then "Prendre un moment" (screen title), which stay in place. The rest scrolls when it has to.
+2. "Quand tu veux, même sans envie." (16/400, line height 24, secondary text).
+3. The [flower](#line-drawings), in all the height that is left, as wide as the content at most, with "Respirer" (20/600) in its heart. The whole of it is a button. On a low screen, or with large text, it gets smaller, down to the least flower of the urge screen.
+4. "Touche la fleur pour commencer" (15/400, line height 22, secondary text), centered. Screen readers skip it, since the flower is read as "Respirer", a button that opens a breathing guide.
+5. Two tiles side by side, 12 points apart, on the surface color with a radius of 22: a drawing from one side to the other, two thirds as high as it is wide and 140 points at most, the name (17/600), then a line (15/400, secondary text). "Relie l'onde", "Un petit puzzle"; "Reviens ici", "Avec tes cinq sens". Above a text scale of 1.3, they go one under the other, without their drawings.
+
+What they open has a close button at the top left, and "Terminer" (primary) pinned at the bottom. Both come back here.
+
+- **"Respirer"** (heading style, centered): the flower and its words as on the [urge screen](#emergency-screen), as large as the content and the height allow, then the three rhythms in a segmented control, "Longue", "Régulière" and "Carrée", and one line for the chosen one (15/400, line height 22, secondary text): "Deux inspirations, puis une longue expiration", "Inspire 5 secondes, expire 5 secondes" or "Quatre temps de 4 secondes". The line always takes the height of the longest of the three, so that the flower does not move from one to another. The choice is the one of the urge screen. No countdown, no plan, no "J'ai tenu".
+- **"Relie l'onde"** and **"Reviens ici"**: the [exercises](#exercises), unchanged. "Surfer l'envie" is on the urge screen only.
 
 ## Calm screen
 

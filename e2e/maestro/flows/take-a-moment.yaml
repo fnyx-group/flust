@@ -1,0 +1,66 @@
+# The breathing and two exercises for any time, from the journey tab. No visit is recorded.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Journey
+- scrollUntilVisible:
+    element: Take a moment
+- tapOn: Take a moment
+- assertVisible: Whenever you like, even without an urge\.
+- scrollUntilVisible:
+    element: Breathe
+- tapOn: Breathe
+# As on the urge screen: iOS has the phase as the value of the guide.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible: 'Breathing guide, (Breathe in|Again|Hold|Breathe out)'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible: Breathing guide
+- assertNotVisible: I held on
+- scrollUntilVisible:
+    element: Square
+- tapOn: Square
+- scrollUntilVisible:
+    element: Four parts of 4 seconds
+- tapOn: Done
+- assertVisible: Take a moment
+- scrollUntilVisible:
+    element: Join the wave.*
+- tapOn: Join the wave.*
+- scrollUntilVisible:
+    element: Row 1, column 1.*
+- tapOn: Row 1, column 1.*
+- tapOn: Done
+- assertVisible: Take a moment
+- scrollUntilVisible:
+    element: Come back here.*
+- tapOn: Come back here.*
+- assertVisible: 5 things you can see
+- scrollUntilVisible:
+    element: Skip
+- tapOn: Skip
+- assertVisible: 4 things you can touch
+- tapOn: Close
+- assertVisible: Take a moment
+- runFlow: ../common/back.yaml
+# The urge screen has the rhythm chosen here.
+- tapOn: Home
+- tapOn: I have an urge
+- scrollUntilVisible:
+    element: Rhythm, Square
+- scrollUntilVisible:
+    element: Close
+    direction: UP
+- tapOn: Close
+# The statistics count no urge held.
+- tapOn: Journey
+- scrollUntilVisible:
+    element: Statistics
+- tapOn: Statistics
+- scrollUntilVisible:
+    element: When you tap "I held on" during an urge, it's kept here\.

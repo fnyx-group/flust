@@ -114,8 +114,11 @@ export function closedShare(open: number): number {
 // The side of the image of the outline at size 1, for a flower whose square has this side.
 export const imageSize = (flower: number) => (flower * OUTLINE_BOX * REACH) / (2 * TIP);
 
-// From the center to the tips of the petals at rest between two breaths, in shares of the side.
-export const CLOSED_REACH = (CLOSED * REACH) / 2;
+// From the center to the tips of the petals, in shares of the side.
+export const reachOf = (open: number) => (outerSize(open) * REACH) / 2;
+
+// At rest between two breaths.
+export const CLOSED_REACH = reachOf(0);
 
 // The heart, a disk in the color of the screen, in shares of the side of the flower.
 const HEART = 108 / 258;
@@ -143,10 +146,13 @@ const AROUND = 438;
 // The least of the petals that shows on each side of the heart, once they are closed.
 const PETALS_LEFT = 20;
 
+// The smallest flower that leaves them, at this scale of the phase name.
+export const leastFlower = (textScale: number) =>
+  Math.ceil((leastHeart(textScale) / 2 + PETALS_LEFT) / CLOSED_REACH);
+
 // Across the screen, up to the size of the boards, and lower on a low screen, so that breathing, the
 // plan, the help and the exits show together. `height` is the one inside the padding of the screen.
 export function flowerSize(windowWidth: number, height: number, textScale: number): number {
   const widest = Math.min(LARGEST, windowWidth - 2 * spacing.screen);
-  const least = Math.ceil((leastHeart(textScale) / 2 + PETALS_LEFT) / CLOSED_REACH);
-  return Math.min(widest, Math.max(least, Math.floor(height - AROUND)));
+  return Math.min(widest, Math.max(leastFlower(textScale), Math.floor(height - AROUND)));
 }

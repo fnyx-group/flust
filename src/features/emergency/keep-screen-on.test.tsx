@@ -1,4 +1,5 @@
 import { act, render } from '@testing-library/react-native';
+import { createContext, use } from 'react';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import { COUNTDOWN_MS } from '@/domain/urge';
@@ -21,7 +22,10 @@ jest.mock('expo-keep-awake', () => ({
     mockPhone.on.delete(tag);
   },
 }));
-jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }));
+// For a test with two screens, whether each one is in front.
+const mockInFront = createContext(true);
+const mockUse = use;
+jest.mock('expo-router', () => ({ useIsFocused: () => mockUse(mockInFront) && mockFocused }));
 jest.mock('@/features/lock/lock-context', () => ({ useLock: () => ({ locked: mockLocked }) }));
 
 let listeners: ((state: AppStateStatus) => void)[] = [];
@@ -98,5 +102,35 @@ it('goes on breathing when the phone refuses', async () => {
   mockPhone.refuses = true;
   const { unmount } = await breathe();
   await unmount();
+  expect(mockPhone.on.size).toBe(0);
+});
+
+// The urge screen opens over a breathing, or closes over it, and the one that leaves the front may let
+// go after the other one has asked.
+it('keeps the screen on from one breathing to another, whichever is told first', async () => {
+  const clock = createTickClock(0, 1_000, nativeClockDeps);
+  const screens = (under: boolean, over: boolean) => (
+    <ClockContext value={clock}>
+      <mockInFront.Provider value={under}>
+        <KeepScreenOn />
+      </mockInFront.Provider>
+      <mockInFront.Provider value={over}>
+        <KeepScreenOn />
+      </mockInFront.Provider>
+    </ClockContext>
+  );
+  const { rerender } = await render(screens(true, false));
+  for (const [under, over] of [
+    [true, true],
+    [false, true],
+    [true, true],
+    [true, false],
+  ] as const) {
+    await rerender(screens(under, over));
+    await act(async () => undefined);
+    expect(mockPhone.on.size).toBeGreaterThan(0);
+  }
+  await rerender(screens(false, false));
+  await act(async () => undefined);
   expect(mockPhone.on.size).toBe(0);
 });

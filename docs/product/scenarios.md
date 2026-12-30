@@ -252,6 +252,18 @@ Notification text is always neutral and never reveals what the app is about.
 | From the icon, a sheet open         | The sheet closes, and comes back with the screen it was on.                                                                                                                                          |
 | From the icon, no journey yet       | There is none. One left on the home screen of Android after an erase opens flust on the onboarding, and nothing else when it ends.                                                                   |
 
+## Prendre un moment
+
+| Case                         | Expected behavior                                                                                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Opened from "Parcours"       | No visit is recorded, whatever is done there. The statistics and the backup stay the same, but for the rhythm when another one is chosen.                                |
+| Another rhythm chosen        | A new breath starts with it. The next urge screen opens with the same rhythm.                                                                                            |
+| No touch while breathing     | The screen stays on for 20 minutes at most from the moment the breathing opens, then the phone sleeps as usual ([0068](../decisions/0068-screen-on-while-breathing.md)). |
+| From the icon, over it       | The urge screen opens over it, with its own visit. Closing it goes back to the breathing or the exercise.                                                                |
+| App in background, or locked | Nothing moves meanwhile. The breathing comes back in the right phase, and the exercise as it was.                                                                        |
+| Left with "Terminer" or back | "Prendre un moment", then "Parcours". The puzzle and the rings are forgotten.                                                                                            |
+| An error in one of them      | The error screen, as anywhere. The error log has the name of the route, and nothing of what was done.                                                                    |
+
 ## Help resources
 
 | Case                                                              | Expected behavior                                                                                                                                                                                                                                   |

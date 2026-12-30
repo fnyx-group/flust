@@ -177,6 +177,13 @@ const picture = () =>
     isValidElement(value) ? undefined : value,
   ).replace(/(emblem|_r_|:r)[0-9a-z_]+:?/g, 'id');
 
+// The background of the route itself, around the screen that has this button.
+function behind(name: string) {
+  let host = screen.getByRole('button', { name }).parent;
+  while (host !== null && host.type !== 'RNSScreenContentWrapper') host = host.parent;
+  return StyleSheet.flatten<ViewStyle>(host?.props.style)?.backgroundColor;
+}
+
 // The colors that only one theme has.
 function coloredIn(name: ThemeName): boolean {
   const values = (theme: ThemeName) => new Set(Object.values(themes[theme].colors));
@@ -274,13 +281,17 @@ it.each([
   expect(small).toEqual([]);
 });
 
-describe('the urge screen', () => {
+describe('the urge screen and the ones for any time', () => {
   const titleColor = (text: string | RegExp) =>
     StyleSheet.flatten<TextStyle>(screen.getByText(text).props.style)?.color;
 
   it.each([
     ['/emergency', /^Breathe, /],
     ['/held', 'You held on.'],
+    ['/moment', 'Take a moment'],
+    ['/moment-breathing', 'Breathe'],
+    ['/moment-puzzle', 'Join the wave'],
+    ['/moment-senses', 'things you can see'],
   ] as const)('is dark in both themes, and the system bars with it, %s', async (url, title) => {
     await launch(await newPhone(followsPhone), url);
     expect(titleColor(title)).toBe(themes.dark.colors.text);
@@ -289,6 +300,19 @@ describe('the urge screen', () => {
     await phoneBecomes('light');
     expect(titleColor(title)).toBe(themes.dark.colors.text);
     expect(mockApp.darkBars).toBe(true);
+  });
+
+  // What shows around the screen while it comes, over a light one.
+  it.each([
+    ['/emergency', 'Close'],
+    ['/held', 'Back to home'],
+    ['/moment', 'Back'],
+    ['/moment-breathing', 'Close'],
+    ['/moment-puzzle', 'Close'],
+    ['/moment-senses', 'Close'],
+  ] as const)('has the dark background behind %s', async (url, name) => {
+    await launch(await newPhone(followsPhone), url);
+    expect(behind(name)).toBe(themes.dark.colors.background);
   });
 
   it('gives the bars back to a screen opened over it, and once it is closed', async () => {
@@ -320,15 +344,10 @@ describe('the screen of a yearly seal', () => {
 
   // What shows around the screen while it slides in.
   it('has the violet behind it, and a new rank the background of the theme', async () => {
-    const behind = () => {
-      let host = screen.getByRole('button', { name: 'Continue' }).parent;
-      while (host !== null && host.type !== 'RNSScreenContentWrapper') host = host.parent;
-      return StyleSheet.flatten<ViewStyle>(host?.props.style)?.backgroundColor;
-    };
     await launch(await newPhone(followsPhone), '/rank-unlocked?days=730&seal=2', 'dark');
-    expect(behind()).toBe(seal.colors.background);
+    expect(behind('Continue')).toBe(seal.colors.background);
     await launch(await newPhone(followsPhone), '/rank-unlocked?days=60&ranks=white-mage', 'dark');
-    expect(behind()).toBe(themes.dark.colors.background);
+    expect(behind('Continue')).toBe(themes.dark.colors.background);
   });
 
   it('gives the bars back once it is closed', async () => {

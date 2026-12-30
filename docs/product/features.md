@@ -31,7 +31,7 @@ During the first 24 hours of a streak, the counter shows hours and minutes. Afte
 
 ### Ranks
 
-Ranks reward total clean days. The "Parcours" tab shows the current rank, what is left to the next one and the last 7 days, a collection shows the twelve ranks, and a rank unlock screen appears when a new rank is reached. See [Ranks](ranks.md).
+Ranks reward total clean days. The "Parcours" tab shows the current rank, what is left to the next one and the last 7 days, and leads to the statistics and to [a moment to take](#prendre-un-moment), a collection shows the twelve ranks, and a rank unlock screen appears when a new rank is reached. See [Ranks](ranks.md).
 
 ### Emergency screen
 
@@ -58,6 +58,16 @@ The 20 minutes are a choice of flust, not the length of an urge. The screen says
 Each visit is recorded with its start, end and outcome. The [statistics](#statistics) count the urges held. Nothing is recorded of the exercises, not even the two numbers. Three buttons above the exits offer the exercises, to write a note now, over the screen, and to talk to someone, for dark thoughts rather than urges, which opens the help resources over the screen. On a common phone at the default text size, the breathing, the plan, these three buttons and the exits show without scrolling. The help also holds the [trusted person](#trusted-person).
 
 A long press on flust's icon offers "Respirer", which opens this screen straight away, after the unlock when the lock is on. The name and its icon say nothing of what flust is about. It is there once the onboarding is over ([0073](../decisions/0073-urge-from-the-icon.md)).
+
+### Prendre un moment
+
+A row of the "Parcours" tab opens the breathing and two of the exercises at any time, without an urge ([0074](../decisions/0074-more-ways-through-an-urge.md#update-2026-12-30-a-moment-at-any-time)):
+
+- "Respirer", a large flower to touch: the same guided breathing, with the three rhythms under it. The rhythm is the same setting as on the emergency screen, and the phone's screen stays on for 20 minutes at most,
+- "Relie l'onde", the puzzle,
+- "Reviens ici", the five senses.
+
+"Terminer" leaves each of them. There is no countdown, no plan and no "I held on". Nothing is recorded: this is not an urge, and the statistics, the backup and the export know nothing of it. No reminder, no notification and no link opens these screens.
 
 ### Lapse screen
 

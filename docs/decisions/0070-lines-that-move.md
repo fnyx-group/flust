@@ -133,3 +133,9 @@ Measured as above, on the same laptop, busy with other work:
 - Drawing the petals again 30 times a second, with the 27 fills of the mock-up: that costs nearly as much as the lines.
 - One petal with a gradient, drawn eight times: a radial gradient cannot follow petals that turn over one another. Its hollows get dark on both sides, and the flower loses its relief. `react-native-svg` does not move the focus of a gradient on Android either.
 - One image only, resized: the light heart of the petals would shrink with it, under the heart, and the closed flower would be dark.
+
+## Update 2026-12-30: the flower of "Prendre un moment"
+
+The same flower is the button that opens the breathing from "Parcours" ([0074](0074-more-ways-through-an-urge.md#update-2026-12-30-a-moment-at-any-time)). The native driver moves its two images there too. It opens and closes a little, between 52 and 92 percent, in turns of 14 seconds. It follows no rhythm. After four turns, a little more than a minute, it rests until the screen comes back into view, like the wave of home. With Reduce Motion on, it stays 80 percent open.
+
+This flower is larger than the one of the urge screen, and so is the one of "Respirer". On a screen 390 points wide, at three pixels per point, each takes between 7 and 8 MB. While "Respirer" is open, both are in memory, about 15 MB in all, and the urge screen opened over it from the icon adds its own. The one under is not taken away: it would have to be drawn again on the way back, and would show late, as the screen over it slides down.

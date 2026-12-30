@@ -554,6 +554,7 @@ On a real phone, with a release build, since the development build always keeps 
 2. "Écrire", then wait: the phone sleeps as usual. Back on the urge screen, it stays on again. The same with "Parler à quelqu'un".
 3. Leave with "Fermer", then wait on home: the phone sleeps. The same after going to the phone's home screen from the urge screen, and on the lock screen of flust.
 4. Leave the urge screen open for more than 20 minutes: the countdown stays at "0 min restante", then the phone sleeps.
+5. Parcours, "Prendre un moment": the phone sleeps as usual there. In "Respirer", "Relie l'onde" and "Reviens ici", it stays on, and sleeps after 20 minutes without a touch. From "Respirer", open the urge screen with the action of the icon: the screen stays on, and still does once it is closed.
 
 ### Breathing rhythms
 
@@ -575,6 +576,20 @@ On a real phone, with a release build, since the development build always keeps 
 6. TalkBack and VoiceOver: each title is read as it comes. Finish the first puzzle by ear: a tile that is turned says its new open sides once, not twice, and "Une autre" says that a new puzzle has come. The slider reads its number and changes with a swipe up or down. The sentences are read once each. The rings say whether they are selected.
 7. Largest text size, on the smallest phone: everything can be reached by scrolling, and "J'ai tenu" and the help stay in place.
 8. Reduce Motion: the tiles turn at once, the wave is still, and the ball goes only where the finger is.
+
+### Prendre un moment
+
+Parcours, "Prendre un moment" ([0074](../decisions/0074-more-ways-through-an-urge.md#update-2026-12-30-a-moment-at-any-time)), on Android and iOS:
+
+1. On a usual phone at the default text size, the flower fills the room between the texts, the two tiles are whole, and nothing scrolls. The flower opens and closes slowly, without a jump, and rests after about a minute. It moves again after a return to the screen.
+2. A tap anywhere on the flower opens "Respirer". "Longue", "Régulière" and "Carrée" start a new breath, with their line under them. The flower closes without vanishing, and keeps its size and its place from one to the next, at the largest text size too. The one chosen here is the one of the urge screen, and the other way around: open the urge screen from the icon over "Respirer", choose another one and close it.
+3. "Relie l'onde" and "Reviens ici" work as on the urge screen, with "Terminer" at the bottom. "Terminer", the close button, and the button and the gesture of Android come back to "Prendre un moment", never further. A quick double tap on "Terminer" leaves one screen.
+4. Light theme: these screens are dark, with light icons in the status bar, from the moment they slide in. Back on "Parcours", the icons are dark.
+5. The statistics are the same before and after.
+6. The smallest phone, then the largest text size: the flower is smaller, the screen scrolls, and the tiles go one under the other. Everything can be reached, and "Terminer" stays in place.
+7. TalkBack and VoiceOver: "Retour", the title, the line, "Respirer" with its hint, then each tile with its name and its line. "Touche la fleur pour commencer" is not read. In "Respirer", the rhythm is read once, and the choices are radio buttons.
+8. Reduce Motion: the flower is still, most of the way open.
+9. Hold a finger on the flower: it gets dimmer as a whole, and no petal shows through its heart.
 
 ### Line drawings
 
@@ -683,3 +698,4 @@ The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, th
     - Tout effacer with apps blocked and the filter on: both are gone. Then block an app and remove flust from the iPhone: note whether the app opens.
     - VoiceOver reads the state, the numbers and the wait. At the largest text size, the screen scrolls with every button within reach.
     - Leave a choice in place for several weeks, on iOS 26.5 or later if possible: note whether it still blocks, since Apple says that its values can expire. Then take one app out: if the screen says that flust no longer finds this choice, the values changed. "Tout débloquer" must then work. Write it down in 0071.
+23. [Prendre un moment](#prendre-un-moment), items 1 to 9, on an iPhone with a notch or an island and on the smallest one: the petals have clean edges, and "Terminer" stays above the home indicator.

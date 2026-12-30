@@ -24,7 +24,7 @@ const STEPS = Array.from({ length: 11 }, (_, step) => step / 10);
 type FullPetalsProps = {
   size: number;
   // From 0, closed, to 1, open. The native driver moves it.
-  open: Animated.Value;
+  open: Pick<Animated.AnimatedInterpolation<number>, 'interpolate'>;
 };
 
 // The petals of the breathing flower, without its heart. The system draws two still images once, the
