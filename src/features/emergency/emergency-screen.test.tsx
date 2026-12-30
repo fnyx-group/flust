@@ -21,6 +21,8 @@ import { handedOffVisit } from '@/features/emergency/visit-handoff';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { maxFontScale, spacing, typography } from '@/ui/theme';
+import { titleScale } from '@/ui/title-fit';
 import { unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { systemBack, withSystemBack } from '@test/system-back';
@@ -195,6 +197,27 @@ it('says in the help button itself that it is for dark thoughts', async () => {
   const button = within(screen.getByRole('button', { name: TALK }));
   expect(button.getByText('Dark thoughts?')).toBeOnTheScreen();
   expect(button.getByText('Talk to someone')).toBeOnTheScreen();
+});
+
+it.each([
+  [360, 780, 1],
+  [320, 711, 2],
+])('draws its title no larger than its longest word allows, %s by %s, text %s', async (...size) => {
+  await open(...size);
+  const [width, , fontScale] = size;
+  const text = 'Breathe, this will pass';
+  const title = screen.getByRole('header', { name: text });
+  const { fontSize, lineHeight } = typography.heading;
+  const room = width - 2 * spacing.screen;
+  const scale = titleScale({ title: text, fontSize, room, fontScale, cap: maxFontScale.heading });
+  expect(title.props.allowFontScaling).toBe(false);
+  expect(title).toHaveStyle({
+    fontSize: fontSize * scale,
+    lineHeight: lineHeight * scale,
+    textAlign: 'center',
+  });
+  // Nothing changes at the default size.
+  if (fontScale === 1) expect(scale).toBe(1);
 });
 
 it('keeps the title, the plan and the reasons', async () => {
