@@ -89,3 +89,7 @@ The four routes are `moment`, `moment-breathing`, `moment-puzzle` and `moment-se
 - No reminder, no count of the times and no reward. No text says what the exercises do to a person.
 
 Rejected: the same screen with a list of rows. It was mostly empty, and nothing invited to start. Opening the urge screen without a visit was rejected too: a screen that records or not, depending on where it was opened from, is easy to break.
+
+## Update 2026-12-30: the wave to ride is made of veils
+
+The wave of "Surfer l'envie" is no longer 35 lines but four veils, in the colors of home. One of them makes the crest, a single swell, and the others stay under it. Its height still follows the number, and the ball rides the crest. It is still drawn 30 times a second, 60 under a finger, and rests as before. Its new speed and its cost are in [0070](0070-lines-that-move.md#update-2026-12-30-veils-of-silk-that-answer-a-tap).

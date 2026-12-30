@@ -11,9 +11,10 @@ import {
   type PinnedHeights,
 } from '@/features/home/home-fit';
 import { boardWidth, sizes, spacing } from '@/ui/theme';
-import { WAVE_WIDTH, wavePath } from '@/ui/wave';
-import { homeWave } from '@/ui/wave-motion';
-import { along, linesOf } from '@test/drawn-wave';
+import { sheetFor, wavePaths } from '@/ui/wave';
+import { HOME_SHARES, homeWave } from '@/ui/wave-motion';
+import { WAVE_WIDTH } from '@/ui/wave-path';
+import { seenDots } from '@test/drawn-veils';
 
 // Computed from the styles at font scale 1.0: the date and the line under the number take 42 points,
 // with the space under the date, and the rows 128 with their lines.
@@ -161,43 +162,47 @@ describe('heightOverActions', () => {
   });
 });
 
-// The lines may take the whole height of the wave, so what is around it is kept away by the spacing.
-describe.each([360, 411])('the lines of the wave on a screen %d points wide', (width) => {
+// The veils may take the whole height of the wave, so what is around it is kept away by the spacing.
+describe.each([360, 411])('the wave on a screen %d points wide', (width) => {
   const point = width / WAVE_WIDTH;
-  // Half of what is drawn on each side of a line (src/ui/wave-drawing.tsx), rounded up.
-  const HALF_LINE = 0.5;
-  const LEAST_GAP = 11;
-  const moments = Array.from({ length: 1_500 }, (_, index) => index * 7.3);
+  const LEAST_GAP = 11.9;
 
-  // The gaps left over and under everything that shows, with a finger that goes around the wave.
-  function gapsAt(height: number, depth: number) {
+  // The gaps left over and under everything that shows, with taps in the same place, which goes around
+  // the wave.
+  function gapsAt(height: number, taps: number) {
     const drawn = height / point;
+    const sheet = sheetFor({ width, height }, [HOME_SHARES]);
     let top = Infinity;
     let bottom = Infinity;
-    moments.forEach((moved, index) => {
-      const press = {
+    for (let index = 0; index < 1_200; index += 1) {
+      const one = {
         x: (index * 47) % WAVE_WIDTH,
         y: (((index * 31) % 100) / 100 - 0.5) * drawn,
-        depth,
+        // When it shows the most.
+        age: 0.1 + (index % 7) / 20,
+        strength: 1,
       };
-      const path = wavePath({ lines: 8, height: drawn }, homeWave(moved, drawn / 2), press);
-      for (const { x, y } of linesOf(path).flatMap((line) => along(line, 8))) {
-        if (x < 0 || x > WAVE_WIDTH) continue;
+      const paths = wavePaths(
+        sheet,
+        homeWave(index * 7.3),
+        Array.from({ length: taps }, () => one),
+      );
+      for (const { y } of seenDots(paths, 3)) {
         top = Math.min(top, y);
         bottom = Math.min(bottom, drawn - y);
       }
-    });
+    }
     return {
-      top: homeSpacing.middleGap + top * point - HALF_LINE,
-      bottom: homeSpacing.middlePadding + bottom * point - HALF_LINE,
+      top: homeSpacing.middleGap + top * point,
+      bottom: homeSpacing.middlePadding + bottom * point,
     };
   }
 
   it.each([HOME_WAVE_MIN, 90, 150, homeWaveHeight(width)])(
-    'stay away from the texts and the rows, %d points high',
+    'stays 12 points away from the texts and the rows, %d points high',
     (height) => {
-      for (const depth of [0, 0.5, 1]) {
-        const { top, bottom } = gapsAt(height, depth);
+      for (const taps of [0, 1, 4]) {
+        const { top, bottom } = gapsAt(height, taps);
         expect(top).toBeGreaterThan(LEAST_GAP);
         expect(bottom).toBeGreaterThan(LEAST_GAP);
       }

@@ -30,7 +30,7 @@ export const homeSpacing = {
   middlePadding: spacing.m,
   // Between the date and the number.
   underDate: 18,
-  // Between the counter and the wave. The lines can reach the top and the bottom of the wave's height,
+  // Between the counter and the wave. The veils can reach the top and the bottom of the wave's height,
   // so this and the padding under it are what keeps them away from the texts and the rows.
   middleGap: spacing.m,
   // Above the pinned block, and between its parts.

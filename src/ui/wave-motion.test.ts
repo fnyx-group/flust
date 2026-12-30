@@ -1,171 +1,59 @@
-import { FAST_DRAWING, SLOW_DRAWING } from '@/ui/motion';
-import { crestAt, NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
+import { SLOW_DRAWING } from '@/ui/motion';
+import { ballAt } from '@/ui/ride-veils';
+import { sheetFor, wavePaths, type WaveShape, type WaveSheet } from '@/ui/wave';
+import { WAVE_AWAKE_SECONDS } from '@/ui/wave-life';
 import {
+  AGITATED_SHARES,
+  HOME_SHARES,
   homeWave,
-  isAtRest,
   isRideAtRest,
   lockWave,
   nextRide,
-  nextWave,
   onTheCrest,
   RIDE_MARGIN,
+  rideSheet,
   ridingWave,
+  SETTLED_SHARES,
   SETTLES_SECONDS,
   settlingWave,
-  WAVE_AWAKE_SECONDS,
-  type Finger,
   type RideMotion,
-  type WaveMotion,
 } from '@/ui/wave-motion';
+import { WAVE_WIDTH } from '@/ui/wave-path';
+import { seenDots, veilsOf } from '@test/drawn-veils';
 
-const AT_REST: WaveMotion = { moved: 0, pace: 0, awake: WAVE_AWAKE_SECONDS, press: NO_PRESS };
-
-function after(seconds: number, from: WaveMotion, finger: Finger = null): WaveMotion[] {
-  const motions = [from];
-  for (let gone = 0; gone < seconds - SLOW_DRAWING / 2; gone += SLOW_DRAWING) {
-    motions.push(nextWave(motions.at(-1) ?? from, finger, SLOW_DRAWING));
-  }
-  return motions.slice(1);
+// How far the edges go, up or down, in some seconds.
+function furthest(sheet: WaveSheet, from: WaveShape, to: WaveShape): number {
+  const [before, after] = [from, to].map((shape) => seenDots(wavePaths(sheet, shape, [])));
+  return Math.max(...(before ?? []).map(({ y }, dot) => Math.abs((after?.[dot]?.y ?? NaN) - y)));
 }
-const last = (motions: WaveMotion[]) => motions.at(-1) ?? AT_REST;
 
-describe('the rest of the wave', () => {
-  it('comes after a minute without a finger, slowly, and not before', () => {
-    const minute = after(WAVE_AWAKE_SECONDS, AT_REST);
-    expect(minute.some(isAtRest)).toBe(false);
-    expect(last(minute).pace).toBeCloseTo(1);
-    const slowing = after(15, last(minute));
-    expect(isAtRest(last(after(3, last(minute))))).toBe(false);
-    expect(isAtRest(last(slowing))).toBe(true);
-    const paces = slowing.map(({ pace }) => pace);
-    expect(paces).toEqual([...paces].sort((a, b) => b - a));
-  });
+describe('the waves of home and of the lock screen', () => {
+  const sheet = sheetFor({ width: WAVE_WIDTH, height: 234 }, [HOME_SHARES]);
 
-  it('never comes under a finger, and a minute after it', () => {
-    const touched = after(200, AT_REST, { x: 100, y: 0 });
-    expect(touched.some(isAtRest)).toBe(false);
-    const alone = after(WAVE_AWAKE_SECONDS - 1, last(touched));
-    expect(alone.some(isAtRest)).toBe(false);
-    expect(isAtRest(last(after(20, last(alone))))).toBe(true);
-  });
-
-  it('is left from the shape it has, without a jolt', () => {
-    const resting = last(after(80, AT_REST));
-    const [first, ...rest] = after(4, { ...resting, awake: WAVE_AWAKE_SECONDS });
-    expect((first?.moved ?? 0) - resting.moved).toBeLessThan(0.002);
-    expect(last(rest).pace).toBeGreaterThan(0.9);
-  });
-
-  it('does not depend on how often it is drawn', () => {
-    const slow = last(after(3, AT_REST));
-    let fast = AT_REST;
-    for (let step = 0; step < 180; step += 1) fast = nextWave(fast, null, FAST_DRAWING);
-    expect(fast.pace).toBeCloseTo(slow.pace);
-    expect(fast.moved).toBeCloseTo(slow.moved, 1);
-  });
-});
-
-describe('the lines under a finger', () => {
-  it('part in a moment and close more slowly, without going past', () => {
-    const open = after(0.5, AT_REST, { x: 100, y: 10 });
-    expect(last(open).press).toMatchObject({ x: 100, y: 10 });
-    expect(last(open).press.depth).toBeGreaterThan(0.95);
-    const closing = after(3, last(open));
-    const depths = closing.map(({ press }) => press.depth);
-    expect(depths[14]).toBeGreaterThan(0.3);
-    expect(depths.at(-1)).toBeLessThan(0.01);
-    expect(depths).toEqual([...depths].sort((a, b) => b - a));
-    expect(Math.min(...depths)).toBeGreaterThanOrEqual(0);
-  });
-
-  it('follow it rather than jump to it', () => {
-    const open = last(after(0.5, AT_REST, { x: 100, y: 0 }));
-    const { x } = nextWave(open, { x: 200, y: 0 }, SLOW_DRAWING).press;
-    expect(x).toBeGreaterThan(110);
-    expect(x).toBeLessThan(190);
-    expect(last(after(0.5, open, { x: 200, y: 0 })).press.x).toBeCloseTo(200, 0);
-  });
-});
-
-describe('the wave of the lock screen', () => {
-  // The room on each side, in the lowest and the highest drawing it has.
-  it.each([48, 80, 140])('stays in a drawing with %d points on each side', (room) => {
-    const heights = Array.from({ length: 2_400 }, (_, half) => {
-      const path = wavePath({ lines: 32, height: 2 * room }, lockWave(half / 2, room), NO_PRESS);
-      const seen = crests(path).filter(({ x }) => x >= 0 && x <= WAVE_WIDTH);
-      return Math.max(...seen.map(({ y }) => Math.abs(y - room))) / room;
-    });
-    expect(Math.max(...heights)).toBeLessThanOrEqual(1.005);
-    expect(Math.max(...heights)).toBeGreaterThan(0.9);
-  });
-
-  it('is slower than the one of home', () => {
-    const turned = (wave: typeof homeWave) => wave(30, 100).angle - wave(0, 100).angle;
-    expect(turned(lockWave)).toBeGreaterThan(0);
-    expect(turned(lockWave)).toBeLessThan(0.75 * turned(homeWave));
-  });
-});
-
-describe('the wave of home', () => {
-  const ROOM = 85.5;
-  // Twenty minutes of movement.
-  const moments = Array.from({ length: 2_400 }, (_, half) => half / 2);
-
-  // How far from its middle it goes at each moment, in shares of the room.
-  const heights = (room: number) =>
-    moments
-      .map((moved) => {
-        const path = wavePath({ lines: 20, height: 2 * room }, homeWave(moved, room), NO_PRESS);
-        // Past the edges of the screen, nothing shows.
-        const seen = crests(path).filter(({ x }) => x >= 0 && x <= WAVE_WIDTH);
-        return Math.max(...seen.map(({ y }) => Math.abs(y - room))) / room;
-      })
-      .sort((a, b) => a - b);
-
-  it.each([30, 43, ROOM, 107, 117, 140])(
-    'stays in a drawing with %d points on each side, and takes most of it',
-    (room) => {
-      const highest = heights(room).at(-1) ?? 0;
-      expect(highest).toBeLessThanOrEqual(1.005);
-      expect(highest).toBeGreaterThan(0.9);
-    },
-  );
-
-  it('takes more of a low drawing than of a high one', () => {
-    const usual = (room: number) => heights(room)[moments.length / 2] ?? 0;
-    expect(usual(117)).toBeCloseTo(0.72, 1);
-    expect(usual(43)).toBeGreaterThan(0.83);
-  });
-
-  it('does not come back to a shape it had', () => {
-    const start = homeWave(0, ROOM);
-    const closest = moments
-      .filter((moved) => moved > 5)
-      .map((moved) => {
-        const { angle, fan, rise } = homeWave(moved, ROOM);
-        const turn = Math.abs(Math.sin((angle - start.angle) / 2));
-        return turn + Math.abs(fan - start.fan) + Math.abs(rise - start.rise);
-      });
-    expect(Math.min(...closest)).toBeGreaterThan(0.005);
-  });
-
-  it('moves slowly enough for the time between two drawings', () => {
-    const places = (moved: number) =>
-      crests(wavePath({ lines: 20, height: 2 * ROOM }, homeWave(moved, ROOM), NO_PRESS));
-    for (const moved of moments.slice(0, 200)) {
-      const before = places(moved);
-      const steps = places(moved + SLOW_DRAWING).map(({ x, y }, dot) =>
-        Math.hypot(x - (before[dot]?.x ?? 0), y - (before[dot]?.y ?? 0)),
-      );
-      expect(Math.max(...steps)).toBeLessThan(1.5);
+  it('go slowly enough for the time between two drawings', () => {
+    for (const wave of [homeWave, lockWave]) {
+      for (let moved = 0; moved < 200; moved += 1.3) {
+        expect(furthest(sheet, wave(moved), wave(moved + SLOW_DRAWING))).toBeLessThan(0.8);
+      }
     }
+  });
+
+  it('do not come back to a shape they had', () => {
+    for (let moved = 5; moved < 1_200; moved += 0.5) {
+      expect(furthest(sheet, homeWave(0), homeWave(moved))).toBeGreaterThan(2);
+    }
+  });
+
+  it('are slower on the lock screen', () => {
+    const goes = (wave: typeof homeWave) => wave(30).time - wave(0).time;
+    expect(goes(lockWave)).toBeGreaterThan(0);
+    expect(goes(lockWave)).toBeLessThan(0.75 * goes(homeWave));
   });
 });
 
 describe('a wave that settles', () => {
-  const HEIGHT = 300;
-  const at = (moved: number) => settlingWave(moved, HEIGHT);
-  const speed = (moved: number) => (at(moved + 0.01).angle - at(moved).angle) / 0.01;
+  const speed = (moved: number) =>
+    (settlingWave(moved + 0.01).time - settlingWave(moved).time) / 0.01;
 
   it('slows down to a drift, without a jolt as it gets there', () => {
     expect(speed(0)).toBeGreaterThan(2.5);
@@ -173,72 +61,65 @@ describe('a wave that settles', () => {
     speeds.slice(1).forEach((next, index) => {
       expect(next).toBeLessThan((speeds[index] ?? 0) + 1e-6);
     });
-    expect(speed(SETTLES_SECONDS + 5)).toBeCloseTo(0.34);
-    expect(speed(SETTLES_SECONDS - 0.02)).toBeCloseTo(0.34, 1);
+    expect(speed(SETTLES_SECONDS + 5)).toBeCloseTo(0.6);
+    expect(speed(SETTLES_SECONDS - 0.02)).toBeCloseTo(0.6, 1);
   });
 
-  it('ends nearly flat and keeps that shape', () => {
-    expect(at(0).calm).toBe(0);
-    expect(at(SETTLES_SECONDS).calm).toBeCloseTo(0.94);
-    const { angle: _, ...settled } = at(SETTLES_SECONDS);
-    expect(at(60)).toMatchObject(settled);
-  });
-
-  it('never leaves its drawing', () => {
-    for (let moved = 0; moved < 12; moved += 0.05) {
-      const seen = crests(wavePath({ lines: 42, height: HEIGHT }, at(moved), NO_PRESS)).filter(
-        ({ x }) => x >= 0 && x <= WAVE_WIDTH,
-      );
-      expect(Math.min(...seen.map(({ y }) => y))).toBeGreaterThan(1);
-      expect(Math.max(...seen.map(({ y }) => y))).toBeLessThan(HEIGHT - 1);
+  it('goes from one shape to the other, and keeps the last one', () => {
+    expect(settlingWave(0)).toMatchObject(AGITATED_SHARES);
+    for (const moved of [SETTLES_SECONDS, 60]) {
+      const { swell, body } = settlingWave(moved);
+      expect(swell).toBeCloseTo(SETTLED_SHARES.swell);
+      expect(body).toBeCloseTo(SETTLED_SHARES.body);
     }
+  });
+
+  it('ends nearly level', () => {
+    const sheet = sheetFor({ width: WAVE_WIDTH, height: 300 }, [AGITATED_SHARES, SETTLED_SHARES]);
+    const slope = (moved: number) =>
+      Math.max(
+        ...veilsOf(wavePaths(sheet, settlingWave(moved), []))
+          .flatMap(({ upper, lower }) => [upper, lower])
+          .map((edge) => {
+            const ys = edge.map(({ y }) => y);
+            return Math.max(...ys) - Math.min(...ys);
+          }),
+      );
+    expect(slope(0)).toBeGreaterThan(100);
+    for (const moved of [7, 20, 60]) expect(slope(moved)).toBeLessThan(24);
   });
 });
 
-// Points along the lines, in points from the top left corner of the drawing.
-function crests(path: string): { x: number; y: number }[] {
-  return path
-    .split('M')
-    .slice(1)
-    .flatMap((line) => {
-      const numbers = (line.match(/-?\d+/g) ?? []).map((value) => Number(value) / 10);
-      const [x = 0, y = 0, outX = 0, outY = 0, ...rest] = numbers;
-      let from = { x, y };
-      let out = { x: outX, y: outY };
-      const dots: { x: number; y: number }[] = [];
-      for (let index = 0; index < rest.length; index += 4) {
-        const [backX = 0, backY = 0, endX = 0, endY = 0] = rest.slice(index, index + 4);
-        for (let step = 0; step <= 12; step += 1) {
-          const u = step / 12;
-          const v = 1 - u;
-          const at = (a: number, b: number, c: number, d: number) =>
-            v ** 3 * a + 3 * v * v * u * b + 3 * v * u * u * c + u ** 3 * d;
-          dots.push({ x: at(from.x, out.x, backX, endX), y: at(from.y, out.y, backY, endY) });
-        }
-        // The next curve goes on without a corner.
-        from = { x: endX, y: endY };
-        out = { x: 2 * endX - backX, y: 2 * endY - backY };
-      }
-      return dots;
-    });
-}
-
 describe('the ride', () => {
-  const start = onTheCrest(0, 0.8, WAVE_WIDTH / 2);
+  const sheet = rideSheet({ width: WAVE_WIDTH, height: 270 });
+  const start = onTheCrest({ moved: 0, rise: 0.8, x: WAVE_WIDTH / 2 }, sheet);
   function ridden(seconds: number, from: RideMotion, finger: number | null, rise = 0.8) {
     const rides = [from];
     for (let gone = 0; gone < seconds - SLOW_DRAWING / 2; gone += SLOW_DRAWING) {
-      rides.push(nextRide(rides.at(-1) ?? from, finger, rise, SLOW_DRAWING));
+      rides.push(nextRide(rides.at(-1) ?? from, { finger, rise, sheet }, SLOW_DRAWING));
     }
     return rides.slice(1);
   }
   const end = (rides: RideMotion[]) => rides.at(-1) ?? start;
-  const overCrest = ({ moved, rise, x, y }: RideMotion) => y - crestAt(ridingWave(moved, rise), x);
+  const offCrest = ({ moved, rise, x, y }: RideMotion) =>
+    Math.abs(y - ballAt(sheet, ridingWave(moved, rise), x));
 
-  it('follows the finger, on the top of the wave', () => {
+  it('follows the finger, on the crest', () => {
     const there = end(ridden(1, start, 300));
     expect(there.x).toBeCloseTo(300, 0);
-    for (const ride of ridden(8, there, 300)) expect(Math.abs(overCrest(ride))).toBeLessThan(6);
+    for (const ride of ridden(8, there, 300)) expect(offCrest(ride)).toBeLessThan(0.1);
+  });
+
+  it('stays on it as the finger crosses the screen, without a jump', () => {
+    const there = end(ridden(1, start, RIDE_MARGIN));
+    const crossing = ridden(2, there, WAVE_WIDTH - RIDE_MARGIN);
+    expect(end(crossing).x).toBeGreaterThan(300);
+    for (const ride of crossing) expect(offCrest(ride)).toBeLessThan(0.1);
+    crossing.slice(1).forEach((ride, index) => {
+      // It goes down and up along the crest, never straight from one height to another.
+      const { x = NaN, y = NaN } = crossing[index] ?? {};
+      expect(Math.abs(ride.y - y)).toBeLessThan(1.5 * Math.abs(ride.x - x) + 3);
+    });
   });
 
   it('drifts alone from side to side, far from the edges, without a jump', () => {
@@ -248,8 +129,8 @@ describe('the ride', () => {
     expect(Math.min(...places)).toBeGreaterThan(RIDE_MARGIN);
     expect(Math.max(...places)).toBeLessThan(WAVE_WIDTH - RIDE_MARGIN);
     rides.slice(1).forEach((ride, index) => {
-      expect(Math.abs(ride.x - (rides[index]?.x ?? 0))).toBeLessThan(5);
-      expect(Math.abs(ride.y - (rides[index]?.y ?? 0))).toBeLessThan(8);
+      expect(Math.abs(ride.x - (rides[index]?.x ?? NaN))).toBeLessThan(5);
+      expect(Math.abs(ride.y - (rides[index]?.y ?? NaN))).toBeLessThan(5);
     });
   });
 

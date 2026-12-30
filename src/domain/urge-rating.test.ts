@@ -21,4 +21,5 @@ it('draws a higher wave for a higher number, and never none', () => {
   expect(rises[0]).toBeGreaterThan(0);
   expect(rises).toEqual([...rises].sort((a, b) => a - b));
   expect(new Set(rises).size).toBe(rises.length);
+  expect(rises.at(-1)).toBeCloseTo(1);
 });

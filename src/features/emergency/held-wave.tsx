@@ -1,18 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { useAnimatedProps } from 'react-native-reanimated';
+import { useDerivedValue } from 'react-native-reanimated';
 
 import { useLivingWave } from '@/features/shared/use-living-wave';
 import { useMotion, type Motion } from '@/features/shared/use-motion';
 import { spacing } from '@/ui/theme';
-import { useTheme } from '@/ui/theme-context';
-import { NO_PRESS, WAVE_WIDTH, wavePath } from '@/ui/wave';
+import { sheetFor, wavePaths } from '@/ui/wave';
 import { WaveDrawing } from '@/ui/wave-drawing';
-import { SETTLES_SECONDS, settlingWave } from '@/ui/wave-motion';
-
-const MOST_LINES = 42;
-// Closer, they melt into a flat shape once they are parallel.
-const POINTS_PER_LINE = 5;
+import { AGITATED_SHARES, SETTLED_SHARES, SETTLES_SECONDS, settlingWave } from '@/ui/wave-motion';
 
 const MOST_HEIGHT = 340;
 // Lower, nothing is drawn: large text takes the room.
@@ -20,7 +15,7 @@ const LEAST_HEIGHT = 100;
 
 // It goes this long at a speed that takes twice as many drawings. After that, even its quickest
 // points go by less than a point between two of the slower ones.
-const FAST_SECONDS = 5;
+const FAST_SECONDS = 4;
 
 // A wave from one edge of the screen to the other, in the height that the texts leave, that arrives
 // agitated and calms down. Decoration: it says nothing of the person.
@@ -44,7 +39,6 @@ export function HeldWave() {
 }
 
 function SettlingWave({ motion, height }: { motion: Motion; height: number }) {
-  const { colors } = useTheme();
   // Never 0, which it can be for a moment: the drawing divides by it.
   const width = Math.max(1, useWindowDimensions().width);
   const { wave } = useLivingWave(motion, {
@@ -52,14 +46,11 @@ function SettlingWave({ motion, height }: { motion: Motion; height: number }) {
     stillAt: SETTLES_SECONDS,
     fastUntil: FAST_SECONDS,
   });
-  const lines = Math.min(MOST_LINES, Math.floor(height / POINTS_PER_LINE));
-  const drawn = (height * WAVE_WIDTH) / width;
-  const path = useAnimatedProps(() => ({
-    d: wavePath({ lines, height: drawn }, settlingWave(wave.get().moved, drawn), NO_PRESS),
-  }));
+  const sheet = sheetFor({ width, height }, [AGITATED_SHARES, SETTLED_SHARES]);
+  const paths = useDerivedValue(() => wavePaths(sheet, settlingWave(wave.get().moved), []));
   return (
     <View style={styles.drawing}>
-      <WaveDrawing path={path} color={colors.wave} width={width} height={height} />
+      <WaveDrawing paths={paths} width={width} height={height} />
     </View>
   );
 }

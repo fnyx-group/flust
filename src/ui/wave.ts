@@ -1,226 +1,246 @@
-// The drawing of a wave: a sheet of lines from edge to edge, each one a little further along the same
-// curve. The path is computed again for each drawing, off the JavaScript thread, so everything here
-// that takes part in it is a worklet.
+import { tapDepth, type WaveTap } from '@/ui/wave-life';
+import { edgeStops, veilPath, WAVE_WIDTH, type Height, type Size } from '@/ui/wave-path';
 
-// The width of the screen in the drawing, in points, whatever the one of the phone.
-export const WAVE_WIDTH = 390;
+// The drawing of a wave: four veils of silk from edge to edge, translucent, that slide over one
+// another. Nothing in it is a line: thin lines close to one another shimmer as they move. The paths are
+// computed again for each drawing, off the JavaScript thread, so everything here that takes part in it
+// is a worklet.
 
-// The coordinates are written as whole numbers, ten to a point.
-export const WAVE_UNIT = 10;
+// A veil is what lies between two edges that go up and down on their own.
+type Veil = {
+  // Its middle and its thickness, in points.
+  readonly place: number;
+  readonly thick: number;
+  // Its swell: how high, its length and its speed, in points and in radians a second, and its start.
+  readonly high: number;
+  readonly length: number;
+  readonly speed: number;
+  readonly start: number;
+  // Where its ripple starts.
+  readonly ripple: number;
+};
 
-const FEWEST_LINES = 20;
-const MOST_LINES = 50;
-const RANKS_TO_MOST = 6;
+// From the back to the front.
+const VEILS: readonly Veil[] = [
+  { place: -46, thick: 52, high: 30, length: 74, speed: -0.46, start: 0, ripple: 0 },
+  { place: -14, thick: 58, high: 34, length: 88, speed: 0.36, start: 1.7, ripple: 1 },
+  { place: 14, thick: 46, high: 28, length: 69, speed: -0.5, start: 3.4, ripple: 2 },
+  { place: 30, thick: 34, high: 24, length: 97, speed: 0.42, start: 5, ripple: 3 },
+];
 
-// Lines closer than this melt into a flat shape: a low wave has fewer of them.
-const POINTS_PER_LINE = 3;
+// The lower edge has a swell of its own, a little lower, shorter and later than the upper one, which
+// also has a ripple.
+const LOWER = { high: 0.9, length: 0.86, speed: 0.9, later: 0.9 } as const;
+const RIPPLE = { high: 6, length: 41, speed: 0.3 } as const;
 
-// The sheet gets denser with each of the first six ranks, which are never lost. It is a texture, not a
-// measure: the numbers around it say the days. `height` is the one it has on screen, in points.
-export function waveLines(unlockedRanks: number, height: number): number {
-  const share = Math.min(1, unlockedRanks / RANKS_TO_MOST);
-  const lines = FEWEST_LINES + Math.round((MOST_LINES - FEWEST_LINES) * share);
-  return Math.min(lines, Math.max(FEWEST_LINES, Math.round(height / POINTS_PER_LINE)));
-}
+// Where the edges of a veil would cross, it stays this thick, in points of a whole drawing. On any
+// screen and after any tap, it keeps the second one, in points of that screen: thinner, it would
+// tremble like a line.
+const THINNEST = 8;
+const THINNEST_ON_SCREEN = 3.2;
 
-export type WaveSheet = {
-  readonly lines: number;
-  // Of the drawing, in points on a screen WAVE_WIDTH points wide. The wave is around its middle.
-  readonly height: number;
+// How much of the wave of home there is in a wave: 1 for all of it.
+export type WaveShares = {
+  // How high the edges go up and down.
+  readonly swell: number;
+  // How thick the veils are, and how far apart.
+  readonly body: number;
 };
 
 // The wave at one moment.
-export type WaveShape = {
-  // Where the lines are in their movement, in radians: the same shape comes back after a full circle.
-  readonly angle: number;
-  // How far apart the movements of the first and of the last line are.
-  readonly fan: number;
-  // How high it goes, 1 for the curve as it is written below.
-  readonly rise: number;
-  // From 0, a wave, to 1, parallel lines that hardly move.
-  readonly calm: number;
+export type WaveShape = WaveShares & {
+  // The seconds it has moved for.
+  readonly time: number;
 };
 
-// A finger on the wave, in points from the left edge and from the middle. `depth` goes from 0,
-// without a finger, to 1.
-export type WavePress = { readonly x: number; readonly y: number; readonly depth: number };
+// The room of a wave. The heights are counted from the middle of the drawing, in points on a screen
+// WAVE_WIDTH points wide.
+export type WaveSheet = {
+  readonly height: number;
+  readonly scale: number;
+  // What the shape has in the middle of the drawing.
+  readonly middle: number;
+  // Of a veil: for the shape, before it is made larger or smaller, and in the drawing.
+  readonly thinnest: number;
+  readonly least: number;
+};
 
-export const NO_PRESS: WavePress = { x: WAVE_WIDTH / 2, y: 0, depth: 0 };
+type Fit = Pick<WaveSheet, 'scale' | 'middle' | 'thinnest'>;
 
-// Under this, a press moves nothing by as much as a fifth of a point.
-export const LEAST_PRESS = 0.004;
-
-type Point = readonly [x: number, y: number];
-
-// How far a press parts the lines at most, and how far from it they feel it, in points. In a low
-// drawing, they part by a fifth of its height: any further would push them out of it.
-const PARTED = 36;
-const PRESS_REACH = 65;
-const PRESS_EDGE = 20;
-// The whole wave gets lower by this share, since the bent lines go a little over the crests.
-const PRESS_LOWERS = 0.05;
-
-// Parallel lines take this share of the height, and keep a ripple of this many points.
-const CALM_SPAN = 0.56;
-const RIPPLE = 7;
-const RIPPLE_LENGTH = 62;
-
-// Even, so that both sides count the same.
-const REACH_POWER = 12;
-
-// Each line is two curves. A press or the ripple bends them in the middle, which takes more points.
-const PIECES = { still: 1, calm: 2, pressed: 4 } as const;
-
-// One line of the wave, by the points of its two curves. Across the wave, they are counted from its
-// middle.
-function lineAt(
-  share: number,
-  { angle, fan }: Pick<WaveShape, 'angle' | 'fan'>,
-  rise: number,
-): readonly [Point, Point, Point, Point, Point, Point, Point] {
-  'worklet';
-  const sin = Math.sin(angle);
-  const cos = Math.cos(angle);
-  const own = angle + 1.6 * fan * share;
-  const ownSin = Math.sin(own);
-  const ownCos = Math.cos(own);
-  const reach: Point = [
-    105 + 26 * cos,
-    rise * (111 - 155 * share + 19 * Math.sin(2 * angle + 0.8 * share)),
-  ];
-  const half: Point = [191 + 22 * sin, rise * (23 * share + 14 * Math.sin(angle + 2.6 * share))];
-  return [
-    [-14, rise * (15 + 35 * share + 11 * ownSin)],
-    [51 + 23 * ownSin, rise * (-13 - 110 * share + 31 * ownCos)],
-    reach,
-    half,
-    // The second curve goes on from the first one without a corner.
-    [2 * half[0] - reach[0], 2 * half[1] - reach[1]],
-    [323 - 14 * cos, rise * (-66 + 144 * share + 23 * ownCos)],
-    [411, rise * (-43 * share + 22 * ownSin)],
-  ];
-}
-
-// How far from its middle a wave with a rise of 1 goes at one moment, in points. The highest crest
-// counts the most and the others a little, so that this changes smoothly when another one takes over.
-export function waveReach(shape: Pick<WaveShape, 'angle' | 'fan'>): number {
-  'worklet';
-  let sum = 0;
-  for (let line = 0; line <= 4; line += 1) {
-    const [start, leave, reach, half, goOn, arrive, end] = lineAt(line / 4, shape, 1);
-    for (let time = 0.2; time < 0.9; time += 0.1) {
-      const rest = 1 - time;
-      const [a, b, c, d] = [rest ** 3, 3 * rest * rest * time, 3 * rest * time * time, time ** 3];
-      sum += (a * start[1] + b * leave[1] + c * reach[1] + d * half[1]) ** REACH_POWER;
-      sum += (a * half[1] + b * goOn[1] + c * arrive[1] + d * end[1]) ** REACH_POWER;
-    }
-  }
-  return sum ** (1 / REACH_POWER);
-}
-
-// Every line in one path, which is one element to draw whatever their number. The lines start and end
-// outside the screen.
-export function wavePath({ lines, height }: WaveSheet, shape: WaveShape, press: WavePress): string {
-  'worklet';
-  const { calm, angle } = shape;
-  const middle = height / 2;
-  const rise = shape.rise * (1 - calm) * (1 - PRESS_LOWERS * press.depth);
-  const pressed = press.depth > LEAST_PRESS;
-  const pieces = pressed ? PIECES.pressed : calm > 0 ? PIECES.calm : PIECES.still;
-  const parted = press.depth * Math.min(PARTED, height / 5);
-
-  // Where a point of a line goes once the ripple and the finger have moved it.
-  const place = (x: number, across: number, share: number): string => {
-    let y = across;
-    if (calm > 0) {
-      const flat = (share - 0.5) * CALM_SPAN * height;
-      y += calm * (flat + RIPPLE * Math.sin(x / RIPPLE_LENGTH + angle + 1.4 * share));
-    }
-    if (pressed) {
-      // Nothing moves at the edges of the drawing, so that no line is pushed out of it.
-      const room = Math.max(0, 1 - (y / middle) ** 2);
-      const near = Math.exp(-(((x - press.x) / PRESS_REACH) ** 2));
-      y += parted * room * near * Math.tanh((y - press.y) / PRESS_EDGE);
-    }
-    return `${Math.round(x * WAVE_UNIT)} ${Math.round((middle + y) * WAVE_UNIT)}`;
-  };
-
-  // One curve, in pieces, from where the path is.
-  const curve = (
-    [ax, ay]: Point,
-    [bx, by]: Point,
-    [cx, cy]: Point,
-    [dx, dy]: Point,
-    share: number,
-  ): string => {
-    let drawn = '';
-    for (let piece = 1; piece <= pieces; piece += 1) {
-      const time = piece / pieces;
-      const rest = 1 - time;
-      const a = rest * rest;
-      const b = 2 * time * rest;
-      const c = time * time;
-      const x = a * (rest * ax + 3 * time * bx) + c * (3 * rest * cx + time * dx);
-      const y = a * (rest * ay + 3 * time * by) + c * (3 * rest * cy + time * dy);
-      // The last control point of the piece is this far before its end.
-      const back = (a * (bx - ax) + b * (cx - bx) + c * (dx - cx)) / pieces;
-      const up = (a * (by - ay) + b * (cy - by) + c * (dy - cy)) / pieces;
-      drawn += `S${place(x - back, y - up, share)} ${place(x, y, share)}`;
-    }
-    return drawn;
-  };
-
-  let path = '';
-  for (let line = 0; line < lines; line += 1) {
-    const share = lines === 1 ? 0 : line / (lines - 1);
-    const [start, leave, reach, half, goOn, arrive, end] = lineAt(share, shape, rise);
-
-    const first = place(
-      start[0] + (leave[0] - start[0]) / pieces,
-      start[1] + (leave[1] - start[1]) / pieces,
-      share,
-    );
-    // S takes its first control point from the piece before: only the first one gives it.
-    path += `M${place(start[0], start[1], share)}C${first} `;
-    path += curve(start, leave, reach, half, share).slice(1);
-    path += curve(half, goOn, arrive, end, share);
-  }
-  return path;
-}
-
-// Halves of a curve: enough to find a place to a fifth of a point.
-const HALVINGS = 10;
-// The lines next to one another are nearly at the same height: a few of them find the top of all.
-const CREST_LINES = 12;
-
-// How high a curve is at a distance from the left edge. The points of a line always go to the right.
-function heightAt(x: number, [ax, ay]: Point, [bx, by]: Point, [cx, cy]: Point, [dx, dy]: Point) {
-  'worklet';
-  const at = (time: number, a: number, b: number, c: number, d: number) => {
-    const rest = 1 - time;
-    return rest * rest * (rest * a + 3 * time * b) + time * time * (3 * rest * c + time * d);
-  };
-  let from = 0;
-  let to = 1;
-  for (let halving = 0; halving < HALVINGS; halving += 1) {
-    const time = (from + to) / 2;
-    if (at(time, ax, bx, cx, dx) < x) from = time;
-    else to = time;
-  }
-  return at((from + to) / 2, ay, by, cy, dy);
-}
-
-// The top of the wave at a distance from the left edge, across from its middle: where something rides
-// it. For a wave without calm nor finger.
-export function crestAt(shape: WaveShape, x: number): number {
-  'worklet';
+function fit(height: number, all: readonly WaveShares[], thinnest: number): Fit {
   let top = Infinity;
-  for (let line = 0; line < CREST_LINES; line += 1) {
-    const share = line / (CREST_LINES - 1);
-    const [start, leave, reach, half, goOn, arrive, end] = lineAt(share, shape, shape.rise);
-    const across =
-      x < half[0] ? heightAt(x, start, leave, reach, half) : heightAt(x, half, goOn, arrive, end);
-    top = Math.min(top, across);
+  let bottom = -Infinity;
+  for (const { swell, body } of all) {
+    for (const { place, thick, high } of VEILS) {
+      const upper = swell * (high + RIPPLE.high);
+      const lower = swell * LOWER.high * high;
+      // What keeps the veil from being too thin also moves its edges, the most where it is thin.
+      const over = (at: number) => (Math.hypot(Math.max(0, at), thinnest) - Math.max(0, at)) / 2;
+      top = Math.min(top, body * (place - thick / 2) - upper - over(body * thick + upper - lower));
+      bottom = Math.max(
+        bottom,
+        body * (place + thick / 2) + lower + over(body * thick + lower - upper),
+      );
+    }
   }
-  return top;
+  return { scale: height / (bottom - top), middle: (top + bottom) / 2, thinnest };
+}
+
+// Thicker veils take more room, which makes the shape smaller, which asks for thicker veils: this many
+// turns are enough for the lowest wave on the narrowest screen.
+const FITS = 12;
+
+// The largest a wave can be drawn in a size on screen without ever leaving it, whatever the moment.
+// `all` are the shapes it goes between.
+export function sheetFor(size: Size, all: readonly WaveShares[]): WaveSheet {
+  const point = size.width / WAVE_WIDTH;
+  const height = size.height / point;
+  const least = THINNEST_ON_SCREEN / point;
+  let found = fit(height, all, THINNEST);
+  for (let turn = 0; turn < FITS; turn += 1) {
+    found = fit(height, all, Math.max(THINNEST, least / found.scale));
+  }
+  return { ...found, height, least };
+}
+
+type Edges = readonly [Height, Height];
+
+// The two edges of a veil, without a tap.
+function edgesAt(
+  veil: Veil,
+  x: number,
+  { time, swell, body }: WaveShape,
+  { scale, middle, thinnest }: WaveSheet,
+): Edges {
+  'worklet';
+  const { place, thick, high, length, speed, start } = veil;
+  const swelling = x / length + time * speed + start;
+  const ripple = x / RIPPLE.length + time * RIPPLE.speed + veil.ripple;
+  const upper = swell * (high * Math.sin(swelling) + RIPPLE.high * Math.sin(ripple));
+  const upperSlope =
+    swell *
+    ((high / length) * Math.cos(swelling) + (RIPPLE.high / RIPPLE.length) * Math.cos(ripple));
+
+  const lowerLength = length * LOWER.length;
+  const lowerSwelling = x / lowerLength + time * speed * LOWER.speed + start + LOWER.later;
+  const lower = swell * LOWER.high * high * Math.sin(lowerSwelling);
+  const lowerSlope = ((swell * LOWER.high * high) / lowerLength) * Math.cos(lowerSwelling);
+
+  // Where the edges would cross, they come near and part again instead.
+  const apart = body * thick + lower - upper;
+  const thickness = Math.hypot(apart, thinnest);
+  const thicknessSlope = (apart * (lowerSlope - upperSlope)) / thickness;
+  const center = body * place + (upper + lower) / 2 - middle;
+  const centerSlope = (upperSlope + lowerSlope) / 2;
+  return [
+    [scale * (center - thickness / 2), scale * (centerSlope - thicknessSlope / 2)],
+    [scale * (center + thickness / 2), scale * (centerSlope + thicknessSlope / 2)],
+  ];
+}
+
+// How far a tap parts the edges over it from the ones under it, in points, and how many points it
+// takes to go from one side to the other. Both for a scale of 1. Taps in the same place add up to
+// PARTED_MOST at most, so that no veil is crushed against the edge of the drawing.
+const PARTED = 30;
+const PARTED_MOST = 50;
+const PARTED_EDGE = 26;
+// The opening then runs to both sides, in points a second.
+const RUNS = 165;
+const RUNS_AFTER = 0.1;
+// How wide it is, squared.
+const REACH_SQUARED = 2_300;
+
+// How far a tap pushes the edges at a distance from the left: one bump that parts in two. Divided by
+// what the two add up to at first, so that they leave from a single one without a kink.
+function pushAt(x: number, tap: WaveTap): Height {
+  'worklet';
+  const run = RUNS * Math.max(0, tap.age - RUNS_AFTER);
+  const right = x - tap.x - run;
+  const left = x - tap.x + run;
+  const toRight = Math.exp(-(right * right) / REACH_SQUARED);
+  const toLeft = Math.exp(-(left * left) / REACH_SQUARED);
+  const size = (PARTED * tapDepth(tap)) / (1 + Math.exp((-4 * run * run) / REACH_SQUARED));
+  return [
+    size * (toRight + toLeft),
+    (-2 * size * (right * toRight + left * toLeft)) / REACH_SQUARED,
+  ];
+}
+
+type Push = { readonly y: number; readonly far: number; readonly slope: number };
+
+function part([y, slope]: Height, pushes: readonly Push[], { height, scale }: WaveSheet): Height {
+  'worklet';
+  if (pushes.length === 0) return [y, slope];
+  const edge = PARTED_EDGE * scale;
+  let sum = 0;
+  let sumSlope = 0;
+  for (const push of pushes) {
+    const side = Math.tanh((y - push.y) / edge);
+    sum += push.far * side;
+    sumSlope += push.slope * side + (push.far * (1 - side * side) * slope) / edge;
+  }
+  const share = Math.tanh(sum / PARTED_MOST);
+  const far = scale * PARTED_MOST * share;
+  const farSlope = scale * (1 - share * share) * sumSlope;
+
+  // A push moves an edge less and less as it nears the top or the bottom of the drawing. Written this
+  // way, none goes out, however hard it is pushed, and none passes another.
+  const room = height / 2;
+  const at = y / room;
+  const by = Math.tanh(far / room);
+  const over = 1 + at * by;
+  return [
+    (room * (at + by)) / over,
+    ((1 - by * by) * (slope + (1 - at * at) * farSlope)) / (over * over),
+  ];
+}
+
+// A veil whose edges a tap has moved. One that is pressed against the top or the bottom of the drawing
+// gets thinner, but never under the least: what it has over it shrinks as much as the veil does.
+function partVeil([over, under]: Edges, pushes: readonly Push[], sheet: WaveSheet): Edges {
+  'worklet';
+  if (pushes.length === 0) return [over, under];
+  const [upper, upperSlope] = part(over, pushes, sheet);
+  const [lower, lowerSlope] = part(under, pushes, sheet);
+  const usual = under[0] - over[0];
+  const now = lower - upper;
+  const nowSlope = lowerSlope - upperSlope;
+  const share = now / usual;
+  const shareSlope = (nowSlope - share * (under[1] - over[1])) / usual;
+  const squared = sheet.least ** 2;
+  const thick = Math.sqrt(now ** 2 + squared * (1 - share ** 2));
+  const more = thick - now;
+  const moreSlope = (now * nowSlope - squared * share * shareSlope) / thick - nowSlope;
+
+  // The edge that is close to the top or the bottom keeps its place, and the other one moves away.
+  const room = sheet.height / 2;
+  const up = (1 + upper / room) / 2;
+  const down = (1 - lower / room) / 2;
+  return [
+    [upper - more * up, upperSlope - moreSlope * up - (more * upperSlope) / (2 * room)],
+    [lower + more * down, lowerSlope + moreSlope * down - (more * lowerSlope) / (2 * room)],
+  ];
+}
+
+// One closed path for each veil, from the back to the front.
+export function wavePaths(
+  sheet: WaveSheet,
+  shape: WaveShape,
+  taps: readonly WaveTap[],
+): readonly string[] {
+  'worklet';
+  const pushes = edgeStops.map((x) =>
+    taps.map((tap) => {
+      const [far, slope] = pushAt(x, tap);
+      return { y: tap.y, far, slope };
+    }),
+  );
+  return VEILS.map((veil) =>
+    veilPath(
+      edgeStops.map((x, stop) =>
+        partVeil(edgesAt(veil, x, shape, sheet), pushes[stop] ?? [], sheet),
+      ),
+      sheet.height,
+    ),
+  );
 }

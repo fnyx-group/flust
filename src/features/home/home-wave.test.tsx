@@ -1,37 +1,30 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions, StyleSheet, type ViewStyle } from 'react-native';
 
-import { MS_PER_DAY } from '@/domain/time';
-import { ClockContext } from '@/features/clock/clock-context';
-import type { TickClock } from '@/features/clock/minute-clock';
 import { HomeWave } from '@/features/home/home-wave';
 import type { Motion } from '@/features/shared/use-motion';
-import { WAVE_AWAKE_SECONDS } from '@/ui/wave-motion';
-import { journeyOf } from '@test/arbitraries';
-import { movingPath } from '@test/moving-path';
+import { WAVE_AWAKE_SECONDS } from '@/ui/wave-life';
+import { WAVE_WIDTH } from '@/ui/wave-path';
+import { heightAt, veilsOf } from '@test/drawn-veils';
+import { movingVeils } from '@test/moving-veils';
 
 let mockMotion: Motion = 'moving';
 jest.mock('@/features/shared/use-motion', () => ({ useMotion: () => mockMotion }));
 jest.mock('react-native-svg', () =>
-  jest.requireActual<typeof import('@test/moving-path')>('@test/moving-path').svgWithMovingPath(),
+  jest
+    .requireActual<typeof import('@test/moving-veils')>('@test/moving-veils')
+    .svgWithMovingVeils(),
 );
 
 const WIDTH = Dimensions.get('window').width;
 const HEIGHT = 120;
 
-const NOW = Date.UTC(2026, 11, 18, 12);
-const clock: TickClock = { now: () => NOW, exactNow: () => NOW, subscribe: () => () => undefined };
-const wave = (days = 9) => (
-  <ClockContext value={clock}>
-    <HomeWave journey={journeyOf(NOW - days * MS_PER_DAY)} unlockedRanks={[]} height={HEIGHT} />
-  </ClockContext>
-);
+const wave = () => <HomeWave height={HEIGHT} />;
 
 const pass = (seconds: number) => act(async () => jest.advanceTimersByTimeAsync(seconds * 1_000));
 
 const styleOf = (node: { props: Record<string, unknown> } | undefined): ViewStyle =>
   StyleSheet.flatten(node?.props.style as ViewStyle) ?? {};
-const linesOf = (drawn: string) => drawn.split('M').length - 1;
 
 const TOUCHES = ['onTouchStart', 'onTouchMove', 'onTouchEnd', 'onTouchCancel'];
 function sea() {
@@ -39,43 +32,108 @@ function sea() {
   if (view === undefined) throw new Error('The wave does not listen to touches.');
   return view;
 }
-const at = (locationX: number, locationY: number) => ({ nativeEvent: { locationX, locationY } });
+// A finger on the wave, whose top left corner is the one of the screen.
+const at = (x: number, y: number, timestamp = 0, touches: readonly object[] = [{}]) => ({
+  nativeEvent: { locationX: x, locationY: y, pageX: x, pageY: y, timestamp, touches },
+});
+// The finger that has just left is not on the screen any more.
+const left = (x: number, y: number, timestamp: number) => at(x, y, timestamp, []);
+async function tap(x: number, y: number) {
+  await fireEvent(sea(), 'touchStart', at(x, y));
+  await fireEvent(sea(), 'touchEnd', left(x, y, 80));
+}
 
 beforeEach(() => {
   mockMotion = 'moving';
-  jest.useFakeTimers({ now: NOW });
+  jest.useFakeTimers();
 });
 afterEach(async () => {
   await pass(0);
   jest.useRealTimers();
 });
 
-it('moves each line, then rests until a finger wakes it', async () => {
+it('moves, then rests until a tap wakes it', async () => {
   await render(wave());
-  const first = movingPath();
+  const first = movingVeils();
   await pass(3);
-  expect(movingPath()).not.toBe(first);
+  expect(movingVeils()).not.toEqual(first);
   await pass(WAVE_AWAKE_SECONDS + 15);
-  const resting = movingPath();
+  const resting = movingVeils();
   await pass(600);
-  expect(movingPath()).toBe(resting);
-  await fireEvent(sea(), 'touchStart', at(WIDTH / 2, HEIGHT / 2));
-  await fireEvent(sea(), 'touchEnd', at(WIDTH / 2, HEIGHT / 2));
+  expect(movingVeils()).toEqual(resting);
+  await tap(WIDTH / 2, HEIGHT / 2);
   await pass(3);
-  expect(movingPath()).not.toBe(resting);
+  expect(movingVeils()).not.toEqual(resting);
 });
 
-it('parts its lines under a finger, and closes them when the scroll takes the touch', async () => {
+// How far the edges are from their usual place, where the wave is tapped and far from there.
+async function moved(touch: () => Promise<unknown>) {
+  const { unmount } = await render(wave());
+  await pass(2);
+  await pass(0.2);
+  const usual = veilsOf(movingVeils());
+  await unmount();
   await render(wave());
-  const closed = movingPath().length;
-  await fireEvent(sea(), 'touchStart', at(100, 40));
-  await fireEvent(sea(), 'touchMove', at(120, 50));
-  await pass(0.5);
-  // Bent lines have more points.
-  expect(movingPath().length).toBeGreaterThan(2 * closed);
-  await fireEvent(sea(), 'touchCancel', at(120, 50));
-  await pass(4);
-  expect(movingPath().length).toBeLessThan(1.5 * closed);
+  await pass(2);
+  await touch();
+  await pass(0.2);
+  const now = veilsOf(movingVeils());
+  return (x: number) =>
+    Math.max(
+      ...now.flatMap(({ upper, lower }, veil) => [
+        Math.abs(heightAt(upper, x) - heightAt(usual[veil]?.upper ?? [], x)),
+        Math.abs(heightAt(lower, x) - heightAt(usual[veil]?.lower ?? [], x)),
+      ]),
+    );
+}
+// In points of the drawing, as wide as the boards.
+const TAPPED = 100;
+const onScreen = (TAPPED * WIDTH) / WAVE_WIDTH;
+
+it('parts its veils where it is tapped', async () => {
+  const by = await moved(() => tap(onScreen, HEIGHT / 2));
+  expect(by(TAPPED)).toBeGreaterThan(5);
+  expect(by(WAVE_WIDTH - 20)).toBeLessThan(2);
+});
+
+// Every edge goes away from the finger: a place counted from the wrong height would send them the other
+// way.
+it.each([
+  ['down under a tap near the top', 3, 1],
+  ['up over a tap near the bottom', HEIGHT - 3, -1],
+])('sends its veils %s', async (_, y, way) => {
+  const edges = () =>
+    veilsOf(movingVeils()).flatMap(({ upper, lower }) => [
+      heightAt(upper, TAPPED),
+      heightAt(lower, TAPPED),
+    ]);
+  const after = async (touch: () => Promise<unknown>) => {
+    const { unmount } = await render(wave());
+    await pass(2);
+    await touch();
+    await pass(0.15);
+    const now = edges();
+    await unmount();
+    return now;
+  };
+  const usual = await after(async () => undefined);
+  const now = await after(() => tap(onScreen, y));
+  const away = now.map((height, edge) => way * (height - (usual[edge] ?? NaN)));
+  expect(Math.min(...away)).toBeGreaterThan(0);
+  expect(Math.max(...away)).toBeGreaterThan(5);
+});
+
+it('does nothing under a finger that holds, drags or scrolls', async () => {
+  const by = await moved(async () => {
+    await fireEvent(sea(), 'touchStart', at(onScreen, 40));
+    await fireEvent(sea(), 'touchEnd', left(onScreen, 40, 600));
+    await fireEvent(sea(), 'touchStart', at(onScreen, 40, 700));
+    await fireEvent(sea(), 'touchMove', at(onScreen, 80, 750));
+    await fireEvent(sea(), 'touchEnd', left(onScreen, 90, 800));
+    await fireEvent(sea(), 'touchStart', at(onScreen, 40, 900));
+    await fireEvent(sea(), 'touchCancel', left(onScreen, 45, 950));
+  });
+  expect(by(TAPPED)).toBeLessThan(0.2);
 });
 
 it('only listens to touches: the scroll, the taps and screen readers never meet it', async () => {
@@ -85,6 +143,8 @@ it('only listens to touches: the scroll, the taps and screen readers never meet 
   expect(props).toMatchObject({
     accessibilityElementsHidden: true,
     importantForAccessibility: 'no-hide-descendants',
+    // The places of the touches are then the ones in the wave, not in a view of its drawing.
+    pointerEvents: 'box-only',
   });
 });
 
@@ -92,7 +152,8 @@ it('draws in the height home gives it, and never over the texts around it', asyn
   await render(wave());
   expect(styleOf(sea()).height).toBe(HEIGHT);
   const [svg] = screen.container.queryAll((node) => node.type === 'RNSVGSvgView');
-  expect(styleOf(svg)).toMatchObject({ width: WIDTH, height: HEIGHT });
+  // Two points past each side of the screen.
+  expect(styleOf(svg)).toMatchObject({ width: WIDTH + 4, height: HEIGHT });
   expect(sea().queryAll((node) => styleOf(node).top !== undefined)).toEqual([]);
 });
 
@@ -100,8 +161,10 @@ it('draws whole numbers, even while the window has no width', async () => {
   const window = Dimensions.get('window');
   Dimensions.set({ window: { ...window, width: 0 } });
   await render(wave());
-  expect(movingPath()).toMatch(/^M-?\d/);
-  expect(movingPath()).not.toMatch(/NaN|Infinity/);
+  for (const path of movingVeils()) {
+    expect(path).toMatch(/^M-?\d/);
+    expect(path).not.toMatch(/NaN|Infinity/);
+  }
   await act(async () => Dimensions.set({ window }));
 });
 
@@ -111,39 +174,30 @@ it('stops when nobody sees it, and leaves from there when it is back in view', a
   mockMotion = 'paused';
   await rerender(wave());
   await pass(0);
-  const left = movingPath();
+  const stopped = movingVeils();
   await pass(60);
-  expect(movingPath()).toBe(left);
+  expect(movingVeils()).toEqual(stopped);
   mockMotion = 'moving';
   await rerender(wave());
   await pass(3);
-  expect(movingPath()).not.toBe(left);
+  expect(movingVeils()).not.toEqual(stopped);
 });
 
 it.each<Motion>(['still', 'unknown', 'paused'])('does not move while %s', async (motion) => {
   mockMotion = motion;
   await render(wave());
-  const first = movingPath();
-  await fireEvent(sea(), 'touchStart', at(100, 40));
+  const first = movingVeils();
+  await tap(100, 40);
   await pass(5);
-  expect(movingPath()).toBe(first);
+  expect(movingVeils()).toEqual(first);
 });
 
 it('goes back to its first shape at once when reduce motion is turned on', async () => {
   const { rerender } = await render(wave());
-  const still = movingPath();
+  const still = movingVeils();
   await pass(5);
   mockMotion = 'still';
   await rerender(wave());
   await pass(0);
-  expect(movingPath()).toBe(still);
-});
-
-it('gets denser with the ranks, while it moves', async () => {
-  const { rerender } = await render(wave(0));
-  const few = linesOf(movingPath());
-  await pass(1);
-  await rerender(wave(400));
-  await pass(1);
-  expect(linesOf(movingPath())).toBeGreaterThan(few);
+  expect(movingVeils()).toEqual(still);
 });
