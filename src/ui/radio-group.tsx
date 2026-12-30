@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { ChoiceCard, ChoiceList } from '@/ui/choice';
-import { typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-export type RadioOption<K extends string> = { key: K; label: string };
+export type RadioOption<K extends string> = {
+  key: K;
+  label: string;
+  // What the choice is, under its label.
+  detail?: string;
+};
 
 type RadioGroupProps<K extends string> = {
   accessibilityLabel: string;
@@ -26,9 +31,12 @@ export function RadioGroup<K extends string>({
   const styles = useStyles();
   return (
     <ChoiceList accessibilityLabel={accessibilityLabel}>
-      {options.map(({ key, label }) => (
+      {options.map(({ key, label, detail }) => (
         <ChoiceCard key={key} checked={key === selected} onPress={() => onSelect(key)}>
-          <Text style={styles.label}>{label}</Text>
+          <View style={styles.texts}>
+            <Text style={styles.label}>{label}</Text>
+            {detail !== undefined && <Text style={styles.detail}>{detail}</Text>}
+          </View>
         </ChoiceCard>
       ))}
       {last}
@@ -37,9 +45,16 @@ export function RadioGroup<K extends string>({
 }
 
 const useStyles = makeStyles(({ colors }) => ({
+  texts: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
   label: {
     ...typography.row,
-    flex: 1,
     color: colors.text,
+  },
+  detail: {
+    ...typography.detail,
+    color: colors.textSecondary,
   },
 }));

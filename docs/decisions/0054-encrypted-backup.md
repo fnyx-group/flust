@@ -88,3 +88,7 @@ A restore replaced the app lock with the one of the backup. A backup made before
 ## Update, 2026-12-30: the suggested reminder
 
 The answers to the reminders suggested from the statistics join the settings of a backup, so that a suggestion refused on one phone does not come back on the next ([0072](0072-reminder-suggestion.md)). The reminder of a yes is with the others. The format and the version of the schema do not change.
+
+## Update 2026-12-30: the breathing rhythm
+
+The chosen rhythm of the breathing joins the settings of a backup, like the theme ([0074](0074-more-ways-through-an-urge.md)). The format and the version of the schema do not change. After the restore of a backup without it, the breathing has its default rhythm.

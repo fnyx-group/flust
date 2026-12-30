@@ -144,6 +144,7 @@ async function checkReadable(db: Database): Promise<void> {
     profile.loadEntries(),
     settings.loadLanguage(),
     settings.loadTheme(),
+    settings.loadBreathingRhythm(),
     settings.loadLowMoodDismissedDay(),
     createReminderRepository(db).load(),
     createReminderRepository(db).loadAnswers(),

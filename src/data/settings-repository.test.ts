@@ -41,6 +41,15 @@ describe('settings repository', () => {
     expect(await storage.settings.loadLanguage()).toEqual(ok('fr'));
   });
 
+  it('keeps the breathing rhythm, as written', async () => {
+    const { storage } = await setUp();
+    expect(await storage.settings.loadBreathingRhythm()).toEqual(ok(null));
+    unwrap(await storage.settings.saveBreathingRhythm('square'));
+    expect(await storage.settings.saveBreathingRhythm('even')).toEqual(ok(undefined));
+    expect(await storage.settings.loadBreathingRhythm()).toEqual(ok('even'));
+    expect(await storage.settings.loadTheme()).toEqual(ok(null));
+  });
+
   it('has no low mood dismissal before the card is closed', async () => {
     const { storage } = await setUp();
     expect(await storage.settings.loadLowMoodDismissedDay()).toEqual(ok(null));
@@ -75,6 +84,8 @@ describe('settings repository', () => {
     expect(await storage.settings.saveLanguage('fr')).toEqual(err('storage-failed'));
     expect(await storage.settings.loadTheme()).toEqual(err('storage-failed'));
     expect(await storage.settings.saveTheme('dark')).toEqual(err('storage-failed'));
+    expect(await storage.settings.loadBreathingRhythm()).toEqual(err('storage-failed'));
+    expect(await storage.settings.saveBreathingRhythm('even')).toEqual(err('storage-failed'));
     expect(await storage.settings.loadLowMoodDismissedDay()).toEqual(err('storage-failed'));
     expect(await storage.settings.saveLowMoodDismissedDay(1)).toEqual(err('storage-failed'));
   });

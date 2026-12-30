@@ -87,9 +87,9 @@ it('turns its lines away from one another as it opens, and not in one piece', ()
 });
 
 it('moves by less than two points between two drawings close in time', () => {
-  // A point is about 8 units on the largest flower. The quickest moment of the inhale opens it by a
-  // seventy-fifth in a thirtieth of a second.
-  const [before, after] = [piecesOf(petalPath(0.5)), piecesOf(petalPath(0.5 + 1 / 75))];
+  // A point is about 8 units on the largest flower. The quickest moment of an inhale opens it by a
+  // seventieth in a thirtieth of a second.
+  const [before, after] = [piecesOf(petalPath(0.5)), piecesOf(petalPath(0.5 + 1 / 70))];
   before.flat().forEach(([x, y], index) => {
     const [toX, toY] = after.flat()[index] as Point;
     expect(Math.hypot(toX - x, toY - y)).toBeLessThan(16);

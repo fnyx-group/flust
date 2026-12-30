@@ -9,13 +9,21 @@ appId: org.fnyxgroup.flust
     when:
       platform: Android
     commands:
-      - assertVisible: 'Breathing guide, (Breathe in|Hold|Breathe out)'
+      - assertVisible: 'Breathing guide, (Breathe in|Again|Hold|Breathe out)'
 - runFlow:
     when:
       platform: iOS
     commands:
       - assertVisible: Breathing guide
-      - assertVisible: (Breathe in|Hold|Breathe out)
+      - assertVisible: (Breathe in|Again|Hold|Breathe out)
+# Another rhythm, chosen in its sheet and read back on the next visit.
+- scrollUntilVisible:
+    element: Rhythm, Long exhale
+- tapOn: Rhythm, Long exhale
+- scrollUntilVisible:
+    element: Square.*
+- tapOn: Square.*
+- assertVisible: Rhythm, Square
 # With large text, each card is below the fold: scroll to it rather than assert it.
 - scrollUntilVisible:
     element: Your plan
@@ -29,6 +37,13 @@ appId: org.fnyxgroup.flust
 - tapOn: I held on
 - assertVisible: You held on\.
 - tapOn: Back to home
+- tapOn: I have an urge
+- scrollUntilVisible:
+    element: Rhythm, Square
+- scrollUntilVisible:
+    element: Close
+    direction: UP
+- tapOn: Close
 - assertVisible: I have an urge
 # The statistics count it.
 - tapOn: Journey

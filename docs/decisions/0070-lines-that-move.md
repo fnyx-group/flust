@@ -91,3 +91,7 @@ Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium draw
 - Home draws for longer than before, and with the processor. The battery is on the checklist too.
 - The loop of the welcome screen and the flower of a new rank keep the still images of 0067.
 - In the tests, the worklets run on the JavaScript thread: `test/worklets-resolver.js` picks the files that Reanimated and Worklets have for that.
+
+## Update 2026-12-30: three rhythms
+
+The rhythm of 4, 4 and 6 seconds gives way to three others, chosen on the urge screen ([0074](0074-more-ways-through-an-urge.md)). They are in `src/domain/breathing.ts`. The drawing did not change: the flower now also rests closed, on the second hold of the square rhythm. With the long exhale and the even rhythm, nothing is held, so the flower moves all the time.

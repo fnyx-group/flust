@@ -33,6 +33,7 @@ export const TABLES_LEFT_OUT = [
 export const BACKUP_SETTINGS = [
   SETTING_KEYS.language,
   SETTING_KEYS.theme,
+  SETTING_KEYS.breathingRhythm,
   SETTING_KEYS.announcedSeal,
   SETTING_KEYS.lowMoodDismissedDay,
   SETTING_KEYS.reminders,

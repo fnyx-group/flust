@@ -1,4 +1,5 @@
 import { diskSize, FLOWER_CLOSED, flowerSize } from '@/features/emergency/breathing-drawing';
+import { RHYTHM_IDS, RHYTHMS } from '@/domain/breathing';
 import { createI18n } from '@/lib/i18n';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
@@ -19,7 +20,7 @@ it.each(['fr', 'en'] as const)(
       const disk = diskSize(scale);
       const phaseHeight = breathingPhase.lineHeight * scale;
       const top = (phaseHeight + breathingCount.lineHeight) / 2;
-      for (const phase of ['inhale', 'hold', 'exhale'] as const) {
+      for (const { phase } of RHYTHM_IDS.flatMap((id) => RHYTHMS[id])) {
         const words = t(`emergency.breathing.${phase}`);
         const width =
           fontOf(breathingPhase.fontFamily).width(words) * breathingPhase.fontSize * scale;
@@ -59,7 +60,7 @@ it.each([
 ])('leaves room for the rest of the urge screen, %s points wide', (width, height) => {
   const { sectionLabel, quote, heading } = typography;
   const plan = spacing.s + sectionLabel.lineHeight + spacing.s + 3 * quote.lineHeight;
-  const above = sizes.iconButton + spacing.m + heading.lineHeight + spacing.m;
+  const above = sizes.iconButton + spacing.xs + heading.lineHeight + sizes.touchTarget;
   const pinned =
     spacing.m + sizes.quickAction + spacing.m + sizes.button + spacing.xs + sizes.textButton;
   const flower = flowerSize(width, height, diskSize(1));
@@ -113,6 +114,6 @@ describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s',
       Math.max(sizes.button, block(t('emergency.held'), button, line - 32) + 2 * spacing.m) +
       spacing.xs +
       Math.max(sizes.textButton, block(t('emergency.lapse'), textButton, line - 32) + 2 * 10);
-    expect(header + spacing.m + title + spacing.m + help).toBeLessThanOrEqual(inside - pinned);
+    expect(header + spacing.xs + title + spacing.m + help).toBeLessThanOrEqual(inside - pinned);
   });
 });

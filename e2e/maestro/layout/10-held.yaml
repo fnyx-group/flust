@@ -1,5 +1,7 @@
 appId: org.fnyxgroup.flust
 ---
+# Closes the list of the rhythms.
+- back
 - tapOn: J'ai tenu
 - assertVisible: Tu as tenu\.
 - assertVisible: Revenir à l'accueil

@@ -11,13 +11,15 @@ import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createElapsedClock } from '@/features/clock/elapsed-clock';
 import { nativeElapsedClockDeps } from '@/features/clock/native-clock';
 import { diskSize, flowerSize } from '@/features/emergency/breathing-drawing';
-import { BreathingFlower } from '@/features/emergency/breathing-flower';
+import { BreathingGuide } from '@/features/emergency/breathing-guide';
 import { CountdownChip } from '@/features/emergency/countdown-chip';
+import { KeepScreenOn } from '@/features/emergency/keep-screen-on';
 import { readUrgeClock } from '@/features/emergency/open-urges';
 import { PlanList, ReasonsList } from '@/features/emergency/plans-and-reasons';
 import { QuickActions, TalkAction, WriteAction } from '@/features/emergency/quick-actions';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
 import { useGivesWay } from '@/features/emergency/use-gives-way';
+import { useRhythm } from '@/features/emergency/use-rhythm';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
@@ -43,11 +45,11 @@ export function EmergencyScreen() {
   );
 }
 
-// Everything on this screen runs on the time elapsed since it opened, read on each tick of a
-// one-second clock that follows a monotonic time (see createElapsedClock), so a call, the app in
-// the background or a change of the phone's time never breaks the countdown or the breathing. The
-// plan and the reasons are read in the background and appear when they are ready:
-// nothing here waits on storage.
+// The countdown runs on the time elapsed since the screen opened, read on each tick of a one-second
+// clock that follows a monotonic time (see createElapsedClock), so a call, the app in the background
+// or a change of the phone's time never breaks it. The breathing has a clock of the same kind, which
+// starts again with each rhythm. The plan and the reasons are read in the background and appear when
+// they are ready: nothing here waits on storage.
 function Emergency() {
   const styles = useStyles();
   const router = useRouter();
@@ -59,6 +61,7 @@ function Emergency() {
   useGivesWay(openedAtOnUrgeClock);
   const [clock] = useState(() => createElapsedClock(nativeElapsedClockDeps));
   const [profile, setProfile] = useState<Profile | null>(null);
+  const { rhythm, choose } = useRhythm(storage.settings);
   const visit = useRef<UrgeVisit | null>(null);
   // Set once the lapse screen has taken the visit over: it ends the visit from then on.
   const handedOff = useRef(false);
@@ -126,6 +129,7 @@ function Emergency() {
   return (
     <Screen bottomInset>
       <ClockContext value={clock}>
+        <KeepScreenOn />
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <IconButton
@@ -141,12 +145,22 @@ function Emergency() {
             </Text>
             <WaveOver />
           </View>
-          {!pinsQuickActions && <TalkAction onTalk={talk} />}
-          <BreathingFlower size={flowerSize(width, inside, disk)} />
-          {!pinsQuickActions && <WriteAction onWrite={write} />}
-          {plans.length > 0 && <PlanList plans={plans} />}
-          {reasons.length > 0 && <ReasonsList reasons={reasons} />}
-          <Text style={styles.note}>{t('emergency.subtitle')}</Text>
+          {!pinsQuickActions && (
+            <View style={styles.talk}>
+              <TalkAction onTalk={talk} />
+            </View>
+          )}
+          <BreathingGuide
+            size={flowerSize(width, inside, disk)}
+            rhythm={rhythm}
+            onChoose={choose}
+          />
+          <View style={styles.after}>
+            {!pinsQuickActions && <WriteAction onWrite={write} />}
+            {plans.length > 0 && <PlanList plans={plans} />}
+            {reasons.length > 0 && <ReasonsList reasons={reasons} />}
+            <Text style={styles.note}>{t('emergency.subtitle')}</Text>
+          </View>
         </ScrollView>
         <View style={styles.pinned}>
           {pinsQuickActions && <QuickActions onWrite={write} onTalk={talk} />}
@@ -188,7 +202,6 @@ const useStyles = makeStyles(({ colors }) => ({
     flex: 1,
   },
   content: {
-    gap: spacing.m,
     paddingBottom: spacing.l,
   },
   header: {
@@ -197,8 +210,11 @@ const useStyles = makeStyles(({ colors }) => ({
     justifyContent: 'space-between',
     gap: spacing.l,
   },
+  // The buttons over the title and under it bring their own room, which the flower needs on a low
+  // screen.
   intro: {
     gap: spacing.xs,
+    marginTop: spacing.xs,
   },
   // One short line, so that the flower comes first.
   title: {
@@ -210,6 +226,13 @@ const useStyles = makeStyles(({ colors }) => ({
     ...typography.row,
     textAlign: 'center',
     color: colors.text,
+  },
+  talk: {
+    marginTop: spacing.m,
+  },
+  after: {
+    gap: spacing.m,
+    marginTop: spacing.m,
   },
   note: {
     ...typography.paragraphSmall,

@@ -392,7 +392,7 @@ With the development build, on the emulator or a phone, with test data:
 4. Save in Documents: "Sauvegarde enregistrée" names the file. A second backup with the same name in the same folder is numbered, and the screen gives the new name.
 5. Push a file larger than a backup, `head -c 5000 /dev/urandom > old.flustbackup` then `adb push old.flustbackup /sdcard/Documents/`, choose it in the dialog and replace it: `adb shell ls -l /sdcard/Documents` shows the size of a backup, and the file opens as in step 7.
 6. flust has no lasting access: in `adb shell dumpsys activity permissions`, the app's package holds only the saved files, each with `persisted=0x0`, and no `tree` on a folder.
-7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the breathing rhythm, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
 8. On the production APK, steps 3 and 4 again.
 9. Delete the test files from Documents.
 
@@ -538,11 +538,19 @@ On a real phone, with a release build, since the development build always keeps 
 3. Leave with "Fermer", then wait on home: the phone sleeps. The same after going to the phone's home screen from the urge screen, and on the lock screen of flust.
 4. Leave the urge screen open for more than 20 minutes: the countdown stays at "0 min restante", then the phone sleeps.
 
+### Breathing rhythms
+
+1. Urge screen: the name of the rhythm is under the title, "Longue expiration" on a new install. It opens a sheet with the three of them, which a tap on one closes.
+2. Choose "Carrée" in the middle of a breath: the flower closes at once and a new breath starts, "Inspire" and 4. The countdown does not move.
+3. Leave the screen, stop flust and open it again: "Carrée" is still there. Make a backup, erase everything, and look at the urge screen after the onboarding: "Longue expiration". Restore the backup: "Carrée".
+4. TalkBack and VoiceOver: the rhythm is read once as the screen opens, the chosen one and never another before it. The button reads "Rythme, Carrée", each choice reads its name and its line, and the new rhythm is read once the sheet has closed.
+5. Phone of 360 by 780 points with the three buttons of the system, default text size, with a plan of three lines: the whole plan is over the buttons without scrolling. At the largest text size, "Idées noires ?" comes before the name of the rhythm.
+
 ### Line drawings
 
 On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-drawings.md)). The screens are drawn on a computer in the tests, so nothing here has been measured before.
 
-1. Urge screen, for two full breaths: the petals open, hold and close, each line on its own, without a jump when the phase changes. When it is open, the lines show at the tips of the petals and melt into a bright color toward the hollows. When it is closed, the petals are nearly one color. No pattern shimmers over the lines, no edge or gap shows between two petals, and the text at the center does not move.
+1. Urge screen, for two full breaths of each rhythm ([0074](../decisions/0074-more-ways-through-an-urge.md)): the petals open and close, and rest while the breath is held, each line on its own, without a jump when the phase changes, on "Encore" too. The number changes with the words, and the flower starts each phase with them. When it is open, the lines show at the tips of the petals and melt into a bright color toward the hollows. When it is closed, the petals are nearly one color. No pattern shimmers over the lines, no edge or gap shows between two petals, and the text at the center does not move.
 2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`), the 90th and 99th percentiles, the battery level before and after, and whether the phone gets warm. This is the most costly drawing of flust ([0070](../decisions/0070-lines-that-move.md)): if it is late, lower its number of lines.
 3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is, at the speed it would have had.
 4. Remove animations on: the flower stays open and still, and the text goes on.
