@@ -1,17 +1,22 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { Animated, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import { ClockContext } from '@/features/clock/clock-context';
 import { createTickClock, type TickClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
+import { petalPath } from '@/features/emergency/breathing-drawing';
 import { BreathingFlower } from '@/features/emergency/breathing-flower';
 import type { Motion } from '@/features/shared/use-motion';
+import { movingPath } from '@test/moving-path';
 
 let mockMotion: Motion = 'moving';
 jest.mock('@/features/shared/use-motion', () => ({
   useMotion: () => mockMotion,
   useInView: () => mockMotion !== 'paused',
 }));
+jest.mock('react-native-svg', () =>
+  jest.requireActual<typeof import('@test/moving-path')>('@test/moving-path').svgWithMovingPath(),
+);
 jest.mock('@/features/emergency/keep-screen-on', () => ({ useKeepScreenOn: () => undefined }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
@@ -26,24 +31,21 @@ const flower = () => (
   </ClockContext>
 );
 
-const stop = jest.fn();
-let timing: jest.SpyInstance;
-const lastMove = () => timing.mock.lastCall?.[1] as Animated.TimingAnimationConfig;
-
-function drawn() {
-  const [area] = screen.container.queryAll(
-    (node) => StyleSheet.flatten<ViewStyle>(node.props.style)?.transform !== undefined,
-  );
-  return StyleSheet.flatten<ViewStyle>(area?.props.style) ?? {};
-}
-// The value reaches the views once the effects have run.
 async function become(motion: Motion, rerender: (element: React.ReactElement) => unknown) {
   mockMotion = motion;
   await rerender(flower());
-  await act(async () => undefined);
+  await reach(Date.now());
 }
-const CLOSED = [{ scale: 0.79 }, { rotate: '-9deg' }];
-const OPEN = [{ scale: 1 }, { rotate: '0deg' }];
+// The path changes after the frame that asks for it.
+const NEXT = 60;
+
+const radiusOf = (path: string) => {
+  const [x = 0, y = 0] = (/M(-?\d+) (-?\d+)[^M]*$/.exec(path) ?? []).slice(1).map(Number);
+  return Math.hypot(x, y);
+};
+const [CLOSED, OPEN] = [radiusOf(petalPath(0)), radiusOf(petalPath(1))];
+// How open the drawn flower is, from the size of its last line.
+const openNow = () => (radiusOf(movingPath()) - CLOSED) / (OPEN - CLOSED);
 
 beforeEach(() => {
   jest.useFakeTimers({ now: 0 });
@@ -52,127 +54,98 @@ beforeEach(() => {
     watchActivity: () => () => undefined,
   });
   mockMotion = 'moving';
-  stop.mockClear();
-  timing = jest
-    .spyOn(Animated, 'timing')
-    .mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() });
 });
-afterEach(() => {
+afterEach(async () => {
+  await reach(Date.now());
   jest.useRealTimers();
-  jest.restoreAllMocks();
 });
 
-it('opens for 4 seconds, rests on the hold and closes for 6, off the JavaScript thread', async () => {
+it('opens for 4 seconds, stays open for 4 and closes for 6, slowly at both ends', async () => {
   await render(flower());
-  expect(lastMove()).toMatchObject({ toValue: 1, duration: 4_000, useNativeDriver: true });
-  await reach(1_000);
-  expect(timing).toHaveBeenCalledTimes(1);
-  await reach(4_000);
-  expect(timing).toHaveBeenCalledTimes(1);
-  await reach(8_000);
-  expect(timing).toHaveBeenCalledTimes(2);
-  expect(lastMove()).toMatchObject({ toValue: 0, duration: 6_000, useNativeDriver: true });
+  expect(movingPath()).toBe(petalPath(0));
+  for (const [ms, open] of [
+    [400, 0.02],
+    [2_000, 0.5],
+    [3_600, 0.98],
+    [4_000 + NEXT, 1],
+    [7_900, 1],
+    [8_600, 0.98],
+    [11_000, 0.5],
+    [13_400, 0.02],
+    [14_000, 0],
+    [16_000, 0.5],
+  ] as const) {
+    await reach(ms);
+    expect(Math.abs(openNow() - open)).toBeLessThan(0.04);
+  }
+});
+
+it('draws nothing on the hold', async () => {
+  await render(flower());
+  await reach(4_000 + NEXT);
+  const held = movingPath();
+  expect(held).toBe(petalPath(1));
+  await reach(7_950);
+  expect(movingPath()).toBe(held);
 });
 
 it('stops when nobody sees it, and goes on from the time of the text', async () => {
   const { rerender } = await render(flower());
-  mockMotion = 'paused';
-  await rerender(flower());
-  expect(stop).toHaveBeenCalledTimes(1);
-  await reach(9_000);
-  expect(timing).toHaveBeenCalledTimes(1);
+  await reach(1_000);
+  await become('paused', rerender);
+  const left = movingPath();
+  await reach(10_900);
+  expect(movingPath()).toBe(left);
 
-  mockMotion = 'moving';
-  await rerender(flower());
-  expect(lastMove()).toMatchObject({ toValue: 0, duration: 5_000 });
+  await become('moving', rerender);
+  await reach(11_000);
+  expect(Math.abs(openNow() - 0.5)).toBeLessThan(0.04);
 });
 
-it('starts again at the time of the return, between two ticks', async () => {
+it('takes the time of the return, between two ticks', async () => {
   const { rerender } = await render(flower());
   await reach(1_500);
-  mockMotion = 'paused';
-  await rerender(flower());
+  await become('paused', rerender);
   await reach(2_900);
-  mockMotion = 'moving';
-  await rerender(flower());
-  expect(lastMove()).toMatchObject({ toValue: 1, duration: 1_100 });
+  await become('moving', rerender);
+  await reach(2_900 + NEXT);
+  const expected = (1 - Math.cos((Math.PI * (2_900 + NEXT)) / 4_000)) / 2;
+  expect(Math.abs(openNow() - expected)).toBeLessThan(0.04);
+  await reach(4_000 + NEXT);
+  expect(movingPath()).toBe(petalPath(1));
 });
 
 it('never moves with reduce motion on, while the text goes on', async () => {
   mockMotion = 'still';
   await render(flower());
+  expect(movingPath()).toBe(petalPath(1));
   await reach(8_000);
-  expect(timing).not.toHaveBeenCalled();
+  await reach(11_000);
+  expect(movingPath()).toBe(petalPath(1));
   expect(screen.getByText('emergency.breathing.exhale')).toBeOnTheScreen();
   expect(screen.getByLabelText('emergency.breathing.guide')).toHaveAccessibilityValue({
     text: 'emergency.breathing.exhale',
   });
 });
 
-it('is as open as the time says when it is back in view', async () => {
+it('opens at once when reduce motion is turned on, and stays open', async () => {
   const { rerender } = await render(flower());
-  await become('paused', rerender);
-  expect(drawn().transform).toEqual(CLOSED);
-  await reach(5_000);
-  await become('moving', rerender);
-  expect(drawn().transform).toEqual(OPEN);
-
-  await become('paused', rerender);
-  // Halfway through the exhale.
-  await reach(11_000);
-  await become('moving', rerender);
-  const [first] = drawn().transform as [{ scale: number }];
-  expect(first.scale).toBeCloseTo((0.79 + 1) / 2);
-});
-
-it('stays open with reduce motion on, from the start or once it is turned on', async () => {
-  mockMotion = 'still';
-  const { rerender, unmount } = await render(flower());
-  await become('still', rerender);
-  expect(drawn().transform).toEqual(OPEN);
-  await unmount();
-
-  mockMotion = 'moving';
-  const later = await render(flower());
   await reach(9_000);
-  await become('still', later.rerender);
-  expect(drawn().transform).toEqual(OPEN);
-});
-
-it('closes along the curve it opened with, slow at both ends', async () => {
-  await render(flower());
-  const inhale = lastMove().easing as (time: number) => number;
-  await reach(8_000);
-  const exhale = lastMove().easing as (time: number) => number;
-  for (const time of [0, 0.1, 0.3, 0.5, 0.8, 1]) {
-    expect(exhale(time)).toBeCloseTo(inhale(time));
-  }
-  expect(exhale(0.1)).toBeLessThan(0.05);
-  expect(exhale(0.9)).toBeGreaterThan(0.95);
-});
-
-it('goes on along the same curve after a return, as if it had never stopped', async () => {
-  const { rerender } = await render(flower());
-  const whole = lastMove().easing as (time: number) => number;
-  mockMotion = 'paused';
-  await rerender(flower());
-  await reach(1_000);
-  mockMotion = 'moving';
-  await rerender(flower());
-  const rest = lastMove().easing as (time: number) => number;
-  // Three seconds are left of the four.
-  for (const time of [0, 0.3, 0.6, 1]) {
-    const open = whole(0.25) + (1 - whole(0.25)) * rest(time);
-    expect(open).toBeCloseTo(whole(0.25 + 0.75 * time));
-  }
+  await become('still', rerender);
+  expect(movingPath()).toBe(petalPath(1));
+  await reach(13_000);
+  expect(movingPath()).toBe(petalPath(1));
 });
 
 it('shows no flower until it knows whether it may move, then starts closed', async () => {
+  const hidden = () =>
+    screen.container.queryAll(
+      (node) => StyleSheet.flatten<ViewStyle>(node.props.style)?.opacity === 0,
+    ).length;
   mockMotion = 'unknown';
   const { rerender } = await render(flower());
-  expect(drawn().opacity).toBe(0);
-  mockMotion = 'moving';
-  await rerender(flower());
-  expect(drawn().opacity).toBeUndefined();
-  expect(drawn().transform).toEqual(CLOSED);
+  expect(hidden()).toBe(1);
+  await become('moving', rerender);
+  expect(hidden()).toBe(0);
+  expect(openNow()).toBeLessThan(0.02);
 });

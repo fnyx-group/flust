@@ -513,8 +513,8 @@ On a real phone, with a release build, since the development build always keeps 
 
 On the slowest phone at hand, in a release build ([0067](../decisions/0067-line-drawings.md)). The screens are drawn on a computer in the tests, so nothing here has been measured before.
 
-1. Urge screen, for two full breaths: the flower opens, holds and closes without a jump when the phase changes, its lines stay sharp when it is open, and the text at its center does not move.
-2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`) and whether the phone gets warm.
+1. Urge screen, for two full breaths: the petals open, hold and close, each line on its own, without a jump when the phase changes. When it is open, the lines show at the tips of the petals and melt into a bright color toward the hollows. When it is closed, the petals are nearly one color. No pattern shimmers over the lines, no edge or gap shows between two petals, and the text at the center does not move.
+2. The same for 5 minutes, unplugged: note the frames that came late (`adb shell dumpsys gfxinfo <package> reset`, then the same without `reset`), the 90th and 99th percentiles, the battery level before and after, and whether the phone gets warm. This is the most costly drawing of flust ([0070](../decisions/0070-lines-that-move.md)): if it is late, lower its number of lines.
 3. Leave flust during the inhale and come back a few seconds later, then open a note from the screen and close it: the flower starts again where the text is, at the speed it would have had.
 4. Remove animations on: the flower stays open and still, and the text goes on.
 5. Light theme: the urge screen is dark, with light icons in the status bar and light navigation buttons, from the moment it slides in. The note and the help screen opened from it are light, with dark icons. Back home, the icons are dark.

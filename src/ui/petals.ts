@@ -32,17 +32,55 @@ const LOBE: readonly (readonly [radius: number, share: number])[] = [
   [TIP, 1],
 ];
 
-function outline(lobes: number): Point[] {
+// The first `drawn` lobes of a curve that has `lobes` of them, from the tip at the top, clockwise.
+export function outline(lobes: number, drawn = lobes): Point[] {
   const at = (radius: number, share: number): Point => {
     const angle = (share * 2 * Math.PI) / lobes;
     return [radius * Math.sin(angle), -radius * Math.cos(angle)];
   };
   return [
     at(TIP, 0),
-    ...Array.from({ length: lobes }, (_, lobe) =>
+    ...Array.from({ length: drawn }, (_, lobe) =>
       LOBE.map(([radius, share]) => at(radius, lobe + share)),
     ).flat(),
   ];
+}
+
+// Around the center, clockwise, in radians.
+export function rotated([x, y]: Point, angle: number): Point {
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  return [x * cos - y * sin, x * sin + y * cos];
+}
+
+// The first curve of an outline, from its start to this share of it.
+export function startOf([a, b, c, d]: readonly Point[], share: number): Point[] {
+  if (a === undefined || b === undefined || c === undefined || d === undefined) return [];
+  const between = (from: Point, to: Point): Point => [
+    from[0] + (to[0] - from[0]) * share,
+    from[1] + (to[1] - from[1]) * share,
+  ];
+  const [ab, bc, cd] = [between(a, b), between(b, c), between(c, d)];
+  const [abc, bcd] = [between(ab, bc), between(bc, cd)];
+  return [a, ab, abc, between(abc, bcd)];
+}
+
+// The outline at another size and turned, as a line to draw. It starts on its own, or with 'L' from
+// where the path is.
+export function turned(
+  points: readonly Point[],
+  scale: number,
+  angle: number,
+  start: 'M' | 'L' = 'M',
+): string {
+  'worklet';
+  const cos = scale * Math.cos(angle);
+  const sin = scale * Math.sin(angle);
+  let line = '';
+  points.forEach(([x, y], index) => {
+    const command = index === 0 ? start : index === 1 ? 'C' : ' ';
+    line += `${command}${Math.round(x * cos - y * sin)} ${Math.round(x * sin + y * cos)}`;
+  });
+  return line;
 }
 
 // Every curve in one path, which is one element to draw whatever the number of lines. `from` and `to`
@@ -56,15 +94,7 @@ export function petalsPath(
   let path = '';
   for (let line = from; line < to; line += 1) {
     const share = lines === 1 ? 1 : line / (lines - 1);
-    const scale = inner + (outer - inner) * share;
-    const angle = turn + (share - 0.5) * twist;
-    const cos = scale * Math.cos(angle);
-    const sin = scale * Math.sin(angle);
-    points.forEach(([x, y], index) => {
-      const command = index === 0 ? 'M' : index === 1 ? 'C' : ' ';
-      path += `${command}${Math.round(x * cos - y * sin)} ${Math.round(x * sin + y * cos)}`;
-    });
-    path += 'Z';
+    path += `${turned(points, inner + (outer - inner) * share, turn + (share - 0.5) * twist)}Z`;
   }
   return path;
 }

@@ -4,6 +4,8 @@
 
 The wave of home was one still image that slid by 12 points and rested after 35 seconds ([0067](0067-line-drawings.md)). It looked still. In the mock-up of the redesign, each line moves on its own, wider and faster, and that is what makes it look alive. 0067 had ruled that out for its cost on a phone, without a measurement.
 
+The breathing flower was one image too: it shrank and turned back in one piece. In the mock-up, its lines grow apart and turn away from one another as it opens, so that the petals open.
+
 ## Decision
 
 ### Drawing again, at a low cost
@@ -11,7 +13,7 @@ The wave of home was one still image that slid by 12 points and rested after 35 
 - The path is computed again for each drawing, on the UI thread, in a worklet of `react-native-reanimated`, and handed to `react-native-svg` past React. The two were already among the dependencies, and `react-native-worklets` with them. JavaScript only starts and stops the movement.
 - `react-native-svg` fills an image on the processor each time, so `MovingLines` (`src/ui/moving-lines.tsx`) keeps the image cheap. It has two pixels per point at most, and the screen makes it larger. Its lines are a little thinner than one of its pixels: Skia, which draws on Android, follows such a line without filling its outline, which is several times faster. A wider line is drawn twice, half a point apart, from the same path.
 - The curves have as few points as they can: one curve between two extremes, and four under a finger, where they bend.
-- A drawing comes 30 times a second. In between, the quickest points of the wave go by up to a point and a half, and most of the others by much less.
+- A drawing comes 30 times a second (`SLOW_DRAWING` in `src/ui/motion.ts`). In between, the quickest points of the wave go by up to a point and a half, and most of the others by much less. The lines of the flower go by less than a point.
 
 ### The wave of home
 
@@ -23,7 +25,17 @@ The wave of home was one still image that slid by 12 points and rested after 35 
 - The view only listens to touches and never asks to answer them: the scroll of home starts on the wave as anywhere else. On Android, the scroll then takes the touch away, and the lines close. On iOS, the scroll may leave the touch to the view inside it: the lines then follow the finger until it is lifted. This has not been tried on an iPhone. The wave has no action, and stays hidden from screen readers.
 - What it says does not change: nothing. Its lines still grow denser with the first six ranks, and a lapse changes neither its lines nor its movement.
 
-### When it rests
+### The breathing flower
+
+- `petalPath` gives the lines of one petal for a flower more or less open, from 0 to 1, and nothing else: it does not know the rhythm. Another rhythm only needs its phases in `src/domain/urge.ts`. The timing of today, 4, 4 and 6 seconds, does not change.
+- One petal is computed, and drawn eight times around the center.
+- Its 48 lines are drawn once each, about half as wide as in the mock-up, 0.44 point on most phones, since wider ones cost much more. On their own, they made a flower half as bright as the mock-up, with a moiré as the petals closed.
+- So a filled shape lies under them (`petalShape`). Where the lines of the mock-up touch, it is solid, and it is clear at the tips, where the ground shows between them. As the flower closes, the fill covers the whole petal (`petalCover`), as the lines of the mock-up do. The average brightness of the petals is within 7 % of the mock-up, open, half open and closed.
+- The lines are a little less sharp against the ground than in the mock-up: the fill keeps about a third of its color between them.
+- The first line keeps its size, so the flower opens outward from the disk. Its size, open and closed, and its place on the screen do not change.
+- At each phase, and at each return, the flower starts from the time of the text and moves until the end of the phase. Nothing is drawn on the hold, nor while the screen is covered, locked or in the background. With Reduce Motion on, the flower is open and still.
+
+### When the wave rests
 
 - The wave goes on by itself for 60 seconds (`WAVE_AWAKE_SECONDS` in `src/ui/wave-motion.ts`) from the moment home comes into view, or from the last touch on it. It then slows down for about seven seconds and rests where it is. A touch on it or a return to home wakes it.
 - Home is read in a few seconds, so nearly nobody sees it stop. Most phones turn their screen off after 30 seconds or a minute without a touch. The limit is for the others, set to stay on for longer or left on a charger: they would redraw a decoration for as long as they are lit.
@@ -36,25 +48,31 @@ The wave of home was one still image that slid by 12 points and rested after 35 
 - Several images that slide apart: gaps open between the groups of lines, as 0067 found.
 - `react-native-skia`: it draws on the graphics processor, but it is a large native dependency for two drawings.
 - Lines of their true width at the resolution of the screen: about four times the cost, for a difference that is hard to see on lines that move.
+- The breathing flower in 36 lines, each drawn twice: at most a fifth brighter than one pass of 48, and still far from the mock-up.
+- Its lines at their true width, as filled bands: as bright as the mock-up, for about twice the cost.
 - The gestures of `react-native-gesture-handler`: a gesture on the wave would have to be made to agree with the scroll. Listening to touches cannot take one.
 - A movement without an end.
 - A wave that keeps some height free for the lines that show after a lapse: it would be lower every day, by up to 84 points, for the few hours after a lapse.
 
 ## Consequences
 
-Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium drawing on the processor, which uses the same Skia as Android. The wave has 50 lines and its largest size, on a screen 360 points wide:
+Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Chromium drawing on the processor, which uses the same Skia as Android. The wave has 50 lines and its largest size, on a screen 360 points wide, and the flower 48 at its largest size:
 
-| Drawing                                                | Time for one  |
-| ------------------------------------------------------ | ------------- |
-| True width, 3 pixels per point                         | 7.1 to 8.9 ms |
-| Two thin lines, 2 pixels per point, as in flust        | 1.6 to 2.7 ms |
-| The same under a finger                                | 1.9 to 2.9 ms |
-| The same with 25 lines                                 | 0.8 to 1.3 ms |
-| The text of the path, in Node without its JIT compiler | 0.3 to 0.9 ms |
+| Drawing                                                         | Time for one    |
+| --------------------------------------------------------------- | --------------- |
+| Wave, true width, 3 pixels per point                            | 7.1 to 8.9 ms   |
+| Wave, two thin lines, 2 pixels per point, as in flust           | 1.6 to 2.7 ms   |
+| The same wave under a finger                                    | 1.9 to 2.9 ms   |
+| The same wave with 25 lines                                     | 0.8 to 1.3 ms   |
+| Flower, true width, 3 pixels per point                          | 11.5 to 14.7 ms |
+| Flower, thin lines over a fill, 2 pixels per point, as in flust | 4.3 to 7 ms     |
+| Flower, thin lines alone                                        | 3.5 to 5.2 ms   |
+| The text of the path, in Node without its JIT compiler          | 0.2 to 0.9 ms   |
 
 - These times count the stroke and its outline, which `react-native-svg` also computes on Android. They leave out what else Android does for each drawing: Reanimated updates the tree of views, `react-native-svg` reads the text of the path in Java and makes a new image, and the image is copied to the screen.
-- **Nothing has been measured on a phone.** A phone is expected to take three to eight times longer, so 5 to 23 ms for a drawing that comes every 33 ms, without what the line above leaves out. The cost on an iPhone, where Core Graphics draws, is not known. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps. If the slowest phone is late, the first things to lower are the number of lines and `SLOW_DRAWING`.
+- **Nothing has been measured on a phone.** A phone is expected to take three to eight times longer, so 5 to 23 ms for the wave and 13 to 56 ms for the flower, with a drawing every 33 ms, without what the line above leaves out. On slow phones, the flower may come late. The cost on an iPhone, where Core Graphics draws, is not known. The [manual checklist](../development/manual-checklist.md#line-drawings) has the steps. If the slowest phone is late, the first things to lower are the number of lines and `SLOW_DRAWING`.
+- The flower costs the most, and moves for 10 of the 14 seconds of a breath, on a screen that is kept on for 20 minutes at most.
 - Home has less empty space than before on a high phone. In the hours after a lapse, when the wave keeps its height, the supportive line and the undo line make home scroll by up to 84 points, where part of them used to fit in that space. The supportive line and the buttons stay in view, and the rows are what scrolls.
 - Home draws for longer than before, and with the processor. The battery is on the checklist too.
-- The loop of the welcome screen, the flower of a new rank and the breathing flower keep the still images of 0067.
+- The loop of the welcome screen and the flower of a new rank keep the still images of 0067.
 - In the tests, the worklets run on the JavaScript thread: `test/worklets-resolver.js` picks the files that Reanimated and Worklets have for that.

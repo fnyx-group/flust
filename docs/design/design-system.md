@@ -197,13 +197,13 @@ Scrolling content never stretches at its ends on Android: the over-scroll effect
 
 ## Line drawings
 
-The emblems of the ranks and the breathing flower are the same drawing, petals made of fine lines: one closed curve with lobes, repeated from the inside out, each time larger and turned a little further. They are computed, never images, in one color without a fill, and always decorative: screen readers skip them ([0067](../decisions/0067-line-drawings.md)).
+The emblems of the ranks and the breathing flower are the same drawing, petals made of fine lines: one closed curve with lobes, repeated from the inside out, each time larger and turned a little further. The breathing flower draws them again as it [opens](#motion). They are computed, never images, in one color, without a fill except under the lines of the breathing flower, and always decorative: screen readers skip them ([0067](../decisions/0067-line-drawings.md)).
 
 | Drawing                         | Lobes                     | Lines                    | Line width, in points |
 | ------------------------------- | ------------------------- | ------------------------ | --------------------- |
 | Emblem                          | 3, 4, 6, 8, 12, by circle | 6 at 24 points, up to 48 | 0.6 to 1              |
 | Locked emblem                   | Those of its circle       | The first and the last   | 1                     |
-| Breathing flower                | 8                         | 48                       | 0.87                  |
+| Breathing flower                | 8                         | 48                       | 0.44                  |
 | Around the shield of the filter | 7                         | 32                       | 0.4                   |
 
 A small emblem has fewer lines, about one for three points of its size: closer than that, they melt into a flat shape.
@@ -235,6 +235,8 @@ Four drawings move: the breathing flower, the wave of home, the flower of a new 
 - With Reduce Motion on, nothing moves and the final state shows at once. Nothing moves either on a screen that is covered, locked or in the background. A movement that is over draws nothing.
 
 Each line of the wave of home moves on its own, along four slow periods of 9 to 31 seconds, so the wave never comes back to the same movement. Its highest moments go into the space around it, 8 points above and 12 under it. Under a finger, the lines part by 36 points at most, less in a low wave, follow it, and close in about two seconds once it leaves. This never holds back the scroll of home, and does nothing else. The wave goes on for 60 seconds after home came into view or after the last touch on it, then slows down and rests until a touch or a return. If home is left in the middle, the wave stays where it was, and leaves from there at the return ([0070](../decisions/0070-lines-that-move.md)).
+
+As the breathing flower opens, its lines grow apart and turn away from one another, the outer ones the most, and the whole flower turns by 8 degrees. It follows `curves.inOut` for the time of the phase and draws nothing on the hold. A fill in the same color lies under the lines: it is solid where they touch, clear at the tips of the petals, and covers them whole as they close, so that the closed flower is one bright shape. The drawing depends only on how open the flower is, never on the rhythm.
 
 The loop of the welcome screen makes two turns of 14 seconds, with 7 seconds to reach its speed and 7 to leave it: it turns by 8 degrees on each side, and gets smaller by 6 percent at most.
 
@@ -420,7 +422,7 @@ A full screen without the tab bar, dark in both themes, with the system bars of 
 
 1. A header row: the close button on the left, the countdown on the right (a tag with a timer). It shows whole minutes, rounded up, from "20 min restantes" down to "0 min restante". Screen readers read it in words, such as "Encore 19 minutes".
 2. "Respire, ça va passer" on one centered line (heading style), a header for screen readers. Once the countdown reaches zero, "C'est passé ?" (row style) appears under it and is announced once.
-3. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, stays open on the hold and closes on the exhale, down to 79 percent of its size and turned back by 9 degrees. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
+3. The breathing guide: a [flower](#line-drawings) with eight petals in the breath color, as wide as the screen less its padding and 315 points at most, less on a low screen (below). It opens on the inhale, stays open on the hold and closes on the exhale, down to 79 percent of its size, its lines closing on one another. At its center, a disk in the background color, 120 points wide, keeps the lines away from the phase name (17/400) and the seconds left in the phase (52/500). The disk and its text do not move, and the disk grows with the phase name up to its cap. With reduce motion on, the flower stays open and only the text changes. Screen readers hear the rhythm once when the screen opens. The guide is one element, "Guide de respiration", whose value is the phase name; screen readers read the phase again as it changes only while that element has focus, and never the seconds.
 4. "Ton plan", or "Tes plans" with several (section label, secondary text), then one sentence per plan (20/600, text color).
 5. "Tes raisons" (section label), then one line per reason (16/400, text color).
 6. "Souvent, ça retombe en 15 à 30 minutes." (15/400, line height 22, secondary text).

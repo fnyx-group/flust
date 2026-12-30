@@ -3,16 +3,18 @@ import { useSharedValue, type SharedValue } from 'react-native-reanimated';
 
 import { useDrawings } from '@/features/shared/use-drawings';
 import type { Motion } from '@/features/shared/use-motion';
+import { FAST_DRAWING, SLOW_DRAWING } from '@/ui/motion';
 import { NO_PRESS } from '@/ui/wave';
 import {
-  FAST_DRAWING,
   isAtRest,
   nextWave,
-  SLOW_DRAWING,
   WAVE_AWAKE_SECONDS,
   type Finger,
   type WaveMotion,
 } from '@/ui/wave-motion';
+
+// After a frame that took longer, the wave goes on from where it was rather than jump.
+const LONGEST_SECONDS = 0.1;
 
 type LivingWaveOptions = {
   // Where the shape that shows with Reduce Motion on is, in seconds of movement.
@@ -50,7 +52,11 @@ export function useLivingWave(
   const next = useCallback(
     (seconds: number) => {
       'worklet';
-      const after = nextWave({ ...wave.get(), ...starts.get() }, finger.get(), seconds);
+      const after = nextWave(
+        { ...wave.get(), ...starts.get() },
+        finger.get(),
+        Math.min(seconds, LONGEST_SECONDS),
+      );
       starts.set(null);
       wave.set(after);
       if (isAtRest(after)) return null;
