@@ -23,8 +23,8 @@ type CountdownHandlers = {
 
 // The time left of a wait, counted on a clock that keeps running while the phone sleeps, so
 // changing the phone's time does not shorten it, in the foreground or away. It is saved every ten
-// seconds while it runs. Used by the lock wait (docs/decisions/0024-lock-wait.md) and the filter
-// delay (docs/decisions/0040-filter-delay.md).
+// seconds while it runs. Used by the lock wait (docs/decisions/0024-lock-wait.md). The filter delay
+// counts for several screens at once (features/filter/stored-request.ts).
 export function useCountdown(wait: Wait | null, { save, onEnd }: CountdownHandlers): number {
   const durationMs = wait?.ms ?? 0;
   const clock = useMemo(

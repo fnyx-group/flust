@@ -39,7 +39,7 @@ Adding is immediate. Removing waits 20 minutes, then takes one confirmation with
 
 6. The same for an item that a request is about and that is added again, as when it was unblocked without flust hearing of it.
 
-There is one request, held in one place that every screen reads (`src/features/blocks/unblock-requests.ts`). A tap on a reminder opens another home over the screen, which stays mounted, and the settings can then open a second one. With a request in each screen, as the filter has, the covered one would go on with the time of before an addition, and save it over the new one. Before anything is unblocked, flust also reads the saved request again, in the turn of the change: another request, or a wait that is not over, unblocks nothing.
+There is one request, held in one place that every screen reads, with the code of the filter's ([0040](0040-filter-delay.md#update-2026-12-30-one-request-for-every-screen)). A tap on a reminder opens another home over the screen, which stays mounted, and the settings can then open a second one. With a request in each screen, the covered one would go on with the time of before an addition, and save it over the new one. Before anything is unblocked, flust also reads the saved request again, in the turn of the change: another request, or a wait that is not over, unblocks nothing.
 
 So each item waits its own 20 minutes at least, whatever the choices made meanwhile, on any number of screens, and wherever flust is closed in between. Two waits, one for each choice, would be more exact, for a screen that is harder to understand. A test runs random series of choices, waits and confirmations against a plain account of when each item was asked to go (`src/domain/app-blocks.test.ts`).
 

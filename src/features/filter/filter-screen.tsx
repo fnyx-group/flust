@@ -7,6 +7,7 @@ import {
   filterView,
   isFilterRunning,
   isFilterWanted,
+  isRequestOver,
   showsAlwaysOnGear,
   showsUnusedAppsRow,
   vpnStatus,
@@ -64,7 +65,7 @@ export function FilterScreen() {
   const { t } = useTranslation();
   const { status, refresh, checkAgain } = useFilterStatus({ poll: true });
   const request = useFilterRequest(refresh);
-  const { pending, ask, cancel } = request;
+  const { pending, ask, cancel, dropIfOver } = request;
   const enabling = useEnableFilter(status, refresh);
   const [busy, setBusy] = useState(false);
   const [retries, setRetries] = useState(0);
@@ -73,14 +74,10 @@ export function FilterScreen() {
   const enabled = isFilterWanted(view);
   const youtubeStrict = vpn === null ? false : vpn.youtubeStrict;
 
-  // A request about something that is already off has nothing left to wait for, nor has one that
-  // was applied and that flust cannot confirm: the state offers to check it.
+  // What shows here may be from before the screen was covered: it only says when to look.
   useEffect(() => {
-    if (pending === null) return;
-    const youtubeOff = vpn !== null && vpn.youtubeStrict === false;
-    const off = view.state === 'off' || view.state === 'unconfirmed-off';
-    if (off || (pending.kind === 'youtube' && youtubeOff)) cancel();
-  }, [pending, view.state, vpn, cancel]);
+    if (pending !== null && isRequestOver(pending.kind, status)) dropIfOver();
+  }, [pending, status, dropIfOver]);
 
   const known = view.state === 'unavailable' || view.state === 'checking' ? null : view;
   // Only once the request is known: one that expired since takes its failure with it.

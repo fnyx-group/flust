@@ -625,12 +625,16 @@ describe('the filter screen on an iPhone', () => {
       );
     });
 
-    it('says nothing of it once the request is cancelled, before the end or after', async () => {
+    // The screen opened again knows that the request is confirmed, and can no longer take it back.
+    it('says nothing of it once the request is cancelled, which waits for the end', async () => {
       const { release } = await confirmAndLeave();
       await show('filter');
-      await fireEvent.press(screen.getByRole('button', { name: 'Cancel the request' }));
+      const cancel = () => screen.getByRole('button', { name: 'Cancel the request' });
+      expect(cancel()).toBeDisabled();
       release();
       await pass(0);
+      expect(screen.getByRole('alert')).toHaveTextContent(STAYS_ON);
+      await fireEvent.press(cancel());
       expect(screen.queryByRole('alert')).toBeNull();
 
       await reopen('filter');
