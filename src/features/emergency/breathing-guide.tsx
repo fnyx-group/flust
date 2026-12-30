@@ -42,7 +42,7 @@ const startBreath = (rhythm: RhythmId) => ({
 // of its own, so that it starts at its first second, and the seconds change with the phases, whatever
 // the time on the clock of the screen. The flower stays: only its clock and its words start again, and
 // its petals are never drawn twice.
-function Breath({ rhythm: { id, known }, size }: BreathProps) {
+export function Breath({ rhythm: { id, known }, size }: BreathProps) {
   const [breath, setBreath] = useState(() => startBreath(id));
   if (breath.rhythm !== id) setBreath(startBreath(id));
   return (

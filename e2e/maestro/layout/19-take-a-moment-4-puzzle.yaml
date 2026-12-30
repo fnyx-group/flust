@@ -1,0 +1,7 @@
+appId: org.fnyxgroup.flust
+---
+- tapOn: Terminer
+- scrollUntilVisible:
+    element: Relie l'onde.*
+- tapOn: Relie l'onde.*
+- assertVisible: Terminer

@@ -208,7 +208,8 @@ const OPENS: Record<string, readonly string[]> = {
   '/': ['/lapse', '/check-in', '/emergency', '/filter'],
   '/onboarding': ['/restore'],
   '/journal': ['/note'],
-  '/journey': ['/ranks', '/statistics'],
+  '/journey': ['/ranks', '/statistics', '/moment'],
+  '/moment': ['/moment-breathing', '/moment-puzzle', '/moment-senses'],
   '/settings': [
     '/trusted-person',
     '/reminders',

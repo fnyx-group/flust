@@ -20,3 +20,11 @@ The breathing guide of the emergency screen is followed with the eyes, without a
 ## Update 2026-12-30: the exercises
 
 The exercises take the place of the breathing on the same screen ([0074](0074-more-ways-through-an-urge.md)). The screen stays on for them too, until the end of the same countdown: the senses and the sentences are followed without a touch as well.
+
+## Update 2026-12-30: "Prendre un moment"
+
+The breathing and two exercises can be opened from "Parcours", without an urge and without a countdown ([0074](0074-more-ways-through-an-urge.md#update-2026-12-30-a-moment-at-any-time)). The screen stays on there too, but not without end:
+
+- For 20 minutes from the moment the screen opens, whatever the rhythm chosen meanwhile. This is the limit of the urge screen: one rule for the battery and for a phone left unlocked, and longer than most people breathe in one go. Then the phone sleeps as usual, and the breathing goes on until it does. Opening the screen again starts another 20 minutes.
+- "Prendre un moment" itself does not keep the screen on: there is nothing to follow there.
+- The urge screen can now open over a breathing that already keeps the screen on, from the icon. Each screen asks under a tag of its own, so that one that lets go never does it for the other.

@@ -1,7 +1,7 @@
 import { redirectIncomingLink } from '@/features/navigation/incoming-link';
 
 describe('incoming links', () => {
-  it.each(['/emergency', '/erase', '/note/12', 'flust://emergency', ''])(
+  it.each(['/emergency', '/moment', '/erase', '/note/12', 'flust://emergency', ''])(
     'open home when they launch the app (%s)',
     (path) => {
       expect(redirectIncomingLink({ path, initial: true })).toBe('/');

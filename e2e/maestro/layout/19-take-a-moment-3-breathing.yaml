@@ -1,0 +1,7 @@
+appId: org.fnyxgroup.flust
+---
+- scrollUntilVisible:
+    element: Respirer
+    direction: UP
+- tapOn: Respirer
+- assertVisible: Terminer

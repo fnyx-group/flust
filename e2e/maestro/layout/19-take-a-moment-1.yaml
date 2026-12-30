@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- back
+- scrollUntilVisible:
+    element: Prendre un moment
+    direction: DOWN
+- tapOn: Prendre un moment
+- assertVisible: Quand tu veux, même sans envie\.

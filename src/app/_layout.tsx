@@ -76,6 +76,9 @@ export default function RootLayout() {
 const COVERING = { animation: 'slide_from_bottom', gestureEnabled: false } as const;
 const COVERING_STILL = { animation: 'fade', gestureEnabled: false } as const;
 
+// Behind a screen that is dark in every theme, while it comes.
+const NIGHT = { contentStyle: { backgroundColor: fixedBackgrounds.dark } } as const;
+
 // A screen that opens, or that another one uncovers as it closes, whatever closed it.
 const LISTENERS = { focus: ignoreLateTaps };
 
@@ -104,18 +107,13 @@ function RootStack() {
           same render, and fails at once if no route has it. */}
       <Stack.Protected guard={started} redirectTo={{ name: 'onboarding' }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen
-          name="emergency"
-          options={{ ...covering, contentStyle: { backgroundColor: fixedBackgrounds.dark } }}
-        />
+        <Stack.Screen name="emergency" options={{ ...covering, ...NIGHT }} />
         {/* It takes the place of the urge screen, which is as dark: a fade, not one more slide. */}
-        <Stack.Screen
-          name="held"
-          options={{
-            animation: 'fade',
-            contentStyle: { backgroundColor: fixedBackgrounds.dark },
-          }}
-        />
+        <Stack.Screen name="held" options={{ animation: 'fade', ...NIGHT }} />
+        <Stack.Screen name="moment" options={NIGHT} />
+        <Stack.Screen name="moment-breathing" options={{ ...covering, ...NIGHT }} />
+        <Stack.Screen name="moment-puzzle" options={{ ...covering, ...NIGHT }} />
+        <Stack.Screen name="moment-senses" options={{ ...covering, ...NIGHT }} />
         <Stack.Screen name="check-in" />
         <Stack.Screen name="note" options={covering} />
         <Stack.Screen name="reasons-and-plans" />

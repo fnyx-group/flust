@@ -67,3 +67,25 @@ They are simple exercises, and flust promises nothing of them: no text calls the
 - Measured on a laptop (AMD Ryzen 7 7840U, busy with other work), in Node without its JIT compiler: 0.2 ms for the text of the path of 35 lines, and 0.05 ms for the place of the ball.
 - Estimated, not measured: drawing it costs about as much as the wave of the calm screen, 1.2 to 2 ms on that laptop ([0070](0070-lines-that-move.md#consequences)), since it has fewer lines and is less high. Under a finger it is drawn twice as often. Someone who only watches has it drawn for 5 minutes, where the wave of home rests after one.
 - Nothing has been measured on a phone. The [manual checklist](../development/manual-checklist.md#exercises-of-the-urge-screen) has the steps.
+
+## Update 2026-12-30: a moment at any time
+
+The breathing, the puzzle and the five senses are good outside of an urge too, and the only way to them was to say "J'ai une envie", which records a visit. "Prendre un moment" is now a row of "Parcours", under the ranks and the statistics. It opens a screen with the flower, which starts the breathing, and two tiles, "Relie l'onde" and "Reviens ici".
+
+This decision had refused a route for each exercise, for two reasons. On the urge screen they still hold, and nothing changes there: the exercises stay inside it. Here, neither applies:
+
+- **The visit and its clock would have to be handed from one screen to the next.** There is no visit and no countdown here.
+- **A link could open an exercise outside of an urge.** That is now the point of these screens, and still no link opens them. flust registers no link in production, and one that reached it would open home ([0035](0035-no-url-scheme-in-production.md)). A notification opens home or the check-in only, and the action of the icon the urge screen only. A tap in flust is the one way in.
+
+The four routes are `moment`, `moment-breathing`, `moment-puzzle` and `moment-senses`. They are behind the lock and closed until the onboarding ends, like the others.
+
+- **Nothing is recorded**: not that a screen was opened, not for how long, not a puzzle solved. The urges, the statistics, the backup and the export know nothing of them. A test compares every table before and after (`test/take-a-moment.test.tsx`). An error there is recorded like any other, with the name of the route and nothing of what was done.
+- The one thing they keep is the rhythm, a setting that they share with the urge screen. Each screen reads it again when it comes back to the front, since the urge screen can open over "Respirer" from the icon. The three rhythms show under the flower, since there is no plan to leave room for.
+- The breathing has no countdown, no "J'ai tenu" and no plan. Its title is "Respirer": nothing has to pass.
+- The puzzle and the senses are the same components, with "Terminer" in place of "J'ai tenu" and "Parler à quelqu'un". The help is in the settings and on the urge screen.
+- "Surfer l'envie" stays on the urge screen: it starts by asking how strong the urge is.
+- The phone stays on in the breathing and the two exercises, for 20 minutes at most ([0068](0068-screen-on-while-breathing.md#update-2026-12-30-prendre-un-moment)).
+- These screens are dark in both themes, like the urge screen. The petals only have colors for a dark ground, and a light screen between two dark ones would flash.
+- No reminder, no count of the times and no reward. No text says what the exercises do to a person.
+
+Rejected: the same screen with a list of rows. It was mostly empty, and nothing invited to start. Opening the urge screen without a visit was rejected too: a screen that records or not, depending on where it was opened from, is easy to break.

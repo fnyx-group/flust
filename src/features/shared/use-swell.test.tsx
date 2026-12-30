@@ -42,8 +42,8 @@ beforeEach(() => {
 });
 afterEach(() => jest.useRealTimers());
 
-async function swell() {
-  const { rerender, unmount } = await renderHook(useSwell);
+async function swell(count?: number) {
+  const { rerender, unmount } = await renderHook(() => useSwell(count));
   const become = async (motion: Motion) => {
     mockMotion = motion;
     await rerender(undefined);
@@ -67,6 +67,16 @@ it('moves again at each return, to a whole number of turns about two further', a
     await become('moving');
     expect(started()).toEqual([next]);
   }
+});
+
+it('makes as many turns as it is asked, then rests', async () => {
+  const { become } = await swell(4);
+  expect(started()).toEqual([4]);
+  // Past the 63 seconds that they take.
+  await pass(70_000);
+  await become('paused');
+  await become('moving');
+  expect(started()).toEqual([8]);
 });
 
 it('leaves from rest again once reduce motion is turned off', async () => {

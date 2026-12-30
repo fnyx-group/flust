@@ -72,6 +72,7 @@ function JourneyTab({ journey, unlockedRanks, announcedSeal }: JourneyTabProps) 
               onPress={() => router.push('/ranks')}
             />
             <NavRow label={t('statistics.title')} onPress={openStatistics} />
+            <NavRow label={t('moment.title')} onPress={() => router.push('/moment')} />
           </RowGroup>
           <Text style={[typography.paragraph, { color: colors.textSecondary }]}>
             {t('ranks.screen.rule')}

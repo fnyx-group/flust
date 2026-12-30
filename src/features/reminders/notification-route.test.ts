@@ -15,6 +15,7 @@ describe('notification routes', () => {
   it('accepts only its own routes from a notification', () => {
     for (const route of NOTIFICATION_ROUTES) expect(isNotificationRoute(route)).toBe(true);
     expect(isNotificationRoute('/erase')).toBe(false);
+    expect(isNotificationRoute('/moment')).toBe(false);
     expect(isNotificationRoute('flust://erase')).toBe(false);
     expect(isNotificationRoute(undefined)).toBe(false);
   });

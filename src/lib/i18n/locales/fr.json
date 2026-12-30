@@ -205,6 +205,30 @@
     "countdown_one": "{{count}} min restante",
     "countdown_other": "{{count}} min restantes"
   },
+  "moment": {
+    "title": "Prendre un moment",
+    "back": "Retour",
+    "subtitle": "Quand tu veux, même sans envie.",
+    "breathe": "Respirer",
+    "breatheHint": "Ouvre un guide de respiration",
+    "start": "Touche la fleur pour commencer",
+    "close": "Fermer",
+    "finish": "Terminer",
+    "puzzle": "Un petit puzzle",
+    "senses": "Avec tes cinq sens",
+    "rhythms": {
+      "names": {
+        "long-exhale": "Longue",
+        "even": "Régulière",
+        "square": "Carrée"
+      },
+      "details": {
+        "long-exhale": "Deux inspirations, puis une longue expiration",
+        "even": "Inspire 5 secondes, expire 5 secondes",
+        "square": "Quatre temps de 4 secondes"
+      }
+    }
+  },
   "lapse": {
     "back": "Retour",
     "title": "Ça arrive",
