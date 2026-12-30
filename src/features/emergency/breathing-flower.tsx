@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAnimatedProps, useSharedValue } from 'react-native-reanimated';
 
+import { breathingStep, type RhythmId } from '@/domain/breathing';
 import { MS_PER_SECOND } from '@/domain/time';
-import { breathingStep, countdownMs, type BreathingPhase } from '@/domain/urge';
 import { useClock, useTickClock } from '@/features/clock/clock-context';
 import { sameFields } from '@/features/clock/minute-clock';
 import {
@@ -15,10 +15,9 @@ import {
   petalPath,
   petalShape,
 } from '@/features/emergency/breathing-drawing';
-import { useKeepScreenOn } from '@/features/emergency/keep-screen-on';
-import { breathingLabel } from '@/features/emergency/labels';
+import { breathingLabel, spokenRhythm } from '@/features/emergency/labels';
 import { useDrawings } from '@/features/shared/use-drawings';
-import { useInView, useMotion } from '@/features/shared/use-motion';
+import { useMotion } from '@/features/shared/use-motion';
 import { MovingLines } from '@/ui/moving-lines';
 import { inOut, SLOW_DRAWING } from '@/ui/motion';
 import { PETALS_BOX } from '@/ui/petals';
@@ -26,14 +25,8 @@ import { maxFontScale, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { useTextScale } from '@/ui/use-text-scale';
 
-// How open the flower is, from the start to the end of each phase.
-const OPENING: Record<BreathingPhase, readonly [number, number]> = {
-  inhale: [0, 1],
-  hold: [1, 1],
-  exhale: [1, 0],
-};
-
-// One phase of the breath, and how far into it the flower is.
+// One phase of the breath, how open the flower is at its start and at its end, and how far into it
+// the flower is.
 type Breath = {
   readonly from: number;
   readonly to: number;
@@ -43,9 +36,8 @@ type Breath = {
 
 const OPEN: Breath = { from: 1, to: 1, progress: 1, seconds: 0 };
 
-function breathAt(elapsed: number): Breath {
-  const { phase, progress, msLeft } = breathingStep(elapsed);
-  const [from, to] = OPENING[phase];
+function breathAt(rhythm: RhythmId, elapsed: number): Breath {
+  const { from, to, progress, msLeft } = breathingStep(rhythm, elapsed);
   // Nothing moves on the hold.
   if (from === to) return { ...OPEN, from, to };
   return { from, to, progress, seconds: msLeft / (1 - progress) / MS_PER_SECOND };
@@ -59,39 +51,43 @@ function openness({ from, to, progress }: Breath): number {
 
 const BOX = { x: -PETALS_BOX / 2, y: -PETALS_BOX / 2, width: PETALS_BOX, height: PETALS_BOX };
 
-// Module-level selectors, so the clock subscriptions stay the same from one render to the next.
-function shownStep(elapsed: number) {
-  const { phase, secondsLeft } = breathingStep(elapsed);
-  return { phase, secondsLeft };
+// The selectors of the clock, the same from one render to the next.
+function stepsOf(rhythm: RhythmId) {
+  return {
+    shown(elapsed: number) {
+      const { phase, secondsLeft } = breathingStep(rhythm, elapsed);
+      return { phase, secondsLeft };
+    },
+    index: (elapsed: number) => breathingStep(rhythm, elapsed).index,
+  };
 }
 
-function phaseIndex(elapsed: number): number {
-  return breathingStep(elapsed).index;
-}
+type BreathingFlowerProps = {
+  size: number;
+  // The same for as long as the flower is mounted: another rhythm starts another breath.
+  rhythm: RhythmId;
+  // Whether the rhythm is the one the person chose, and not the default while it is being read.
+  known: boolean;
+};
 
-// The exercise lasts as long as the countdown. The flower goes on after it, but no longer keeps the
-// screen on: a phone put down would stay lit for good.
-function isRunning(elapsed: number): boolean {
-  return countdownMs(elapsed) > 0;
-}
-
-// The flower opens on the inhale, stays open on the hold and closes on the exhale, on the screen's
-// elapsed clock. With reduce motion on, it stays open and only the text changes.
+// The flower opens as the lungs fill and closes as they empty, on an elapsed clock that starts with
+// the first breath. With reduce motion on, it stays open and only the text changes.
 //
-// Screen readers hear the rhythm once when the screen opens. After that, the phase is the value
-// of the breathing guide, read again as it changes only while the guide has focus: iOS re-reads a
+// Screen readers hear the rhythm once when it starts. After that, the phase is the value of the
+// breathing guide, read again as it changes only while the guide has focus: iOS re-reads a
 // focused element that updates frequently, which the progress bar role gives it, and TalkBack
 // re-reads the focused element when its description changes. React Native has no accessibility
 // focus event to do more.
-export function BreathingFlower({ size }: { size: number }) {
+export function BreathingFlower({ size, rhythm, known }: BreathingFlowerProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
   const motion = useMotion();
   const clock = useTickClock();
-  const shown = useClock(shownStep, sameFields);
-  const index = useClock(phaseIndex);
-  const [first] = useState(() => (motion === 'still' ? OPEN : breathAt(clock.exactNow())));
+  const steps = useMemo(() => stepsOf(rhythm), [rhythm]);
+  const shown = useClock(steps.shown, sameFields);
+  const index = useClock(steps.index);
+  const [first] = useState(() => (motion === 'still' ? OPEN : breathAt(rhythm, clock.exactNow())));
   const breath = useSharedValue(first);
   const petals = useAnimatedProps(() => ({ d: petalPath(openness(breath.get())) }));
   const shape = useAnimatedProps(() => ({ d: petalShape(openness(breath.get())) }));
@@ -99,14 +95,13 @@ export function BreathingFlower({ size }: { size: number }) {
     const open = openness(breath.get());
     return { d: petalShape(open), fillOpacity: petalCover(open) };
   });
-  const [rhythm] = useState(() => t('emergency.breathing.rhythm'));
+  const [spoken] = useState(() => spokenRhythm(t, rhythm));
   const label = breathingLabel(t, shown.phase);
-  const running = useClock(isRunning);
-  useKeepScreenOn(useInView() && running);
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(rhythm);
-  }, [rhythm]);
+    // Queued, since the focus also moves as the list of rhythms closes.
+    if (known) AccessibilityInfo.announceForAccessibilityWithOptions(spoken, { queue: true });
+  }, [known, spoken]);
 
   const next = useCallback(
     (seconds: number) => {
@@ -127,9 +122,9 @@ export function BreathingFlower({ size }: { size: number }) {
   useEffect(() => {
     if (motion === 'still') breath.set(OPEN);
     if (motion !== 'moving') return;
-    breath.set(breathAt(clock.exactNow()));
+    breath.set(breathAt(rhythm, clock.exactNow()));
     start();
-  }, [index, motion, breath, clock, start]);
+  }, [index, motion, breath, clock, rhythm, start]);
 
   const disk = diskSize(useTextScale(maxFontScale.breathingPhase));
 

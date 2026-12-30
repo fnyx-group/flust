@@ -81,10 +81,30 @@
     "waveOver": "C'est passé ?",
     "breathing": {
       "inhale": "Inspire",
+      "again": "Encore",
       "hold": "Retiens",
       "exhale": "Expire",
-      "rhythm": "Inspire 4 s, retiens 4 s, expire 6 s",
       "guide": "Guide de respiration"
+    },
+    "rhythm": {
+      "title": "Rythme",
+      "hint": "Ouvre la liste des rythmes",
+      "current": "Rythme, {{name}}",
+      "names": {
+        "long-exhale": "Longue expiration",
+        "even": "Régulière",
+        "square": "Carrée"
+      },
+      "details": {
+        "long-exhale": "Deux inspirations par le nez, puis une longue expiration par la bouche",
+        "even": "Inspire 5 secondes, expire 5 secondes",
+        "square": "Inspire, retiens, expire, retiens, 4 secondes à chaque fois"
+      },
+      "spoken": {
+        "long-exhale": "Inspire 3 s, encore 1 s, expire 6 s",
+        "even": "Inspire 5 s, expire 5 s",
+        "square": "Inspire 4 s, retiens 4 s, expire 4 s, retiens 4 s"
+      }
     },
     "plan": "Ton plan",
     "plans": "Tes plans",

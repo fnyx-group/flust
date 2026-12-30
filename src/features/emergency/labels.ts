@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 
-import type { BreathingPhase, MinutesAndSeconds } from '@/domain/urge';
+import { RHYTHM_IDS, type BreathingPhase, type RhythmId } from '@/domain/breathing';
+import type { MinutesAndSeconds } from '@/domain/urge';
+import type { RadioOption } from '@/ui/radio-group';
 
 // Whole minutes left, rounded up, so the chip never reads "0 min" while time remains and starts
 // at the full 20.
@@ -22,4 +24,21 @@ export function spokenCountdown(t: TFunction, parts: MinutesAndSeconds): string 
 
 export function breathingLabel(t: TFunction, phase: BreathingPhase): string {
   return t(`emergency.breathing.${phase}`);
+}
+
+export function rhythmName(t: TFunction, rhythm: RhythmId): string {
+  return t(`emergency.rhythm.names.${rhythm}`);
+}
+
+// "Breathe in 5 s, breathe out 5 s", for screen readers.
+export function spokenRhythm(t: TFunction, rhythm: RhythmId): string {
+  return t(`emergency.rhythm.spoken.${rhythm}`);
+}
+
+export function rhythmOptions(t: TFunction): RadioOption<RhythmId>[] {
+  return RHYTHM_IDS.map((key) => ({
+    key,
+    label: rhythmName(t, key),
+    detail: t(`emergency.rhythm.details.${key}`),
+  }));
 }

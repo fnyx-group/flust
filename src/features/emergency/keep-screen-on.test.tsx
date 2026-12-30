@@ -5,13 +5,12 @@ import { URGE_WAVE_MS } from '@/domain/urge';
 import { ClockContext } from '@/features/clock/clock-context';
 import { createTickClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
-import { BreathingFlower } from '@/features/emergency/breathing-flower';
+import { KeepScreenOn } from '@/features/emergency/keep-screen-on';
 
 // The screen stays on only while the breathing is seen: what the phone was last asked for.
 const mockPhone = { on: new Set<string>(), refuses: false };
 let mockFocused = true;
 let mockLocked = false;
-let mockReduceMotion = false;
 jest.mock('expo-keep-awake', () => ({
   activateKeepAwakeAsync: async (tag: string) => {
     if (mockPhone.refuses) throw new Error('No activity');
@@ -24,10 +23,6 @@ jest.mock('expo-keep-awake', () => ({
 }));
 jest.mock('expo-router', () => ({ useIsFocused: () => mockFocused }));
 jest.mock('@/features/lock/lock-context', () => ({ useLock: () => ({ locked: mockLocked }) }));
-jest.mock('@/features/shared/use-reduce-motion', () => ({
-  useReduceMotion: () => mockReduceMotion,
-}));
-jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 let listeners: ((state: AppStateStatus) => void)[] = [];
 const go = (state: AppStateStatus) =>
@@ -35,14 +30,14 @@ const go = (state: AppStateStatus) =>
 
 async function breathe() {
   const clock = createTickClock(0, 1_000, nativeClockDeps);
-  const flower = () => (
+  const urgeScreen = () => (
     <ClockContext value={clock}>
-      <BreathingFlower size={280} />
+      <KeepScreenOn />
     </ClockContext>
   );
-  const { rerender, unmount } = await render(flower());
+  const { rerender, unmount } = await render(urgeScreen());
   await act(async () => undefined);
-  return { again: () => rerender(flower()), unmount };
+  return { again: () => rerender(urgeScreen()), unmount };
 }
 
 beforeEach(() => {
@@ -50,7 +45,6 @@ beforeEach(() => {
   Object.assign(mockPhone, { on: new Set(), refuses: false });
   mockFocused = true;
   mockLocked = false;
-  mockReduceMotion = false;
   listeners = [];
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
     const heard = listener as (state: AppStateStatus) => void;
@@ -63,11 +57,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it('keeps the screen on while the breathing runs in front, with Reduce Motion too', async () => {
-  await breathe();
-  expect(mockPhone.on.size).toBe(1);
-  mockPhone.on.clear();
-  mockReduceMotion = true;
+it('keeps the screen on while the breathing runs in front', async () => {
   await breathe();
   expect(mockPhone.on.size).toBe(1);
 });

@@ -1,4 +1,11 @@
-import { breathingLabel, countdownText, spokenCountdown } from '@/features/emergency/labels';
+import { RHYTHM_IDS, RHYTHMS } from '@/domain/breathing';
+import {
+  breathingLabel,
+  countdownText,
+  rhythmOptions,
+  spokenCountdown,
+  spokenRhythm,
+} from '@/features/emergency/labels';
 import { createI18n } from '@/lib/i18n';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -36,7 +43,32 @@ describe('spokenCountdown', () => {
 describe('breathingLabel', () => {
   it('names each phase', () => {
     expect(
-      (['inhale', 'hold', 'exhale'] as const).map((phase) => breathingLabel(fr, phase)),
-    ).toEqual(['Inspire', 'Retiens', 'Expire']);
+      (['inhale', 'again', 'hold', 'exhale'] as const).map((phase) => breathingLabel(fr, phase)),
+    ).toEqual(['Inspire', 'Encore', 'Retiens', 'Expire']);
+  });
+});
+
+describe('the rhythms', () => {
+  it.each([
+    ['French', fr],
+    ['English', en],
+  ])('are read in %s with the phases and the seconds that the flower has', (_, t) => {
+    for (const id of RHYTHM_IDS) {
+      const phases = RHYTHMS[id].map(
+        ({ phase, seconds }) => `${breathingLabel(t, phase).toLowerCase()} ${seconds} s`,
+      );
+      expect(spokenRhythm(t, id).toLowerCase().replaceAll(NBSP, ' ')).toBe(phases.join(', '));
+    }
+  });
+
+  it('are listed with what they are, the default first', () => {
+    expect(rhythmOptions(fr).map(({ label }) => label)).toEqual([
+      'Longue expiration',
+      'Régulière',
+      'Carrée',
+    ]);
+    expect(rhythmOptions(fr)[0]?.detail).toBe(
+      'Deux inspirations par le nez, puis une longue expiration par la bouche',
+    );
   });
 });

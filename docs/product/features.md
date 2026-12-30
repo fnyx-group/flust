@@ -37,7 +37,10 @@ Ranks reward total clean days. The "Parcours" tab shows the current rank, what i
 The emergency screen helps the user get through an urge. It contains:
 
 - a 20 minute urge surfing countdown,
-- guided breathing: 4 seconds in, 4 seconds hold, 6 seconds out, with the phone's screen kept on until the end of the countdown,
+- guided breathing, with the phone's screen kept on until the end of the countdown, in one of three rhythms, chosen on the screen and remembered ([0074](../decisions/0074-more-ways-through-an-urge.md)):
+  - "Longue expiration", the default: 3 seconds in, 1 second more, 6 seconds out,
+  - "Régulière": 5 seconds in, 5 seconds out,
+  - "Carrée": 4 seconds in, 4 held, 4 out, 4 held,
 - the user's if/then plan and reasons,
 - two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
 

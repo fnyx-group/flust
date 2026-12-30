@@ -104,6 +104,7 @@ describe('backup repository', () => {
     const fake = await setUp();
     unwrap(await fake.storage.settings.saveLanguage('fr'));
     unwrap(await fake.storage.settings.saveTheme('dark'));
+    unwrap(await fake.storage.settings.saveBreathingRhythm('square'));
     unwrap(await fake.storage.lock.saveSettings({ enabled: true, delay: 0 }));
     unwrap(await fake.storage.filter.saveWanted(true));
     const raw = await fake.rawDatabase();
@@ -117,6 +118,7 @@ describe('backup repository', () => {
     expect(snapshot.settings).toEqual({
       language: 'fr',
       theme: 'dark',
+      'breathing-rhythm': 'square',
       lock: JSON.stringify({ enabled: true, delay: 0 }),
     });
   });

@@ -81,10 +81,30 @@
     "waveOver": "Has it passed?",
     "breathing": {
       "inhale": "Breathe in",
+      "again": "Again",
       "hold": "Hold",
       "exhale": "Breathe out",
-      "rhythm": "Breathe in 4 s, hold 4 s, breathe out 6 s",
       "guide": "Breathing guide"
+    },
+    "rhythm": {
+      "title": "Rhythm",
+      "hint": "Opens the list of rhythms",
+      "current": "Rhythm, {{name}}",
+      "names": {
+        "long-exhale": "Long exhale",
+        "even": "Even",
+        "square": "Square"
+      },
+      "details": {
+        "long-exhale": "Two breaths in through the nose, then a long breath out through the mouth",
+        "even": "Breathe in for 5 seconds, out for 5 seconds",
+        "square": "Breathe in, hold, breathe out, hold, 4 seconds each time"
+      },
+      "spoken": {
+        "long-exhale": "Breathe in 3 s, again 1 s, breathe out 6 s",
+        "even": "Breathe in 5 s, breathe out 5 s",
+        "square": "Breathe in 4 s, hold 4 s, breathe out 4 s, hold 4 s"
+      }
     },
     "plan": "Your plan",
     "plans": "Your plans",

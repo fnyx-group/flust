@@ -114,8 +114,9 @@ export function diskSize(textScale: number): number {
 const LARGEST = 315;
 
 // What the urge screen shows beside the flower without scrolling, at the default text size: the
-// header, the line over the flower, a plan of three lines, the two quick buttons and the exits.
-const AROUND = 430;
+// header, the line and the rhythm over the flower, a plan of three lines, the quick buttons and the
+// exits.
+const AROUND = 438;
 
 // The least of the petals that shows on each side of the disk, once they are closed.
 const PETALS_LEFT = 21;

@@ -19,6 +19,7 @@ export async function writeSetting(tx: Executor, key: string, value: string): Pr
 export const SETTING_KEYS = {
   language: 'language',
   theme: 'theme',
+  breathingRhythm: 'breathing-rhythm',
   lowMoodDismissedDay: 'low-mood-dismissed-day',
   reminders: 'reminders',
   reminderPrompt: 'reminder-prompt',

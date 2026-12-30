@@ -5,6 +5,7 @@ import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { parseCustomText } from '@/domain/custom-text';
+import { err } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { EmergencyScreen } from '@/features/emergency/emergency-screen';
 import { HeldScreen } from '@/features/emergency/held-screen';
@@ -186,14 +187,78 @@ it('keeps the title, the plan and the reasons', async () => {
   }
 });
 
-it('says the rhythm to screen readers once, and shows it only in the flower', async () => {
-  const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
-  announce.mockClear();
-  const rhythm = 'Breathe in 4 s, hold 4 s, breathe out 6 s';
-  await open(360, 780);
-  await pass(1_000);
-  expect(announce.mock.calls.filter(([text]) => text === rhythm)).toHaveLength(1);
-  expect(screen.queryByText(rhythm)).toBeNull();
+describe('the rhythm of the breathing', () => {
+  const rhythms = [
+    'Breathe in 3 s, again 1 s, breathe out 6 s',
+    'Breathe in 5 s, breathe out 5 s',
+    'Breathe in 4 s, hold 4 s, breathe out 4 s, hold 4 s',
+  ];
+  const [LONG, EVEN, SQUARE] = rhythms;
+  const spoken = () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    announce.mockClear();
+    return () => announce.mock.calls.map(([text]) => text).filter((text) => rhythms.includes(text));
+  };
+  const phase = () => screen.getByLabelText('Breathing guide').props.accessibilityValue.text;
+  const choose = async (from: string, detail: string) => {
+    await fireEvent.press(screen.getByRole('button', { name: `Rhythm, ${from}` }));
+    await pass();
+    await fireEvent.press(screen.getByRole('radio', { name: new RegExp(detail) }));
+    await pass(0);
+  };
+
+  it('is the long exhale before any choice, read once and shown only in the flower', async () => {
+    const heard = spoken();
+    await open(360, 780);
+    await pass(1_000);
+    expect(heard()).toEqual([LONG]);
+    expect(screen.queryByText(rhythms[0] ?? '')).toBeNull();
+    expect(screen.getByText('Long exhale')).toBeOnTheScreen();
+  });
+
+  it('is the one chosen last time, and the default one is not read before it', async () => {
+    unwrap(await storage.settings.saveBreathingRhythm('even'));
+    const heard = spoken();
+    await open(360, 780);
+    await pass(1_000);
+    expect(heard()).toEqual([EVEN]);
+    expect(screen.getByRole('button', { name: 'Rhythm, Even' })).toBeOnTheScreen();
+  });
+
+  it('starts a new breath once chosen, keeps the countdown, and is stored', async () => {
+    const start = jest.spyOn(storage.urges, 'start');
+    await open(360, 780);
+    // In the middle of a second, and of the breath out.
+    await pass(65_800);
+    expect(phase()).toBe('Breathe out');
+    const heard = spoken();
+    await choose('Long exhale', '4 seconds each time');
+    expect(phase()).toBe('Breathe in');
+    expect(screen.getByText('4', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(heard()).toEqual([SQUARE]);
+    expect(screen.getByRole('timer', { name: '19 minutes left' })).toBeOnTheScreen();
+    await pass(3_900);
+    expect(phase()).toBe('Breathe in');
+    await pass(200);
+    expect(phase()).toBe('Hold');
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(unwrap(await storage.settings.loadBreathingRhythm())).toBe('square');
+  });
+
+  it('goes on with its breath when it is chosen again', async () => {
+    await open(360, 780);
+    await pass(5_000);
+    await choose('Long exhale', 'through the nose');
+    expect(phase()).toBe('Breathe out');
+  });
+
+  it('changes even when the choice cannot be stored', async () => {
+    jest.spyOn(storage.settings, 'saveBreathingRhythm').mockResolvedValue(err('storage-failed'));
+    await open(360, 780);
+    await choose('Long exhale', 'out for 5 seconds');
+    await pass(1_000);
+    expect(screen.getByRole('button', { name: 'Rhythm, Even' })).toBeOnTheScreen();
+  });
 });
 
 it.each([

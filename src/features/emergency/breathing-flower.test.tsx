@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react-native';
 import { StyleSheet, type ViewStyle } from 'react-native';
 
+import type { RhythmId } from '@/domain/breathing';
 import { ClockContext } from '@/features/clock/clock-context';
 import { createTickClock, type TickClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
@@ -17,7 +18,6 @@ jest.mock('@/features/shared/use-motion', () => ({
 jest.mock('react-native-svg', () =>
   jest.requireActual<typeof import('@test/moving-path')>('@test/moving-path').svgWithMovingPath(),
 );
-jest.mock('@/features/emergency/keep-screen-on', () => ({ useKeepScreenOn: () => undefined }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 // The clock of the screen itself, which ticks each second: between two ticks the text keeps the time
@@ -25,9 +25,10 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 let clock: TickClock;
 const reach = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms - Date.now()));
 
+let rhythm: RhythmId;
 const flower = () => (
   <ClockContext value={clock}>
-    <BreathingFlower size={280} />
+    <BreathingFlower size={280} rhythm={rhythm} known />
   </ClockContext>
 );
 
@@ -54,13 +55,14 @@ beforeEach(() => {
     watchActivity: () => () => undefined,
   });
   mockMotion = 'moving';
+  rhythm = 'square';
 });
 afterEach(async () => {
   await reach(Date.now());
   jest.useRealTimers();
 });
 
-it('opens for 4 seconds, stays open for 4 and closes for 6, slowly at both ends', async () => {
+it('opens and closes with the square rhythm, slowly at both ends', async () => {
   await render(flower());
   expect(movingPath()).toBe(petalPath(0));
   for (const [ms, open] of [
@@ -69,24 +71,46 @@ it('opens for 4 seconds, stays open for 4 and closes for 6, slowly at both ends'
     [3_600, 0.98],
     [4_000 + NEXT, 1],
     [7_900, 1],
-    [8_600, 0.98],
-    [11_000, 0.5],
-    [13_400, 0.02],
-    [14_000, 0],
-    [16_000, 0.5],
+    [8_400, 0.98],
+    [10_000, 0.5],
+    [11_600, 0.02],
+    [12_000 + NEXT, 0],
+    [15_900, 0],
+    [18_000, 0.5],
   ] as const) {
     await reach(ms);
     expect(Math.abs(openNow() - open)).toBeLessThan(0.04);
   }
 });
 
-it('draws nothing on the hold', async () => {
+it('opens in two steps with the long exhale, the second one short', async () => {
+  rhythm = 'long-exhale';
   await render(flower());
-  await reach(4_000 + NEXT);
-  const held = movingPath();
-  expect(held).toBe(petalPath(1));
-  await reach(7_950);
-  expect(movingPath()).toBe(held);
+  for (const [ms, open] of [
+    [1_500, 0.4],
+    [3_000, 0.8],
+    [3_500, 0.9],
+    [4_000, 1],
+    [7_000, 0.5],
+    [10_000, 0],
+  ] as const) {
+    await reach(ms);
+    expect(Math.abs(openNow() - open)).toBeLessThan(0.05);
+  }
+});
+
+it('draws nothing on a hold, open or closed', async () => {
+  await render(flower());
+  for (const [from, to, open] of [
+    [4_000, 7_950, 1],
+    [12_000, 15_950, 0],
+  ] as const) {
+    await reach(from + NEXT);
+    const held = movingPath();
+    expect(held).toBe(petalPath(open));
+    await reach(to);
+    expect(movingPath()).toBe(held);
+  }
 });
 
 it('stops when nobody sees it, and goes on from the time of the text', async () => {
@@ -94,11 +118,11 @@ it('stops when nobody sees it, and goes on from the time of the text', async () 
   await reach(1_000);
   await become('paused', rerender);
   const left = movingPath();
-  await reach(10_900);
+  await reach(9_900);
   expect(movingPath()).toBe(left);
 
   await become('moving', rerender);
-  await reach(11_000);
+  await reach(10_000);
   expect(Math.abs(openNow() - 0.5)).toBeLessThan(0.04);
 });
 
@@ -120,7 +144,7 @@ it('never moves with reduce motion on, while the text goes on', async () => {
   await render(flower());
   expect(movingPath()).toBe(petalPath(1));
   await reach(8_000);
-  await reach(11_000);
+  await reach(10_000);
   expect(movingPath()).toBe(petalPath(1));
   expect(screen.getByText('emergency.breathing.exhale')).toBeOnTheScreen();
   expect(screen.getByLabelText('emergency.breathing.guide')).toHaveAccessibilityValue({
