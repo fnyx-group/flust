@@ -1,12 +1,19 @@
 import type { TFunction } from 'i18next';
 
 import type { ThemePreference } from '@/features/appearance/theme-preference';
-import { DEVICE_LANGUAGE, type LanguagePreference } from '@/lib/i18n/language';
+import { DEVICE_LANGUAGE, resolveLanguage, type LanguagePreference } from '@/lib/i18n/language';
 
 export const WEBSITE_URL = 'https://fnyx-group.org/flust/';
 export const SOURCE_URL = 'https://github.com/fnyx-group/flust';
 export const ASSOCIATION_URL = 'https://fnyx-group.org/association/';
 export const SUPPORT_URL = 'https://fnyx-group.org/support/';
+
+// The policy is on the site in French and in English.
+export function privacyUrl(language: string): string {
+  return resolveLanguage(language) === 'fr'
+    ? 'https://fnyx-group.org/confidentialite/'
+    : 'https://fnyx-group.org/en/privacy/';
+}
 
 // Each language is named in itself, so someone who chose the wrong one can still find theirs.
 export function languageLabel(t: TFunction, preference: LanguagePreference): string {

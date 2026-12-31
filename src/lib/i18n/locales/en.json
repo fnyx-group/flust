@@ -542,7 +542,8 @@
     "associationTitle": "fnyx-group",
     "association": "A French non-profit (association loi 1901). Its volunteers make free and open source software.",
     "associationLink": "The association",
-    "support": "Support"
+    "support": "Support",
+    "privacy": "Privacy policy"
   },
   "erase": {
     "back": "Back",

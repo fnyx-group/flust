@@ -6,7 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useRouter } from '@/features/navigation/use-router';
 import { appVersion } from '@/features/settings/app-version';
-import { ASSOCIATION_URL, SOURCE_URL, SUPPORT_URL, WEBSITE_URL } from '@/features/settings/labels';
+import {
+  ASSOCIATION_URL,
+  privacyUrl,
+  SOURCE_URL,
+  SUPPORT_URL,
+  WEBSITE_URL,
+} from '@/features/settings/labels';
 import { displayUrl } from '@/features/shared/display-url';
 import { BackHeader } from '@/ui/back-header';
 import { AppIcon } from '@/ui/brand/app-icon';
@@ -35,7 +41,8 @@ export function AboutScreen() {
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const links = [...LINKS, { label: 'about.privacy', url: privacyUrl(i18n.language) }] as const;
   const version = appVersion();
   const [failed, setFailed] = useState<string | null>(null);
   const brandScale = useTextScale(maxFontScale.brand);
@@ -73,7 +80,7 @@ export function AboutScreen() {
         </View>
         <Text style={styles.intro}>{t('about.intro')}</Text>
         <RowGroup>
-          {LINKS.map(({ label, url }) => (
+          {links.map(({ label, url }) => (
             <LinkRow
               key={url}
               label={t(label)}
