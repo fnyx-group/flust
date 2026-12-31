@@ -343,7 +343,7 @@ export const sizes = {
   identityIcon: 44,
   identityTileIcon: 72,
   rankLineEmblem: 24,
-  // On the journey tab. A smaller screen gets a smaller one.
+  // On the journey tab, at most. It leaves the rows their room (src/features/ranks/journey-fit.ts).
   currentRankEmblem: 200,
   collectionEmblem: 60,
   // The largest; a smaller screen gets a smaller one (src/features/ranks/unlock-reveal.tsx).

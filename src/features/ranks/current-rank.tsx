@@ -1,4 +1,4 @@
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -7,26 +7,31 @@ import { useClock } from '@/features/clock/clock-context';
 import { GraduatedBar } from '@/features/ranks/graduated-bar';
 import { graduationOf } from '@/features/ranks/graduation';
 import { currentRankText } from '@/features/ranks/labels';
+import { journeySpacing, type JourneyHeights } from '@/features/ranks/journey-fit';
 import { LargeEmblem } from '@/features/ranks/large-emblem';
-import { sizes, spacing, typography } from '@/ui/theme';
+import { spacing, typography } from '@/ui/theme';
 import { makeStyles, useTheme } from '@/ui/theme-context';
 import { Title } from '@/ui/title';
-
-// The most of the screen's height that the emblem takes.
-const HEIGHT_SHARE = 0.25;
 
 type CurrentRankProps = {
   journey: Journey;
   unlockedRanks: readonly RankId[];
   announcedSeal: number;
+  emblemSize: number;
+  onHeight: (part: keyof JourneyHeights, height: number) => void;
 };
 
 // The rank, then what is left to the next one. Screen readers hear all of it as one label.
-export function CurrentRank({ journey, unlockedRanks, announcedSeal }: CurrentRankProps) {
+export function CurrentRank({
+  journey,
+  unlockedRanks,
+  announcedSeal,
+  emblemSize,
+  onHeight,
+}: CurrentRankProps) {
   const { colors, circleColors } = useTheme();
   const styles = useStyles();
   const { t } = useTranslation();
-  const { height } = useWindowDimensions();
   const standing = useClock(
     (now) => rankStanding(journey, unlockedRanks, now, announcedSeal),
     sameStanding,
@@ -40,13 +45,18 @@ export function CurrentRank({ journey, unlockedRanks, announcedSeal }: CurrentRa
           rank={text.rank}
           unlocked={text.unlocked}
           sealed={text.sealed}
-          size={Math.round(Math.min(sizes.currentRankEmblem, height * HEIGHT_SHARE))}
+          size={emblemSize}
         />
-        <Title type="currentRankName" centered>
-          {text.name}
-        </Title>
+        <View onLayout={(event) => onHeight('name', event.nativeEvent.layout.height)}>
+          <Title type="currentRankName" centered>
+            {text.name}
+          </Title>
+        </View>
       </View>
-      <View style={styles.progress}>
+      <View
+        style={styles.progress}
+        onLayout={(event) => onHeight('progress', event.nativeEvent.layout.height)}
+      >
         <View style={styles.ends}>
           {text.total !== null && <Text style={styles.total}>{text.total}</Text>}
           <Text style={[styles.target, text.total === null && styles.alone]}>{text.target}</Text>
@@ -63,11 +73,11 @@ export function CurrentRank({ journey, unlockedRanks, announcedSeal }: CurrentRa
 
 const useStyles = makeStyles(({ colors }) => ({
   block: {
-    gap: spacing.xl,
+    gap: journeySpacing.blocks,
   },
   rank: {
     alignItems: 'center',
-    gap: spacing.s,
+    gap: journeySpacing.underEmblem,
   },
   progress: {
     gap: spacing.s,

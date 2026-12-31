@@ -381,6 +381,8 @@ The "Parcours" tab ("Journey" in English) shows where the person stands, and lea
 5. Four rows between lines: "Tes 12 rangs", which opens the collection, "Statistiques", "[Prendre un moment](#prendre-un-moment)" and "[À lire](#à-lire)".
 6. The rule, "Un écart ne te fait pas perdre ton rang." (16/400, line height 24, secondary text).
 
+Nothing says that a row is hidden under the tab bar, so the emblem gets smaller, down to 96 points, until the four rows show without scrolling at the default text size: 161 points on an iPhone of 402 by 874. The content goes right up to the tab bar, without the padding of the screen, so that a row cut there shows that there is more. On a lower screen or with larger text, the tab scrolls. The rule comes after the rows, and can need a scroll.
+
 The graduated bar has one mark for each hour of the first day, then for each day up to the next rank. Past 60 days it has 60 marks, each worth several days, and from Ocean on it shows the days of the current year. Marks are 18 points tall, every fifth one 24, 2 points apart. The filled ones have the color of the circle and the others the separator color. A mark is filled once all of its time has passed, so the bar is never full before the rank is reached. It is decorative: the texts around it say the same numbers, and screen readers read the rank, the total and what is left as one label.
 
 ### Collection
