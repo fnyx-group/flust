@@ -594,7 +594,7 @@ A tab screen, scrolling, with 24 points between blocks: the "Réglages" screen t
 2. "Confidentialité" (section label): "Filtre" (shield, with a check when the filter is on), with "Activé", "Désactivé" or "Inactif", or nothing while the state is not known; on the iPhone, "Apps bloquées" (barred circle), with the number of choices, "Aucune", "Inactif" or "À vérifier"; "Verrouillage" (lock), with the method ("Face ID", "Empreinte", "Code"), "Désactivé", or "En pause" when the phone has no screen lock; "Mode discret" (app window), with "Activé" or "Désactivé"; "Tes données" (box), which opens [the data screen](#data).
 3. "Ressources" (section label): "Besoin d'aide ?" (heart and two hands), which opens the help screen, and "À propos" (info).
 
-At the end, a centered line in detail style, in secondary text: "flust 0.1.0", with the version from the app config.
+At the end, a centered line in detail style, in secondary text: "flust 1.0.0", with the version from the app config.
 
 ### Language and appearance
 
@@ -676,7 +676,7 @@ At the bottom, "Enregistrer" (primary), enabled once something has changed and b
 
 A screen pushed over the tabs. Under the back button, scrolling, with 24 points between blocks:
 
-1. Centered, the [mark](#mark), 62 points wide, with "flust" beside it (brand stacked style), then "Version 0.1.0" and "Par fnyx-group" (16/400, secondary text). The mark and the name are the title of the screen.
+1. Centered, the [mark](#mark), 62 points wide, with "flust" beside it (brand stacked style), then "Version 1.0.0" and "Par fnyx-group" (16/400, secondary text). The mark and the name are the title of the screen.
 2. What flust is (paragraph, secondary text).
 3. Rows: "Site web", "Code source", "Association", "Support" and "Politique de confidentialité", each with an arrow to the upper right instead of a chevron, then "Licences", which opens the licenses of the filter's lists and of the app's libraries, and "Rapport d'erreurs", which opens the error report.
 4. Under section labels: "Tes données", what flust does not do and where the data stays, with a line about the filter on Android, and "fnyx-group", the association (15/400, line height 22).

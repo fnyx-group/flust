@@ -268,7 +268,15 @@ The legal details of the association (RNA, SIREN, seat) are not copied into the 
 
 ## V1.0
 
-Release on the App Store and Google Play under the fnyx-group organization. The Android build ships a supported OpenSSL, 3.5 LTS, built from source ([0058](../decisions/0058-openssl-build.md)).
+The first version meant for the App Store and Google Play, under the fnyx-group organization. It adds:
+
+- three breathing rhythms and three exercises on the emergency screen, with the breathing and two of the exercises also open without an urge, from "Parcours" ([0074](../decisions/0074-more-ways-through-an-urge.md)),
+- a trusted person to call or write to ([0075](../decisions/0075-trusted-person.md)),
+- app blocking on the iPhone ([0071](../decisions/0071-block-apps-on-iphone.md)),
+- four short texts, "À lire" ([0076](../decisions/0076-short-texts.md)),
+- Spanish and German ([0008](../decisions/0008-internationalization.md)).
+
+They are described above, with the screens they belong to. What is left before the release is in [Release](../development/release.md). The Android build ships a supported OpenSSL, 3.5 LTS, built from source ([0058](../decisions/0058-openssl-build.md)).
 
 ## Ideas
 
