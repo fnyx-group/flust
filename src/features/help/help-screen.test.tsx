@@ -148,3 +148,14 @@ it('names the country on its tag, and changes the numbers with it', async () => 
   expect(screen.getByRole('button', { name: /^Appeler le 0 8 0 0 3 2 1 2 3/ })).toBeOnTheScreen();
   expect(screen.queryByRole('button', { name: /^Appeler le 3 1 1 4/ })).toBeNull();
 });
+
+it('gives a number with a star to dial by hand, without a button that would do nothing', async () => {
+  await open();
+  await choose('Chili');
+  expect(screen.getByText('*4141')).toBeOnTheScreen();
+  // One element for a screen reader, which reads the label and not the texts under it.
+  const row = screen.getByLabelText(/^étoile 4 1 4 1, Prévention du suicide/);
+  expect(row.props).toMatchObject({ accessible: true });
+  expect(screen.queryByRole('button', { name: /4 1 4 1/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Appeler le 1 3 1/ })).toBeOnTheScreen();
+});

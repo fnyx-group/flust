@@ -162,11 +162,15 @@ A list of help numbers, bundled with the app, chosen by the device region, with 
 - Mexico: Línea de la Vida (800 911 2000, free, 24 hours a day) and 911.
 - Brazil: CVV (188, free, 24 hours a day) and SAMU (192).
 - Colombia: Línea 106 (free, 24/7) and 123.
+- Austria: TelefonSeelsorge (142, free, confidential, day and night), 112 and 144.
+- Argentina: the national mental health crisis line (0800 999 0091, free, confidential, 24 hours a day) and 911, which does not work everywhere, with the advice to dial the local emergency number where it does not.
+- Chile: the suicide prevention line (*4141, free, 24/7, from a mobile phone), to dial by hand, 131 and 133.
+- Peru: Línea 113, option 5 (free, 24/7), 106 for the SAMU, which is not in every region, and 105 for the police.
 - Any other region: 112, named as the official number when the device is set to an unlisted member of the European Union, otherwise with the advice to dial the local number.
 
 Every region also shows a link to findahelpline.com, for helplines in other countries, which opens outside flust.
 
-Buttons open the phone app or the messages app with the number filled in. flust sends nothing and records nothing. Each number keeps its official sources and the day it was checked, and is checked again every year ([0027](../decisions/0027-offline-help-resources.md)). The help resources open from the settings, from the emergency screen and from the low mood card, never from the lapse screen. They also open from the lock screen, without unlocking, and from the screens that say that flust fails, with nothing there that leads into the app.
+Buttons open the phone app or the messages app with the number filled in. A number with a star has no button, since an iPhone does not dial it from a link: the person dials it. flust sends nothing and records nothing. Each number keeps its official sources and the day it was checked, and is checked again every year ([0027](../decisions/0027-offline-help-resources.md)). The help resources open from the settings, from the emergency screen and from the low mood card, never from the lapse screen. They also open from the lock screen, without unlocking, and from the screens that say that flust fails, with nothing there that leads into the app.
 
 ### Trusted person
 
@@ -243,7 +247,7 @@ The export is a readable copy, not encrypted, that the person asks for: one JSON
 
 ### Help resources
 
-Ten more countries in the help resources: Luxembourg, Monaco, Germany, Spain, Italy, the Netherlands, Portugal, Mexico, Brazil and Colombia ([Help resources](#help-resources)). Countries whose numbers no official page of their own confirms stay under "Another country" ([0027](../decisions/0027-offline-help-resources.md#update-2026-12-14-more-countries)).
+Ten more countries in the help resources: Luxembourg, Monaco, Germany, Spain, Italy, the Netherlands, Portugal, Mexico, Brazil and Colombia ([Help resources](#help-resources)). Austria, Argentina, Chile and Peru followed. Countries whose numbers no official page of their own confirms stay under "Another country" ([0027](../decisions/0027-offline-help-resources.md#update-2026-12-14-more-countries)).
 
 ### About page
 

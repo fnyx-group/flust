@@ -1072,6 +1072,10 @@
       "MX": "Mexico",
       "BR": "Brazil",
       "CO": "Colombia",
+      "AT": "Austria",
+      "AR": "Argentina",
+      "CL": "Chile",
+      "PE": "Peru",
       "other": "Another country"
     },
     "listen": "Someone to talk to",
@@ -1245,6 +1249,50 @@
         "name": "Emergency services",
         "detail": "Police and emergency services"
       },
+      "atTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Free, confidential, day and night"
+      },
+      "at112": {
+        "name": "European emergency number",
+        "detail": "Free, everywhere in the European Union"
+      },
+      "at144": {
+        "name": "Ambulance",
+        "detail": "Medical emergency"
+      },
+      "ar0800": {
+        "name": "Mental health crisis line",
+        "detail": "Free, confidential, 24 hours a day, 365 days a year, everywhere in the country"
+      },
+      "ar911": {
+        "name": "Emergency services",
+        "detail": "Ambulance or police. 911 doesn't work everywhere. If it doesn't connect, dial the local emergency number."
+      },
+      "cl4141": {
+        "name": "Suicide prevention",
+        "detail": "Dial it yourself, with the star, from a mobile phone. Free, 24/7."
+      },
+      "cl131": {
+        "name": "SAMU",
+        "detail": "Medical emergency, 24 hours a day"
+      },
+      "cl133": {
+        "name": "Police",
+        "detail": "Police emergency"
+      },
+      "pe113": {
+        "name": "Línea 113, option 5",
+        "detail": "Psychological support. Free, 24/7."
+      },
+      "pe106": {
+        "name": "SAMU",
+        "detail": "Medical emergency, free. Not in every region."
+      },
+      "pe105": {
+        "name": "Police",
+        "detail": "Police emergency, free, 24 hours a day, everywhere in the country"
+      },
       "eu112": {
         "name": "European emergency number",
         "detail": "Free, everywhere in the European Union"
@@ -1257,6 +1305,7 @@
     "textRow": "Or text {{number}}",
     "callSpoken": "Call {{number}}, {{name}}. {{detail}}",
     "textSpoken": "Text {{number}}, {{name}}. {{detail}}",
+    "starSpoken": "star",
     "callHint": "Opens the phone app with this number",
     "textHint": "Opens messages with this number",
     "directoryIntro": "Other countries",

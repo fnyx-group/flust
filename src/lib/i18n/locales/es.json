@@ -1072,6 +1072,10 @@
       "MX": "México",
       "BR": "Brasil",
       "CO": "Colombia",
+      "AT": "Austria",
+      "AR": "Argentina",
+      "CL": "Chile",
+      "PE": "Perú",
       "other": "Otro país"
     },
     "listen": "Alguien con quien hablar",
@@ -1245,6 +1249,50 @@
         "name": "Emergencias",
         "detail": "Policía y servicios de emergencia"
       },
+      "atTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Gratis, confidencial, día y noche"
+      },
+      "at112": {
+        "name": "Número europeo de emergencias",
+        "detail": "Gratis, en toda la Unión Europea"
+      },
+      "at144": {
+        "name": "Ambulancia",
+        "detail": "Emergencia médica"
+      },
+      "ar0800": {
+        "name": "Urgencia de salud mental",
+        "detail": "Gratis, confidencial, las 24 horas, los 365 días del año, en todo el país"
+      },
+      "ar911": {
+        "name": "Emergencias",
+        "detail": "Ambulancia o policía. El 911 no funciona en todas partes. Si no conecta, marca el número local de emergencias."
+      },
+      "cl4141": {
+        "name": "Prevención del suicidio",
+        "detail": "Márcalo tú, con el asterisco, desde un celular. Gratis, las 24 horas, todos los días."
+      },
+      "cl131": {
+        "name": "SAMU",
+        "detail": "Emergencia médica, las 24 horas"
+      },
+      "cl133": {
+        "name": "Carabineros",
+        "detail": "Emergencia policial"
+      },
+      "pe113": {
+        "name": "Línea 113, opción 5",
+        "detail": "Apoyo psicológico. Gratis, las 24 horas, todos los días."
+      },
+      "pe106": {
+        "name": "SAMU",
+        "detail": "Emergencia médica, gratis. No en todas las regiones."
+      },
+      "pe105": {
+        "name": "Policía",
+        "detail": "Emergencia policial, gratis, las 24 horas, en todo el país"
+      },
       "eu112": {
         "name": "Número europeo de emergencias",
         "detail": "Gratis, en toda la Unión Europea"
@@ -1257,6 +1305,7 @@
     "textRow": "O por SMS al {{number}}",
     "callSpoken": "Llamar al {{number}}, {{name}}. {{detail}}",
     "textSpoken": "Enviar un SMS al {{number}}, {{name}}. {{detail}}",
+    "starSpoken": "asterisco",
     "callHint": "Abre el teléfono con este número",
     "textHint": "Abre los mensajes con este número",
     "directoryIntro": "Otros países",

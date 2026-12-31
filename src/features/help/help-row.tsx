@@ -7,6 +7,7 @@ import {
   entryDetail,
   entryName,
   spokenAction,
+  spokenByHand,
   textRowLabel,
 } from '@/features/help/labels';
 import { NUMBER_COLUMN, rowLayout } from '@/features/help/row-layout';
@@ -39,7 +40,32 @@ export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
     </Text>
   );
   const [first, ...others] = entry.actions;
-  if (first === undefined) return null;
+  const content = (
+    <>
+      {inline && number}
+      {stacked && (
+        <View style={styles.numberLine}>
+          {number}
+          {first !== undefined && <ActionIcon action={first} />}
+        </View>
+      )}
+      <View style={[styles.texts, !stacked && styles.fill]}>
+        {!inline && !stacked && number}
+        <Text style={styles.name}>{entryName(t, entry)}</Text>
+        <Text style={styles.detail}>{entryDetail(t, entry)}</Text>
+      </View>
+      {!stacked && first !== undefined && <ActionIcon action={first} />}
+    </>
+  );
+  const row = [styles.row, stacked ? styles.stacked : styles.inline];
+  // A number to dial by hand is a text, not a button that would do nothing.
+  if (first === undefined) {
+    return (
+      <View accessible accessibilityLabel={spokenByHand(t, entry)} style={row}>
+        {content}
+      </View>
+    );
+  }
   return (
     <View>
       <Pressable
@@ -47,25 +73,9 @@ export function HelpRows({ entry, onOpen, failure }: HelpRowsProps) {
         accessibilityLabel={spokenAction(t, entry, first)}
         accessibilityHint={actionHint(t, first)}
         onPress={() => onOpen(entry, first)}
-        style={({ pressed }) => [
-          styles.row,
-          stacked ? styles.stacked : styles.inline,
-          pressed && styles.pressed,
-        ]}
+        style={({ pressed }) => [row, pressed && styles.pressed]}
       >
-        {inline && number}
-        {stacked && (
-          <View style={styles.numberLine}>
-            {number}
-            <ActionIcon action={first} />
-          </View>
-        )}
-        <View style={[styles.texts, !stacked && styles.fill]}>
-          {!inline && !stacked && number}
-          <Text style={styles.name}>{entryName(t, entry)}</Text>
-          <Text style={styles.detail}>{entryDetail(t, entry)}</Text>
-        </View>
-        {!stacked && <ActionIcon action={first} />}
+        {content}
       </Pressable>
       {others.map((action) => (
         <OtherActionRow

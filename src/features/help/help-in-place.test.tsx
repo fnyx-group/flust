@@ -76,6 +76,25 @@ it.each([
   expect(recordError).toHaveBeenCalled();
 });
 
+it('writes a number to dial by hand in the bare list, without a button', async () => {
+  quiet();
+  jest
+    .mocked(getLocales)
+    .mockReturnValue([{ languageCode: 'fr', regionCode: 'CL' }] as unknown as ReturnType<
+      typeof getLocales
+    >);
+  jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(() => {
+    throw new Error('No data for this language');
+  });
+  await show();
+  expect(
+    screen.getByText(/^\*4141, Prévention du suicide\. Compose-le toi-même/),
+  ).toBeOnTheScreen();
+  expect(screen.getByLabelText(/^étoile 4 1 4 1, Prévention du suicide/)).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: /4141/ })).toBeNull();
+  expect(screen.getByRole('button', { name: '131, SAMU' })).toBeOnTheScreen();
+});
+
 it('gives the numbers that hold anywhere when the phone does not say its country', async () => {
   jest.mocked(getLocales).mockImplementation(() => {
     throw new Error('No locale');

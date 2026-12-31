@@ -50,6 +50,17 @@ export function spokenAction(t: TFunction, entry: HelpEntry, action: HelpAction)
   return action === 'call' ? t('help.callSpoken', options) : t('help.textSpoken', options);
 }
 
+// Some voices skip the star, so it is a word.
+export function spokenByHandNumber(display: string, star: string): string {
+  return spokenNumber(display).replace(/\*/g, star);
+}
+
+// A row without a button, for a number that the person dials.
+export function spokenByHand(t: TFunction, entry: HelpEntry): string {
+  const number = spokenByHandNumber(entry.display, t('help.starSpoken'));
+  return `${number}, ${entryName(t, entry)}. ${entryDetail(t, entry)}`;
+}
+
 // Groups joined by no-break spaces, so a number never wraps onto two lines.
 export function unbrokenNumber(display: string): string {
   return display.replace(/ /g, '\u00a0');

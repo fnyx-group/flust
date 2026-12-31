@@ -27,7 +27,22 @@ describe('helpRegionFor', () => {
     expect(helpRegionFor('US')).toBe('US');
     expect(helpRegionFor('GB')).toBe('GB');
     expect(helpRegionFor('IE')).toBe('IE');
-    for (const code of ['LU', 'MC', 'DE', 'ES', 'IT', 'NL', 'PT', 'MX', 'BR', 'CO']) {
+    for (const code of [
+      'LU',
+      'MC',
+      'DE',
+      'ES',
+      'IT',
+      'NL',
+      'PT',
+      'MX',
+      'BR',
+      'CO',
+      'AT',
+      'AR',
+      'CL',
+      'PE',
+    ]) {
       expect(helpRegionFor(code.toLowerCase())).toBe(code);
     }
   });
@@ -37,7 +52,7 @@ describe('helpRegionFor', () => {
   });
 
   it('leaves every other or missing region to "other"', () => {
-    for (const code of ['LI', 'AT', 'JP', 'UK', 'NC', 'MA', 'CL', '', null, undefined]) {
+    for (const code of ['LI', 'SE', 'JP', 'UK', 'NC', 'MA', 'UY', '', null, undefined]) {
       expect(helpRegionFor(code)).toBe('other');
     }
   });
@@ -62,6 +77,10 @@ describe('helpEntries', () => {
     expect(numbersOf(helpEntries('MX', 'MX'))).toEqual(['800 911 2000', '911']);
     expect(numbersOf(helpEntries('BR', 'BR'))).toEqual(['188', '192']);
     expect(numbersOf(helpEntries('CO', 'CO'))).toEqual(['106', '123']);
+    expect(numbersOf(helpEntries('AT', 'AT'))).toEqual(['142', '112', '144']);
+    expect(numbersOf(helpEntries('AR', 'AR'))).toEqual(['0800 999 0091', '911']);
+    expect(numbersOf(helpEntries('CL', 'CL'))).toEqual(['*4141', '131', '133']);
+    expect(numbersOf(helpEntries('PE', 'PE'))).toEqual(['113', '106', '105']);
   });
 
   it('follows the chosen country, not the device region', () => {
@@ -76,7 +95,7 @@ describe('helpEntries', () => {
   });
 
   it('names 112 as the official number when the device is set to an unlisted EU country', () => {
-    for (const code of ['AT', 'pl', 'MF']) {
+    for (const code of ['SE', 'pl', 'MF']) {
       expect(helpEntries('other', code).map((entry) => entry.id)).toEqual(['eu112']);
     }
   });
@@ -84,7 +103,7 @@ describe('helpEntries', () => {
   // Someone whose device is set to a listed country and who picks "another country" may be
   // anywhere, so 112 comes with the local number as the way out.
   it('does not assume the European Union when another country is picked over a listed one', () => {
-    for (const code of ['FR', 'fr', 'BE', 'IE', 'GP', 'DE', 'PT']) {
+    for (const code of ['FR', 'fr', 'BE', 'IE', 'GP', 'DE', 'PT', 'AT']) {
       expect(helpEntries('other', code).map((entry) => entry.id)).toEqual(['fallback112']);
     }
   });
@@ -110,13 +129,14 @@ describe('help entries', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('write their numbers with digits grouped by single spaces', () => {
-    for (const entry of ALL_HELP_ENTRIES) expect(entry.display).toMatch(/^\d+( \d+)*$/);
+  it('write their numbers with digits grouped by single spaces, after a star at most', () => {
+    for (const entry of ALL_HELP_ENTRIES) expect(entry.display).toMatch(/^\*?\d+( \d+)*$/);
   });
 
-  it('have at least one action, each listed once', () => {
+  // An iPhone does not dial a link with a star, and may not say so: such a number has no button.
+  it('have an action, each listed once, unless their number has a star', () => {
     for (const entry of ALL_HELP_ENTRIES) {
-      expect(entry.actions.length).toBeGreaterThan(0);
+      expect(entry.actions.length > 0).toBe(!entry.display.startsWith('*'));
       expect(new Set(entry.actions).size).toBe(entry.actions.length);
     }
   });
