@@ -1394,6 +1394,7 @@
     "blocks": "With the filter, the porn sites flust knows no longer open, AI porn sites included.",
     "safeSearch": "Your search results are filtered too, on the main search engines.",
     "resolvers": "When a site isn't blocked, flust asks Quad9, DNS.SB or Cloudflare for its address. The request is encrypted.",
+    "resolversKeep": "Quad9 doesn't log IP addresses, DNS.SB says it logs no query and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare also block malware sites, DNS.SB doesn't.",
     "profiles": "If you have another profile on this phone, such as a work profile or Secure Folder, it isn't filtered.",
     "chrome": "If Chrome stops loading pages, go to its settings and set secure DNS to Automatic.",
     "delay": "If you want to turn the filter off, you wait 20 minutes, then confirm.",
@@ -1492,7 +1493,7 @@
     },
     "disclosure": {
       "title": "Before turning the filter on",
-      "text": "flust uses Android's VPN to filter the names of the sites opened on this phone. Blocked names never leave the phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare when Quad9 does not answer, as in France. Quad9 does not log IP addresses, DNS.SB says it logs no query, and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare block malware sites, DNS.SB does not. The rest of your traffic does not go through flust, except direct connections to known public DNS servers, which are blocked.",
+      "text": "flust uses Android's VPN to filter sites. The names of blocked sites never leave your phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare if Quad9 doesn't answer, as in France. The rest of your traffic doesn't go through flust, except direct connections to known public DNS servers, which are blocked.",
       "accept": "Accept and turn on",
       "later": "Not now"
     },

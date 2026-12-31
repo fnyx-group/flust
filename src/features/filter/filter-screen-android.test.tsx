@@ -197,6 +197,7 @@ it('shows both switches and what only Android has, and nothing of the iPhone', a
     "If you have another profile on this phone, such as a work profile or Secure Folder, it isn't filtered.",
     'If Chrome stops loading pages, go to its settings and set secure DNS to Automatic.',
     "When a site isn't blocked, flust asks Quad9, DNS.SB or Cloudflare for its address. The request is encrypted.",
+    "Quad9 doesn't log IP addresses, DNS.SB says it logs no query and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare also block malware sites, DNS.SB doesn't.",
   ];
   for (const text of details) expect(screen.queryByText(text)).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Learn more', expanded: false }));
