@@ -685,7 +685,9 @@
   },
   "languages": {
     "en": "English",
-    "fr": "Français"
+    "fr": "Français",
+    "es": "Español",
+    "de": "Deutsch"
   },
   "onboarding": {
     "back": "Back",

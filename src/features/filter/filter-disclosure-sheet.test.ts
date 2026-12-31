@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
@@ -12,8 +13,9 @@ const declaration = readFileSync(
 );
 
 describe('the filter disclosure', () => {
-  it('reads word for word as in the Google Play declaration', () => {
-    expect(declaration).toContain(`French: "${createI18n('fr').t('filter.disclosure.text')}"`);
-    expect(declaration).toContain(`English: "${createI18n('en').t('filter.disclosure.text')}"`);
+  it.each(supportedLanguages)('reads in %s word for word as in the declaration', (language) => {
+    const name = { en: 'English', fr: 'French', es: 'Spanish', de: 'German' }[language];
+    const text = createI18n(language).t('filter.disclosure.text');
+    expect(declaration).toContain(`${name}: "${text}"`);
   });
 });

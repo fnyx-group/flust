@@ -17,6 +17,7 @@ import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { formatDateTime } from '@/features/shared/time-picker/format';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { spacing, typography } from '@/ui/theme';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -189,7 +190,7 @@ it('shows its two parts until midnight, then says at once that it takes no heigh
 });
 
 // home-fit.test.ts counts on it.
-it.each(['fr', 'en'] as const)('is on one row in %s at the default text size', (language) => {
+it.each(supportedLanguages)('is on one row in %s at the default text size', (language) => {
   const { t } = createI18n(language);
   const width = (text: string, { fontFamily, fontSize, letterSpacing }: LineStyle) =>
     fontOf(fontFamily).width(text) * fontSize + text.length * letterSpacing;

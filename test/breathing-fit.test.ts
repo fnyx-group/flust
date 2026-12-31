@@ -1,6 +1,7 @@
 import { flowerSize, heartSize, leastFlower } from '@/features/emergency/breathing-drawing';
 import { RHYTHM_IDS, RHYTHMS } from '@/domain/breathing';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -31,7 +32,7 @@ function inkOf(text: string, { fontFamily, fontSize, lineHeight }: Line, scale: 
 
 // The petals go under the heart and never over it, so the edge of the heart is the nearest they come,
 // at every moment of the breath. The heart keeps its size.
-describe.each(['fr', 'en'] as const)('the words of the breathing in %s', (language) => {
+describe.each(supportedLanguages)('the words of the breathing in %s', (language) => {
   const { t } = createI18n(language);
   it.each([1, 1.15, 1.3, maxFontScale.breathingPhase])(
     'stay away from the petals at %s',
@@ -94,7 +95,7 @@ it.each([
 
 // "Keep busy" and "Write" stay on one line, and the help has the rest: one line from 360 points, two on
 // a narrower screen.
-it.each(['fr', 'en'] as const)('puts the three buttons side by side in %s', (language) => {
+it.each(supportedLanguages)('puts the three buttons side by side in %s', (language) => {
   const { t } = createI18n(language);
   const { segment, caption } = typography;
   const width = (text: string, { fontFamily, fontSize }: typeof segment | typeof caption) =>
@@ -133,7 +134,7 @@ function linesOf(text: string, { fontFamily, fontSize, letterSpacing = 0 }: Type
 
 // With large text, "Dark thoughts?" is over the flower: it shows whole under the header, above the
 // pinned exits, on a small screen with the three buttons of the system.
-describe.each(['fr', 'en'] as const)('the help of the urge screen at 2.0 in %s', (language) => {
+describe.each(supportedLanguages)('the help of the urge screen at 2.0 in %s', (language) => {
   it.each([
     [320, 711],
     [360, 780],

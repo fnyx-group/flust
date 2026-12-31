@@ -1,5 +1,6 @@
 import { RANKS } from '@/domain/ranks';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { fontOf, type Font } from './font-file';
 
 import { maxFontScale, spacing, typography } from '@/ui/theme';
@@ -12,8 +13,8 @@ const sheet = fontOf(typography.heading.fontFamily);
 
 const TITLE_SPACING = typography.screenTitle.letterSpacing / typography.screenTitle.fontSize;
 
-// The titles of both languages, and the unlocked ranks.
-const titles = (['fr', 'en'] as const).flatMap((language) => {
+// The titles of each language, and the unlocked ranks.
+const titles = supportedLanguages.flatMap((language) => {
   const { t, getResourceBundle } = createI18n(language);
   const texts = titlesOf(getResourceBundle(language, 'translation') as object);
   const plain = (
@@ -48,7 +49,7 @@ const titles = (['fr', 'en'] as const).flatMap((language) => {
 });
 
 // Every rank, and Ocean with the longest year of a seal.
-const rankNames = (['fr', 'en'] as const).flatMap((language) => {
+const rankNames = supportedLanguages.flatMap((language) => {
   const { t } = createI18n(language);
   const ocean = t('ranks.names.free-soul');
   return [

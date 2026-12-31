@@ -277,9 +277,9 @@ On an Android phone with a SIM card, with your own second number or someone who 
 
 ### Languages
 
-1. French and English: every screen reads in the chosen language.
+1. French, English, Spanish and German: every screen reads in the chosen language, and no word is cut, German first, which runs the longest.
 2. With "Device language" chosen, change the phone's language while flust runs: flust follows it ([Scenarios](../product/scenarios.md)).
-3. Times, in both languages, with the phone on a 24 hour then a 12 hour clock: the reminders value and time chips, a note's date and the lapse time. French on 24 hours reads "21 h" and "21 h 14", English "21:14", and a 12 hour clock the platform's "9:14 PM" in both. Unit tests format times with Node's locale data, which can differ from the phone's.
+3. Times, in each language, with the phone on a 24 hour then a 12 hour clock: the reminders value and time chips, a note's date and the lapse time. French on 24 hours reads "21 h" and "21 h 14", the others "21:14", and a 12 hour clock the platform's own, "9:14 PM" in English. Unit tests format times with Node's locale data, which can differ from the phone's.
 
 ### Light and dark themes
 

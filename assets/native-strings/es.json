@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSFaceIDUsageDescription": "flust usa Face ID para proteger tu espacio."
+  }
+}

@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ResetScreen } from '@/features/storage/reset-screen';
 import { createI18n } from '@/lib/i18n';
+import type { Language } from '@/lib/i18n/language';
 import { spacing } from '@/ui/theme';
 import { DELIBERATE_MS } from '@/ui/use-deliberate';
 
@@ -77,7 +78,7 @@ const under = (y: number, width: number, fontScale: number) =>
 
 const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms));
 
-async function show(language: 'fr' | 'en', width: number, fontScale: number) {
+async function show(language: Language, width: number, fontScale: number) {
   const window = { width, height: 711, scale: 2, fontScale };
   Dimensions.set({ window, screen: window });
   const onReset = jest.fn();
@@ -107,6 +108,8 @@ const PHONES = [
   ['fr', 320, 2],
   ['fr', 390, 2],
   ['en', 320, 2],
+  ['es', 320, 2],
+  ['de', 320, 2],
 ] as const;
 
 it.each(PHONES)('never erase, at any speed, in %s on %d points at %d', async (...phone) => {
@@ -131,7 +134,7 @@ it.each(PHONES)(
   async (...phone) => {
     const [language, width, fontScale] = phone;
     await show(language, width, fontScale);
-    const help = language === 'fr' ? "Besoin d'aide ?" : 'Need help?';
+    const help = createI18n(language).t('settings.help');
     expect(scrolls(screen.getByRole('button', { name: help }))).toBe(true);
     const [erase, retry, ...others] = places(width, fontScale);
     expect(others).toEqual([]);

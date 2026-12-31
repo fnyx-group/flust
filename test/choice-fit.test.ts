@@ -7,6 +7,7 @@ import {
 } from '@/domain/presets';
 import { actionLabel, planCondition, reasonLabel } from '@/features/shared/preset-labels';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf, type FontFamily } from './font-file';
@@ -21,7 +22,7 @@ const CARD = LINE - 2 * spacing.choiceHorizontal;
 const MARK = sizes.radio + spacing.m;
 
 // Both platforms break a word that is wider than its line.
-describe.each(['fr', 'en'] as const)('the words of the choices in %s', (language) => {
+describe.each(supportedLanguages)('the words of the choices in %s', (language) => {
   const { t } = createI18n(language);
   const tooWide = (
     labels: readonly string[],

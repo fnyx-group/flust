@@ -10,6 +10,7 @@ import {
 } from '@/features/reminders/labels';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
@@ -109,7 +110,7 @@ describe('harderHoursSubtitle', () => {
 
 describe('risk hours hint', () => {
   it('names the two moments that have a time, as the screen of the moments does', () => {
-    for (const language of ['fr', 'en'] as const) {
+    for (const language of supportedLanguages) {
       const { t } = createI18n(language);
       const hint = t('reminders.riskHours.unavailable');
       const timed = RISK_MOMENT_IDS.filter((id) => hasTimedRiskMoment([id]));

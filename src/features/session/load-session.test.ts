@@ -167,7 +167,7 @@ describe('loadSession', () => {
 
   it('keeps the device language when the stored one is unknown', async () => {
     const { storage } = await setUp();
-    unwrap(await storage.settings.saveLanguage('de'));
+    unwrap(await storage.settings.saveLanguage('it'));
 
     unwrap(await loadSession(storage, TODAY));
     expect(i18n.language).toBe(initialLanguage);

@@ -30,7 +30,7 @@
 - [0005 Rank system](decisions/0005-rank-system.md): ranks based on total clean days.
 - [0006 No network access](decisions/0006-no-network-access.md): no network calls, no remote crash reporting.
 - [0007 Typography](decisions/0007-typography.md): Manrope and Barlow Condensed. Superseded by 0065.
-- [0008 Internationalization](decisions/0008-internationalization.md): French and English, all strings externalized.
+- [0008 Internationalization](decisions/0008-internationalization.md): French, English, Spanish and German, all strings externalized.
 - [0009 Source layers](decisions/0009-source-layers.md): domain, data, features, ui and app, enforced by lint.
 - [0010 Domain errors as results](decisions/0010-domain-errors-as-results.md): expected failures are returned, not thrown.
 - [0011 Encrypted SQLite storage](decisions/0011-encrypted-sqlite-storage.md): SQLCipher, a device-only key, startup outcomes and migration backups.

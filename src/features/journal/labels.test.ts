@@ -11,6 +11,7 @@ import {
   PROMPT_IDS,
 } from '@/features/journal/labels';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
@@ -95,8 +96,8 @@ describe('noteListExcerpt', () => {
 });
 
 describe('prompts', () => {
-  it('have a label and a starter in both languages', () => {
-    for (const t of [french, english]) {
+  it('have a label and a starter in each language', () => {
+    for (const { t } of supportedLanguages.map((language) => createI18n(language))) {
       for (const id of PROMPT_IDS) {
         expect(t(`journal.note.promptLabels.${id}`)).not.toMatch(/^journal\./);
         expect(t(`journal.note.promptStarters.${id}`)).toMatch(/ $/);

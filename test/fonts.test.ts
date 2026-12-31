@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import en from '@/lib/i18n/locales/en.json';
 import fr from '@/lib/i18n/locales/fr.json';
 import { noteListDay } from '@/features/journal/labels';
@@ -108,7 +109,7 @@ describe('figures', () => {
       expect(font.width(String(day)) * fontSize).toBeLessThanOrEqual(sizes.entryDate);
     }
     const caption = typography.caption;
-    for (const language of ['fr', 'en']) {
+    for (const language of supportedLanguages) {
       for (let day = 0; day < 366; day += 1) {
         const { month } = noteListDay(language, 20_000 + day);
         const width = fontOf(caption.fontFamily).width(month) * caption.fontSize;
@@ -157,7 +158,7 @@ describe('figures', () => {
 });
 
 // The buttons that have an icon. Above the large text scale it is not drawn.
-describe.each(['fr', 'en'] as const)('the labels beside an icon in %s', (language) => {
+describe.each(supportedLanguages)('the labels beside an icon in %s', (language) => {
   const { t } = createI18n(language);
   const labels = [
     t('home.urgeButton'),

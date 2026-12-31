@@ -1,6 +1,7 @@
 import { ALL_HELP_ENTRIES } from '@/domain/help-resources';
 import { rowLayout, textRoom } from '@/features/help/row-layout';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -24,7 +25,7 @@ const WIDTHS = [320, 340, 360, 390, 430];
 const SCALES = [1, 1.15, 1.3, 1.5, 2];
 
 // Both platforms break a word, or a group of figures, that is wider than its line.
-it.each(['fr', 'en'] as const)('breaks no word and no group of a number in %s', (language) => {
+it.each(supportedLanguages)('breaks no word and no group of a number in %s', (language) => {
   const { t } = createI18n(language);
   const broken = ALL_HELP_ENTRIES.flatMap((entry) =>
     WIDTHS.flatMap((width) =>
@@ -47,7 +48,7 @@ it.each(['fr', 'en'] as const)('breaks no word and no group of a number in %s', 
 });
 
 // These rows have no number, and keep their button beside them at any size.
-it.each(['fr', 'en'] as const)('breaks no word of the trusted person in %s', (language) => {
+it.each(supportedLanguages)('breaks no word of the trusted person in %s', (language) => {
   const { t } = createI18n(language);
   const room = textRoom('over', { number: '', name: '', width: 320, fontScale: 2 });
   const name = 'Maximilienne';

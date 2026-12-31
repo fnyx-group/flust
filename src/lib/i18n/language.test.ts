@@ -4,10 +4,12 @@ describe('resolveLanguage', () => {
   it('keeps supported languages', () => {
     expect(resolveLanguage('fr')).toBe('fr');
     expect(resolveLanguage('en')).toBe('en');
+    expect(resolveLanguage('es')).toBe('es');
+    expect(resolveLanguage('de')).toBe('de');
   });
 
   it('falls back to English for an unsupported language', () => {
-    expect(resolveLanguage('de')).toBe('en');
+    expect(resolveLanguage('it')).toBe('en');
   });
 
   it('falls back to English when the device reports no language', () => {
@@ -25,7 +27,7 @@ describe('toPreference', () => {
   it('reads the device choice, nothing stored or an unknown value as the device language', () => {
     expect(toPreference(DEVICE_LANGUAGE)).toBe(DEVICE_LANGUAGE);
     expect(toPreference(null)).toBe(DEVICE_LANGUAGE);
-    expect(toPreference('de')).toBe(DEVICE_LANGUAGE);
+    expect(toPreference('it')).toBe(DEVICE_LANGUAGE);
   });
 });
 

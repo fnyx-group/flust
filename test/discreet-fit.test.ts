@@ -1,4 +1,5 @@
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { maxFontScale, sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -32,7 +33,7 @@ function linesOf(text: string, type: Type, scale: number, room: number): number 
 
 // "Apply" comes right under the warning that flust closes, in the same scroll. Together they are
 // lower than what shows under the title, so whoever sees the whole button has the warning over it.
-describe.each(['fr', 'en'] as const)('the warning of the discreet mode in %s', (language) => {
+describe.each(supportedLanguages)('the warning of the discreet mode in %s', (language) => {
   const { t } = createI18n(language);
   it.each([
     [320, 711, 1],

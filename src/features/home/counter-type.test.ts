@@ -4,6 +4,7 @@ import type { StreakDisplay } from '@/domain/streak';
 import { COUNTER_GAP, counterHeight, counterType, phraseType } from '@/features/home/counter-type';
 import { counterParts, currentParts } from '@/features/home/labels';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { spacing } from '@/ui/theme';
 import { fontOf } from '@test/font-file';
 
@@ -46,7 +47,7 @@ function lineWidth(number: string, unit: string, [width, height]: readonly [numb
   );
 }
 
-describe.each(['fr', 'en'] as const)('the counter in %s', (language) => {
+describe.each(supportedLanguages)('the counter in %s', (language) => {
   const { t } = createI18n(language);
 
   it.each(WINDOWS)('stays on one line in a window of %d by %d points', (...window) => {
@@ -94,7 +95,7 @@ it('stops at the size asked for', () => {
   expect(type.number.fontSize).toBe(44);
 });
 
-describe.each(['fr', 'en'] as const)('the first minute in %s', (language) => {
+describe.each(supportedLanguages)('the first minute in %s', (language) => {
   const { t } = createI18n(language);
   const phrases = [
     currentParts(t, { unit: 'starting' }),

@@ -3,6 +3,8 @@ import path from 'node:path';
 
 import type { AndroidConfig } from 'expo/config-plugins';
 
+import { supportedLanguages } from '@/lib/i18n/language';
+
 import {
   DEFAULT_ALIAS,
   DISCREET_ALIAS,
@@ -175,11 +177,16 @@ describe('the native side', () => {
     ]) {
       expect(fs.existsSync(path.join(resources, file))).toBe(true);
     }
-    expect(read('assets/discreet/android/values/flust_discreet.xml')).toContain(
-      '<string name="flust_discreet_name">Notebook</string>',
-    );
-    expect(read('assets/discreet/android/values-fr/flust_discreet.xml')).toContain(
-      '<string name="flust_discreet_name">Carnet</string>',
+  });
+
+  // The name under the icon is the one that the screen of the discreet mode shows.
+  it.each(supportedLanguages)('names the notebook in %s as the app does', (language) => {
+    const { discreet } = JSON.parse(read(`src/lib/i18n/locales/${language}.json`)) as {
+      discreet: { discreet: { name: string } };
+    };
+    const folder = language === 'en' ? 'values' : `values-${language}`;
+    expect(read(`assets/discreet/android/${folder}/flust_discreet.xml`)).toContain(
+      `<string name="flust_discreet_name">${discreet.discreet.name}</string>`,
     );
   });
 });

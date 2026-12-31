@@ -8,7 +8,7 @@ This document lists flust features by version. Each version builds on the previo
 
 The onboarding runs once, on first launch. Its steps are:
 
-1. Language: French or English.
+1. Language: French, English, Spanish or German.
 2. Reasons: why the user wants to quit.
 3. Risk moments: the times and situations where urges are most likely.
 4. First if/then plan: "If this happens, then I will do that."
@@ -105,7 +105,7 @@ The settings show only what works in this version:
 - "Raisons et plans", with the number of plans.
 - "Personne de confiance", with "Ajoutée" once there is one, never the name.
 - "Rappels": the check-in time, else nothing when another reminder is on, else "Désactivés" when none is on.
-- "Langue": the device language, French or English, applied at once and stored.
+- "Langue": the device language, French, English, Spanish or German, applied at once and stored.
 - "Apparence": dark, the default, light or the phone's theme, applied at once and stored.
 
 Under "Confidentialité":
@@ -186,7 +186,7 @@ All user data is encrypted at rest. Keys are held by Keychain on iOS and Android
 
 ### Languages
 
-French and English.
+French, English, Spanish and German. A phone in another language gets English ([0008](../decisions/0008-internationalization.md)).
 
 ## V0.2
 

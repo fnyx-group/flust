@@ -1,6 +1,7 @@
 import { RANKS } from '@/domain/ranks';
 import { collectionColumns } from '@/features/ranks/collection-columns';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { sizes, spacing, typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -25,7 +26,7 @@ const SCALES = [0.85, 1, 1.15, 1.3, 1.31, 1.5, 1.8, 2];
 const screens = WIDTHS.flatMap((width) => SCALES.map((fontScale) => ({ width, fontScale })));
 
 // Both platforms break a word that is wider than its line.
-describe.each(['fr', 'en'] as const)('the collection in %s', (language) => {
+describe.each(supportedLanguages)('the collection in %s', (language) => {
   const { t } = createI18n(language);
 
   it('breaks no name and no threshold in its cell', () => {
