@@ -8,7 +8,7 @@ Android shows the launcher icon and label of the activity or alias the launcher 
 
 ## Decision
 
-- Two identities: flust, and a neutral notebook named "Carnet" in French and "Notebook" elsewhere, in the phone's language. The notebook icon is drawn for flust from simple shapes and imitates no existing app. Its sources are in `assets/discreet`.
+- Two identities: flust, and a neutral notebook named "Carnet" in French, "Cuaderno" in Spanish, "Notizbuch" in German and "Notebook" elsewhere, in the phone's language. The notebook icon is drawn for flust from simple shapes and imitates no existing app. Its sources are in `assets/discreet`.
 - On Android, `MainActivity` loses its launcher entry to two aliases that `plugins/with-discreet-identity.ts` adds in every variant: `DefaultIdentity`, with flust's icon and name and enabled in the manifest, and `DiscreetIdentity`, with the notebook's and disabled. `modules/flust-privacy` enables the chosen one, then disables the other, with `DONT_KILL_APP`, so the app always has a launcher entry. The release check fails on a build whose launcher entries are not these two, the default one enabled.
 - On iOS, the notebook is an alternate icon of the asset catalog, set with `setAlternateIconName`.
 - The phone is the only record of the choice: which alias is enabled on Android, the alternate icon on iOS. Nothing is added to the database. "Tout effacer" erases the person's data and keeps the icon, as it keeps the Android filter on: the identity of the app is not a record of the journey, and a person who erases everything does not expect the flust icon back on the home screen. A backup does not carry it.

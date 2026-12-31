@@ -1,0 +1,1655 @@
+{
+  "app": {
+    "name": "flust"
+  },
+  "tabs": {
+    "home": "Start",
+    "journal": "Tagebuch",
+    "journey": "Dein Weg",
+    "settings": "Einstellungen"
+  },
+  "home": {
+    "urgeButton": "Ich spüre den Drang",
+    "streak": {
+      "dayUnit_one": "Tag",
+      "dayUnit_other": "Tage",
+      "spokenHoursMinutes": "{{hours}} {{minutes}}",
+      "spoken": "Aktuelle Serie, {{value}}",
+      "hourUnit_one": "Stunde",
+      "hourUnit_other": "Stunden",
+      "minutesRest_one": "und {{count}} min",
+      "minutesRest_other": "und {{count}} min",
+      "noBreak": "ohne Unterbrechung",
+      "minuteUnit_one": "Minute",
+      "minuteUnit_other": "Minuten",
+      "starting": {
+        "text": "Es geht los",
+        "under": "erste Minute"
+      },
+      "clockBehind": "Die Uhrzeit auf deinem Handy scheint falsch zu sein. Schau bitte nach.",
+      "lessThanMinute": "Unter einer Minute"
+    },
+    "rank": {
+      "first": "Erster Rang",
+      "firstIn": "{{name}} in {{time}}",
+      "progress_one": "{{count}} von {{threshold}} sauberen Tagen, dann {{name}}",
+      "progress_other": "{{count}} von {{threshold}} sauberen Tagen, dann {{name}}",
+      "spoken": "{{name}}, {{detail}}",
+      "hint": "Öffnet deinen Weg",
+      "next_one": "{{name}} ab {{count}} sauberen Tag",
+      "next_other": "{{name}} ab {{count}} sauberen Tagen"
+    },
+    "lapse": {
+      "link": "Ich hatte einen Ausrutscher",
+      "dated": "Ausrutscher vom {{date}}.",
+      "undo": "Zurücknehmen",
+      "undoSpoken": "Den notierten Ausrutscher zurücknehmen",
+      "undoFailed": "Das hat nicht geklappt. Versuch es noch mal.",
+      "support": "Gut, dass du es notiert hast.",
+      "confirm": {
+        "title": "Ausrutscher zurücknehmen?",
+        "message": "Es ist der vom {{date}}. Er wird mit deinen Antworten gelöscht, und deine Serie von davor läuft weiter.",
+        "keep": "Ausrutscher behalten"
+      }
+    },
+    "checkIn": {
+      "todo": "Wie geht es dir heute?",
+      "done": "Für heute ist es notiert",
+      "hint": "Öffnet den Rückblick von heute"
+    },
+    "lowMood": {
+      "text": "Gerade scheint es nicht leicht zu sein. Möchtest du mit jemandem darüber reden?",
+      "emergency": "Wenn du in Gefahr bist, wähle den Notruf.",
+      "dismiss": "Für heute ausblenden",
+      "help": "Hilfenummern"
+    },
+    "firstDay": "Erster Tag",
+    "filterOn": "Filter aktiv",
+    "filterInactive": "Filter inaktiv",
+    "filterUnconfirmed": "Filter prüfen",
+    "filterNoAnswer": "Filter ohne Antwort",
+    "filterLockdown": "Filter anpassen",
+    "filterHint": "Öffnet den Filter"
+  },
+  "emergency": {
+    "iconAction": "Atmen",
+    "close": "Schließen",
+    "title": "Atme, das geht vorbei",
+    "subtitle": "Oft wird es nach ein paar Minuten leichter. Manchmal dauert es länger.",
+    "countdownSpoken": "Noch {{time}}",
+    "waveOver": "Ist es vorbei?",
+    "breathing": {
+      "inhale": "Einatmen",
+      "again": "Noch mal",
+      "hold": "Halten",
+      "exhale": "Ausatmen",
+      "guide": "Anleitung zum Atmen"
+    },
+    "rhythm": {
+      "title": "Rhythmus",
+      "hint": "Öffnet die Liste der Rhythmen",
+      "current": "Rhythmus, {{name}}",
+      "names": {
+        "long-exhale": "Lang ausatmen",
+        "even": "Gleichmäßig",
+        "square": "Quadrat"
+      },
+      "details": {
+        "long-exhale": "Zweimal durch die Nase einatmen, dann lang durch den Mund ausatmen",
+        "even": "5 Sekunden einatmen, 5 Sekunden ausatmen",
+        "square": "Einatmen, halten, ausatmen, halten, jeweils 4 Sekunden"
+      },
+      "spoken": {
+        "long-exhale": "3 s einatmen, noch mal 1 s, 6 s ausatmen",
+        "even": "5 s einatmen, 5 s ausatmen",
+        "square": "4 s einatmen, 4 s halten, 4 s ausatmen, 4 s halten"
+      }
+    },
+    "exercises": {
+      "open": "Ablenken",
+      "title": "Mach kurz etwas anderes",
+      "toBreathing": "Zurück zum Atmen",
+      "toList": "Zurück zur Liste",
+      "puzzle": {
+        "name": "Verbinde die Welle",
+        "detail": "Ein kleines Puzzle, das Augen und Hände beschäftigt",
+        "hint": "Das spielst du vor allem mit den Augen. Mit einem Screenreader sagt dir jedes Teil, an welchen Seiten es offen ist.",
+        "rule": "Dreh die Teile, bis eine einzige Welle entsteht.",
+        "ends": "Die Welle kommt links in Zeile {{entry}} herein und geht rechts in Zeile {{exit}} hinaus.",
+        "solved": "Alles ist verbunden.",
+        "another": "Noch eins",
+        "next": "Ein neues Puzzle, {{rows}} Zeilen und {{columns}} Spalten.",
+        "tile": "Zeile {{row}}, Spalte {{column}}, {{state}}",
+        "tileHint": "Dreht das Teil",
+        "joined": "offen {{first}} und {{second}}, verbunden",
+        "apart": "offen {{first}} und {{second}}, nicht verbunden",
+        "sides": {
+          "top": "oben",
+          "right": "rechts",
+          "bottom": "unten",
+          "left": "links"
+        }
+      },
+      "surf": {
+        "name": "Wellenreiten",
+        "detail": "Zusehen, wie der Drang vorbeizieht, ohne ihm zu folgen",
+        "before": "Wie stark ist der Drang gerade?",
+        "beforeText": "Gib ihm eine Zahl, so wie du ihn spürst.",
+        "slider": "Stärke des Drangs, von 0 bis 10",
+        "value": "{{value}} von 10",
+        "least": "Kaum da",
+        "most": "Sehr stark",
+        "ride": "Los geht's",
+        "sentences": {
+          "come": "Lass den Drang da sein, ohne dagegen anzukämpfen.",
+          "body": "Wo in deinem Körper spürst du ihn?",
+          "breathe": "Atme mit der Welle.",
+          "nothing": "Mehr musst du gerade nicht tun.",
+          "above": "Bleib einfach oben auf der Welle."
+        },
+        "follow": "Folge der Welle mit dem Finger.",
+        "wave": "Eine Welle, die vorbeizieht, zum Anschauen. Die Sätze reichen aus.",
+        "enough": "Das reicht",
+        "after": "Und jetzt?",
+        "afterText": "Die Zahl, die dir gerade einfällt.",
+        "see": "Ansehen",
+        "change": "Von {{before}} auf {{after}}.",
+        "still": "Immer noch {{number}}.",
+        "results": {
+          "lower": "Das hast du selbst gemessen.",
+          "same": "Du kannst noch eine Runde machen oder etwas anderes probieren.",
+          "higher": "Das kommt vor. Mach noch eine Runde oder rede mit jemandem."
+        },
+        "again": "Noch eine Runde"
+      },
+      "senses": {
+        "name": "Zurück ins Jetzt",
+        "detail": "Ein Moment mit deinen fünf Sinnen",
+        "things": {
+          "see": "Dinge, die du siehst",
+          "touch": "Dinge, die du berührst",
+          "hear": "Geräusche, die du hörst",
+          "smell": "Gerüche, die du riechst",
+          "taste": "Geschmack in deinem Mund"
+        },
+        "rules": {
+          "see": "Tippe für jedes auf einen Kreis, in deinem Tempo.",
+          "touch": "Tippe für jedes auf einen Kreis, in deinem Tempo.",
+          "hear": "Tippe für jedes auf einen Kreis, in deinem Tempo.",
+          "smell": "Tippe für jeden auf einen Kreis, in deinem Tempo.",
+          "taste": "Tippe auf den Kreis, in deinem Tempo."
+        },
+        "ring": "Kreis {{number}} von {{count}}",
+        "skip": "Auslassen",
+        "here": "Du bist da.",
+        "hereText": "Lass dir Zeit.",
+        "again": "Noch mal"
+      }
+    },
+    "plan": "Dein Plan",
+    "plans": "Deine Pläne",
+    "reasons": "Deine Gründe",
+    "held": "Ich habe durchgehalten",
+    "calm": {
+      "held": "Du hast durchgehalten.",
+      "text": "Lass dir Zeit.",
+      "home": "Zurück zur Startseite",
+      "back": "Zurück"
+    },
+    "lapse": "Ich hatte einen Ausrutscher",
+    "writeNote": "Notiz",
+    "talkFor": "Dunkle Gedanken",
+    "talk": "Mit jemandem reden",
+    "darkThoughts": "Dunkle Gedanken? Mit jemandem reden",
+    "darkThoughtsHint": "Öffnet die Hilfenummern",
+    "countdown_one": "Noch {{count}} min",
+    "countdown_other": "Noch {{count}} min"
+  },
+  "moment": {
+    "title": "Nimm dir einen Moment",
+    "back": "Zurück",
+    "subtitle": "Wann immer du willst, auch ohne Drang.",
+    "breathe": "Atmen",
+    "breatheHint": "Öffnet eine Anleitung zum Atmen",
+    "start": "Tippe auf die Blume, um anzufangen",
+    "close": "Schließen",
+    "finish": "Beenden",
+    "puzzle": "Ein kleines Puzzle",
+    "senses": "Mit deinen fünf Sinnen",
+    "rhythms": {
+      "names": {
+        "long-exhale": "Lang",
+        "even": "Gleichmäßig",
+        "square": "Quadrat"
+      },
+      "details": {
+        "long-exhale": "Zweimal einatmen, dann lang ausatmen",
+        "even": "5 Sekunden einatmen, 5 Sekunden ausatmen",
+        "square": "Viermal 4 Sekunden"
+      }
+    }
+  },
+  "lapse": {
+    "back": "Zurück",
+    "title": "Das kommt vor",
+    "total_one": "sauberer Tag, er bleibt dir",
+    "total_other": "saubere Tage, sie bleiben dir",
+    "streakDays_one": "Tag in dieser Serie",
+    "streakDays_other": "Tage in dieser Serie",
+    "rank": "Dein Rang bleibt {{name}}.",
+    "whatHappened": "Was passiert ist",
+    "where": "Wo",
+    "whereHint": "Öffnet die Liste der Orte",
+    "whereTitle": "Wo",
+    "notSet": "Wenn du magst",
+    "when": "Wann",
+    "now": "Jetzt",
+    "earlier": "Früher",
+    "selected": "Am {{date}}",
+    "context": "Was eine Rolle gespielt hat",
+    "nextTime": "Beim nächsten Mal",
+    "save": "Speichern",
+    "errors": {
+      "lapse-in-future": "Dieser Moment liegt in der Zukunft. Schau nach, ob die Uhrzeit auf deinem Handy stimmt.",
+      "lapse-before-last": "Dieser Moment liegt vor deinem letzten Ausrutscher.",
+      "lapse-before-start": "Dieser Moment liegt vor deinem Startpunkt.",
+      "invalid-timestamp": "Wähle einen anderen Moment.",
+      "clock-behind": "Die Uhrzeit auf deinem Handy scheint falsch zu sein. Schau bitte nach.",
+      "save-failed": "Das wurde nicht gespeichert. Versuch es noch mal."
+    },
+    "streakShort": "{{time}} in dieser Serie"
+  },
+  "checkIn": {
+    "back": "Zurück",
+    "title": "Wie geht es dir?",
+    "mood": "Stimmung",
+    "moodLow": "Nicht gut",
+    "moodHigh": "Sehr gut",
+    "moodValue": "{{value}} von 5",
+    "moodValueWithLabel": "{{value}} von 5, {{label}}",
+    "urge": "Hast du heute den Drang gespürt?",
+    "urgeLevels": {
+      "none": "Gar nicht",
+      "light": "Leicht",
+      "strong": "Stark",
+      "intense": "Sehr stark"
+    },
+    "context": "Was dich heute belastet hat",
+    "note": "Notiz",
+    "noteSpoken": "Notiz, wenn du magst",
+    "notePlaceholder": "Möchtest du noch etwas dazu sagen?",
+    "save": "Speichern",
+    "errors": {
+      "note-too-long": "Die Notiz ist zu lang. Kürze sie ein wenig.",
+      "save-failed": "Das wurde nicht gespeichert. Versuch es noch mal."
+    }
+  },
+  "journal": {
+    "title": "Tagebuch",
+    "newNote": "Neue Notiz",
+    "groups": {
+      "thisWeek": "Diese Woche",
+      "lastWeek": "Letzte Woche"
+    },
+    "empty": {
+      "title": "Noch keine Notizen",
+      "text": "Hier findest du später deine Notizen.",
+      "action": "Notiz schreiben"
+    },
+    "loadFailed": "Das Tagebuch lässt sich nicht öffnen.",
+    "retry": "Erneut versuchen",
+    "note": {
+      "close": "Schließen",
+      "save": "Speichern",
+      "titlePlaceholder": "Titel, wenn du magst",
+      "titleSpoken": "Titel, wenn du magst",
+      "dateTime": "{{date}}, {{time}}",
+      "bodyPlaceholder": "Schreib, was du möchtest.",
+      "bodySpoken": "Text der Notiz",
+      "prompts": "Für den Anfang",
+      "promptLabels": {
+        "helped": "Was hat dir gutgetan?",
+        "tomorrow": "Morgen werde ich..."
+      },
+      "promptStarters": {
+        "helped": "Gutgetan hat mir ",
+        "tomorrow": "Morgen werde ich "
+      },
+      "delete": "Notiz löschen",
+      "deleteConfirm": {
+        "title": "Diese Notiz löschen?",
+        "message": "Sie wird endgültig gelöscht.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen"
+      },
+      "leave": {
+        "title": "Ohne Speichern verlassen?",
+        "message": "Deine letzten Änderungen gehen verloren.",
+        "messageNew": "Was du geschrieben hast, geht verloren.",
+        "keep": "Weiterschreiben",
+        "discard": "Nicht speichern"
+      },
+      "errors": {
+        "empty": "Schreib erst ein paar Worte, dann kannst du speichern.",
+        "title-too-long": "Der Titel ist zu lang.",
+        "body-too-long": "Die Notiz ist zu lang.",
+        "save-failed": "Deine Notiz wurde nicht gespeichert. Versuch es noch mal.",
+        "delete-failed": "Das Löschen hat nicht geklappt. Versuch es noch mal.",
+        "prompt-too-long": "Für diesen Satz ist kein Platz mehr.",
+        "note-missing": "Diese Notiz gibt es nicht mehr. Speichere deinen Text als neue Notiz."
+      },
+      "saveAsNew": "Als neue Notiz speichern",
+      "unavailable": {
+        "missing": "Diese Notiz gibt es nicht mehr.",
+        "failed": "Diese Notiz lässt sich nicht öffnen."
+      }
+    },
+    "refreshFailed": "Das Tagebuch ist vielleicht nicht auf dem neuesten Stand."
+  },
+  "settings": {
+    "reasonsAndPlans": "Gründe und Pläne",
+    "planCount_one": "{{count}} Plan",
+    "planCount_other": "{{count}} Pläne",
+    "trustedPerson": "Vertraute Person",
+    "trustedPersonAdded": "Hinzugefügt",
+    "language": "Sprache",
+    "languageHint": "Öffnet die Liste der Sprachen",
+    "deviceLanguage": "Sprache des Handys",
+    "theme": "Design",
+    "themeHint": "Öffnet die Liste der Designs",
+    "themes": {
+      "phone": "Wie das Handy",
+      "light": "Hell",
+      "dark": "Dunkel"
+    },
+    "about": "Über flust",
+    "erase": "Alles löschen",
+    "eraseHint": "Erklärt, was gelöscht wird, und fragt dann noch mal nach",
+    "footer": "flust {{version}}",
+    "languageSaveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+    "themeSaveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+    "reminders": "Erinnerungen",
+    "lock": "Sperre für flust",
+    "help": "Brauchst du Hilfe?",
+    "filter": "Filter",
+    "blocks": "Blockierte Apps",
+    "backup": "Backup",
+    "restore": "Backup wiederherstellen",
+    "export": "Daten exportieren",
+    "discreet": "Diskreter Modus",
+    "privacy": "Privatsphäre",
+    "resources": "Hilfe und Infos",
+    "back": "Zurück",
+    "data": {
+      "row": "Deine Daten",
+      "backup": "Sichere eine verschlüsselte Kopie deiner Daten.",
+      "restore": "Hol dir deine Daten aus einem Backup zurück.",
+      "export": "Lies deine Daten außerhalb von flust.",
+      "newPhone": "Wenn du das Handy wechselst, brauchst du ein Backup und die Passphrase dazu."
+    }
+  },
+  "backup": {
+    "back": "Zurück",
+    "title": "Backup",
+    "what": "Eine verschlüsselte Kopie, damit du auf einem anderen Handy alles wiederfindest.",
+    "keep": "Bewahre deine Passphrase gut auf.",
+    "noRecovery": "Ohne sie kann niemand das Backup öffnen.",
+    "passphrase": "Passphrase",
+    "confirmation": "Passphrase bestätigen",
+    "rule": "Mindestens 12 Zeichen, zum Beispiel ein paar Wörter, die du dir leicht merken kannst.",
+    "missing_one": "Noch {{count}} Zeichen.",
+    "missing_other": "Noch {{count}} Zeichen.",
+    "different": "Die beiden Passphrasen sind nicht gleich.",
+    "show": "Passphrase anzeigen",
+    "hide": "Passphrase verbergen",
+    "save": "Backup speichern",
+    "saving": "Backup läuft",
+    "cancel": "Abbrechen",
+    "notConfirmed": "Es wurde kein Backup gemacht.",
+    "locked": "flust hat sich zwischendurch gesperrt. Es wurde kein Backup gemacht. Versuch es noch mal.",
+    "encryptionFailed": "Das Verschlüsseln hat nicht geklappt. Schließ andere Apps, damit Speicher frei wird, und versuch es dann noch mal.",
+    "tooLarge": "Dieses Backup wäre zu groß, um es wiederherzustellen. Exportiere deine Daten, damit du deine Notizen behältst, lösche die längsten und versuch es dann noch mal.",
+    "failed": "Das Backup wurde nicht gespeichert. Versuch es noch mal oder wähle einen anderen Ordner.",
+    "olderFileLost": "Das Backup wurde nicht gespeichert. Falls es eine Datei ersetzen sollte, ist auch die verloren. Versuch es noch mal oder wähle einen anderen Ordner.",
+    "leftUnchecked": "flust konnte dein Backup nicht prüfen. Vielleicht liegt eine neue Datei im gewählten Ordner, aber es kann sein, dass sie sich nicht öffnen lässt. Versuch es noch mal oder wähle einen anderen Ordner.",
+    "saved": {
+      "title": "Backup gespeichert",
+      "file": "Die Datei {{name}} liegt im gewählten Ordner.",
+      "unnamed": "Das Backup liegt im gewählten Ordner.",
+      "done": "Fertig"
+    }
+  },
+  "restore": {
+    "back": "Zurück",
+    "title": "Backup wiederherstellen",
+    "replaces": "Das Backup ersetzt alles, was in flust ist.",
+    "choose": "Datei wählen",
+    "reading": "Datei wird gelesen",
+    "chosen": "Gewählte Datei",
+    "another": "Andere Datei wählen",
+    "passphrase": "Passphrase",
+    "show": "Passphrase anzeigen",
+    "hide": "Passphrase verbergen",
+    "restore": "Wiederherstellen",
+    "restoringButton": "Wird wiederhergestellt",
+    "cancel": "Abbrechen",
+    "restoring": "Wird wiederhergestellt",
+    "notConfirmed": "Es wurde nichts geändert.",
+    "locked": "flust hat sich zwischendurch gesperrt. Es wurde nichts geändert. Versuch es noch mal.",
+    "notABackup": "Diese Datei ist kein Backup von flust.",
+    "tooNew": "Dieses Backup kommt aus einer neueren Version von flust. Aktualisiere flust und versuch es dann noch mal.",
+    "wrongPassphrase": "Die Passphrase stimmt nicht, oder die Datei ist beschädigt. Es wurde nichts geändert.",
+    "decryptionFailed": "Das Entschlüsseln hat nicht geklappt. Schließ andere Apps, damit Speicher frei wird, und versuch es dann noch mal.",
+    "outOfMemory": "Dein Handy hat nicht mehr genug Speicher, um diese Datei zu lesen. Schließ andere Apps und versuch es dann noch mal.",
+    "refused": "flust kann dieses Backup nicht lesen. Es wurde nichts geändert.",
+    "failed": "Das Wiederherstellen hat nicht geklappt. Es wurde nichts geändert. Versuch es noch mal.",
+    "confirm": {
+      "title": "Deine Daten ersetzen?",
+      "message": "Was jetzt in flust ist, geht verloren.",
+      "cancel": "Abbrechen",
+      "restore": "Ersetzen"
+    }
+  },
+  "export": {
+    "back": "Zurück",
+    "title": "Daten exportieren",
+    "what": "Eine Datei, die sich überall lesen lässt, die flust aber nicht wiederherstellen kann.",
+    "holdsLabel": "Was darin steht",
+    "holds": {
+      "journey": "Dein Weg, Momente mit Drang und Ausrutscher",
+      "journal": "Tagebuch und Rückblicke",
+      "profile": "Gründe, Pläne und heikle Momente"
+    },
+    "clear": "Diese Datei ist nicht verschlüsselt.",
+    "warning": "Wer sie öffnet, kann alles lesen. Der gewählte Ordner wird vielleicht online synchronisiert. flust kann die Datei danach nicht mehr löschen.",
+    "newPhone": "Wenn du das Handy wechselst",
+    "newPhoneHint": "Mach lieber ein Backup.",
+    "export": "Exportieren",
+    "exporting": "Export läuft",
+    "cancel": "Abbrechen",
+    "notConfirmed": "Es wurde nichts exportiert.",
+    "locked": "flust ist nicht bis zum Ende offen geblieben. Es wurde nichts exportiert. Versuch es noch mal.",
+    "emptyFileLeft": "flust ist nicht bis zum Ende offen geblieben, und es wurde nichts exportiert. Falls du im gewählten Ordner eine leere Datei findest, lösche sie und versuch es dann noch mal.",
+    "readFailed": "flust konnte deine Daten nicht lesen. Es wurde nichts geschrieben. Versuch es noch mal.",
+    "failed": "Der Export wurde nicht gespeichert, und es ist keine Datei zurückgeblieben. Versuch es noch mal oder wähle einen anderen Ordner.",
+    "olderFileLost": "Der Export wurde nicht gespeichert. Falls er eine Datei ersetzen sollte, ist auch die verloren. Versuch es noch mal oder wähle einen anderen Ordner.",
+    "leftUnchecked": "flust konnte den Export nicht prüfen. Vielleicht liegt eine unvollständige Datei im gewählten Ordner, und sie ist nicht verschlüsselt. Falls du sie findest, lösche sie. Versuch es noch mal oder wähle einen anderen Ordner.",
+    "confirm": {
+      "title": "Ohne Verschlüsselung exportieren?",
+      "message": "Die Datei ist nicht verschlüsselt und wird vielleicht online synchronisiert.",
+      "cancel": "Abbrechen",
+      "export": "Exportieren"
+    },
+    "saved": {
+      "title": "Export gespeichert",
+      "file": "Die Datei {{name}} liegt im gewählten Ordner.",
+      "unnamed": "Der Export liegt im gewählten Ordner.",
+      "keep": "Er ist nicht geschützt. Lösche ihn, wenn du ihn nicht mehr brauchst.",
+      "done": "Fertig"
+    },
+    "outcomes": {
+      "held": "Durchgehalten",
+      "lapse": "Ausrutscher",
+      "closed": "Ohne Antwort geschlossen"
+    }
+  },
+  "about": {
+    "back": "Zurück",
+    "version": "Version {{version}}",
+    "license": "flust ist Open Source und steht unter der Lizenz MPL-2.0.",
+    "website": "Website",
+    "source": "Quellcode",
+    "errorReport": "Fehlerbericht",
+    "linkHint": "Öffnet sich außerhalb von flust, {{address}}",
+    "byline": "Von fnyx-group",
+    "licenses": "Lizenzen",
+    "intro": "flust ist eine kostenlose App, um mit Pornos aufzuhören.",
+    "doesNotTitle": "Deine Daten",
+    "doesNot": "flust will kein Konto von dir, zeigt dir keine Werbung und verfolgt dich nicht. Deine Daten bleiben verschlüsselt auf deinem Handy.",
+    "filterNetwork": "Mit dem Filter verlassen die Namen der nicht blockierten Websites dein Handy, und zwar verschlüsselt.",
+    "associationTitle": "fnyx-group",
+    "association": "Ein nicht gewinnorientierter Verein nach französischem Recht (association loi 1901). Ehrenamtliche entwickeln dort freie Software.",
+    "associationLink": "Verein",
+    "support": "Support"
+  },
+  "erase": {
+    "back": "Zurück",
+    "title": "Alles löschen",
+    "what": "Alles, was in flust ist, wird von diesem Handy gelöscht.",
+    "filter": "Wenn der Filter an ist oder Apps blockiert sind, wird auch das ausgeschaltet.",
+    "stays": "Der Filter und das App-Symbol bleiben, wie sie sind.",
+    "final": "Das lässt sich nicht rückgängig machen.",
+    "noRecovery": "Zurückholen kannst du dann nur, was in einem Backup ist.",
+    "lapseHint": "Wenn es wegen eines Ausrutschers ist, kannst du alles behalten, auch deine sauberen Tage.",
+    "continue": "Deine Daten löschen",
+    "confirm": {
+      "title": "Endgültig löschen?",
+      "message": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
+      "messageFilter": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen. Wenn der Filter an ist oder Apps blockiert sind, wird auch das ausgeschaltet.",
+      "cancel": "Abbrechen",
+      "erase": "Alles löschen"
+    },
+    "erasing": "Wird gelöscht",
+    "done": "Deine Daten sind gelöscht.",
+    "failed": {
+      "title": "Das Löschen hat nicht ganz geklappt",
+      "body": "Vielleicht sind noch Daten da. Versuch es noch mal.",
+      "retry": "Erneut versuchen"
+    },
+    "filterLeft": {
+      "title": "Deine Daten sind gelöscht",
+      "body": "flust konnte nicht alles aus der Bildschirmzeit entfernen. Vielleicht ist der Filter von Apple noch an, oder es sind noch Apps blockiert.",
+      "settings": "Um das zu entfernen, öffne die Einstellungen, such nach Bildschirmzeit und schalte dort den Zugriff für flust aus.",
+      "later": "Du kannst auch weitermachen. Was noch an ist, kannst du später in flust ausschalten, nach 20 Minuten Wartezeit.",
+      "failed": "flust konnte immer noch nicht alles entfernen.",
+      "retry": "Erneut versuchen",
+      "continue": "Weiter"
+    },
+    "cancel": "Abbrechen"
+  },
+  "profile": {
+    "title": "Gründe und Pläne",
+    "back": "Zurück",
+    "save": "Speichern",
+    "reasons": "Warum du aufhörst",
+    "addReason": "Grund hinzufügen",
+    "editReasonHint": "Ändert oder entfernt diesen Grund",
+    "riskMoments": "Deine heiklen Momente",
+    "plans": "Deine Pläne",
+    "addPlan": "Plan hinzufügen",
+    "editPlanHint": "Ändert oder löscht diesen Plan",
+    "subtitle": "flust zeigt sie dir, wenn der Drang kommt.",
+    "reasonLimit": "Höchstens {{count}} Gründe. Entferne zuerst einen.",
+    "planLimit": "Höchstens {{count}} Pläne. Lösche zuerst einen.",
+    "loadFailed": "Deine Gründe und Pläne lassen sich nicht öffnen.",
+    "retry": "Erneut versuchen",
+    "saveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+    "leave": {
+      "title": "Ohne Speichern verlassen?",
+      "message": "Deine Änderungen gehen verloren.",
+      "keep": "Weiter bearbeiten",
+      "discard": "Nicht speichern"
+    },
+    "reason": {
+      "titleNew": "Neuer Grund",
+      "titleEdit": "Dein Grund",
+      "choices": "Gründe",
+      "custom": "Eigenen Grund schreiben",
+      "customHint": "Was du hier schreibst, wird ausgewählt.",
+      "remove": "Diesen Grund entfernen",
+      "removeConfirm": {
+        "title": "Diesen Grund entfernen?",
+        "cancel": "Abbrechen",
+        "confirm": "Entfernen"
+      },
+      "errors": {
+        "same-reason": "Dieser Grund steht schon in deiner Liste.",
+        "not-found": "Diesen Grund gibt es nicht mehr.",
+        "save-failed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+        "remove-failed": "Dein Grund wurde nicht entfernt. Versuch es noch mal."
+      }
+    },
+    "plan": {
+      "titleNew": "Neuer Plan",
+      "titleEdit": "Dein Plan",
+      "remove": "Diesen Plan löschen",
+      "lastPlan": "Behalte mindestens einen Plan.",
+      "removeConfirm": {
+        "title": "Diesen Plan löschen?",
+        "cancel": "Abbrechen",
+        "confirm": "Löschen"
+      },
+      "errors": {
+        "same-plan": "Dieser Plan steht schon in deiner Liste.",
+        "not-found": "Diesen Plan gibt es nicht mehr.",
+        "save-failed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+        "remove-failed": "Das Löschen hat nicht geklappt. Versuch es noch mal."
+      }
+    }
+  },
+  "units": {
+    "day_one": "{{count}} Tag",
+    "day_other": "{{count}} Tage",
+    "hour_one": "{{count}} Stunde",
+    "hour_other": "{{count}} Stunden",
+    "minute_one": "{{count}} Minute",
+    "minute_other": "{{count}} Minuten",
+    "second_one": "{{count}} Sekunde",
+    "second_other": "{{count}} Sekunden",
+    "lessThanMinute": "weniger als eine Minute",
+    "shortTime": "{{hours}} h {{minutes}} min",
+    "shortMinutes": "{{minutes}} min",
+    "shortHours": "{{hours}} h"
+  },
+  "timePicker": {
+    "previousMonth": "Voriger Monat",
+    "nextMonth": "Nächster Monat",
+    "hour": "Stunde",
+    "minute": "Minute",
+    "earlierHour": "Eine Stunde früher",
+    "laterHour": "Eine Stunde später",
+    "earlierMinute": "Fünf Minuten früher",
+    "laterMinute": "Fünf Minuten später"
+  },
+  "storage": {
+    "retry": {
+      "title": "Deine Daten lassen sich gerade nicht öffnen",
+      "erasedTitle": "Deine Daten sind gelöscht",
+      "action": "Erneut versuchen",
+      "reasons": {
+        "key-unavailable": "Dein Handy ist noch nicht so weit. Entsperre es und versuch es dann noch mal.",
+        "storage-unavailable": "flust kann deine Daten nicht öffnen. Versuch es noch mal.",
+        "cipher-unavailable": "Diese Version von flust kann deine Daten nicht verschlüsseln. Installiere die neueste Version.",
+        "schema-too-new": "Deine Daten kommen aus einer neueren Version. Aktualisiere flust.",
+        "migration-failed": "Deine Daten konnten nicht aktualisiert werden. Es ist nichts verloren gegangen. Versuch es noch mal.",
+        "storage-failed": "flust konnte deine Daten nicht lesen. Es ist nichts verloren gegangen. Versuch es noch mal.",
+        "new-storage-unavailable": "flust kann seinen neuen Speicher nicht einrichten. Versuch es noch mal."
+      },
+      "restart": {
+        "key-unavailable": "Der sichere Speicher ist nicht verfügbar. Starte das Handy neu und versuch es dann noch mal.",
+        "storage-unavailable": "flust kommt immer noch nicht an seinen Speicher. Schau nach, ob noch Platz frei ist, starte das Handy neu und versuch es dann noch mal."
+      }
+    },
+    "reset": {
+      "title": {
+        "key-missing": "flust kann deine Daten nicht lesen",
+        "database-unreadable": "flust kann deine Daten nicht lesen",
+        "journey-corrupted": "Die Tage auf deinem Weg passen nicht zusammen"
+      },
+      "reasons": {
+        "key-missing": "Der Schlüssel, der sie schützt, ist nicht mehr auf diesem Handy. Das kann passieren, wenn ein Handy wiederhergestellt oder gewechselt wurde.",
+        "database-unreadable": "Vielleicht passt der Schlüssel auf diesem Handy nicht, oder die Datei ist beschädigt.",
+        "journey-corrupted": "flust kann deine Serie nicht berechnen, und ein neuer Versuch ändert daran nichts."
+      },
+      "final": "Löschen lässt sich nicht rückgängig machen.",
+      "loss": {
+        "key-missing": "Zurückholen kannst du dann nur, was in einem Backup ist.",
+        "database-unreadable": "Zurückholen kannst du dann nur, was in einem Backup ist.",
+        "journey-corrupted": "Alles, was in flust ist, wird gelöscht, auch dein Tagebuch. Zurückholen kannst du dann nur, was in einem Backup ist."
+      },
+      "newUnopened": "flust konnte seinen neuen Speicher nicht einrichten. Dort wurde nichts gespeichert.",
+      "startOver": "Löschen und neu anfangen",
+      "retry": "Erneut versuchen",
+      "confirm": {
+        "title": "Alles löschen?",
+        "body": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
+        "loss": {
+          "key-missing": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen. Zurückholen kannst du dann nur, was in einem Backup ist.",
+          "database-unreadable": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen. Zurückholen kannst du dann nur, was in einem Backup ist.",
+          "journey-corrupted": "Alles, was in flust ist, wird gelöscht, auch dein Tagebuch. Das lässt sich nicht rückgängig machen. Zurückholen kannst du dann nur, was in einem Backup ist."
+        },
+        "erase": "Alles löschen",
+        "cancel": "Abbrechen"
+      }
+    }
+  },
+  "languages": {
+    "en": "English",
+    "fr": "Français",
+    "es": "Español",
+    "de": "Deutsch"
+  },
+  "onboarding": {
+    "back": "Zurück",
+    "close": "Schließen",
+    "continue": "Weiter",
+    "progress": "Schritt {{current}} von {{total}}",
+    "welcome": {
+      "language": "Sprache, {{language}}",
+      "languageHint": "Öffnet die Liste der Sprachen",
+      "languageTitle": "Sprache",
+      "title": "Willkommen",
+      "promise": "Kein Konto und keine Werbung. Alles bleibt verschlüsselt auf deinem Handy.",
+      "start": "Los geht's",
+      "restore": "Backup wiederherstellen"
+    },
+    "reasons": {
+      "title": "Warum hörst du auf?",
+      "subtitle": "flust erinnert dich daran, wenn es schwer wird.",
+      "custom": "Eigenen Grund schreiben"
+    },
+    "riskMoments": {
+      "title": "Wann ist es am schwersten?"
+    },
+    "plan": {
+      "title": "Dein erster Plan",
+      "subtitle": "Was machst du, wenn der Drang kommt?",
+      "if": "Wenn",
+      "then": "Dann",
+      "triggerHint": "Öffnet die Liste der Momente",
+      "triggerTitle": "Wenn",
+      "custom": "Etwas anderes",
+      "customHint": "Was du hier schreibst, wird ausgewählt.",
+      "ifSpoken": "Wenn {{condition}}"
+    },
+    "start": {
+      "title": "Wann fängst du an?",
+      "label": "Startpunkt",
+      "now": "Jetzt",
+      "pickDate": "Datum wählen",
+      "date": "Beginn der Serie",
+      "time": "Uhrzeit",
+      "finish": "Los geht's",
+      "errors": {
+        "start-in-future": "Dieser Startpunkt liegt in der Zukunft.",
+        "invalid-timestamp": "Wähle einen anderen Moment.",
+        "save-failed": "Das wurde nicht gespeichert. Versuch es noch mal."
+      },
+      "protection": {
+        "label": "Schutz",
+        "checkInSubtitle": "Eine diskrete Erinnerung um {{time}}",
+        "lockUnavailable": "Richte auf deinem Handy eine Displaysperre ein, dann kannst du das einschalten.",
+        "lockNotConfirmed": "Die Sperre bleibt aus."
+      }
+    },
+    "filter": {
+      "title": "Ein Filter für das ganze Handy",
+      "subtitle": "flust blockiert die Pornoseiten, die es kennt, auch die mit KI-Pornos.",
+      "label": "Was der Filter macht",
+      "on": "Der Filter ist an.",
+      "later": "Du kannst ihn auch später in den Einstellungen einschalten."
+    }
+  },
+  "presets": {
+    "reasons": {
+      "loved-ones": "Für meine Liebsten da sein",
+      "energy": "Wieder mehr Energie haben",
+      "self-esteem": "Mich selbst wieder achten",
+      "sleep": "Besser schlafen",
+      "focus": "Mich besser konzentrieren",
+      "relationship": "Meine Beziehung pflegen",
+      "confidence": "Mir wieder mehr zutrauen"
+    },
+    "riskMoments": {
+      "in-bed-at-night": "Abends im Bett",
+      "alone-at-home": "Allein zu Hause",
+      "stress": "Stress",
+      "tiredness": "Müdigkeit",
+      "boredom": "Langeweile",
+      "after-social-media": "Nach Social Media",
+      "after-alcohol": "Nach Alkohol",
+      "weekend": "Am Wochenende"
+    },
+    "actions": {
+      "phone-out-of-room": "Ich bringe das Handy aus dem Schlafzimmer",
+      "guided-breathing": "Ich starte die Atemübung",
+      "journal-three-lines": "Ich schreibe drei Zeilen ins Tagebuch",
+      "walk-ten-minutes": "Ich gehe zehn Minuten spazieren"
+    },
+    "places": {
+      "bedroom": "Schlafzimmer",
+      "bathroom": "Bad",
+      "living-room": "Wohnzimmer",
+      "work": "Arbeit",
+      "transport": "Unterwegs",
+      "elsewhere": "Woanders"
+    },
+    "sentences": {
+      "plan": "Wenn {{condition}}, dann {{action}}.",
+      "planCustom": "Wenn {{condition}}, dann {{action}}",
+      "conditions": {
+        "urge": "der Drang kommt",
+        "in-bed-at-night": "ich abends im Bett liege",
+        "alone-at-home": "sonst niemand zu Hause ist",
+        "stress": "der Stress zunimmt",
+        "tiredness": "ich müde werde",
+        "boredom": "mir langweilig wird",
+        "after-social-media": "ich gerade auf Social Media war",
+        "after-alcohol": "ich Alkohol getrunken habe",
+        "weekend": "Wochenende ist"
+      },
+      "actions": {
+        "phone-out-of-room": "bringe ich das Handy aus dem Schlafzimmer",
+        "guided-breathing": "starte ich die Atemübung",
+        "journal-three-lines": "schreibe ich drei Zeilen ins Tagebuch",
+        "walk-ten-minutes": "gehe ich zehn Minuten spazieren"
+      }
+    }
+  },
+  "ranks": {
+    "week": {
+      "summary_one": "{{count}} sauberer Tag in den letzten 7 Tagen",
+      "summary_other": "{{count}} saubere Tage in den letzten 7 Tagen",
+      "none": "Die letzten 7 Tage"
+    },
+    "names": {
+      "novice": "Quelle",
+      "apprentice": "Bach",
+      "initiate": "Fluss",
+      "watcher": "Strom",
+      "black-mage": "Mündung",
+      "sorcerer": "Küste",
+      "white-mage": "Gischt",
+      "silver-mage": "Welle",
+      "archmage": "Dünung",
+      "sovereign": "Gezeiten",
+      "scarlet-mage": "Offenes Meer",
+      "free-soul": "Ozean"
+    },
+    "screen": {
+      "rule": "Ein Ausrutscher nimmt dir deinen Rang nicht weg.",
+      "cellSpoken": "{{name}}, {{status}}, {{days}}",
+      "status": {
+        "current": "aktueller Rang",
+        "unlocked": "freigeschaltet",
+        "next": "nächster Rang, noch gesperrt",
+        "locked": "noch gesperrt"
+      },
+      "totalDays_one": "{{count}} sauberer Tag insgesamt",
+      "totalDays_other": "{{count}} saubere Tage insgesamt",
+      "left_one": "Noch {{count}} Tag bis zum Rang {{name}}.",
+      "left_other": "Noch {{count}} Tage bis zum Rang {{name}}.",
+      "leftSeal_one": "Noch {{count}} Tag bis zum Jahr {{year}}.",
+      "leftSeal_other": "Noch {{count}} Tage bis zum Jahr {{year}}.",
+      "progressSpoken_one": "Insgesamt {{count}} von {{target}} sauberen Tagen",
+      "progressSpoken_other": "Insgesamt {{count}} von {{target}} sauberen Tagen",
+      "yearDays_one": "{{count}} sauberer Tag seit {{since}}",
+      "yearDays_other": "{{count}} saubere Tage seit {{since}}",
+      "sinceYear": "dem Jahr {{year}}",
+      "yearSpoken_one": "{{count}} von {{target}} sauberen Tagen seit {{since}}",
+      "yearSpoken_other": "{{count}} von {{target}} sauberen Tagen seit {{since}}",
+      "cellLocked": "Rang noch gesperrt, {{days}}"
+    },
+    "unlocked": {
+      "label": "Neuer Rang",
+      "days_one": "{{count}} sauberer Tag",
+      "days_other": "{{count}} saubere Tage",
+      "others_one": "Auch freigeschaltet, {{names}}",
+      "others_other": "Auch freigeschaltet, {{names}}",
+      "listSeparator": ", ",
+      "spoken": "Neuer Rang, {{name}}",
+      "continue": "Weiter",
+      "seeRanks": "Deine Ränge ansehen",
+      "close": "Schließen"
+    },
+    "seal": {
+      "title": "{{name}}, Jahr {{year}}",
+      "year": "Jahr {{year}}",
+      "label": "Neues Siegel",
+      "spoken": "Neues Siegel, {{name}}"
+    },
+    "collection": {
+      "back": "Zurück",
+      "open": "Deine {{count}} Ränge",
+      "title": "Deine Ränge",
+      "unlocked": "{{count}} von {{total}}",
+      "nextRank_one": "Nächster Rang, {{name}} ab insgesamt {{count}} sauberen Tag.",
+      "nextRank_other": "Nächster Rang, {{name}} ab insgesamt {{count}} sauberen Tagen.",
+      "nextSeal_one": "Nächstes Siegel, Jahr {{year}} ab insgesamt {{count}} sauberen Tag.",
+      "nextSeal_other": "Nächstes Siegel, Jahr {{year}} ab insgesamt {{count}} sauberen Tagen."
+    }
+  },
+  "statistics": {
+    "back": "Zurück",
+    "title": "Statistik",
+    "calendar": {
+      "label": "Saubere Tage",
+      "previous": "Voriger Monat",
+      "next": "Nächster Monat",
+      "count_one": "{{count}} sauberer Tag im {{month}}",
+      "count_other": "{{count}} saubere Tage im {{month}}",
+      "spoken": {
+        "clean": "{{date}}, sauberer Tag",
+        "lapse": "{{date}}, Ausrutscher notiert",
+        "today": "{{date}}, heute"
+      },
+      "open": "Kalender der sauberen Tage"
+    },
+    "streaks": {
+      "label": "Serien",
+      "since": "Seit dem {{date}}",
+      "on": "Am {{date}}",
+      "range": "{{start}} bis {{end}}",
+      "days_one": "Tag",
+      "days_other": "Tage",
+      "spoken": "{{dates}}, {{length}}",
+      "older": "Ältere anzeigen"
+    },
+    "held": {
+      "label": "Momente mit Drang",
+      "all_one": "Du hast einmal durchgehalten.",
+      "all_other": "Du hast {{count}} Mal durchgehalten.",
+      "thisMonth_one": "Du hast diesen Monat einmal durchgehalten.",
+      "thisMonth_other": "Du hast diesen Monat {{count}} Mal durchgehalten.",
+      "both": "Du hast {{total}} Mal durchgehalten, davon {{thisMonth}} Mal diesen Monat.",
+      "none": "Wenn der Drang da ist und du auf \"Ich habe durchgehalten\" tippst, wird es hier festgehalten."
+    },
+    "contexts": {
+      "label": "Was oft vorkommt",
+      "places": "Orte"
+    },
+    "hours": {
+      "label": "Schwierigere Stunden",
+      "range": "{{start}} bis {{end}}",
+      "midnight": "Mitternacht",
+      "leading": "Zwischen {{start}} und {{end}} ist es oft schwerer.",
+      "source": "Gezählt sind deine Ausrutscher und jedes Mal, wenn du flust geöffnet hast, weil der Drang da war."
+    },
+    "notEnough": "Noch zu wenig, um etwas zu erkennen.",
+    "failed": "Der Rest lässt sich nicht anzeigen.",
+    "retry": "Erneut versuchen",
+    "spokenCount_one": "{{label}}, {{count}} Mal",
+    "spokenCount_other": "{{label}}, {{count}} Mal",
+    "figures": {
+      "current": "Aktuell",
+      "total": "Insgesamt",
+      "spoken": "{{label}}, {{value}}",
+      "note": "Insgesamt zählen nur ganze Tage mit 24 Stunden."
+    },
+    "suggestion": {
+      "weekday": "Am {{weekday}} ist es zwischen {{start}} und {{end}} oft schwerer.",
+      "night": "In der Nacht von {{before}} auf {{weekday}} ist es zwischen {{start}} und {{end}} oft schwerer.",
+      "anyDay": "Wenn es schwer ist, dann oft zwischen {{start}} und {{end}}.",
+      "weeks": "So war es in {{number}} der letzten {{of}} Wochen. Gezählt sind deine Ausrutscher und jedes Mal, wenn du flust geöffnet hast, weil der Drang da war.",
+      "days": "So war es an {{number}} Tagen in den letzten {{of}} Wochen. Gezählt sind deine Ausrutscher und jedes Mal, wenn du flust geöffnet hast, weil der Drang da war.",
+      "askWeekday": "Möchtest du kurz vorher eine Erinnerung, immer am {{weekday}} um {{time}}?",
+      "askAnyDay": "Möchtest du kurz vorher eine Erinnerung, jeden Tag um {{time}}?",
+      "yes": "Ja, gern",
+      "no": "Nein, danke",
+      "accepted": "Ist notiert. Du findest die Erinnerung in den Einstellungen von flust unter Erinnerungen."
+    }
+  },
+  "reminders": {
+    "title": "Erinnerungen",
+    "checkIn": {
+      "title": "Rückblick am Abend"
+    },
+    "riskHours": {
+      "title": "Heikle Momente",
+      "subtitle": "Abends oder am Wochenende, je nachdem, was du ausgewählt hast.",
+      "unavailable": "Füge unter Gründe und Pläne zuerst \"Abends im Bett\" oder \"Am Wochenende\" zu deinen heiklen Momenten hinzu."
+    },
+    "harderHours": {
+      "title": "Schwierigere Stunden",
+      "weekday": "Immer am {{weekday}}, passend zu deiner Statistik.",
+      "anyDay": "Vor den schwierigsten Stunden, passend zu deiner Statistik."
+    },
+    "ranks": {
+      "title": "Neue Ränge"
+    },
+    "time": "{{title}}, Uhrzeit der Erinnerung, {{time}}",
+    "timeHint": "Öffnet die Auswahl der Uhrzeit",
+    "sheet": {
+      "hours": "Stunden",
+      "minutes": "Minuten",
+      "period": "Vormittag oder Nachmittag",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
+    },
+    "preview": "Vorschau",
+    "previewLabel": "Vorschau einer Benachrichtigung von flust, {{text}}",
+    "denied": "Die Benachrichtigungen von flust sind blockiert.",
+    "openSettings": "Einstellungen öffnen",
+    "saveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+    "loadFailed": "Deine Erinnerungen lassen sich nicht öffnen.",
+    "retry": "Erneut versuchen",
+    "off": "Aus",
+    "notifications": {
+      "check-in": "Wie war dein Tag?",
+      "risk-hours": "Wie geht es dir?",
+      "rank": "Auf deinem Weg gibt es etwas Neues.",
+      "return": "Wie geht es dir zurzeit?",
+      "channelName": "Erinnerungen",
+      "channelDescription": "Deine Erinnerungen",
+      "previewPlaceholder": "Erinnerung"
+    },
+    "back": "Zurück"
+  },
+  "lock": {
+    "locked": "Gesperrt",
+    "unlock": "Entsperren",
+    "usePasscode": "Code eingeben",
+    "prompt": "flust entsperren",
+    "cancel": "Abbrechen",
+    "wait": "Versuch es in {{time}} noch mal.",
+    "waitSeconds": "{{count}} s",
+    "waitMinutes": "{{count}} min",
+    "lockout": "Zu viele Versuche. Entsperre das Handy und versuch es dann noch mal.",
+    "cover": "Verdeckt",
+    "settings": {
+      "title": "Sperre für flust",
+      "toggle": "flust sperren",
+      "toggleWith": "Mit {{method}} sperren",
+      "toggleSubtitle": "Notfalls geht auch der Code vom Handy",
+      "delay": "Wieder sperren nach",
+      "noDeviceLock": "Richte auf deinem Handy eine Displaysperre ein, dann kannst du das einschalten.",
+      "paused": "Die Sperre pausiert, weil dein Handy keine Displaysperre mehr hat.",
+      "saveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+      "back": "Zurück",
+      "recents": "In den zuletzt verwendeten Apps verdeckt flust seinen Inhalt.",
+      "staysOff": "Die Sperre bleibt aus.",
+      "staysOn": "Die Sperre bleibt an.",
+      "sameDelay": "Die Zeit bleibt gleich."
+    },
+    "delays": {
+      "0": "Sofort",
+      "60000": "1 min",
+      "300000": "5 min",
+      "900000": "15 min",
+      "3600000": "1 h"
+    },
+    "methods": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "dem Gesicht",
+      "fingerprint": "dem Fingerabdruck",
+      "iris": "der Iris",
+      "passcode": "dem Code"
+    },
+    "values": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "Gesicht",
+      "fingerprint": "Fingerabdruck",
+      "iris": "Iris",
+      "passcode": "Code",
+      "off": "Aus",
+      "paused": "Pausiert"
+    }
+  },
+  "help": {
+    "back": "Zurück",
+    "title": "Brauchst du Hilfe?",
+    "openHint": "Zeigt Nummern, die du anrufen kannst",
+    "intro": "Du kannst darüber reden, auch wenn du nicht weißt, was du sagen sollst.",
+    "country": "Land",
+    "countryHint": "Öffnet die Liste der Länder",
+    "regions": {
+      "FR": "Frankreich",
+      "BE": "Belgien",
+      "CH": "Schweiz",
+      "CA": "Kanada",
+      "US": "USA",
+      "GB": "Vereinigtes Königreich",
+      "IE": "Irland",
+      "LU": "Luxemburg",
+      "MC": "Monaco",
+      "DE": "Deutschland",
+      "ES": "Spanien",
+      "IT": "Italien",
+      "NL": "Niederlande",
+      "PT": "Portugal",
+      "MX": "Mexiko",
+      "BR": "Brasilien",
+      "CO": "Kolumbien",
+      "other": "Anderes Land"
+    },
+    "listen": "Jemand zum Reden",
+    "emergencies": "Notruf",
+    "entries": {
+      "fr3114": {
+        "name": "Suizidprävention",
+        "detail": "Landesweite Nummer, kostenlos, jeden Tag rund um die Uhr"
+      },
+      "fr15": {
+        "name": "SAMU",
+        "detail": "Medizinischer Notfall, kostenlos"
+      },
+      "fr112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "fr114": {
+        "name": "Notruf per SMS",
+        "detail": "Kostenlose SMS, rund um die Uhr, wenn du nicht sprechen oder hören kannst oder es dich in Gefahr bringen würde"
+      },
+      "be0800": {
+        "name": "Centre de Prévention du Suicide",
+        "detail": "Für das französischsprachige Belgien, kostenlos, jeden Tag rund um die Uhr"
+      },
+      "be1813": {
+        "name": "Zelfmoordlijn 1813",
+        "detail": "Kostenlos, jeden Tag rund um die Uhr"
+      },
+      "be112": {
+        "name": "Notruf",
+        "detail": "Rettungsdienst und Feuerwehr"
+      },
+      "be101": {
+        "name": "Polizei",
+        "detail": "Dringende Hilfe durch die Polizei"
+      },
+      "ch143": {
+        "name": "Die Dargebotene Hand",
+        "detail": "Anonym, Tag und Nacht. Ein paar Rappen, je nach Anbieter."
+      },
+      "ch144": {
+        "name": "Sanität",
+        "detail": "Medizinischer Notfall"
+      },
+      "ch117": {
+        "name": "Polizei",
+        "detail": "Notruf der Polizei"
+      },
+      "ch112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Im Notfall die wichtigste Nummer"
+      },
+      "ca988": {
+        "name": "Suicide Crisis Helpline",
+        "detail": "Kostenloser Anruf oder SMS, rund um die Uhr, auf Französisch und Englisch"
+      },
+      "ca911": {
+        "name": "Notruf",
+        "detail": "Für jeden Notfall. Wo es die 911 nicht gibt, wähle die örtliche Nummer der Polizei oder des Rettungsdienstes."
+      },
+      "us988": {
+        "name": "988 Suicide & Crisis Lifeline",
+        "detail": "Anruf und SMS kostenlos, rund um die Uhr"
+      },
+      "us911": {
+        "name": "Notruf",
+        "detail": "Für jeden Notfall"
+      },
+      "gbSamaritans": {
+        "name": "Samaritans",
+        "detail": "Kostenlos, jeden Tag rund um die Uhr, egal, was du gerade durchmachst"
+      },
+      "gb999": {
+        "name": "Notruf",
+        "detail": "Nationale Notrufnummer"
+      },
+      "gb112": {
+        "name": "Notruf",
+        "detail": "Das europäische Gegenstück zur 999"
+      },
+      "ieSamaritans": {
+        "name": "Samaritans",
+        "detail": "Kostenlos, jeden Tag rund um die Uhr, egal, was du gerade durchmachst"
+      },
+      "ie112": {
+        "name": "Notruf",
+        "detail": "Wie die 999"
+      },
+      "ie999": {
+        "name": "Notruf",
+        "detail": "Wie die 112"
+      },
+      "luSosDetresse": {
+        "name": "SOS Détresse",
+        "detail": "Anonym, von 11 bis 23 Uhr, freitags und samstags bis 3 Uhr"
+      },
+      "lu112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "mc112": {
+        "name": "Feuerwehr",
+        "detail": "Wie die 18"
+      },
+      "mc18": {
+        "name": "Feuerwehr",
+        "detail": "Wie die 112"
+      },
+      "mc17": {
+        "name": "Polizei",
+        "detail": "Notruf der Polizei"
+      },
+      "deTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Kostenlos, anonym, Tag und Nacht. Auch unter 0800 111 0 222 und 116 123."
+      },
+      "de112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "es024": {
+        "name": "Línea 024",
+        "detail": "Kostenlos, vertraulich, jeden Tag rund um die Uhr"
+      },
+      "es112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "itTelefonoAmico": {
+        "name": "Telefono Amico Italia",
+        "detail": "Jeden Tag rund um die Uhr"
+      },
+      "it112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "nl113": {
+        "name": "113 Zelfmoordpreventie",
+        "detail": "Kostenlos, anonym, rund um die Uhr, oft auch auf Englisch. Nur aus den Niederlanden erreichbar."
+      },
+      "nl112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "pt112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "mxLineaDeLaVida": {
+        "name": "Línea de la Vida",
+        "detail": "Kostenlos, rund um die Uhr, an 365 Tagen im Jahr"
+      },
+      "mx911": {
+        "name": "Notruf",
+        "detail": "Einheitliche Notrufnummer"
+      },
+      "brCvv": {
+        "name": "CVV",
+        "detail": "Kostenlos, rund um die Uhr"
+      },
+      "br192": {
+        "name": "SAMU",
+        "detail": "Medizinischer Notfall, kostenlos, rund um die Uhr"
+      },
+      "co106": {
+        "name": "Línea 106",
+        "detail": "Kostenlos, vertraulich, jeden Tag rund um die Uhr"
+      },
+      "co123": {
+        "name": "Notruf",
+        "detail": "Polizei und Rettungsdienst"
+      },
+      "eu112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "fallback112": {
+        "name": "Notruf",
+        "detail": "Wenn du über die 112 niemanden erreichst, wähle die örtliche Notrufnummer."
+      }
+    },
+    "textRow": "Oder per SMS an {{number}}",
+    "callSpoken": "{{number}} anrufen, {{name}}. {{detail}}",
+    "textSpoken": "SMS an {{number}} schreiben, {{name}}. {{detail}}",
+    "callHint": "Öffnet das Telefon mit dieser Nummer",
+    "textHint": "Öffnet die Nachrichten mit dieser Nummer",
+    "directoryIntro": "Andere Länder",
+    "directory": "Hilfetelefon finden",
+    "callFailed": "Der Anruf ist nicht gestartet. Du kannst die {{number}} selbst wählen.",
+    "textFailed": "Die Nachrichten haben sich nicht geöffnet. Du kannst selbst an die {{number}} schreiben.",
+    "linkFailed": "Der Link hat sich nicht geöffnet. Die Adresse ist {{address}}.",
+    "checked": "Nummern im {{month}} geprüft"
+  },
+  "trustedPerson": {
+    "title": "Deine vertraute Person",
+    "intro": "Ein Mensch, mit dem du reden kannst, wenn es schwer ist. Du kannst dann direkt aus flust schreiben oder anrufen.",
+    "name": "Vorname",
+    "number": "Telefonnummer",
+    "message": "Deine Nachricht",
+    "defaultMessage": "Hallo, hast du kurz Zeit? Ich würde gern mit dir reden.",
+    "messageHelp": "flust bereitet die Nachricht vor, und du schickst sie selbst ab.",
+    "privacy": "Vorname und Nummer bleiben verschlüsselt in flust. Wenn du schreibst oder anrufst, speichert dein Handy das wie sonst auch.",
+    "loadFailed": "Das hat sich nicht geöffnet. Versuch es noch mal.",
+    "unreadable": "flust kann nicht mehr lesen, was hier gespeichert war. Du kannst es entfernen oder die Felder neu ausfüllen.",
+    "remove": "Diese Person entfernen",
+    "removeConfirm": {
+      "title": "{{name}} entfernen?",
+      "unreadable": "Diese Person entfernen?",
+      "cancel": "Abbrechen",
+      "confirm": "Entfernen"
+    },
+    "write": "{{name}} schreiben",
+    "writeDetail": "Deine Nachricht ist fertig. Du schickst sie selbst ab.",
+    "writeHint": "Öffnet die Nachrichten mit deinem Text",
+    "writeFailed": "Die Nachrichten haben sich nicht geöffnet. Du kannst anrufen oder aus einer anderen App schreiben. Die Nummer ist {{number}}.",
+    "call": "Oder {{name}} anrufen",
+    "callSpoken": "{{name}} anrufen",
+    "callHint": "Öffnet das Telefon mit der Nummer dieser Person",
+    "callFailed": "Der Anruf ist nicht gestartet. Du kannst die {{number}} selbst wählen.",
+    "offer": "Vertraute Person hinzufügen",
+    "errors": {
+      "name-empty": "Der Vorname fehlt noch.",
+      "name-too-long": "Dieser Vorname ist zu lang. Kürze ihn ein wenig.",
+      "number-empty": "Die Nummer fehlt noch.",
+      "number-not-a-number": "Schreib die Nummer mit Ziffern und, wenn nötig, mit einem + am Anfang.",
+      "number-too-short": "Diese Nummer ist zu kurz. Vielleicht fehlen Ziffern.",
+      "number-too-long": "Diese Nummer ist zu lang. Vielleicht sind Ziffern zu viel.",
+      "number-trunk-zero": "Lass nach +49 oder einer anderen Landesvorwahl die erste 0 weg.",
+      "number-bracketed-zero": "Schreib die Nummer so, wie man sie aus dem Ausland wählt, ohne Klammern.",
+      "number-help-number": "Das ist eine Hilfenummer. Nimm die Nummer von einem Menschen, den du kennst.",
+      "message-too-long": "Deine Nachricht ist zu lang. Kürze sie ein wenig.",
+      "message-signs": "Nimm die Zeichen &, + und % aus deiner Nachricht. Manche Apps würden sie dort abschneiden.",
+      "save-failed": "Das wurde nicht gespeichert. Versuch es noch mal.",
+      "remove-failed": "Das wurde nicht entfernt. Versuch es noch mal."
+    }
+  },
+  "errors": {
+    "fallback": {
+      "title": "Diese Seite lässt sich nicht anzeigen",
+      "body": "Deine Daten sind von diesem Fehler nicht betroffen.",
+      "retry": "Erneut versuchen",
+      "home": "Zurück zur Startseite"
+    },
+    "root": {
+      "title": "Etwas ist schiefgelaufen",
+      "body": "Deine Daten sind von diesem Fehler nicht betroffen. Versuch es noch mal.",
+      "retry": "Erneut versuchen"
+    },
+    "safeMode": {
+      "title": "Notmodus",
+      "stopped": "flust konnte zweimal hintereinander nicht starten. Hier öffnet flust deine Daten nicht.",
+      "eraseUnfinished": "Das Löschen ist nicht bis zum Ende gekommen. Vielleicht sind noch Daten da.",
+      "eraseUnchecked": "flust weiß nicht, ob ein Löschvorgang mittendrin abgebrochen ist. Deine Daten wurden nicht geöffnet.",
+      "storageUnopened": "flust konnte seinen Speicher nicht öffnen, auch nicht bei einem neuen Versuch.",
+      "dataMayRemain": "Vielleicht sind deine Daten noch da. Starte das Handy neu, bevor du dich fürs Löschen entscheidest.",
+      "open": "Notmodus öffnen",
+      "retry": "Erneut versuchen",
+      "report": "Fehlerbericht ansehen",
+      "reportHint": "Vielleicht musst du zuerst dein Handy entsperren.",
+      "reportPrompt": "Fehlerbericht öffnen",
+      "reportCancel": "Abbrechen",
+      "reportRefused": "Das Handy konnte nicht bestätigen, dass du es bist.",
+      "erase": "Alles löschen"
+    },
+    "report": {
+      "title": "Fehlerbericht",
+      "back": "Zurück",
+      "intro": "Nichts von dem, was du schreibst, taucht hier auf.",
+      "empty": "Keine Fehler gespeichert.",
+      "share": "Bericht teilen",
+      "shareHint": "Öffnet das Menü zum Teilen. Du entscheidest, wohin der Bericht geht.",
+      "shareFailed": "Das Menü zum Teilen hat sich nicht geöffnet. Du kannst den Text kopieren.",
+      "clear": "Bericht löschen",
+      "clearFailed": "Das Löschen hat nicht geklappt. Versuch es noch mal.",
+      "confirm": {
+        "title": "Bericht löschen?",
+        "message": "Die gespeicherten Fehler werden von diesem Handy gelöscht.",
+        "cancel": "Abbrechen",
+        "clear": "Löschen"
+      }
+    },
+    "notFound": {
+      "title": "Diese Seite gibt es nicht",
+      "body": "Es wurde nichts geöffnet oder geändert.",
+      "home": "Zurück zur Startseite"
+    }
+  },
+  "filter": {
+    "back": "Zurück",
+    "notification": {
+      "channelName": "Dienst im Hintergrund",
+      "text": "Im Hintergrund aktiv"
+    },
+    "title": "Filter",
+    "status": {
+      "on": "Der Filter schützt dieses Handy.",
+      "off": "Der Filter ist aus.",
+      "inactive": "Der Filter schützt gerade nicht.",
+      "no-answer": "Der Filter bekommt keine Antwort.",
+      "offline": "Kein Netz.",
+      "lockdown": "Android sperrt das Internet auf diesem Handy.",
+      "unconfirmed": "flust kann nicht prüfen, ob der Filter schützt.",
+      "unconfirmed-off": "flust kann nicht prüfen, ob der Filter aus ist.",
+      "checking": "Der Filter wird geprüft.",
+      "unknown": "flust weiß nicht, ob der Filter an ist."
+    },
+    "value": {
+      "on": "An",
+      "off": "Aus",
+      "inactive": "Inaktiv",
+      "no-answer": "Keine Antwort",
+      "offline": "Kein Netz",
+      "lockdown": "Bitte anpassen",
+      "unconfirmed": "Bitte prüfen"
+    },
+    "filter": "Filter",
+    "youtubeStrict": "Strenger YouTube-Filter",
+    "youtubeStrictHint": "Blendet noch mehr Videos aus als der Filter allein.",
+    "youtubeStrictFailed": "Der strenge YouTube-Filter ließ sich nicht einschalten.",
+    "more": "Mehr erfahren",
+    "blocks": "Mit dem Filter öffnen sich die Pornoseiten, die flust kennt, nicht mehr, auch die mit KI-Pornos.",
+    "safeSearch": "Deine Suchergebnisse werden auch gefiltert, bei den wichtigsten Suchmaschinen.",
+    "resolvers": "Wenn eine Website nicht blockiert ist, fragt flust bei Quad9, DNS.SB oder Cloudflare nach ihrer Adresse. Die Anfrage ist verschlüsselt.",
+    "resolversKeep": "Quad9 speichert keine IP-Adressen, DNS.SB gibt an, keine Anfragen zu speichern, und Cloudflare löscht gekürzte IP-Adressen innerhalb von 25 Stunden. Quad9 und Cloudflare blockieren auch schädliche Websites, DNS.SB nicht.",
+    "profiles": "Wenn du auf diesem Handy noch ein anderes Profil hast, zum Beispiel ein Arbeitsprofil oder den Sicheren Ordner, wird es nicht gefiltert.",
+    "chrome": "Wenn Chrome nichts mehr lädt, geh dort in die Einstellungen und stell Sicheres DNS auf Automatisch.",
+    "delay": "Wenn du den Filter ausschalten willst, wartest du 20 Minuten und bestätigst dann.",
+    "alwaysOn": "Durchgehend aktives VPN",
+    "alwaysOnGear": "Tippe auf das Zahnrad neben flust und schalte dann Durchgehend aktives VPN ein.",
+    "alwaysOnAlone": "Lass \"Verbindungen ohne VPN blockieren\" ausgeschaltet, sonst lädt gar nichts mehr.",
+    "unusedApps": {
+      "label": "flust nicht pausieren",
+      "hint": "Sonst kann Android den Filter ausschalten."
+    },
+    "licenses": "Lizenzen der Listen",
+    "inactive": {
+      "private-dns": {
+        "text": "Privates DNS umgeht den Filter. Stell es auf Automatisch.",
+        "action": "Einstellungen öffnen"
+      },
+      "other-vpn": {
+        "text": "Ein anderes VPN läuft jetzt statt des Filters.",
+        "action": "Filter wieder einschalten"
+      },
+      "consent": {
+        "text": "Android erlaubt flust das VPN nicht mehr.",
+        "action": "Filter wieder einschalten"
+      },
+      "vpn-off": {
+        "text": "Der Filter wurde in Android oder durch ein anderes VPN ausgeschaltet.",
+        "action": "Filter wieder einschalten"
+      },
+      "lists": {
+        "text": "Die Listen des Filters sind nicht lesbar. Aktualisiere flust."
+      },
+      "boot-deferred": {
+        "text": "Der Filter ist nach dem Neustart nicht wieder angelaufen.",
+        "action": "Filter wieder einschalten"
+      },
+      "stopped": {
+        "text": "Der Filter läuft nicht mehr.",
+        "action": "Filter wieder einschalten"
+      },
+      "settings": {
+        "text": "flust kann die Einstellungen des Filters nicht lesen. Wenn du den Filter jetzt einschaltest, geht auch der strenge YouTube-Filter an.",
+        "action": "Filter einschalten"
+      },
+      "screen-time": {
+        "text": "flust hat keinen Zugriff mehr auf die Bildschirmzeit.",
+        "action": "Filter wieder einschalten"
+      },
+      "removed": {
+        "text": "Der Filter ist nicht mehr in der Bildschirmzeit.",
+        "action": "Filter wieder einschalten"
+      }
+    },
+    "no-answer": "Websites öffnen sich gerade nicht. Wenn dieses WLAN eine Anmeldung verlangt, mach das zuerst. Sonst probier ein anderes Netz. flust versucht es von selbst weiter.",
+    "offline": "Der Filter macht weiter, sobald die Verbindung wieder da ist.",
+    "lockdown": "Es lädt nichts, und das liegt an einer Option von Android. Tippe in den VPN-Einstellungen auf das Zahnrad neben flust und schalte \"Verbindungen ohne VPN blockieren\" aus.",
+    "check": "Erneut versuchen",
+    "request": {
+      "stays": {
+        "filterTitle": "Der Filter bleibt an",
+        "youtubeTitle": "Der strenge YouTube-Filter bleibt an"
+      },
+      "about": {
+        "filter": "Du möchtest den Filter ausschalten.",
+        "youtube": "Du möchtest den strengen YouTube-Filter ausschalten."
+      },
+      "waiting": "In {{time}} kannst du bestätigen.",
+      "waitingLast": "In weniger als einer Minute kannst du bestätigen.",
+      "before": {
+        "waiting": "Du kannst bestätigen in",
+        "confirm": "Zum Bestätigen bleiben dir noch"
+      },
+      "why": "So hat der Drang Zeit, vorbeizugehen.",
+      "unanswered": "Wenn du nicht bestätigst, ändert sich nichts.",
+      "cancel": "Anfrage zurückziehen",
+      "ready": "Bestätige innerhalb von {{time}}, sonst musst du noch mal von vorn anfangen.",
+      "readyLast": "Dir bleibt weniger als eine Minute zum Bestätigen, sonst musst du noch mal von vorn anfangen.",
+      "confirmOpen": "Bestätigen",
+      "confirmFilterTitle": "Filter ausschalten?",
+      "confirmYoutubeTitle": "Strengen YouTube-Filter ausschalten?",
+      "confirm": "Ausschalten",
+      "keep": "Nichts ändern",
+      "minutes": "{{count}} min",
+      "unit": {
+        "minutes": "min",
+        "seconds": "s"
+      },
+      "saveFailed": "Die Anfrage wurde nicht gespeichert. Es hat sich nichts geändert.",
+      "failed": {
+        "filter": "Der Filter ließ sich nicht ausschalten. Er bleibt an.",
+        "youtube": "Der strenge YouTube-Filter ließ sich nicht ausschalten. Er bleibt an."
+      },
+      "notOff": {
+        "filter": "Der Filter ließ sich nicht ausschalten.",
+        "youtube": "Der strenge YouTube-Filter ließ sich nicht ausschalten."
+      }
+    },
+    "disclosure": {
+      "title": "Bevor du den Filter einschaltest",
+      "text": "flust nutzt das VPN von Android, um Websites zu filtern. Die Namen blockierter Websites verlassen dein Handy nie. Die anderen gehen verschlüsselt an Quad9. Wenn Quad9 nicht antwortet, wie in Frankreich, gehen sie verschlüsselt an DNS.SB, und wenn auch DNS.SB nicht antwortet, an Cloudflare. Der Rest deines Datenverkehrs läuft nicht über flust, außer direkten Verbindungen zu bekannten öffentlichen DNS-Servern, und die werden blockiert.",
+      "accept": "Zustimmen und einschalten",
+      "later": "Später"
+    },
+    "refused": "Ohne deine Zustimmung kann der Filter nicht starten.",
+    "failed": "Der Filter konnte nicht starten. Versuch es noch mal.",
+    "screenTime": {
+      "onboardingTitle": "Apples Filter für Seiten ab 18",
+      "onboardingSubtitle": "Er blockiert Pornoseiten, darunter auch einige mit KI-Pornos.",
+      "what": "flust schaltet Apples Filter für Seiten ab 18 ein und fügt bis zu 45 Websites hinzu. Solange er an ist, gibt es in Safari kein privates Surfen.",
+      "privacy": "flust sendet nichts. Der Filter kommt von Apple und hat eigene Bedingungen.",
+      "dialog": "Danach fragt dich das iPhone vielleicht, ob flust auf die Bildschirmzeit zugreifen darf.",
+      "accept": "Einschalten",
+      "asked": "flust hat um Zugriff auf die Bildschirmzeit gebeten und wartet auf die Antwort.",
+      "limits": "Manche Websites können trotzdem durchkommen, und manche Apps werden vielleicht nicht gefiltert. Schalte SafeSearch für deine Suche selbst ein.",
+      "removal": "In den Einstellungen lässt sich der Filter ohne Wartezeit entfernen. Solange flust geschlossen ist, merkt es davon nichts.",
+      "on": "Der Filter ist an.",
+      "unconfirmed": {
+        "held": "Die Einstellung für den Filter ist noch da, aber flust kann nicht bestätigen, dass es Zugriff auf die Bildschirmzeit hat.",
+        "missing": "flust kann nicht bestätigen, dass es Zugriff auf die Bildschirmzeit hat.",
+        "action": "Zugriff prüfen"
+      },
+      "mayReturn": "Er kann zurückkommen, wenn du flust wieder Zugriff auf die Bildschirmzeit gibst.",
+      "problem": {
+        "no-passcode": "Dieses iPhone hat keinen Code. Leg in den Einstellungen einen fest und versuch es dann noch mal.",
+        "no-account": "Auf diesem iPhone muss ein gültiger Apple Account angemeldet sein. Schau in den Einstellungen nach und versuch es dann noch mal.",
+        "offline": "Das iPhone braucht eine Internetverbindung. Prüf die Verbindung und versuch es dann noch mal.",
+        "restricted": "Dieses iPhone lässt das nicht zu. Vielleicht wird es von einer Familie oder einer Organisation verwaltet.",
+        "conflict": "Eine andere App zur Kindersicherung nutzt die Bildschirmzeit. Schalte ihren Zugriff in den Einstellungen aus und versuch es dann noch mal.",
+        "not-authorized": "Ohne Zugriff auf die Bildschirmzeit lässt sich der Filter nicht einschalten.",
+        "unavailable": "flust konnte den Filter nicht einschalten. Versuch es noch mal."
+      }
+    },
+    "measure": "Listen messen",
+    "measured": "{{entries}} Domains, {{kilobytes}} KB, in {{load}} ms geladen, {{decide}} µs pro Name.",
+    "measuredStart": "Der letzte Start hat insgesamt {{total}} ms gedauert, Listen {{lists}} ms, Zertifikate {{trust}} ms, Tunnel {{establish}} ms.",
+    "measuredStartCached": "Der letzte Start hat insgesamt {{total}} ms gedauert, Listen schon geladen ({{lists}} ms), Zertifikate {{trust}} ms, Tunnel {{establish}} ms.",
+    "measuredNoStart": "Der Tunnel ist nicht gestartet, seit flust offen ist.",
+    "measuredResolver": "Die Anfragen gehen an {{name}}.",
+    "measuredNoResolver": "Kein Resolver in Betrieb."
+  },
+  "blocks": {
+    "back": "Zurück",
+    "title": "Blockierte Apps",
+    "status": {
+      "on": "Die Blockierung ist an.",
+      "off": "Es ist nichts blockiert.",
+      "inactive": "Die Blockierung funktioniert gerade nicht.",
+      "voided": "Deine Auswahl blockiert vielleicht nichts mehr.",
+      "voided-part": "Ein Teil deiner Auswahl blockiert vielleicht nichts mehr.",
+      "unconfirmed": "flust kann nicht prüfen, ob die Blockierung an ist.",
+      "unconfirmed-off": "flust kann nicht prüfen, ob alles freigegeben ist.",
+      "checking": "Die Blockierung wird geprüft.",
+      "unknown": "flust weiß nicht, ob die Blockierung an ist."
+    },
+    "value": {
+      "on_one": "{{count}} ausgewählt",
+      "on_other": "{{count}} ausgewählt",
+      "off": "Keine",
+      "inactive": "Inaktiv",
+      "unconfirmed": "Bitte prüfen"
+    },
+    "count": {
+      "apps_one": "{{count}} App",
+      "apps_other": "{{count}} Apps",
+      "categories_one": "{{count}} Kategorie",
+      "categories_other": "{{count}} Kategorien",
+      "sites_one": "{{count}} Website",
+      "sites_other": "{{count}} Websites"
+    },
+    "unknownNames": "flust weiß, wie viele es sind, aber nicht, welche. Apple verrät die Namen nicht.",
+    "removed": "Was du ausgewählt hattest, ist nicht mehr in der Bildschirmzeit.",
+    "voided": "flust hatte eine Zeit lang keinen Zugriff auf die Bildschirmzeit, und Apple hat deine Auswahl vielleicht zurückgesetzt. Wähle noch mal aus, um wieder zu blockieren.",
+    "voidedPart": "flust hatte eine Zeit lang keinen Zugriff auf die Bildschirmzeit, und Apple hat vielleicht zurückgesetzt, was du davor ausgewählt hattest. Was du seitdem ausgewählt hast, ist blockiert.",
+    "held": "Deine Auswahl ist noch da, aber flust kann nicht bestätigen, dass es Zugriff auf die Bildschirmzeit hat.",
+    "mayReturn": "Die Blockierung kann zurückkommen, wenn du flust wieder Zugriff auf die Bildschirmzeit gibst.",
+    "action": {
+      "again": "Neu auswählen",
+      "giveAccess": "Wieder Zugriff geben",
+      "access": "Zugriff prüfen",
+      "check": "Erneut versuchen"
+    },
+    "choose": "Auswählen, was blockiert wird",
+    "change": "Auswahl ändern",
+    "unblockAll": "Alles freigeben",
+    "forget": "Nichts mehr blockieren",
+    "what": "Wähle Apps, Websites oder eine ganze Kategorie wie soziale Netzwerke. Sie sind sofort blockiert.",
+    "sites": "Wenn du die App Instagram blockierst, kannst du in Safari trotzdem auf Instagram landen. Wähle auch die Website aus.",
+    "delay": "Was du herausnimmst, bleibt noch 20 Minuten blockiert, dann bestätigst du.",
+    "brake": "In den Einstellungen lässt sich auch alles ohne Wartezeit freigeben. Solange flust geschlossen ist, merkt es davon nichts.",
+    "backup": "Dein Backup enthält diese Auswahl nicht. Auf einem anderen iPhone musst du sie neu treffen.",
+    "access": "Beim ersten Mal fragt dich das iPhone vielleicht, ob flust auf die Bildschirmzeit zugreifen darf.",
+    "picker": {
+      "title": "Blockieren",
+      "cancel": "Abbrechen",
+      "done": "Fertig"
+    },
+    "problem": {
+      "too-many": "Apple erlaubt höchstens 50 Apps, 50 Kategorien und 50 Websites. Es hat sich nichts geändert. Wähle lieber eine ganze Kategorie.",
+      "too-many-swapped": "Apple erlaubt höchstens 50 Apps, 50 Kategorien und 50 Websites, und was du herausnimmst, zählt während der Wartezeit noch mit. Es wurde nichts hinzugefügt. Bestätige zuerst und füge dann den Rest hinzu.",
+      "not-authorized": "Ohne Zugriff auf die Bildschirmzeit kann flust nichts blockieren.",
+      "unavailable": "flust konnte deine Auswahl nicht übernehmen. Versuch es noch mal."
+    },
+    "request": {
+      "staysTitle": "Die Blockierung bleibt an",
+      "about": "Du möchtest {{items}} freigeben.",
+      "aboutAll": "Du möchtest alles freigeben.",
+      "confirmTitle": "{{items}} freigeben?",
+      "confirmAllTitle": "Alles freigeben?",
+      "confirm": "Freigeben",
+      "saveFailed": "Die Anfrage wurde nicht gespeichert. Was du herausnehmen wolltest, bleibt blockiert.",
+      "kept": "flust konnte nicht freigeben, was du wolltest. Es bleibt blockiert.",
+      "unconfirmed": "flust kann nicht prüfen, ob es freigegeben ist.",
+      "changed": "flust findet in der Bildschirmzeit nicht mehr, was du freigeben wolltest. Was blockiert ist, bleibt es auch. Du kannst alles freigeben lassen."
+    }
+  },
+  "licenses": {
+    "title": "Lizenzen",
+    "back": "Zurück",
+    "lists": "Filterlisten",
+    "libraries": "Bibliotheken der App",
+    "details": "{{version}}, {{license}}",
+    "showText": "Zeigt den Text der Lizenz.",
+    "hideText": "Verbirgt den Text der Lizenz.",
+    "rowLabel": "{{name}}, {{details}}"
+  },
+  "discreet": {
+    "title": "Diskreter Modus",
+    "back": "Zurück",
+    "choices": "App-Symbol",
+    "intro": {
+      "android": "Ändere das Symbol und den Namen von flust auf dem Startbildschirm und in den zuletzt verwendeten Apps.",
+      "ios": "Ändere das Symbol von flust auf dem Home-Bildschirm."
+    },
+    "default": {
+      "name": "flust",
+      "android": "Symbol und Name wie gewohnt",
+      "ios": "Symbol wie gewohnt"
+    },
+    "discreet": {
+      "name": "Notizbuch",
+      "android": "Symbol und Name neutral",
+      "ios": "Symbol neutral, der Name bleibt flust"
+    },
+    "stays": "Was sichtbar bleibt",
+    "staysText": {
+      "android": "Der Name flust oben in den Benachrichtigungen, manchmal auch das Symbol von flust. Du siehst den Namen auch in den Einstellungen des Handys und im Store.",
+      "ios": "Der Name flust unter dem Symbol und oben in den Mitteilungen. Dein iPhone zeigt auch eine Meldung, wenn du das Symbol änderst."
+    },
+    "closes": "flust schließt sich gleich. Öffne es mit dem neuen Symbol wieder. Es kann ein paar Sekunden dauern, bis es erscheint.",
+    "apply": "Übernehmen",
+    "failed": "Das Symbol hat sich nicht geändert. Versuch es noch mal.",
+    "value": {
+      "on": "An",
+      "off": "Aus"
+    }
+  }
+}

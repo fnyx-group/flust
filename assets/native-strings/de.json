@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSFaceIDUsageDescription": "flust nutzt Face ID, damit du die App entsperren kannst."
+  }
+}

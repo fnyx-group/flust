@@ -13,6 +13,7 @@ import {
   unbrokenNumber,
 } from '@/features/help/labels';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 
@@ -62,8 +63,8 @@ describe('regionOptions', () => {
 });
 
 describe('entry labels', () => {
-  it('name and describe every entry in both languages', () => {
-    for (const t of [english, french]) {
+  it('name and describe every entry in each language', () => {
+    for (const { t } of supportedLanguages.map((language) => createI18n(language))) {
       for (const entry of ALL_HELP_ENTRIES) {
         expect(entryName(t, entry)).not.toMatch(/^help\./);
         expect(entryDetail(t, entry)).not.toMatch(/^help\./);
@@ -71,8 +72,8 @@ describe('entry labels', () => {
     }
   });
 
-  it('name every region of the picker in both languages', () => {
-    for (const t of [english, french]) {
+  it('name every region of the picker in each language', () => {
+    for (const { t } of supportedLanguages.map((language) => createI18n(language))) {
       for (const region of HELP_REGIONS) expect(regionLabel(t, region)).not.toMatch(/^help\./);
     }
     expect(regionLabel(french, 'US')).toBe('États-Unis');

@@ -1,4 +1,5 @@
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { countdownUnit as unit, spacing, typography } from '@/ui/theme';
 
 import { fontOf } from './font-file';
@@ -9,7 +10,7 @@ const { countdownNumber: number } = typography;
 
 // The numbers do not follow the text size, and the narrowest screen of the layout matrix has 320
 // points.
-it.each(['fr', 'en'] as const)('the longest time left fits on one line in %s', (language) => {
+it.each(supportedLanguages)('the longest time left fits on one line in %s', (language) => {
   const { t } = createI18n(language);
   const figures = fontOf(number.fontFamily).width('2000', { tabular: true });
   const units = ` ${t('filter.request.unit.minutes')}   ${t('filter.request.unit.seconds')}`;

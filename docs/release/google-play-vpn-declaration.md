@@ -22,6 +22,10 @@ French: "flust utilise le VPN d'Android pour filtrer les sites. Les noms des sit
 
 English: "flust uses Android's VPN to filter sites. The names of blocked sites never leave your phone. The others go encrypted to Quad9, or to DNS.SB then Cloudflare if Quad9 doesn't answer, as in France. The rest of your traffic doesn't go through flust, except direct connections to known public DNS servers, which are blocked."
 
+Spanish: "flust usa la VPN de Android para filtrar los sitios. Los nombres de los sitios bloqueados nunca salen de tu teléfono. Los demás salen cifrados hacia Quad9, o hacia DNS.SB y luego Cloudflare si Quad9 no responde, como en Francia. El resto de tu tráfico no pasa por flust, salvo las conexiones directas a DNS públicos conocidos, que quedan bloqueadas."
+
+German: "flust nutzt das VPN von Android, um Websites zu filtern. Die Namen blockierter Websites verlassen dein Handy nie. Die anderen gehen verschlüsselt an Quad9. Wenn Quad9 nicht antwortet, wie in Frankreich, gehen sie verschlüsselt an DNS.SB, und wenn auch DNS.SB nicht antwortet, an Cloudflare. Der Rest deines Datenverkehrs läuft nicht über flust, außer direkten Verbindungen zu bekannten öffentlichen DNS-Servern, und die werden blockiert."
+
 ## Foreground service declaration
 
 The VPN service runs in the foreground with the `systemExempted` type ([0047](../decisions/0047-filter-foreground-service.md)). Every app that targets Android 14 or later declares its foreground service types in the Play Console, on the App content page, besides this VpnService declaration ([Understanding foreground service and full-screen intent requirements](https://support.google.com/googleplay/android-developer/answer/13392821)). For each type, the form asks for a description of the feature, the impact on the person if Android defers or interrupts the task, a link to a video showing how the person starts the feature, and a use case from a preset list.

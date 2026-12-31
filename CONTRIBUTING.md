@@ -33,7 +33,7 @@ A change to Kotlin also runs `KTLINT=<jar> scripts/ktlint.sh` and the JVM tests 
 - `ios/` and `android/` are generated: native behavior is set in `app.json`, `app.config.ts` and the config plugins of `plugins/`.
 - Code style, layers, lint rules and tests: [Conventions](docs/development/conventions.md) and [Testing](docs/development/testing.md). Business logic and sensitive code are tested next to the code (`foo.ts`, `foo.test.ts`), and every fixed bug gets a test that reproduces it. No snapshot tests.
 - Comments and docs are in English. A comment says why, not what: no commented-out code, banner comments or emojis. Docs live in `docs/`, with kebab-case names. Product behavior follows [docs/product](docs/product/vision.md), visuals the [design system](docs/design/design-system.md), and every significant architecture decision gets a file in [docs/decisions](docs/README.md#decisions), `NNNN-short-title.md`, with its context, decision and consequences.
-- User-facing text goes through i18n, in French and English, and avoids the signs that `pnpm check:docs` rejects ([Conventions](docs/development/conventions.md#text)).
+- User-facing text goes through i18n, in French, English, Spanish and German, and avoids the signs that `pnpm check:docs` rejects ([Conventions](docs/development/conventions.md#text)).
 
 ## Commits and pull requests
 

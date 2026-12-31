@@ -1,6 +1,6 @@
 import { getLocales } from 'expo-localization';
 
-export const supportedLanguages = ['en', 'fr'] as const;
+export const supportedLanguages = ['en', 'fr', 'es', 'de'] as const;
 export type Language = (typeof supportedLanguages)[number];
 export const fallbackLanguage: Language = 'en';
 

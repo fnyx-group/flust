@@ -21,6 +21,7 @@ import {
 } from '@/features/ranks/labels';
 import { romanNumeral } from '@/features/shared/rank-labels';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { journeyOf } from '@test/arbitraries';
 
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
@@ -209,8 +210,8 @@ describe('unlockText', () => {
     ).toBe('Aussi débloqués, Ruisseau, Rivière');
   });
 
-  it('has a line for every rank in both languages', () => {
-    for (const t of [french, english]) {
+  it('has a line for every rank in each language', () => {
+    for (const { t } of supportedLanguages.map((language) => createI18n(language))) {
       for (const rank of RANKS) {
         expect(unlockText(t, rankData(unlock(rank.id), rank.threshold)).line).not.toMatch(
           /ranks\./,

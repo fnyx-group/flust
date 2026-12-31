@@ -86,7 +86,9 @@
     },
     "locales": {
       "en": "./assets/native-strings/en.json",
-      "fr": "./assets/native-strings/fr.json"
+      "fr": "./assets/native-strings/fr.json",
+      "es": "./assets/native-strings/es.json",
+      "de": "./assets/native-strings/de.json"
     }
   }
 }

@@ -13,6 +13,7 @@ import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { SessionContext, type Session } from '@/features/session/session-context';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages, type Language } from '@/lib/i18n/language';
 import { sizes, spacing } from '@/ui/theme';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -64,7 +65,7 @@ const session: Session = {
 
 type Phone = { width: number; height: number; fontScale: number };
 
-async function openHome(language: 'fr' | 'en', { width, height, fontScale }: Phone) {
+async function openHome(language: Language, { width, height, fontScale }: Phone) {
   const window = { width, height, fontScale, scale: 2 };
   Dimensions.set({ window, screen: window });
   await renderRouter(
@@ -87,7 +88,7 @@ async function openHome(language: 'fr' | 'en', { width, height, fontScale }: Pho
 const button = (name: string) => screen.getByRole('button', { name, includeHiddenElements: true });
 
 // Where the button to the help numbers ends, and then the card, from the top of what scrolls.
-function ends({ width, fontScale }: Phone, language: 'fr' | 'en') {
+function ends({ width, fontScale }: Phone, language: Language) {
   const t = createI18n(language).t;
   const help = button(t('home.lowMood.help'));
   let content = help;
@@ -106,7 +107,7 @@ beforeEach(async () => {
 });
 afterEach(() => jest.useRealTimers());
 
-describe.each(['fr', 'en'] as const)('the low mood card in %s', (language) => {
+describe.each(supportedLanguages)('the low mood card in %s', (language) => {
   // The bar at the bottom of the system: none, the gestures of Android, those of an iPhone.
   it.each([
     [375, 667, 0],

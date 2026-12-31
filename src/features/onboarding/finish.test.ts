@@ -4,6 +4,7 @@ import { err, ok } from '@/domain/result';
 import { MS_PER_HOUR } from '@/domain/time';
 import { finish, FINISH_ERROR_MESSAGES } from '@/features/onboarding/finish';
 import { createI18n } from '@/lib/i18n';
+import { supportedLanguages } from '@/lib/i18n/language';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -38,7 +39,7 @@ describe('finish', () => {
     expect(await finish({ complete }, EMPTY_DRAFT.answers, NOW, TODAY)).toEqual(err('save-failed'));
   });
 
-  it.each(['en', 'fr'] as const)('has a message for every error in %s', (language) => {
+  it.each(supportedLanguages)('has a message for every error in %s', (language) => {
     const i18n = createI18n(language);
     for (const key of Object.values(FINISH_ERROR_MESSAGES)) expect(i18n.exists(key)).toBe(true);
   });

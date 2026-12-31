@@ -2,6 +2,8 @@ type PluralCategory = 'one' | 'other';
 
 const cardinalRules: Record<string, (n: number) => PluralCategory> = {
   en: (n) => (n === 1 ? 'one' : 'other'),
+  es: (n) => (n === 1 ? 'one' : 'other'),
+  de: (n) => (n === 1 ? 'one' : 'other'),
   fr: (n) => (Math.trunc(Math.abs(n)) <= 1 ? 'one' : 'other'),
 };
 

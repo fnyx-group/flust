@@ -4,7 +4,9 @@ import { dialUrl, helpEntries, helpRegionFor, type HelpEntry } from '@/domain/he
 import { deviceRegion } from '@/features/help/device-region';
 import { openHelp } from '@/features/help/open-help';
 import { getDeviceLanguage, type Language } from '@/lib/i18n/language';
+import de from '@/lib/i18n/locales/de.json';
 import en from '@/lib/i18n/locales/en.json';
+import es from '@/lib/i18n/locales/es.json';
 import fr from '@/lib/i18n/locales/fr.json';
 import { Button } from '@/ui/button';
 import { Screen } from '@/ui/screen';
@@ -13,7 +15,7 @@ import { ScrollView } from '@/ui/scroll-view';
 import { spacing } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-const TEXTS = { en, fr };
+const TEXTS = { en, fr, es, de };
 
 // The numbers of the phone's country, when the help itself cannot be drawn. The texts come straight
 // from their files, without the translations, the dates or the sorting that may be what failed.
