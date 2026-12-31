@@ -1,0 +1,7 @@
+appId: org.fnyxgroup.flust
+---
+- tapOn: Suivant
+- assertVisible: Oublie la perfection
+- tapOn: Suivant
+- assertVisible: Une envie, ça passe
+- assertVisible: Suivant

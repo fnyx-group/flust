@@ -260,6 +260,7 @@ it.each([
   ...screens,
   '/emergency',
   '/held',
+  '/reads',
   '/rank-unlocked?days=60&ranks=white-mage',
 ] satisfies Href[])('keeps the round views of %s', async (url) => {
   await launch(await newPhone(), url);
@@ -271,6 +272,7 @@ it.each([
 it.each([
   ...screens.filter((url) => url !== '/' && url !== '/settings' && url !== '/filter'),
   '/emergency',
+  '/reads',
   '/reason',
   '/plan',
   '/rank-unlocked?days=60&ranks=white-mage',
@@ -292,6 +294,7 @@ describe('the urge screen and the ones for any time', () => {
     ['/moment-breathing', 'Breathe'],
     ['/moment-puzzle', 'Join the wave'],
     ['/moment-senses', 'things you can see'],
+    ['/reads', "It isn't set in stone"],
   ] as const)('is dark in both themes, and the system bars with it, %s', async (url, title) => {
     await launch(await newPhone(followsPhone), url);
     expect(titleColor(title)).toBe(themes.dark.colors.text);
@@ -310,6 +313,7 @@ describe('the urge screen and the ones for any time', () => {
     ['/moment-breathing', 'Close'],
     ['/moment-puzzle', 'Close'],
     ['/moment-senses', 'Close'],
+    ['/reads', 'Close'],
   ] as const)('has the dark background behind %s', async (url, name) => {
     await launch(await newPhone(followsPhone), url);
     expect(behind(name)).toBe(themes.dark.colors.background);

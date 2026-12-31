@@ -204,3 +204,12 @@ Measured on the same laptop as above, busy with other work, in the same way, on 
 
 - Twelve wider lines, further apart, over a fill: about half the cost, but the owner preferred the silk.
 - A shape under the finger for as long as it stays: it asks for a hold, which scrolls.
+
+## Update 2026-12-31: the waves over the short texts
+
+Each of the four [short texts](0076-short-texts.md) has the veils of home over it, with a shape that is not the same from one side to the other: one calms down towards the right, one is narrow in the middle and opens on both sides, one goes up in the middle then down, in turns of 16 seconds, and one stays low, with shorter swells.
+
+- It is the same drawing. The veils take a shape at each of their stops instead of one for all, and the wave of home is the case where the shape is the same everywhere (`bentWavePaths` in `src/ui/wave.ts`, `src/ui/read-waves.ts`).
+- The rules of the silk hold: a veil is never thinner than 3 points, even where the wave is narrow, and no edge moves by as much as 0.8 point between two drawings. The tests check both.
+- Only the wave of the text in view moves, for 60 seconds, then it rests. The three others are drawn and still. With Reduce Motion on, all four are still.
+- Nothing has been measured on a phone.

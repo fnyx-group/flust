@@ -264,6 +264,20 @@ Notification text is always neutral and never reveals what the app is about.
 | Left with "Terminer" or back | "Prendre un moment", then "Parcours". The puzzle and the rings are forgotten.                                                                                            |
 | An error in one of them      | The error screen, as anywhere. The error log has the name of the route, and nothing of what was done.                                                                    |
 
+## À lire
+
+| Case                                                   | Expected behavior                                                                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| Opened from "Parcours"                                 | The first text, whatever was read before. Nothing is recorded, and it is not an urge visit.                                     |
+| "Suivant", or a swipe                                  | The next text. A swipe to the right comes back. The place, "2 sur 4", follows, and a screen reader says it once with the title. |
+| Quick double tap on "Suivant"                          | One page further. The second tap never closes the last text.                                                                    |
+| Phone set to France, or to one of its overseas regions | The fourth text has "Où aller en France".                                                                                       |
+| Any other region, or none                              | The fourth text has nothing to open.                                                                                            |
+| App in background, or locked                           | The wave stops. After the unlock, the same text is there.                                                                       |
+| Closed by the system meanwhile                         | flust opens on home, as always.                                                                                                 |
+| Left with "Terminer", the close button or back         | "Parcours". Back closes from any text, and does not go through the pages.                                                       |
+| Large text                                             | No wave. Each text scrolls, and the button stays in place.                                                                      |
+
 ## Help resources
 
 | Case                                                              | Expected behavior                                                                                                                                                                                                                                   |

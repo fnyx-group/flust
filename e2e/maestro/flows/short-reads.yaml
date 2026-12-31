@@ -1,0 +1,41 @@
+# The four short texts, from the journey tab. The emulator is not set to France, so the last one has
+# nothing to open.
+appId: org.fnyxgroup.flust
+---
+- runFlow: ../common/onboard.yaml
+- tapOn: Journey
+- scrollUntilVisible:
+    element: Short reads
+- tapOn: Short reads
+- assertVisible: It isn't set in stone
+- assertVisible: (Text )?1 of 4
+- scrollUntilVisible:
+    element: What we know
+- tapOn: What we know
+- scrollUntilVisible:
+    element: About twenty studies.*
+# With the button, then with a finger, both ways.
+- tapOn: Next
+- assertVisible: Forget about perfection
+- assertVisible: (Text )?2 of 4
+- swipe:
+    direction: LEFT
+- assertVisible: An urge passes
+- assertVisible: (Text )?3 of 4
+- swipe:
+    direction: RIGHT
+- assertVisible: Forget about perfection
+- tapOn: Next
+- assertVisible: An urge passes
+- tapOn: Next
+- assertVisible: Seeing a therapist isn't taboo
+- assertVisible: (Text )?4 of 4
+- assertNotVisible: Next
+- tapOn: Done
+- assertVisible: Short reads
+# It opens on the first text again, closed.
+- tapOn: Short reads
+- assertVisible: It isn't set in stone
+- assertNotVisible: About twenty studies.*
+- tapOn: Close
+- assertVisible: Short reads

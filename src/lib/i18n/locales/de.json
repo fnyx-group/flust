@@ -229,6 +229,38 @@
       }
     }
   },
+  "reads": {
+    "title": "Zum Lesen",
+    "close": "Schließen",
+    "next": "Weiter",
+    "finish": "Beenden",
+    "position": "{{current}} von {{total}}",
+    "positionSpoken": "Text {{current}} von {{total}}",
+    "known": "Was man weiß",
+    "inFrance": "Anlaufstellen in Frankreich",
+    "texts": {
+      "habit": {
+        "title": "Es muss nicht so bleiben",
+        "body": "Vielleicht hast du schon mehrmals versucht aufzuhören. Das heißt nicht, dass du es nie schaffst. Eine Gewohnheit setzt sich mit der Zeit fest, und sie kann auch wieder schwächer werden. Das geht oft langsam, mit Höhen und Tiefen.",
+        "more": "Rund zwanzig Studien haben Therapien oder Programme für zu Hause getestet. Wo das gemessen wurde, schauten die Menschen danach weniger Pornos. Drei haben später noch einmal nachgesehen, und es war so geblieben. Diese Studien sind noch wenig belastbar, und keine hat flust getestet."
+      },
+      "perfection": {
+        "title": "Vergiss die Perfektion",
+        "body": "Wenn du weniger schaust als früher, ist das schon ein Fortschritt. Vielleicht gibt es Abende, an denen du nachgibst. Sie löschen die anderen nicht aus, und deine sauberen Tage bleiben dir. Rede mit dir wie mit jemandem, den du gern hast.",
+        "more": "In einer Studie erzählt ein 23-jähriger Mann von seiner Scham und seiner Enttäuschung nach mehreren Versuchen aufzuhören. Wenn du das auch fühlst, bist du damit nicht allein."
+      },
+      "urge": {
+        "title": "Der Drang geht vorbei",
+        "body": "In dem Moment glaubt man, dass er nicht aufhört. Doch er wird stärker und lässt dann wieder nach, oft nach ein paar Minuten, manchmal dauert es länger. Steh auf, geh in ein anderes Zimmer, schreib jemandem. Und frag dich, was dahintersteckt. Langeweile, Stress, ein schlechter Tag?",
+        "more": "In Interviews sagen Männer, dass sie Pornos schauen, um der Langeweile oder einem schwierigen Gefühl zu entkommen. Wie lange der Drang dauert, wurde vor allem bei Tabak und Alkohol beschrieben, nicht bei Pornos."
+      },
+      "therapy": {
+        "title": "Zur Therapie gehen ist kein Tabu",
+        "body": "Dafür muss es dir nicht schlecht gehen. Beim ersten Mal lernt ihr euch nur kennen. Du erzählst, was du willst, und behältst den Rest für dich. Wenn es nicht passt, kannst du zu jemand anderem gehen.",
+        "more": "Die CSAPA sind Suchtberatungsstellen, kostenlos und vertraulich. Einige kennen sich mit dem Thema Pornos gut aus, du kannst sie danach fragen. Hinzugehen heißt nicht, dass du eine Krankheit hast."
+      }
+    }
+  },
   "lapse": {
     "back": "Zurück",
     "title": "Das kommt vor",

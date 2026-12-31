@@ -1,0 +1,5 @@
+appId: org.fnyxgroup.flust
+---
+- tapOn: Suivant
+- assertVisible: Voir un psy n'est pas tabou
+- assertVisible: Terminer

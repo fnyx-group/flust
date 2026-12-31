@@ -229,6 +229,38 @@
       }
     }
   },
+  "reads": {
+    "title": "Short reads",
+    "close": "Close",
+    "next": "Next",
+    "finish": "Done",
+    "position": "{{current}} of {{total}}",
+    "positionSpoken": "Text {{current}} of {{total}}",
+    "known": "What we know",
+    "inFrance": "Where to go in France",
+    "texts": {
+      "habit": {
+        "title": "It isn't set in stone",
+        "body": "You may have tried to quit several times already. That doesn't mean you'll never manage it. A habit settles in over time, and it can also lose ground. It often happens slowly, with ups and downs.",
+        "more": "About twenty studies tested therapies or programs to follow at home. When they measured it, people watched less porn afterwards. Three checked again later, and it had lasted. These studies are still weak evidence, and none of them tested flust."
+      },
+      "perfection": {
+        "title": "Forget about perfection",
+        "body": "If you watch less than you used to, you're already making progress. There may be evenings when you give in. They don't erase the others, and your clean days are still yours. Talk to yourself the way you'd talk to someone you care about.",
+        "more": "In one study, a 23-year-old man describes his shame and disappointment after trying to quit several times. If you feel that way, you're not the only one."
+      },
+      "urge": {
+        "title": "An urge passes",
+        "body": "In the moment, it feels like it will never stop. But it rises, then it comes back down, often within a few minutes, sometimes longer. Get up, go to another room, write to someone. And ask yourself what's behind it. Boredom, stress, a bad day?",
+        "more": "Men who were interviewed say they watch porn to escape boredom or a difficult emotion. How long urges last has been described mostly for tobacco and alcohol, not for porn."
+      },
+      "therapy": {
+        "title": "Seeing a therapist isn't taboo",
+        "body": "You don't have to be doing badly to go. The first time, you're just getting to know each other. You say what you want to, and keep the rest to yourself. If it's not a good fit, you can try another therapist.",
+        "more": "The CSAPA, centers that help with addictions, are free and confidential. Some of them know the subject of porn well, and you can ask them. Going there doesn't mean you have an illness."
+      }
+    }
+  },
   "lapse": {
     "back": "Back",
     "title": "It happens",

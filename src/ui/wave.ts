@@ -53,6 +53,15 @@ export type WaveShape = WaveShares & {
   readonly time: number;
 };
 
+// The wave at one place, for a wave that is not the same from one side to the other.
+export type WavePlace = WaveShape & {
+  // How much its shares change in a point to the right.
+  readonly swellSlope: number;
+  readonly bodySlope: number;
+  // How long its swells are, in shares of the ones of home. The same everywhere.
+  readonly length: number;
+};
+
 // The room of a wave. The heights are counted from the middle of the drawing, in points on a screen
 // WAVE_WIDTH points wide.
 export type WaveSheet = {
@@ -105,33 +114,38 @@ export function sheetFor(size: Size, all: readonly WaveShares[]): WaveSheet {
 
 type Edges = readonly [Height, Height];
 
-// The two edges of a veil, without a tap.
+// The two edges of a veil at one place, without a tap.
 function edgesAt(
   veil: Veil,
   x: number,
-  { time, swell, body }: WaveShape,
+  { time, swell, body, swellSlope, bodySlope, length: longer }: WavePlace,
   { scale, middle, thinnest }: WaveSheet,
 ): Edges {
   'worklet';
-  const { place, thick, high, length, speed, start } = veil;
+  const { place, thick, high, speed, start } = veil;
+  const length = veil.length * longer;
   const swelling = x / length + time * speed + start;
   const ripple = x / RIPPLE.length + time * RIPPLE.speed + veil.ripple;
-  const upper = swell * (high * Math.sin(swelling) + RIPPLE.high * Math.sin(ripple));
+  const upperSwell = high * Math.sin(swelling) + RIPPLE.high * Math.sin(ripple);
+  const upper = swell * upperSwell;
   const upperSlope =
     swell *
-    ((high / length) * Math.cos(swelling) + (RIPPLE.high / RIPPLE.length) * Math.cos(ripple));
+      ((high / length) * Math.cos(swelling) + (RIPPLE.high / RIPPLE.length) * Math.cos(ripple)) +
+    swellSlope * upperSwell;
 
   const lowerLength = length * LOWER.length;
   const lowerSwelling = x / lowerLength + time * speed * LOWER.speed + start + LOWER.later;
-  const lower = swell * LOWER.high * high * Math.sin(lowerSwelling);
-  const lowerSlope = ((swell * LOWER.high * high) / lowerLength) * Math.cos(lowerSwelling);
+  const lowerSwell = LOWER.high * high * Math.sin(lowerSwelling);
+  const lower = swell * lowerSwell;
+  const lowerSlope =
+    ((swell * LOWER.high * high) / lowerLength) * Math.cos(lowerSwelling) + swellSlope * lowerSwell;
 
   // Where the edges would cross, they come near and part again instead.
   const apart = body * thick + lower - upper;
   const thickness = Math.hypot(apart, thinnest);
-  const thicknessSlope = (apart * (lowerSlope - upperSlope)) / thickness;
+  const thicknessSlope = (apart * (bodySlope * thick + lowerSlope - upperSlope)) / thickness;
   const center = body * place + (upper + lower) / 2 - middle;
-  const centerSlope = (upperSlope + lowerSlope) / 2;
+  const centerSlope = bodySlope * place + (upperSlope + lowerSlope) / 2;
   return [
     [scale * (center - thickness / 2), scale * (centerSlope - thicknessSlope / 2)],
     [scale * (center + thickness / 2), scale * (centerSlope + thicknessSlope / 2)],
@@ -222,11 +236,12 @@ function partVeil([over, under]: Edges, pushes: readonly Push[], sheet: WaveShee
   ];
 }
 
-// One closed path for each veil, from the back to the front.
-export function wavePaths(
+// One closed path for each veil, from the back to the front, for a wave that has a shape of its own at
+// each of the stops, from the left.
+export function bentWavePaths(
   sheet: WaveSheet,
-  shape: WaveShape,
-  taps: readonly WaveTap[],
+  places: readonly WavePlace[],
+  taps: readonly WaveTap[] = [],
 ): readonly string[] {
   'worklet';
   const pushes = edgeStops.map((x) =>
@@ -237,10 +252,25 @@ export function wavePaths(
   );
   return VEILS.map((veil) =>
     veilPath(
-      edgeStops.map((x, stop) =>
-        partVeil(edgesAt(veil, x, shape, sheet), pushes[stop] ?? [], sheet),
+      places.map((place, stop) =>
+        partVeil(edgesAt(veil, edgeStops[stop] ?? 0, place, sheet), pushes[stop] ?? [], sheet),
       ),
       sheet.height,
     ),
+  );
+}
+
+// The same for a wave that is the same from one side to the other.
+export function wavePaths(
+  sheet: WaveSheet,
+  shape: WaveShape,
+  taps: readonly WaveTap[],
+): readonly string[] {
+  'worklet';
+  const everywhere = { ...shape, swellSlope: 0, bodySlope: 0, length: 1 };
+  return bentWavePaths(
+    sheet,
+    edgeStops.map(() => everywhere),
+    taps,
   );
 }

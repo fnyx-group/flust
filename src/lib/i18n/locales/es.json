@@ -229,6 +229,38 @@
       }
     }
   },
+  "reads": {
+    "title": "Para leer",
+    "close": "Cerrar",
+    "next": "Siguiente",
+    "finish": "Terminar",
+    "position": "{{current}} de {{total}}",
+    "positionSpoken": "Texto {{current}} de {{total}}",
+    "known": "Lo que se sabe",
+    "inFrance": "Adónde ir en Francia",
+    "texts": {
+      "habit": {
+        "title": "No es irreversible",
+        "body": "Quizá ya intentaste dejarlo varias veces. Eso no quiere decir que nunca lo vayas a conseguir. Un hábito se instala con el tiempo, y también puede perder terreno. Muchas veces pasa poco a poco, con altibajos.",
+        "more": "Unos veinte estudios probaron terapias o programas para seguir en casa. Cuando lo midieron, la gente veía menos porno después. Tres lo comprobaron más tarde, y el cambio se mantenía. Estos estudios todavía son poco sólidos, y ninguno ha puesto a prueba flust."
+      },
+      "perfection": {
+        "title": "Olvídate de la perfección",
+        "body": "Si ves menos porno que antes, ya estás avanzando. Quizá haya noches en las que cedas. No borran las demás, y tus días limpios siguen siendo tuyos. Háblate como le hablarías a alguien a quien aprecias.",
+        "more": "En un estudio, un hombre de 23 años habla de la vergüenza y la decepción que sintió después de intentar dejarlo varias veces. Si tú también lo sientes, no eres la única persona a la que le pasa."
+      },
+      "urge": {
+        "title": "Las ganas se pasan",
+        "body": "En ese momento, parece que no van a parar. Pero suben y luego bajan, muchas veces en unos minutos, a veces tardan más. Levántate, cambia de habitación, escríbele a alguien. Y pregúntate qué hay detrás. ¿Aburrimiento, estrés, un mal día?",
+        "more": "En entrevistas, unos hombres dicen que ven porno para huir del aburrimiento o de una emoción difícil. La duración de las ganas se ha descrito sobre todo para el tabaco y el alcohol, no para el porno."
+      },
+      "therapy": {
+        "title": "Ir a terapia no es tabú",
+        "body": "No hace falta estar mal para ir. La primera vez es solo para conocerse. Cuentas lo que quieras, y el resto te lo guardas. Si no te sientes a gusto con esa persona, puedes ir a ver a otra.",
+        "more": "Los CSAPA, centros de ayuda para las adicciones, atienden gratis y de forma confidencial. Algunos conocen bien el tema del porno, puedes preguntárselo. Ir allí no quiere decir que tengas una enfermedad."
+      }
+    }
+  },
   "lapse": {
     "back": "Volver",
     "title": "A veces pasa",

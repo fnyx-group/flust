@@ -1,0 +1,12 @@
+# Closes the exercise, then "Prendre un moment".
+appId: org.fnyxgroup.flust
+---
+- tapOn: Terminer
+- assertVisible: Prendre un moment
+- back
+- scrollUntilVisible:
+    element: À lire
+    direction: DOWN
+- tapOn: À lire
+- assertVisible: Ce n'est pas irréversible
+- assertVisible: Suivant
