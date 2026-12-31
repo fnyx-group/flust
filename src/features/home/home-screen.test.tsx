@@ -138,6 +138,17 @@ it('stays unseen until the line of a lapse is measured, then has a lower wave un
   expect(wave()).toBe(usual);
 });
 
+// The rows move with the wave, and the rounding of their edges to pixels changes their height a little.
+it('does not change the wave for a pixel, which would change the rows again, without end', async () => {
+  await openHome(null);
+  await layOutTheRest();
+  const before = wave();
+  await layOut(measuredAround('How are you today?'), 130 + 1 / 2.75);
+  expect(wave()).toBe(before);
+  await layOut(measuredAround('How are you today?'), 140);
+  expect(wave()).toBe(before - 10);
+});
+
 it('keeps the date away from the number, and the wave from the counter and from what is under it', async () => {
   await openHome(null);
   expect(styleOf(measuredAround(/December/)).gap).toBe(18);

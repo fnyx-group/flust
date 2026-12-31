@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from 'react-native';
+import { useCallback, useMemo } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Journey } from '@/domain/journey';
@@ -29,6 +29,7 @@ import { TodayLine } from '@/features/home/today-line';
 import { useRouter } from '@/features/navigation/use-router';
 import { useRankUnlockTrigger } from '@/features/ranks/use-rank-unlock-trigger';
 import { useSession } from '@/features/session/session-context';
+import { useHeights, type Heights } from '@/features/shared/use-heights';
 import { BrandHeader } from '@/ui/brand/brand-header';
 import { Button } from '@/ui/button';
 import { RowGroup } from '@/ui/row-group';
@@ -68,14 +69,7 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
   const clock = useMemo(() => createMinuteClock(anchor, nativeClockDeps), [anchor]);
   const { width, height: windowHeight } = useWindowDimensions();
   const waveMax = homeWaveHeight(width);
-  const [measured, setMeasured] = useState<Measured>({});
-  const record = useCallback((part: MeasuredPart, height: number) => {
-    setMeasured((previous) =>
-      previous[part] === height ? previous : { ...previous, [part]: height },
-    );
-  }, []);
-  const measure = (part: MeasuredPart) => (event: LayoutChangeEvent) =>
-    record(part, event.nativeEvent.layout.height);
+  const { heights: measured, record, measure } = useHeights<MeasuredPart>();
   // Stable, since the line reports from an effect that it does not show.
   const measureLapseLine = useCallback((height: number) => record('lapseLine', height), [record]);
   const wave = fitOf(measured, { windowHeight, waveMax });
@@ -143,7 +137,7 @@ function Home({ journey, unlockedRanks, announcedSeal, latestLapse }: HomeProps)
 
 type MeasuredPart = 'body' | 'counter' | 'lapseLine' | 'rows' | 'notices' | 'urge' | 'lapse';
 
-type Measured = Partial<Record<MeasuredPart, number>>;
+type Measured = Heights<MeasuredPart>;
 
 type FitOptions = Pick<HomeFitInput, 'waveMax'> & { readonly windowHeight: number };
 
