@@ -1,6 +1,6 @@
 {
   "name": "flust",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter-tight": "^0.4.2",

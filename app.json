@@ -2,7 +2,7 @@
   "expo": {
     "name": "flust",
     "slug": "flust",
-    "version": "0.2.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "flust",
@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "org.fnyxgroup.flust",
-      "versionCode": 2,
+      "versionCode": 3,
       "backgroundColor": "#15141A",
       "adaptiveIcon": {
         "backgroundColor": "#A38BFF",
