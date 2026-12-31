@@ -1394,6 +1394,7 @@
     "blocks": "Avec le filtre, les sites porno que flust connaît ne s'ouvrent plus, y compris ceux de porno IA.",
     "safeSearch": "Tes résultats de recherche sont filtrés aussi, sur les principaux moteurs.",
     "resolvers": "Quand un site n'est pas bloqué, flust demande son adresse à Quad9, DNS.SB ou Cloudflare. La demande est chiffrée.",
+    "resolversKeep": "Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent aussi les sites malveillants, DNS.SB non.",
     "profiles": "Si tu as un autre profil sur ce téléphone, comme un profil pro ou le Dossier sécurisé, il n'est pas filtré.",
     "chrome": "Si Chrome ne charge plus rien, va dans ses paramètres et mets le DNS sécurisé sur Automatique.",
     "delay": "Si tu veux désactiver le filtre, tu attends 20 minutes, puis tu confirmes.",
@@ -1492,7 +1493,7 @@
     },
     "disclosure": {
       "title": "Avant d'activer le filtre",
-      "text": "flust utilise le VPN d'Android pour filtrer les noms des sites ouverts sur ce téléphone. Les noms bloqués ne quittent jamais le téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare quand Quad9 ne répond pas, comme en France. Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent les sites malveillants, DNS.SB non. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
+      "text": "flust utilise le VPN d'Android pour filtrer les sites. Les noms des sites bloqués ne quittent jamais ton téléphone. Les autres partent chiffrés vers Quad9, ou vers DNS.SB puis Cloudflare si Quad9 ne répond pas, comme en France. Le reste de ton trafic ne passe pas par flust, sauf les connexions directes à des DNS publics connus, qui sont bloquées.",
       "accept": "Accepter et activer",
       "later": "Plus tard"
     },

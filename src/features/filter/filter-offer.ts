@@ -10,7 +10,13 @@ const VPN = {
   on: 'filter.status.on',
   notes: ['filter.blocks'],
   // Behind "Learn more".
-  more: ['filter.safeSearch', 'filter.profiles', 'filter.chrome', 'filter.resolvers'],
+  more: [
+    'filter.safeSearch',
+    'filter.profiles',
+    'filter.chrome',
+    'filter.resolvers',
+    'filter.resolversKeep',
+  ],
   onboarding: {
     title: 'onboarding.filter.title',
     subtitle: 'onboarding.filter.subtitle',

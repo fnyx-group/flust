@@ -21,3 +21,7 @@ Most people will only turn the filter on if the app presents it ([0038](0038-con
 ## Update, 2026-12-22: the step on iOS
 
 The iPhone has the step too, at the same place. It shows the wording of [0057](0057-ios-content-filter.md#what-the-person-is-told) instead of Google Play's disclosure, with "Activer" and "Plus tard". The Android step does not change.
+
+## Update, 2026-12-31: a shorter disclosure
+
+The owner approved a disclosure that is almost half as long. It still says that flust uses Android's VPN to filter sites, that the names of blocked sites never leave the phone, that the others go encrypted to Quad9, or to DNS.SB then Cloudflare if Quad9 does not answer, as in France, and that the rest of the traffic does not go through flust except direct connections to known public DNS servers, which are blocked. What each resolver keeps, and which ones block malware sites, moves behind "En savoir plus" on the filter screen.
