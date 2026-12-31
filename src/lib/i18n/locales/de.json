@@ -1072,6 +1072,10 @@
       "MX": "Mexiko",
       "BR": "Brasilien",
       "CO": "Kolumbien",
+      "AT": "Österreich",
+      "AR": "Argentinien",
+      "CL": "Chile",
+      "PE": "Peru",
       "other": "Anderes Land"
     },
     "listen": "Jemand zum Reden",
@@ -1245,6 +1249,50 @@
         "name": "Notruf",
         "detail": "Polizei und Rettungsdienst"
       },
+      "atTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Kostenlos, vertraulich, Tag und Nacht"
+      },
+      "at112": {
+        "name": "Europäische Notrufnummer",
+        "detail": "Kostenlos, in der ganzen Europäischen Union"
+      },
+      "at144": {
+        "name": "Rettung",
+        "detail": "Medizinischer Notfall"
+      },
+      "ar0800": {
+        "name": "Psychische Krise",
+        "detail": "Kostenlos, vertraulich, rund um die Uhr, an 365 Tagen im Jahr, im ganzen Land"
+      },
+      "ar911": {
+        "name": "Notruf",
+        "detail": "Rettungsdienst oder Polizei. Die 911 geht nicht überall. Wenn keine Verbindung zustande kommt, wähle die örtliche Notrufnummer."
+      },
+      "cl4141": {
+        "name": "Suizidprävention",
+        "detail": "Wähle die Nummer selbst, mit der Sterntaste, vom Handy aus. Kostenlos, jeden Tag rund um die Uhr."
+      },
+      "cl131": {
+        "name": "SAMU",
+        "detail": "Medizinischer Notfall, rund um die Uhr"
+      },
+      "cl133": {
+        "name": "Polizei",
+        "detail": "Notruf der Polizei"
+      },
+      "pe113": {
+        "name": "Línea 113, Option 5",
+        "detail": "Psychologische Hilfe. Kostenlos, jeden Tag rund um die Uhr."
+      },
+      "pe106": {
+        "name": "SAMU",
+        "detail": "Medizinischer Notfall, kostenlos. Nicht in jeder Region."
+      },
+      "pe105": {
+        "name": "Polizei",
+        "detail": "Notruf der Polizei, kostenlos, rund um die Uhr, im ganzen Land"
+      },
       "eu112": {
         "name": "Europäische Notrufnummer",
         "detail": "Kostenlos, in der ganzen Europäischen Union"
@@ -1257,6 +1305,7 @@
     "textRow": "Oder per SMS an {{number}}",
     "callSpoken": "{{number}} anrufen, {{name}}. {{detail}}",
     "textSpoken": "SMS an {{number}} schreiben, {{name}}. {{detail}}",
+    "starSpoken": "Stern",
     "callHint": "Öffnet das Telefon mit dieser Nummer",
     "textHint": "Öffnet die Nachrichten mit dieser Nummer",
     "directoryIntro": "Andere Länder",

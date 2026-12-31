@@ -17,7 +17,11 @@ export type HelpCountry =
   | 'PT'
   | 'MX'
   | 'BR'
-  | 'CO';
+  | 'CO'
+  | 'AT'
+  | 'AR'
+  | 'CL'
+  | 'PE';
 export type HelpRegion = HelpCountry | 'other';
 
 // Every region of the country picker, which sorts the countries by name and puts "other" last.
@@ -39,6 +43,10 @@ export const HELP_REGIONS: readonly HelpRegion[] = [
   'MX',
   'BR',
   'CO',
+  'AT',
+  'AR',
+  'CL',
+  'PE',
   'other',
 ];
 
@@ -87,6 +95,17 @@ export type HelpEntryId =
   | 'br192'
   | 'co106'
   | 'co123'
+  | 'atTelefonSeelsorge'
+  | 'at112'
+  | 'at144'
+  | 'ar0800'
+  | 'ar911'
+  | 'cl4141'
+  | 'cl131'
+  | 'cl133'
+  | 'pe113'
+  | 'pe106'
+  | 'pe105'
   | 'eu112'
   | 'fallback112';
 
@@ -95,8 +114,9 @@ export type HelpEntryId =
 export type HelpEntry = {
   id: HelpEntryId;
   kind: 'listen' | 'emergency';
-  // As the service writes it: digits, grouped with spaces.
+  // As the service writes it: digits, grouped with spaces, after a star for one of them.
   display: string;
+  // None for a number that only the person can dial: an iPhone does not dial a link with a star.
   actions: readonly HelpAction[];
   sources: readonly string[];
   checkedOn: string;
@@ -124,8 +144,15 @@ const SANTE_OVERSEAS = [
 
 // The countries added in V0.3 were checked on this day.
 const CHECKED_ON_V03 = '2026-12-14';
+// Austria, Argentina, Chile and Peru were checked on this day.
+const CHECKED_ON_V04 = '2026-12-31';
 const MONACO_SANTE =
   'https://www.monacosante.mc/en/emergency-contact-numbers/emergency-contact-numbers';
+
+const AUSTRIA_EMERGENCY = 'https://www.gesundheit.gv.at/service/notruf.html';
+// The library of the Congress of Chile, July 2025.
+const CHILE_CONGRESS_STUDY =
+  'https://obtienearchivo.bcn.cl/obtienearchivo?id=repositorio%2F10221%2F37439%2F1%2FBCN__sistema_de_atencion_de_urgencia__Chile__Argentina__FINAL.pdf';
 
 type EntryOptions = {
   actions?: readonly HelpAction[];
@@ -150,6 +177,16 @@ function entryV03(
   sources: readonly string[],
 ): HelpEntry {
   return entry(id, kind, display, sources, { checkedOn: CHECKED_ON_V03 });
+}
+
+function entryV04(
+  id: HelpEntryId,
+  kind: HelpEntry['kind'],
+  display: string,
+  sources: readonly string[],
+  actions: readonly HelpAction[] = ['call'],
+): HelpEntry {
+  return entry(id, kind, display, sources, { actions, checkedOn: CHECKED_ON_V04 });
 }
 
 const COUNTRY_ENTRIES: Record<HelpCountry, readonly HelpEntry[]> = {
@@ -277,6 +314,61 @@ const COUNTRY_ENTRIES: Record<HelpCountry, readonly HelpEntry[]> = {
     ]),
     entryV03('co123', 'emergency', '123', ['https://www.policia.gov.co/']),
   ],
+  AT: [
+    entryV04('atTelefonSeelsorge', 'listen', '142', [
+      'https://www.telefonseelsorge.at/',
+      'https://www.gesundheit.gv.at/leben/suizidpraevention/anlaufstellen/notrufnummern.html',
+    ]),
+    entryV04('at112', 'emergency', '112', [EU_112, AUSTRIA_EMERGENCY]),
+    entryV04('at144', 'emergency', '144', [AUSTRIA_EMERGENCY]),
+  ],
+  // The government's page names 911 the national emergency center, for an ambulance or the police,
+  // but the law only invites each province to join, and Santa Fe counts 90 % of its own covered. 107,
+  // the ambulance alone, is given for the city and part of the province of Buenos Aires only.
+  AR: [
+    entryV04('ar0800', 'listen', '0800 999 0091', [
+      'https://www.argentina.gob.ar/dispositivo-0800',
+      'https://www.argentina.gob.ar/node/513585',
+    ]),
+    entryV04('ar911', 'emergency', '911', [
+      'https://www.argentina.gob.ar/tema/emergencias',
+      'https://www.argentina.gob.ar/normativa/nacional/norma-65412/texto',
+      'https://www.santafe.gov.ar/noticias/noticia/287090/',
+    ]),
+  ],
+  // The state's pages give *4141 for mobile phones, and none says that it answers without the star.
+  CL: [
+    entryV04(
+      'cl4141',
+      'listen',
+      '*4141',
+      [
+        'https://www.crececontigo.gob.cl/noticias/no-estas-solo-no-estas-sola-ministerio-de-salud-tiene-disponible-el-fono-4141-linea-prevencion-del-suicidio/',
+        'https://www.injuv.gob.cl/personas/noticias/conversar-nos-cuida-minsal-presenta-guia-ciudadana-para-la-prevencion-del-suicidio',
+        'https://www.isl.gob.cl/wp-content/uploads/2026/01/5-FICHA-LI%CC%81NEAS-CONTACTOS-Y-SERVICIOS-DE-APOYO-EN-SALUD-MENTAL-EN-CHILE.pdf',
+      ],
+      [],
+    ),
+    entryV04('cl131', 'emergency', '131', [CHILE_CONGRESS_STUDY]),
+    entryV04('cl133', 'emergency', '133', [
+      CHILE_CONGRESS_STUDY,
+      'https://chile.travel/en/good-to-know/safety-precautions/',
+    ]),
+  ],
+  // From Andina, the state's news agency, which reports the ministries. Its article on SAMU counts
+  // 23 regions, not all of them, while 105 answers in the whole country.
+  PE: [
+    entryV04('pe113', 'listen', '113', [
+      'https://andina.pe/agencia/noticia-dia-de-salud-mental-importancia-buscar-ayuda-antes-tocar-fondo-1095382.aspx',
+      'https://andina.pe/agencia/noticia-prevencion-del-suicidio-minsa-y-google-fortalecen-alianza-para-brindar-ayuda-inmediata-1083529.aspx',
+    ]),
+    entryV04('pe106', 'emergency', '106', [
+      'https://andina.pe/agencia/noticia-en-caso-emergencia-como-opera-servicio-gratuito-del-samu-el-peru-1040231.aspx',
+    ]),
+    entryV04('pe105', 'emergency', '105', [
+      'https://andina.pe/agencia/noticia-ministro-astudillo-inspecciona-central-emergencia-105-para-fortalecer-seguridad-1086881.aspx',
+    ]),
+  ],
 };
 
 const LISTED_COUNTRIES: ReadonlySet<string> = new Set(Object.keys(COUNTRY_ENTRIES));
@@ -387,15 +479,20 @@ const CALLING_CODES: Record<HelpCountry, string> = {
   MX: '52',
   BR: '55',
   CO: '57',
+  AT: '43',
+  AR: '54',
+  CL: '56',
+  PE: '51',
 };
 
 // Every way to dial the numbers of the list, digits only: as the service writes them, and after the
-// code of their country, with their first 0 or without it.
-const LOCAL_HELP_NUMBERS = new Set(ALL_HELP_ENTRIES.map(({ display }) => digitsOf(display)));
+// code of their country, with their first 0 or without it. A star is left out: without it too, the
+// number is not the one of a person.
+const LOCAL_HELP_NUMBERS = new Set(ALL_HELP_ENTRIES.map(({ display }) => bareDigits(display)));
 const INTERNATIONAL_HELP_NUMBERS = new Set(
   HELP_REGIONS.filter((region) => region !== 'other').flatMap((country) =>
     COUNTRY_ENTRIES[country].flatMap(({ display }) => {
-      const digits = digitsOf(display);
+      const digits = bareDigits(display);
       return [digits, digits.replace(/^0/, '')].map((number) => CALLING_CODES[country] + number);
     }),
   ),
@@ -403,6 +500,10 @@ const INTERNATIONAL_HELP_NUMBERS = new Set(
 
 function digitsOf(display: string): string {
   return display.replace(/ /g, '');
+}
+
+function bareDigits(display: string): string {
+  return digitsOf(display).replace(/\*/g, '');
 }
 
 // Whether this is one of the numbers of the list, in any country: digits, after a + or not.

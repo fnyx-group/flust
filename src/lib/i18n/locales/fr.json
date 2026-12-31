@@ -1072,6 +1072,10 @@
       "MX": "Mexique",
       "BR": "Brésil",
       "CO": "Colombie",
+      "AT": "Autriche",
+      "AR": "Argentine",
+      "CL": "Chili",
+      "PE": "Pérou",
       "other": "Autre pays"
     },
     "listen": "Quelqu'un à qui parler",
@@ -1245,6 +1249,50 @@
         "name": "Urgences",
         "detail": "Police et secours"
       },
+      "atTelefonSeelsorge": {
+        "name": "TelefonSeelsorge",
+        "detail": "Gratuit, confidentiel, jour et nuit"
+      },
+      "at112": {
+        "name": "Numéro d'urgence européen",
+        "detail": "Gratuit, dans toute l'Union européenne"
+      },
+      "at144": {
+        "name": "Ambulance",
+        "detail": "Urgence médicale"
+      },
+      "ar0800": {
+        "name": "Urgence de santé mentale",
+        "detail": "Gratuit, confidentiel, 24 h/24, 365 jours par an, dans tout le pays"
+      },
+      "ar911": {
+        "name": "Urgences",
+        "detail": "Ambulance ou police. Le 911 ne marche pas partout. Si l'appel n'aboutit pas, compose le numéro local des secours."
+      },
+      "cl4141": {
+        "name": "Prévention du suicide",
+        "detail": "Compose-le toi-même, avec l'étoile, depuis un portable. Gratuit, 24 h/24 et 7 j/7."
+      },
+      "cl131": {
+        "name": "SAMU",
+        "detail": "Urgence médicale, 24 h/24"
+      },
+      "cl133": {
+        "name": "Police",
+        "detail": "Urgence policière"
+      },
+      "pe113": {
+        "name": "Línea 113, option 5",
+        "detail": "Soutien psychologique. Gratuit, 24 h/24 et 7 j/7."
+      },
+      "pe106": {
+        "name": "SAMU",
+        "detail": "Urgence médicale, gratuit. Pas dans toutes les régions."
+      },
+      "pe105": {
+        "name": "Police",
+        "detail": "Urgence policière, gratuit, 24 h/24, dans tout le pays"
+      },
       "eu112": {
         "name": "Numéro d'urgence européen",
         "detail": "Gratuit, dans toute l'Union européenne"
@@ -1257,6 +1305,7 @@
     "textRow": "Ou par SMS au {{number}}",
     "callSpoken": "Appeler le {{number}}, {{name}}. {{detail}}",
     "textSpoken": "Envoyer un SMS au {{number}}, {{name}}. {{detail}}",
+    "starSpoken": "étoile",
     "callHint": "Ouvre le téléphone avec ce numéro",
     "textHint": "Ouvre les messages avec ce numéro",
     "directoryIntro": "Autres pays",

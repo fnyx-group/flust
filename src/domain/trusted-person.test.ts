@@ -90,6 +90,8 @@ describe('parsePersonNumber', () => {
     '+352 45 45 45',
     '+39 02 2327 2327',
     '+52 800 911 2000',
+    '+54 800 999 0091',
+    '+56 4141',
     '+33 3114',
   ])('refuses the help number %s after the code of its country', (raw) => {
     expect(parsePersonNumber(raw)).toEqual(err('help-number'));
@@ -101,7 +103,9 @@ describe('parsePersonNumber', () => {
 
   it('never takes a help number for the one of a person', () => {
     for (const { display } of ALL_HELP_ENTRIES) {
-      expect(parsePersonNumber(display)).toEqual(err('help-number'));
+      const error = display.startsWith('*') ? 'not-a-number' : 'help-number';
+      expect(parsePersonNumber(display)).toEqual(err(error));
+      expect(parsePersonNumber(display.replace(/\*/g, ''))).toEqual(err('help-number'));
     }
     expect(parsePersonNumber('1-1-2')).toEqual(err('help-number'));
     // Emergency numbers of countries that are not in the help.

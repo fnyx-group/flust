@@ -8,6 +8,7 @@ import {
   regionLabel,
   regionOptions,
   spokenAction,
+  spokenByHand,
   spokenNumber,
   textRowLabel,
   unbrokenNumber,
@@ -30,9 +31,12 @@ describe('regionOptions', () => {
   it('sorts the countries by their French name, with another country last', () => {
     expect(regionOptions(french, 'fr').map((option) => option.label)).toEqual([
       'Allemagne',
+      'Argentine',
+      'Autriche',
       'Belgique',
       'Brésil',
       'Canada',
+      'Chili',
       'Colombie',
       'Espagne',
       'États-Unis',
@@ -43,6 +47,7 @@ describe('regionOptions', () => {
       'Mexique',
       'Monaco',
       'Pays-Bas',
+      'Pérou',
       'Portugal',
       'Royaume-Uni',
       'Suisse',
@@ -52,7 +57,7 @@ describe('regionOptions', () => {
 
   it('sorts them again by their English name', () => {
     const keys = regionOptions(english, 'en').map((option) => option.key);
-    expect(keys.slice(0, 4)).toEqual(['BE', 'BR', 'CA', 'CO']);
+    expect(keys.slice(0, 4)).toEqual(['AR', 'AT', 'BE', 'BR']);
     expect(keys.at(-1)).toBe('other');
   });
 
@@ -105,6 +110,19 @@ describe('spokenAction', () => {
   it('gives each action its own hint', () => {
     expect(actionHint(english, 'call')).toBe('Opens the phone app with this number');
     expect(actionHint(english, 'text')).toBe('Opens messages with this number');
+  });
+});
+
+describe('spokenByHand', () => {
+  it('reads the star as a word, then the digits one by one', () => {
+    expect(spokenByHand(french, entryOf('CL', 0))).toBe(
+      "étoile 4 1 4 1, Prévention du suicide. Compose-le toi-même, avec l'étoile, depuis un portable. Gratuit, 24\u00a0h/24 et 7\u00a0j/7.",
+    );
+    expect(spokenByHand(english, entryOf('CL', 0))).toBe(
+      'star 4 1 4 1, Suicide prevention. Dial it yourself, with the star, from a mobile phone. Free, 24/7.',
+    );
+    expect(spokenByHand(createI18n('es').t, entryOf('CL', 0))).toMatch(/^asterisco 4 1 4 1, /);
+    expect(spokenByHand(createI18n('de').t, entryOf('CL', 0))).toMatch(/^Stern 4 1 4 1, /);
   });
 });
 
