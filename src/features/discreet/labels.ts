@@ -25,10 +25,6 @@ export function introText(t: TFunction, platform: Platform): string {
   return t(`discreet.intro.${platform}`);
 }
 
-export function changesText(t: TFunction, platform: Platform): string {
-  return t(`discreet.changesText.${platform}`);
-}
-
 export function staysText(t: TFunction, platform: Platform): string {
   return t(`discreet.staysText.${platform}`);
 }

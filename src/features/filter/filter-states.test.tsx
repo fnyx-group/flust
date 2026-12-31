@@ -189,7 +189,7 @@ describe('the state', () => {
     const settings = jest.spyOn(Linking, 'sendIntent').mockResolvedValue();
     await open({ lockdown: true });
     expect(screen.getByText('Android cuts off the internet on this phone.')).toBeOnTheScreen();
-    expect(screen.getByText(/turn that option off\./)).toBeOnTheScreen();
+    expect(screen.getByText(/turn off "Block connections without VPN"\./)).toBeOnTheScreen();
     expect(screen.queryByText('The filter protects this phone.')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Open the settings' }));
     expect(settings).toHaveBeenCalledWith('android.settings.VPN_SETTINGS');
@@ -199,7 +199,8 @@ describe('the state', () => {
     const leave = 'Leave "Block connections without VPN" off, or nothing will load.';
     await open({ alwaysOn: false });
     expect(screen.getByText(leave)).toBeOnTheScreen();
-    expect(screen.getByText(/^A second profile on this phone,/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Learn more' }));
+    expect(screen.getByText(/^If you have another profile on this phone,/)).toBeOnTheScreen();
     await screen.unmount();
     await open();
     expect(screen.queryByText(leave)).toBeNull();
@@ -230,7 +231,7 @@ describe('the state', () => {
   });
 
   it('says the wait before anything is asked, only while it is on', async () => {
-    const wait = 'If you ask to turn the filter off, you have 20 minutes to change your mind.';
+    const wait = 'If you want to turn the filter off, you wait 20 minutes, then confirm.';
     await open();
     expect(screen.getByText(wait)).toBeOnTheScreen();
     await screen.unmount();

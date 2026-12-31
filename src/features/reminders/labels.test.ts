@@ -87,7 +87,7 @@ describe('harderHoursSubtitle', () => {
       "Le dimanche, d'apr\u00e8s tes statistiques.",
     );
     expect(harderHoursSubtitle(english, 'en', { weekday: null, minute: 1170 })).toBe(
-      "Every day, spaced out when you don't open flust.",
+      'Before the hardest hours, based on your statistics.',
     );
   });
 

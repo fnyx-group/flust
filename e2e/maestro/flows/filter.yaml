@@ -35,7 +35,10 @@ tags:
 
 # What it does not cover.
 - scrollUntilVisible:
-    element: A second profile on this phone.*
+    element: Learn more
+- tapOn: Learn more
+- scrollUntilVisible:
+    element: If you have another profile on this phone.*
 
 # The links to the system and the licenses, below the fold at large font sizes.
 - scrollUntilVisible:

@@ -172,7 +172,7 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 it.each([
-  ['backup', BackupScreen, askBackup, "flust couldn't check the backup."],
+  ['backup', BackupScreen, askBackup, "flust couldn't check your backup."],
   ['export', ExportScreen, askExport, "flust couldn't check the export."],
 ] as const)(
   'closes the dialog of the %s under the lock, and tells how it ended once unlocked',
@@ -280,7 +280,7 @@ describe('the export on Android, with the lock set to "Immediately"', () => {
 
   it.each([
     ['', true, "flust didn't stay open until the end. Nothing was exported. Try again."],
-    [' and tells of an empty file left', false, /an empty file may be left/],
+    [' and tells of an empty file left', false, /If you find an empty file/],
   ])('writes nothing when flust is left locked%s', async (_, deleted, notice) => {
     mockModule.discardExport.mockResolvedValueOnce(deleted);
     await choosePlace(60_000);

@@ -98,3 +98,7 @@ That it is a brake for hard moments, that it can be removed in Settings with no 
 - The new wait is saved before Apple applies an addition, so that flust can be closed in between. If Apple is slow, what was added blocks a few seconds less than 20 minutes before it can go.
 - flust neither listens to the messages of iOS 26.5 about expired values nor calls `refresh(_:)`. To look at again once an iPhone has shown a value that expires.
 - No iPhone has run this yet. The [manual checklist](../development/manual-checklist.md#ios) lists what to check: the look of Apple's screen over a blocked app, what becomes of the blocks when the access is removed and given back, whether the values stay the same from one opening of the picker to the next, and whether the sites chosen count with the 45 names of the filter.
+
+## Update, 2026-12-31: fewer words on the screen
+
+The screen shows what can be chosen and the 20 minute wait. That blocking can be removed in Settings with no wait, that a site is apart from its app and that a backup does not keep the choice are said behind "Learn more". The comparison with a brake is gone.

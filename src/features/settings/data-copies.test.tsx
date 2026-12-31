@@ -260,12 +260,12 @@ describe('the backup', () => {
     ['is not confirmed', { confirms: false }, /^No backup was made\.$/],
     ['is not encrypted', { seal: failsWith('derivation-failed') }, /^The encryption didn't work\./],
     ['is not saved', { save: failsWith('write-failed') }, /^The backup wasn't saved\./],
-    ['is not checked', { save: failsWith('left-unchecked') }, /A file may still be in the/],
+    ['is not checked', { save: failsWith('left-unchecked') }, /A new file may be in the folder/],
     ['costs an older file', { save: failsWith('older-file-lost') }, /that file is lost too\./],
     [
       'is too large to restore',
       { seal: async () => new Uint8Array(MAX_BACKUP_BYTES + 1) },
-      /^The backup would be too large to restore\. Export your data/,
+      /^This backup would be too large to restore\. Export your data/,
     ],
   ])('says so when it %s, and can be tried again', async (_, phone, text) => {
     Object.assign(mockPhone, phone);
@@ -471,7 +471,11 @@ describe('the export', () => {
   it.each<[string, Partial<typeof mockPhone>, RegExp]>([
     ['is not confirmed', { confirms: false }, /^Nothing was exported\.$/],
     ['is not saved', { save: failsWith('write-failed') }, /no file was kept/],
-    ['is not checked', { save: failsWith('left-unchecked') }, /may still be in the chosen/],
+    [
+      'is not checked',
+      { save: failsWith('left-unchecked') },
+      /An incomplete file may be in the folder you chose, in clear/,
+    ],
     ['costs an older file', { save: failsWith('older-file-lost') }, /that file is lost too\./],
   ])('says so when it %s', async (_, phone, text) => {
     Object.assign(mockPhone, phone);
@@ -524,7 +528,7 @@ describe('the erase', () => {
       screen.getByText('Everything flust holds will be deleted from this phone.'),
     ).toBeTruthy();
     expect(
-      screen.getByText('This is permanent. A backup can only restore what was saved in it.'),
+      screen.getByText("This is permanent. You'll only be able to get back what is in a backup."),
     ).toBeOnTheScreen();
     expect(screen.getByText(/lapse, you can keep everything/)).toBeOnTheScreen();
   });
@@ -601,7 +605,7 @@ describe('what the person must know, in French', () => {
       '/erase',
       'Effacer tes données',
       [
-        /^C'est définitif\. Une sauvegarde permet de retrouver seulement ce qu'elle contient\.$/,
+        /^C'est définitif\. Tu pourras retrouver seulement ce qui est dans une sauvegarde\.$/,
         /^Le filtre et l'icône de l'app restent comme ils sont\.$/,
         /^Tout ce que contient flust sera supprimé\. C'est définitif\.$/,
       ],

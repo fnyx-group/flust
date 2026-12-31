@@ -8,9 +8,9 @@ const VPN = {
   // (docs/decisions/0042-filter-onboarding-and-disclosure.md).
   disclosure: { text: ['filter.disclosure.text'], accept: 'filter.disclosure.accept' },
   on: 'filter.status.on',
-  notes: ['filter.blocks', 'filter.resolvers', 'filter.profiles'],
-  // What to do when the filter gets in the way of another app.
-  tip: 'filter.chrome',
+  notes: ['filter.blocks'],
+  // Behind "Learn more".
+  more: ['filter.safeSearch', 'filter.profiles', 'filter.chrome', 'filter.resolvers'],
   onboarding: {
     title: 'onboarding.filter.title',
     subtitle: 'onboarding.filter.subtitle',
@@ -32,13 +32,9 @@ const SCREEN_TIME = {
   // Not that it protects: flust knows its access and what the store holds, and Apple does not
   // promise that the store governs the phone.
   on: 'filter.screenTime.on',
-  notes: [
-    'filter.screenTime.what',
-    'filter.screenTime.privacy',
-    'filter.screenTime.limits',
-    'filter.screenTime.removal',
-  ],
-  tip: null,
+  // What still gets through is said without a tap.
+  notes: ['filter.screenTime.what', 'filter.screenTime.limits'],
+  more: ['filter.screenTime.removal', 'filter.screenTime.privacy'],
   onboarding: {
     title: 'filter.screenTime.onboardingTitle',
     subtitle: 'filter.screenTime.onboardingSubtitle',

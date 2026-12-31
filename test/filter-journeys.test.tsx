@@ -319,7 +319,7 @@ describe('after a relaunch', () => {
 
     await press('Check access');
     expect(
-      screen.getAllByText(/While it is on, private browsing in Safari is disabled/),
+      screen.getAllByText(/While it is on, you can't use private browsing in Safari/),
     ).toHaveLength(2);
     expect(phone.calls).not.toContain('requestAuthorization');
     await press('Turn on');
@@ -1090,7 +1090,7 @@ describe('the blocked apps', () => {
   const NONE = 'Nothing is blocked.';
   const INACTIVE = "Blocking isn't working right now.";
   const PART = 'Some of what you chose may not block anything any more.';
-  const CHANGED = /^flust no longer finds this choice as it was in Screen Time/;
+  const CHANGED = /^flust no longer finds in Screen Time what you wanted to unblock/;
   const apps = (...names: string[]): BlockedItems => ({ ...NOTHING, apps: names });
   const CHOICE: BlockedItems = { apps: ['insta', 'tok'], categories: ['social'], sites: ['web'] };
 
@@ -1144,6 +1144,11 @@ describe('the blocked apps', () => {
     await act(async () => router.push('/blocked-apps'));
     await pass(0);
     expect(screen.getByText(NONE)).toBeOnTheScreen();
+    expect(screen.getByText(/^What you remove stays blocked for 20 minutes/)).toBeOnTheScreen();
+    const details = [/^If you block the Instagram app/, /^Everything can also be unblocked/];
+    for (const text of details) expect(screen.queryByText(text)).toBeNull();
+    await press('Learn more');
+    for (const text of details) expect(screen.getByText(text)).toBeOnTheScreen();
     await choose(phone, CHOICE, 'Choose what to block');
 
     expect(phone.dialogs).toBe(1);
@@ -1760,7 +1765,7 @@ describe('the blocked apps', () => {
       expect(phone.blocks).toEqual(apps(...full));
       expect(phone.calls).not.toContain('addBlocks');
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /takes\. Nothing was added\. Confirm what you remove first/,
+        /during the wait\. Nothing was added\. Confirm first/,
       );
       expect(screen.getByText('Waiting to unblock 1 app.')).toBeOnTheScreen();
       waits(20);
@@ -1769,7 +1774,7 @@ describe('the blocked apps', () => {
       await pass(5 * MS_PER_MINUTE);
       await choose(phone, swapped);
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /takes\. Nothing was added\. Confirm what you remove first/,
+        /during the wait\. Nothing was added\. Confirm first/,
       );
       waits(15);
 
@@ -1785,7 +1790,7 @@ describe('the blocked apps', () => {
       await press('Unblock everything');
       await pass(FILTER_WAIT_MS);
       await choose(phone, apps('new'));
-      expect(screen.getByRole('alert')).toHaveTextContent(/Nothing was added\. Confirm what/);
+      expect(screen.getByRole('alert')).toHaveTextContent(/Nothing was added\. Confirm first/);
       expect(screen.getByText('You asked to unblock everything.')).toBeOnTheScreen();
       await confirmUnblocking();
       expect(phone.blocks).toEqual(NOTHING);
@@ -1940,7 +1945,8 @@ describe('the blocked apps', () => {
       await restore(second);
       await openBlocks(second);
       expect(screen.getByText(NONE)).toBeOnTheScreen();
-      expect(screen.getByText(/^A backup doesn't keep what you chose/)).toBeOnTheScreen();
+      await press('Learn more');
+      expect(screen.getByText(/^Your backup doesn't keep this choice/)).toBeOnTheScreen();
       expect(second.calls).not.toContain('requestAuthorization');
     });
   });

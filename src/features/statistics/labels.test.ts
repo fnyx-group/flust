@@ -189,13 +189,13 @@ describe('a suggested reminder', () => {
     expect(suggestionText(french, 'fr', sunday, false)).toEqual({
       pattern: `Le dimanche, c'est souvent plus dur entre 20${NBSP}h et minuit.`,
       source:
-        '5 semaines sur les 8 derni\u00e8res, d\'apr\u00e8s tes \u00e9carts et les fois o\u00f9 tu as touch\u00e9 "J\'ai une envie".',
+        "5 semaines sur les 8 derni\u00e8res, d'apr\u00e8s tes \u00e9carts et les fois où tu as ouvert flust pour une envie.",
       question: `Tu veux un rappel juste avant, le dimanche \u00e0 19${NBSP}h${NBSP}30${NNBSP}?`,
     });
     expect(suggestionText(english, 'en', sunday, false)).toEqual({
       pattern: "On Sundays, it's often harder between 20:00 and midnight.",
       source:
-        '5 of the last 8 weeks, based on your lapses and the times you tapped "I have an urge".',
+        '5 of the last 8 weeks, based on your lapses and the times you opened flust for an urge.',
       question: 'Would you like a reminder just before, on Sundays at 19:30?',
     });
   });
@@ -222,7 +222,7 @@ describe('a suggested reminder', () => {
     expect(suggestionText(english, 'en', any, false)).toEqual({
       pattern: "When it's hard, it's often between 20:00 and midnight.",
       source:
-        '20 days in the last 8 weeks, based on your lapses and the times you tapped "I have an urge".',
+        '20 days in the last 8 weeks, based on your lapses and the times you opened flust for an urge.',
       question: 'Would you like a reminder just before, every day at 19:30?',
     });
     const text = suggestionText(french, 'fr', any, false);

@@ -1,5 +1,4 @@
 import {
-  changesText,
   closesText,
   identityName,
   identitySubtitle,
@@ -29,10 +28,9 @@ describe('discreet mode labels', () => {
   });
 
   it('says on iOS that only the icon changes', () => {
-    expect(introText(t, 'ios')).toBe("Change l'icône de flust sur l'écran d'accueil du téléphone.");
+    expect(introText(t, 'ios')).toBe("Change l'icône de flust sur ton écran d'accueil.");
     expect(identitySubtitle(t, 'discreet', 'ios')).toBe('Icône neutre, le nom reste flust');
     expect(identitySubtitle(t, 'discreet', 'android')).toBe('Icône et nom neutres');
-    expect(changesText(t, 'ios')).toBe("L'icône sur l'écran d'accueil.");
     expect(staysText(t, 'ios')).toContain("Le nom flust sous l'icône");
     expect(staysText(t, 'android')).toContain('Le nom flust en haut des notifications');
   });

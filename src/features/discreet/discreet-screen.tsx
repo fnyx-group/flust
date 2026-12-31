@@ -7,7 +7,6 @@ import { IdentityChoice } from '@/features/discreet/identity-choice';
 import { filterBridge } from '@/features/filter/filter-native';
 import { notifier } from '@/features/reminders/notifier';
 import {
-  changesText,
   closesText,
   identityName,
   identitySubtitle,
@@ -119,10 +118,6 @@ export function DiscreetScreen() {
             disabled={busy || chosen === null || chosen === current}
             onPress={() => void apply()}
           />
-        </View>
-        <View style={styles.section}>
-          <SectionLabel over="text">{t('discreet.changes')}</SectionLabel>
-          <Text style={styles.text}>{changesText(t, platform)}</Text>
         </View>
         <View style={styles.section}>
           <SectionLabel over="text">{t('discreet.stays')}</SectionLabel>
