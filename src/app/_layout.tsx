@@ -114,6 +114,7 @@ function RootStack() {
         <Stack.Screen name="moment-breathing" options={{ ...covering, ...NIGHT }} />
         <Stack.Screen name="moment-puzzle" options={{ ...covering, ...NIGHT }} />
         <Stack.Screen name="moment-senses" options={{ ...covering, ...NIGHT }} />
+        <Stack.Screen name="reads" options={{ ...covering, ...NIGHT }} />
         <Stack.Screen name="check-in" />
         <Stack.Screen name="note" options={covering} />
         <Stack.Screen name="reasons-and-plans" />

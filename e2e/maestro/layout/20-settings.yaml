@@ -1,8 +1,7 @@
 appId: org.fnyxgroup.flust
 ---
-# Closes the exercise, then "Prendre un moment".
+# Closes the short texts.
 - tapOn: Terminer
-- assertVisible: Prendre un moment
-- back
+- assertVisible: À lire
 - tapOn: Réglages
 - assertVisible: Raisons et plans.*

@@ -229,6 +229,38 @@
       }
     }
   },
+  "reads": {
+    "title": "À lire",
+    "close": "Fermer",
+    "next": "Suivant",
+    "finish": "Terminer",
+    "position": "{{current}} sur {{total}}",
+    "positionSpoken": "Texte {{current}} sur {{total}}",
+    "known": "Ce qu'on sait",
+    "inFrance": "Où aller en France",
+    "texts": {
+      "habit": {
+        "title": "Ce n'est pas irréversible",
+        "body": "Tu as peut-être déjà essayé d'arrêter, plusieurs fois. Ça ne veut pas dire que tu n'y arriveras jamais. Une habitude s'installe avec le temps, et elle peut aussi perdre de la place. Ça se fait souvent doucement, avec des hauts et des bas.",
+        "more": "Une vingtaine d'études ont testé des thérapies ou des programmes à suivre chez soi. Quand elles l'ont mesuré, les gens regardaient moins de porno après. Trois ont vérifié plus tard, et ça tenait. Ces études restent fragiles, et aucune n'a testé flust."
+      },
+      "perfection": {
+        "title": "Oublie la perfection",
+        "body": "Si tu regardes moins qu'avant, tu avances déjà. Il y aura peut-être des soirs où tu craques. Ils n'effacent pas les autres, et tes jours propres restent à toi. Parle-toi comme tu parlerais à quelqu'un que tu aimes bien.",
+        "more": "Dans une étude, un homme de 23 ans raconte sa honte et sa déception après avoir essayé d'arrêter plusieurs fois. Si tu ressens ça, tu n'es pas la seule personne à le vivre."
+      },
+      "urge": {
+        "title": "Une envie, ça passe",
+        "body": "Sur le moment, on croit qu'elle ne s'arrêtera pas. Pourtant elle monte, puis elle redescend, souvent en quelques minutes, parfois plus. Lève-toi, change de pièce, écris à quelqu'un. Et demande-toi ce qu'il y a derrière. De l'ennui, du stress, une mauvaise journée ?",
+        "more": "Des hommes interrogés disent regarder du porno pour fuir l'ennui ou une émotion difficile. La durée des envies a surtout été décrite pour le tabac et l'alcool, pas pour le porno."
+      },
+      "therapy": {
+        "title": "Voir un psy n'est pas tabou",
+        "body": "Tu n'as pas besoin d'aller mal pour y aller. La première fois, vous faites juste connaissance. Tu racontes ce que tu veux, et tu gardes le reste pour toi. Si le courant ne passe pas, tu peux en voir un autre.",
+        "more": "Les CSAPA, des centres d'aide pour les addictions, reçoivent gratuitement et en confidence. Certains connaissent bien le sujet du porno, tu peux leur demander. Y aller ne veut pas dire que tu as une maladie."
+      }
+    }
+  },
   "lapse": {
     "back": "Retour",
     "title": "Ça arrive",

@@ -1,0 +1,10 @@
+appId: org.fnyxgroup.flust
+---
+- scrollUntilVisible:
+    element: Ce qu'on sait
+    direction: DOWN
+- tapOn: Ce qu'on sait
+- scrollUntilVisible:
+    element: Une vingtaine d'études.*
+    direction: DOWN
+- assertVisible: Suivant

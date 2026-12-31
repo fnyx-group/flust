@@ -31,7 +31,7 @@ During the first 24 hours of a streak, the counter shows hours and minutes. Afte
 
 ### Ranks
 
-Ranks reward total clean days. The "Parcours" tab shows the current rank, what is left to the next one and the last 7 days, and leads to the statistics and to [a moment to take](#prendre-un-moment), a collection shows the twelve ranks, and a rank unlock screen appears when a new rank is reached. See [Ranks](ranks.md).
+Ranks reward total clean days. The "Parcours" tab shows the current rank, what is left to the next one and the last 7 days, and leads to the statistics, to [a moment to take](#prendre-un-moment) and to [short texts](#à-lire). A collection shows the twelve ranks, and a rank unlock screen appears when a new rank is reached. See [Ranks](ranks.md).
 
 ### Emergency screen
 
@@ -68,6 +68,12 @@ A row of the "Parcours" tab opens the breathing and two of the exercises at any 
 - "Reviens ici", the five senses.
 
 "Terminer" leaves each of them. There is no countdown, no plan and no "I held on". Nothing is recorded: this is not an urge, and the statistics, the backup and the export know nothing of it. No reminder, no notification and no link opens these screens.
+
+### À lire
+
+A row of the "Parcours" tab opens four short texts, one page each ([0076](../decisions/0076-short-texts.md)): a habit can lose ground, watching less already counts, an urge passes, and seeing a therapist is nothing to hide. Under the first three, "Ce qu'on sait" opens what the studies found, with their limits. Under the last one, "Où aller en France" opens on a phone set to France or one of its overseas regions.
+
+Nothing is recorded, not even where the person stopped, and the first text always opens first. No reminder, no notification and no link leads there. The texts do not replace a professional, and one must read them before the first release.
 
 ### Lapse screen
 

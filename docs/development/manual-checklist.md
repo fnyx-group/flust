@@ -554,7 +554,7 @@ On a real phone, with a release build, since the development build always keeps 
 2. "Écrire", then wait: the phone sleeps as usual. Back on the urge screen, it stays on again. The same with "Parler à quelqu'un".
 3. Leave with "Fermer", then wait on home: the phone sleeps. The same after going to the phone's home screen from the urge screen, and on the lock screen of flust.
 4. Leave the urge screen open for more than 20 minutes: the countdown stays at "0 min restante", then the phone sleeps.
-5. Parcours, "Prendre un moment": the phone sleeps as usual there. In "Respirer", "Relie l'onde" and "Reviens ici", it stays on, and sleeps after 20 minutes without a touch. From "Respirer", open the urge screen with the action of the icon: the screen stays on, and still does once it is closed.
+5. Parcours, "Prendre un moment" and "À lire": the phone sleeps as usual there. In "Respirer", "Relie l'onde" and "Reviens ici", it stays on, and sleeps after 20 minutes without a touch. From "Respirer", open the urge screen with the action of the icon: the screen stays on, and still does once it is closed.
 
 ### Breathing rhythms
 
@@ -590,6 +590,21 @@ Parcours, "Prendre un moment" ([0074](../decisions/0074-more-ways-through-an-urg
 7. TalkBack and VoiceOver: "Retour", the title, the line, "Respirer" with its hint, then each tile with its name and its line. "Touche la fleur pour commencer" is not read. In "Respirer", the rhythm is read once, and the choices are radio buttons.
 8. Reduce Motion: the flower is still, most of the way open.
 9. Hold a finger on the flower: it gets dimmer as a whole, and no petal shows through its heart.
+
+### À lire
+
+Parcours, "À lire" ([0076](../decisions/0076-short-texts.md)), on Android and iOS:
+
+1. On a usual phone at the default text size, nothing scrolls while "Ce qu'on sait" is closed, and the titles are at the same height on the four pages. Open, the wave gets lower, and the page scrolls if it has to.
+2. Turn the pages with a finger, slowly, quickly, and half of the way and back, then with "Suivant": the place, the dots and the button follow the page, without going back and forth. Two quick taps on "Suivant" never close the reader. "Terminer", the close button, and the button and the gesture of Android come back to "Parcours".
+3. A page that scrolls up and down still turns with a sideways swipe.
+4. Each wave moves in its own way, slowly, without a flicker or a jump, and only on the page in view. It rests after about a minute.
+5. Set the region of the phone to France, then to Canada, and restart flust: "Où aller en France" shows on the fourth text, then does not.
+6. Light theme: the screen is dark, with light icons in the status bar, from the moment it slides in.
+7. The smallest phone, then the largest text size, in the four languages: every text can be read to its end, and the button stays in place.
+8. TalkBack and VoiceOver: only the page in view is read, without the wave nor the dots. "Suivant" says the new place and the title once, and the focus stays on the button. "Suivant" alone goes through the four texts.
+9. Reduce Motion: no wave moves, and "Suivant" changes the page at once.
+10. With the app lock on, leave flust on the third text and come back: it asks to unlock, then shows the third text.
 
 ### Line drawings
 
@@ -699,3 +714,4 @@ The [flows on iOS](testing.md#on-ios) cover the onboarding, home, a check-in, th
     - VoiceOver reads the state, the numbers and the wait. At the largest text size, the screen scrolls with every button within reach.
     - Leave a choice in place for several weeks, on iOS 26.5 or later if possible: note whether it still blocks, since Apple says that its values can expire. Then take one app out: if the screen says that flust no longer finds this choice, the values changed. "Tout débloquer" must then work. Write it down in 0071.
 23. [Prendre un moment](#prendre-un-moment), items 1 to 9, on an iPhone with a notch or an island and on the smallest one: the petals have clean edges, and "Terminer" stays above the home indicator.
+24. [À lire](#à-lire), items 1 to 10, on an iPhone with a notch or an island and on the smallest one: the swipe between the pages does not close the screen, and the button stays above the home indicator.
