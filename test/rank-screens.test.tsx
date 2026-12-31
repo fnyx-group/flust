@@ -144,6 +144,32 @@ describe('the journey', () => {
     expect(screen.getByLabelText(/clean days in the last 7$/)).toBeOnTheScreen();
   });
 
+  // The heights of an iPhone of 402 by 874 points, in the order they are laid out in.
+  it('shows at once with an emblem that leaves every row its room', async () => {
+    await open('/journey');
+    const [scroll] = screen.container.queryAll((one) => one.type === 'RCTScrollView');
+    if (scroll === undefined) throw new Error('No scroll');
+    const content = () => StyleSheet.flatten(scroll.props.contentContainerStyle);
+    expect(content()).toMatchObject({ opacity: 0 });
+    const measured = [scroll, ...scroll.queryAll((one) => 'onLayout' in one.props)];
+    const heights = [729, 48, 42, 81, 52, 233];
+    expect(measured).toHaveLength(heights.length);
+    for (const [index, height] of heights.entries()) {
+      const node = measured[index];
+      if (node === undefined) throw new Error('Nothing to lay out');
+      await fireEvent(node, 'layout', { nativeEvent: { layout: { height } } });
+    }
+    expect(content()).not.toHaveProperty('opacity');
+    const rank = screen.getByLabelText(/^Great river, /);
+    const [emblem] = rank.queryAll((one) => one.type === 'RNSVGSvgView');
+    expect(emblem?.props).toMatchObject({ bbWidth: 161, bbHeight: 161 });
+    // The rows moved with the emblem, and their edges were rounded to other pixels.
+    const rows = measured.at(-1);
+    if (rows === undefined) throw new Error('No rows');
+    await fireEvent(rows, 'layout', { nativeEvent: { layout: { height: 233.4 } } });
+    expect(emblem?.props).toMatchObject({ bbWidth: 161, bbHeight: 161 });
+  });
+
   it('puts the mark of a seal on the emblem, from the first seal on', async () => {
     await open('/journey', { journey: after(800) });
     expect(screen.getAllByTestId('seal-mark', hidden)).toHaveLength(1);
