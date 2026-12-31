@@ -39,11 +39,11 @@ import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
+import { MoreRow } from '@/ui/more-row';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
@@ -226,7 +226,6 @@ export function FilterScreen() {
           <Text style={styles.notice}>{t('filter.screenTime.asked')}</Text>
         )}
         <View style={styles.notes}>
-          <SectionLabel over="text">{t('filter.how')}</SectionLabel>
           {offer.notes.map((note) => (
             <Text key={note} style={styles.note}>
               {t(note)}
@@ -235,9 +234,9 @@ export function FilterScreen() {
           {isFilterRunning(view) && pending === null && (
             <Text style={styles.note}>{t('filter.delay')}</Text>
           )}
-          {offer.tip !== null && <Text style={styles.note}>{t(offer.tip)}</Text>}
         </View>
         <RowGroup>
+          <MoreRow label={t('filter.more')} texts={offer.more.map((text) => t(text))} />
           {vpn !== null && (
             <NavRow
               label={t('filter.alwaysOn')}

@@ -278,3 +278,7 @@ Until now, flust showed nothing between the tap and Apple's dialog. The switch r
 ## Update, 2026-12-27: shorter texts
 
 The owner approved one voice for the app, with fewer words. The iPhone wording is now "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled." and the privacy claim "flust sends nothing. Apple's terms apply." What the filter does not cover, and that it can be removed in Settings with no wait, are still said on the filter screen. The notice still shows before each turning on.
+
+## Update, 2026-12-31: fewer words on the screen
+
+The notice now reads "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, you can't use private browsing in Safari." It still shows before each turning on. The filter screen says without a tap what can still get through. That the filter can be removed in Settings with no wait, and the privacy claim, are behind "Learn more".

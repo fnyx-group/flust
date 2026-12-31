@@ -77,7 +77,7 @@ jest.mock('expo-localization', () => ({
 }));
 
 const WHAT =
-  "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled.";
+  "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, you can't use private browsing in Safari.";
 const ASKED = 'flust asked for access to Screen Time and is waiting for the answer.';
 const CERTAIN_MS = DOUBT_READS * DOUBT_STEP_MS;
 const i18n = createI18n('en');
@@ -249,8 +249,13 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
     expect(screen.getAllByRole('switch')).toHaveLength(1);
     expect(screen.getByText(WHAT)).toBeOnTheScreen();
-    expect(screen.getByText(/^The filter does not enforce SafeSearch/)).toBeOnTheScreen();
-    expect(screen.getByText(/^Removing the filter in Settings takes no wait/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(/^Some sites can still get through.*turn on SafeSearch yourself\.$/),
+    ).toBeOnTheScreen();
+    expect(screen.queryByText(/^The filter can be removed in Settings/)).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Learn more', expanded: false }));
+    expect(screen.getByText(/^The filter can be removed in Settings/)).toBeOnTheScreen();
+    expect(screen.getByText(/^flust sends nothing/)).toBeOnTheScreen();
     expect(screen.queryByText(/YouTube|Quad9|Chrome|VPN|Android|Measure/)).toBeNull();
   });
 
@@ -259,7 +264,7 @@ describe('the filter screen on an iPhone', () => {
     await fireEvent.press(theSwitch());
     await pass(0);
     expect(
-      screen.getAllByText(/While it is on, private browsing in Safari is disabled/),
+      screen.getAllByText(/While it is on, you can't use private browsing in Safari/),
     ).toHaveLength(2);
     expect(phone.calls).not.toContain('requestAuthorization');
 

@@ -29,22 +29,18 @@ import { useGoBack } from '@/features/navigation/use-go-back';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { ConfirmSheet } from '@/ui/confirm-sheet';
+import { MoreRow } from '@/ui/more-row';
 import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { Screen } from '@/ui/screen';
 import { ScrollView } from '@/ui/scroll-view';
-import { SectionLabel } from '@/ui/section-label';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-const NOTES = [
-  'blocks.what',
-  'blocks.sites',
-  'blocks.delay',
-  'blocks.brake',
-  'blocks.backup',
-  'filter.screenTime.dialog',
-] as const;
+const NOTES = ['blocks.what', 'blocks.delay'] as const;
+
+// Behind "Learn more".
+const MORE = ['blocks.sites', 'blocks.brake', 'blocks.backup', 'blocks.access'] as const;
 
 // The apps, categories and sites blocked on an iPhone (docs/decisions/0071-block-apps-on-iphone.md).
 // What is added is blocked at once. What is taken out waits 20 minutes, then is asked once more.
@@ -247,13 +243,15 @@ function Blocks({ blocks }: { blocks: AppBlocks }) {
         {/* Under the rows, so that none of them moves when it comes or goes. */}
         {awaitingAnswer && <Text style={styles.notice}>{t('filter.screenTime.asked')}</Text>}
         <View style={styles.notes}>
-          <SectionLabel over="text">{t('filter.how')}</SectionLabel>
           {NOTES.map((note) => (
             <Text key={note} style={styles.note}>
               {t(note)}
             </Text>
           ))}
         </View>
+        <RowGroup>
+          <MoreRow label={t('filter.more')} texts={MORE.map((text) => t(text))} />
+        </RowGroup>
       </ScrollView>
       {phase !== null && (
         <RequestFooter

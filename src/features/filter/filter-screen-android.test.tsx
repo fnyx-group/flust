@@ -185,15 +185,24 @@ it('shows both switches and what only Android has, and nothing of the iPhone', a
   for (const text of [
     'The filter is off.',
     'Strict YouTube',
-    'Blocks adult sites and AI porn. Turns on SafeSearch on the main search engines.',
-    'Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.',
-    'Chrome not loading? In its settings, set secure DNS to Automatic.',
+    'With the filter, the porn sites flust knows no longer open, AI porn sites included.',
     'Always-on VPN',
     'Tap the gear next to flust, then turn on Always-on VPN.',
     'Licenses for the lists',
   ]) {
     expect(screen.getByText(text)).toBeOnTheScreen();
   }
+  const details = [
+    'Your search results are filtered too, on the main search engines.',
+    "If you have another profile on this phone, such as a work profile or Secure Folder, it isn't filtered.",
+    'If Chrome stops loading pages, go to its settings and set secure DNS to Automatic.',
+    "When a site isn't blocked, flust asks Quad9, DNS.SB or Cloudflare for its address. The request is encrypted.",
+  ];
+  for (const text of details) expect(screen.queryByText(text)).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Learn more', expanded: false }));
+  for (const text of details) expect(screen.getByText(text)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole('button', { name: 'Learn more', expanded: true }));
+  for (const text of details) expect(screen.queryByText(text)).toBeNull();
   expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
 });
 

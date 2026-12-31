@@ -113,7 +113,7 @@
       "puzzle": {
         "name": "Join the wave",
         "detail": "A small puzzle to keep your eyes and hands busy",
-        "hint": "Mostly played with the eyes. With a screen reader, each piece says which sides are open.",
+        "hint": "You play it mostly with your eyes. With a screen reader, each piece tells you which sides are open.",
         "rule": "Turn the pieces until there is only one wave.",
         "ends": "The wave comes in on the left, row {{entry}}, and goes out on the right, row {{exit}}.",
         "solved": "It's all joined.",
@@ -382,10 +382,10 @@
     "back": "Back",
     "data": {
       "row": "Your data",
-      "backup": "Make an encrypted file to restore in flust.",
-      "restore": "Pick up a journey you backed up.",
+      "backup": "Keep an encrypted copy of your journey.",
+      "restore": "Get back a saved journey.",
       "export": "Read your data outside flust.",
-      "newPhone": "To change phones, use a backup and keep its passphrase."
+      "newPhone": "If you change phones, you'll need a backup and its passphrase."
     }
   },
   "backup": {
@@ -408,10 +408,10 @@
     "notConfirmed": "No backup was made.",
     "locked": "flust locked in the meantime. No backup was made. Try again.",
     "encryptionFailed": "The encryption didn't work. Close other apps to free some memory, then try again.",
-    "tooLarge": "The backup would be too large to restore. Export your data to keep a copy, delete some long journal notes, then try again.",
+    "tooLarge": "This backup would be too large to restore. Export your data to keep your notes, delete the longest ones, then try again.",
     "failed": "The backup wasn't saved. Try again, or choose another folder.",
     "olderFileLost": "The backup wasn't saved. If it was replacing a file, that file is lost too. Try again, or choose another folder.",
-    "leftUnchecked": "flust couldn't check the backup. A file may still be in the chosen folder, but it may not open. Try again, or choose another folder.",
+    "leftUnchecked": "flust couldn't check your backup. A new file may be in the folder you chose, but it may not open. Try again, or choose another folder.",
     "saved": {
       "title": "Backup saved",
       "file": "The file {{name}} is in the chosen folder.",
@@ -469,11 +469,11 @@
     "cancel": "Cancel",
     "notConfirmed": "Nothing was exported.",
     "locked": "flust didn't stay open until the end. Nothing was exported. Try again.",
-    "emptyFileLeft": "flust didn't stay open until the end. Nothing was exported, but an empty file may be left in the folder you chose. You can delete it, then try again.",
+    "emptyFileLeft": "flust didn't stay open until the end, and nothing was exported. If you find an empty file in the folder you chose, delete it, then try again.",
     "readFailed": "flust couldn't read your data. Nothing was written. Try again.",
     "failed": "The export wasn't saved, and no file was kept. Try again, or choose another folder.",
     "olderFileLost": "The export wasn't saved. If it was replacing a file, that file is lost too. Try again, or choose another folder.",
-    "leftUnchecked": "flust couldn't check the export. The file may still be in the chosen folder, in clear. Look for it, and delete it if it doesn't open. Try again, or choose another folder.",
+    "leftUnchecked": "flust couldn't check the export. An incomplete file may be in the folder you chose, in clear. If you find it, delete it. Try again, or choose another folder.",
     "confirm": {
       "title": "Export without encryption?",
       "message": "The file isn't encrypted, and may sync online.",
@@ -505,8 +505,8 @@
     "licenses": "Licenses",
     "intro": "flust is a free app to quit porn.",
     "doesNotTitle": "Your data",
-    "doesNot": "flust doesn't ask for an account and shows no ads. There is no tracking either. Your data stays encrypted on your phone.",
-    "filterNetwork": "When the filter is on, the names of allowed sites leave your phone, encrypted.",
+    "doesNot": "flust doesn't ask you for an account, show you ads or track you. Your data stays encrypted on your phone.",
+    "filterNetwork": "With the filter, the names of sites that aren't blocked leave your phone, encrypted.",
     "associationTitle": "fnyx-group",
     "association": "A French non-profit (association loi 1901). Its volunteers make free and open source software.",
     "associationLink": "The association",
@@ -519,7 +519,7 @@
     "filter": "If the filter or app blocking is on, it is turned off too.",
     "stays": "The filter and the app icon stay as they are.",
     "final": "This is permanent.",
-    "noRecovery": "A backup can only restore what was saved in it.",
+    "noRecovery": "You'll only be able to get back what is in a backup.",
     "lapseHint": "If this is because of a lapse, you can keep everything, your clean days included.",
     "continue": "Erase your data",
     "confirm": {
@@ -540,7 +540,7 @@
       "title": "Your data has been erased",
       "body": "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.",
       "settings": "To remove them, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
-      "later": "You can also continue. If either is still on, you can turn it off in flust, after the 20 minute wait.",
+      "later": "You can also continue. What is still on can be turned off in flust, after a 20 minute wait.",
       "failed": "flust still couldn't remove everything.",
       "retry": "Try again",
       "continue": "Continue"
@@ -663,9 +663,9 @@
       },
       "final": "Erasing is permanent.",
       "loss": {
-        "key-missing": "A backup can only restore what was saved in it.",
-        "database-unreadable": "A backup can only restore what was saved in it.",
-        "journey-corrupted": "Everything flust holds will be deleted, your journal included. A backup can only restore what was saved in it."
+        "key-missing": "You'll only be able to get back what is in a backup.",
+        "database-unreadable": "You'll only be able to get back what is in a backup.",
+        "journey-corrupted": "Everything flust holds will be deleted, your journal included. You'll only be able to get back what is in a backup."
       },
       "newUnopened": "flust couldn't set up its new storage. Nothing has been saved in it.",
       "startOver": "Erase and start over",
@@ -674,9 +674,9 @@
         "title": "Erase everything?",
         "body": "Everything flust holds will be deleted. This is permanent.",
         "loss": {
-          "key-missing": "Everything flust holds will be deleted. This is permanent. A backup can only restore what was saved in it.",
-          "database-unreadable": "Everything flust holds will be deleted. This is permanent. A backup can only restore what was saved in it.",
-          "journey-corrupted": "Everything flust holds will be deleted, your journal included. This is permanent. A backup can only restore what was saved in it."
+          "key-missing": "Everything flust holds will be deleted. This is permanent. You'll only be able to get back what is in a backup.",
+          "database-unreadable": "Everything flust holds will be deleted. This is permanent. You'll only be able to get back what is in a backup.",
+          "journey-corrupted": "Everything flust holds will be deleted, your journal included. This is permanent. You'll only be able to get back what is in a backup."
         },
         "erase": "Erase everything",
         "cancel": "Cancel"
@@ -742,7 +742,7 @@
     },
     "filter": {
       "title": "A filter for the whole phone",
-      "subtitle": "Blocks adult sites and AI porn.",
+      "subtitle": "flust blocks the porn sites it knows, AI porn sites included.",
       "label": "What the filter does",
       "on": "The filter is on.",
       "later": "You can turn it on in the settings."
@@ -921,7 +921,7 @@
       "range": "{{start}} to {{end}}",
       "midnight": "midnight",
       "leading": "It's often harder between {{start}} and {{end}}.",
-      "source": "Based on your lapses and the times you tapped \"I have an urge\"."
+      "source": "Based on your lapses and the times you opened flust for an urge."
     },
     "notEnough": "Not enough yet to see a pattern.",
     "failed": "Couldn't load the rest.",
@@ -938,8 +938,8 @@
       "weekday": "On {{weekday}}s, it's often harder between {{start}} and {{end}}.",
       "night": "In the night from {{before}} to {{weekday}}, it's often harder between {{start}} and {{end}}.",
       "anyDay": "When it's hard, it's often between {{start}} and {{end}}.",
-      "weeks": "{{number}} of the last {{of}} weeks, based on your lapses and the times you tapped \"I have an urge\".",
-      "days": "{{number}} days in the last {{of}} weeks, based on your lapses and the times you tapped \"I have an urge\".",
+      "weeks": "{{number}} of the last {{of}} weeks, based on your lapses and the times you opened flust for an urge.",
+      "days": "{{number}} days in the last {{of}} weeks, based on your lapses and the times you opened flust for an urge.",
       "askWeekday": "Would you like a reminder just before, on {{weekday}}s at {{time}}?",
       "askAnyDay": "Would you like a reminder just before, every day at {{time}}?",
       "yes": "Yes, please",
@@ -960,7 +960,7 @@
     "harderHours": {
       "title": "Hours from your statistics",
       "weekday": "On {{weekday}}s.",
-      "anyDay": "Every day, spaced out when you don't open flust."
+      "anyDay": "Before the hardest hours, based on your statistics."
     },
     "ranks": {
       "title": "New ranks"
@@ -1266,13 +1266,13 @@
   },
   "trustedPerson": {
     "title": "Your trusted person",
-    "intro": "Someone to talk to when it gets hard. You'll find them in \"Need help?\" and behind \"Talk to someone\".",
+    "intro": "Someone to talk to when it gets hard. You'll be able to write to them or call them from flust.",
     "name": "Their first name",
     "number": "Their number",
     "message": "Your message",
     "defaultMessage": "Hey, do you have a moment? I'd like to talk to you.",
-    "messageHelp": "flust opens your messages with this text, and you're the one who sends it.",
-    "privacy": "Their name and number stay encrypted in flust. A message or a call goes through your phone, as usual. flust no longer protects it, and it leaves a trace there.",
+    "messageHelp": "flust prepares the message, and you're the one who sends it.",
+    "privacy": "Their name and number stay encrypted in flust. If you write to them or call them, your phone keeps a trace of it, as usual.",
     "loadFailed": "That didn't open. Try again.",
     "unreadable": "flust can't read what was kept here anymore. You can remove it, or fill in the fields again.",
     "remove": "Remove this person",
@@ -1388,15 +1388,15 @@
     },
     "filter": "Filter",
     "youtubeStrict": "Strict YouTube",
-    "youtubeStrictHint": "Hides more videos than the basic restricted mode.",
+    "youtubeStrictHint": "Hides even more videos than the filter alone.",
     "youtubeStrictFailed": "Strict YouTube couldn't be turned on.",
-    "how": "How it works",
-    "blocks": "Blocks adult sites and AI porn. Turns on SafeSearch on the main search engines.",
-    "safeSearch": "Turns on SafeSearch on the main search engines.",
-    "resolvers": "Allowed sites go encrypted through Quad9, DNS.SB or Cloudflare.",
-    "profiles": "A second profile on this phone, such as a work profile or Secure Folder, isn't filtered.",
-    "chrome": "Chrome not loading? In its settings, set secure DNS to Automatic.",
-    "delay": "If you ask to turn the filter off, you have 20 minutes to change your mind.",
+    "more": "Learn more",
+    "blocks": "With the filter, the porn sites flust knows no longer open, AI porn sites included.",
+    "safeSearch": "Your search results are filtered too, on the main search engines.",
+    "resolvers": "When a site isn't blocked, flust asks Quad9, DNS.SB or Cloudflare for its address. The request is encrypted.",
+    "profiles": "If you have another profile on this phone, such as a work profile or Secure Folder, it isn't filtered.",
+    "chrome": "If Chrome stops loading pages, go to its settings and set secure DNS to Automatic.",
+    "delay": "If you want to turn the filter off, you wait 20 minutes, then confirm.",
     "alwaysOn": "Always-on VPN",
     "alwaysOnGear": "Tap the gear next to flust, then turn on Always-on VPN.",
     "alwaysOnAlone": "Leave \"Block connections without VPN\" off, or nothing will load.",
@@ -1446,9 +1446,9 @@
         "action": "Turn the filter back on"
       }
     },
-    "no-answer": "Quad9, DNS.SB and Cloudflare aren't answering, so sites don't open. If the Wi-Fi asks you to sign in, do that first. Otherwise, try another network. flust keeps trying on its own.",
+    "no-answer": "Sites don't open for now. If this Wi-Fi asks you to sign in, do that first. Otherwise, try another network. flust keeps trying on its own.",
     "offline": "The filter picks up again once the connection is back.",
-    "lockdown": "\"Block connections without VPN\" is on. flust's VPN only carries the names of sites, so nothing loads. In the VPN settings, tap the gear next to flust and turn that option off.",
+    "lockdown": "Nothing loads because of an Android option. In the VPN settings, tap the gear next to flust and turn off \"Block connections without VPN\".",
     "check": "Try again",
     "request": {
       "stays": {
@@ -1500,14 +1500,14 @@
     "failed": "The filter couldn't start. Try again.",
     "screenTime": {
       "onboardingTitle": "Apple's adult filter",
-      "onboardingSubtitle": "Blocks adult sites and some AI porn sites.",
-      "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, private browsing in Safari is disabled.",
-      "privacy": "flust sends nothing. Apple's terms apply.",
+      "onboardingSubtitle": "It blocks porn sites, some AI porn sites included.",
+      "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, you can't use private browsing in Safari.",
+      "privacy": "flust sends nothing. The filter is Apple's, with its own terms.",
       "dialog": "The iPhone may then ask you to give flust access to Screen Time.",
       "accept": "Turn on",
       "asked": "flust asked for access to Screen Time and is waiting for the answer.",
-      "limits": "The filter does not enforce SafeSearch. Apps that do not use Safari's engine may not be covered, and some sites can still get through.",
-      "removal": "Removing the filter in Settings takes no wait, and flust cannot see it before it next opens.",
+      "limits": "Some sites can still get through, and some apps may not be filtered. For your searches, turn on SafeSearch yourself.",
+      "removal": "The filter can be removed in Settings with no wait. flust can't see it while it is closed.",
       "on": "The filter is on.",
       "unconfirmed": {
         "held": "The filter's setting is still there, but flust can't confirm its access to Screen Time.",
@@ -1564,8 +1564,8 @@
     },
     "unknownNames": "flust knows how many, not which ones. Apple doesn't give it the names.",
     "removed": "What you chose is no longer in Screen Time.",
-    "voided": "Access to Screen Time was removed in the meantime, and Apple then cancels what you had chosen. Choose again to block it again.",
-    "voidedPart": "Access to Screen Time was removed in the meantime, and Apple then cancels what you had chosen before. What you have chosen since is blocked.",
+    "voided": "flust lost access to Screen Time for a while, and Apple may have canceled your choice. Choose again to block it again.",
+    "voidedPart": "flust lost access to Screen Time for a while, and Apple may have canceled what you had chosen before. What you have chosen since is blocked.",
     "held": "What you chose is still there, but flust can't confirm its access to Screen Time.",
     "mayReturn": "Blocking can come back if you give flust access to Screen Time again.",
     "action": {
@@ -1578,11 +1578,12 @@
     "change": "Change what is blocked",
     "unblockAll": "Unblock everything",
     "forget": "Stop blocking",
-    "what": "Choose apps, sites, or whole categories such as social networks. They are blocked right away, and stay blocked until you remove them.",
-    "sites": "Blocking the Instagram app may not block Instagram in Safari. For that, choose the site too.",
-    "delay": "If you remove something, it stays blocked for 20 minutes, then flust asks you to confirm.",
-    "brake": "It's a brake for hard moments, not a wall. You can remove it in Settings with no wait, and flust only sees it when it next opens.",
-    "backup": "A backup doesn't keep what you chose. On another iPhone, you'll have to choose again.",
+    "what": "Choose apps, sites or a whole category, such as social networks. They are blocked right away.",
+    "sites": "If you block the Instagram app, you may still reach Instagram in Safari. Choose the site too.",
+    "delay": "What you remove stays blocked for 20 minutes, then you confirm.",
+    "brake": "Everything can also be unblocked in Settings with no wait. flust can't see it while it is closed.",
+    "backup": "Your backup doesn't keep this choice. On another iPhone, you'll have to choose again.",
+    "access": "The first time, the iPhone may ask you to give flust access to Screen Time.",
     "picker": {
       "title": "To block",
       "cancel": "Cancel",
@@ -1590,7 +1591,7 @@
     },
     "problem": {
       "too-many": "Apple takes at most 50 apps, 50 categories and 50 sites. Nothing changed. Try choosing a whole category instead.",
-      "too-many-swapped": "With what is still blocked, this goes over the 50 Apple takes. Nothing was added. Confirm what you remove first, after the wait, then add the rest.",
+      "too-many-swapped": "Apple takes at most 50 apps, 50 categories and 50 sites, and what you remove still counts during the wait. Nothing was added. Confirm first, then add the rest.",
       "not-authorized": "Without access to Screen Time, flust can't block anything.",
       "unavailable": "flust couldn't apply what you chose. Try again."
     },
@@ -1604,7 +1605,7 @@
       "saveFailed": "The request wasn't saved. What you wanted to remove stays blocked.",
       "kept": "flust couldn't unblock what you asked. It stays blocked.",
       "unconfirmed": "flust can't confirm that it is unblocked.",
-      "changed": "flust no longer finds this choice as it was in Screen Time, so it can't unblock it. What is blocked stays blocked. You can ask to unblock everything."
+      "changed": "flust no longer finds in Screen Time what you wanted to unblock. What is blocked stays blocked. You can ask to unblock everything."
     }
   },
   "licenses": {
@@ -1622,8 +1623,8 @@
     "back": "Back",
     "choices": "App icon",
     "intro": {
-      "android": "Changes the icon and name of flust on the phone's home screen.",
-      "ios": "Changes the icon of flust on the phone's home screen."
+      "android": "Change the icon and name of flust on your home screen and in recent apps.",
+      "ios": "Change the icon of flust on your home screen."
     },
     "default": {
       "name": "flust",
@@ -1635,17 +1636,12 @@
       "android": "Neutral icon and name",
       "ios": "Neutral icon, the name stays flust"
     },
-    "changes": "What changes",
-    "changesText": {
-      "android": "The icon and name on the home screen and in recent apps, and the small icon of notifications in the status bar.",
-      "ios": "The icon on the home screen."
-    },
     "stays": "What stays visible",
     "staysText": {
-      "android": "The name flust at the top of notifications, with its icon on recent versions of Android, in the app list of the phone's settings and on the store.",
-      "ios": "The name flust under the icon and at the top of notifications. The phone shows a message each time the icon changes."
+      "android": "The name flust at the top of notifications, sometimes with its icon. You'll also see it in the phone's settings and on the store.",
+      "ios": "The name flust under the icon and at the top of notifications. Your iPhone also shows a message when you change the icon."
     },
-    "closes": "flust will close. Open it again from its new icon, which can take a few seconds to appear.",
+    "closes": "flust will close. Open it again with its new icon, which can take a few seconds to appear.",
     "apply": "Apply",
     "failed": "The icon didn't change. Try again.",
     "value": {

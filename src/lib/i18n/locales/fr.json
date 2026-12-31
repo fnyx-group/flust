@@ -113,7 +113,7 @@
       "puzzle": {
         "name": "Relie l'onde",
         "detail": "Un petit puzzle pour occuper les yeux et les mains",
-        "hint": "Se joue surtout avec les yeux. Avec un lecteur d'écran, chaque morceau dit par quels côtés il est ouvert.",
+        "hint": "Tu y joues surtout avec les yeux. Avec un lecteur d'écran, chaque morceau te dit par quels côtés il est ouvert.",
         "rule": "Tourne les morceaux jusqu'à n'avoir qu'une seule onde.",
         "ends": "L'onde entre à gauche, ligne {{entry}}, et sort à droite, ligne {{exit}}.",
         "solved": "Tout est relié.",
@@ -382,10 +382,10 @@
     "back": "Retour",
     "data": {
       "row": "Tes données",
-      "backup": "Créer un fichier chiffré, à restaurer dans flust.",
-      "restore": "Reprendre un parcours sauvegardé.",
-      "export": "Lire tes données en dehors de flust.",
-      "newPhone": "Pour changer de téléphone, utilise une sauvegarde et garde sa phrase de passe."
+      "backup": "Garde une copie chiffrée de ton parcours.",
+      "restore": "Retrouve un parcours sauvegardé.",
+      "export": "Lis tes données en dehors de flust.",
+      "newPhone": "Si tu changes de téléphone, il te faudra une sauvegarde et sa phrase de passe."
     }
   },
   "backup": {
@@ -408,10 +408,10 @@
     "notConfirmed": "Aucune sauvegarde n'a été faite.",
     "locked": "flust s'est verrouillé entre-temps. Aucune sauvegarde n'a été faite. Réessaie.",
     "encryptionFailed": "Le chiffrement n'a pas marché. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
-    "tooLarge": "La sauvegarde serait trop grande pour être restaurée. Exporte tes données pour en garder une copie, supprime de longues notes du journal, puis réessaie.",
+    "tooLarge": "Cette sauvegarde serait trop grande pour être restaurée. Exporte tes données pour garder tes notes, supprime les plus longues, puis réessaie.",
     "failed": "La sauvegarde n'a pas été enregistrée. Réessaie, ou choisis un autre dossier.",
     "olderFileLost": "La sauvegarde n'a pas été enregistrée. Si elle remplaçait un fichier, il est perdu aussi. Réessaie, ou choisis un autre dossier.",
-    "leftUnchecked": "flust n'a pas pu vérifier la sauvegarde. Un fichier est peut-être resté dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier.",
+    "leftUnchecked": "flust n'a pas pu vérifier ta sauvegarde. Un nouveau fichier est peut-être dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier.",
     "saved": {
       "title": "Sauvegarde enregistrée",
       "file": "Le fichier {{name}} est dans le dossier choisi.",
@@ -469,11 +469,11 @@
     "cancel": "Annuler",
     "notConfirmed": "Rien n'a été exporté.",
     "locked": "flust n'est pas resté ouvert jusqu'au bout. Rien n'a été exporté. Réessaie.",
-    "emptyFileLeft": "flust n'est pas resté ouvert jusqu'au bout. Rien n'a été exporté, mais un fichier vide est peut-être resté dans le dossier choisi. Tu peux le supprimer, puis réessayer.",
+    "emptyFileLeft": "flust n'est pas resté ouvert jusqu'au bout, et rien n'a été exporté. Si tu trouves un fichier vide dans le dossier choisi, supprime-le, puis réessaie.",
     "readFailed": "flust n'a pas pu lire tes données. Rien n'a été écrit. Réessaie.",
     "failed": "L'export n'a pas été enregistré, et aucun fichier n'a été gardé. Réessaie, ou choisis un autre dossier.",
     "olderFileLost": "L'export n'a pas été enregistré. S'il remplaçait un fichier, il est perdu aussi. Réessaie, ou choisis un autre dossier.",
-    "leftUnchecked": "flust n'a pas pu vérifier l'export. Le fichier est peut-être resté dans le dossier choisi, en clair. Regarde s'il y est, et supprime-le s'il ne s'ouvre pas. Réessaie, ou choisis un autre dossier.",
+    "leftUnchecked": "flust n'a pas pu vérifier l'export. Un fichier incomplet est peut-être dans le dossier choisi, en clair. Si tu le trouves, supprime-le. Réessaie, ou choisis un autre dossier.",
     "confirm": {
       "title": "Exporter sans chiffrement ?",
       "message": "Le fichier n'est pas chiffré, et peut se synchroniser en ligne.",
@@ -505,8 +505,8 @@
     "licenses": "Licences",
     "intro": "flust est une app gratuite pour arrêter le porno.",
     "doesNotTitle": "Tes données",
-    "doesNot": "flust ne demande pas de compte et n'affiche pas de pub. Il n'y a pas de pistage non plus. Tes données restent chiffrées sur ton téléphone.",
-    "filterNetwork": "Quand le filtre est actif, les noms des sites autorisés sortent du téléphone, chiffrés.",
+    "doesNot": "flust ne te demande pas de compte, ne te montre pas de pub et ne te piste pas. Tes données restent chiffrées sur ton téléphone.",
+    "filterNetwork": "Avec le filtre, les noms des sites non bloqués sortent du téléphone, chiffrés.",
     "associationTitle": "fnyx-group",
     "association": "Une association loi 1901 à but non lucratif. Des bénévoles y font des logiciels libres.",
     "associationLink": "Association",
@@ -519,7 +519,7 @@
     "filter": "Si le filtre ou le blocage d'apps est actif, il est désactivé aussi.",
     "stays": "Le filtre et l'icône de l'app restent comme ils sont.",
     "final": "C'est définitif.",
-    "noRecovery": "Une sauvegarde permet de retrouver seulement ce qu'elle contient.",
+    "noRecovery": "Tu pourras retrouver seulement ce qui est dans une sauvegarde.",
     "lapseHint": "Si c'est à cause d'un écart, tu peux tout garder, tes jours propres aussi.",
     "continue": "Effacer tes données",
     "confirm": {
@@ -540,7 +540,7 @@
       "title": "Tes données ont été effacées",
       "body": "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple ou le blocage d'apps est peut-être encore actif.",
       "settings": "Pour les retirer, ouvre Réglages, cherche Temps d'écran, puis retire l'accès de flust.",
-      "later": "Tu peux aussi continuer. Si l'un des deux est encore actif, tu pourras le désactiver dans flust, après l'attente de 20 minutes.",
+      "later": "Tu peux aussi continuer. Ce qui est encore actif pourra être désactivé dans flust, après 20 minutes d'attente.",
       "failed": "flust n'a toujours pas pu tout retirer.",
       "retry": "Réessayer",
       "continue": "Continuer"
@@ -663,9 +663,9 @@
       },
       "final": "Effacer, c'est définitif.",
       "loss": {
-        "key-missing": "Une sauvegarde permet de retrouver seulement ce qu'elle contient.",
-        "database-unreadable": "Une sauvegarde permet de retrouver seulement ce qu'elle contient.",
-        "journey-corrupted": "Tout ce que contient flust sera supprimé, ton journal compris. Une sauvegarde permet de retrouver seulement ce qu'elle contient."
+        "key-missing": "Tu pourras retrouver seulement ce qui est dans une sauvegarde.",
+        "database-unreadable": "Tu pourras retrouver seulement ce qui est dans une sauvegarde.",
+        "journey-corrupted": "Tout ce que contient flust sera supprimé, ton journal compris. Tu pourras retrouver seulement ce qui est dans une sauvegarde."
       },
       "newUnopened": "flust n'a pas pu préparer son nouveau stockage. Rien n'y a été enregistré.",
       "startOver": "Effacer et recommencer",
@@ -674,9 +674,9 @@
         "title": "Tout effacer ?",
         "body": "Tout ce que contient flust sera supprimé. C'est définitif.",
         "loss": {
-          "key-missing": "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde permet de retrouver seulement ce qu'elle contient.",
-          "database-unreadable": "Tout ce que contient flust sera supprimé. C'est définitif. Une sauvegarde permet de retrouver seulement ce qu'elle contient.",
-          "journey-corrupted": "Tout ce que contient flust sera supprimé, ton journal compris. C'est définitif. Une sauvegarde permet de retrouver seulement ce qu'elle contient."
+          "key-missing": "Tout ce que contient flust sera supprimé. C'est définitif. Tu pourras retrouver seulement ce qui est dans une sauvegarde.",
+          "database-unreadable": "Tout ce que contient flust sera supprimé. C'est définitif. Tu pourras retrouver seulement ce qui est dans une sauvegarde.",
+          "journey-corrupted": "Tout ce que contient flust sera supprimé, ton journal compris. C'est définitif. Tu pourras retrouver seulement ce qui est dans une sauvegarde."
         },
         "erase": "Tout effacer",
         "cancel": "Annuler"
@@ -742,7 +742,7 @@
     },
     "filter": {
       "title": "Un filtre pour tout le téléphone",
-      "subtitle": "Bloque les sites pour adultes et le porno IA.",
+      "subtitle": "flust bloque les sites porno qu'il connaît, y compris ceux de porno IA.",
       "label": "Ce que fait le filtre",
       "on": "Le filtre est activé.",
       "later": "Tu pourras l'activer dans les réglages."
@@ -921,7 +921,7 @@
       "range": "{{start}} à {{end}}",
       "midnight": "minuit",
       "leading": "C'est souvent plus dur entre {{start}} et {{end}}.",
-      "source": "D'après tes écarts et les fois où tu as touché \"J'ai une envie\"."
+      "source": "D'après tes écarts et les fois où tu as ouvert flust pour une envie."
     },
     "notEnough": "Pas encore assez pour y voir clair.",
     "failed": "Impossible d'afficher la suite.",
@@ -938,8 +938,8 @@
       "weekday": "Le {{weekday}}, c'est souvent plus dur entre {{start}} et {{end}}.",
       "night": "Dans la nuit du {{before}} au {{weekday}}, c'est souvent plus dur entre {{start}} et {{end}}.",
       "anyDay": "Quand c'est dur, c'est souvent entre {{start}} et {{end}}.",
-      "weeks": "{{number}} semaines sur les {{of}} dernières, d'après tes écarts et les fois où tu as touché \"J'ai une envie\".",
-      "days": "{{number}} jours sur les {{of}} dernières semaines, d'après tes écarts et les fois où tu as touché \"J'ai une envie\".",
+      "weeks": "{{number}} semaines sur les {{of}} dernières, d'après tes écarts et les fois où tu as ouvert flust pour une envie.",
+      "days": "{{number}} jours sur les {{of}} dernières semaines, d'après tes écarts et les fois où tu as ouvert flust pour une envie.",
       "askWeekday": "Tu veux un rappel juste avant, le {{weekday}} à {{time}} ?",
       "askAnyDay": "Tu veux un rappel juste avant, tous les jours à {{time}} ?",
       "yes": "Oui, je veux bien",
@@ -960,7 +960,7 @@
     "harderHours": {
       "title": "Heures plus dures",
       "weekday": "Le {{weekday}}, d'après tes statistiques.",
-      "anyDay": "Avant les heures que tes statistiques montrent."
+      "anyDay": "Avant les heures les plus dures, d'après tes statistiques."
     },
     "ranks": {
       "title": "Nouveaux rangs"
@@ -1266,13 +1266,13 @@
   },
   "trustedPerson": {
     "title": "Ta personne de confiance",
-    "intro": "Quelqu'un à qui parler quand c'est dur. Tu retrouveras cette personne dans \"Besoin d'aide ?\" et derrière \"Parler à quelqu'un\".",
+    "intro": "Quelqu'un à qui parler quand c'est dur. Tu pourras lui écrire ou l'appeler depuis flust.",
     "name": "Son prénom",
     "number": "Son numéro",
     "message": "Ton message",
     "defaultMessage": "Salut, tu as un moment ? J'aimerais te parler.",
-    "messageHelp": "flust ouvre tes messages avec ce texte, et c'est toi qui envoies.",
-    "privacy": "Son prénom et son numéro restent chiffrés dans flust. Un message ou un appel passe par ton téléphone, comme d'habitude. flust ne le protège plus, et il y laisse une trace.",
+    "messageHelp": "flust prépare le message, et c'est toi qui l'envoies.",
+    "privacy": "Son prénom et son numéro restent chiffrés dans flust. Si tu lui écris ou l'appelles, ton téléphone en garde une trace, comme d'habitude.",
     "loadFailed": "Ça ne s'est pas ouvert. Réessaie.",
     "unreadable": "flust n'arrive plus à lire ce qui était gardé ici. Tu peux le retirer, ou remplir à nouveau les champs.",
     "remove": "Retirer cette personne",
@@ -1388,15 +1388,15 @@
     },
     "filter": "Filtre",
     "youtubeStrict": "YouTube strict",
-    "youtubeStrictHint": "Masque plus de vidéos que le mode restreint de base.",
+    "youtubeStrictHint": "Cache encore plus de vidéos que le filtre seul.",
     "youtubeStrictFailed": "YouTube strict n'a pas pu être activé.",
-    "how": "Comment ça marche",
-    "blocks": "Bloque les sites pour adultes et le porno IA. Active SafeSearch sur les principaux moteurs de recherche.",
-    "safeSearch": "Active SafeSearch sur les principaux moteurs de recherche.",
-    "resolvers": "Les sites autorisés passent chiffrés par Quad9, DNS.SB ou Cloudflare.",
-    "profiles": "Un second profil sur ce téléphone, comme un profil professionnel ou le Dossier sécurisé, n'est pas filtré.",
-    "chrome": "Chrome ne charge plus ? Dans ses paramètres, mets le DNS sécurisé sur Automatique.",
-    "delay": "Si tu demandes à désactiver le filtre, tu as 20 minutes pour changer d'avis.",
+    "more": "En savoir plus",
+    "blocks": "Avec le filtre, les sites porno que flust connaît ne s'ouvrent plus, y compris ceux de porno IA.",
+    "safeSearch": "Tes résultats de recherche sont filtrés aussi, sur les principaux moteurs.",
+    "resolvers": "Quand un site n'est pas bloqué, flust demande son adresse à Quad9, DNS.SB ou Cloudflare. La demande est chiffrée.",
+    "profiles": "Si tu as un autre profil sur ce téléphone, comme un profil pro ou le Dossier sécurisé, il n'est pas filtré.",
+    "chrome": "Si Chrome ne charge plus rien, va dans ses paramètres et mets le DNS sécurisé sur Automatique.",
+    "delay": "Si tu veux désactiver le filtre, tu attends 20 minutes, puis tu confirmes.",
     "alwaysOn": "VPN permanent",
     "alwaysOnGear": "Touche la roue dentée à côté de flust, puis active VPN permanent.",
     "alwaysOnAlone": "Laisse l'option \"Bloquer les connexions sans VPN\" désactivée, sinon plus rien ne se charge.",
@@ -1446,9 +1446,9 @@
         "action": "Réactiver le filtre"
       }
     },
-    "no-answer": "Quad9, DNS.SB et Cloudflare ne répondent pas, alors les sites ne s'ouvrent pas. Si le Wi-Fi te demande de te connecter, fais-le d'abord. Sinon, essaie un autre réseau. flust réessaie tout seul.",
+    "no-answer": "Les sites ne s'ouvrent pas pour l'instant. Si ce Wi-Fi te demande de te connecter, fais-le d'abord. Sinon, essaie un autre réseau. flust réessaie tout seul.",
     "offline": "Le filtre reprend dès que la connexion revient.",
-    "lockdown": "L'option \"Bloquer les connexions sans VPN\" est activée. Le VPN de flust ne fait passer que les noms des sites, alors plus rien ne se charge. Dans les réglages VPN, touche la roue dentée à côté de flust et désactive cette option.",
+    "lockdown": "Rien ne se charge, à cause d'une option d'Android. Dans les réglages VPN, touche la roue dentée à côté de flust et désactive \"Bloquer les connexions sans VPN\".",
     "check": "Réessayer",
     "request": {
       "stays": {
@@ -1500,14 +1500,14 @@
     "failed": "Le filtre n'a pas pu démarrer. Réessaie.",
     "screenTime": {
       "onboardingTitle": "Le filtre pour adultes d'Apple",
-      "onboardingSubtitle": "Bloque des sites pour adultes et certains sites de porno IA.",
-      "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Quand il est actif, la navigation privée de Safari est désactivée.",
-      "privacy": "flust n'envoie rien. Les conditions d'Apple s'appliquent.",
+      "onboardingSubtitle": "Il bloque des sites porno, dont certains sites de porno IA.",
+      "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Tant qu'il est actif, tu n'as plus la navigation privée dans Safari.",
+      "privacy": "flust n'envoie rien. Le filtre est celui d'Apple, avec ses propres conditions.",
       "dialog": "L'iPhone peut ensuite te demander de donner à flust l'accès à Temps d'écran.",
       "accept": "Activer",
       "asked": "flust a demandé l'accès à Temps d'écran et attend la réponse.",
-      "limits": "Le filtre n'impose pas SafeSearch. Les apps qui n'utilisent pas le moteur de Safari ne sont peut-être pas couvertes, et certains sites peuvent encore passer.",
-      "removal": "Retirer le filtre dans Réglages ne demande aucune attente, et flust ne peut pas le voir avant sa prochaine ouverture.",
+      "limits": "Certains sites peuvent encore passer, et certaines apps ne sont peut-être pas filtrées. Pour tes recherches, active SafeSearch toi-même.",
+      "removal": "On peut retirer le filtre dans Réglages sans attendre. flust ne le voit pas tant qu'il est fermé.",
       "on": "Le filtre est activé.",
       "unconfirmed": {
         "held": "Le réglage du filtre est toujours là, mais flust ne peut pas confirmer son accès à Temps d'écran.",
@@ -1564,8 +1564,8 @@
     },
     "unknownNames": "flust sait combien, mais pas lesquels. Apple ne lui donne pas les noms.",
     "removed": "Ce que tu avais choisi n'est plus dans Temps d'écran.",
-    "voided": "L'accès à Temps d'écran a été retiré entre-temps, et Apple annule alors ce que tu avais choisi. Refais ton choix pour bloquer à nouveau.",
-    "voidedPart": "L'accès à Temps d'écran a été retiré entre-temps, et Apple annule alors ce que tu avais choisi avant. Ce que tu as choisi depuis est bloqué.",
+    "voided": "flust a perdu l'accès à Temps d'écran pendant un moment, et Apple a pu annuler ton choix. Refais-le pour bloquer à nouveau.",
+    "voidedPart": "flust a perdu l'accès à Temps d'écran pendant un moment, et Apple a pu annuler ce que tu avais choisi avant. Ce que tu as choisi depuis est bloqué.",
     "held": "Ton choix est toujours là, mais flust ne peut pas confirmer son accès à Temps d'écran.",
     "mayReturn": "Le blocage peut revenir si tu redonnes à flust l'accès à Temps d'écran.",
     "action": {
@@ -1578,11 +1578,12 @@
     "change": "Modifier ton choix",
     "unblockAll": "Tout débloquer",
     "forget": "Ne plus rien bloquer",
-    "what": "Choisis des apps, des sites, ou des catégories entières comme les réseaux sociaux. C'est bloqué tout de suite, et ça le reste tant que tu ne le retires pas.",
-    "sites": "Bloquer l'app Instagram ne bloque pas forcément Instagram dans Safari. Pour ça, choisis aussi le site.",
-    "delay": "Si tu retires quelque chose, ça reste bloqué 20 minutes, puis flust te demande de confirmer.",
-    "brake": "C'est un frein pour les moments difficiles, pas un mur. Tu peux l'enlever dans Réglages sans attendre, et flust ne le voit qu'à sa prochaine ouverture.",
-    "backup": "Une sauvegarde ne garde pas ton choix. Sur un autre iPhone, il faudra le refaire.",
+    "what": "Choisis des apps, des sites ou toute une catégorie, comme les réseaux sociaux. C'est bloqué tout de suite.",
+    "sites": "Si tu bloques l'app Instagram, tu peux encore tomber sur Instagram dans Safari. Choisis aussi le site.",
+    "delay": "Ce que tu retires reste bloqué 20 minutes, puis tu confirmes.",
+    "brake": "On peut aussi tout débloquer dans Réglages sans attendre. flust ne le voit pas tant qu'il est fermé.",
+    "backup": "Ta sauvegarde ne garde pas ce choix. Sur un autre iPhone, tu devras le refaire.",
+    "access": "La première fois, l'iPhone peut te demander de donner à flust l'accès à Temps d'écran.",
     "picker": {
       "title": "À bloquer",
       "cancel": "Annuler",
@@ -1590,7 +1591,7 @@
     },
     "problem": {
       "too-many": "Apple accepte au plus 50 apps, 50 catégories et 50 sites. Rien n'a changé. Choisis plutôt une catégorie entière.",
-      "too-many-swapped": "Avec ce qui est encore bloqué, ça dépasse les 50 qu'Apple accepte. Rien n'a été ajouté. Confirme d'abord ce que tu retires, après l'attente, puis ajoute le reste.",
+      "too-many-swapped": "Apple accepte au plus 50 apps, 50 catégories et 50 sites, et ce que tu retires compte encore pendant l'attente. Rien n'a été ajouté. Confirme d'abord, puis ajoute le reste.",
       "not-authorized": "Sans accès à Temps d'écran, flust ne peut rien bloquer.",
       "unavailable": "flust n'a pas pu appliquer ton choix. Réessaie."
     },
@@ -1604,7 +1605,7 @@
       "saveFailed": "La demande n'a pas été enregistrée. Ce que tu voulais retirer reste bloqué.",
       "kept": "flust n'a pas pu débloquer ce que tu as demandé. Ça reste bloqué.",
       "unconfirmed": "flust n'arrive pas à vérifier que c'est débloqué.",
-      "changed": "flust ne retrouve plus ce choix tel quel dans Temps d'écran, et ne peut donc pas le débloquer. Ce qui est bloqué le reste. Tu peux demander à tout débloquer."
+      "changed": "flust ne retrouve plus dans Temps d'écran ce que tu voulais débloquer. Ce qui est bloqué le reste. Tu peux demander à tout débloquer."
     }
   },
   "licenses": {
@@ -1622,8 +1623,8 @@
     "back": "Retour",
     "choices": "Icône de l'app",
     "intro": {
-      "android": "Change l'icône et le nom de flust sur l'écran d'accueil du téléphone.",
-      "ios": "Change l'icône de flust sur l'écran d'accueil du téléphone."
+      "android": "Change l'icône et le nom de flust sur ton écran d'accueil et dans les apps récentes.",
+      "ios": "Change l'icône de flust sur ton écran d'accueil."
     },
     "default": {
       "name": "flust",
@@ -1635,17 +1636,12 @@
       "android": "Icône et nom neutres",
       "ios": "Icône neutre, le nom reste flust"
     },
-    "changes": "Ce qui change",
-    "changesText": {
-      "android": "L'icône et le nom sur l'écran d'accueil et dans les apps récentes, et la petite icône des notifications dans la barre d'état.",
-      "ios": "L'icône sur l'écran d'accueil."
-    },
     "stays": "Ce qui reste visible",
     "staysText": {
-      "android": "Le nom flust en haut des notifications, avec son icône sur les versions récentes d'Android, dans la liste des apps des réglages du téléphone et sur le store.",
-      "ios": "Le nom flust sous l'icône et en haut des notifications. Le téléphone affiche un message à chaque changement d'icône."
+      "android": "Le nom flust en haut des notifications, parfois avec son icône. Tu le verras aussi dans les réglages du téléphone et sur le store.",
+      "ios": "Le nom flust sous l'icône et en haut des notifications. Ton iPhone affiche aussi un message quand tu changes l'icône."
     },
-    "closes": "flust va se fermer. Rouvre-le depuis sa nouvelle icône, qui peut mettre quelques secondes à apparaître.",
+    "closes": "flust va se fermer. Rouvre-le avec sa nouvelle icône, qui peut mettre quelques secondes à apparaître.",
     "apply": "Appliquer",
     "failed": "L'icône n'a pas changé. Réessaie.",
     "value": {
