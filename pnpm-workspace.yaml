@@ -46,10 +46,14 @@ overrides:
   # cross-spawn (GHSA-ghv9-86vm-4v8m) comes from Expo and React Native tools, not the app. Remove
   # once @expo/spawn-async and @react-native/debugger-shell require 7.1.0 or later.
   cross-spawn@7: ^7.1.0
-  # ws (GHSA-37g9-w4hg-h9qr) serves Metro, the Expo CLI and React Native tools, not the app. Remove
+  # ws (GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w,
+  # GHSA-25qv-j4h4-x525) serves Metro, the Expo CLI and React Native tools, not the app. Remove
   # each line once every package that uses that major requires the patched version or later.
-  ws@7: ^7.5.14
-  ws@8: ^8.23.0
+  ws@7: ^7.5.16
+  ws@8: ^8.23.4
+  # js-yaml (GHSA-2xrw-5p2q-h55j) comes from the Expo CLI, not the app. Remove once @expo/xcpretty
+  # requires 4.3.3 or later.
+  js-yaml@4: ^4.3.3
   # terser (GHSA-6jpm-p5cq-9q44) comes from Metro and does not run in release builds, which use
   # Hermes. Remove once metro-minify-terser requires 5.51.3 or later.
   terser@5: ^5.51.3
