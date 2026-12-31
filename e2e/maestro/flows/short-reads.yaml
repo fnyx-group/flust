@@ -4,6 +4,14 @@ appId: org.fnyxgroup.flust
 ---
 - runFlow: ../common/onboard.yaml
 - tapOn: Journey
+# On iOS a row behind the tab bar counts as visible, so the page moves first.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 30%
 - scrollUntilVisible:
     element: Short reads
 - tapOn: Short reads
