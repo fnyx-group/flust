@@ -678,7 +678,7 @@ A screen pushed over the tabs. Under the back button, scrolling, with 24 points 
 
 1. Centered, the [mark](#mark), 62 points wide, with "flust" beside it (brand stacked style), then "Version 0.1.0" and "Par fnyx-group" (16/400, secondary text). The mark and the name are the title of the screen.
 2. What flust is (paragraph, secondary text).
-3. Rows: "Site web", "Code source", "Association" and "Support", each with an arrow to the upper right instead of a chevron, then "Licences", which opens the licenses of the filter's lists and of the app's libraries, and "Rapport d'erreurs", which opens the error report.
+3. Rows: "Site web", "Code source", "Association", "Support" and "Politique de confidentialité", each with an arrow to the upper right instead of a chevron, then "Licences", which opens the licenses of the filter's lists and of the app's libraries, and "Rapport d'erreurs", which opens the error report.
 4. Under section labels: "Tes données", what flust does not do and where the data stays, with a line about the filter on Android, and "fnyx-group", the association (15/400, line height 22).
 5. The license (detail, secondary text).
 
