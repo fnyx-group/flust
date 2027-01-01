@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, AppState, Linking, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -6,6 +6,7 @@ import { localDayNumber } from '@/domain/local-time';
 import type { RiskMomentId } from '@/domain/presets';
 import {
   allRemindersOff,
+  DEFAULT_REMINDER_SETTINGS,
   hasTimedRiskMoment,
   movedTo,
   setCheckInReminder,
@@ -42,6 +43,17 @@ type Loaded = {
   riskMoments: readonly RiskMomentId[] | null;
 };
 
+type Change = (from: ReminderSettings) => ReminderSettings;
+type HarderHours = NonNullable<ReminderSettings['harderHours']>;
+
+const changeHarderHours =
+  (change: (from: HarderHours) => Partial<HarderHours>): Change =>
+  (from) => ({
+    ...from,
+    harderHours:
+      from.harderHours === null ? null : { ...from.harderHours, ...change(from.harderHours) },
+  });
+
 // The reminders whose time can be changed.
 type TimedReminder = 'checkIn' | 'harderHours';
 
@@ -55,12 +67,20 @@ export function RemindersScreen() {
   const lock = useLock();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
+  // What the next change starts from. Several can be made before the first one is asked for, saved
+  // and drawn: each waits for the save before it, and starts from what is stored then.
+  const latest = useRef({ settings: DEFAULT_REMINDER_SETTINGS, granted: false });
+  const saves = useRef<Promise<void>>(Promise.resolve());
+  const asking = useRef<Promise<boolean> | null>(null);
   const [notice, setNotice] = useState<'save-failed' | 'load-failed' | null>(null);
   const [editing, setEditing] = useState<TimedReminder | null>(null);
   const [{ hour12 }] = useState(deviceCalendar);
 
   const readPermission = useCallback(() => {
-    void notifier.getPermission().then(setPermission);
+    void notifier.getPermission().then((read) => {
+      latest.current.granted = read.granted;
+      setPermission(read);
+    });
   }, []);
 
   const load = useCallback(() => {
@@ -75,6 +95,7 @@ export function RemindersScreen() {
           return;
         }
         setNotice((shown) => (shown === 'load-failed' ? null : shown));
+        latest.current.settings = settings.value;
         setLoaded({
           settings: settings.value,
           riskMoments: profile.ok ? profile.value.riskMoments : null,
@@ -137,43 +158,61 @@ export function RemindersScreen() {
       AccessibilityInfo.announceForAccessibility(t('reminders.saveFailed'));
   }
 
-  async function save(next: ReminderSettings) {
-    const saved = await storage.reminders.save(next);
-    if (!saved.ok) return saySaveFailed();
-    setNotice(null);
-    setLoaded({ settings: next, riskMoments });
-    requestReminderSync();
+  function put(next: ReminderSettings) {
+    latest.current.settings = next;
+    setLoaded((shown) => shown && { ...shown, settings: next });
   }
 
-  // Turning one on asks for notifications first, and stays off if they are not allowed.
-  async function allowed(): Promise<boolean> {
-    if (granted) return true;
+  function save(change: Change): Promise<void> {
+    const store = async () => {
+      const next = change(latest.current.settings);
+      const saved = await storage.reminders.save(next);
+      if (!saved.ok) return saySaveFailed();
+      put(next);
+      requestReminderSync();
+    };
+    saves.current = saves.current.then(store, store);
+    return saves.current;
+  }
+
+  // Turning one on asks for notifications first, and stays off if they are not allowed. Another one
+  // turned on meanwhile waits for the same answer.
+  function allowed(): Promise<boolean> {
+    if (asking.current !== null) return asking.current;
+    if (latest.current.granted) return Promise.resolve(true);
+    asking.current = ask().finally(() => {
+      asking.current = null;
+    });
+    return asking.current;
+  }
+
+  async function ask(): Promise<boolean> {
     const asked =
       permission?.canAskAgain === false ? permission : await askForNotifications(storage, lock);
     if (asked === null) {
       saySaveFailed();
       return false;
     }
+    latest.current.granted = asked.granted;
+    if (asked.granted) put(allRemindersOff(latest.current.settings));
     setPermission(asked);
     return asked.granted;
   }
 
-  async function toggle(change: (on: boolean) => ReminderSettings, on: boolean) {
+  async function toggle(on: boolean, change: Change) {
+    setNotice(null);
     if (on && !(await allowed())) return;
-    await save(change(on));
+    await save(change);
   }
 
   const { harderHours } = settings;
 
   function saveTime(reminder: TimedReminder, minute: MinuteOfDay) {
+    setNotice(null);
     if (reminder === 'checkIn') {
-      return save({ ...settings, checkIn: { ...settings.checkIn, minute } });
+      return save((from) => ({ ...from, checkIn: { ...from.checkIn, minute } }));
     }
-    return save({
-      ...settings,
-      harderHours:
-        harderHours === null ? null : { ...harderHours, ...movedTo(harderHours, minute) },
-    });
+    return save(changeHarderHours((from) => movedTo(from, minute)));
   }
 
   function timeChip(reminder: TimedReminder, minute: MinuteOfDay) {
@@ -201,10 +240,8 @@ export function RemindersScreen() {
             accessory={settings.checkIn.on && timeChip('checkIn', settings.checkIn.minute)}
             value={settings.checkIn.on}
             onChange={(on) =>
-              void toggle(
-                (value) =>
-                  setCheckInReminder(settings, value, localDayNumber(Date.now(), deviceOffsetAt)),
-                on,
+              void toggle(on, (from) =>
+                setCheckInReminder(from, on, localDayNumber(Date.now(), deviceOffsetAt)),
               )
             }
           />
@@ -213,7 +250,7 @@ export function RemindersScreen() {
             subtitle={t('reminders.riskHours.subtitle')}
             value={settings.riskHours}
             disabled={!timedMoments && !settings.riskHours}
-            onChange={(on) => void toggle((value) => ({ ...settings, riskHours: value }), on)}
+            onChange={(on) => void toggle(on, (from) => ({ ...from, riskHours: on }))}
           />
           {harderHours !== null && (
             <SwitchRow
@@ -223,8 +260,8 @@ export function RemindersScreen() {
               value={harderHours.on}
               onChange={(on) =>
                 void toggle(
-                  (value) => ({ ...settings, harderHours: { ...harderHours, on: value } }),
                   on,
+                  changeHarderHours(() => ({ on })),
                 )
               }
             />
@@ -232,7 +269,7 @@ export function RemindersScreen() {
           <SwitchRow
             title={t('reminders.ranks.title')}
             value={settings.ranks}
-            onChange={(on) => void toggle((value) => ({ ...settings, ranks: value }), on)}
+            onChange={(on) => void toggle(on, (from) => ({ ...from, ranks: on }))}
           />
         </RowGroup>
         {!timedMoments && (

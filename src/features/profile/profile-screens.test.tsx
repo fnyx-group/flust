@@ -17,6 +17,7 @@ import { createI18n } from '@/lib/i18n';
 import { LINE_SHARE } from '@/ui/keyboard-screen';
 import { typography } from '@/ui/theme';
 import { unwrap } from '@test/arbitraries';
+import { pressAtOnce } from '@test/at-once';
 import { fakePlaces, scrollOf, writeIn } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -158,6 +159,47 @@ it('keeps a moment chosen while the list is read again after a failed save', asy
   expect(screen.getByRole('checkbox', { name: 'Stress' })).toBeChecked();
   await press('The weekend', 'checkbox');
   expect((await stored()).riskMoments).toEqual(['stress', 'boredom', 'weekend']);
+});
+
+const moment = (name: string) => screen.getByRole('checkbox', { name });
+
+describe('moments tapped faster than the screen is drawn', () => {
+  const tapTwo = async () => {
+    await pressAtOnce(moment('Stress'), moment('Boredom'));
+    await pass();
+  };
+
+  it('are all kept, on screen and in storage', async () => {
+    await open();
+    await pressAtOnce(moment('Stress'), moment('Boredom'), moment('The weekend'));
+    await pass();
+    for (const name of ['Stress', 'Boredom', 'The weekend']) expect(moment(name)).toBeChecked();
+    expect((await stored()).riskMoments).toEqual(['stress', 'boredom', 'weekend']);
+  });
+
+  it('are all kept when only the first save fails', async () => {
+    await open();
+    jest.spyOn(storage.profile, 'saveRiskMoments').mockResolvedValueOnce(err('storage-failed'));
+    await tapTwo();
+    expect(moment('Stress')).toBeChecked();
+    expect(moment('Boredom')).toBeChecked();
+    expect((await stored()).riskMoments).toEqual(['stress', 'boredom']);
+    // The second save holds the first choice too.
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('do not come back with the next one when no save went through', async () => {
+    await open();
+    jest
+      .spyOn(storage.profile, 'saveRiskMoments')
+      .mockResolvedValueOnce(err('storage-failed'))
+      .mockResolvedValueOnce(err('storage-failed'));
+    await tapTwo();
+    expect(moment('Stress')).not.toBeChecked();
+    expect(moment('Boredom')).not.toBeChecked();
+    await press('The weekend', 'checkbox');
+    expect((await stored()).riskMoments).toEqual(['weekend']);
+  });
 });
 
 async function fill() {

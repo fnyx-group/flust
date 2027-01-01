@@ -32,7 +32,7 @@ it('keeps the round view of every day that can be chosen', async () => {
           bounds={startBounds(NOW)}
           offsetAt={() => 0}
           firstWeekday={1}
-          onSelect={setAt}
+          onSelect={(change) => setAt(change)}
         />
       </I18nextProvider>
     );

@@ -8,6 +8,7 @@ import type { Timestamp } from '@/domain/time';
 import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { formatClockTime } from '@/features/shared/clock-time';
 import { Calendar } from '@/features/shared/time-picker/calendar';
+import type { ChangeTime } from '@/features/shared/time-picker/change-time';
 import { formatFullDate, formatShortDate } from '@/features/shared/time-picker/format';
 import { TimeSteppers } from '@/features/shared/time-picker/time-steppers';
 import { NavRow } from '@/ui/nav-row';
@@ -17,7 +18,7 @@ import { spacing } from '@/ui/theme';
 type StartPickerProps = {
   at: Timestamp;
   bounds: TimeBounds;
-  onSelect: (at: Timestamp) => void;
+  onSelect: (change: ChangeTime) => void;
   // The bounds may be of the day before.
   onOpen: () => void;
 };

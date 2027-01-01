@@ -27,8 +27,8 @@ export function PlanStep({
       <PlanFields
         plan={effectivePlan(answers)}
         triggers={triggerOptions(answers.riskMoments)}
-        onChange={(plan: Plan) => onChange({ ...answers, plan })}
-        onType={(plan: Plan) => onType({ ...answers, plan })}
+        onChange={(plan: Plan) => onChange((latest) => ({ ...latest, plan }))}
+        onType={(plan: Plan) => onType((latest) => ({ ...latest, plan }))}
         onTypingEnd={onTypingEnd}
       />
     </StepLayout>

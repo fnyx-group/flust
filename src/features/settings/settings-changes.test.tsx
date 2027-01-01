@@ -1,7 +1,7 @@
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { useState, type PropsWithChildren } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { AccessibilityInfo, Linking, Platform } from 'react-native';
+import { AccessibilityInfo, AppState, Linking, Platform, type AppStateStatus } from 'react-native';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { DEFAULT_LOCK_SETTINGS, type LockSettings } from '@/domain/lock';
@@ -19,6 +19,7 @@ import { AboutScreen } from '@/features/settings/about-screen';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
+import { incrementAtOnce, pressAtOnce, tapOn } from '@test/at-once';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
 // What a person changes on the screens behind the settings, over the real database.
@@ -28,6 +29,7 @@ const mockPhone = {
   permission: { granted: true, canAskAgain: true, neverAsked: false },
   answer: { granted: true, canAskAgain: true, neverAsked: false },
   asked: 0,
+  closePrompt: async () => undefined as void,
   identity: 'default',
   identityFails: false,
   entries: [] as Entries,
@@ -39,6 +41,7 @@ jest.mock('@/features/reminders/notifier', () => ({
     requestPermission: async () => {
       mockPhone.asked += 1;
       mockPhone.permission = mockPhone.answer;
+      await mockPhone.closePrompt();
       return mockPhone.answer;
     },
     clearDelivered: async () => undefined,
@@ -155,6 +158,7 @@ beforeEach(() => {
     permission: { granted: true, canAskAgain: true, neverAsked: false },
     answer: { granted: true, canAskAgain: true, neverAsked: false },
     asked: 0,
+    closePrompt: async () => undefined,
     identity: 'default',
     identityFails: false,
     entries: [],
@@ -235,6 +239,31 @@ describe('the lock', () => {
     expect(unwrap(await storage.lock.loadSettings())).toEqual(DEFAULT_LOCK_SETTINGS);
   });
 
+  it('turns off though a delay is tapped before the screen shows that it is busy', async () => {
+    await open('/lock', { settings: ON, security: { kind: 'passcode' } });
+    unwrap(await storage.lock.saveSettings(ON));
+    await pressAtOnce(screen.getByRole('switch', { name: /^Lock/ }), radio('After 5 min'));
+    await settle();
+    expect(unwrap(await storage.lock.loadSettings())).toEqual({ ...ON, enabled: false });
+    expect(screen.getByRole('switch', { name: /^Lock/ })).not.toBeChecked();
+  });
+
+  it('stays off when a delay is tapped once it is saved, before the screen shows it', async () => {
+    await open('/lock', { settings: ON, security: { kind: 'passcode' } });
+    unwrap(await storage.lock.saveSettings(ON));
+    const turnOff = tapOn(screen.getByRole('switch', { name: /^Lock/ }));
+    // A shorter delay asks the phone nothing, so nothing is drawn before it is saved.
+    const chooseDelay = tapOn(radio('Immediately'));
+    await act(async () => {
+      turnOff();
+      for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
+      chooseDelay();
+    });
+    await settle();
+    expect(unwrap(await storage.lock.loadSettings())).toEqual({ enabled: false, delay: 0 });
+    expect(screen.getByRole('switch', { name: /^Lock/ })).not.toBeChecked();
+  });
+
   it('can be turned off while it is paused, with no screen lock to ask', async () => {
     await open('/lock', { settings: ON, paused: true });
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -293,6 +322,24 @@ describe('the reminders', () => {
     ).toBeOnTheScreen();
   });
 
+  it('save both wheels when they stop together', async () => {
+    await open('/reminders');
+    await press('switch', /^Evening check-in/);
+    await press('button', /, reminder time, /);
+    await incrementAtOnce(screen.getByLabelText('Hours'), screen.getByLabelText('Minutes'));
+    await press('button', 'Save');
+    expect(unwrap(await storage.reminders.load()).checkIn.minute).toBe(22 * 60 + 5);
+  });
+
+  it('count each row that a screen reader moves a wheel by', async () => {
+    await open('/reminders');
+    await press('switch', /^Evening check-in/);
+    await press('button', /, reminder time, /);
+    await incrementAtOnce(screen.getByLabelText('Hours'), screen.getByLabelText('Hours'));
+    await press('button', 'Save');
+    expect(unwrap(await storage.reminders.load()).checkIn.minute).toBe(23 * 60);
+  });
+
   it('name the two moments that have a time, and say when the moments cannot be read', async () => {
     const hint =
       'First add "At night in bed" or "The weekend" to your hard moments, in Reasons and plans.';
@@ -322,6 +369,70 @@ describe('the reminders', () => {
     expect(await stored()).toBe(true);
     expect(planned).toHaveBeenCalledTimes(1);
     stop();
+  });
+
+  it('say no more that a change was not saved once another one is made', async () => {
+    await open('/reminders');
+    jest.spyOn(storage.reminders, 'save').mockResolvedValueOnce(err('storage-failed'));
+    await press('switch', CHECK_IN);
+    expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
+    await press('switch', 'New ranks');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  describe('turned on faster than they are saved', () => {
+    const ranks = () => screen.getByRole('switch', { name: 'New ranks' });
+    const turnOnBoth = async () => {
+      await pressAtOnce(checkIn(), ranks());
+      await settle();
+    };
+    const on = async () => {
+      const settings = unwrap(await storage.reminders.load());
+      return [settings.checkIn.on, settings.ranks];
+    };
+
+    it('all stay on, on screen and in storage', async () => {
+      await open('/reminders');
+      await turnOnBoth();
+      expect(checkIn()).toBeChecked();
+      expect(ranks()).toBeChecked();
+      expect(await on()).toEqual([true, true]);
+    });
+
+    it('leave out the one that was not saved', async () => {
+      await open('/reminders');
+      jest.spyOn(storage.reminders, 'save').mockResolvedValueOnce(err('storage-failed'));
+      await turnOnBoth();
+      expect(checkIn()).not.toBeChecked();
+      expect(ranks()).toBeChecked();
+      expect(await on()).toEqual([false, true]);
+      // The second save went through, but the first choice is not there.
+      expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
+    });
+
+    it('bring back none of the others once notifications are allowed', async () => {
+      // flust comes back in front, and reads the permission, before the answer comes.
+      const listeners: ((state: AppStateStatus) => void)[] = [];
+      jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+        listeners.push(listener);
+        return { remove: () => undefined };
+      });
+      mockPhone.closePrompt = async () => {
+        for (const listener of listeners) listener('active');
+        for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
+      };
+      await open('/reminders');
+      const harderHours = { on: true, weekday: 1, minute: 19 * 60 + 30 } as const;
+      unwrap(await storage.reminders.save({ ...DEFAULT_REMINDER_SETTINGS, harderHours }));
+      await screen.unmount();
+      mockPhone.permission = { granted: false, canAskAgain: true, neverAsked: false };
+      await open('/reminders', { keepStorage: true });
+      await turnOnBoth();
+      expect(mockPhone.asked).toBe(1);
+      expect(await on()).toEqual([true, true]);
+      expect(unwrap(await storage.reminders.load()).harderHours?.on).toBe(false);
+      expect(screen.getByRole('switch', { name: 'Hours from your statistics' })).not.toBeChecked();
+    });
   });
 
   // Android reads as refused from the moment the prompt shows, and a sync would turn them off.

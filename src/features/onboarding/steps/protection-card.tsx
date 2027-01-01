@@ -20,7 +20,8 @@ import { makeStyles } from '@/ui/theme-context';
 
 type ProtectionCardProps = {
   protection: Protection;
-  onChange: (protection: Protection) => void;
+  // Only what changes: the other one may have changed since this was drawn.
+  onChange: (change: Partial<Protection>) => void;
 };
 
 type Notice = 'lock-not-confirmed' | 'denied' | 'save-failed' | null;
@@ -60,7 +61,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
   }
 
   async function toggleLock(on: boolean) {
-    if (!on) return onChange({ ...protection, lock: false });
+    if (!on) return onChange({ lock: false });
     const security = await lock.refreshSecurity();
     // The sentence under the switch says it, and may have just come there.
     if (security.kind === 'none') {
@@ -69,17 +70,17 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
     const outcome = await lock.withSystemScreen(() =>
       authenticate({ prompt: t('lock.prompt'), cancel: t('lock.cancel') }),
     );
-    if (outcome === 'success') onChange({ ...protection, lock: true });
+    if (outcome === 'success') onChange({ lock: true });
     else show('lock-not-confirmed');
   }
 
   async function toggleCheckIn(on: boolean) {
-    if (!on) return onChange({ ...protection, checkInReminder: false });
+    if (!on) return onChange({ checkInReminder: false });
     const current = await notifier.getPermission();
     const permission =
       current.granted || !current.canAskAgain ? current : await askForNotifications(storage, lock);
     if (permission === null) return show('save-failed');
-    if (permission.granted) onChange({ ...protection, checkInReminder: true });
+    if (permission.granted) onChange({ checkInReminder: true });
     else show('denied');
   }
 

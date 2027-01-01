@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AccessibilityInfo, Platform, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -17,6 +17,7 @@ import { SectionLabel } from '@/ui/section-label';
 import { SwitchRow } from '@/ui/switch-row';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { useLatest } from '@/ui/use-latest';
 
 type Notice = 'stays-off' | 'stays-on' | 'same-delay' | 'save-failed' | null;
 
@@ -37,8 +38,13 @@ export function LockSettingsScreen() {
   const storage = useStorage();
   const lock = useLock();
   const [busy, setBusy] = useState(false);
+  // State updates land one render later, so a second tap in the same frame still sees busy false. It
+  // would then save the settings as they were before the first one.
+  const working = useRef(false);
   const [notice, setNotice] = useState<Notice>(null);
   const { settings, security, paused } = lock;
+  // A save can end before what it stored is drawn.
+  const settingsRef = useLatest(settings);
   const noDeviceLock = security.kind === 'none';
 
   function show(next: Notice) {
@@ -48,35 +54,43 @@ export function LockSettingsScreen() {
     }
   }
 
-  async function save(next: LockSettings): Promise<boolean> {
+  async function save(change: Partial<LockSettings>): Promise<void> {
+    const next = { ...settingsRef.current, ...change };
     const saved = await storage.lock.saveSettings(next);
-    if (!saved.ok) {
-      show('save-failed');
-      return false;
-    }
+    if (!saved.ok) return show('save-failed');
+    settingsRef.current = next;
     lock.applySettings(next);
-    return true;
+  }
+
+  function begin() {
+    working.current = true;
+    setBusy(true);
+    show(null);
+  }
+
+  function end() {
+    working.current = false;
+    setBusy(false);
   }
 
   async function toggle(enabled: boolean) {
-    if (busy) return;
-    setBusy(true);
-    show(null);
+    if (working.current) return;
+    begin();
     const owner = await askOwner();
     if (owner === 'confirmed' || (owner === 'no-device-lock' && !enabled)) {
-      await save({ ...settings, enabled });
+      await save({ enabled });
     } else if (owner === 'refused') show(enabled ? 'stays-off' : 'stays-on');
-    setBusy(false);
+    end();
   }
 
   async function chooseDelay(delay: LockDelay) {
-    if (busy || delay === settings.delay) return;
-    setBusy(true);
-    show(null);
-    const allowed = delay < settings.delay || (await askOwner()) !== 'refused';
-    if (allowed) await save({ ...settings, delay });
+    const current = settingsRef.current.delay;
+    if (working.current || delay === current) return;
+    begin();
+    const allowed = delay < current || (await askOwner()) !== 'refused';
+    if (allowed) await save({ delay });
     else show('same-delay');
-    setBusy(false);
+    end();
   }
 
   // A paused lock cannot ask, and removing the screen lock already took the device passcode.

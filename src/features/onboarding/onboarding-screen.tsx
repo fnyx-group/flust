@@ -29,23 +29,24 @@ export function OnboardingScreen() {
 }
 
 function Steps() {
-  const { draft, change, type, flush } = useOnboardingDraft();
+  const { draft, latest, change, type, flush } = useOnboardingDraft();
   const { answers } = draft;
   const hasFilter = useAppFilter().status().available;
   const step = shownStep(draft.step, hasFilter);
   useIgnoreLateTaps(step);
 
   function goTo(target: OnboardingStep | null) {
-    if (target !== null) change({ step: target, answers });
+    if (target !== null) change((from) => ({ ...from, step: target }));
   }
 
   if (step === 'welcome') return <WelcomeStep onStart={() => goTo(nextStep(step, hasFilter))} />;
 
   const props: StepProps = {
     answers,
+    latestAnswers: () => latest().answers,
     progress: stepProgress(step, hasFilter),
-    onChange: (next) => change({ step, answers: next }),
-    onType: (next) => type({ step, answers: next }),
+    onChange: (next) => change((from) => ({ ...from, answers: next(from.answers) })),
+    onType: (next) => type((from) => ({ ...from, answers: next(from.answers) })),
     onTypingEnd: flush,
     onBack: () => goTo(previousStep(step, hasFilter)),
     onContinue: () => goTo(nextStep(step, hasFilter)),

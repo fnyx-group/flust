@@ -15,6 +15,7 @@ import { deviceOffsetAt } from '@/features/shared/device-time';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
+import { pressAtOnce } from '@test/at-once';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
 // The check-in over the real database and navigation: what it saves, and what the session gets.
@@ -103,6 +104,29 @@ it('saves the answers, gives them to the session, then closes', async () => {
   // Home, the reminders and the low mood card read the session.
   expect(setCheckIn.mock.calls).toEqual([[checkIn]]);
   expect(screen).toHavePathname('/');
+});
+
+it('keeps every moment when they are tapped faster than the screen is drawn', async () => {
+  await open();
+  await press('radio', '4 out of 5');
+  await press('radio', 'Light');
+  const moment = (name: string) => screen.getByRole('checkbox', { name });
+  await pressAtOnce(moment('Stress'), moment('Boredom'));
+  await press('button', 'Save');
+  expect(await stored()).toMatchObject([{ context: ['stress', 'boredom'] }]);
+});
+
+it('saves the last choice when "Save" comes before it is drawn', async () => {
+  await open();
+  await press('radio', '4 out of 5');
+  await press('radio', 'Light');
+  await pressAtOnce(
+    screen.getByRole('radio', { name: '2 out of 5' }),
+    screen.getByRole('checkbox', { name: 'Stress' }),
+    screen.getByRole('button', { name: 'Save' }),
+  );
+  await pass();
+  expect(await stored()).toMatchObject([{ mood: 2, urge: 'light', context: ['stress'] }]);
 });
 
 it("opens on today's answers, and changes them in place", async () => {

@@ -37,6 +37,7 @@ import {
   type SaveNoteError,
 } from '@/features/journal/save-note';
 import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
+import { useDraft } from '@/features/shared/use-draft';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
@@ -78,7 +79,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
   const { t } = useTranslation();
   const storage = useStorage();
   const [clock] = useState(() => createMinuteClock(CLOCK_ANCHOR, nativeClockDeps));
-  const [draft, setDraft] = useState<NoteDraft>(() => draftOf(note));
+  const { draft, latest, change: changeDraft } = useDraft<NoteDraft>(() => draftOf(note));
   const [busy, setBusy] = useState(false);
   // Set once the screen may close without asking: after a save, a delete or a discard.
   const [done, setDone] = useState(false);
@@ -109,7 +110,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
 
   function change(next: Partial<NoteDraft>) {
     setError(null);
-    setDraft((previous) => ({ ...previous, ...next }));
+    changeDraft((previous) => ({ ...previous, ...next }));
   }
 
   // Android reads the message through its live region; iOS has no live regions, so it is
@@ -132,12 +133,13 @@ export function NoteEditor({ note }: { note: Note | null }) {
 
   // `asNew` saves the text of a note deleted meanwhile as a new note.
   async function save(asNew = false) {
-    if (working.current || !canSave) return;
+    const written = latest();
+    if (working.current || !canSaveDraft(saved, written)) return;
     working.current = true;
     setBusy(true);
     setError(null);
     const existing = asNew ? null : note;
-    const result = await saveNote(storage.journal, existing, draft, Date.now(), deviceOffsetAt);
+    const result = await saveNote(storage.journal, existing, written, Date.now(), deviceOffsetAt);
     if (result.ok) {
       close();
       return;
@@ -172,7 +174,7 @@ export function NoteEditor({ note }: { note: Note | null }) {
   // The cursor goes after the starter, ready to write. The text field takes the new value on the
   // next frame, so the selection waits for it.
   function insert(starter: string) {
-    const next = insertPrompt(draft.body, starter);
+    const next = insertPrompt(latest().body, starter);
     if (!next.ok) {
       showError('prompt-too-long');
       return;

@@ -4,9 +4,10 @@ import { AccessibilityInfo } from 'react-native';
 import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
+import { defaultEarlierLapse, lapseBounds } from '@/domain/lapse';
 import { EMPTY_DRAFT } from '@/domain/onboarding';
 import { err } from '@/domain/result';
-import { MS_PER_DAY } from '@/domain/time';
+import { MS_PER_DAY, MS_PER_HOUR } from '@/domain/time';
 import type { UrgeVisit } from '@/features/emergency/urge-visit';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
 import { LapseScreen } from '@/features/lapse/lapse-screen';
@@ -15,6 +16,7 @@ import { SessionContext, type Session } from '@/features/session/session-context
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { journeyOf, unwrap } from '@test/arbitraries';
+import { pressAtOnce } from '@test/at-once';
 import { fakePlaces, writeIn } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { seedJourney } from '@test/seed';
@@ -122,6 +124,87 @@ it('saves the context', async () => {
   await fireEvent.press(screen.getByRole('checkbox', { name: 'Stress' }));
   await press(SAVE);
   expect(record.mock.calls[0]?.[0].details).toEqual({ place: null, context: ['stress'] });
+});
+
+it('keeps every moment when they are tapped faster than the screen is drawn', async () => {
+  const record = jest.spyOn(storage.lapses, 'record');
+  await open();
+  const moment = (name: string) => screen.getByRole('checkbox', { name });
+  await pressAtOnce(moment('Stress'), moment('Boredom'));
+  await press(SAVE);
+  expect(record.mock.calls[0]?.[0].details).toEqual({
+    place: null,
+    context: ['stress', 'boredom'],
+  });
+});
+
+describe('the last choice before "Save", not drawn yet', () => {
+  const save = () => screen.getByRole('button', { name: SAVE, includeHiddenElements: true });
+  const radio = (name: string) => screen.getByRole('radio', { name });
+
+  it('is saved for the context, the time and the plan', async () => {
+    const record = jest.spyOn(storage.lapses, 'record');
+    await open();
+    await pressAtOnce(
+      screen.getByRole('checkbox', { name: 'Stress' }),
+      radio('Earlier'),
+      radio('I go out for a ten-minute walk'),
+      save(),
+    );
+    await pass();
+    expect(record.mock.calls[0]?.[0]).toMatchObject({
+      at: expect.any(Number),
+      details: { context: ['stress'] },
+      plan: { action: { kind: 'preset', id: 'walk-ten-minutes' } },
+    });
+    expect(record.mock.calls[0]?.[0].at).toBeLessThan(NOW);
+  });
+
+  it('is saved for the place', async () => {
+    const record = jest.spyOn(storage.lapses, 'record');
+    await open();
+    await press('Where, Optional');
+    await pressAtOnce(radio('Bathroom'), save());
+    await pass();
+    expect(record.mock.calls[0]?.[0].details).toMatchObject({ place: 'bathroom' });
+  });
+});
+
+// How far the time that was saved is from the one "Earlier" starts with.
+function hoursBeforeDefault(at = 0) {
+  const earlier = defaultEarlierLapse(lapseBounds(journey, NOW) ?? { min: 0, max: 0 });
+  return Math.round((earlier - at) / MS_PER_HOUR);
+}
+
+it('goes back to the last time picked, through "Now" and "Earlier"', async () => {
+  const record = jest.spyOn(storage.lapses, 'record');
+  await open();
+  const choose = async (name: string) => {
+    await fireEvent.press(screen.getByRole('radio', { name }));
+    await pass();
+  };
+  await choose('Earlier');
+  await fireEvent.press(screen.getByLabelText('One hour earlier', { includeHiddenElements: true }));
+  await pass();
+  await choose('Now');
+  await choose('Earlier');
+  await press(SAVE);
+  expect(hoursBeforeDefault(record.mock.calls[0]?.[0].at)).toBe(1);
+});
+
+it.each([
+  ['a day, then an hour', [/December 15/, /One hour earlier/]],
+  ['an hour, then a day', [/One hour earlier/, /December 15/]],
+])('moves the time by %s, before the first one is drawn', async (_, names) => {
+  const record = jest.spyOn(storage.lapses, 'record');
+  await open();
+  await fireEvent.press(screen.getByRole('radio', { name: 'Earlier' }));
+  await pass();
+  await pressAtOnce(
+    ...names.map((name) => screen.getByLabelText(name, { includeHiddenElements: true })),
+  );
+  await press(SAVE);
+  expect(hoursBeforeDefault(record.mock.calls[0]?.[0].at)).toBe(3 * 24 + 1);
 });
 
 it('says that a save failed, stays open, and saves at the next try', async () => {

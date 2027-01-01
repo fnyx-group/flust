@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { localDayNumber } from '@/domain/local-time';
 import { DEFAULT_LOCK_SETTINGS } from '@/domain/lock';
 import { clampStart, defaultPastStart, startBounds } from '@/domain/start-point';
-import type { Timestamp } from '@/domain/time';
 import { finish, FINISH_ERROR_MESSAGES, type FinishError } from '@/features/onboarding/finish';
 import { ProtectionCard } from '@/features/onboarding/steps/protection-card';
 import { StartPicker } from '@/features/onboarding/steps/start-picker';
@@ -15,23 +14,25 @@ import { requestReminderSync } from '@/features/reminders/sync-requests';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { useSession } from '@/features/session/session-context';
+import type { ChangeTime } from '@/features/shared/time-picker/change-time';
 import { useStorage } from '@/features/storage/storage-context';
 import { SegmentedControl } from '@/ui/segmented-control';
 import { typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
 
-type StartStepProps = Pick<StepProps, 'answers' | 'onChange' | 'progress' | 'onBack'>;
+type StartStepProps = Pick<
+  StepProps,
+  'answers' | 'latestAnswers' | 'onChange' | 'progress' | 'onBack'
+>;
 
-export function StartStep({ answers, onChange, progress, onBack }: StartStepProps) {
+export function StartStep({ answers, latestAnswers, onChange, progress, onBack }: StartStepProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const storage = useStorage();
   const { setJourney } = useSession();
   const lock = useLock();
   const [now, setNow] = useState(() => Date.now());
-  const [lastPast, setLastPast] = useState<Timestamp | null>(
-    answers.start.kind === 'past' ? answers.start.at : null,
-  );
+  const lastPast = useRef(answers.start.kind === 'past' ? answers.start.at : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<FinishError | null>(null);
   // State updates land one render later, so a second tap in the same frame still sees busy false.
@@ -42,19 +43,25 @@ export function StartStep({ answers, onChange, progress, onBack }: StartStepProp
   // Going back to "Pick a date" restores the last date picked rather than starting over.
   function chooseKind(kind: 'now' | 'past') {
     setError(null);
-    if (kind === 'now') return onChange({ ...answers, start: { kind: 'now' } });
+    if (kind === 'now') return onChange((latest) => ({ ...latest, start: { kind: 'now' } }));
     const current = Date.now();
     const currentBounds = startBounds(current);
     setNow(current);
     const at =
-      lastPast === null ? defaultPastStart(currentBounds) : clampStart(lastPast, currentBounds);
-    onChange({ ...answers, start: { kind: 'past', at } });
+      lastPast.current === null
+        ? defaultPastStart(currentBounds)
+        : clampStart(lastPast.current, currentBounds);
+    onChange((latest) => ({ ...latest, start: { kind: 'past', at } }));
   }
 
-  function choosePast(at: Timestamp) {
+  function choosePast(change: ChangeTime) {
     setError(null);
-    setLastPast(at);
-    onChange({ ...answers, start: { kind: 'past', at } });
+    const { start: latest } = latestAnswers();
+    const from = latest.kind === 'past' ? latest.at : lastPast.current;
+    if (from === null) return;
+    const at = change(from);
+    lastPast.current = at;
+    onChange((latest) => ({ ...latest, start: { kind: 'past', at } }));
   }
 
   // Android reads the message through its live region; iOS has no live regions, so it is
@@ -73,14 +80,10 @@ export function StartStep({ answers, onChange, progress, onBack }: StartStepProp
     setBusy(true);
     setError(null);
     const at = Date.now();
-    const result = await finish(
-      storage.onboarding,
-      answers,
-      at,
-      localDayNumber(at, deviceOffsetAt),
-    );
+    const final = latestAnswers();
+    const result = await finish(storage.onboarding, final, at, localDayNumber(at, deviceOffsetAt));
     if (result.ok) {
-      lock.applySettings({ ...DEFAULT_LOCK_SETTINGS, enabled: answers.protection.lock });
+      lock.applySettings({ ...DEFAULT_LOCK_SETTINGS, enabled: final.protection.lock });
       requestReminderSync();
       setJourney(result.value);
       return;
@@ -124,7 +127,12 @@ export function StartStep({ answers, onChange, progress, onBack }: StartStepProp
       )}
       <ProtectionCard
         protection={answers.protection}
-        onChange={(protection) => onChange({ ...answers, protection })}
+        onChange={(change) =>
+          onChange((latest) => ({
+            ...latest,
+            protection: { ...latest.protection, ...change },
+          }))
+        }
       />
     </StepLayout>
   );

@@ -28,10 +28,10 @@ export function ReasonsStep({
   function changeText(value: string) {
     setText(value);
     const parsed = parseCustomText(value);
-    onType({
-      ...answers,
-      reasons: setCustomReason(answers.reasons, parsed.ok ? parsed.value : null),
-    });
+    onType((latest) => ({
+      ...latest,
+      reasons: setCustomReason(latest.reasons, parsed.ok ? parsed.value : null),
+    }));
   }
 
   return (
@@ -48,7 +48,9 @@ export function ReasonsStep({
           label: reasonLabel(t, id),
           selected: selected.includes(id),
         }))}
-        onToggle={(id) => onChange({ ...answers, reasons: toggleReason(answers.reasons, id) })}
+        onToggle={(id) =>
+          onChange((latest) => ({ ...latest, reasons: toggleReason(latest.reasons, id) }))
+        }
       />
       <TextField
         accessibilityLabel={t('onboarding.reasons.custom')}

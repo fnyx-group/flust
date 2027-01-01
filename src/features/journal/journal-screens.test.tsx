@@ -12,6 +12,7 @@ import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { fonts } from '@/ui/theme';
 import { unwrap } from '@test/arbitraries';
+import { pressAtOnce } from '@test/at-once';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
 // The journal and the note, over the real database and navigation.
@@ -201,6 +202,31 @@ describe('the note screen', () => {
     await fireEvent.changeText(screen.getByLabelText('Note text'), walk.body);
     await press('Save');
     expect(screen.getByRole('button', { name: row })).toBeOnTheScreen();
+  });
+
+  it('keeps every starter when they are tapped faster than the text is drawn', async () => {
+    Object.assign(TextInput.prototype, { setSelection: jest.fn() });
+    await open();
+    await press('Write a note');
+    const starter = (name: string) => screen.getByRole('button', { name });
+    await pressAtOnce(starter('What helped you today?'), starter('Tomorrow, I...'));
+    await pass();
+    expect(screen.getByLabelText('Note text')).toHaveDisplayValue(
+      'What helped was\n\nTomorrow, I ',
+    );
+  });
+
+  it('saves the last starter when "Save" comes before it is drawn', async () => {
+    Object.assign(TextInput.prototype, { setSelection: jest.fn() });
+    await open();
+    await press('Write a note');
+    await fireEvent.changeText(screen.getByLabelText('Note text'), walk.body);
+    await pressAtOnce(
+      screen.getByRole('button', { name: 'What helped you today?' }),
+      screen.getByRole('button', { name: 'Save' }),
+    );
+    await pass();
+    expect(screen.getByRole('button', { name: /What helped was/ })).toBeOnTheScreen();
   });
 
   it('keeps the size of the title while it is written', async () => {

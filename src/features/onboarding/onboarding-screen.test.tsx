@@ -13,6 +13,7 @@ import { createErasedNotice } from '@/features/storage/erase-flow';
 import { ErasedNoticeContext, StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { unwrap } from '@test/arbitraries';
+import { pressAtOnce } from '@test/at-once';
 import { fakePlaces, writeIn } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 
@@ -30,6 +31,7 @@ const NOW = Date.UTC(2026, 11, 18, 21, 14);
 const english = createI18n('en');
 let security: LockApi['security'];
 const notice = createErasedNotice();
+const applySettings = jest.fn();
 let storage: Storage;
 let session: Session;
 
@@ -49,7 +51,14 @@ function Root() {
   return (
     <I18nextProvider i18n={english}>
       <LockContext
-        value={{ locked: false, security, refreshSecurity: async () => security } as LockApi}
+        value={
+          {
+            locked: false,
+            security,
+            refreshSecurity: async () => security,
+            applySettings,
+          } as Partial<LockApi> as LockApi
+        }
       >
         <StorageContext value={storage}>
           <ErasedNoticeContext value={notice}>
@@ -124,6 +133,57 @@ it('chooses several reasons at once, and keeps them', async () => {
   expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(2);
   await press('Sleep better', 'checkbox');
   expect((await saved()).reasons).toEqual([{ kind: 'preset', id: 'energy' }]);
+});
+
+describe('answers that come faster than the screen is drawn', () => {
+  const answer = (name: string) => screen.getByRole('checkbox', { name });
+  const next = () => screen.getByRole('button', { name: 'Continue' });
+
+  it('are all kept among the reasons', async () => {
+    await openAt('reasons');
+    await pressAtOnce(answer('Sleep better'), answer('Get my energy back'));
+    expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(2);
+    expect((await saved()).reasons).toHaveLength(2);
+  });
+
+  it('are all kept among the moments', async () => {
+    await openAt('risk-moments');
+    await pressAtOnce(answer('Stress'), answer('Boredom'));
+    expect((await saved()).riskMoments).toEqual(['stress', 'boredom']);
+  });
+
+  it('are kept when "Continue" comes as fast', async () => {
+    await openAt('risk-moments');
+    await pressAtOnce(answer('Stress'), next());
+    await pass();
+    expect(screen.queryByRole('checkbox', { name: 'Stress' })).toBeNull();
+    expect((await saved()).riskMoments).toEqual(['stress']);
+  });
+
+  it('are all kept when the lock and the reminder are turned off', async () => {
+    await openAt('start', {
+      ...EMPTY_DRAFT.answers,
+      protection: { lock: true, checkInReminder: true },
+    });
+    await pressAtOnce(...screen.getAllByRole('switch'));
+    await pass();
+    expect((await saved()).protection).toEqual({ lock: false, checkInReminder: false });
+  });
+});
+
+it('finishes with the lock as it was left, though it is not drawn yet', async () => {
+  applySettings.mockClear();
+  await openAt('start', {
+    ...EMPTY_DRAFT.answers,
+    protection: { lock: true, checkInReminder: false },
+  });
+  await pressAtOnce(
+    screen.getByRole('switch', { name: /^Lock/ }),
+    screen.getByRole('button', { name: 'Start' }),
+  );
+  await pass();
+  expect(unwrap(await storage.lock.loadSettings()).enabled).toBe(false);
+  expect(applySettings.mock.calls).toEqual([[expect.objectContaining({ enabled: false })]]);
 });
 
 describe('an answer in the own words of the person', () => {
@@ -276,6 +336,14 @@ describe('the start point', () => {
     expect((await saved()).start).toEqual({ kind: 'past', at: NOW });
     expect(step('One hour later')).toBeDisabled();
     expect(step('Five minutes later')).toBeDisabled();
+  });
+
+  it('counts each step when they come faster than the screen is drawn', async () => {
+    await openAt('start', { ...EMPTY_DRAFT.answers, start: { kind: 'past', at: YESTERDAY } });
+    await press(/^Time, /);
+    const earlier = screen.getByLabelText('One hour earlier', { includeHiddenElements: true });
+    await pressAtOnce(earlier, earlier, earlier);
+    expect((await saved()).start).toEqual({ kind: 'past', at: YESTERDAY - 3 * MS_PER_HOUR });
   });
 
   it('keeps the date picked, through "Now" and back', async () => {

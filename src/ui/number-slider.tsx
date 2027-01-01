@@ -10,6 +10,7 @@ import {
 import { isLateTap } from '@/ui/late-taps';
 import { radii, sizes, spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { useLatest } from '@/ui/use-latest';
 
 const THUMB = 28;
 const TRACK = 6;
@@ -51,10 +52,13 @@ export function NumberSlider({
   const styles = useStyles();
   const [width, setWidth] = useState(0);
   const late = useRef(false);
+  const valueRef = useLatest(value);
 
   function change(to: number) {
     const next = Math.min(most, Math.max(0, Math.round(to)));
-    if (next !== value) onChange(next);
+    if (next === valueRef.current) return;
+    valueRef.current = next;
+    onChange(next);
   }
   function follow(x: number) {
     if (width > THUMB) change(((x - THUMB / 2) / (width - THUMB)) * most);
@@ -94,8 +98,8 @@ export function NumberSlider({
           accessibilityValue={{ min: 0, max: most, now: value, text: spokenValue }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={({ nativeEvent: { actionName } }) => {
-            if (actionName === 'increment') change(value + 1);
-            if (actionName === 'decrement') change(value - 1);
+            if (actionName === 'increment') change(valueRef.current + 1);
+            if (actionName === 'decrement') change(valueRef.current - 1);
           }}
           onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
           style={styles.slider}

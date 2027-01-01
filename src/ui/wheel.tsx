@@ -11,6 +11,7 @@ import {
 import { ScrollView } from '@/ui/scroll-view';
 import { maxFontScale, radii, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { useLatest } from '@/ui/use-latest';
 
 const ROW_HEIGHT = 44;
 const VISIBLE_ROWS = 5;
@@ -38,6 +39,7 @@ function indexAt(offset: number, rowCount: number): number {
 export function Wheel({ rows, selectedIndex, onChange, label, reduceMotion, width }: WheelProps) {
   const styles = useStyles();
   const scroll = useRef<ScrollViewInstance>(null);
+  const selectedRef = useLatest(selectedIndex);
   const latestOffset = useRef(selectedIndex * ROW_HEIGHT);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [offset, setOffset] = useState(selectedIndex * ROW_HEIGHT);
@@ -59,8 +61,13 @@ export function Wheel({ rows, selectedIndex, onChange, label, reduceMotion, widt
 
   function settleAt(position: number) {
     cancelSettle();
-    const index = indexAt(position, rows.length);
-    if (index !== selectedIndex) onChange(index);
+    select(indexAt(position, rows.length));
+  }
+
+  function select(index: number) {
+    if (index === selectedRef.current) return;
+    selectedRef.current = index;
+    onChange(index);
   }
 
   function track(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -70,8 +77,7 @@ export function Wheel({ rows, selectedIndex, onChange, label, reduceMotion, widt
 
   function adjust(event: AccessibilityActionEvent) {
     const step = event.nativeEvent.actionName === 'increment' ? 1 : -1;
-    const index = Math.min(Math.max(selectedIndex + step, 0), rows.length - 1);
-    if (index !== selectedIndex) onChange(index);
+    select(Math.min(Math.max(selectedRef.current + step, 0), rows.length - 1));
   }
 
   return (
