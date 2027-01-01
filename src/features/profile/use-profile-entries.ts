@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { ProfileEntries, ProfileRepository } from '@/data/profile-repository';
-import { useFocusEffect } from '@/features/navigation/use-focus-effect';
+import { useFocusRead } from '@/features/navigation/use-focus-read';
 
 export type EntriesState =
   | { readonly status: 'loading' }
@@ -13,26 +13,16 @@ export type EntriesState =
 // it is most likely still right. Only the latest read may land.
 export function useProfileEntries(profile: ProfileRepository) {
   const [state, setState] = useState<EntriesState>({ status: 'loading' });
-  const cancelRead = useRef<(() => void) | null>(null);
 
-  const load = useCallback(() => {
-    cancelRead.current?.();
-    let active = true;
-    const cancel = () => {
-      active = false;
-    };
-    cancelRead.current = cancel;
-    void profile.loadEntries().then((result) => {
-      if (!active) return;
+  const load = useFocusRead(
+    useCallback(() => profile.loadEntries(), [profile]),
+    useCallback((result) => {
       setState((previous) => {
         if (result.ok) return { status: 'ready', entries: result.value };
         return previous.status === 'ready' ? previous : { status: 'failed' };
       });
-    });
-    return cancel;
-  }, [profile]);
-
-  useFocusEffect(load);
+    }, []),
+  );
 
   return {
     state,
