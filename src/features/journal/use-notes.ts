@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { JournalRepository } from '@/data/journal-repository';
 import type { NoteSummary } from '@/domain/journal';
-import { useFocusEffect } from '@/features/navigation/use-focus-effect';
+import { useFocusRead } from '@/features/navigation/use-focus-read';
 
 // `refreshFailed` is set when reading again failed while notes were already on screen: they stay,
 // since they are most likely still right.
@@ -21,28 +21,18 @@ export type NotesState =
 // is ignored.
 export function useNotes(journal: JournalRepository): { state: NotesState; retry: () => void } {
   const [state, setState] = useState<NotesState>({ status: 'loading' });
-  const cancelRead = useRef<(() => void) | null>(null);
 
-  const load = useCallback(() => {
-    cancelRead.current?.();
-    let active = true;
-    const cancel = () => {
-      active = false;
-    };
-    cancelRead.current = cancel;
-    void journal.list().then((result) => {
-      if (!active) return;
+  const load = useFocusRead(
+    useCallback(() => journal.list(), [journal]),
+    useCallback((result) => {
       setState((previous) => {
         if (result.ok) return { status: 'ready', notes: result.value, refreshFailed: false };
         return previous.status === 'ready'
           ? { ...previous, refreshFailed: true }
           : { status: 'failed' };
       });
-    });
-    return cancel;
-  }, [journal]);
-
-  useFocusEffect(load);
+    }, []),
+  );
 
   return {
     state,

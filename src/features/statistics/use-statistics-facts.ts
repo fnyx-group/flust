@@ -1,8 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { StatisticsRepository } from '@/data/statistics-repository';
 import type { StatisticsFacts } from '@/domain/statistics';
-import { useFocusEffect } from '@/features/navigation/use-focus-effect';
+import { useFocusRead } from '@/features/navigation/use-focus-read';
 
 export type FactsState =
   | { readonly status: 'loading' }
@@ -17,26 +17,16 @@ export function useStatisticsFacts(statistics: StatisticsRepository): {
   retry: () => void;
 } {
   const [state, setState] = useState<FactsState>({ status: 'loading' });
-  const cancelRead = useRef<(() => void) | null>(null);
 
-  const load = useCallback(() => {
-    cancelRead.current?.();
-    let active = true;
-    const cancel = () => {
-      active = false;
-    };
-    cancelRead.current = cancel;
-    void statistics.read().then((result) => {
-      if (!active) return;
+  const load = useFocusRead(
+    useCallback(() => statistics.read(), [statistics]),
+    useCallback((result) => {
       setState((previous) => {
         if (result.ok) return { status: 'ready', facts: result.value };
         return previous.status === 'ready' ? previous : { status: 'failed' };
       });
-    });
-    return cancel;
-  }, [statistics]);
-
-  useFocusEffect(load);
+    }, []),
+  );
 
   return {
     state,
