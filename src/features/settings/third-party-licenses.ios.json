@@ -356,7 +356,7 @@
     },
     {
       "name": "i18next",
-      "version": "27.2.16",
+      "version": "27.2.17",
       "license": "MIT",
       "text": "95745ba564f1"
     },
@@ -566,7 +566,7 @@
     },
     {
       "name": "react-i18next",
-      "version": "18.0.4",
+      "version": "18.0.5",
       "license": "MIT",
       "text": "a7748879aa4d"
     },
