@@ -6,7 +6,7 @@ import { I18nextProvider } from 'react-i18next';
 import { openStorage, type Storage } from '@/data/open-storage';
 import { parseCustomText } from '@/domain/custom-text';
 import type { Reason } from '@/domain/onboarding';
-import { err } from '@/domain/result';
+import { err, ok } from '@/domain/result';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { PlanScreen } from '@/features/profile/plan-screen';
 import { ReasonScreen } from '@/features/profile/reason-screen';
@@ -111,6 +111,7 @@ it('saves a moment as it is toggled, and puts it back when the save fails', asyn
   await open();
   await press('Boredom', 'checkbox');
   expect((await stored()).riskMoments).toEqual(['boredom']);
+  expect(screen.getByRole('checkbox', { name: 'Boredom' })).toBeChecked();
   // Some moments have a reminder: it follows at once, not at the next return to the app.
   expect(planned).toHaveBeenCalledTimes(1);
   jest.spyOn(storage.profile, 'saveRiskMoments').mockResolvedValueOnce(err('storage-failed'));
@@ -119,6 +120,44 @@ it('saves a moment as it is toggled, and puts it back when the save fails', asyn
   expect(screen.getByRole('checkbox', { name: 'Stress' })).not.toBeChecked();
   expect(planned).toHaveBeenCalledTimes(1);
   stop();
+});
+
+// The next read of the list gives what is stored now, and only when the test says so.
+async function holdNextRead() {
+  const before = unwrap(await storage.profile.loadEntries());
+  let land = (): void => undefined;
+  const held = new Promise<void>((resolve) => (land = resolve));
+  jest.spyOn(storage.profile, 'loadEntries').mockImplementationOnce(async () => {
+    await held;
+    return ok(before);
+  });
+  return () => act(async () => land());
+}
+
+it('keeps a moment chosen while the list is read again on return', async () => {
+  await open();
+  await press('Read at night');
+  expect(screen).toHavePathname('/reason');
+  const land = await holdNextRead();
+  await press('Back');
+  expect(screen).toHavePathname('/');
+  await press('Boredom', 'checkbox');
+  await land();
+  expect(screen.getByRole('checkbox', { name: 'Boredom' })).toBeChecked();
+  await press('Stress', 'checkbox');
+  expect((await stored()).riskMoments).toEqual(['stress', 'boredom']);
+});
+
+it('keeps a moment chosen while the list is read again after a failed save', async () => {
+  await open();
+  const land = await holdNextRead();
+  jest.spyOn(storage.profile, 'saveRiskMoments').mockResolvedValueOnce(err('storage-failed'));
+  await press('Boredom', 'checkbox');
+  await press('Stress', 'checkbox');
+  await land();
+  expect(screen.getByRole('checkbox', { name: 'Stress' })).toBeChecked();
+  await press('The weekend', 'checkbox');
+  expect((await stored()).riskMoments).toEqual(['stress', 'boredom', 'weekend']);
 });
 
 async function fill() {
