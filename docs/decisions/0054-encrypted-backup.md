@@ -107,3 +107,7 @@ A passphrase forgotten or mistyped showed only on the day of the restore, when t
 - The app lock asks first, as for a backup and a restore: the screen says whether a passphrase opens a file, and when the backup was made. The decrypted bytes are cleared as after a restore.
 - The screen says what was checked and no more: the backup opens with the passphrase, and this flust, on this phone, can restore it. It gives the day it was made, from the snapshot, in the phone's time zone, and no day when the snapshot holds a number that is no date, which a restore does not refuse.
 - The format, the cryptography, the native code and the permissions do not change.
+
+## Update, 2027-01-01: the plans and reasons hidden
+
+Whether the plans and the reasons are hidden on the urge screen joins the settings of a backup, like the breathing rhythm. The format and the version of the schema do not change. A flust before this one leaves the choice out, and after the restore of a backup without it the plans and the reasons show.

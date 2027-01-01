@@ -28,7 +28,7 @@ async function setUp() {
   return { ...fake, storage };
 }
 
-// A phone with a journey, a lapse, a note, a rank and two settings, and its snapshot.
+// A phone with a journey, a lapse, a note, a rank and three settings, and its snapshot.
 async function backedUp() {
   const fake = await setUp();
   await seedJourney(fake, journeyOf(START));
@@ -43,6 +43,7 @@ async function backedUp() {
   await raw.close();
   unwrap(await fake.storage.settings.saveLanguage('fr'));
   unwrap(await fake.storage.settings.saveTheme('light'));
+  unwrap(await fake.storage.settings.savePlansHidden(true));
   unwrap(await fake.storage.lock.saveSettings({ enabled: true, delay: 0 }));
   const bytes = unwrap(await fake.storage.backup.snapshot(NOW));
   await fake.storage.close();
@@ -82,6 +83,7 @@ describe('restore', () => {
     expect(unwrap(await restored.ranks.loadUnlocked())).toEqual(['novice']);
     expect(unwrap(await restored.settings.loadLanguage())).toBe('fr');
     expect(unwrap(await restored.settings.loadTheme())).toBe('light');
+    expect(unwrap(await restored.settings.loadPlansHidden())).toBe(true);
     expect(unwrap(await restored.lock.loadSettings())).toEqual({ enabled: true, delay: 0 });
     expect(phone.disk.stored.has(BACKUP_NAME)).toBe(false);
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
@@ -98,6 +100,22 @@ describe('restore', () => {
 
     expect(unwrap(await restored.settings.loadLanguage())).toBe('fr');
     expect(unwrap(await restored.settings.loadTheme())).toBeNull();
+  });
+
+  // A backup made before they could be hidden, on a phone where they are.
+  it('shows the plans and the reasons after a backup that does not say', async () => {
+    const snapshot = await backedUp();
+    const { 'plans-and-reasons': hidden, ...settings } = snapshot.settings as Record<
+      string,
+      string
+    >;
+    expect(hidden).toBe('hidden');
+    const phone = await setUp();
+    unwrap(await phone.storage.settings.savePlansHidden(true));
+
+    const restored = unwrap(await restoreOn(phone, encode({ ...snapshot, settings })));
+
+    expect(unwrap(await restored.settings.loadPlansHidden())).toBe(false);
   });
 
   it('keeps the reminders of an older backup, less the quote of the day that is gone', async () => {
@@ -269,7 +287,7 @@ describe('restore', () => {
 
     expect(
       phone.disk.query(DATABASE_NAME, 'SELECT key FROM setting ORDER BY key').map((r) => r.key),
-    ).toEqual(['language', 'lock', 'theme']);
+    ).toEqual(['language', 'lock', 'plans-and-reasons', 'theme']);
   });
 
   it('brings a backup of an older schema up to date', async () => {

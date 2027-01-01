@@ -93,6 +93,26 @@ it.each([
   expect(above + flower + spacing.m + plan + pinned).toBeLessThanOrEqual(height);
 });
 
+// So that hiding the plans and the reasons adds no height to the screen.
+it.each(supportedLanguages)(
+  'puts the button that hides the plans on the line of its label in %s',
+  (language) => {
+    const { t } = createI18n(language);
+    const { sectionLabel, textButton } = typography;
+    const width = (
+      text: string,
+      { fontFamily, fontSize }: typeof sectionLabel | typeof textButton,
+    ) => fontOf(fontFamily).width(text) * fontSize;
+    const room = 320 - 2 * spacing.screen - spacing.m;
+    const line = (label: string, action: string) =>
+      width(label, sectionLabel) + Math.max(sizes.touchTarget, width(action, textButton));
+    for (const label of ['emergency.plan', 'emergency.plans', 'emergency.reasons'] as const)
+      expect(line(t(label), t('emergency.plansAndReasons.hide'))).toBeLessThan(room);
+    const hidden = line(t('emergency.plansAndReasons.title'), t('emergency.plansAndReasons.show'));
+    expect(hidden).toBeLessThan(room);
+  },
+);
+
 // "Keep busy" and "Write" stay on one line, and the help has the rest: one line from 360 points, two on
 // a narrower screen.
 it.each(supportedLanguages)('puts the three buttons side by side in %s', (language) => {

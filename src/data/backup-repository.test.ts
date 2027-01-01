@@ -111,6 +111,7 @@ describe('backup repository', () => {
     unwrap(await fake.storage.settings.saveLanguage('fr'));
     unwrap(await fake.storage.settings.saveTheme('dark'));
     unwrap(await fake.storage.settings.saveBreathingRhythm('square'));
+    unwrap(await fake.storage.settings.savePlansHidden(true));
     unwrap(await fake.storage.lock.saveSettings({ enabled: true, delay: 0 }));
     unwrap(await fake.storage.filter.saveWanted(true));
     const raw = await fake.rawDatabase();
@@ -125,6 +126,7 @@ describe('backup repository', () => {
       language: 'fr',
       theme: 'dark',
       'breathing-rhythm': 'square',
+      'plans-and-reasons': 'hidden',
       lock: JSON.stringify({ enabled: true, delay: 0 }),
     });
   });

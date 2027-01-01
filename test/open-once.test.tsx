@@ -619,7 +619,9 @@ describe('from one screen to another', () => {
       const roles = ['button', 'link', 'checkbox', 'radio', 'switch'] as const;
       for (const control of roles.flatMap((role) => screen.queryAllByRole(role))) {
         const { hitSlop } = control.props as { hitSlop?: number };
-        const height = heightOf(control, WIDTH, 1) + 2 * (hitSlop ?? 0);
+        // Its margins are around it, and a negative one only takes back room from its line.
+        const margins = 2 * Number(styleOf(control)?.marginVertical ?? 0);
+        const height = heightOf(control, WIDTH, 1) - margins + 2 * (hitSlop ?? 0);
         if (height < 48) small.add(`${route} ${JSON.stringify(control.toJSON())} ${height}`);
       }
     }

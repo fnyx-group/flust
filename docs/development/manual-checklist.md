@@ -409,7 +409,7 @@ With the development build, on the emulator or a phone, with test data:
 4. Save in Documents: "Sauvegarde enregistrée" names the file. A second backup with the same name in the same folder is numbered, and the screen gives the new name.
 5. Push a file larger than a backup, `head -c 5000 /dev/urandom > old.flustbackup` then `adb push old.flustbackup /sdcard/Documents/`, choose it in the dialog and replace it: `adb shell ls -l /sdcard/Documents` shows the size of a backup, and the file opens as in step 7.
 6. flust has no lasting access: in `adb shell dumpsys activity permissions`, the app's package holds only the saved files, each with `persisted=0x0`, and no `tree` on a folder.
-7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the breathing rhythm, the trusted person when there is one, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
+7. Pull the file with `adb pull` and open it outside flust with Node's `crypto.argon2Sync` and AES-256-GCM, following 0054: the JSON holds the ten tables and only the language, the theme, the breathing rhythm, whether the plans and reasons are hidden, the trusted person when there is one, the low mood day, the reminders, the answers to the suggested ones and the lock among the settings ([0054](../decisions/0054-encrypted-backup.md)). A wrong passphrase fails.
 8. On the production APK, steps 3 and 4 again.
 9. Delete the test files from Documents.
 
@@ -573,6 +573,17 @@ On a real phone, with a release build, since the development build always keeps 
 3. Leave the screen, stop flust and open it again: "Carrée" is still there. Make a backup, erase everything, and look at the urge screen after the onboarding: "Longue expiration". Restore the backup: "Carrée".
 4. TalkBack and VoiceOver: the rhythm is read once as the screen opens, the chosen one and never another before it. The button reads "Rythme, Carrée", each choice reads its name and its line, and the new rhythm is read once the sheet has closed.
 5. Phone of 360 by 780 points with the three buttons of the system, default text size, with a plan of three lines: the whole plan is over the buttons without scrolling. At the largest text size, "Idées noires ?" comes before the name of the rhythm.
+
+### Plans and reasons hidden
+
+With a plan of three lines and several reasons, on Android and iOS:
+
+1. Phone of 360 by 780 points with the three buttons of the system, default text size: "Masquer" is at the right end of the line of "Ton plan", in view without scrolling, and so is the whole plan. A tap a little over the word or under it, on the first line of the plan, works too.
+2. Tap it: one line is left, "Tes plans et tes raisons" and "Afficher", at the same height. The flower does not move and goes on with its breath. Tap "Afficher": the texts come back where they were. The same once scrolled to the end, where the screen leaves no empty space under the column.
+3. Hide them, leave the screen, stop flust and open the urge screen again, from home then with the action of the icon: the texts do not show, even for a moment.
+4. Make a backup, erase everything, and look at the urge screen after an onboarding with a reason: it shows. Restore the backup: the texts are hidden.
+5. TalkBack and VoiceOver: the button reads "Masquer mes plans et mes raisons". After a tap, "Tes plans et tes raisons sont masqués." is read, the focus is still on the button, and the next element is not a hidden text. The same when they are shown again, with the plan right after the button. "Masquer" said to Voice Access or Voice Control taps it.
+6. Largest text size: "Masquer" and "Afficher" are whole, under the label when they do not fit beside it.
 
 ### Exercises of the urge screen
 

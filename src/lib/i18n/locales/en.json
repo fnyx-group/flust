@@ -189,6 +189,15 @@
     "plan": "Your plan",
     "plans": "Your plans",
     "reasons": "Your reasons",
+    "plansAndReasons": {
+      "title": "Your plans and reasons",
+      "hide": "Hide",
+      "show": "Show",
+      "hideSpoken": "Hide my plans and reasons",
+      "showSpoken": "Show my plans and reasons",
+      "hidden": "Your plans and reasons are hidden.",
+      "shown": "Your plans and reasons are shown."
+    },
     "held": "I held on",
     "calm": {
       "held": "You held on.",

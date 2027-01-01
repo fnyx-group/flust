@@ -189,6 +189,15 @@
     "plan": "Ton plan",
     "plans": "Tes plans",
     "reasons": "Tes raisons",
+    "plansAndReasons": {
+      "title": "Tes plans et tes raisons",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "hideSpoken": "Masquer mes plans et mes raisons",
+      "showSpoken": "Afficher mes plans et mes raisons",
+      "hidden": "Tes plans et tes raisons sont masqués.",
+      "shown": "Tes plans et tes raisons sont affichés."
+    },
     "held": "J'ai tenu",
     "calm": {
       "held": "Tu as tenu.",

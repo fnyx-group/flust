@@ -24,6 +24,7 @@ export const SETTING_KEYS = {
   language: 'language',
   theme: 'theme',
   breathingRhythm: 'breathing-rhythm',
+  plansAndReasons: 'plans-and-reasons',
   lowMoodDismissedDay: 'low-mood-dismissed-day',
   reminders: 'reminders',
   reminderPrompt: 'reminder-prompt',

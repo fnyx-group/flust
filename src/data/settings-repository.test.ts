@@ -50,6 +50,25 @@ describe('settings repository', () => {
     expect(await storage.settings.loadTheme()).toEqual(ok(null));
   });
 
+  it('shows the plans and the reasons until they are hidden, then keeps the last choice', async () => {
+    const { storage } = await setUp();
+    expect(await storage.settings.loadPlansHidden()).toEqual(ok(false));
+    expect(await storage.settings.savePlansHidden(true)).toEqual(ok(undefined));
+    expect(await storage.settings.loadPlansHidden()).toEqual(ok(true));
+    unwrap(await storage.settings.savePlansHidden(false));
+    expect(await storage.settings.loadPlansHidden()).toEqual(ok(false));
+    expect(await storage.settings.loadBreathingRhythm()).toEqual(ok(null));
+  });
+
+  it.each(['', 'false', 'SHOWN'])('hides them when the choice is stored as %p', async (value) => {
+    const { storage, rawDatabase } = await setUp();
+    const raw = await rawDatabase();
+    await raw.run("INSERT INTO setting (key, value) VALUES ('plans-and-reasons', ?)", [value]);
+    await raw.close();
+
+    expect(await storage.settings.loadPlansHidden()).toEqual(ok(true));
+  });
+
   it('has no low mood dismissal before the card is closed', async () => {
     const { storage } = await setUp();
     expect(await storage.settings.loadLowMoodDismissedDay()).toEqual(ok(null));
@@ -86,6 +105,8 @@ describe('settings repository', () => {
     expect(await storage.settings.saveTheme('dark')).toEqual(err('storage-failed'));
     expect(await storage.settings.loadBreathingRhythm()).toEqual(err('storage-failed'));
     expect(await storage.settings.saveBreathingRhythm('even')).toEqual(err('storage-failed'));
+    expect(await storage.settings.loadPlansHidden()).toEqual(err('storage-failed'));
+    expect(await storage.settings.savePlansHidden(true)).toEqual(err('storage-failed'));
     expect(await storage.settings.loadLowMoodDismissedDay()).toEqual(err('storage-failed'));
     expect(await storage.settings.saveLowMoodDismissedDay(1)).toEqual(err('storage-failed'));
   });
