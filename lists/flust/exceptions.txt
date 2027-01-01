@@ -7,6 +7,7 @@ addtoany.com                             # 4skinskywalker, sites load it to work
 aidungeon.com                            # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 aisekai.com                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 amway.com                                # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
+antiporno.org                            # shadowwhisperer, campaign against pornography, checked 2027-01-01
 apartmentratings.com                     # 4skinskywalker, reviews, surveys or offers, checked 2026-12-28
 appsflyer.com                            # 4skinskywalker, links between sites and apps go through it, checked 2026-12-28
 ask.com                                  # 4skinskywalker, web portal or search engine, checked 2026-12-28
@@ -47,6 +48,7 @@ gmpg.org                                 # sinfonietta, vocabulary that many sit
 hamilton.ca                              # 4skinskywalker, city government in Canada, checked 2026-12-28
 hmv.co.jp                                # shadowwhisperer, general online shop, checked 2026-12-28
 hollywoodlife.com                        # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+howtostopmasturbation.com                # shadowwhisperer, help to quit pornography or masturbation, checked 2027-01-01
 iesnare.com                              # 4skinskywalker, fraud checks at sign-in, banks included, checked 2026-12-28
 ifmo.ru                                  # 4skinskywalker, university, checked 2026-12-28
 iovation.com                             # 4skinskywalker, fraud checks at sign-in, banks included, checked 2026-12-28
@@ -66,14 +68,17 @@ malwarebytes.com                         # aegis vpn, antivirus vendor whose upd
 maxthon.com                              # 4skinskywalker, software or its downloads, checked 2026-12-28
 mcafee.com                               # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 menshealth.com                           # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+mouvementdunid.org                       # shadowwhisperer, charity that supports people in prostitution, checked 2027-01-01
 moxo.com                                 # 4skinskywalker, software or its downloads, checked 2026-12-28
 myanima.ai                               # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 mywot.com                                # 4skinskywalker, software or its downloads, checked 2026-12-28
+nakedtruthproject.com                    # shadowwhisperer, help to quit pornography, checked 2027-01-01
 nate.com                                 # 4skinskywalker, web portal or search engine, checked 2026-12-28
 nomi.ai                                  # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 norton.com                               # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 novelai.net                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 nuskin.com                               # 4skinskywalker, direct sales of cosmetics or food supplements, checked 2026-12-28
+nycenterforsexaddictiontreatment.com     # shadowwhisperer, therapy practice, checked 2027-01-01
 ok.ru                                    # 4skinskywalker, general platform whose main purpose is not adult content, checked 2026-11-19
 pandasecurity.com                        # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 pepperjamnetwork.com                     # 4skinskywalker, links to shops go through it, checked 2026-12-28
@@ -81,19 +86,28 @@ perezhilton.com                          # 4skinskywalker, magazine or newspaper
 phatthalung.go.th                        # 4skinskywalker, provincial government in Thailand, checked 2026-12-28
 plarium.com                              # 4skinskywalker, video games, checked 2026-12-28
 podimo.com                               # shadowwhisperer, podcasts and audio books, checked 2026-12-28
+pornandsexaddiction.com                  # shadowwhisperer, therapy practice, checked 2027-01-01
+pornodipendenzastop.it                   # shadowwhisperer, help to quit pornography, checked 2027-01-01
 proton.me                                # aegis vpn, Proton Mail, Drive and Pass share it, protonvpn.com stays blocked, checked 2026-11-19
 qip.ru                                   # 4skinskywalker, web portal or search engine, checked 2026-12-28
 qualtrics.com                            # 4skinskywalker, forms and surveys of companies and public bodies, checked 2026-12-28
+quitporneasily.com                       # shadowwhisperer, help to quit pornography, checked 2027-01-01
+quitpornuse.com                          # shadowwhisperer, help to quit pornography, checked 2027-01-01
 refinery29.com                           # sinfonietta, 4skinskywalker, magazine or newspaper, checked 2026-12-28
 replika.ai                               # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 replika.com                              # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 resellerclub.com                         # 4skinskywalker, hosting, site monitoring or site security, checked 2026-12-28
+rewardfoundation.org                     # shadowwhisperer, charity that informs about pornography, checked 2027-01-01
 rsms.me                                  # 4skinskywalker, software or its downloads, checked 2026-12-28
+saauk.info                               # shadowwhisperer, self-help group against sex addiction, checked 2027-01-01
 securitymetrics.com                      # 4skinskywalker, hosting, site monitoring or site security, checked 2026-12-28
 segob.gob.mx                             # 4skinskywalker, Mexican government, checked 2026-12-28
+sexaddiction.ie                          # shadowwhisperer, therapy practice, checked 2027-01-01
+sexaddictionaustralia.com.au             # shadowwhisperer, therapy practice, checked 2027-01-01
 sexpistolsofficial.com                   # 4skinskywalker, music group or music sharing, checked 2026-12-28
 showtv.com.tr                            # 4skinskywalker, film and television site, checked 2026-12-28
 skimresources.com                        # 4skinskywalker, links to shops go through it, checked 2026-12-28
+stopporn.fr                              # shadowwhisperer, help to quit pornography, checked 2027-01-01
 sugarsync.com                            # 4skinskywalker, software or its downloads, checked 2026-12-28
 swagbucks.com                            # 4skinskywalker, reviews, surveys or offers, checked 2026-12-28
 talkie-ai.com                            # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
@@ -101,6 +115,7 @@ tarteaucitron.io                         # 4skinskywalker, cookie choices of Fre
 tavern.ai                                # aegis ai-adult, general AI chat whose main purpose is not sexual, checked 2026-11-19
 tealiumiq.com                            # 4skinskywalker, sites load it to work, such as chat, help or share buttons, checked 2026-12-28
 thehollywoodgossip.com                   # 4skinskywalker, magazine or newspaper, checked 2026-12-28
+thepornrehab.com                         # shadowwhisperer, help to quit pornography, checked 2027-01-01
 tradedoubler.com                         # 4skinskywalker, links to shops go through it, checked 2026-12-28
 trendmicro.com                           # aegis vpn, antivirus vendor whose updates and accounts use it, checked 2026-11-19
 tvpassport.com                           # 4skinskywalker, film and television site, checked 2026-12-28

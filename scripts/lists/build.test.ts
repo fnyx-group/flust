@@ -245,6 +245,14 @@ describe('the committed lists', () => {
     expect(entries.has(name)).toBe(false);
   });
 
+  // Help to quit porn is not adult content, even when a source lists it for its name.
+  it.each(['saauk.info', 'stopporn.fr', 'nakedtruthproject.com', 'www.mouvementdunid.org'])(
+    'leave the help site %s open',
+    (name) => {
+      expect(withParents(name).filter((parent) => entries.has(parent))).toEqual([]);
+    },
+  );
+
   // flust reaches Quad9 by address, so strict mode can block its name for every app.
   it('block the names of DoH providers in strict mode, Quad9 included', () => {
     for (const name of ['dns.quad9.net', 'dns.google', 'use-application-dns.net']) {
