@@ -4,7 +4,10 @@ import { AppState } from 'react-native';
 import type { OnboardingDraft } from '@/domain/onboarding';
 import { createDraftSaver } from '@/features/onboarding/draft-saver';
 import { useSession } from '@/features/session/session-context';
+import { useDraft } from '@/features/shared/use-draft';
 import { useStorage } from '@/features/storage/storage-context';
+
+type ChangeDraft = (draft: OnboardingDraft) => OnboardingDraft;
 
 // The draft was read with the session, before the splash screen hid. A failed save is not shown:
 // the answers stay on screen, the next change saves them all again, and finishing writes them in
@@ -12,7 +15,7 @@ import { useStorage } from '@/features/storage/storage-context';
 export function useOnboardingDraft() {
   const storage = useStorage();
   const session = useSession();
-  const [draft, setDraft] = useState(session.draft);
+  const { draft, latest, change } = useDraft(session.draft);
   const [saver] = useState(() =>
     createDraftSaver((next) => {
       void storage.onboarding.saveDraft(next);
@@ -31,13 +34,12 @@ export function useOnboardingDraft() {
 
   return {
     draft,
-    change(next: OnboardingDraft) {
-      setDraft(next);
-      saver.saveNow(next);
+    latest,
+    change(next: ChangeDraft) {
+      saver.saveNow(change(next));
     },
-    type(next: OnboardingDraft) {
-      setDraft(next);
-      saver.saveSoon(next);
+    type(next: ChangeDraft) {
+      saver.saveSoon(change(next));
     },
     flush: saver.flush,
   };

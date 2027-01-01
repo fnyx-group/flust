@@ -8,6 +8,7 @@ import {
 
 import { ignoreLateTaps } from '@/ui/late-taps';
 import { NumberSlider } from '@/ui/number-slider';
+import { incrementAtOnce } from '@test/at-once';
 
 // Wide enough for ten steps of 20 points, plus the thumb.
 const WIDTH = 228;
@@ -68,6 +69,11 @@ it('says its value and its scale, and changes one by one with a screen reader', 
   expect(value()).toMatchObject({ now: 9 });
 });
 
+it('counts each change when they come faster than it is drawn', async () => {
+  await incrementAtOnce(slider(), slider());
+  expect(value()).toMatchObject({ now: 9 });
+});
+
 it('draws its thumb once its width is known', async () => {
   const thumb = () => screen.queryByTestId('slider-thumb', { includeHiddenElements: true });
   expect(thumb()).toHaveStyle({ left: at(7) - at(0) });
@@ -90,6 +96,18 @@ it('goes where it is tapped, and to its ends', async () => {
 it('is not changed by a tap that was meant for what was there before', async () => {
   ignoreLateTaps();
   await tap(at(2));
+  expect(value()).toMatchObject({ now: 7 });
+});
+
+it('goes back with a finger that is faster than it is drawn', async () => {
+  const finger = createGestureController(getByGestureTestId('slider-drag'));
+  await act(async () => {
+    finger.begin({ x: at(7) });
+    finger.activate({ x: at(7) });
+    finger.update({ x: at(5) });
+    finger.update({ x: at(7) });
+    finger.end({ x: at(7) });
+  });
   expect(value()).toMatchObject({ now: 7 });
 });
 

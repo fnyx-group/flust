@@ -57,7 +57,8 @@ export function TimeWheelSheet({
   const [moved, setMoved] = useState(false);
 
   function select(change: Partial<WheelIndexes>) {
-    setIndexes({ ...indexes, ...change });
+    // Two wheels can stop together, before the first one is drawn.
+    setIndexes((latest) => ({ ...latest, ...change }));
     setMoved(true);
   }
 

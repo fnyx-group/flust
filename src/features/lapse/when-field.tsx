@@ -7,6 +7,7 @@ import type { TimeBounds } from '@/domain/start-point';
 import type { Timestamp } from '@/domain/time';
 import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { Calendar } from '@/features/shared/time-picker/calendar';
+import type { ChangeTime } from '@/features/shared/time-picker/change-time';
 import { formatDateTime } from '@/features/shared/time-picker/format';
 import { TimeSteppers } from '@/features/shared/time-picker/time-steppers';
 import { SegmentedControl } from '@/ui/segmented-control';
@@ -20,7 +21,7 @@ type WhenFieldProps = {
   bounds: TimeBounds | null;
   onChooseNow: () => void;
   onChooseEarlier: () => void;
-  onSelect: (at: Timestamp) => void;
+  onSelect: (change: ChangeTime) => void;
 };
 
 // The picker of the onboarding's start step, bounded by the start of the streak that just ended.

@@ -23,6 +23,7 @@ import { useSession } from '@/features/session/session-context';
 import { deviceOffsetAt } from '@/features/shared/device-time';
 import { riskMomentLabel } from '@/features/shared/preset-labels';
 import { formatDay } from '@/features/shared/time-picker/format';
+import { useDraft } from '@/features/shared/use-draft';
 import { useLeaveTyped } from '@/features/shared/use-leave-typed';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
@@ -54,7 +55,7 @@ export function CheckInScreen() {
   const [saved] = useState(() =>
     draftOf(todaysCheckIn(checkIns, localDayNumber(Date.now(), deviceOffsetAt))),
   );
-  const [draft, setDraft] = useState<CheckInDraft>(saved);
+  const { draft, latest, change: changeDraft } = useDraft<CheckInDraft>(saved);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SaveCheckInError | null>(null);
   // State updates land one render later, so a second tap in the same frame still sees busy false.
@@ -70,7 +71,7 @@ export function CheckInScreen() {
 
   function change(next: Partial<CheckInDraft>) {
     setError(null);
-    setDraft((previous) => ({ ...previous, ...next }));
+    changeDraft((previous) => ({ ...previous, ...next }));
   }
 
   // Android reads the message through its live region; iOS has no live regions, so it is
@@ -83,11 +84,12 @@ export function CheckInScreen() {
   }
 
   async function save() {
-    if (saving.current || !isComplete(draft)) return;
+    const answers = latest();
+    if (saving.current || !isComplete(answers)) return;
     saving.current = true;
     setBusy(true);
     setError(null);
-    const result = await saveCheckIn(storage.checkIns, draft, Date.now(), deviceOffsetAt);
+    const result = await saveCheckIn(storage.checkIns, answers, Date.now(), deviceOffsetAt);
     // busy keeps the screen from leaving: it turns false in the same handler as letGo, so the
     // prop and the prevention state stay in sync. saving stays set, so no second save starts.
     if (result.ok) {
@@ -157,7 +159,7 @@ export function CheckInScreen() {
               selected: draft.context.includes(id),
             }))}
             onToggle={(id: RiskMomentId) =>
-              change({ context: toggleRiskMoment(draft.context, id) })
+              change({ context: toggleRiskMoment(latest().context, id) })
             }
           />
         </View>

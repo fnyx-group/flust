@@ -30,6 +30,7 @@ import { ScrollView } from '@/ui/scroll-view';
 import { SectionLabel } from '@/ui/section-label';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+import { useLatest } from '@/ui/use-latest';
 
 export function ReasonsAndPlansScreen() {
   const { t } = useTranslation();
@@ -68,6 +69,7 @@ function ReasonsAndPlans({ entries, refreshFailures, update, retry }: ReasonsAnd
   const { t } = useTranslation();
   const storage = useStorage();
   const [notice, setNotice] = useState<NoticeKind>(null);
+  const riskMomentsRef = useLatest(entries.riskMoments);
 
   function show(next: Exclude<NoticeKind, null>) {
     setNotice(next);
@@ -103,13 +105,16 @@ function ReasonsAndPlans({ entries, refreshFailures, update, retry }: ReasonsAnd
   // of their own, so reminders are planned again.
   async function toggleMoment(id: RiskMomentId) {
     setNotice(null);
-    const next = toggleRiskMoment(entries.riskMoments, id);
+    const next = toggleRiskMoment(riskMomentsRef.current, id);
+    riskMomentsRef.current = next;
     const saving = storage.profile.saveRiskMoments(next);
     update((previous) => ({ ...previous, riskMoments: next }));
     retry();
     const saved = await saving;
-    if (saved.ok) return requestReminderSync();
-    show('save-failed');
+    if (!saved.ok) return show('save-failed');
+    // It holds every choice before it too, even one whose own save failed.
+    setNotice((shown) => (shown === 'save-failed' ? null : shown));
+    requestReminderSync();
   }
 
   return (

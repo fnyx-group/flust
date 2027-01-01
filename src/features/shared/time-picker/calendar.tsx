@@ -11,6 +11,7 @@ import {
 } from '@/domain/local-time';
 import { isDaySelectable, selectDay, type TimeBounds } from '@/domain/start-point';
 import type { Timestamp } from '@/domain/time';
+import type { ChangeTime } from '@/features/shared/time-picker/change-time';
 import { formatFullDate, formatMonth, formatWeekdays } from '@/features/shared/time-picker/format';
 import { IconButton } from '@/ui/icon-button';
 import { NextMonthIcon, PreviousMonthIcon } from '@/ui/icons';
@@ -24,7 +25,7 @@ type CalendarProps = {
   bounds: TimeBounds;
   offsetAt: UtcOffsetAt;
   firstWeekday: Weekday;
-  onSelect: (at: Timestamp) => void;
+  onSelect: (change: ChangeTime) => void;
 };
 
 type Month = { year: number; month: number };
@@ -96,7 +97,7 @@ export function Calendar({ selected, bounds, offsetAt, firstWeekday, onSelect }:
                 accessibilityLabel={formatFullDate(language, date)}
                 accessibilityState={{ selected: isSelected, disabled: !enabled }}
                 disabled={!enabled}
-                onPress={() => onSelect(selectDay(selected, date, offsetAt, bounds))}
+                onPress={() => onSelect((from) => selectDay(from, date, offsetAt, bounds))}
                 style={styles.cell}
               >
                 <KeptView style={[styles.day, isSelected && styles.selectedDay]}>

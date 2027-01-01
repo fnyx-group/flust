@@ -5,15 +5,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { Profile } from '@/data/profile-repository';
 import type { Journey } from '@/domain/journey';
-import { defaultEarlierLapse, lapseBounds } from '@/domain/lapse';
+import { defaultEarlierLapse, lapseBounds, NO_DETAILS, type LapseDetails } from '@/domain/lapse';
 import { DEFAULT_PLAN, sameAction, type Plan } from '@/domain/onboarding';
-import {
-  PLACE_IDS,
-  RISK_MOMENT_IDS,
-  toggleRiskMoment,
-  type PlaceId,
-  type RiskMomentId,
-} from '@/domain/presets';
+import { PLACE_IDS, RISK_MOMENT_IDS, toggleRiskMoment } from '@/domain/presets';
 import { planTriggerOptions } from '@/domain/profile';
 import { clampStart } from '@/domain/start-point';
 import { streakStart } from '@/domain/streak';
@@ -35,6 +29,8 @@ import { useRouter } from '@/features/navigation/use-router';
 import { useSession } from '@/features/session/session-context';
 import { PlanFields } from '@/features/shared/plan-fields';
 import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
+import type { ChangeTime } from '@/features/shared/time-picker/change-time';
+import { useDraft } from '@/features/shared/use-draft';
 import { useLeaveTyped } from '@/features/shared/use-leave-typed';
 import { useReduceMotion } from '@/features/shared/use-reduce-motion';
 import { useStorage } from '@/features/storage/storage-context';
@@ -49,6 +45,15 @@ import { NavRow } from '@/ui/nav-row';
 import { RowGroup } from '@/ui/row-group';
 import { spacing, typography } from '@/ui/theme';
 import { makeStyles } from '@/ui/theme-context';
+
+type Answers = LapseDetails & {
+  // Null for now.
+  readonly at: Timestamp | null;
+  // Null until it is changed.
+  readonly plan: Plan | null;
+};
+
+const NO_ANSWERS: Answers = { ...NO_DETAILS, at: null, plan: null };
 
 export function LapseScreen() {
   const { journey } = useSession();
@@ -76,12 +81,10 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   const [exit] = useState(() => createLapseExit(handedOffVisit(visitKey)));
   const [clock] = useState(() => createMinuteClock(streakStart(journey), nativeClockDeps));
   const [now, setNow] = useState(() => Date.now());
-  const [earlier, setEarlier] = useState<Timestamp | null>(null);
-  const [lastEarlier, setLastEarlier] = useState<Timestamp | null>(null);
-  const [place, setPlace] = useState<PlaceId | null>(null);
-  const [context, setContext] = useState<readonly RiskMomentId[]>([]);
+  const { draft, latest, change } = useDraft(NO_ANSWERS);
+  const { at: earlier, place, context } = draft;
+  const lastEarlier = useRef<Timestamp | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [plan, setPlan] = useState<Plan | null>(null);
   const [choosingPlace, setChoosingPlace] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RecordLapseError | null>(null);
@@ -94,9 +97,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   useEffect(() => {
     let active = true;
     void storage.profile.load().then((result) => {
-      if (!active || !result.ok) return;
-      setProfile(result.value);
-      setPlan(result.value.plans[0] ?? DEFAULT_PLAN);
+      if (active && result.ok) setProfile(result.value);
     });
     return () => {
       active = false;
@@ -112,15 +113,16 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
 
   const bounds = lapseBounds(journey, now);
   const currentPlan = profile?.plans[0] ?? DEFAULT_PLAN;
+  const plan = draft.plan ?? currentPlan;
   const leaving = useLeaveTyped({
-    typed: plan?.action.kind === 'custom' && !sameAction(plan.action, currentPlan.action),
+    typed: plan.action.kind === 'custom' && !sameAction(plan.action, currentPlan.action),
     busy,
     saving,
   });
 
   function chooseNow() {
     setError(null);
-    setEarlier(null);
+    change((from) => ({ ...from, at: null }));
   }
 
   // Going back to "Earlier" restores the last time picked rather than starting over.
@@ -130,17 +132,20 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
     const currentBounds = lapseBounds(journey, current);
     setNow(current);
     if (currentBounds === null) return;
-    setEarlier(
-      lastEarlier === null
+    const at =
+      lastEarlier.current === null
         ? defaultEarlierLapse(currentBounds)
-        : clampStart(lastEarlier, currentBounds),
-    );
+        : clampStart(lastEarlier.current, currentBounds);
+    change((from) => ({ ...from, at }));
   }
 
-  function selectEarlier(at: Timestamp) {
+  function selectEarlier(changeTime: ChangeTime) {
     setError(null);
-    setEarlier(at);
-    setLastEarlier(at);
+    const from = latest().at ?? lastEarlier.current;
+    if (from === null) return;
+    const at = changeTime(from);
+    lastEarlier.current = at;
+    change((answers) => ({ ...answers, at }));
   }
 
   // Android reads the message through its live region; iOS has no live regions, so it is
@@ -175,10 +180,12 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
   }
 
   function saveAnswers() {
+    const answers = latest();
     void save({
-      at: earlier,
-      details: { place, context },
-      plan: plan === null ? null : { current: currentPlan, adjusted: plan },
+      at: answers.at,
+      details: { place: answers.place, context: answers.context },
+      plan:
+        profile === null ? null : { current: currentPlan, adjusted: answers.plan ?? currentPlan },
     });
   }
 
@@ -208,7 +215,7 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
               closeLabel={t('onboarding.close')}
               options={PLACE_IDS.map((id) => ({ key: id, label: placeLabel(t, id) }))}
               selected={place}
-              onSelect={setPlace}
+              onSelect={(chosen) => change((from) => ({ ...from, place: chosen }))}
               onClose={() => setChoosingPlace(false)}
             />
             {leaving.sheet}
@@ -242,7 +249,9 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
                 label: riskMomentLabel(t, id),
                 selected: context.includes(id),
               }))}
-              onToggle={(id) => setContext(toggleRiskMoment(context, id))}
+              onToggle={(id) =>
+                change((from) => ({ ...from, context: toggleRiskMoment(from.context, id) }))
+              }
             />
           </View>
           <RowGroup>
@@ -254,13 +263,13 @@ function Lapse({ journey: initialJourney }: { journey: Journey }) {
             />
           </RowGroup>
         </View>
-        {profile !== null && plan !== null && (
+        {profile !== null && (
           <View style={styles.section}>
             <SectionLabel over="question">{t('lapse.nextTime')}</SectionLabel>
             <PlanFields
               plan={plan}
               triggers={planTriggerOptions(profile.riskMoments, currentPlan.trigger)}
-              onChange={setPlan}
+              onChange={(adjusted) => change((from) => ({ ...from, plan: adjusted }))}
             />
           </View>
         )}

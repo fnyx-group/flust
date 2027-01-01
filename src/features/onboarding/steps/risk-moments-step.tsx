@@ -34,7 +34,10 @@ export function RiskMomentsStep({
           selected: answers.riskMoments.includes(id),
         }))}
         onToggle={(id) =>
-          onChange({ ...answers, riskMoments: toggleRiskMoment(answers.riskMoments, id) })
+          onChange((latest) => ({
+            ...latest,
+            riskMoments: toggleRiskMoment(latest.riskMoments, id),
+          }))
         }
       />
     </StepLayout>

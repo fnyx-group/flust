@@ -54,8 +54,9 @@ async function show(initial: Protection = { lock: false, checkInReminder: false 
       <ProtectionCard
         protection={protection}
         onChange={(next) => {
-          chosen.push(next);
-          setProtection(next);
+          const all = { ...protection, ...next };
+          chosen.push(all);
+          setProtection(all);
         }}
       />
     );
