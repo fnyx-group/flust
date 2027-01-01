@@ -88,10 +88,18 @@ export function noteRowLabel(language: string, note: NoteSummary): string {
     .join(', ');
 }
 
+// The cut falls inside a text without spaces. Most emoji take two units of the string, and half of
+// one is not a character. A flag or a joined emoji, made of several, can still lose a part.
+function cutWhole(line: string): string {
+  const last = line.charCodeAt(SPOKEN_EXCERPT_LENGTH - 1);
+  const isFirstHalf = last >= 0xd800 && last <= 0xdbff;
+  return line.slice(0, SPOKEN_EXCERPT_LENGTH - (isFirstHalf ? 1 : 0));
+}
+
 function spokenExcerpt(excerpt: string): string {
   const line = excerpt.replace(/\s+/g, ' ').trim();
   if (line.length <= SPOKEN_EXCERPT_LENGTH) return line;
   const cut = line.slice(0, SPOKEN_EXCERPT_LENGTH + 1);
   const space = cut.lastIndexOf(' ');
-  return `${(space > 0 ? cut.slice(0, space) : cut.slice(0, SPOKEN_EXCERPT_LENGTH)).trimEnd()}...`;
+  return `${(space > 0 ? cut.slice(0, space) : cutWhole(line)).trimEnd()}...`;
 }
