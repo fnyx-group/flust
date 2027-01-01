@@ -3,7 +3,7 @@
   <img alt="flust" src="docs/readme/banner.svg">
 </picture>
 
-<h1 align="center">An app to quit porn, including AI-generated porn.</h1>
+<h1 align="center">An app to quit porn.</h1>
 
 <p align="center">Version 1.0, for iPhone and Android. Not in the stores yet.</p>
 
@@ -24,7 +24,7 @@ The Android build requests the `INTERNET` permission for the filter only. The ru
 The code of version 1.0 is complete on Android and iOS. It is the first version meant for the App Store and Google Play. It is not there yet. The checks on real phones are not finished, and the Android filter waits for an independent security audit. What is left before a release is in [Release](docs/development/release.md).
 
 - 0.1 is the base: the count of clean days, the emergency screen, the check-in, the journal and the app lock.
-- 0.2 adds a content filter for pornographic sites and AI generators.
+- 0.2 adds a content filter for pornographic sites.
 - 0.3 adds statistics, a discreet mode, encrypted backup and export, and a full list of help resources.
 - 1.0 adds exercises for an urge, a trusted person, app blocking on the iPhone, short texts, Spanish and German.
 

@@ -259,7 +259,7 @@ Ten more countries in the help resources: Luxembourg, Monaco, Germany, Spain, It
 
 A fuller page about flust and fnyx-group, beyond the short "À propos" of V0.1. Its text comes from fnyx-group.org, so that the app and the site say the same thing:
 
-- what flust is: a free app to help quit porn, including porn made with AI;
+- what flust is: a free app to help quit porn;
 - what it does not do: no account, everything on the phone and encrypted, no ads, no analytics and no third-party code that sends data. On Android, it adds that the filter uses the Internet only to pass on the phone's DNS lookups, never the person's data ([0033](../decisions/0033-android-filter-network-access.md));
 - fnyx-group: a non-profit association under the French law of 1901, its purpose, its volunteer members, and nothing for sale;
 - links to the association page, the support page and the privacy policy of fnyx-group.org, next to the website and the source code. Both stores ask for the policy inside the app. It opens in French when flust is in French, and in English otherwise.

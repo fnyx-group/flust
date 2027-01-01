@@ -777,7 +777,7 @@
     },
     "filter": {
       "title": "Un filtre pour tout le téléphone",
-      "subtitle": "flust bloque les sites porno qu'il connaît, y compris ceux de porno IA.",
+      "subtitle": "flust bloque les sites porno qu'il connaît.",
       "label": "Ce que fait le filtre",
       "on": "Le filtre est activé.",
       "later": "Tu pourras l'activer dans les réglages."
@@ -1475,7 +1475,7 @@
     "youtubeStrictHint": "Cache encore plus de vidéos que le filtre seul.",
     "youtubeStrictFailed": "YouTube strict n'a pas pu être activé.",
     "more": "En savoir plus",
-    "blocks": "Avec le filtre, les sites porno que flust connaît ne s'ouvrent plus, y compris ceux de porno IA.",
+    "blocks": "Avec le filtre, les sites porno que flust connaît ne s'ouvrent plus.",
     "safeSearch": "Tes résultats de recherche sont filtrés aussi, sur les principaux moteurs.",
     "resolvers": "Quand un site n'est pas bloqué, flust demande son adresse à Quad9, DNS.SB ou Cloudflare. La demande est chiffrée.",
     "resolversKeep": "Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent aussi les sites malveillants, DNS.SB non.",
@@ -1585,7 +1585,7 @@
     "failed": "Le filtre n'a pas pu démarrer. Réessaie.",
     "screenTime": {
       "onboardingTitle": "Le filtre pour adultes d'Apple",
-      "onboardingSubtitle": "Il bloque des sites porno, dont certains sites de porno IA.",
+      "onboardingSubtitle": "Il bloque des sites porno.",
       "what": "flust active le filtre pour adultes d'Apple et y ajoute jusqu'à 45 sites. Tant qu'il est actif, tu n'as plus la navigation privée dans Safari.",
       "privacy": "flust n'envoie rien. Le filtre est celui d'Apple, avec ses propres conditions.",
       "dialog": "L'iPhone peut ensuite te demander de donner à flust l'accès à Temps d'écran.",
