@@ -53,6 +53,8 @@ async function show(initial: Protection = { lock: false, checkInReminder: false 
     return (
       <ProtectionCard
         protection={protection}
+        disabled={false}
+        onAsk={(task) => void task()}
         onChange={(next) => {
           const all = { ...protection, ...next };
           chosen.push(all);

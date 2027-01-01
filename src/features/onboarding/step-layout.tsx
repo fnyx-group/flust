@@ -23,7 +23,8 @@ type StepLayoutProps = {
   children: ReactNode;
   action: { label: string; onPress: () => void; disabled?: boolean };
   onBack: () => void;
-  // Set while the answers are being saved, so that going back cannot race the final save.
+  // Set while the answers are being saved, so that going back cannot race the final save, or while
+  // the system is asked something, whose answer would come to a step that is gone.
   backDisabled?: boolean;
   footer?: ReactNode;
   // For a step that scrolls by itself. The others follow the field being written.

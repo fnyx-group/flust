@@ -5,8 +5,12 @@ import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { EMPTY_DRAFT, type OnboardingStep } from '@/domain/onboarding';
+import { err } from '@/domain/result';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from '@/domain/time';
+import type { AuthOutcome } from '@/features/lock/auth-outcome';
+import { authenticate } from '@/features/lock/local-auth';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { UNANSWERED_MS } from '@/features/lock/unanswered';
 import { OnboardingScreen } from '@/features/onboarding/onboarding-screen';
 import { SessionContext, type Session } from '@/features/session/session-context';
 import { createErasedNotice } from '@/features/storage/erase-flow';
@@ -21,7 +25,14 @@ import { createFakeStorage } from '@test/fakes/fake-storage';
 
 jest.mock('@/data/native', () => ({}));
 jest.mock('@/features/shared/flust-privacy', () => ({ flustPrivacy: { elapsedMs: () => 1_000 } }));
-jest.mock('@/features/reminders/notifier', () => ({ notifier: {} }));
+const mockAskPermission = jest.fn();
+jest.mock('@/features/reminders/notifier', () => ({
+  notifier: {
+    getPermission: async () => ({ granted: false, canAskAgain: true, neverAsked: true }),
+    requestPermission: () => mockAskPermission(),
+  },
+}));
+jest.mock('@/features/lock/local-auth', () => ({ authenticate: jest.fn() }));
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
   getCalendars: () => [{ firstWeekday: 2, uses24hourClock: true }],
@@ -57,6 +68,7 @@ function Root() {
             security,
             refreshSecurity: async () => security,
             applySettings,
+            withSystemScreen: (task: () => Promise<unknown>) => task(),
           } as Partial<LockApi> as LockApi
         }
       >
@@ -184,6 +196,145 @@ it('finishes with the lock as it was left, though it is not drawn yet', async ()
   await pass();
   expect(unwrap(await storage.lock.loadSettings()).enabled).toBe(false);
   expect(applySettings.mock.calls).toEqual([[expect.objectContaining({ enabled: false })]]);
+});
+
+describe('the protection and the end of the onboarding', () => {
+  const lockSwitch = () => screen.getByRole('switch', { name: /^Lock/ });
+  const reminderSwitch = () => screen.getByRole('switch', { name: 'Evening check-in' });
+  const start = () => screen.getByRole('button', { name: 'Start' });
+  const lockStored = async () => unwrap(await storage.lock.loadSettings()).enabled;
+  const withLock = {
+    ...EMPTY_DRAFT.answers,
+    protection: { lock: true, checkInReminder: false },
+  };
+  let answer: (outcome: AuthOutcome) => void;
+
+  beforeEach(() => {
+    applySettings.mockClear();
+    security = { kind: 'passcode' };
+    jest
+      .mocked(authenticate)
+      .mockReset()
+      .mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    mockAskPermission.mockReset().mockReturnValue(new Promise(() => undefined));
+  });
+
+  it('waits for the answer of the phone before it ends', async () => {
+    await openAt('start');
+    await pressAtOnce(lockSwitch(), start());
+    await pass();
+    expect(authenticate).toHaveBeenCalledTimes(1);
+    expect(session.setJourney).not.toHaveBeenCalled();
+    expect(start()).toBeDisabled();
+
+    await act(async () => answer('success'));
+    expect(lockSwitch()).toBeChecked();
+    expect(start()).toBeEnabled();
+    await press('Start');
+    expect(session.setJourney).toHaveBeenCalledTimes(1);
+    expect(await lockStored()).toBe(true);
+    expect(applySettings.mock.calls).toEqual([[expect.objectContaining({ enabled: true })]]);
+  });
+
+  it('can end once the prompt is cancelled', async () => {
+    await openAt('start');
+    await press(/^Lock/, 'switch');
+    expect(start()).toBeDisabled();
+    await act(async () => answer('cancelled'));
+    expect(screen.getByRole('alert')).toHaveTextContent('The lock stays off.');
+    expect(lockSwitch()).toBeEnabled();
+    expect(start()).toBeEnabled();
+    await press('Start');
+    expect(session.setJourney).toHaveBeenCalledTimes(1);
+    expect(await lockStored()).toBe(false);
+  });
+
+  it.each([
+    ['the lock', lockSwitch],
+    ['the reminder', reminderSwitch],
+  ])('can end once the question for %s failed, and says so', async (_, toggle) => {
+    jest.mocked(authenticate).mockRejectedValue(new Error('No activity'));
+    mockAskPermission.mockRejectedValue(new Error('No activity'));
+    await openAt('start');
+    await fireEvent.press(toggle());
+    await pass();
+    expect(toggle()).not.toBeChecked();
+    expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
+    expect(start()).toBeEnabled();
+  });
+
+  it('stays on the step while the phone is asked', async () => {
+    await openAt('start');
+    await press(/^Lock/, 'switch');
+    const back = () => screen.getByRole('button', { name: 'Back' });
+    expect(back()).toBeDisabled();
+    await act(async () => answer('success'));
+    expect(back()).toBeEnabled();
+  });
+
+  it('can end when the system never answers', async () => {
+    await openAt('start');
+    await press('Evening check-in', 'switch');
+    expect(start()).toBeDisabled();
+    await act(async () => jest.advanceTimersByTimeAsync(UNANSWERED_MS));
+    expect(start()).toBeEnabled();
+  });
+
+  it('goes on with its end when an answer given up comes late', async () => {
+    let allow = (): void => undefined;
+    mockAskPermission.mockReturnValue(
+      new Promise((resolve) => {
+        allow = () => resolve({ granted: true, canAskAgain: true, neverAsked: false });
+      }),
+    );
+    jest.spyOn(storage.onboarding, 'complete').mockReturnValueOnce(new Promise(() => undefined));
+    await openAt('start');
+    await press('Evening check-in', 'switch');
+    await act(async () => jest.advanceTimersByTimeAsync(UNANSWERED_MS));
+    await press('Start');
+    expect(start()).toBeDisabled();
+    await act(async () => allow());
+    await pass();
+    expect(start()).toBeDisabled();
+    expect(reminderSwitch()).not.toBeChecked();
+  });
+
+  it('opens one prompt for two switches turned on at once', async () => {
+    await openAt('start');
+    await pressAtOnce(lockSwitch(), reminderSwitch());
+    await pass();
+    expect(authenticate).toHaveBeenCalledTimes(1);
+    expect(mockAskPermission).not.toHaveBeenCalled();
+  });
+
+  it('keeps the lock that is being stored, and gives it back when that fails', async () => {
+    const complete = jest.spyOn(storage.onboarding, 'complete');
+    let fail = (): void => undefined;
+    complete.mockImplementationOnce(async () => {
+      await new Promise<void>((resolve) => (fail = resolve));
+      return err('storage-failed');
+    });
+    await openAt('start', withLock);
+    await pressAtOnce(start(), lockSwitch());
+    expect(lockSwitch()).toBeChecked();
+    expect(lockSwitch()).toBeDisabled();
+    expect(reminderSwitch()).toBeDisabled();
+
+    await act(async () => fail());
+    expect(screen.getByRole('alert')).toHaveTextContent("That wasn't saved. Try again.");
+    await press(/^Lock/, 'switch');
+    expect(lockSwitch()).not.toBeChecked();
+    await press('Start');
+    expect(await lockStored()).toBe(false);
+  });
+
+  it('stores the lock as the switch shows it', async () => {
+    await openAt('start', withLock);
+    await pressAtOnce(start(), lockSwitch());
+    await pass();
+    expect(lockSwitch()).toBeChecked();
+    expect(await lockStored()).toBe(true);
+  });
 });
 
 describe('an answer in the own words of the person', () => {
