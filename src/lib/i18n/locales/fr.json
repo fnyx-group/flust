@@ -440,7 +440,7 @@
     "notConfirmed": "Aucune sauvegarde n'a été faite.",
     "locked": "flust s'est verrouillé entre-temps. Aucune sauvegarde n'a été faite. Réessaie.",
     "encryptionFailed": "Le chiffrement n'a pas marché. Ferme d'autres apps pour libérer de la mémoire, puis réessaie.",
-    "tooLarge": "Cette sauvegarde serait trop grande pour être restaurée. Exporte tes données pour garder tes notes, supprime les plus longues, puis réessaie.",
+    "tooLarge": "Cette sauvegarde serait trop grande pour être restaurée. Pour l'alléger, il faut supprimer des notes, les plus longues d'abord. Tu peux les exporter avant pour les relire ailleurs, mais flust ne pourra pas les restaurer.",
     "failed": "La sauvegarde n'a pas été enregistrée. Réessaie, ou choisis un autre dossier.",
     "olderFileLost": "La sauvegarde n'a pas été enregistrée. Si elle remplaçait un fichier, il est perdu aussi. Réessaie, ou choisis un autre dossier.",
     "leftUnchecked": "flust n'a pas pu vérifier ta sauvegarde. Un nouveau fichier est peut-être dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier.",

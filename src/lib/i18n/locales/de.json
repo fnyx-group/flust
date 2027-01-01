@@ -440,7 +440,7 @@
     "notConfirmed": "Es wurde kein Backup gemacht.",
     "locked": "flust hat sich zwischendurch gesperrt. Es wurde kein Backup gemacht. Versuch es noch mal.",
     "encryptionFailed": "Das Verschlüsseln hat nicht geklappt. Schließ andere Apps, damit Speicher frei wird, und versuch es dann noch mal.",
-    "tooLarge": "Dieses Backup wäre zu groß, um es wiederherzustellen. Exportiere deine Daten, damit du deine Notizen behältst, lösche die längsten und versuch es dann noch mal.",
+    "tooLarge": "Dieses Backup wäre zu groß, um es wiederherzustellen. Damit es kleiner wird, müsstest du Notizen löschen, am besten zuerst die längsten. Du kannst sie vorher exportieren, um sie woanders zu lesen, aber flust kann sie nicht wiederherstellen.",
     "failed": "Das Backup wurde nicht gespeichert. Versuch es noch mal oder wähle einen anderen Ordner.",
     "olderFileLost": "Das Backup wurde nicht gespeichert. Falls es eine Datei ersetzen sollte, ist auch die verloren. Versuch es noch mal oder wähle einen anderen Ordner.",
     "leftUnchecked": "flust konnte dein Backup nicht prüfen. Vielleicht liegt eine neue Datei im gewählten Ordner, aber es kann sein, dass sie sich nicht öffnen lässt. Versuch es noch mal oder wähle einen anderen Ordner.",

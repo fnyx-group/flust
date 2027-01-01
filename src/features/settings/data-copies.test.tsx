@@ -265,7 +265,7 @@ describe('the backup', () => {
     [
       'is too large to restore',
       { seal: async () => new Uint8Array(MAX_BACKUP_BYTES + 1) },
-      /^This backup would be too large to restore\. Export your data/,
+      /^This backup would be too large to restore\. .* flust won't be able to restore them\.$/,
     ],
   ])('says so when it %s, and can be tried again', async (_, phone, text) => {
     Object.assign(mockPhone, phone);

@@ -440,7 +440,7 @@
     "notConfirmed": "No se hizo ninguna copia.",
     "locked": "El bloqueo de flust se activó mientras tanto. No se hizo ninguna copia. Inténtalo de nuevo.",
     "encryptionFailed": "No se pudo cifrar la copia. Cierra otras apps para liberar memoria e inténtalo de nuevo.",
-    "tooLarge": "Esta copia sería demasiado grande para restaurarla. Exporta tus datos para conservar tus notas, borra las más largas e inténtalo de nuevo.",
+    "tooLarge": "Esta copia sería demasiado grande para restaurarla. Para reducirla, tendrías que borrar algunas notas, primero las más largas. Antes puedes exportarlas para leerlas en otro sitio, pero flust no podrá restaurarlas.",
     "failed": "La copia no se guardó. Inténtalo de nuevo o elige otra carpeta.",
     "olderFileLost": "La copia no se guardó. Si iba a reemplazar un archivo, ese archivo también se perdió. Inténtalo de nuevo o elige otra carpeta.",
     "leftUnchecked": "flust no pudo comprobar tu copia. Puede que haya un archivo nuevo en la carpeta que elegiste, pero quizá no se abra. Inténtalo de nuevo o elige otra carpeta.",
