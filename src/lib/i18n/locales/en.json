@@ -440,7 +440,7 @@
     "notConfirmed": "No backup was made.",
     "locked": "flust locked in the meantime. No backup was made. Try again.",
     "encryptionFailed": "The encryption didn't work. Close other apps to free some memory, then try again.",
-    "tooLarge": "This backup would be too large to restore. Export your data to keep your notes, delete the longest ones, then try again.",
+    "tooLarge": "This backup would be too large to restore. To make it smaller, you'd have to delete some notes, longest first. You can export them first to read them elsewhere, but flust won't be able to restore them.",
     "failed": "The backup wasn't saved. Try again, or choose another folder.",
     "olderFileLost": "The backup wasn't saved. If it was replacing a file, that file is lost too. Try again, or choose another folder.",
     "leftUnchecked": "flust couldn't check your backup. A new file may be in the folder you chose, but it may not open. Try again, or choose another folder.",
