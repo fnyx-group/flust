@@ -2,7 +2,14 @@ import { MIGRATIONS } from '@/data/migrations';
 import type { Migration } from '@/data/migrations/migration';
 import { openStorage, type OpenStorageError, type Storage } from '@/data/open-storage';
 import { resetStorage, type ResetStorageError } from '@/data/reset-storage';
-import { commitRestore, prepareRestore, type RestoreError } from '@/data/restore-database';
+import {
+  checkBackup,
+  commitRestore,
+  prepareRestore,
+  type CheckedBackup,
+  type PhoneSettings,
+  type RestoreError,
+} from '@/data/restore-database';
 import { BACKUP_TEMP_NAME, type StorageDeps } from '@/data/storage-deps';
 import { err, ok, type Result } from '@/domain/result';
 import { createEraseSteps, type EraseSteps } from '@/lib/erase-steps';
@@ -13,10 +20,13 @@ export type StorageService = {
   reset(storage: Pick<Storage, 'close'> | null): Promise<Result<void, ResetStorageError>>;
   // Builds the database of a backup's decrypted content, next to the open one, which it leaves as
   // it is.
-  prepareRestore(
-    storage: Pick<Storage, 'lock' | 'blocks'>,
+  prepareRestore(storage: PhoneSettings, plain: Uint8Array): Promise<Result<void, RestoreError>>;
+  // Builds the same database, then deletes it: nothing is left to commit, and the open storage is
+  // used as before.
+  checkBackup(
+    storage: PhoneSettings,
     plain: Uint8Array,
-  ): Promise<Result<void, RestoreError>>;
+  ): Promise<Result<CheckedBackup, RestoreError>>;
   // Takes the open storage, which it closes, then puts the prepared database where the next open
   // finds it. Fails when storage could not close or the database could not be moved: the data in
   // use is still there then.
@@ -115,10 +125,13 @@ export function createStorageService(
       // resetStorage turns every failure into a Result, so the chain never rejects.
       return afterOpenAttempt(() => resetStorage(deps, storage, steps));
     },
-    // Both run in the chain of resets, so an open waits for them and a reset never deletes a
+    // These run in the chain of resets, so an open waits for them and a reset never deletes a
     // database they are writing.
     prepareRestore(storage, plain) {
       return afterOpenAttempt(() => prepareRestore(deps, storage, plain, migrations));
+    },
+    checkBackup(storage, plain) {
+      return afterOpenAttempt(() => checkBackup(deps, storage, plain, migrations));
     },
     // Another storage still open would go on writing to the database the restored one replaces at
     // the next launch: the restore is given up, and the data in use stays.

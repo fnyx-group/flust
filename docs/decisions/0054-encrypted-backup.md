@@ -96,3 +96,14 @@ The chosen rhythm of the breathing joins the settings of a backup, like the them
 ## Update, 2026-12-30: the trusted person
 
 The trusted person, with their name, their number and the text for them, joins the settings of a backup ([0075](0075-trusted-person.md)). The format and the version of the schema do not change. A flust before this one leaves the person out, and after the restore of a backup without one there is nobody.
+
+## Update, 2027-01-01: check a backup
+
+A passphrase forgotten or mistyped showed only on the day of the restore, when the old phone may be gone. "Vérifier une sauvegarde", in the settings, says before then whether a backup opens and whether flust could restore it.
+
+- The check is the one of a restore, by the same code: the file is decrypted to its last chunk, then the restored database is built next to the one in use, with the schema, the rows, the later migrations, `quick_check` and the read back. It is then deleted, whatever the result. Opening the file alone would be faster, but would say nothing of a content that flust cannot read back.
+- Nothing in this path gives that database the name that the next open looks for. It has the name of a migration's backup cut short, so a launch after a crash deletes it and opens the data in use. If the phone cannot delete it at once, the result stands, and the next open or the next check deletes it.
+- A check and a restore use the same temporary name, so flust refuses the second one asked for while the first one runs. This holds for one mount of the app. When Android has mounted it twice, a check can come between the two steps of a restore: the restore is then given up, as whenever another storage is open, and the data in use stays. Opens and erases wait for the check, as for a restore.
+- The app lock asks first, as for a backup and a restore: the screen says whether a passphrase opens a file, and when the backup was made. The decrypted bytes are cleared as after a restore.
+- The screen says what was checked and no more: the backup opens with the passphrase, and this flust, on this phone, can restore it. It gives the day it was made, from the snapshot, in the phone's time zone, and no day when the snapshot holds a number that is no date, which a restore does not refuse.
+- The format, the cryptography, the native code and the permissions do not change.

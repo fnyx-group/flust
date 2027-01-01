@@ -18,6 +18,7 @@ import { FilterLeftScreen } from '@/features/storage/filter-left-screen';
 import { ResetScreen } from '@/features/storage/reset-screen';
 import { RetryScreen } from '@/features/storage/retry-screen';
 import {
+  CheckBackupContext,
   EraseAllContext,
   ErasedNoticeContext,
   RestoreContext,
@@ -72,6 +73,7 @@ export function StorageGate({ children }: { children: ReactNode }) {
     createRestoreSwap({
       prepareRestore: (storage, plain) => storageService.prepareRestore(storage, plain),
       commitRestore: (storage) => storageService.commitRestore(storage),
+      checkBackup: (storage, plain) => storageService.checkBackup(storage, plain),
       pauseReminders: pauseReminderSync,
       show: (step: RestoreStep) => {
         if (step === 'restoring') setState({ status: 'restoring' });
@@ -164,7 +166,9 @@ export function StorageGate({ children }: { children: ReactNode }) {
         <StorageFailureContext value={(failure) => fail(storage, failure)}>
           <EraseAllContext value={() => void eraseFlow.eraseAll(storage)}>
             <RestoreContext value={(plain) => restoreSwap.restore(storage, plain)}>
-              <ErasedNoticeContext value={erasedNotice}>{children}</ErasedNoticeContext>
+              <CheckBackupContext value={(plain) => restoreSwap.check(storage, plain)}>
+                <ErasedNoticeContext value={erasedNotice}>{children}</ErasedNoticeContext>
+              </CheckBackupContext>
             </RestoreContext>
           </EraseAllContext>
         </StorageFailureContext>

@@ -13,16 +13,19 @@ import { I18nextProvider } from 'react-i18next';
 
 import { openStorage } from '@/data/open-storage';
 import { err, ok, type Result } from '@/domain/result';
-import type { RestoreError } from '@/data/restore-database';
+import type { CheckedBackup, RestoreError } from '@/data/restore-database';
 import { BackupScreen } from '@/features/backup/backup-screen';
 import { checkPassphrase, MAX_BACKUP_BYTES } from '@/domain/backup';
 import { ExportScreen } from '@/features/export/export-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { useRouter } from '@/features/navigation/use-router';
+import { CheckScreen } from '@/features/restore/check-screen';
 import { RestoreScreen } from '@/features/restore/restore-screen';
+import { useBackupFile } from '@/features/restore/use-backup-file';
 import { SessionContext, type Session } from '@/features/session/session-context';
 import { EraseScreen } from '@/features/settings/erase-screen';
 import {
+  CheckBackupContext,
   EraseAllContext,
   RestoreContext,
   StorageContext,
@@ -34,7 +37,7 @@ import { fakePlaces, scrollOf } from '@test/fakes/fake-places';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { systemBack, withSystemBack } from '@test/system-back';
 
-// What the backup, the restore, the export and the erase show in each state, over the real database.
+// What the backup, the restore, the check, the export and the erase show in each state, over the real database.
 // The files themselves and the order of the steps have their own tests.
 
 type Saved = { saved: boolean; name?: string | null };
@@ -73,6 +76,13 @@ jest.mock('@/domain/backup', () => {
   const actual = jest.requireActual<typeof import('@/domain/backup')>('@/domain/backup');
   return { ...actual, checkPassphrase: jest.fn(actual.checkPassphrase) };
 });
+// The chosen file and its passphrase, as the screens of the restore and of the check hold them.
+jest.mock('@/features/restore/use-backup-file', () => {
+  const actual = jest.requireActual<typeof import('@/features/restore/use-backup-file')>(
+    '@/features/restore/use-backup-file',
+  );
+  return { ...actual, useBackupFile: jest.fn(actual.useBackupFile) };
+});
 jest.mock('expo-localization', () => ({
   getLocales: () => [{ languageCode: 'en' }],
   getCalendars: () => [{}],
@@ -95,6 +105,11 @@ const lock: LockApi = {
 const eraseAll = jest.fn();
 const restored = jest.fn(async (): Promise<Result<void, RestoreError>> => ok(undefined));
 
+const MADE_AT = new Date(2026, 11, 12, 18).getTime();
+const checks = jest.fn(async (): Promise<Result<CheckedBackup, RestoreError>> =>
+  ok({ createdAt: MADE_AT }),
+);
+
 const settle = () => act(async () => undefined);
 const failsWith = (code: string) => async () => {
   throw Object.assign(new Error('Failed'), { code });
@@ -105,7 +120,7 @@ function setWindow(height: number, fontScale: number, width = 390) {
   Dimensions.set({ window, screen: window });
 }
 
-let goTo: (href: '/backup' | '/export' | '/restore') => void = () => undefined;
+let goTo: (href: '/backup' | '/export' | '/restore' | '/check-backup') => void = () => undefined;
 function Data() {
   const router = useRouter();
   useEffect(() => {
@@ -118,6 +133,7 @@ const routes = {
   data: Data,
   backup: withSystemBack(BackupScreen),
   restore: withSystemBack(RestoreScreen),
+  'check-backup': withSystemBack(CheckScreen),
   export: withSystemBack(ExportScreen),
   erase: withSystemBack(EraseScreen),
 };
@@ -131,7 +147,9 @@ async function open(route: string, { started = true, i18n = english } = {}) {
         <SessionContext value={session}>
           <StorageContext value={storage}>
             <EraseAllContext value={eraseAll}>
-              <RestoreContext value={restored}>{children}</RestoreContext>
+              <RestoreContext value={restored}>
+                <CheckBackupContext value={checks}>{children}</CheckBackupContext>
+              </RestoreContext>
             </EraseAllContext>
           </StorageContext>
         </SessionContext>
@@ -191,6 +209,7 @@ beforeEach(() => {
   });
   eraseAll.mockClear();
   restored.mockClear().mockResolvedValue(ok(undefined));
+  checks.mockClear().mockResolvedValue(ok({ createdAt: MADE_AT }));
 });
 afterEach(() => {
   jest.restoreAllMocks();
@@ -345,8 +364,10 @@ describe('the restore', () => {
     expect(restored).toHaveBeenCalledTimes(1);
   });
 
-  it('asks nothing more on a phone with no data', async () => {
+  it('asks nothing more on a phone with no data, not even who holds the phone', async () => {
+    mockPhone.confirms = false;
     await choose(false);
+    expect(mockPhone.picks).toBe(1);
     await type('Passphrase', PASSPHRASE);
     await press('Restore');
     expect(restored).toHaveBeenCalledTimes(1);
@@ -428,6 +449,151 @@ describe('the restore', () => {
     await choose();
     expect(mockPhone.picks).toBe(0);
     expect(screen.getByRole('alert')).toHaveTextContent('Nothing was changed.');
+  });
+});
+
+describe('the check of a backup', () => {
+  async function choose(i18n = english) {
+    await open('/check-backup', { i18n });
+    await press(i18n === french ? 'Choisir le fichier' : 'Choose the file');
+  }
+  async function check() {
+    await choose();
+    await type('Passphrase', PASSPHRASE);
+    await press('Check');
+  }
+
+  it('says first that it changes nothing, with nothing red', async () => {
+    const { colors } = (await renderHook(useTheme)).result.current;
+    await open('/check-backup');
+    expect(screen.getByRole('header', { name: 'Check a backup' })).toBeOnTheScreen();
+    expect(screen.getByText(/without changing your data\.$/)).toBeOnTheScreen();
+    await press('Choose the file');
+    expect(button('Check')).toBeDisabled();
+    await type('Passphrase', PASSPHRASE);
+    expect(button('Check')).toBeEnabled();
+    for (const name of ['danger', 'dangerSurface'] as const) {
+      expect(drawn()).not.toContain(colors[name]);
+    }
+  });
+
+  it('asks nothing more, then says what was checked and when the backup was made', async () => {
+    const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    await check();
+    expect(checks).toHaveBeenCalledTimes(1);
+    expect(restored).not.toHaveBeenCalled();
+    expect(screen.getByRole('header', { name: 'Backup checked' })).toBeOnTheScreen();
+    expect(announce).toHaveBeenCalledWith('Backup checked', { queue: true });
+    expect(
+      screen.getByText('It opens with your passphrase, and flust can restore it.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('It was made on Saturday, December 12, 2026.')).toBeOnTheScreen();
+    await press('Done');
+    expect(screen).toHavePathname('/data');
+  });
+
+  it('keeps neither the file nor its passphrase in memory once it is checked', async () => {
+    const kept = () => {
+      const last = jest.mocked(useBackupFile).mock.results.at(-1);
+      const { file, passphrase } = last?.value as ReturnType<typeof useBackupFile>;
+      return { file, passphrase };
+    };
+    await choose();
+    await type('Passphrase', PASSPHRASE);
+    expect(kept()).toEqual({ file: new Uint8Array(4), passphrase: PASSPHRASE });
+    await press('Check');
+    expect(screen.getByRole('header', { name: 'Backup checked' })).toBeOnTheScreen();
+    expect(kept()).toEqual({ file: null, passphrase: '' });
+  });
+
+  it('says nothing of the date when the backup holds none', async () => {
+    checks.mockResolvedValue(ok({ createdAt: null }));
+    await check();
+    expect(screen.getByRole('header', { name: 'Backup checked' })).toBeOnTheScreen();
+    expect(screen.queryByText(/made on/)).toBeNull();
+  });
+
+  it.each<[string, () => void, RegExp]>([
+    [
+      'a wrong passphrase',
+      () => (mockPhone.open = failsWith('wrong-passphrase-or-damaged')),
+      /^The passphrase doesn't match, or the file is damaged\.$/,
+    ],
+    ['another file', () => (mockPhone.open = failsWith('not-a-backup')), /isn't a flust backup/],
+    ['a newer flust', () => (mockPhone.open = failsWith('unknown-version')), /Update flust/],
+    ['a newer schema', () => checks.mockResolvedValue(err('too-new')), /Update flust/],
+    ['no memory left', () => (mockPhone.open = failsWith('derivation-failed')), /free some memory/],
+    [
+      'a refused content',
+      () => checks.mockResolvedValue(err('refused')),
+      /^The backup opens, but flust can't restore it\.$/,
+    ],
+    [
+      'a failure of the phone',
+      () => checks.mockResolvedValue(err('storage-failed')),
+      /^The check didn't work\. Try again\.$/,
+    ],
+  ])('says so after %s, and can be tried again', async (_, fail, text) => {
+    fail();
+    await check();
+    expect(screen.getByRole('alert')).toHaveTextContent(text);
+    expect(button('Check')).toBeEnabled();
+    mockPhone.open = async () => new Uint8Array(4);
+    checks.mockResolvedValue(ok({ createdAt: MADE_AT }));
+    await press('Check');
+    expect(screen.getByRole('header', { name: 'Backup checked' })).toBeOnTheScreen();
+  });
+
+  it('is as it was once the dialog is closed', async () => {
+    const closed = held<Uint8Array | null>(null);
+    Object.assign(mockPhone, { pick: closed.task });
+    await choose();
+    expect(button('Reading the file')).toBeDisabled();
+    await closed.release();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(button('Choose the file')).toBeEnabled();
+    expect(screen.queryByLabelText('Passphrase')).toBeNull();
+  });
+
+  it('opens no dialog when the phone does not confirm', async () => {
+    mockPhone.confirms = false;
+    await choose();
+    expect(mockPhone.picks).toBe(0);
+    expect(screen.getByRole('alert')).toHaveTextContent('No backup was checked.');
+  });
+
+  it('runs once for two taps, with every button disabled until it ends', async () => {
+    const opened = jest.fn();
+    const file = held(new Uint8Array(4));
+    mockPhone.open = () => {
+      opened();
+      return file.task();
+    };
+    await choose();
+    await type('Passphrase', PASSPHRASE);
+    const { onClick } = button('Check').props as { onClick: (event: object) => void };
+    // Both taps come before the screen is drawn again.
+    await act(async () => {
+      onClick({ nativeEvent: {} });
+      onClick({ nativeEvent: {} });
+    });
+    expect(opened).toHaveBeenCalledTimes(1);
+    for (const name of ['Checking', 'Choose another file', 'Cancel', 'Back']) {
+      expect(button(name)).toBeDisabled();
+    }
+    await file.release();
+    await settle();
+    expect(checks).toHaveBeenCalledTimes(1);
+  });
+
+  it('says it in French, with the date as flust writes it', async () => {
+    await choose(french);
+    await type('Phrase de passe', PASSPHRASE);
+    await press('Vérifier');
+    expect(
+      screen.getByText("Elle s'ouvre avec ta phrase de passe, et flust peut la restaurer."),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Elle date du samedi 12 décembre 2026.')).toBeOnTheScreen();
   });
 });
 
@@ -639,9 +805,12 @@ describe('while the work runs', () => {
     restore: async () => {
       await press('Choose the file');
     },
+    'check-backup': async () => {
+      await press('Choose the file');
+    },
   };
 
-  it.each(['backup', 'export', 'restore'] as const)(
+  it.each(['backup', 'export', 'restore', 'check-backup'] as const)(
     "holds the system's back and its gesture on the %s screen",
     async (name) => {
       const file = held(new Uint8Array(4));
@@ -674,12 +843,13 @@ describe('at 320 points and a text scale of 2.0', () => {
     ['/export', 'Export'],
     ['/erase', 'Erase your data'],
     ['/restore', 'Choose the file'],
+    ['/check-backup', 'Choose the file'],
   ])('keeps the main action of %s out of the scroll', async (route, name) => {
     await open(route);
     expect(inScroll(button(name))).toBe(false);
   });
 
-  it.each(['/backup', '/restore', '/export', '/erase'])(
+  it.each(['/backup', '/restore', '/check-backup', '/export', '/erase'])(
     'shows a sign over the buttons of %s while there is more under them',
     async (route) => {
       await open(route);

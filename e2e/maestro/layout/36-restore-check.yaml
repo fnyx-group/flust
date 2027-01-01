@@ -1,0 +1,8 @@
+appId: org.fnyxgroup.flust
+---
+- back
+- scrollUntilVisible:
+    element: Vérifier une sauvegarde
+    direction: DOWN
+- tapOn: Vérifier une sauvegarde
+- assertVisible: Choisir le fichier

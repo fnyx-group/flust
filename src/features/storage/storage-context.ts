@@ -1,7 +1,7 @@
 import { createContext, use } from 'react';
 
 import type { Storage } from '@/data/open-storage';
-import type { RestoreError } from '@/data/restore-database';
+import type { CheckedBackup, RestoreError } from '@/data/restore-database';
 import type { Result } from '@/domain/result';
 import type { ErasedNotice } from '@/features/storage/erase-flow';
 import type { StorageFailure } from '@/features/storage/storage-failure';
@@ -17,6 +17,10 @@ export const EraseAllContext = createContext<(() => void) | null>(null);
 type Restore = (plain: Uint8Array) => Promise<Result<void, RestoreError>>;
 
 export const RestoreContext = createContext<Restore | null>(null);
+
+type CheckBackup = (plain: Uint8Array) => Promise<Result<CheckedBackup, RestoreError>>;
+
+export const CheckBackupContext = createContext<CheckBackup | null>(null);
 
 export const ErasedNoticeContext = createContext<ErasedNotice | null>(null);
 
@@ -60,4 +64,12 @@ export function useRestore(): Restore {
   const restore = use(RestoreContext);
   if (restore === null) throw new Error('useRestore must be called below StorageGate.');
   return restore;
+}
+
+// Says whether the decrypted content of a backup could be restored, and changes nothing. StorageGate
+// gives it, so that it does not run beside a restore asked for from the same mount of the app.
+export function useCheckBackup(): CheckBackup {
+  const check = use(CheckBackupContext);
+  if (check === null) throw new Error('useCheckBackup must be called below StorageGate.');
+  return check;
 }

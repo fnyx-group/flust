@@ -407,6 +407,7 @@
     "blocks": "Blockierte Apps",
     "backup": "Backup",
     "restore": "Backup wiederherstellen",
+    "checkBackup": "Backup prüfen",
     "export": "Daten exportieren",
     "discreet": "Diskreter Modus",
     "privacy": "Privatsphäre",
@@ -416,6 +417,7 @@
       "row": "Deine Daten",
       "backup": "Sichere eine verschlüsselte Kopie deiner Daten.",
       "restore": "Hol dir deine Daten aus einem Backup zurück.",
+      "checkBackup": "An deinen Daten ändert sich nichts.",
       "export": "Lies deine Daten außerhalb von flust.",
       "newPhone": "Wenn du das Handy wechselst, brauchst du ein Backup und die Passphrase dazu."
     }
@@ -480,6 +482,23 @@
       "message": "Was jetzt in flust ist, geht verloren.",
       "cancel": "Abbrechen",
       "restore": "Ersetzen"
+    }
+  },
+  "backupCheck": {
+    "title": "Backup prüfen",
+    "what": "So weißt du, ob flust es wiederherstellen kann. An deinen Daten ändert sich nichts.",
+    "check": "Prüfen",
+    "checking": "Wird geprüft",
+    "notConfirmed": "Es wurde kein Backup geprüft.",
+    "locked": "flust hat sich zwischendurch gesperrt. Es wurde kein Backup geprüft. Versuch es noch mal.",
+    "wrongPassphrase": "Die Passphrase stimmt nicht, oder die Datei ist beschädigt.",
+    "refused": "Das Backup lässt sich öffnen, aber flust kann es nicht wiederherstellen.",
+    "failed": "Das Prüfen hat nicht geklappt. Versuch es noch mal.",
+    "checked": {
+      "title": "Backup geprüft",
+      "opens": "Es lässt sich mit deiner Passphrase öffnen, und flust kann es wiederherstellen.",
+      "date": "Es ist vom {{date}}.",
+      "done": "Fertig"
     }
   },
   "export": {

@@ -9,6 +9,7 @@ import { BackupScreen } from '@/features/backup/backup-screen';
 import { ExportScreen } from '@/features/export/export-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { onReminderSyncRequest } from '@/features/reminders/sync-requests';
+import { CheckScreen } from '@/features/restore/check-screen';
 import { RestoreScreen } from '@/features/restore/restore-screen';
 import { DataScreen } from '@/features/settings/data-screen';
 import { EraseScreen } from '@/features/settings/erase-screen';
@@ -17,6 +18,7 @@ import { LicensesScreen } from '@/features/settings/licenses-screen';
 import { SessionContext, type Session } from '@/features/session/session-context';
 import { SettingsScreen } from '@/features/settings/settings-screen';
 import {
+  CheckBackupContext,
   EraseAllContext,
   RestoreContext,
   StorageContext,
@@ -72,7 +74,9 @@ async function open(route: string, prepare?: (opened: Storage) => Promise<unknow
         <SessionContext value={session}>
           <StorageContext value={storage}>
             <EraseAllContext value={jest.fn()}>
-              <RestoreContext value={jest.fn()}>{children}</RestoreContext>
+              <RestoreContext value={jest.fn()}>
+                <CheckBackupContext value={jest.fn()}>{children}</CheckBackupContext>
+              </RestoreContext>
             </EraseAllContext>
           </StorageContext>
         </SessionContext>
@@ -86,6 +90,7 @@ async function open(route: string, prepare?: (opened: Storage) => Promise<unknow
       licenses: LicensesScreen,
       backup: BackupScreen,
       restore: RestoreScreen,
+      'check-backup': CheckScreen,
       export: ExportScreen,
       erase: EraseScreen,
       settings: SettingsScreen,
@@ -114,6 +119,7 @@ afterEach(async () => {
 it.each([
   ['Backup', 'backup'],
   ['Restore a backup', 'restore'],
+  ['Check a backup', 'check-backup'],
   ['Export your data', 'export'],
   ['Erase everything', 'erase'],
 ])('opens %s from the data screen', async (name, route) => {
@@ -122,7 +128,7 @@ it.each([
   expect(screen).toHavePathname(`/${route}`);
 });
 
-it.each(['backup', 'restore', 'export', 'erase'])(
+it.each(['backup', 'restore', 'check-backup', 'export', 'erase'])(
   'goes back to the data screen from %s, even with nothing under it',
   async (route) => {
     await open(`/${route}`);

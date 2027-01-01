@@ -11,6 +11,7 @@ import { ExportScreen } from '@/features/export/export-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { LockSettingsScreen } from '@/features/lock/lock-settings-screen';
 import { UNANSWERED_MS } from '@/features/lock/unanswered';
+import { CheckScreen } from '@/features/restore/check-screen';
 import { RestoreScreen } from '@/features/restore/restore-screen';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
@@ -56,6 +57,7 @@ jest.mock('@/features/storage/storage-context', () => ({
     '@/features/storage/storage-context',
   ),
   useRestore: () => mockWentOn,
+  useCheckBackup: () => mockWentOn,
 }));
 
 const applySettings = jest.fn();
@@ -98,6 +100,7 @@ const CASES: Case[] = [
     'Nothing was exported.',
   ],
   ['restore', RestoreScreen, () => press('Choose the file'), 'Nothing was changed.'],
+  ['check', CheckScreen, () => press('Choose the file'), 'No backup was checked.'],
   [
     'lock settings',
     LockSettingsScreen,

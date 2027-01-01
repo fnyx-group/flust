@@ -3,7 +3,7 @@ import { latestVersion } from '@/data/migrate';
 import { MIGRATIONS } from '@/data/migrations';
 import type { Migration } from '@/data/migrations/migration';
 import { openStorage } from '@/data/open-storage';
-import { commitRestore, prepareRestore } from '@/data/restore-database';
+import { checkBackup, commitRestore, prepareRestore } from '@/data/restore-database';
 import {
   BACKUP_NAME,
   BACKUP_TEMP_NAME,
@@ -12,8 +12,8 @@ import {
 } from '@/data/storage-deps';
 import type { LockSettings } from '@/domain/lock';
 import { DEFAULT_REMINDER_SETTINGS } from '@/domain/reminders';
-import { err } from '@/domain/result';
-import { MS_PER_MINUTE } from '@/domain/time';
+import { err, ok } from '@/domain/result';
+import { MAX_TIMESTAMP, MS_PER_MINUTE } from '@/domain/time';
 import { parseTrustedPerson } from '@/domain/trusted-person';
 import { journeyOf, unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
@@ -456,6 +456,133 @@ describe('restore', () => {
 
     expect(unwrap(await reopened.journey.load())?.start).toBe(Date.UTC(2026, 11, 1));
     expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(false);
+  });
+});
+
+describe('check of a backup', () => {
+  const HERE = Date.UTC(2026, 11, 1);
+
+  // A phone with its own journey, and every byte and name of its files before the check.
+  async function phoneInUse() {
+    const phone = await setUp();
+    await seedJourney(phone, journeyOf(HERE));
+    unwrap(await phone.storage.settings.saveLanguage('en'));
+    unwrap(await phone.storage.lock.saveSettings(LOCK(true, 5)));
+    return { ...phone, before: new Map(phone.disk.stored), open: phone.disk.openConnections() };
+  }
+
+  async function expectUntouched(phone: Awaited<ReturnType<typeof phoneInUse>>) {
+    expect(phone.disk.stored).toEqual(phone.before);
+    expect(phone.disk.openConnections()).toBe(phone.open);
+    expect(unwrap(await phone.storage.journey.load())?.start).toBe(HERE);
+    expect(unwrap(await phone.storage.lock.loadSettings())).toEqual(LOCK(true, 5));
+  }
+
+  it('says when a good backup was made, and leaves nothing behind', async () => {
+    const snapshot = await backedUp();
+    const phone = await phoneInUse();
+    const names: string[] = [];
+    const driver: DatabaseDriver = {
+      open: (name, key) => {
+        names.push(name);
+        return phone.deps.driver.open(name, key);
+      },
+    };
+    const moves = jest.spyOn(phone.deps.files, 'move');
+
+    expect(
+      await checkBackup({ ...phone.deps, driver }, phone.storage, encode(snapshot), MIGRATIONS),
+    ).toEqual(ok({ createdAt: NOW }));
+
+    // The real one: a database was built, and never given the name that the next open looks for.
+    expect(names).toEqual([BACKUP_TEMP_NAME]);
+    expect(moves).not.toHaveBeenCalled();
+    await expectUntouched(phone);
+  });
+
+  it.each([
+    ['a fraction', 0.5],
+    ['a time before 1970', -1],
+    ['a time no date reaches', MAX_TIMESTAMP + 1],
+  ])('gives no date for %s, which a restore takes too', async (_, createdAt) => {
+    const plain = encode({ ...(await backedUp()), createdAt });
+    const phone = await phoneInUse();
+
+    expect(await checkBackup(phone.deps, phone.storage, plain, MIGRATIONS)).toEqual(
+      ok({ createdAt: null }),
+    );
+    expect((await restoreOn(phone, plain)).ok).toBe(true);
+  });
+
+  type Change = (snapshot: Record<string, unknown>) => unknown;
+  it.each<[string, Change, string | null]>([
+    ['as it was made', (s) => s, null],
+    ['of an older schema', (s) => ({ ...s, schemaVersion: latestVersion(MIGRATIONS) - 1 }), null],
+    ['without settings', (s) => ({ ...s, settings: {} }), null],
+    ['of a newer schema', (s) => ({ ...s, schemaVersion: 99 }), 'too-new'],
+    ['of a newer format', (s) => ({ ...s, format: 2 }), 'too-new'],
+    ['of another shape', () => [1, 2], 'not-a-backup'],
+    ['with no journey', (s) => withRows(s, 'journey', []), 'refused'],
+    ['with an unknown column', (s) => withRows(s, 'lapse', [{ id: 1, at: 1, x: 2 }]), 'refused'],
+    ['with a value refused', (s) => withRows(s, 'lapse', [{ id: 'one', at: 1 }]), 'refused'],
+    [
+      'with a journey the app cannot read',
+      (s) => withRows(s, 'journey', [{ id: 1, start_at: -1e20 }]),
+      'refused',
+    ],
+  ])('takes or refuses a backup %s as a restore does', async (_, change, error) => {
+    const plain = encode(change(await backedUp()));
+    const phone = await phoneInUse();
+
+    const checked = await checkBackup(phone.deps, phone.storage, plain, MIGRATIONS);
+
+    expect(checked.ok ? null : checked.error).toBe(error);
+    await expectUntouched(phone);
+    const prepared = await prepareRestore(phone.deps, phone.storage, plain, MIGRATIONS);
+    expect(prepared.ok ? null : prepared.error).toBe(error);
+  });
+
+  it('does not blame the backup when the phone is full, and leaves nothing behind', async () => {
+    const snapshot = await backedUp();
+    const phone = await phoneInUse();
+    const driver: DatabaseDriver = {
+      async open(name, key) {
+        const connection = await phone.deps.driver.open(name, key);
+        const run = () => Promise.reject(new Error('Error code 13: database or disk is full'));
+        return { ...connection, run };
+      },
+    };
+
+    expect(
+      await checkBackup({ ...phone.deps, driver }, phone.storage, encode(snapshot), MIGRATIONS),
+    ).toEqual(err('storage-failed'));
+    await expectUntouched(phone);
+  });
+
+  // The process dies once the database is built, or its file cannot be deleted.
+  it('leaves the data in use to the next open when the database it built stays', async () => {
+    const snapshot = await backedUp();
+    const phone = await phoneInUse();
+    let removals = 0;
+    const files = {
+      ...phone.deps.files,
+      remove: async (name: string) => {
+        removals += 1;
+        if (removals > 1) throw new Error('Not deleted');
+        return phone.deps.files.remove(name);
+      },
+    };
+
+    expect(
+      await checkBackup({ ...phone.deps, files }, phone.storage, encode(snapshot), MIGRATIONS),
+    ).toEqual(ok({ createdAt: NOW }));
+    expect(phone.disk.stored.has(BACKUP_TEMP_NAME)).toBe(true);
+    await phone.storage.close();
+    const reopened = unwrap(await openStorage(phone.deps));
+
+    expect(unwrap(await reopened.journey.load())?.start).toBe(HERE);
+    expect(unwrap(await reopened.settings.loadLanguage())).toBe('en');
+    expect([...phone.disk.stored.keys()]).toEqual([DATABASE_NAME]);
   });
 });
 
