@@ -865,7 +865,7 @@ Notifications are always neutral and never reveal what the app is about. They ha
 
 The pictures are 390 points wide, at twice their size, and show each screen whole, even where a phone scrolls. They are in the dark theme, the default. Three are in the light theme, to compare. The welcome screen, the lock screen and a yearly seal are violet in both.
 
-They are drawn from the screens of the app, run in its tests over a made-up journey of 54 days, whose styles a browser lays out with the app's fonts: a phone can break a line or draw a letter a little differently.
+They are drawn from the screens of the app, run in its tests over a made-up journey of 23 days, whose styles a browser lays out with the app's fonts: a phone can break a line or draw a letter a little differently.
 
 ### Onboarding
 
