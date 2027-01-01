@@ -29,7 +29,7 @@ tags:
 - doubleTapOn:
     text: Continue
     delay: 200
-- assertVisible: A filter for the whole phone
+- assertVisible: A filter against porn
 # "Start" comes near its place, and would begin a journey at a date that nobody chose.
 - doubleTapOn:
     text: Not now

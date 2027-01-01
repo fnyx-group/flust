@@ -22,14 +22,16 @@ async function open(language: Language) {
   );
 }
 
+// The label says it when the policy opens in another language, to the eye and to a screen reader.
 it.each([
   ['fr', 'Politique de confidentialité', 'https://fnyx-group.org/confidentialite/'],
   ['en', 'Privacy policy', 'https://fnyx-group.org/en/privacy/'],
-  ['es', 'Política de privacidad', 'https://fnyx-group.org/en/privacy/'],
-  ['de', 'Datenschutzerklärung', 'https://fnyx-group.org/en/privacy/'],
+  ['es', 'Política de privacidad en inglés', 'https://fnyx-group.org/en/privacy/'],
+  ['de', 'Datenschutzerklärung auf Englisch', 'https://fnyx-group.org/en/privacy/'],
 ] as const)('opens the privacy policy in a language of the site, from %s', async (...row) => {
   const [language, name, url] = row;
   await open(language);
+  expect(screen.getByText(name)).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('link', { name }));
   expect(openURL.mock.calls).toEqual([[url]]);
 });

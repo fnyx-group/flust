@@ -424,10 +424,10 @@
     "back": "Zurück",
     "data": {
       "row": "Deine Daten",
-      "backup": "Sichere eine verschlüsselte Kopie deiner Daten.",
-      "restore": "Hol dir deine Daten aus einem Backup zurück.",
+      "backup": "Sichere eine verschlüsselte Kopie, die du wiederherstellen kannst.",
+      "restore": "Ersetze den Inhalt von flust durch ein Backup.",
       "checkBackup": "An deinen Daten ändert sich nichts.",
-      "export": "Lies deine Daten außerhalb von flust.",
+      "export": "Lies deine Daten woanders. Die Datei ist nicht verschlüsselt.",
       "newPhone": "Wenn du das Handy wechselst, brauchst du ein Backup und die Passphrase dazu."
     }
   },
@@ -488,7 +488,7 @@
     "failed": "Das Wiederherstellen hat nicht geklappt. Es wurde nichts geändert. Versuch es noch mal.",
     "confirm": {
       "title": "Deine Daten ersetzen?",
-      "message": "Was jetzt in flust ist, geht verloren.",
+      "message": "Dein Weg, dein Tagebuch und deine übrigen Daten gehen verloren.",
       "cancel": "Abbrechen",
       "restore": "Ersetzen"
     }
@@ -571,7 +571,7 @@
     "association": "Ein nicht gewinnorientierter Verein nach französischem Recht (association loi 1901). Ehrenamtliche entwickeln dort freie Software.",
     "associationLink": "Verein",
     "support": "Support",
-    "privacy": "Datenschutzerklärung"
+    "privacy": "Datenschutzerklärung auf Englisch"
   },
   "erase": {
     "back": "Zurück",
@@ -702,8 +702,8 @@
         "storage-unavailable": "flust kann deine Daten nicht öffnen. Versuch es noch mal.",
         "cipher-unavailable": "Diese Version von flust kann deine Daten nicht verschlüsseln. Installiere die neueste Version.",
         "schema-too-new": "Deine Daten kommen aus einer neueren Version. Aktualisiere flust.",
-        "migration-failed": "Deine Daten konnten nicht aktualisiert werden. Es ist nichts verloren gegangen. Versuch es noch mal.",
-        "storage-failed": "flust konnte deine Daten nicht lesen. Es ist nichts verloren gegangen. Versuch es noch mal.",
+        "migration-failed": "Deine Daten konnten nicht aktualisiert werden. Es wurde nichts gelöscht. Versuch es noch mal.",
+        "storage-failed": "flust konnte deine Daten nicht lesen. Dadurch wird nichts gelöscht. Versuch es noch mal.",
         "new-storage-unavailable": "flust kann seinen neuen Speicher nicht einrichten. Versuch es noch mal."
       },
       "restart": {
@@ -804,7 +804,7 @@
       }
     },
     "filter": {
-      "title": "Ein Filter für das ganze Handy",
+      "title": "Ein Filter gegen Pornos",
       "subtitle": "flust blockiert die Pornoseiten, die es kennt.",
       "label": "Was der Filter macht",
       "on": "Der Filter ist an.",
@@ -973,7 +973,8 @@
       "thisMonth_one": "Du hast diesen Monat einmal durchgehalten.",
       "thisMonth_other": "Du hast diesen Monat {{count}} Mal durchgehalten.",
       "both": "Du hast {{total}} Mal durchgehalten, davon {{thisMonth}} Mal diesen Monat.",
-      "none": "Wenn der Drang da ist und du auf \"Ich habe durchgehalten\" tippst, wird es hier festgehalten."
+      "none": "Wenn der Drang da ist und du auf \"Ich habe durchgehalten\" tippst, wird es hier festgehalten.",
+      "note": "Innerhalb von 20 Minuten zählt flust nur einen Moment mit Drang."
     },
     "contexts": {
       "label": "Was oft vorkommt",
@@ -995,7 +996,7 @@
       "current": "Aktuell",
       "total": "Insgesamt",
       "spoken": "{{label}}, {{value}}",
-      "note": "Insgesamt zählen nur ganze Tage mit 24 Stunden."
+      "note": "Der Kalender richtet sich nach dem Datum. Bei deiner Serie und der Gesamtzahl zählt ein Tag, sobald 24 Stunden um sind."
     },
     "suggestion": {
       "weekday": "Am {{weekday}} ist es zwischen {{start}} und {{end}} oft schwerer.",
@@ -1410,7 +1411,7 @@
       "number-not-a-number": "Schreib die Nummer mit Ziffern und, wenn nötig, mit einem + am Anfang.",
       "number-too-short": "Diese Nummer ist zu kurz. Vielleicht fehlen Ziffern.",
       "number-too-long": "Diese Nummer ist zu lang. Vielleicht sind Ziffern zu viel.",
-      "number-trunk-zero": "Lass nach +49 oder einer anderen Landesvorwahl die erste 0 weg.",
+      "number-trunk-zero": "Lass nach dieser Landesvorwahl die erste 0 weg.",
       "number-bracketed-zero": "Schreib die Nummer so, wie man sie aus dem Ausland wählt, ohne Klammern.",
       "number-help-number": "Das ist eine Hilfenummer. Nimm die Nummer von einem Menschen, den du kennst.",
       "message-too-long": "Deine Nachricht ist zu lang. Kürze sie ein wenig.",
@@ -1478,7 +1479,7 @@
     },
     "title": "Filter",
     "status": {
-      "on": "Der Filter schützt dieses Handy.",
+      "on": "Der Filter ist an.",
       "off": "Der Filter ist aus.",
       "inactive": "Der Filter schützt gerade nicht.",
       "no-answer": "Der Filter bekommt keine Antwort.",
@@ -1509,7 +1510,7 @@
     "resolversKeep": "Quad9 speichert keine IP-Adressen, DNS.SB gibt an, keine Anfragen zu speichern, und Cloudflare löscht gekürzte IP-Adressen innerhalb von 25 Stunden. Quad9 und Cloudflare blockieren auch schädliche Websites, DNS.SB nicht.",
     "profiles": "Wenn du auf diesem Handy noch ein anderes Profil hast, zum Beispiel ein Arbeitsprofil oder den Sicheren Ordner, wird es nicht gefiltert.",
     "chrome": "Wenn Chrome nichts mehr lädt, geh dort in die Einstellungen und stell Sicheres DNS auf Automatisch.",
-    "delay": "Wenn du den Filter ausschalten willst, wartest du 20 Minuten und bestätigst dann.",
+    "delay": "Wenn du den Filter ausschalten willst, wartest du 20 Minuten und hast dann 10 Minuten zum Bestätigen.",
     "alwaysOn": "Durchgehend aktives VPN",
     "alwaysOnGear": "Tippe auf das Zahnrad neben flust und schalte dann Durchgehend aktives VPN ein.",
     "alwaysOnAlone": "Lass \"Verbindungen ohne VPN blockieren\" ausgeschaltet, sonst lädt gar nichts mehr.",
@@ -1693,7 +1694,7 @@
     "forget": "Nichts mehr blockieren",
     "what": "Wähle Apps, Websites oder eine ganze Kategorie wie soziale Netzwerke. Sie sind sofort blockiert.",
     "sites": "Wenn du die App Instagram blockierst, kannst du in Safari trotzdem auf Instagram landen. Wähle auch die Website aus.",
-    "delay": "Was du herausnimmst, bleibt noch 20 Minuten blockiert, dann bestätigst du.",
+    "delay": "Was du herausnimmst, bleibt noch 20 Minuten blockiert, dann hast du 10 Minuten zum Bestätigen.",
     "brake": "In den Einstellungen lässt sich auch alles ohne Wartezeit freigeben. Solange flust geschlossen ist, merkt es davon nichts.",
     "backup": "Dein Backup enthält diese Auswahl nicht. Auf einem anderen iPhone musst du sie neu treffen.",
     "access": "Beim ersten Mal fragt dich das iPhone vielleicht, ob flust auf die Bildschirmzeit zugreifen darf.",

@@ -424,10 +424,10 @@
     "back": "Volver",
     "data": {
       "row": "Tus datos",
-      "backup": "Guarda una copia cifrada de tu camino.",
-      "restore": "Recupera tu camino desde una copia.",
+      "backup": "Guarda una copia cifrada que podrás restaurar.",
+      "restore": "Reemplaza lo que hay en flust por una copia.",
       "checkBackup": "Sin cambiar nada en tus datos.",
-      "export": "Lee tus datos fuera de flust.",
+      "export": "Lee tus datos en otra parte. El archivo no está cifrado.",
       "newPhone": "Si cambias de teléfono, necesitarás una copia de seguridad y su frase secreta."
     }
   },
@@ -488,7 +488,7 @@
     "failed": "No se pudo restaurar la copia. No se cambió nada. Inténtalo de nuevo.",
     "confirm": {
       "title": "¿Reemplazar tus datos?",
-      "message": "Se perderán tus datos actuales.",
+      "message": "Se perderán tu camino, tu diario y el resto de tus datos.",
       "cancel": "Cancelar",
       "restore": "Reemplazar"
     }
@@ -571,7 +571,7 @@
     "association": "Una asociación francesa sin ánimo de lucro (association loi 1901). En ella, personas voluntarias hacen software libre.",
     "associationLink": "Asociación",
     "support": "Soporte",
-    "privacy": "Política de privacidad"
+    "privacy": "Política de privacidad en inglés"
   },
   "erase": {
     "back": "Volver",
@@ -702,8 +702,8 @@
         "storage-unavailable": "flust no consigue abrir tus datos. Inténtalo de nuevo.",
         "cipher-unavailable": "Esta versión de flust no puede cifrar tus datos. Instala la última versión.",
         "schema-too-new": "Tus datos vienen de una versión más reciente. Actualiza flust.",
-        "migration-failed": "No se pudieron actualizar tus datos. Están intactos. Inténtalo de nuevo.",
-        "storage-failed": "flust no pudo leer tus datos. Están intactos. Inténtalo de nuevo.",
+        "migration-failed": "No se pudieron actualizar tus datos. No se borró nada. Inténtalo de nuevo.",
+        "storage-failed": "flust no pudo leer tus datos. Esto no borra nada. Inténtalo de nuevo.",
         "new-storage-unavailable": "flust no consigue preparar su nuevo almacenamiento. Inténtalo de nuevo."
       },
       "restart": {
@@ -804,7 +804,7 @@
       }
     },
     "filter": {
-      "title": "Un filtro para todo el teléfono",
+      "title": "Un filtro contra el porno",
       "subtitle": "flust bloquea los sitios porno que conoce.",
       "label": "Lo que hace el filtro",
       "on": "El filtro está activado.",
@@ -973,7 +973,8 @@
       "thisMonth_one": "Aguantaste una vez este mes.",
       "thisMonth_other": "Aguantaste {{count}} veces este mes.",
       "both": "Aguantaste {{total}} veces, {{thisMonth}} de ellas este mes.",
-      "none": "Cuando tienes ganas y tocas \"Aguanté\", queda guardado aquí."
+      "none": "Cuando tienes ganas y tocas \"Aguanté\", queda guardado aquí.",
+      "note": "En un espacio de 20 minutos, flust cuenta las ganas una sola vez."
     },
     "contexts": {
       "label": "Lo que más se repite",
@@ -995,7 +996,7 @@
       "current": "En curso",
       "total": "En total",
       "spoken": "{{label}}, {{value}}",
-      "note": "El total cuenta días enteros de 24 horas."
+      "note": "El calendario sigue las fechas. Para tu racha y tu total, un día cuenta cuando se cumplen 24 horas."
     },
     "suggestion": {
       "weekday": "El {{weekday}}, entre las {{start}} y las {{end}}, suele ser más difícil.",
@@ -1410,7 +1411,7 @@
       "number-not-a-number": "Escribe el número con cifras, y un + al principio si hace falta.",
       "number-too-short": "Ese número es muy corto. Puede que falten cifras.",
       "number-too-long": "Ese número es muy largo. Puede que sobren cifras.",
-      "number-trunk-zero": "Después de +33 u otro código de país, quita el primer 0.",
+      "number-trunk-zero": "Después de este código de país, quita el primer 0.",
       "number-bracketed-zero": "Escribe el número como se marca desde el extranjero, sin paréntesis.",
       "number-help-number": "Ese es un número de ayuda. Pon el de alguien que conozcas.",
       "message-too-long": "Tu mensaje es muy largo. Acórtalo.",
@@ -1478,7 +1479,7 @@
     },
     "title": "Filtro",
     "status": {
-      "on": "El filtro protege este teléfono.",
+      "on": "El filtro está activo.",
       "off": "El filtro está desactivado.",
       "inactive": "El filtro no está protegiendo.",
       "no-answer": "El filtro no recibe respuesta.",
@@ -1509,7 +1510,7 @@
     "resolversKeep": "Quad9 no guarda las direcciones IP, DNS.SB dice que no guarda ninguna consulta y Cloudflare borra en menos de 25 horas las direcciones IP recortadas. Quad9 y Cloudflare también bloquean los sitios maliciosos, DNS.SB no.",
     "profiles": "Si tienes otro perfil en este teléfono, como uno de trabajo o la Carpeta segura, ese no se filtra.",
     "chrome": "Si Chrome deja de cargar páginas, entra en sus ajustes y pon el DNS seguro en Automático.",
-    "delay": "Si quieres desactivar el filtro, esperas 20 minutos y luego confirmas.",
+    "delay": "Si quieres desactivar el filtro, esperas 20 minutos y luego tienes 10 minutos para confirmar.",
     "alwaysOn": "VPN siempre activada",
     "alwaysOnGear": "Toca la rueda dentada que hay junto a flust y activa la opción \"VPN siempre activada\".",
     "alwaysOnAlone": "Deja desactivada la opción \"Bloquear conexiones sin VPN\". Si no, no cargará nada.",
@@ -1693,7 +1694,7 @@
     "forget": "Dejar de bloquear",
     "what": "Elige apps, sitios o toda una categoría, como las redes sociales. Se bloquean al momento.",
     "sites": "Si bloqueas la app de Instagram, aún puedes encontrarte Instagram en Safari. Elige también el sitio.",
-    "delay": "Lo que quites seguirá bloqueado 20 minutos, y luego confirmas.",
+    "delay": "Lo que quites seguirá bloqueado 20 minutos, y luego tendrás 10 minutos para confirmar.",
     "brake": "También se puede desbloquear todo en los ajustes del iPhone sin esperar. flust no lo ve mientras está cerrado.",
     "backup": "Tu copia de seguridad no guarda lo que elegiste aquí. En otro iPhone, tendrás que elegirlo de nuevo.",
     "access": "La primera vez, el iPhone puede pedirte que le des a flust acceso a Tiempo de Uso, que en algunos países se llama Tiempo en pantalla.",

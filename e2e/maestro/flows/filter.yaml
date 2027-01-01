@@ -18,7 +18,7 @@ tags:
     below: The filter is off.
 - runFlow: ../common/accept-filter.yaml
 - extendedWaitUntil:
-    visible: The filter protects this phone.
+    visible: The filter is on.
     timeout: 15000
 - assertVisible:
     text: Filter

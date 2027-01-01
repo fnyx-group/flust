@@ -112,8 +112,12 @@ function Held({ facts }: { facts: StatisticsFacts }) {
   const { t } = useTranslation();
   const today = useClock((now) => localDayNumber(now, deviceOffsetAt));
   const held = heldUrges(facts, today, deviceOffsetAt);
+  if (held.total === 0) return <Text style={styles.notEnough}>{heldText(t, held)}</Text>;
   return (
-    <Text style={held.total > 0 ? styles.paragraph : styles.notEnough}>{heldText(t, held)}</Text>
+    <>
+      <Text style={styles.paragraph}>{heldText(t, held)}</Text>
+      <Text style={styles.caption}>{t('statistics.held.note')}</Text>
+    </>
   );
 }
 

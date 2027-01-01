@@ -70,7 +70,8 @@ function messageKey(reason: Reason, retried: boolean, erased: boolean) {
   if (mayNeverPass(reason) && (retried || (erased && reason === 'key-unavailable'))) {
     return `storage.retry.restart.${reason}` as const;
   }
-  // The storage that does not open is a new one: there is no data in it to open, or to call intact.
+  // The storage that does not open is a new one: there is no data in it to open, and everything was
+  // just erased.
   if (erased && (reason === 'migration-failed' || reason === 'storage-unavailable')) {
     return 'storage.retry.reasons.new-storage-unavailable';
   }

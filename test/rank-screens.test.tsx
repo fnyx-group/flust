@@ -235,6 +235,7 @@ describe('the figures of the statistics', () => {
 });
 
 describe('the urges of the statistics', () => {
+  const ONE_IN_20_MINUTES = 'Within any 20 minutes, flust counts only one urge.';
   const visit = async (startedAt: number, outcome: UrgeOutcome) => {
     const id = unwrap(await storage.urges.start(startedAt));
     unwrap(await storage.urges.finish(id, startedAt + MS_PER_MINUTE, outcome));
@@ -248,12 +249,23 @@ describe('the urges of the statistics', () => {
     expect(screen.getByText(/^You held on once/)).toBeOnTheScreen();
   });
 
+  // The time runs from the last one counted: the third comes 15 minutes after the second, and counts.
+  it('say that 20 minutes hold one urge at most, under the count', async () => {
+    for (const minutes of [0, 15, 30]) {
+      await visit(NOW - MS_PER_DAY + minutes * MS_PER_MINUTE, 'held');
+    }
+    await open('/statistics');
+    expect(screen.getByText(/^You held on 2 times/)).toBeOnTheScreen();
+    expect(screen.getByText(ONE_IN_20_MINUTES)).toBeOnTheScreen();
+  });
+
   it('say how they are counted before the first one', async () => {
     await visit(NOW - MS_PER_DAY, 'closed');
     await open('/statistics');
     expect(
       screen.getByText('When you tap "I held on" during an urge, it\'s kept here.'),
     ).toBeOnTheScreen();
+    expect(screen.queryByText(ONE_IN_20_MINUTES)).toBeNull();
   });
 });
 

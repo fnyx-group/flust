@@ -217,7 +217,7 @@ it("shows Google Play's disclosure, then Android's dialog, then turns on", async
   await fireEvent.press(screen.getByText('Accept and turn on'));
   await settle();
   expect(mockPhone.calls).toEqual(['consent', 'start']);
-  expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+  expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
 });
 
 it.each([true, false])('keeps Strict YouTube as it was, %s, in the start', async (strict) => {
@@ -512,7 +512,7 @@ describe('Strict YouTube that could not be turned on', () => {
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
     mockPhone.running = true;
     await act(async () => filterStatusChanged());
-    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
@@ -553,7 +553,7 @@ describe('settings that cannot be read', () => {
     await fireEvent.press(screen.getByText('Turn the filter on'));
     await settle();
     expect(mockPhone.startedStrict).toEqual([null]);
-    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
     expect(youtubeSwitch()).toBeChecked();
 
     // Turning it off takes the wait, then ends on what flust knows.
@@ -599,7 +599,7 @@ describe('settings that cannot be read', () => {
     mockPhone.running = true;
     await act(async () => filterStatusChanged());
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
   });
 
   it('never lower Strict YouTube from the onboarding', async () => {
@@ -622,7 +622,7 @@ it('leaves the announcements to the live regions of Android', async () => {
   await settle();
   await fireEvent.press(screen.getByText('Accept and turn on'));
   await settle();
-  expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+  expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
   for (const announce of announced) expect(announce).not.toHaveBeenCalled();
 });
 
@@ -634,7 +634,7 @@ it('shows the disclosure in full in the onboarding', async () => {
   // The petals are filled with lines, in a long path, only once the filter is on.
   const filled = () => /"d":"[^"]{1000,}"/.test(JSON.stringify(screen.toJSON()));
   expect(filled()).toBe(false);
-  expect(screen.getByText('A filter for the whole phone')).toBeOnTheScreen();
+  expect(screen.getByText('A filter against porn')).toBeOnTheScreen();
   expect(screen.getByText(i18n.t('filter.disclosure.text'))).toBeOnTheScreen();
   expect(screen.queryByText(/Apple|Safari|Screen Time|iPhone/)).toBeNull();
   await fireEvent.press(screen.getByText('Accept and turn on'));

@@ -12,7 +12,8 @@ jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'fr' 
 
 const NOW = Date.UTC(2026, 11, 18, 12);
 const clock: TickClock = { now: () => NOW, exactNow: () => NOW, subscribe: () => () => undefined };
-const NOTE = 'Le cumul compte des jours entiers de 24 heures.';
+const NOTE =
+  'Le calendrier suit les dates. Pour ta série et ton cumul, un jour compte après 24 heures.';
 
 async function show(sinceMs: number, lapses: readonly number[] = []) {
   await render(
@@ -31,11 +32,22 @@ it('shows the streak and the total of clean days', async () => {
   expect(screen.getByText(NOTE)).toBeOnTheScreen();
 });
 
-it('keeps the total for the first whole day, rather than a zero', async () => {
+it('keeps the total for the first whole day, and says from the first one how days are counted', async () => {
   await show(5 * MS_PER_HOUR);
   expect(screen.getByLabelText('En cours, 5 heures')).toBeOnTheScreen();
   expect(screen.queryByLabelText(/^Cumul/)).toBeNull();
-  expect(screen.queryByText(NOTE)).toBeNull();
+  expect(screen.getByText(NOTE)).toBeOnTheScreen();
+});
+
+it('counts a day once 24 hours have passed, as its line says', async () => {
+  await show(MS_PER_DAY - 1);
+  expect(screen.getByLabelText('En cours, 23 heures 59 minutes')).toBeOnTheScreen();
+  expect(screen.queryByLabelText(/^Cumul/)).toBeNull();
+  expect(screen.getByText(NOTE)).toBeOnTheScreen();
+  await screen.unmount();
+  await show(MS_PER_DAY);
+  expect(screen.getByLabelText('En cours, 1 jour')).toBeOnTheScreen();
+  expect(screen.getByLabelText('Cumul, 1 jour')).toBeOnTheScreen();
 });
 
 it('leaves the first minute to the list of streaks', async () => {

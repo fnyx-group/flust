@@ -131,7 +131,7 @@ afterEach(() => {
 describe('the state', () => {
   const STOPPED = { running: false } as const;
   it.each<[string, Partial<VpnFilterStatus>, string, string | null, string | null]>([
-    ['on', {}, 'The filter protects this phone.', null, null],
+    ['on', {}, 'The filter is on.', null, null],
     ['off', { ...STOPPED, enabled: false }, 'The filter is off.', null, null],
     ['strict Private DNS', { strictPrivateDns: true }, '', 'private-dns', 'Open the settings'],
     ['another VPN', { ...STOPPED, otherVpn: true }, '', 'other-vpn', 'Turn the filter back on'],
@@ -172,7 +172,7 @@ describe('the state', () => {
     expect(screen.getByText('The filter gets no answer.')).toBeOnTheScreen();
     expect(screen.getByText(/try another network\. flust keeps trying/)).toBeOnTheScreen();
     expect(button('Open the settings')).toBeOnTheScreen();
-    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    expect(screen.queryByText('The filter is on.')).toBeNull();
     expect(screen.getByRole('switch', { name: 'Filter' })).toBeChecked();
 
     mockPhone.status = { ...ON, silence: 'offline' };
@@ -182,7 +182,7 @@ describe('the state', () => {
 
     mockPhone.status = ON;
     await pass(2_000);
-    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
   });
 
   it('says how to get the internet back when Android refuses what is not the VPN', async () => {
@@ -190,7 +190,7 @@ describe('the state', () => {
     await open({ lockdown: true });
     expect(screen.getByText('Android cuts off the internet on this phone.')).toBeOnTheScreen();
     expect(screen.getByText(/turn off "Block connections without VPN"\./)).toBeOnTheScreen();
-    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    expect(screen.queryByText('The filter is on.')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Open the settings' }));
     expect(settings).toHaveBeenCalledWith('android.settings.VPN_SETTINGS');
   });
@@ -231,7 +231,8 @@ describe('the state', () => {
   });
 
   it('says the wait before anything is asked, only while it is on', async () => {
-    const wait = 'If you want to turn the filter off, you wait 20 minutes, then confirm.';
+    const wait =
+      'If you want to turn the filter off, you wait 20 minutes, then you have 10 minutes to confirm.';
     await open();
     expect(screen.getByText(wait)).toBeOnTheScreen();
     await screen.unmount();
@@ -260,7 +261,7 @@ describe('a request', () => {
   it('counts down in the place of the state, with its cancel button in view', async () => {
     await open({}, waiting('filter', 18 * MS_PER_MINUTE + 42 * MS_PER_SECOND));
     expect(title('The filter stays on')).toBeOnTheScreen();
-    expect(screen.queryByText('The filter protects this phone.')).toBeNull();
+    expect(screen.queryByText('The filter is on.')).toBeNull();
     expect(screen.getByLabelText('You can confirm in 19 min.')).toBeOnTheScreen();
     expect(drawn()).toMatch(/"18".*" min {2}".*"42"/);
     await pass(38 * MS_PER_SECOND);
@@ -276,7 +277,7 @@ describe('a request', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Cancel the request' }));
     await pass(0);
     expect(title('Filter')).toBeOnTheScreen();
-    expect(screen.getByText('The filter protects this phone.')).toBeOnTheScreen();
+    expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
   });
 
   it('hides from screen readers the numbers that change each second', async () => {
@@ -335,7 +336,7 @@ describe('a request', () => {
     expect(said()).toEqual(["The filter isn't working right now."]);
     mockPhone.status = ON;
     await pass(2_000);
-    expect(said()).toEqual(['The filter protects this phone.']);
+    expect(said()).toEqual(['The filter is on.']);
     // The line over the numbers is a live region: it says the rest.
     await pass(MS_PER_MINUTE);
     expect(said()).toEqual([]);

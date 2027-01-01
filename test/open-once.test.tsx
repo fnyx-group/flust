@@ -392,7 +392,7 @@ describe('a second tap, 200 ms after the first', () => {
       ['Start', 'Continue', 'Why are you quitting?'],
       ['Continue', 'Continue', 'When is it hardest?'],
       ['Continue', 'Continue', 'Your first plan'],
-      ['Continue', 'Not now', 'A filter for the whole phone'],
+      ['Continue', 'Not now', 'A filter against porn'],
       ['Not now', 'Start', 'When do you start?'],
     ] as const) {
       await tap(first);
@@ -418,7 +418,7 @@ describe('a second tap, 200 ms after the first', () => {
     await tap('Accept and turn on');
     await tap('Continue');
     await read();
-    expect(title('A filter for the whole phone')).toBeOnTheScreen();
+    expect(title('A filter against porn')).toBeOnTheScreen();
     await tap('Continue');
     expect(title('When do you start?')).toBeOnTheScreen();
   });

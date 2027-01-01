@@ -15,9 +15,9 @@ import { useLargeText } from '@/ui/use-large-text';
 const UNIT_SHARE = 0.4;
 
 // The streak in progress and the total of clean days, side by side, or one above the other with
-// large text. Both have the same size. The line under them says what the total counts: the calendar
-// can show another number. The total waits for the first whole day, and the streak for its first minute:
-// the list under them has it already.
+// large text. Both have the same size. The line under them says how they and the calendar count:
+// after a first evening, the calendar has a clean day and the streak a few hours. The total waits for
+// the first whole day, and the streak for its first minute: the list under them has it already.
 export function Figures({ journey }: { journey: Journey }) {
   const styles = useStyles();
   const { t } = useTranslation();
@@ -52,7 +52,7 @@ export function Figures({ journey }: { journey: Journey }) {
           />
         ))}
       </View>
-      {total > 0 && <Text style={styles.note}>{t('statistics.figures.note')}</Text>}
+      <Text style={styles.note}>{t('statistics.figures.note')}</Text>
     </View>
   );
 }
