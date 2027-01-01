@@ -424,10 +424,10 @@
     "back": "Retour",
     "data": {
       "row": "Tes données",
-      "backup": "Garde une copie chiffrée de ton parcours.",
-      "restore": "Retrouve un parcours sauvegardé.",
+      "backup": "Garde une copie chiffrée, que tu pourras restaurer.",
+      "restore": "Remplace ce que contient flust par une sauvegarde.",
       "checkBackup": "Sans rien changer à tes données.",
-      "export": "Lis tes données en dehors de flust.",
+      "export": "Lis tes données ailleurs. Le fichier n'est pas chiffré.",
       "newPhone": "Si tu changes de téléphone, il te faudra une sauvegarde et sa phrase de passe."
     }
   },
@@ -488,7 +488,7 @@
     "failed": "La restauration n'a pas marché. Rien n'a été changé. Réessaie.",
     "confirm": {
       "title": "Remplacer tes données ?",
-      "message": "Tes données actuelles seront perdues.",
+      "message": "Ton parcours, ton journal et le reste de tes données seront perdus.",
       "cancel": "Annuler",
       "restore": "Remplacer"
     }
@@ -702,8 +702,8 @@
         "storage-unavailable": "flust n'arrive pas à ouvrir tes données. Réessaie.",
         "cipher-unavailable": "Cette version de flust ne peut pas chiffrer tes données. Installe la dernière version.",
         "schema-too-new": "Tes données viennent d'une version plus récente. Mets flust à jour.",
-        "migration-failed": "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
-        "storage-failed": "flust n'a pas pu lire tes données. Elles sont intactes. Réessaie.",
+        "migration-failed": "La mise à jour de tes données n'a pas marché. Rien n'a été effacé. Réessaie.",
+        "storage-failed": "flust n'a pas pu lire tes données. Ça n'efface rien. Réessaie.",
         "new-storage-unavailable": "flust n'arrive pas à préparer son nouveau stockage. Réessaie."
       },
       "restart": {
@@ -804,7 +804,7 @@
       }
     },
     "filter": {
-      "title": "Un filtre pour tout le téléphone",
+      "title": "Un filtre contre le porno",
       "subtitle": "flust bloque les sites porno qu'il connaît.",
       "label": "Ce que fait le filtre",
       "on": "Le filtre est activé.",
@@ -973,7 +973,8 @@
       "thisMonth_one": "Tu as tenu une fois ce mois-ci.",
       "thisMonth_other": "Tu as tenu {{count}} fois ce mois-ci.",
       "both": "Tu as tenu {{total}} fois, dont {{thisMonth}} ce mois-ci.",
-      "none": "Quand tu touches \"J'ai tenu\" pendant une envie, c'est gardé ici."
+      "none": "Quand tu touches \"J'ai tenu\" pendant une envie, c'est gardé ici.",
+      "note": "En l'espace de 20 minutes, flust ne compte qu'une envie."
     },
     "contexts": {
       "label": "Ce qui revient souvent",
@@ -995,7 +996,7 @@
       "current": "En cours",
       "total": "Cumul",
       "spoken": "{{label}}, {{value}}",
-      "note": "Le cumul compte des jours entiers de 24 heures."
+      "note": "Le calendrier suit les dates. Pour ta série et ton cumul, un jour compte après 24 heures."
     },
     "suggestion": {
       "weekday": "Le {{weekday}}, c'est souvent plus dur entre {{start}} et {{end}}.",
@@ -1410,7 +1411,7 @@
       "number-not-a-number": "Écris le numéro avec des chiffres, et un + au début si besoin.",
       "number-too-short": "Ce numéro est trop court. Il manque peut-être des chiffres.",
       "number-too-long": "Ce numéro est trop long. Il y a peut-être des chiffres en trop.",
-      "number-trunk-zero": "Après +33 ou un autre indicatif, retire le premier 0.",
+      "number-trunk-zero": "Après cet indicatif, retire le premier 0.",
       "number-bracketed-zero": "Écris le numéro comme il se compose depuis l'étranger, sans parenthèses.",
       "number-help-number": "C'est un numéro d'aide. Mets celui de quelqu'un que tu connais.",
       "message-too-long": "Ton message est trop long. Raccourcis-le.",
@@ -1478,7 +1479,7 @@
     },
     "title": "Filtre",
     "status": {
-      "on": "Le filtre protège ce téléphone.",
+      "on": "Le filtre est actif.",
       "off": "Le filtre est désactivé.",
       "inactive": "Le filtre ne protège pas.",
       "no-answer": "Le filtre ne reçoit pas de réponse.",
@@ -1509,7 +1510,7 @@
     "resolversKeep": "Quad9 n'enregistre pas les adresses IP, DNS.SB dit n'enregistrer aucune requête et Cloudflare efface les adresses IP tronquées sous 25 heures. Quad9 et Cloudflare bloquent aussi les sites malveillants, DNS.SB non.",
     "profiles": "Si tu as un autre profil sur ce téléphone, comme un profil pro ou le Dossier sécurisé, il n'est pas filtré.",
     "chrome": "Si Chrome ne charge plus rien, va dans ses paramètres et mets le DNS sécurisé sur Automatique.",
-    "delay": "Si tu veux désactiver le filtre, tu attends 20 minutes, puis tu confirmes.",
+    "delay": "Si tu veux désactiver le filtre, tu attends 20 minutes, puis tu as 10 minutes pour confirmer.",
     "alwaysOn": "VPN permanent",
     "alwaysOnGear": "Touche la roue dentée à côté de flust, puis active VPN permanent.",
     "alwaysOnAlone": "Laisse l'option \"Bloquer les connexions sans VPN\" désactivée, sinon plus rien ne se charge.",
@@ -1693,7 +1694,7 @@
     "forget": "Ne plus rien bloquer",
     "what": "Choisis des apps, des sites ou toute une catégorie, comme les réseaux sociaux. C'est bloqué tout de suite.",
     "sites": "Si tu bloques l'app Instagram, tu peux encore tomber sur Instagram dans Safari. Choisis aussi le site.",
-    "delay": "Ce que tu retires reste bloqué 20 minutes, puis tu confirmes.",
+    "delay": "Ce que tu retires reste bloqué 20 minutes, puis tu as 10 minutes pour confirmer.",
     "brake": "On peut aussi tout débloquer dans Réglages sans attendre. flust ne le voit pas tant qu'il est fermé.",
     "backup": "Ta sauvegarde ne garde pas ce choix. Sur un autre iPhone, tu devras le refaire.",
     "access": "La première fois, l'iPhone peut te demander de donner à flust l'accès à Temps d'écran.",

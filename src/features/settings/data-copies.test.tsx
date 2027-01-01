@@ -358,7 +358,9 @@ describe('the restore', () => {
     await choose();
     await type('Passphrase', PASSPHRASE);
     await press('Restore');
-    expect(screen.getByText('Your current data will be lost.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Your journey, your journal and the rest of your data will be lost.'),
+    ).toBeOnTheScreen();
     expect(restored).not.toHaveBeenCalled();
     await press('Replace');
     expect(restored).toHaveBeenCalledTimes(1);
@@ -788,7 +790,9 @@ describe('what the person must know, in French', () => {
     await press('Choisir le fichier');
     await type('Phrase de passe', PASSPHRASE);
     await press('Restaurer');
-    expect(screen.getByText('Tes données actuelles seront perdues.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Ton parcours, ton journal et le reste de tes données seront perdus.'),
+    ).toBeOnTheScreen();
   });
 });
 

@@ -424,10 +424,10 @@
     "back": "Back",
     "data": {
       "row": "Your data",
-      "backup": "Keep an encrypted copy of your journey.",
-      "restore": "Get back a saved journey.",
+      "backup": "Keep an encrypted copy that you can restore.",
+      "restore": "Replace what flust holds with a backup.",
       "checkBackup": "Without changing your data.",
-      "export": "Read your data outside flust.",
+      "export": "Read your data elsewhere. The file isn't encrypted.",
       "newPhone": "If you change phones, you'll need a backup and its passphrase."
     }
   },
@@ -488,7 +488,7 @@
     "failed": "The restore didn't work. Nothing was changed. Try again.",
     "confirm": {
       "title": "Replace your data?",
-      "message": "Your current data will be lost.",
+      "message": "Your journey, your journal and the rest of your data will be lost.",
       "cancel": "Cancel",
       "restore": "Replace"
     }
@@ -702,8 +702,8 @@
         "storage-unavailable": "flust can't open your data. Try again.",
         "cipher-unavailable": "This version of flust can't encrypt your data. Install the latest version.",
         "schema-too-new": "Your data comes from a newer version. Update flust.",
-        "migration-failed": "Your data couldn't be updated. Nothing was lost. Try again.",
-        "storage-failed": "flust couldn't read your data. It is intact. Try again.",
+        "migration-failed": "Your data couldn't be updated. Nothing was erased. Try again.",
+        "storage-failed": "flust couldn't read your data. This doesn't erase anything. Try again.",
         "new-storage-unavailable": "flust can't set up its new storage. Try again."
       },
       "restart": {
@@ -804,7 +804,7 @@
       }
     },
     "filter": {
-      "title": "A filter for the whole phone",
+      "title": "A filter against porn",
       "subtitle": "flust blocks the porn sites it knows.",
       "label": "What the filter does",
       "on": "The filter is on.",
@@ -973,7 +973,8 @@
       "thisMonth_one": "You held on once this month.",
       "thisMonth_other": "You held on {{count}} times this month.",
       "both": "You held on {{total}} times, {{thisMonth}} of them this month.",
-      "none": "When you tap \"I held on\" during an urge, it's kept here."
+      "none": "When you tap \"I held on\" during an urge, it's kept here.",
+      "note": "Within any 20 minutes, flust counts only one urge."
     },
     "contexts": {
       "label": "What often comes up",
@@ -995,7 +996,7 @@
       "current": "Current",
       "total": "Total",
       "spoken": "{{label}}, {{value}}",
-      "note": "The total only counts full 24-hour days."
+      "note": "The calendar follows the dates. For your streak and your total, a day counts after 24 hours."
     },
     "suggestion": {
       "weekday": "On {{weekday}}s, it's often harder between {{start}} and {{end}}.",
@@ -1410,7 +1411,7 @@
       "number-not-a-number": "Write the number with digits, and a + at the start if needed.",
       "number-too-short": "That number is too short. Some digits may be missing.",
       "number-too-long": "That number is too long. It may have extra digits.",
-      "number-trunk-zero": "After +44 or another country code, remove the first 0.",
+      "number-trunk-zero": "After this country code, remove the first 0.",
       "number-bracketed-zero": "Write the number as it's dialed from abroad, without brackets.",
       "number-help-number": "That's a help number. Use the number of someone you know.",
       "message-too-long": "Your message is too long. Shorten it.",
@@ -1478,7 +1479,7 @@
     },
     "title": "Filter",
     "status": {
-      "on": "The filter protects this phone.",
+      "on": "The filter is on.",
       "off": "The filter is off.",
       "inactive": "The filter isn't working right now.",
       "no-answer": "The filter gets no answer.",
@@ -1509,7 +1510,7 @@
     "resolversKeep": "Quad9 doesn't log IP addresses, DNS.SB says it logs no query and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare also block malware sites, DNS.SB doesn't.",
     "profiles": "If you have another profile on this phone, such as a work profile or Secure Folder, it isn't filtered.",
     "chrome": "If Chrome stops loading pages, go to its settings and set secure DNS to Automatic.",
-    "delay": "If you want to turn the filter off, you wait 20 minutes, then confirm.",
+    "delay": "If you want to turn the filter off, you wait 20 minutes, then you have 10 minutes to confirm.",
     "alwaysOn": "Always-on VPN",
     "alwaysOnGear": "Tap the gear next to flust, then turn on Always-on VPN.",
     "alwaysOnAlone": "Leave \"Block connections without VPN\" off, or nothing will load.",
@@ -1693,7 +1694,7 @@
     "forget": "Stop blocking",
     "what": "Choose apps, sites or a whole category, such as social networks. They are blocked right away.",
     "sites": "If you block the Instagram app, you may still reach Instagram in Safari. Choose the site too.",
-    "delay": "What you remove stays blocked for 20 minutes, then you confirm.",
+    "delay": "What you remove stays blocked for 20 minutes, then you have 10 minutes to confirm.",
     "brake": "Everything can also be unblocked in Settings with no wait. flust can't see it while it is closed.",
     "backup": "Your backup doesn't keep this choice. On another iPhone, you'll have to choose again.",
     "access": "The first time, the iPhone may ask you to give flust access to Screen Time.",

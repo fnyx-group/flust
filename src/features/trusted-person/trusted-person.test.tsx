@@ -153,7 +153,7 @@ describe('in the settings', () => {
   it.each([
     ['3114', /^C'est un numéro d'aide/],
     ['Léa', /^Écris le numéro avec des chiffres/],
-    ['+33 06 39 98 01 23', /^Après \+33 ou un autre indicatif/],
+    ['+33 06 39 98 01 23', /^Après cet indicatif, retire le premier 0/],
     ['0639', /^Ce numéro est trop court/],
   ])('says what is wrong with %s, and leaves it as it is', async (number, message) => {
     await open('/trusted-person');

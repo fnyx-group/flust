@@ -8,7 +8,8 @@ export const SOURCE_URL = 'https://github.com/fnyx-group/flust';
 export const ASSOCIATION_URL = 'https://fnyx-group.org/association/';
 export const SUPPORT_URL = 'https://fnyx-group.org/support/';
 
-// The policy is on the site in French and in English.
+// The policy is on the site in French and in English. The label of every other language says that it
+// opens in English.
 export function privacyUrl(language: string): string {
   return resolveLanguage(language) === 'fr'
     ? 'https://fnyx-group.org/confidentialite/'

@@ -1,6 +1,6 @@
 # Content filter
 
-flust 0.2 adds a filter that blocks pornography and AI-generated pornography across the whole phone. It is built only from what Android and iOS provide. There is no server of ours, no subscription, and flust always says when the filter is not protecting.
+flust 0.2 adds a filter that blocks pornography and AI-generated pornography in the browsers and apps that [each platform lets it cover](#what-people-get). On Android, another profile of the phone, such as a work profile, is not filtered. It is built only from what Android and iOS provide. There is no server of ours, no subscription, and flust always says when the filter is not protecting.
 
 This document records the design for both platforms. Android comes first, then the iPhone. The decisions are [0038](../decisions/0038-content-filter.md) for the filter on both platforms, [0057](../decisions/0057-ios-content-filter.md) for the iPhone, [0039](../decisions/0039-filter-lists-and-licenses.md) for the lists, [0033](../decisions/0033-android-filter-network-access.md) and [0041](../decisions/0041-filter-network-permissions.md) for the network access of the Android filter, [0040](../decisions/0040-filter-delay.md) for the delay, and [0042](../decisions/0042-filter-onboarding-and-disclosure.md) for the onboarding step and the disclosure.
 
@@ -90,7 +90,7 @@ Android has this switch under always-on. It refuses every connection that does n
 
 ## Android
 
-A local VpnService that carries DNS only. It is the only way to apply our own lists to the whole phone without a server. The code is in `modules/flust-filter`.
+A local VpnService that carries DNS only. It is the only way to apply our own lists to every app that uses the system DNS without a server. The code is in `modules/flust-filter`.
 
 ### How it works
 
@@ -351,7 +351,7 @@ cloth-off.io        1  aegis/ai-adult  2026-12-19  untested  -   # name: cloth o
 `scripts/build-lists.ts`, run by the filter module's Gradle build in the builds that ship the filter:
 
 1. Check the layout, the licenses and the provenance, and fail if a source has no permissive license file, or if anything comes from an excluded list.
-2. Read every list, lowercase it, convert it to Punycode, drop invalid entries and duplicates, and remove the exceptions. Fail on a public suffix that stays blocked, or that `exceptions.txt` would open with every name under it.
+2. Read every list, lowercase it, convert it to Punycode, drop invalid entries and duplicates, and remove the exceptions. Today the invalid entries are six lines of the sources, 1 in 4skinskywalker and 5 in sinfonietta, that hold an IP address rather than a name, which a filter that works on names cannot use. Fail on a public suffix that stays blocked, or that `exceptions.txt` would open with every name under it.
 3. Sort each domain into its category.
 4. Write one compact file into the APK: the first 8 bytes of each domain's SHA-256, with a byte of categories, sorted for a binary search. The domains themselves are not readable in the app.
 5. With `--ios`, select the 45 iPhone domains by the rule of [0057](../decisions/0057-ios-content-filter.md#choosing-the-45-domains), in `scripts/lists/ios.ts`, and write them as readable names into `modules/flust-filter/ios/FilterDomains.swift`, a Swift array of the filter's pod that the iPhone app alone compiles. The file is committed, so a change of the 45 shows in review. The step fails on a candidate of the AI nudify category without a line or a group in `lists/ios/candidates.txt`, on a line that is no longer a candidate, on sources that are not the files bringing the name, and on more than 45 names. Free places go only to the adult and AI nudify sites of the test set that Apple's filter lets through, never to its most visited sites, which are there to catch false positives and are never blocked. The selection itself leaves those out, from the category each site of the test set carries. The repository has no file of the test set yet, so no free place is filled.

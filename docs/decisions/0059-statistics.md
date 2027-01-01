@@ -45,3 +45,10 @@ The statistics now say how many urges the person held, in all and in the current
 ## Update, 2026-12-30: a suggested reminder
 
 Under the harder hours, flust can suggest a reminder before the ones that come most often. It counts the same lapses and visits, with thresholds of its own: three events are enough to draw bars, not to suggest something. The rule is in [0072](0072-reminder-suggestion.md). The reminders of the risk moments still keep their fixed times.
+
+## Update, 2027-01-01: what each number counts
+
+Two lines now say how the screen counts, in place of leaving the person to guess.
+
+- Under the two figures: "Le calendrier suit les dates. Pour ta série et ton cumul, un jour compte après 24 heures." It shows from the first day, and no longer only once the total is above zero. Someone who starts in the evening sees a clean day in the calendar the next morning, and a streak of a few hours.
+- Under the urges held, once there is one: "En l'espace de 20 minutes, flust ne compte qu'une envie." It does not say that two urges less than 20 minutes apart count as one. With urges at 9:00, 9:15 and 9:30, the last one counts, though it comes 15 minutes after the one before: the time runs from the last urge counted.

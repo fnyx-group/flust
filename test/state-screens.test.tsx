@@ -229,8 +229,14 @@ it.each([
   [
     'an update of the data that failed',
     <RetryScreen key="" reason="migration-failed" onRetry={nothing} />,
-    "Your data couldn't be updated. Nothing was lost. Try again.",
-    "La mise à jour de tes données n'a pas marché. Elles sont intactes. Réessaie.",
+    "Your data couldn't be updated. Nothing was erased. Try again.",
+    "La mise à jour de tes données n'a pas marché. Rien n'a été effacé. Réessaie.",
+  ],
+  [
+    'a read that failed',
+    <RetryScreen key="" reason="storage-failed" onRetry={nothing} />,
+    "flust couldn't read your data. This doesn't erase anything. Try again.",
+    "flust n'a pas pu lire tes données. Ça n'efface rien. Réessaie.",
   ],
   [
     'an erase that failed',

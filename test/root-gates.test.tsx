@@ -1073,7 +1073,7 @@ describe('storage that does not open', () => {
     expect(screen.queryByText(ERASED)).toBeNull();
   });
 
-  it('calls nothing intact when a new database cannot be set up after an erase', async () => {
+  it('never says that nothing was erased when a new database cannot be set up after an erase', async () => {
     newPhone();
     mockPhone.marker = true;
     mockPhone.service = {
@@ -1083,7 +1083,7 @@ describe('storage that does not open', () => {
     await launch();
     expect(screen.getByText(ERASED)).toBeOnTheScreen();
     expect(screen.getByText(NEW_STORAGE)).toBeOnTheScreen();
-    expect(screen.queryByText(/intact/)).toBeNull();
+    expect(screen.queryByText(/Nothing was erased/)).toBeNull();
   });
 
   describe('a restore that fails once storage has opened', () => {
