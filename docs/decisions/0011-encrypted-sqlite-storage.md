@@ -154,3 +154,12 @@ One lapse dated before the start made the whole journey `journey-corrupted`, and
 - Its row is not touched. It stays in the backup and in the readable export, as stored, and a backup that holds one can be restored.
 - The error log keeps one `lapse-left-out` entry, its kind only ([0029](0029-local-error-log.md)).
 - An invalid start still leads to the reset screen, which offers only to try again or to erase: without it, there is nothing to count from. No path of the app is known to create one. Offering the readable export there first was considered and left for later, since storage is closed and the lock is not above that screen.
+
+## Update, 2027-01-01: a connection waits for the one that is writing
+
+Changing the text size of the phone with flust open could end on "Impossible d'ouvrir tes données pour l'instant", over intact data. "Réessayer" then opened them. Seen twice on an emulator, with `storage-unavailable` in the error report each time, and not again in some fifteen tries.
+
+- Android then starts the screen again in the same process. The new one opens the database while the connection of the one before may still be writing, such as the end of a visit to the urge screen. Neither expo-sqlite nor flust set a waiting time, so SQLite answered "database is locked" at once. Two connections on one file outside the app do the same, and the second opens with a waiting time. The lock was not caught in the act on the emulator: it is the likely cause, not a proven one.
+- Each connection now waits up to 2 seconds (`busy_timeout`) for another to finish. A write is short, so the wait should not be noticed. It stays under the 3 seconds that an erase gives to each step, so that storage still closes in time. A write of the old screen no longer fails either when the new one is reading.
+- expo-sqlite runs each connection's work on a pool of threads, so one that waits does not hold up the one it waits for.
+- After 2 seconds, the error is what it was: "Réessayer", and no data is touched.

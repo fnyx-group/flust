@@ -47,4 +47,14 @@ describe('expo driver', () => {
     expect(db.execAsync).toHaveBeenCalledWith(`PRAGMA key = "x'${KEY}'"`);
     expect(db.closeAsync).not.toHaveBeenCalled();
   });
+
+  it('waits for another connection that is writing, once the key is set', async () => {
+    const db = databaseThat({ keyFails: false, closeFails: false });
+
+    await expoDriver.open('flust.db', KEY);
+    expect(db.execAsync.mock.calls).toEqual([
+      [expect.stringMatching(/^PRAGMA key = /)],
+      ['PRAGMA busy_timeout = 2000'],
+    ]);
+  });
 });
