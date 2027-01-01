@@ -98,17 +98,18 @@ function ReasonsAndPlans({ entries, refreshFailures, update, retry }: ReasonsAnd
     router.push('/plan');
   }
 
-  // Shown at once and saved after. The evening and the weekend have a reminder of their own, so
-  // reminders are planned again. A failed save puts back what is stored, read again.
+  // Shown at once, and read again behind the save in the queue of the database: no older read lands
+  // over it, and a failed save puts back what is stored. The evening and the weekend have a reminder
+  // of their own, so reminders are planned again.
   async function toggleMoment(id: RiskMomentId) {
     setNotice(null);
     const next = toggleRiskMoment(entries.riskMoments, id);
+    const saving = storage.profile.saveRiskMoments(next);
     update((previous) => ({ ...previous, riskMoments: next }));
-    const saved = await storage.profile.saveRiskMoments(next);
+    retry();
+    const saved = await saving;
     if (saved.ok) return requestReminderSync();
     show('save-failed');
-    const stored = await storage.profile.loadEntries();
-    if (stored.ok) update((previous) => ({ ...previous, riskMoments: stored.value.riskMoments }));
   }
 
   return (
