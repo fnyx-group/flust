@@ -24,11 +24,11 @@ export function PlanScreen({ idParam }: { idParam: string | string[] | undefined
   if (state.status === 'failed') {
     return <EntriesUnavailable message={t('profile.loadFailed')} onRetry={retry} />;
   }
-  const { plans } = state.entries;
+  const { plans } = state.value;
   const entry =
     target.kind === 'edit' ? (plans.find((plan) => plan.id === target.id) ?? null) : null;
   if (target.kind === 'edit' && entry === null) return <EntriesUnavailable message={missing} />;
-  return <PlanEditor entries={state.entries} entry={entry} />;
+  return <PlanEditor entries={state.value} entry={entry} />;
 }
 
 // The plan editor of the onboarding and the lapse screen. A new plan starts from a pair no plan

@@ -624,6 +624,7 @@
     "planLimit": "{{count}} planes como máximo. Borra uno primero.",
     "loadFailed": "No se pudieron abrir tus motivos y tus planes.",
     "retry": "Reintentar",
+    "refreshFailed": "Puede que tus motivos y tus planes no estén al día.",
     "saveFailed": "No se guardó. Inténtalo de nuevo.",
     "leave": {
       "title": "¿Salir sin guardar?",
@@ -990,6 +991,7 @@
     "notEnough": "Todavía es pronto para verlo claro.",
     "failed": "No se pudo mostrar el resto.",
     "retry": "Reintentar",
+    "refreshFailed": "Puede que tus estadísticas no estén al día.",
     "spokenCount_one": "{{label}}, {{count}} vez",
     "spokenCount_other": "{{label}}, {{count}} veces",
     "figures": {

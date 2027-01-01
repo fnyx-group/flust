@@ -7,6 +7,7 @@ import { openStorage, type Storage } from '@/data/open-storage';
 import { parseNoteContent, type NoteDraft } from '@/domain/journal';
 import { JournalScreen } from '@/features/journal/journal-screen';
 import { NoteScreen } from '@/features/journal/note-screen';
+import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
 import { fonts } from '@/ui/theme';
@@ -24,6 +25,7 @@ jest.mock('expo-localization', () => ({
 
 const NOW = Date.UTC(2026, 11, 18, 12);
 const english = createI18n('en');
+const lock = { locked: false } as LockApi;
 const initial = { window: Dimensions.get('window'), screen: Dimensions.get('screen') };
 let storage: Storage;
 
@@ -40,9 +42,11 @@ const pass = (ms = 500) =>
 function Root() {
   return (
     <I18nextProvider i18n={english}>
-      <StorageContext value={storage}>
-        <Stack screenOptions={{ headerShown: false }} />
-      </StorageContext>
+      <LockContext value={lock}>
+        <StorageContext value={storage}>
+          <Stack screenOptions={{ headerShown: false }} />
+        </StorageContext>
+      </LockContext>
     </I18nextProvider>
   );
 }

@@ -624,6 +624,7 @@
     "planLimit": "{{count}} plans au plus. Supprimes-en un d'abord.",
     "loadFailed": "Impossible d'ouvrir tes raisons et tes plans.",
     "retry": "Réessayer",
+    "refreshFailed": "Tes raisons et tes plans ne sont peut-être pas à jour.",
     "saveFailed": "Ça n'a pas été enregistré. Réessaie.",
     "leave": {
       "title": "Quitter sans enregistrer ?",
@@ -990,6 +991,7 @@
     "notEnough": "Pas encore assez pour y voir clair.",
     "failed": "Impossible d'afficher la suite.",
     "retry": "Réessayer",
+    "refreshFailed": "Tes statistiques ne sont peut-être pas à jour.",
     "spokenCount_one": "{{label}}, {{count}} fois",
     "spokenCount_other": "{{label}}, {{count}} fois",
     "figures": {

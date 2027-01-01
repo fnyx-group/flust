@@ -72,6 +72,7 @@ A clock set forwards can unlock ranks early. This is accepted: the app is person
 | Note opened with nothing behind it | Closing goes back to the journal when there is no screen to go back to.                                                                                                                         |
 | Save or delete fails               | A message says so, the text stays on screen and the user can try again.                                                                                                                         |
 | Journal cannot be read             | A calm message offers to try again. It never leads to a reset.                                                                                                                                  |
+| Journal cannot be read again       | The notes stay, under a line that says the journal may be out of date, with "Réessayer".                                                                                                        |
 | App closed while writing           | Unsaved text is lost: nothing is written outside the encrypted database before "Save".                                                                                                          |
 
 ## Notifications
@@ -217,6 +218,7 @@ Notification text is always neutral and never reveals what the app is about.
 | A move to another time zone          | Past lapses and visits are read in the new zone, as the week strip reads them.                                                                                                         |
 | A journey of several years           | The arrows go back to the month of the start. Ten streaks show, then "Voir les plus anciennes" shows the rest.                                                                         |
 | Reading fails                        | The calendar and the streaks stay. One card in place of the rest says it could not be read, with "Réessayer".                                                                          |
+| Reading again fails on return        | What was there stays, under "Tes statistiques ne sont peut-être pas à jour." with "Réessayer". The notice goes with the next read that works.                                          |
 | No urge held yet                     | A line says that "J'ai tenu" is kept there. No zero, and nothing about the visits without an answer.                                                                                   |
 | "J'ai tenu" pressed twice in a row   | Visits opened less than 20 minutes after the last one counted are the same urge, and count once. A line under the count says so.                                                       |
 | One very bad evening                 | However many lapses and visits it had, it counts as one evening, and suggests no reminder.                                                                                             |
