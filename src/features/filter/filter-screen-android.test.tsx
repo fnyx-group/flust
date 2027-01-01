@@ -185,7 +185,7 @@ it('shows both switches and what only Android has, and nothing of the iPhone', a
   for (const text of [
     'The filter is off.',
     'Strict YouTube',
-    'With the filter, the porn sites flust knows no longer open, AI porn sites included.',
+    'With the filter, the porn sites flust knows no longer open.',
     'Always-on VPN',
     'Tap the gear next to flust, then turn on Always-on VPN.',
     'Licenses for the lists',

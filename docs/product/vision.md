@@ -1,6 +1,6 @@
 # Vision
 
-flust helps people quit pornography, including AI-generated content, and track their abstinence. It runs on iOS and Android and is built with Expo.
+flust helps people quit pornography and track their abstinence. It runs on iOS and Android and is built with Expo.
 
 flust is the first app of fnyx-group, a non-profit open source project. The source code is released under the Mozilla Public License 2.0.
 

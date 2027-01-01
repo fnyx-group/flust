@@ -777,7 +777,7 @@
     },
     "filter": {
       "title": "Ein Filter für das ganze Handy",
-      "subtitle": "flust blockiert die Pornoseiten, die es kennt, auch die mit KI-Pornos.",
+      "subtitle": "flust blockiert die Pornoseiten, die es kennt.",
       "label": "Was der Filter macht",
       "on": "Der Filter ist an.",
       "later": "Du kannst ihn auch später in den Einstellungen einschalten."
@@ -1475,7 +1475,7 @@
     "youtubeStrictHint": "Blendet noch mehr Videos aus als der Filter allein.",
     "youtubeStrictFailed": "Der strenge YouTube-Filter ließ sich nicht einschalten.",
     "more": "Mehr erfahren",
-    "blocks": "Mit dem Filter öffnen sich die Pornoseiten, die flust kennt, nicht mehr, auch die mit KI-Pornos.",
+    "blocks": "Mit dem Filter öffnen sich die Pornoseiten, die flust kennt, nicht mehr.",
     "safeSearch": "Deine Suchergebnisse werden auch gefiltert, bei den wichtigsten Suchmaschinen.",
     "resolvers": "Wenn eine Website nicht blockiert ist, fragt flust bei Quad9, DNS.SB oder Cloudflare nach ihrer Adresse. Die Anfrage ist verschlüsselt.",
     "resolversKeep": "Quad9 speichert keine IP-Adressen, DNS.SB gibt an, keine Anfragen zu speichern, und Cloudflare löscht gekürzte IP-Adressen innerhalb von 25 Stunden. Quad9 und Cloudflare blockieren auch schädliche Websites, DNS.SB nicht.",
@@ -1585,7 +1585,7 @@
     "failed": "Der Filter konnte nicht starten. Versuch es noch mal.",
     "screenTime": {
       "onboardingTitle": "Apples Filter für Seiten ab 18",
-      "onboardingSubtitle": "Er blockiert Pornoseiten, darunter auch einige mit KI-Pornos.",
+      "onboardingSubtitle": "Er blockiert Pornoseiten.",
       "what": "flust schaltet Apples Filter für Seiten ab 18 ein und fügt bis zu 45 Websites hinzu. Solange er an ist, gibt es in Safari kein privates Surfen.",
       "privacy": "flust sendet nichts. Der Filter kommt von Apple und hat eigene Bedingungen.",
       "dialog": "Danach fragt dich das iPhone vielleicht, ob flust auf die Bildschirmzeit zugreifen darf.",

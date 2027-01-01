@@ -777,7 +777,7 @@
     },
     "filter": {
       "title": "A filter for the whole phone",
-      "subtitle": "flust blocks the porn sites it knows, AI porn sites included.",
+      "subtitle": "flust blocks the porn sites it knows.",
       "label": "What the filter does",
       "on": "The filter is on.",
       "later": "You can turn it on in the settings."
@@ -1475,7 +1475,7 @@
     "youtubeStrictHint": "Hides even more videos than the filter alone.",
     "youtubeStrictFailed": "Strict YouTube couldn't be turned on.",
     "more": "Learn more",
-    "blocks": "With the filter, the porn sites flust knows no longer open, AI porn sites included.",
+    "blocks": "With the filter, the porn sites flust knows no longer open.",
     "safeSearch": "Your search results are filtered too, on the main search engines.",
     "resolvers": "When a site isn't blocked, flust asks Quad9, DNS.SB or Cloudflare for its address. The request is encrypted.",
     "resolversKeep": "Quad9 doesn't log IP addresses, DNS.SB says it logs no query and Cloudflare deletes truncated IP addresses within 25 hours. Quad9 and Cloudflare also block malware sites, DNS.SB doesn't.",
@@ -1585,7 +1585,7 @@
     "failed": "The filter couldn't start. Try again.",
     "screenTime": {
       "onboardingTitle": "Apple's adult filter",
-      "onboardingSubtitle": "It blocks porn sites, some AI porn sites included.",
+      "onboardingSubtitle": "It blocks porn sites.",
       "what": "flust turns on Apple's adult filter and adds up to 45 sites. While it is on, you can't use private browsing in Safari.",
       "privacy": "flust sends nothing. The filter is Apple's, with its own terms.",
       "dialog": "The iPhone may then ask you to give flust access to Screen Time.",
