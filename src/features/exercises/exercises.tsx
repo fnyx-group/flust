@@ -24,11 +24,12 @@ type ExercisesProps = {
   onBack: () => void;
   onHeld: () => void;
   onTalk: () => void;
+  talkHint: string;
 };
 
 // "Fais autre chose un moment", in the place of the breathing: the urge screen stays open under it,
 // with its visit and its clock. Back goes from an exercise to the list, then to the breathing.
-export function Exercises({ onBack, onHeld, onTalk }: ExercisesProps) {
+export function Exercises({ onBack, onHeld, onTalk, talkHint }: ExercisesProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const [open, setOpen] = useState<Exercise | null>(null);
@@ -55,7 +56,7 @@ export function Exercises({ onBack, onHeld, onTalk }: ExercisesProps) {
         <Button
           variant="plain"
           label={t('emergency.talk')}
-          accessibilityHint={t('emergency.darkThoughtsHint')}
+          accessibilityHint={talkHint}
           onPress={onTalk}
         />
       </View>

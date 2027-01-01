@@ -31,6 +31,7 @@ import { Exercises } from '@/features/exercises/exercises';
 import { announce } from '@/features/filter/use-announce-change';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
+import { reachablePerson, useTrustedPerson } from '@/features/trusted-person/use-trusted-person';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
 import { CloseIcon } from '@/ui/icons';
@@ -45,6 +46,10 @@ import { useTextScale } from '@/ui/use-text-scale';
 // The least height, inside the padding of the screen, for four pinned controls.
 const LEAST_FOR_QUICK_ACTIONS = 480;
 
+type Texts = Pick<Profile, 'plans' | 'reasons'>;
+
+const NO_TEXTS: Texts = { plans: [], reasons: [] };
+
 // Dark in every theme, for a moment that often comes in the evening.
 export function EmergencyScreen() {
   return (
@@ -57,8 +62,8 @@ export function EmergencyScreen() {
 // The countdown runs on the time elapsed since the screen opened, read on each tick of a one-second
 // clock that follows a monotonic time (see createElapsedClock), so a call, the app in the background
 // or a change of the phone's time never breaks it. The breathing has a clock of the same kind, which
-// starts again with each rhythm. The plan and the reasons are read in the background and appear when
-// they are ready: nothing here waits on storage.
+// starts again with each rhythm. The plans, the reasons and the trusted person are read in the
+// background and appear when they are ready: nothing else here waits on storage.
 function Emergency() {
   const styles = useStyles();
   const router = useRouter();
@@ -69,7 +74,9 @@ function Emergency() {
   const [openedAtOnUrgeClock] = useState(readUrgeClock);
   useGivesWay(openedAtOnUrgeClock);
   const [clock] = useState(() => createElapsedClock(nativeElapsedClockDeps));
-  const [profile, setProfile] = useState<Profile | null>(null);
+  // Null until they are read, so that the trusted person never comes first and is then pushed down.
+  const [texts, setTexts] = useState<Texts | null>(null);
+  const person = reachablePerson(useTrustedPerson(storage.trustedPerson).state);
   const { rhythm, choose } = useRhythm(storage.settings);
   const { hidden, hide } = usePlansHidden(storage.settings);
   // The exercises take the place of the breathing: the visit and the countdown go on.
@@ -97,7 +104,7 @@ function Emergency() {
   useEffect(() => {
     let active = true;
     void storage.profile.load().then((result) => {
-      if (active && result.ok) setProfile(result.value);
+      if (active) setTexts(result.ok ? result.value : NO_TEXTS);
     });
     return () => {
       active = false;
@@ -128,8 +135,6 @@ function Emergency() {
   const textScale = useTextScale(maxFontScale.breathingPhase);
   const inside = height - Math.max(spacing.screenTop, insets.top) - insets.bottom - spacing.screen;
 
-  const plans = profile?.plans ?? [];
-  const reasons = profile?.reasons ?? [];
   // With large text or on a low screen, the exits alone stay in place. The help then goes over the
   // flower, where it is whole without scrolling (test/breathing-fit.test.ts), and the two others
   // under it.
@@ -139,6 +144,11 @@ function Emergency() {
   // the help is not recorded.
   const write = () => router.push('/note');
   const talk = () => router.push('/help');
+  // While the person is hidden, nothing says that there is one.
+  const saysPerson = person !== null && hidden === false;
+  const talkHint = t(
+    saysPerson ? 'emergency.darkThoughtsPersonHint' : 'emergency.darkThoughtsHint',
+  );
 
   // The list and the exercises say their own titles. This one is read before the breathing comes back
   // and says its rhythm.
@@ -152,7 +162,7 @@ function Emergency() {
       <Screen bottomInset>
         <ClockContext value={clock}>
           <KeepScreenOn />
-          <Exercises onBack={breathe} onHeld={held} onTalk={talk} />
+          <Exercises onBack={breathe} onHeld={held} onTalk={talk} talkHint={talkHint} />
         </ClockContext>
       </Screen>
     );
@@ -179,7 +189,7 @@ function Emergency() {
           </View>
           {!pinsQuickActions && (
             <View style={styles.talk}>
-              <TalkAction onTalk={talk} />
+              <TalkAction onTalk={talk} talkHint={talkHint} />
             </View>
           )}
           <BreathingGuide
@@ -194,15 +204,26 @@ function Emergency() {
                 <WriteAction onWrite={write} />
               </View>
             )}
-            {hidden !== null && (
-              <PlansAndReasons plans={plans} reasons={reasons} hidden={hidden} onHide={hide} />
+            {hidden !== null && texts !== null && (
+              <PlansAndReasons
+                plans={texts.plans}
+                reasons={texts.reasons}
+                person={person}
+                hidden={hidden}
+                onHide={hide}
+              />
             )}
             <Text style={styles.note}>{t('emergency.subtitle')}</Text>
           </View>
         </ScrollView>
         <View style={styles.pinned}>
           {pinsQuickActions && (
-            <QuickActions onBusy={() => setBusy(true)} onWrite={write} onTalk={talk} />
+            <QuickActions
+              onBusy={() => setBusy(true)}
+              onWrite={write}
+              onTalk={talk}
+              talkHint={talkHint}
+            />
           )}
           <View style={styles.exits}>
             <Button label={t('emergency.held')} onPress={held} />

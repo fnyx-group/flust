@@ -198,6 +198,16 @@
       "hidden": "Deine Pläne und Gründe sind verborgen.",
       "shown": "Deine Pläne und Gründe werden angezeigt."
     },
+    "plansReasonsAndPerson": {
+      "hideSpoken": "Meine Pläne, meine Gründe und meine vertraute Person verbergen",
+      "hidden": "Deine Pläne, deine Gründe und deine vertraute Person sind verborgen."
+    },
+    "personAlone": {
+      "hideSpoken": "Meine vertraute Person verbergen",
+      "showSpoken": "Meine vertraute Person anzeigen",
+      "hidden": "Deine vertraute Person ist verborgen.",
+      "shown": "Deine vertraute Person wird angezeigt."
+    },
     "held": "Ich habe durchgehalten",
     "calm": {
       "held": "Du hast durchgehalten.",
@@ -211,6 +221,7 @@
     "talk": "Mit jemandem reden",
     "darkThoughts": "Dunkle Gedanken? Mit jemandem reden",
     "darkThoughtsHint": "Öffnet die Hilfenummern",
+    "darkThoughtsPersonHint": "Öffnet die Hilfenummern und deine vertraute Person",
     "countdown_one": "Noch {{count}} min",
     "countdown_other": "Noch {{count}} min"
   },

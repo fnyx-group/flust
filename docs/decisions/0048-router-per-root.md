@@ -34,4 +34,5 @@ Everything that is pressed is the `Pressable` of `src/ui/pressable.tsx`. For 400
 - The switches are pressed like the rest, and wait: a late tap could turn a protection off.
 - TalkBack presses a control without a touch, so nothing holds it back. VoiceOver presses with a touch, as a finger does, and has the same 400 ms.
 - What changes in place, without a new screen or a sheet, calls `useIgnoreLateTaps`, or `ignoreLateTaps` as it closes.
+- Since 2027-01-01, a control that comes alone and moves nothing else that is pressed has `comesAlone` instead: it waits, and the rest of the screen answers. The button to write to the trusted person on the urge screen is the only one ([0075](0075-trusted-person.md#update-2027-01-01-on-the-urge-screen)).
 - `useDeliberate` stays where a tap erases or leaves safe mode: it waits a second, and again after each tap.

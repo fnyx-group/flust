@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import type { StoredPerson } from '@/data/trusted-person-codec';
 import type { TrustedPersonRepository } from '@/data/trusted-person-repository';
+import type { TrustedPerson } from '@/domain/trusted-person';
 import { useFocusEffect } from '@/features/navigation/use-focus-effect';
 
 type TrustedPersonState =
@@ -38,4 +39,10 @@ export function useTrustedPerson(repository: TrustedPersonRepository) {
       load();
     },
   };
+}
+
+// Nobody while storage has not answered, when it cannot be read, or when what it holds cannot be.
+export function reachablePerson(state: TrustedPersonState): TrustedPerson | null {
+  if (state.status !== 'ready' || state.person === 'unreadable') return null;
+  return state.person;
 }

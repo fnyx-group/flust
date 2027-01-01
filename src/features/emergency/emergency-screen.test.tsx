@@ -4,6 +4,7 @@ import {
   AccessibilityInfo,
   BackHandler,
   Dimensions,
+  Linking,
   Platform,
   StyleSheet,
   Text,
@@ -15,9 +16,11 @@ import { openStorage, type Storage } from '@/data/open-storage';
 import { parseCustomText } from '@/domain/custom-text';
 import { err, ok } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
+import { parseTrustedPerson } from '@/domain/trusted-person';
 import { EmergencyScreen } from '@/features/emergency/emergency-screen';
 import { HeldScreen } from '@/features/emergency/held-screen';
 import { handedOffVisit } from '@/features/emergency/visit-handoff';
+import { recordError } from '@/features/errors/report-error';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
@@ -26,10 +29,14 @@ import { titleScale } from '@/ui/title-fit';
 import { unwrap } from '@test/arbitraries';
 import { createFakeStorage } from '@test/fakes/fake-storage';
 import { systemBack, withSystemBack } from '@test/system-back';
+import { touch } from '@test/touch';
 
 // The urge screen, over the real database and navigation: what stays in place at each size.
 
 jest.mock('@/data/native', () => ({}));
+jest.mock('@/features/errors/report-error', () => ({
+  recordError: jest.fn(async () => undefined),
+}));
 // The petals, and how many times they came.
 const mockPetals = { mounts: 0 };
 jest.mock('@/features/emergency/full-petals', () => {
@@ -482,6 +489,238 @@ describe('the plans and the reasons', () => {
     storage = unwrap(await openStorage(createFakeStorage().deps));
     await open(360, 780);
     for (const name of [HIDE, SHOW]) expect(button(name)).toBeNull();
+  });
+});
+
+describe('the trusted person', () => {
+  const MESSAGE = 'Message Lea';
+  const LABEL = 'Your trusted person';
+  const HIDE = 'Hide my plans, my reasons and my trusted person';
+  const HINT = 'Opens help numbers';
+  const PERSON_HINT = 'Opens help numbers and your trusted person';
+  const NUMBER = '+33 6 39 98 01 23';
+  let openURL: jest.SpyInstance;
+  beforeEach(() => {
+    openURL = jest.spyOn(Linking, 'openURL').mockReset().mockResolvedValue(undefined);
+  });
+
+  const keep = async (name = 'Lea', number = NUMBER) =>
+    unwrap(
+      await storage.trustedPerson.save(
+        unwrap(parseTrustedPerson({ name, number, message: 'Can we talk?' })),
+      ),
+    );
+  // A new database, where nobody has written a plan or a reason.
+  const withoutTexts = async () => {
+    storage = unwrap(await openStorage(createFakeStorage().deps));
+  };
+  const button = (name: string) => screen.queryByRole('button', { name });
+  async function press(name: string) {
+    await fireEvent.press(screen.getByRole('button', { name }));
+    await pass();
+  }
+  const drawn = () => JSON.stringify(screen.toJSON());
+  const expectInOrder = (...texts: string[]) => {
+    const tree = drawn();
+    const places = texts.map((text) => tree.indexOf(`"${text}"`));
+    expect(Math.min(...places)).toBeGreaterThan(0);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+  };
+  const expectNobody = () => {
+    for (const trace of ['Lea', NUMBER, '33639980123']) expect(drawn()).not.toContain(trace);
+  };
+
+  it('can be written to between the plan and the reasons, in the messages of the phone', async () => {
+    await keep();
+    await open(360, 780);
+    expectInOrder('Your plan', 'If stress builds up, then Call Camille', MESSAGE, 'Your reasons');
+    expect(button(MESSAGE)).toHaveProp('accessibilityHint', 'Opens messages with your text');
+    await press(MESSAGE);
+    expect(openURL.mock.calls).toEqual([['sms:+33639980123&body=Can%20we%20talk%3F']]);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen).toHavePathname('/emergency');
+  });
+
+  it('goes with the plans and the reasons, and comes back with them', async () => {
+    await keep();
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    await open(360, 780);
+    await press(HIDE);
+    expectNobody();
+    expect(said).toHaveBeenLastCalledWith(
+      'Your plans, your reasons and your trusted person are hidden.',
+      { queue: true },
+    );
+    // What is left does not tell that there is someone.
+    expect(drawn()).not.toMatch(/trusted person/);
+    expect(button(TALK)).toHaveProp('accessibilityHint', HINT);
+    await press(BUSY);
+    expect(button('Talk to someone')).toHaveProp('accessibilityHint', HINT);
+    await press('Back to the breathing');
+    await press('Show my plans and reasons');
+    expect(button(MESSAGE)).toBeOnTheScreen();
+    expect(button(TALK)).toHaveProp('accessibilityHint', PERSON_HINT);
+  });
+
+  it('can be hidden and shown without a plan or a reason', async () => {
+    await withoutTexts();
+    await keep();
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    await open(360, 780);
+    expectInOrder(LABEL, 'Hide my trusted person', MESSAGE);
+    await press('Hide my trusted person');
+    expectNobody();
+    expect(screen.getByRole('header', { name: LABEL })).toBeOnTheScreen();
+    expect(said).toHaveBeenLastCalledWith('Your trusted person is hidden.', { queue: true });
+    await press('Show my trusted person');
+    expect(button(MESSAGE)).toBeOnTheScreen();
+    expect(said).toHaveBeenLastCalledWith('Your trusted person is shown.', { queue: true });
+  });
+
+  it('shows when the plans and the reasons cannot be read', async () => {
+    await keep();
+    jest.spyOn(storage.profile, 'load').mockResolvedValue(err('storage-failed'));
+    await open(360, 780);
+    expectInOrder(LABEL, 'Hide my trusted person', MESSAGE);
+  });
+
+  it('has the line of the button over the reasons when there is no plan', async () => {
+    await withoutTexts();
+    await keep();
+    unwrap(await storage.profile.saveReason(null, { kind: 'preset', id: 'sleep' }));
+    await open(360, 780);
+    expectInOrder(LABEL, HIDE, MESSAGE, 'Your reasons', 'Sleep better');
+  });
+
+  it('never shows before the choice to hide is read', async () => {
+    await keep();
+    jest
+      .spyOn(storage.settings, 'loadPlansHidden')
+      .mockImplementation(() => new Promise(() => undefined));
+    await open(360, 780);
+    await pass(5_000);
+    expectNobody();
+  });
+
+  it.each([
+    ['on a common phone', 360, 780, 1],
+    ['with large text', 320, 711, 2],
+  ])('is in the hint of the help button, which stays as it is, %s', async (_, ...size) => {
+    const help = () => screen.getByRole('button', { name: TALK });
+    await open(...size);
+    expect(help()).toHaveProp('accessibilityHint', HINT);
+    const style = StyleSheet.flatten<ViewStyle>(help().props.style as ViewStyle);
+    const scrolled = scrolls(TALK);
+    await screen.unmount();
+    await keep();
+    await open(...size);
+    expect(help()).toHaveProp('accessibilityHint', PERSON_HINT);
+    expect(StyleSheet.flatten(help().props.style as ViewStyle)).toEqual(style);
+    expect(scrolls(TALK)).toBe(scrolled);
+    await press(BUSY);
+    expect(button('Talk to someone')).toHaveProp('accessibilityHint', PERSON_HINT);
+  });
+
+  it.each([
+    ['cannot be read', ok('unreadable' as const)],
+    ['could not be loaded', err('storage-failed' as const)],
+  ])('shows nothing of someone who %s', async (_, stored) => {
+    await keep();
+    jest.spyOn(storage.trustedPerson, 'load').mockResolvedValue(stored);
+    await open(360, 780);
+    expectNobody();
+    expect(screen.queryByText(LABEL)).toBeNull();
+    expect(button(TALK)).toHaveProp('accessibilityHint', HINT);
+  });
+
+  // The person, read only when the test says so, long after the screen has opened.
+  async function openBefore() {
+    await keep();
+    const stored = await storage.trustedPerson.load();
+    let answer = (_: typeof stored): void => undefined;
+    jest
+      .spyOn(storage.trustedPerson, 'load')
+      .mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await open(360, 780);
+    await pass(1_000);
+    return () => act(async () => answer(stored));
+  }
+
+  it('holds nothing back while it is read, and takes no tap as it comes', async () => {
+    const come = await openBefore();
+    for (const name of [HELD, LAPSE, TALK, 'Hide my plans and reasons'])
+      expect(button(name)).toBeOnTheScreen();
+    expect(screen.getByText('My family')).toBeOnTheScreen();
+    await come();
+    await touch(screen.getByRole('button', { name: MESSAGE }));
+    expect(openURL).not.toHaveBeenCalled();
+    await pass();
+    await touch(screen.getByRole('button', { name: MESSAGE }));
+    expect(openURL).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [TALK, '/help'],
+    [HELD, '/held'],
+  ])('never holds back "%s" as it comes', async (name, path) => {
+    const come = await openBefore();
+    await come();
+    expect(button(MESSAGE)).toBeOnTheScreen();
+    await touch(screen.getByRole('button', { name }));
+    await pass();
+    expect(screen).toHavePathname(path);
+  });
+
+  it('waits for the plans, so that it does not move down as they come', async () => {
+    await keep();
+    const stored = await storage.profile.load();
+    let answer = (_: typeof stored): void => undefined;
+    jest
+      .spyOn(storage.profile, 'load')
+      .mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await open(360, 780);
+    expect(button(MESSAGE)).toBeNull();
+    await act(async () => answer(stored));
+    expectInOrder('Your plan', MESSAGE, 'Your reasons');
+  });
+
+  it('shows once added from the help over the screen', async () => {
+    await open(360, 780);
+    await press(TALK);
+    expect(screen).toHavePathname('/help');
+    await keep();
+    await systemBack();
+    await pass();
+    expect(button(MESSAGE)).toBeOnTheScreen();
+  });
+
+  it('forgets the number of someone who has been replaced', async () => {
+    openURL.mockRejectedValue(new Error('Nothing opened.'));
+    await keep();
+    await open(360, 780);
+    await press(MESSAGE);
+    expect(screen.getByRole('alert')).toHaveTextContent(new RegExp(NUMBER.slice(1)));
+    await press(TALK);
+    await keep('Zoe', '06 39 98 04 56');
+    await systemBack();
+    await pass();
+    expect(button('Message Zoe')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expectNobody();
+  });
+
+  it('gives the number when nothing opens, reads it, and records nothing', async () => {
+    openURL.mockRejectedValue(new Error(`Could not open URL sms:${NUMBER}`));
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+    await keep();
+    await open(360, 780);
+    await press(MESSAGE);
+    const line = `Messages didn't open. You can call them, or write to them from another app, at ${NUMBER}.`;
+    expect(screen.getByRole('alert')).toHaveTextContent(line);
+    expect(said).toHaveBeenLastCalledWith(line, { queue: true });
+    expect(recordError).not.toHaveBeenCalled();
+    await press(HIDE);
+    expectNobody();
   });
 });
 

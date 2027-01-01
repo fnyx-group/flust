@@ -12,7 +12,7 @@ type ButtonProps = {
   onPress: () => void;
   // Danger and destructive are for actions that delete something: filled, or plain text. Compact is
   // the main action of a header, beside its close button. Pill is what moves an exercise on, over the
-  // main action of its screen.
+  // main action of its screen, or writes to the trusted person from the urge screen.
   variant?: 'primary' | 'secondary' | 'plain' | 'danger' | 'destructive' | 'compact' | 'pill';
   // Fills a primary button, for a screen with a color of its own. It reads on the background, so the
   // label takes the color of the background.
@@ -20,6 +20,8 @@ type ButtonProps = {
   // At the end of a button that shares, or that leaves the app: the label does not say it.
   icon?: Icon;
   disabled?: boolean;
+  // See Pressable.
+  comesAlone?: boolean;
   accessibilityHint?: string;
   // A button that leaves the app is a link.
   accessibilityRole?: 'button' | 'link';
@@ -32,6 +34,7 @@ export function Button({
   color,
   icon: ButtonIcon,
   disabled = false,
+  comesAlone,
   accessibilityHint,
   accessibilityRole = 'button',
 }: ButtonProps) {
@@ -46,6 +49,7 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       disabled={disabled}
+      comesAlone={comesAlone}
       onPress={onPress}
       style={({ pressed }) => [
         CONTAINERS[variant].map((name) => styles[name]),

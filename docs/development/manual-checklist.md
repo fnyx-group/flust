@@ -274,6 +274,7 @@ On an Android phone with a SIM card, with your own second number or someone who 
 8. Export the data: the file does not have the name. Make a backup, remove the person, restore: they are back.
 9. TalkBack: the row reads "Écrire à Léa. Ton message est prêt. C'est toi qui l'envoies.", then its hint. The reason of a refused number is read at once.
 10. Font scale 2.0 and the largest display size, in both themes: no word of the help or of the screen is cut, and with the keyboard open each field can be read.
+11. Urge screen, with a plan and a reason: "Écrire à" is between them and opens the same message. "Masquer" leaves no name on the screen, and "Afficher" brings it back. Leave and open the screen ten times: it never moves down as the plans come. With TalkBack or VoiceOver, "Idées noires ? Parler à quelqu'un" says in its hint that the trusted person is there, and no longer does once they are hidden or removed.
 
 ### Languages
 

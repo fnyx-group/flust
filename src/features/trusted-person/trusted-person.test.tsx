@@ -11,6 +11,7 @@ import { parseTrustedPerson } from '@/domain/trusted-person';
 import { recordError } from '@/features/errors/report-error';
 import { HelpScreen } from '@/features/help/help-screen';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
+import { useRouter } from '@/features/navigation/use-router';
 import { StorageContext } from '@/features/storage/storage-context';
 import { TrustedPersonScreen } from '@/features/trusted-person/trusted-person-screen';
 import { createI18n } from '@/lib/i18n';
@@ -91,12 +92,22 @@ function Root() {
   );
 }
 
+// The help, and a way from it to the person, who is otherwise changed from the settings.
+const change = { open: (): void => undefined };
+function Help() {
+  const router = useRouter();
+  useEffect(() => {
+    change.open = () => void router.push('/trusted-person');
+  });
+  return <HelpScreen />;
+}
+
 async function open(initialUrl: '/help' | '/trusted-person') {
   await renderRouter(
     {
       _layout: { unstable_settings: { anchor: 'index' }, default: Root },
       index: () => null,
-      help: HelpScreen,
+      help: Help,
       'trusted-person': TrustedPersonScreen,
     },
     { initialUrl },
@@ -297,6 +308,22 @@ describe('in the help', () => {
       "L'appel ne s'est pas lancé. Tu peux composer le +33 6 39 98 01 23 toi-même.",
     );
     expect(recordError).not.toHaveBeenCalled();
+  });
+
+  it('forgets the number of someone who has been replaced', async () => {
+    openURL.mockRejectedValue(new Error('Nothing opened.'));
+    await keep();
+    await open('/help');
+    await press(WRITE);
+    expect(screen.getByRole('alert')).toHaveTextContent(/39 98 01 23/);
+    await act(async () => change.open());
+    await pass();
+    await type('Son prénom', 'Zoé');
+    await type('Son numéro', '06 39 98 04 56');
+    await press(SAVE);
+    expect(screen).toHavePathname('/help');
+    expect(button(/^Écrire à Zoé/)).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('reads no number over the lock, and reads it once after the unlock', async () => {

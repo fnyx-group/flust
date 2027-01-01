@@ -7,18 +7,18 @@ import { makeStyles } from '@/ui/theme-context';
 
 type BusyActionProps = { onBusy: () => void };
 type WriteActionProps = { onWrite: () => void };
-type TalkActionProps = { onTalk: () => void };
+type TalkActionProps = { onTalk: () => void; talkHint: string };
 
 type QuickActionsProps = BusyActionProps & WriteActionProps & TalkActionProps;
 
 // Three other ways through the moment, side by side.
-export function QuickActions({ onBusy, onWrite, onTalk }: QuickActionsProps) {
+export function QuickActions({ onBusy, onWrite, onTalk, talkHint }: QuickActionsProps) {
   const styles = useStyles();
   return (
     <View style={styles.row}>
       <BusyAction onBusy={onBusy} />
       <WriteAction onWrite={onWrite} />
-      <TalkAction wide onTalk={onTalk} />
+      <TalkAction wide onTalk={onTalk} talkHint={talkHint} />
     </View>
   );
 }
@@ -35,15 +35,15 @@ export function WriteAction({ onWrite }: WriteActionProps) {
   return <QuickAction label={t('emergency.writeNote')} onPress={onWrite} />;
 }
 
-// The help numbers.
-export function TalkAction({ onTalk, wide }: TalkActionProps & { wide?: boolean }) {
+// The help numbers, and the trusted person when there is one: the hint says which.
+export function TalkAction({ onTalk, talkHint, wide }: TalkActionProps & { wide?: boolean }) {
   const { t } = useTranslation();
   return (
     <QuickAction
       caption={t('emergency.talkFor')}
       label={t('emergency.talk')}
       accessibilityLabel={t('emergency.darkThoughts')}
-      accessibilityHint={t('emergency.darkThoughtsHint')}
+      accessibilityHint={talkHint}
       wide={wide}
       onPress={onTalk}
     />

@@ -77,3 +77,32 @@ it('gives a touch up to a scroll, and holds nothing back after it', async () => 
   await fireEvent.press(button());
   expect(press).toHaveBeenCalledTimes(1);
 });
+
+it('drops a touch on a control that has just come alone, and on no other', async () => {
+  const other = jest.fn();
+  await screen.rerender(
+    <>
+      <Pressable
+        key="other"
+        accessibilityRole="button"
+        accessibilityLabel="Other"
+        onPress={other}
+      />
+      <Pressable
+        key="new"
+        accessibilityRole="button"
+        accessibilityLabel="New"
+        comesAlone
+        onPress={press}
+      />
+    </>,
+  );
+  const named = (name: string) => screen.getByRole('button', { name });
+  await touch(named('New'));
+  await touch(named('Other'));
+  expect(press).not.toHaveBeenCalled();
+  expect(other).toHaveBeenCalledTimes(1);
+  await pass(400);
+  await touch(named('New'));
+  expect(press).toHaveBeenCalledTimes(1);
+});

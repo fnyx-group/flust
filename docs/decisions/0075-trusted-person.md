@@ -43,8 +43,8 @@ The person can keep one trusted person: a first name, a number, and a text of th
 ### Where the person is reached
 
 - In the help inside flust, "Ta personne de confiance" comes after the listening lines and before the emergency numbers, or after the emergency numbers in a country without a listening line. The professionals come first: the button that opens the help from the urge screen speaks of dark thoughts, which nobody should have to carry for a friend.
-- So the person is two taps from the urge screen and from its exercises, through the button that was there, and from the low mood card and the settings.
-- Not on the lock screen, nor on the screens of a failure: the help shown there reads no stored data and is open to anyone who holds the phone. `HelpScreen`, which only the route behind the lock shows, is the only help that reads the person. The settings and the screen of the person read them too, behind the same lock.
+- So the person is two taps from the exercises of the urge screen, through the button that was there, and from the low mood card and the settings. The urge screen itself has shown them since the [update of 2027-01-01](#update-2027-01-01-on-the-urge-screen).
+- Not on the lock screen, nor on the screens of a failure: the help shown there reads no stored data and is open to anyone who holds the phone. `HelpScreen`, which only the route behind the lock shows, is the only help that reads the person. The settings, the screen of the person and the urge screen read them too, behind the same lock.
 - The row of the settings says "Ajoutée", never the first name: the settings are often open in front of others.
 - The lapse screen still shows no help: a lapse is not a crisis ([0027](0027-offline-help-resources.md)).
 - Someone who has added nobody sees one plain button, at the end of the help. While storage has not answered, or when it cannot be read, the numbers show alone.
@@ -59,7 +59,7 @@ The person can keep one trusted person: a first name, a number, and a text of th
 - The contact picker of the system: easier than typing, but one more screen of the system that ties flust to a contact.
 - Sending the message from flust: it needs a permission on Android, does not exist on iOS, and takes the last word away from the person.
 - Several people: choosing one is one more decision in a hard moment.
-- A fourth button on the urge screen: it is full, and the help is where one looks for someone.
+- A fourth button among the pinned ones of the urge screen: there is no room for it.
 - The person above the professional lines: the first thing to read has to be right for the worst case.
 - Correcting `+33 06` by itself: the person has to be able to trust that the number is the one they typed.
 - WhatsApp, Signal and others: each has its own link and would have to be declared, and the choice would tell which ones are installed.
@@ -69,3 +69,17 @@ The person can keep one trusted person: a first name, a number, and a text of th
 - flust now holds the name and the number of someone else. They never leave without a tap, and the [threat model](../security/threat-model.md) lists them.
 - A flust before this one opens a newer backup and leaves the person out, as any setting it does not know. A backup made before has nobody, and its restore replaces everything, the person of the phone included.
 - On an iPhone, the keyboard may learn the name, as it may learn a note ([0036](0036-keyboard-learning.md)).
+
+## Update 2027-01-01: on the urge screen
+
+Someone who had added a person did not see them on the urge screen. They were behind "Idées noires ? Parler à quelqu'un", which reads as meant for a crisis, and nothing said that a friend was there too. This decision said that the help is where one looks for someone. That holds for the numbers, not for a person chosen for these very moments.
+
+- When there is a person, and only then, the urge screen shows "Écrire à Léa" after the plans and before the reasons. It opens the messages app as the help does, with the same code, and a message that does not open gives the number in the same words. The call stays in the help: one way to reach them is enough there, and a message is the one that is easy to start.
+- "Masquer" hides it with the plans and the reasons, the name included: someone else may read the screen. Screen readers hear it in the button, "Masquer mes plans, mes raisons et ma personne de confiance", and in what follows the tap. What is left does not say that there is a person: neither the line, nor the button that shows them again, nor the hint of the help button. Only without a plan or a reason is that line "Ta personne de confiance", without the name.
+- The row comes with the plans and the reasons, never before them, so that it does not move down as they come. When they cannot be read, it shows alone. Nothing else on the screen waits for it. If it comes later than they do, it moves nothing that is pressed, so only its own button drops a tap that begins within 400 ms: "J'ai tenu" and the help always answer.
+- Once the person is replaced, the line with the number of the one before goes, here and in the help.
+- Someone kept that flust cannot read shows nothing there. The settings say so.
+- "Idées noires ? Parler à quelqu'un" has not moved, and still opens the professionals first. Its hint for screen readers says that the person is there too, when there is one and they are not hidden.
+- The name now shows by default on a screen that someone beside the person could read, as their plans do. They can hide all of it in one tap, and the choice is remembered.
+
+Rejected: a line of its own in the pinned part, for lack of room, and the person in place of "Parler à quelqu'un", since a friend does not replace a professional.
