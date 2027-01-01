@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -8,9 +8,10 @@ import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
 import { EmptyJournal } from '@/features/journal/empty-journal';
 import { NoteList } from '@/features/journal/note-list';
-import { useNotes } from '@/features/journal/use-notes';
+import { useKeptRead } from '@/features/navigation/use-kept-read';
 import { useRouter } from '@/features/navigation/use-router';
 import { deviceCalendar } from '@/features/shared/device-time';
+import { RefreshNotice } from '@/features/shared/refresh-notice';
 import { useStorage } from '@/features/storage/storage-context';
 import { Button } from '@/ui/button';
 import { IconButton } from '@/ui/icon-button';
@@ -30,8 +31,8 @@ export function JournalScreen() {
   const styles = useStyles();
   const router = useRouter();
   const { t } = useTranslation();
-  const storage = useStorage();
-  const { state, retry } = useNotes(storage.journal);
+  const { journal } = useStorage();
+  const { state, retry } = useKeptRead(useCallback(() => journal.list(), [journal]));
   const [{ firstWeekday }] = useState(deviceCalendar);
   const [clock] = useState(() => createMinuteClock(CLOCK_ANCHOR, nativeClockDeps));
   const write = () => router.push('/note');
@@ -56,18 +57,16 @@ export function JournalScreen() {
             <Button variant="secondary" label={t('journal.retry')} onPress={retry} />
           </View>
         )}
-        {state.status === 'ready' && state.refreshFailed && (
-          <View style={styles.refreshFailed}>
-            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.notice}>
-              {t('journal.refreshFailed')}
-            </Text>
-            <Button variant="plain" label={t('journal.retry')} onPress={retry} />
-          </View>
-        )}
-        {state.status === 'ready' && state.notes.length === 0 && <EmptyJournal onWrite={write} />}
-        {state.status === 'ready' && state.notes.length > 0 && (
+        <RefreshNotice
+          failures={state.status === 'ready' ? state.refreshFailures : 0}
+          message={t('journal.refreshFailed')}
+          retryLabel={t('journal.retry')}
+          onRetry={retry}
+        />
+        {state.status === 'ready' && state.value.length === 0 && <EmptyJournal onWrite={write} />}
+        {state.status === 'ready' && state.value.length > 0 && (
           <ClockContext value={clock}>
-            <NoteList notes={state.notes} firstWeekday={firstWeekday} onOpen={open} />
+            <NoteList notes={state.value} firstWeekday={firstWeekday} onOpen={open} />
           </ClockContext>
         )}
       </View>
@@ -93,15 +92,6 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   message: {
     ...typography.paragraph,
-    textAlign: 'center',
-    color: colors.textSecondary,
-  },
-  refreshFailed: {
-    alignItems: 'center',
-    paddingTop: spacing.m,
-  },
-  notice: {
-    ...typography.body,
     textAlign: 'center',
     color: colors.textSecondary,
   },

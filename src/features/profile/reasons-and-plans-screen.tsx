@@ -17,6 +17,7 @@ import {
   planCondition,
   planSentence,
 } from '@/features/shared/preset-labels';
+import { RefreshNotice } from '@/features/shared/refresh-notice';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
@@ -38,20 +39,29 @@ export function ReasonsAndPlansScreen() {
   if (state.status === 'failed') {
     return <EntriesUnavailable message={t('profile.loadFailed')} onRetry={retry} />;
   }
-  return <ReasonsAndPlans entries={state.entries} update={update} />;
+  return (
+    <ReasonsAndPlans
+      entries={state.value}
+      refreshFailures={state.refreshFailures}
+      update={update}
+      retry={retry}
+    />
+  );
 }
 
 type NoticeKind = 'reason-limit' | 'plan-limit' | 'save-failed' | null;
 
 type ReasonsAndPlansProps = {
   entries: ProfileEntries;
+  refreshFailures: number;
   update: (change: (entries: ProfileEntries) => ProfileEntries) => void;
+  retry: () => void;
 };
 
 // Reasons and plans open their own screen. Risk moments are saved as they are toggled, like the
 // chips of the onboarding. Adding beyond a limit says so where the user tapped, calmly, for as long
 // as the list is full.
-function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
+function ReasonsAndPlans({ entries, refreshFailures, update, retry }: ReasonsAndPlansProps) {
   const styles = useStyles();
   const router = useRouter();
   const goBack = useGoBack('/settings');
@@ -104,6 +114,12 @@ function ReasonsAndPlans({ entries, update }: ReasonsAndPlansProps) {
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('profile.back')} onBack={goBack} />
+      <RefreshNotice
+        failures={refreshFailures}
+        message={t('profile.refreshFailed')}
+        retryLabel={t('profile.retry')}
+        onRetry={retry}
+      />
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.intro}>
           <ScreenTitle>{t('profile.title')}</ScreenTitle>

@@ -316,6 +316,10 @@ The icon at the end of a button is hidden from screen readers. Above a text scal
 
 No state relies on color alone: a chosen chip and a chosen choice show a check, a chosen segment an outline, a chosen mood a bolder face and its number beside the label, a switch moves its knob, a field that has the focus gets a thicker outline.
 
+### Data that may be old
+
+The journal, the statistics and the reasons and plans are read again each time their screen comes back. If that read fails, what was there stays, under a notice: one sentence centered (body, secondary text) over "Réessayer" (text button). It does not scroll, so it is in view wherever the scroll is. Trying again hides nothing, and the notice goes with the next read that works. Screen readers hear it when it comes, and again after each new try that fails. It moves what is under it, so a tap that begins within 400 ms of its coming or going does nothing.
+
 ## Navigation
 
 The tab bar has four tabs: Home, Journal, Journey ("Parcours") and Settings. The icon and the label of the active tab are in the text color, its label in 600, and a violet line of 30 by 3 points sits over it, at the top of the bar. The others are in secondary text.
@@ -436,7 +440,7 @@ A screen pushed over the tabs, from the "Parcours" tab: the back button and the 
 
 Gold, the color of moments, is used for contexts and hours, and violet only for clean days and the streak in progress. Nothing is red, a day with a lapse has a grey ring in the outline color, which stands out from the days without a ring, and the calendar never shows a cross. The calendar's count and the total can differ, since they count days differently: the line under the two figures says what each of them counts.
 
-While urges, contexts and hours load, their places are empty. When they cannot be read, one card, "Impossible d'afficher la suite." with "Réessayer" (text button), replaces the three sections; the calendar and the streaks, which come from the journey already loaded, stay.
+While urges, contexts and hours load, their places are empty. When they cannot be read, one card, "Impossible d'afficher la suite." with "Réessayer" (text button), replaces the three sections; the calendar and the streaks, which come from the journey already loaded, stay. If reading them again fails later, they stay too, under the [notice of old data](#data-that-may-be-old) "Tes statistiques ne sont peut-être pas à jour.", between the title and the scroll.
 
 Screen readers read each day as one label, "12 novembre, jour propre", "13 novembre, écart noté", "14 novembre, aujourd'hui", the days before the start and to come with their date only; each streak as "Du 3 novembre au 12 novembre, 9 jours"; each bar as "Le stress, 3 fois"; each slot as "20 h à minuit, 4 fois". The weekday initials and the bars are hidden from them.
 
@@ -567,7 +571,7 @@ A tab screen. A header row holds the "Journal" screen title on the left and the 
 
 Notes belong to the week or month of the local day they were written on. Weeks start on the first weekday of the device's region. The groups follow the current day, so they move at midnight. Blank lines in a note's text do not show in its row.
 
-With no notes, the list gives way to "Aucune note" (empty title) over "Tes notes s'afficheront ici." (16/400, line height 24, secondary text), centered in the free space over an "Écrire une note" primary button. The two texts scroll when large text needs more room, and the button stays. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under "Le journal n'est peut-être pas à jour." (body, secondary text) and a "Réessayer" text button.
+With no notes, the list gives way to "Aucune note" (empty title) over "Tes notes s'afficheront ici." (16/400, line height 24, secondary text), centered in the free space over an "Écrire une note" primary button. The two texts scroll when large text needs more room, and the button stays. If the journal cannot be read, the same place shows a calm message and a "Réessayer" secondary button. If reading it again fails while notes are on screen, they stay, under the [notice of old data](#data-that-may-be-old) "Le journal n'est peut-être pas à jour.".
 
 The search, the pinned note and the "Tout / Notes / Bilans" filter of the mock-ups are proposals that flust does not have: it shows none of their controls. The video button and the "Tout / Notes / Vidéos" filter of the older board come with the video journal, which is kept as an idea ([Features](../product/features.md#video-journal)).
 
@@ -654,6 +658,8 @@ A screen pushed over the tabs: the back button, then, scrolling, the "Raisons et
 3. "Tes moments à risque": the chips of the onboarding, saved as they are toggled.
 
 At the bottom, always in view, "Ajouter un plan" (primary).
+
+If reading them again fails while they are on screen, they stay, under the [notice of old data](#data-that-may-be-old) "Tes raisons et tes plans ne sont peut-être pas à jour.", between the back button and the scroll. The screens of a reason and of a plan do not show it: it would move the field under the finger of someone who is writing, and nothing of what they write comes from that read.
 
 Adding beyond 10 reasons or 5 plans shows a calm line instead of opening the editor: under the list of the reasons, or over the button of the plans.
 

@@ -624,6 +624,7 @@
     "planLimit": "Höchstens {{count}} Pläne. Lösche zuerst einen.",
     "loadFailed": "Deine Gründe und Pläne lassen sich nicht öffnen.",
     "retry": "Erneut versuchen",
+    "refreshFailed": "Deine Gründe und Pläne sind vielleicht nicht auf dem neuesten Stand.",
     "saveFailed": "Das wurde nicht gespeichert. Versuch es noch mal.",
     "leave": {
       "title": "Ohne Speichern verlassen?",
@@ -990,6 +991,7 @@
     "notEnough": "Noch zu wenig, um etwas zu erkennen.",
     "failed": "Der Rest lässt sich nicht anzeigen.",
     "retry": "Erneut versuchen",
+    "refreshFailed": "Deine Statistik ist vielleicht nicht auf dem neuesten Stand.",
     "spokenCount_one": "{{label}}, {{count}} Mal",
     "spokenCount_other": "{{label}}, {{count}} Mal",
     "figures": {

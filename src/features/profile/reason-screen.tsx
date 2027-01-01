@@ -27,7 +27,7 @@ export function ReasonScreen({ idParam }: { idParam: string | string[] | undefin
   if (state.status === 'failed') {
     return <EntriesUnavailable message={t('profile.loadFailed')} onRetry={retry} />;
   }
-  const { reasons } = state.entries;
+  const { reasons } = state.value;
   const entry =
     target.kind === 'edit' ? (reasons.find((reason) => reason.id === target.id) ?? null) : null;
   if (target.kind === 'edit' && entry === null) return <EntriesUnavailable message={missing} />;

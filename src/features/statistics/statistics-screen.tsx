@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -17,16 +17,17 @@ import { ClockContext, useClock } from '@/features/clock/clock-context';
 import { createMinuteClock } from '@/features/clock/minute-clock';
 import { nativeClockDeps } from '@/features/clock/native-clock';
 import { useGoBack } from '@/features/navigation/use-go-back';
+import { useKeptRead, type KeptRead } from '@/features/navigation/use-kept-read';
 import { useSession } from '@/features/session/session-context';
 import { deviceCalendar, deviceOffsetAt } from '@/features/shared/device-time';
 import { placeLabel, riskMomentLabel } from '@/features/shared/preset-labels';
+import { RefreshNotice } from '@/features/shared/refresh-notice';
 import { CleanDaysCalendar } from '@/features/statistics/clean-days-calendar';
 import { CountBars, type CountBar } from '@/features/statistics/count-bars';
 import { Figures } from '@/features/statistics/figures';
 import { heldText, leadingSlotText, slotText, spokenCount } from '@/features/statistics/labels';
 import { ReminderSuggestionCard } from '@/features/statistics/reminder-suggestion-card';
 import { StreakList } from '@/features/statistics/streak-list';
-import { useStatisticsFacts, type FactsState } from '@/features/statistics/use-statistics-facts';
 import { useStorage } from '@/features/storage/storage-context';
 import { BackHeader } from '@/ui/back-header';
 import { Button } from '@/ui/button';
@@ -44,19 +45,26 @@ export function StatisticsScreen() {
 }
 
 // The calendar and the streaks come from the journey already loaded, so they show at once; the
-// urges, contexts and hours wait for their read, and only they are replaced when it fails.
+// urges, contexts and hours wait for their read, and only they are replaced when it fails. The
+// notice of a later read that fails is over the scroll, so it is in view wherever the scroll is.
 function Statistics({ journey }: { journey: Journey }) {
   const styles = useStyles();
   const { t } = useTranslation();
   const goBack = useGoBack('/journey');
-  const storage = useStorage();
-  const { state, retry } = useStatisticsFacts(storage.statistics);
+  const { statistics } = useStorage();
+  const { state, retry } = useKeptRead(useCallback(() => statistics.read(), [statistics]));
   const anchor = streakStart(journey);
   const clock = useMemo(() => createMinuteClock(anchor, nativeClockDeps), [anchor]);
 
   return (
     <Screen bottomInset>
       <BackHeader backLabel={t('statistics.back')} title={t('statistics.title')} onBack={goBack} />
+      <RefreshNotice
+        failures={state.status === 'ready' ? state.refreshFailures : 0}
+        message={t('statistics.refreshFailed')}
+        retryLabel={t('statistics.retry')}
+        onRetry={retry}
+      />
       <ClockContext value={clock}>
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.section}>
@@ -74,7 +82,7 @@ function Statistics({ journey }: { journey: Journey }) {
 
 // Urges, contexts and hours come from the same read: while it runs their places are empty, and when
 // it fails one card says so, once, with a way to try again.
-function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
+function Patterns({ state, retry }: { state: KeptRead<StatisticsFacts>; retry: () => void }) {
   const styles = useStyles();
   const { t } = useTranslation();
   if (state.status === 'failed') {
@@ -87,7 +95,7 @@ function Patterns({ state, retry }: { state: FactsState; retry: () => void }) {
       </View>
     );
   }
-  const facts = state.status === 'ready' ? state.facts : null;
+  const facts = state.status === 'ready' ? state.value : null;
   return (
     <>
       <View style={styles.section}>

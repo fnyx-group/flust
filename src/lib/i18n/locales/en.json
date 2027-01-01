@@ -624,6 +624,7 @@
     "planLimit": "{{count}} plans at most. Delete one first.",
     "loadFailed": "Couldn't open your reasons and plans.",
     "retry": "Try again",
+    "refreshFailed": "Your reasons and plans may be out of date.",
     "saveFailed": "That wasn't saved. Try again.",
     "leave": {
       "title": "Leave without saving?",
@@ -990,6 +991,7 @@
     "notEnough": "Not enough yet to see a pattern.",
     "failed": "Couldn't load the rest.",
     "retry": "Try again",
+    "refreshFailed": "Your statistics may be out of date.",
     "spokenCount_one": "{{label}}, once",
     "spokenCount_other": "{{label}}, {{count}} times",
     "figures": {
