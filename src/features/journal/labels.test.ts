@@ -87,6 +87,16 @@ describe('noteRowLabel', () => {
     expect(label.endsWith('word...')).toBe(true);
     expect(label.length).toBeLessThanOrEqual('Wednesday, Nov 12, '.length + 103);
   });
+
+  it.each([
+    ['leaves out an emoji the cut would split', 99, ''],
+    ['keeps an emoji that ends at the cut', 98, '\u{1f30a}'],
+  ])('%s', (_, before, kept) => {
+    const excerpt = `${'a'.repeat(before)}\u{1f30a}${'b'.repeat(120)}`;
+    expect(noteRowLabel('en', { ...note, excerpt })).toBe(
+      `Wednesday, Nov 12, ${'a'.repeat(before)}${kept}...`,
+    );
+  });
 });
 
 describe('noteListExcerpt', () => {
