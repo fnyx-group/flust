@@ -189,6 +189,15 @@
     "plan": "Dein Plan",
     "plans": "Deine Pläne",
     "reasons": "Deine Gründe",
+    "plansAndReasons": {
+      "title": "Deine Pläne und Gründe",
+      "hide": "Verbergen",
+      "show": "Anzeigen",
+      "hideSpoken": "Meine Pläne und Gründe verbergen",
+      "showSpoken": "Meine Pläne und Gründe anzeigen",
+      "hidden": "Deine Pläne und Gründe sind verborgen.",
+      "shown": "Deine Pläne und Gründe werden angezeigt."
+    },
     "held": "Ich habe durchgehalten",
     "calm": {
       "held": "Du hast durchgehalten.",

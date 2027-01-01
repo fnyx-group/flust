@@ -14,11 +14,19 @@ export type SettingsRepository = {
   saveTheme(theme: string): Promise<Result<void, SettingsStorageError>>;
   loadBreathingRhythm(): Promise<Result<string | null, SettingsStorageError>>;
   saveBreathingRhythm(rhythm: string): Promise<Result<void, SettingsStorageError>>;
+  // Whether the plans and the reasons are hidden on the urge screen. They show until the person hides
+  // them. A value that is not one of ours hides them: what it meant is not known, and showing them to
+  // someone else cannot be undone.
+  loadPlansHidden(): Promise<Result<boolean, SettingsStorageError>>;
+  savePlansHidden(hidden: boolean): Promise<Result<void, SettingsStorageError>>;
   // The local day the low mood card was closed on, or null when it never was or the value
   // cannot be read.
   loadLowMoodDismissedDay(): Promise<Result<number | null, SettingsStorageError>>;
   saveLowMoodDismissedDay(day: number): Promise<Result<void, SettingsStorageError>>;
 };
+
+const SHOWN = 'shown';
+const HIDDEN = 'hidden';
 
 export function createSettingsRepository(db: Database): SettingsRepository {
   function load(key: string): Promise<Result<string | null, SettingsStorageError>> {
@@ -39,6 +47,11 @@ export function createSettingsRepository(db: Database): SettingsRepository {
     saveTheme: (theme) => save(SETTING_KEYS.theme, theme),
     loadBreathingRhythm: () => load(SETTING_KEYS.breathingRhythm),
     saveBreathingRhythm: (rhythm) => save(SETTING_KEYS.breathingRhythm, rhythm),
+    async loadPlansHidden() {
+      const value = await load(SETTING_KEYS.plansAndReasons);
+      return value.ok ? ok(value.value !== null && value.value !== SHOWN) : value;
+    },
+    savePlansHidden: (hidden) => save(SETTING_KEYS.plansAndReasons, hidden ? HIDDEN : SHOWN),
     async loadLowMoodDismissedDay() {
       const value = await load(SETTING_KEYS.lowMoodDismissedDay);
       return value.ok ? ok(parseDay(value.value)) : value;

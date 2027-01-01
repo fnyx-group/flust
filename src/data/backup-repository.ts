@@ -35,6 +35,7 @@ export const BACKUP_SETTINGS = [
   SETTING_KEYS.language,
   SETTING_KEYS.theme,
   SETTING_KEYS.breathingRhythm,
+  SETTING_KEYS.plansAndReasons,
   SETTING_KEYS.announcedSeal,
   SETTING_KEYS.lowMoodDismissedDay,
   SETTING_KEYS.reminders,

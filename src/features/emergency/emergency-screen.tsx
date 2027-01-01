@@ -15,7 +15,7 @@ import { BreathingGuide } from '@/features/emergency/breathing-guide';
 import { CountdownChip } from '@/features/emergency/countdown-chip';
 import { KeepScreenOn } from '@/features/emergency/keep-screen-on';
 import { readUrgeClock } from '@/features/emergency/open-urges';
-import { PlanList, ReasonsList } from '@/features/emergency/plans-and-reasons';
+import { PlansAndReasons } from '@/features/emergency/plans-and-reasons';
 import {
   BusyAction,
   QuickActions,
@@ -24,6 +24,7 @@ import {
 } from '@/features/emergency/quick-actions';
 import { startUrgeVisit, type UrgeVisit } from '@/features/emergency/urge-visit';
 import { useGivesWay } from '@/features/emergency/use-gives-way';
+import { usePlansHidden } from '@/features/emergency/use-plans-hidden';
 import { useRhythm } from '@/features/emergency/use-rhythm';
 import { handOffVisit } from '@/features/emergency/visit-handoff';
 import { Exercises } from '@/features/exercises/exercises';
@@ -70,6 +71,7 @@ function Emergency() {
   const [clock] = useState(() => createElapsedClock(nativeElapsedClockDeps));
   const [profile, setProfile] = useState<Profile | null>(null);
   const { rhythm, choose } = useRhythm(storage.settings);
+  const { hidden, hide } = usePlansHidden(storage.settings);
   // The exercises take the place of the breathing: the visit and the countdown go on.
   const [busy, setBusy] = useState(false);
   const [saidOver, setSaidOver] = useState(false);
@@ -192,8 +194,9 @@ function Emergency() {
                 <WriteAction onWrite={write} />
               </View>
             )}
-            {plans.length > 0 && <PlanList plans={plans} />}
-            {reasons.length > 0 && <ReasonsList reasons={reasons} />}
+            {hidden !== null && (
+              <PlansAndReasons plans={plans} reasons={reasons} hidden={hidden} onHide={hide} />
+            )}
             <Text style={styles.note}>{t('emergency.subtitle')}</Text>
           </View>
         </ScrollView>

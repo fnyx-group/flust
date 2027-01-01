@@ -203,6 +203,7 @@ async function checkReadable(db: Database): Promise<void> {
     settings.loadLanguage(),
     settings.loadTheme(),
     settings.loadBreathingRhythm(),
+    settings.loadPlansHidden(),
     settings.loadLowMoodDismissedDay(),
     createReminderRepository(db).load(),
     createReminderRepository(db).loadAnswers(),

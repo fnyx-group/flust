@@ -46,7 +46,7 @@ The emergency screen helps the user get through an urge. It contains:
   - "Relie l'onde", a small puzzle to turn until one wave goes through it, in three sizes, without a score or a time,
   - "Surfer l'envie", a number from 0 to 10, a wave to follow with the finger, then a number again,
   - "Reviens ici", a moment with the five senses,
-- the user's if/then plan and reasons,
+- the user's if/then plans and reasons, with a button to hide them from someone who could read the screen. They show by default, and the choice is remembered on the phone,
 - two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
 
 The 20 minutes are a choice of flust, not the length of an urge. The screen says "It often eases within a few minutes. Sometimes it takes longer." and gives no other number:

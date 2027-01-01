@@ -189,6 +189,15 @@
     "plan": "Tu plan",
     "plans": "Tus planes",
     "reasons": "Tus motivos",
+    "plansAndReasons": {
+      "title": "Tus planes y tus motivos",
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "hideSpoken": "Ocultar mis planes y mis motivos",
+      "showSpoken": "Mostrar mis planes y mis motivos",
+      "hidden": "Tus planes y tus motivos están ocultos.",
+      "shown": "Tus planes y tus motivos están a la vista."
+    },
     "held": "Aguanté",
     "calm": {
       "held": "Aguantaste.",

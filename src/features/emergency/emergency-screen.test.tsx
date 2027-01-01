@@ -13,7 +13,7 @@ import { I18nextProvider } from 'react-i18next';
 
 import { openStorage, type Storage } from '@/data/open-storage';
 import { parseCustomText } from '@/domain/custom-text';
-import { err } from '@/domain/result';
+import { err, ok } from '@/domain/result';
 import { MS_PER_MINUTE } from '@/domain/time';
 import { EmergencyScreen } from '@/features/emergency/emergency-screen';
 import { HeldScreen } from '@/features/emergency/held-screen';
@@ -336,6 +336,152 @@ describe('the rhythm of the breathing', () => {
     await choose('Long exhale', 'out for 5 seconds');
     await pass(1_000);
     expect(screen.getByRole('button', { name: 'Rhythm, Even' })).toBeOnTheScreen();
+  });
+});
+
+describe('the plans and the reasons', () => {
+  const HIDE = 'Hide my plans and reasons';
+  const SHOW = 'Show my plans and reasons';
+  const TITLE = 'Your plans and reasons';
+  const TEXTS = [
+    'Your plan',
+    'If stress builds up, then Call Camille',
+    'Your reasons',
+    'My family',
+  ];
+  const inTree = (text: string) => screen.queryByText(text, { includeHiddenElements: true });
+  const button = (name: string) => screen.queryByRole('button', { name });
+  const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+  // Gone from the tree, and not only from the eye.
+  const expectHidden = () => {
+    for (const text of TEXTS) expect(inTree(text)).toBeNull();
+    expect(screen.getByRole('header', { name: TITLE })).toBeOnTheScreen();
+    expect(button(SHOW)).toBeOnTheScreen();
+    expect(button(HIDE)).toBeNull();
+  };
+  const expectShown = () => {
+    for (const text of TEXTS) expect(screen.getByText(text)).toBeOnTheScreen();
+    expect(inTree(TITLE)).toBeNull();
+    expect(button(HIDE)).toBeOnTheScreen();
+    expect(button(SHOW)).toBeNull();
+  };
+  // A choice that is read when the test says so.
+  function holdChoice() {
+    type Stored = Awaited<ReturnType<Storage['settings']['loadPlansHidden']>>;
+    let answer: (stored: Stored) => void = () => undefined;
+    jest
+      .spyOn(storage.settings, 'loadPlansHidden')
+      .mockImplementation(() => new Promise((resolve) => (answer = resolve)));
+    return (stored: Stored) => act(async () => answer(stored));
+  }
+
+  it('show before any choice, with the button right after their first label', async () => {
+    await open(360, 780);
+    expectShown();
+    const drawn = JSON.stringify(screen.toJSON());
+    const [label, ...rest] = TEXTS;
+    const places = ['Breathing guide', label, HIDE, ...rest].map((name) =>
+      drawn.indexOf(`"${name}"`),
+    );
+    expect(Math.min(...places)).toBeGreaterThan(0);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(unwrap(await storage.settings.loadPlansHidden())).toBe(false);
+  });
+
+  it('go and come back with the button, and nothing else changes', async () => {
+    const others = () =>
+      screen
+        .getAllByRole('button')
+        .map(({ props }) => props.accessibilityLabel as string | undefined)
+        .filter((label) => label !== undefined && label !== HIDE && label !== SHOW);
+    await open(360, 780);
+    mockPetals.mounts = 0;
+    const before = others();
+    await press(HIDE);
+    await pass();
+    expectHidden();
+    expect(others()).toEqual(before);
+    for (const name of [HELD, LAPSE, BUSY, WRITE, TALK]) expect(button(name)).toBeOnTheScreen();
+    expect(screen.getByLabelText('Breathing guide')).toBeOnTheScreen();
+    expect(screen.getByRole('timer', { name: '20 minutes left' })).toBeOnTheScreen();
+    await press(SHOW);
+    await pass();
+    expectShown();
+    expect(mockPetals.mounts).toBe(0);
+  });
+
+  it.each(['ios', 'android'] as const)(
+    'are said to be hidden, then shown, from the same button, on %s',
+    async (os) => {
+      jest.replaceProperty(Platform, 'OS', os);
+      await open(360, 780);
+      await pass(1_000);
+      const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions');
+      said.mockClear();
+      const pressed = screen.getByRole('button', { name: HIDE });
+      await press(HIDE);
+      await pass();
+      // Not a new button in its place, which would lose the focus of a screen reader.
+      expect(screen.getByRole('button', { name: SHOW })).toBe(pressed);
+      await press(SHOW);
+      await pass();
+      expect(screen.getByRole('button', { name: HIDE })).toBe(pressed);
+      expect(said.mock.calls.map(([text]) => text)).toEqual([
+        'Your plans and reasons are hidden.',
+        'Your plans and reasons are shown.',
+      ]);
+    },
+  );
+
+  it.each([
+    [true, expectHidden],
+    [false, expectShown],
+  ])('are as they were left at the next opening, hidden %s', async (hidden, expected) => {
+    unwrap(await storage.settings.savePlansHidden(!hidden));
+    await open(360, 780);
+    await press(hidden ? HIDE : SHOW);
+    await pass();
+    await screen.unmount();
+    await open(360, 780);
+    expected();
+  });
+
+  it('never show before the choice is read, and neither does the button', async () => {
+    const answer = holdChoice();
+    await open(360, 780);
+    await pass(5_000);
+    for (const text of [...TEXTS, TITLE]) expect(inTree(text)).toBeNull();
+    for (const name of [HIDE, SHOW]) expect(button(name)).toBeNull();
+    await answer(ok(true));
+    expectHidden();
+  });
+
+  it('are hidden when the choice cannot be read, until the button shows them', async () => {
+    jest.spyOn(storage.settings, 'loadPlansHidden').mockResolvedValue(err('storage-failed'));
+    await open(360, 780);
+    expectHidden();
+    await press(SHOW);
+    await pass();
+    expectShown();
+  });
+
+  it('follow the tap when the choice cannot be stored, through an exercise too', async () => {
+    jest.spyOn(storage.settings, 'savePlansHidden').mockResolvedValue(err('storage-failed'));
+    await open(360, 780);
+    await press(HIDE);
+    await pass();
+    expectHidden();
+    await press(BUSY);
+    await pass();
+    await press('Back to the breathing');
+    await pass();
+    expectHidden();
+  });
+
+  it('have no button when there are none', async () => {
+    storage = unwrap(await openStorage(createFakeStorage().deps));
+    await open(360, 780);
+    for (const name of [HIDE, SHOW]) expect(button(name)).toBeNull();
   });
 });
 
