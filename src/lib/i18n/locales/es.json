@@ -198,6 +198,16 @@
       "hidden": "Tus planes y tus motivos están ocultos.",
       "shown": "Tus planes y tus motivos están a la vista."
     },
+    "plansReasonsAndPerson": {
+      "hideSpoken": "Ocultar mis planes, mis motivos y mi persona de confianza",
+      "hidden": "Tus planes, tus motivos y tu persona de confianza están ocultos."
+    },
+    "personAlone": {
+      "hideSpoken": "Ocultar mi persona de confianza",
+      "showSpoken": "Mostrar mi persona de confianza",
+      "hidden": "Tu persona de confianza está oculta.",
+      "shown": "Tu persona de confianza está a la vista."
+    },
     "held": "Aguanté",
     "calm": {
       "held": "Aguantaste.",
@@ -211,6 +221,7 @@
     "talk": "Hablar con alguien",
     "darkThoughts": "¿Pensamientos oscuros? Hablar con alguien",
     "darkThoughtsHint": "Abre los números de ayuda",
+    "darkThoughtsPersonHint": "Abre los números de ayuda y tu persona de confianza",
     "countdown_one": "Queda {{count}} min",
     "countdown_other": "Quedan {{count}} min"
   },

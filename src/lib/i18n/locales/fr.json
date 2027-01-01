@@ -198,6 +198,16 @@
       "hidden": "Tes plans et tes raisons sont masqués.",
       "shown": "Tes plans et tes raisons sont affichés."
     },
+    "plansReasonsAndPerson": {
+      "hideSpoken": "Masquer mes plans, mes raisons et ma personne de confiance",
+      "hidden": "Tes plans, tes raisons et ta personne de confiance sont masqués."
+    },
+    "personAlone": {
+      "hideSpoken": "Masquer ma personne de confiance",
+      "showSpoken": "Afficher ma personne de confiance",
+      "hidden": "Ta personne de confiance est masquée.",
+      "shown": "Ta personne de confiance est affichée."
+    },
     "held": "J'ai tenu",
     "calm": {
       "held": "Tu as tenu.",
@@ -211,6 +221,7 @@
     "talk": "Parler à quelqu'un",
     "darkThoughts": "Idées noires ? Parler à quelqu'un",
     "darkThoughtsHint": "Ouvre les numéros d'aide",
+    "darkThoughtsPersonHint": "Ouvre les numéros d'aide et ta personne de confiance",
     "countdown_one": "{{count}} min restante",
     "countdown_other": "{{count}} min restantes"
   },

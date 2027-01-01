@@ -93,7 +93,7 @@ it.each([
   expect(above + flower + spacing.m + plan + pinned).toBeLessThanOrEqual(height);
 });
 
-// So that hiding the plans and the reasons adds no height to the screen.
+// So that hiding the plans, the trusted person and the reasons adds no height to the screen.
 it.each(supportedLanguages)(
   'puts the button that hides the plans on the line of its label in %s',
   (language) => {
@@ -106,10 +106,15 @@ it.each(supportedLanguages)(
     const room = 320 - 2 * spacing.screen - spacing.m;
     const line = (label: string, action: string) =>
       width(label, sectionLabel) + Math.max(sizes.touchTarget, width(action, textButton));
-    for (const label of ['emergency.plan', 'emergency.plans', 'emergency.reasons'] as const)
+    for (const label of [
+      'emergency.plan',
+      'emergency.plans',
+      'emergency.reasons',
+      'trustedPerson.title',
+    ] as const)
       expect(line(t(label), t('emergency.plansAndReasons.hide'))).toBeLessThan(room);
-    const hidden = line(t('emergency.plansAndReasons.title'), t('emergency.plansAndReasons.show'));
-    expect(hidden).toBeLessThan(room);
+    for (const label of ['emergency.plansAndReasons.title', 'trustedPerson.title'] as const)
+      expect(line(t(label), t('emergency.plansAndReasons.show'))).toBeLessThan(room);
   },
 );
 

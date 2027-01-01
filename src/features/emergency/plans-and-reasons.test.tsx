@@ -23,7 +23,13 @@ function Texts({ plans = [], reasons = [] }: TextsProps) {
   const [hidden, setHidden] = useState(false);
   return (
     <I18nextProvider i18n={english}>
-      <PlansAndReasons plans={plans} reasons={reasons} hidden={hidden} onHide={setHidden} />
+      <PlansAndReasons
+        plans={plans}
+        reasons={reasons}
+        person={null}
+        hidden={hidden}
+        onHide={setHidden}
+      />
     </I18nextProvider>
   );
 }
@@ -86,7 +92,10 @@ it('is 48 points high and wide at the least, on a line no higher than the label'
 it.each(supportedLanguages)('has its visible word in what is spoken, in %s', (language) => {
   const { t } = createI18n(language);
   for (const action of ['hide', 'show'] as const) {
-    const spoken = t(`emergency.plansAndReasons.${action}Spoken`).toLowerCase();
-    expect(spoken).toContain(t(`emergency.plansAndReasons.${action}`).toLowerCase());
+    const word = t(`emergency.plansAndReasons.${action}`).toLowerCase();
+    for (const part of ['plansAndReasons', 'personAlone'] as const)
+      expect(t(`emergency.${part}.${action}Spoken`).toLowerCase()).toContain(word);
   }
+  const all = t('emergency.plansReasonsAndPerson.hideSpoken').toLowerCase();
+  expect(all).toContain(t('emergency.plansAndReasons.hide').toLowerCase());
 });

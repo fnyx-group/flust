@@ -2,8 +2,10 @@ import { Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import type { Plan, Reason } from '@/domain/onboarding';
+import type { TrustedPerson } from '@/domain/trusted-person';
 import { announce } from '@/features/filter/use-announce-change';
 import { planSentence, reasonLabel } from '@/features/shared/preset-labels';
+import { WriteToPerson } from '@/features/trusted-person/write-to-person';
 import { ignoreLateTaps } from '@/ui/late-taps';
 import { Pressable } from '@/ui/pressable';
 import { SectionLabel } from '@/ui/section-label';
@@ -13,37 +15,50 @@ import { makeStyles } from '@/ui/theme-context';
 type PlansAndReasonsProps = {
   plans: readonly Plan[];
   reasons: readonly Reason[];
+  person: TrustedPerson | null;
   hidden: boolean;
   onHide: (hidden: boolean) => void;
 };
 
-// The button is on the line of the first label, in view without scrolling. Once the texts are hidden,
-// that line is all that is left. It is the same line and the same button, so a screen reader keeps its
-// place.
-export function PlansAndReasons({ plans, reasons, hidden, onHide }: PlansAndReasonsProps) {
+// The plans, the trusted person, then the reasons. The button is on the line of the first label, in
+// view without scrolling. Once all of it is hidden, that line is what is left, without the name. It is
+// the same line and the same button, so a screen reader keeps its place.
+export function PlansAndReasons({ plans, reasons, person, hidden, onHide }: PlansAndReasonsProps) {
   const styles = useStyles();
   const { t } = useTranslation();
   const hasPlans = plans.length > 0;
-  if (!hasPlans && reasons.length === 0) return null;
+  const hasReasons = reasons.length > 0;
+  if (!hasPlans && !hasReasons && person === null) return null;
+  const personAlone = !hasPlans && !hasReasons;
+  // The person is named as they are hidden, and not by the button that shows them again.
+  const shown = personAlone ? 'personAlone' : 'plansAndReasons';
+  const all = !personAlone && person !== null ? 'plansReasonsAndPerson' : shown;
 
   // The button stays under the finger: the second tap of a double tap would undo the first.
   function toggle() {
     ignoreLateTaps();
     onHide(!hidden);
-    announce(t(`emergency.plansAndReasons.${hidden ? 'shown' : 'hidden'}`), true);
+    announce(t(hidden ? `emergency.${shown}.shown` : `emergency.${all}.hidden`), true);
   }
 
-  const plansLabel = t(plans.length > 1 ? 'emergency.plans' : 'emergency.plan');
-  const firstLabel = hasPlans ? plansLabel : t('emergency.reasons');
+  function firstLabel(): string {
+    if (personAlone) return t('trustedPerson.title');
+    if (hidden) return t('emergency.plansAndReasons.title');
+    if (hasPlans) return t(plans.length > 1 ? 'emergency.plans' : 'emergency.plan');
+    return t(person === null ? 'emergency.reasons' : 'trustedPerson.title');
+  }
+
+  // Without a plan or a person, the reasons have the line of the button as their label.
+  const reasonsFirst = !hasPlans && person === null;
   return (
     <>
       <View style={[styles.first, hasPlans ? styles.plans : styles.reasons]}>
         <View style={styles.labelLine}>
-          <SectionLabel>{hidden ? t('emergency.plansAndReasons.title') : firstLabel}</SectionLabel>
+          <SectionLabel>{firstLabel()}</SectionLabel>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t(
-              `emergency.plansAndReasons.${hidden ? 'showSpoken' : 'hideSpoken'}`,
+              hidden ? `emergency.${shown}.showSpoken` : `emergency.${all}.hideSpoken`,
             )}
             onPress={toggle}
             style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
@@ -53,9 +68,13 @@ export function PlansAndReasons({ plans, reasons, hidden, onHide }: PlansAndReas
             </Text>
           </Pressable>
         </View>
-        {!hidden && (hasPlans ? <PlanTexts plans={plans} /> : <ReasonTexts reasons={reasons} />)}
+        {!hidden && <PlanTexts plans={plans} />}
+        {!hidden && person !== null && (
+          <WriteToPerson key={person.number.written} person={person} />
+        )}
+        {!hidden && reasonsFirst && <ReasonTexts reasons={reasons} />}
       </View>
-      {!hidden && hasPlans && reasons.length > 0 && (
+      {!hidden && !reasonsFirst && hasReasons && (
         <View style={styles.reasons}>
           <SectionLabel>{t('emergency.reasons')}</SectionLabel>
           <ReasonTexts reasons={reasons} />

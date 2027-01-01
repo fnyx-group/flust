@@ -12,8 +12,9 @@ export function ignoreLateTaps(): void {
 }
 
 // Whether a tap that begins now is meant for what was there a moment ago (src/ui/pressable.tsx).
-export function isLateTap(): boolean {
-  return performance.now() - cameAt < LATE_TAP_MS;
+// `since` is when one control came, for one that comes alone.
+export function isLateTap(since = cameAt): boolean {
+  return performance.now() - since < LATE_TAP_MS;
 }
 
 // The same as `what` changes in place: the step of a screen, or whether a sheet is open. Something

@@ -46,7 +46,7 @@ The emergency screen helps the user get through an urge. It contains:
   - "Relie l'onde", a small puzzle to turn until one wave goes through it, in three sizes, without a score or a time,
   - "Surfer l'envie", a number from 0 to 10, a wave to follow with the finger, then a number again,
   - "Reviens ici", a moment with the five senses,
-- the user's if/then plans and reasons, with a button to hide them from someone who could read the screen. They show by default, and the choice is remembered on the phone,
+- the user's if/then plans and reasons, with a button to hide them from someone who could read the screen. They show by default, and the choice is remembered on the phone. Someone who has added a [trusted person](#trusted-person) has a button to write to them between the two, hidden with the rest,
 - two exits: "I held on" and "I had a lapse". The first one opens a calm screen, "You held on. Take your time.", with a wave that settles and a button to go home. It never says that the urge is over, which flust does not know.
 
 The 20 minutes are a choice of flust, not the length of an urge. The screen says "It often eases within a few minutes. Sometimes it takes longer." and gives no other number:
@@ -180,7 +180,7 @@ Buttons open the phone app or the messages app with the number filled in. A numb
 
 ### Trusted person
 
-The user can keep one person they trust: a first name, a number and a text, all typed, without access to the contacts. In the help, after the professional lines, "Écrire à Léa" opens the messages app with the number and the text ready, and "Ou appeler Léa" the phone app. The user sends or calls, never flust. The text, "Salut, tu as un moment ? J'aimerais te parler.", names neither flust nor the reason, and can be replaced by their own.
+The user can keep one person they trust: a first name, a number and a text, all typed, without access to the contacts. In the help, after the professional lines, "Écrire à Léa" opens the messages app with the number and the text ready, and "Ou appeler Léa" the phone app. The urge screen has "Écrire à Léa" too, after the plans. The user sends or calls, never flust. The text, "Salut, tu as un moment ? J'aimerais te parler.", names neither flust nor the reason, and can be replaced by their own.
 
 The person is added, changed and removed in the settings. They are in the encrypted backup, not in the export, and the help of the lock screen does not show them. Someone who has added nobody sees one plain button at the end of the help ([0075](../decisions/0075-trusted-person.md)).
 

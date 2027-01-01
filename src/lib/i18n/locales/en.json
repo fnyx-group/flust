@@ -198,6 +198,16 @@
       "hidden": "Your plans and reasons are hidden.",
       "shown": "Your plans and reasons are shown."
     },
+    "plansReasonsAndPerson": {
+      "hideSpoken": "Hide my plans, my reasons and my trusted person",
+      "hidden": "Your plans, your reasons and your trusted person are hidden."
+    },
+    "personAlone": {
+      "hideSpoken": "Hide my trusted person",
+      "showSpoken": "Show my trusted person",
+      "hidden": "Your trusted person is hidden.",
+      "shown": "Your trusted person is shown."
+    },
     "held": "I held on",
     "calm": {
       "held": "You held on.",
@@ -211,6 +221,7 @@
     "talk": "Talk to someone",
     "darkThoughts": "Dark thoughts? Talk to someone",
     "darkThoughtsHint": "Opens help numbers",
+    "darkThoughtsPersonHint": "Opens help numbers and your trusted person",
     "countdown_one": "{{count}} min left",
     "countdown_other": "{{count}} min left"
   },
