@@ -732,7 +732,7 @@
       "languageHint": "Abre la lista de idiomas",
       "languageTitle": "Idioma",
       "title": "Hola",
-      "promise": "Sin cuenta ni anuncios. Todo se queda cifrado en tu teléfono.",
+      "promise": "Sin cuenta ni anuncios. Lo que anotas se queda cifrado en tu teléfono.",
       "start": "Empezar",
       "restore": "Restaurar una copia"
     },
@@ -1625,8 +1625,8 @@
       "on": "El bloqueo de apps está activado.",
       "off": "No hay nada bloqueado.",
       "inactive": "El bloqueo de apps no funciona.",
-      "voided": "Puede que lo que elegiste ya no esté bloqueado.",
-      "voided-part": "Puede que una parte de lo que elegiste ya no esté bloqueada.",
+      "voided": "Puede que el bloqueo ya no funcione.",
+      "voided-part": "Puede que una parte del bloqueo ya no funcione.",
       "unconfirmed": "flust no puede comprobar que el bloqueo de apps está activado.",
       "unconfirmed-off": "flust no puede comprobar que todo está desbloqueado.",
       "checking": "Comprobando el bloqueo de apps.",
@@ -1690,7 +1690,7 @@
       "saveFailed": "La petición no se guardó. Lo que querías quitar sigue bloqueado.",
       "kept": "flust no pudo desbloquear lo que pediste. Sigue bloqueado.",
       "unconfirmed": "flust no puede comprobar que ya está desbloqueado.",
-      "changed": "flust ya no encuentra en Tiempo de Uso lo que querías desbloquear. Lo que está bloqueado sigue así. Puedes pedir desbloquear todo."
+      "changed": "flust ya no encuentra en Tiempo de Uso lo que querías desbloquear. No se ha desbloqueado nada. Puedes pedir desbloquear todo."
     }
   },
   "licenses": {

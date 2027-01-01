@@ -3,7 +3,7 @@ import type { ChooseProblem } from '@/features/blocks/app-blocks';
 import { createLastFailure, type LastFailure } from '@/features/filter/filter-failures';
 
 // Why a request to unblock did not go through. 'kept': it all stays blocked. 'unconfirmed': flust
-// cannot tell. 'changed': Apple's store no longer holds these values, so it all stays blocked, and
+// cannot tell. 'changed': Apple's store no longer holds these values, so nothing was unblocked, and
 // this request can never go through.
 export type UnblockFailure = 'saveFailed' | 'kept' | 'unconfirmed' | 'changed';
 

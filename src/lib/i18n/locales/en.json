@@ -732,7 +732,7 @@
       "languageHint": "Opens the list of languages",
       "languageTitle": "Language",
       "title": "Welcome",
-      "promise": "No account or ads. Everything stays encrypted on your phone.",
+      "promise": "No account or ads. What you note down stays encrypted on your phone.",
       "start": "Start",
       "restore": "Restore a backup"
     },
@@ -825,8 +825,8 @@
         "in-bed-at-night": "I'm in bed at night",
         "alone-at-home": "I'm alone at home",
         "stress": "stress builds up",
-        "tiredness": "tiredness takes over",
-        "boredom": "boredom sets in",
+        "tiredness": "I'm worn out",
+        "boredom": "I get bored",
         "after-social-media": "I get off social media",
         "after-alcohol": "I've been drinking",
         "weekend": "it's the weekend"
@@ -1625,8 +1625,8 @@
       "on": "Blocking is on.",
       "off": "Nothing is blocked.",
       "inactive": "Blocking isn't working right now.",
-      "voided": "What you chose may not block anything any more.",
-      "voided-part": "Some of what you chose may not block anything any more.",
+      "voided": "Blocking may not work any more.",
+      "voided-part": "Part of the blocking may not work any more.",
       "unconfirmed": "flust can't confirm that blocking is on.",
       "unconfirmed-off": "flust can't confirm that everything is unblocked.",
       "checking": "Checking what is blocked.",
@@ -1690,7 +1690,7 @@
       "saveFailed": "The request wasn't saved. What you wanted to remove stays blocked.",
       "kept": "flust couldn't unblock what you asked. It stays blocked.",
       "unconfirmed": "flust can't confirm that it is unblocked.",
-      "changed": "flust no longer finds in Screen Time what you wanted to unblock. What is blocked stays blocked. You can ask to unblock everything."
+      "changed": "flust no longer finds in Screen Time what you wanted to unblock. Nothing was unblocked. You can ask to unblock everything."
     }
   },
   "licenses": {
