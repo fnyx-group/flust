@@ -407,6 +407,7 @@
     "blocks": "Blocked apps",
     "backup": "Backup",
     "restore": "Restore a backup",
+    "checkBackup": "Check a backup",
     "export": "Export your data",
     "discreet": "Discreet mode",
     "privacy": "Privacy",
@@ -416,6 +417,7 @@
       "row": "Your data",
       "backup": "Keep an encrypted copy of your journey.",
       "restore": "Get back a saved journey.",
+      "checkBackup": "Without changing your data.",
       "export": "Read your data outside flust.",
       "newPhone": "If you change phones, you'll need a backup and its passphrase."
     }
@@ -480,6 +482,23 @@
       "message": "Your current data will be lost.",
       "cancel": "Cancel",
       "restore": "Replace"
+    }
+  },
+  "backupCheck": {
+    "title": "Check a backup",
+    "what": "To know if flust can restore it, without changing your data.",
+    "check": "Check",
+    "checking": "Checking",
+    "notConfirmed": "No backup was checked.",
+    "locked": "flust locked in the meantime. No backup was checked. Try again.",
+    "wrongPassphrase": "The passphrase doesn't match, or the file is damaged.",
+    "refused": "The backup opens, but flust can't restore it.",
+    "failed": "The check didn't work. Try again.",
+    "checked": {
+      "title": "Backup checked",
+      "opens": "It opens with your passphrase, and flust can restore it.",
+      "date": "It was made on {{date}}.",
+      "done": "Done"
     }
   },
   "export": {

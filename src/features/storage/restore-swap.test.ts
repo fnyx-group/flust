@@ -20,6 +20,11 @@ async function setUp({
       events.push('prepare');
       return prepared;
     },
+    checkBackup: async (inUse) => {
+      expect(inUse.lock).toBe(lock);
+      events.push('check');
+      return ok({ createdAt: 1 });
+    },
     commitRestore: async () => {
       events.push(swap.closing() ? 'commit while closing' : 'commit');
       return committed;
@@ -30,7 +35,7 @@ async function setUp({
     },
     show: (step: RestoreStep) => events.push(step),
   });
-  return { restore: swap.restore, swap, storage, events };
+  return { restore: swap.restore, check: swap.check, swap, storage, events };
 }
 
 const PLAIN = new Uint8Array([1]);
@@ -78,5 +83,30 @@ describe('restore swap', () => {
     const first = restore(storage, PLAIN);
     expect(await restore(storage, PLAIN)).toEqual(err('storage-failed'));
     expect(await first).toEqual(ok(undefined));
+  });
+
+  it('only checks a backup: no screen goes, storage stays open and nothing is committed', async () => {
+    const { check, storage, events } = await setUp();
+
+    expect(await check(storage, PLAIN)).toEqual(ok({ createdAt: 1 }));
+    expect(events).toEqual(['check']);
+    expect(storage.close).not.toHaveBeenCalled();
+  });
+
+  it('never runs a check and a restore at the same time, whichever came first', async () => {
+    const { check, restore, storage, events } = await setUp();
+
+    const restoring = restore(storage, PLAIN);
+    expect(await check(storage, PLAIN)).toEqual(err('storage-failed'));
+    expect(await restoring).toEqual(ok(undefined));
+    expect(events).not.toContain('check');
+
+    events.length = 0;
+    const checking = check(storage, PLAIN);
+    expect(await restore(storage, PLAIN)).toEqual(err('storage-failed'));
+    expect(await checking).toEqual(ok({ createdAt: 1 }));
+    expect(events).toEqual(['check']);
+
+    expect(await restore(storage, PLAIN)).toEqual(ok(undefined));
   });
 });

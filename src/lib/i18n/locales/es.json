@@ -407,6 +407,7 @@
     "blocks": "Apps bloqueadas",
     "backup": "Copia de seguridad",
     "restore": "Restaurar una copia",
+    "checkBackup": "Comprobar una copia",
     "export": "Exportar tus datos",
     "discreet": "Modo discreto",
     "privacy": "Privacidad",
@@ -416,6 +417,7 @@
       "row": "Tus datos",
       "backup": "Guarda una copia cifrada de tu camino.",
       "restore": "Recupera tu camino desde una copia.",
+      "checkBackup": "Sin cambiar nada en tus datos.",
       "export": "Lee tus datos fuera de flust.",
       "newPhone": "Si cambias de teléfono, necesitarás una copia de seguridad y su frase secreta."
     }
@@ -480,6 +482,23 @@
       "message": "Se perderán tus datos actuales.",
       "cancel": "Cancelar",
       "restore": "Reemplazar"
+    }
+  },
+  "backupCheck": {
+    "title": "Comprobar una copia",
+    "what": "Para saber si flust puede restaurarla, sin cambiar nada en tus datos.",
+    "check": "Comprobar",
+    "checking": "Comprobando",
+    "notConfirmed": "No se comprobó ninguna copia.",
+    "locked": "El bloqueo de flust se activó mientras tanto. No se comprobó ninguna copia. Inténtalo de nuevo.",
+    "wrongPassphrase": "La frase secreta no coincide, o el archivo está dañado.",
+    "refused": "La copia se abre, pero flust no puede restaurarla.",
+    "failed": "No se pudo comprobar la copia. Inténtalo de nuevo.",
+    "checked": {
+      "title": "Copia comprobada",
+      "opens": "Se abre con tu frase secreta y flust puede restaurarla.",
+      "date": "Se hizo el {{date}}.",
+      "done": "Listo"
     }
   },
   "export": {

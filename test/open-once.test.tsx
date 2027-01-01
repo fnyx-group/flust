@@ -220,7 +220,7 @@ const OPENS: Record<string, readonly string[]> = {
     '/help',
   ],
   '/help': ['/trusted-person'],
-  '/data': ['/backup', '/restore', '/export', '/erase'],
+  '/data': ['/backup', '/restore', '/check-backup', '/export', '/erase'],
   '/about': ['/licenses', '/error-report'],
   '/filter': ['/licenses'],
   '/reasons-and-plans': ['/reason', '/plan'],

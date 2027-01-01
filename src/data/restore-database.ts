@@ -18,6 +18,7 @@ import { BACKUP_NAME, BACKUP_TEMP_NAME, type StorageDeps } from '@/data/storage-
 import { readKey } from '@/data/storage-key';
 import { createTrustedPersonRepository } from '@/data/trusted-person-repository';
 import { err, ok, type Result } from '@/domain/result';
+import { isTimestamp, type Timestamp } from '@/domain/time';
 
 // 'refused' when the content has the shape of a backup but this flust cannot read it back, such
 // as a row a column does not allow. 'storage-failed' when the phone could not write the copy.
@@ -27,6 +28,11 @@ export type PhoneSettings = {
   readonly lock: Pick<LockRepository, 'loadSettings'>;
   readonly blocks: Pick<BlocksRepository, 'loadVoided'>;
 };
+
+// When the backup was made, or null when the file holds a number that is no date.
+export type CheckedBackup = { readonly createdAt: Timestamp | null };
+
+type PrepareDeps = Pick<StorageDeps, 'keyStore' | 'driver' | 'files'>;
 
 class Refused extends Error {}
 
@@ -46,13 +52,40 @@ function refusal(error: unknown): unknown {
 // were chosen: it would otherwise say that they are blocked. The restored database holds both
 // before it takes its place, so no launch in between opens without them.
 export async function prepareRestore(
-  deps: Pick<StorageDeps, 'keyStore' | 'driver' | 'files'>,
+  deps: PrepareDeps,
   phone: PhoneSettings,
   plain: Uint8Array,
   migrations: readonly Migration[],
 ): Promise<Result<void, RestoreError>> {
   const snapshot = parseSnapshot(plain, latestVersion(migrations));
   if (!snapshot.ok) return snapshot;
+  return buildRestored(deps, phone, snapshot.value, migrations);
+}
+
+// Says whether a restore of this backup would go through: it does all that prepareRestore does, then
+// deletes what it built, where a restore goes on to commitRestore. A failure to delete it says
+// nothing against the backup, and the next open deletes it, as after a crash here.
+export async function checkBackup(
+  deps: PrepareDeps,
+  phone: PhoneSettings,
+  plain: Uint8Array,
+  migrations: readonly Migration[],
+): Promise<Result<CheckedBackup, RestoreError>> {
+  const snapshot = parseSnapshot(plain, latestVersion(migrations));
+  if (!snapshot.ok) return snapshot;
+  const built = await buildRestored(deps, phone, snapshot.value, migrations);
+  if (!built.ok) return built;
+  await deps.files.remove(BACKUP_TEMP_NAME).catch(() => undefined);
+  const { createdAt } = snapshot.value;
+  return ok({ createdAt: isTimestamp(createdAt) ? createdAt : null });
+}
+
+async function buildRestored(
+  deps: PrepareDeps,
+  phone: PhoneSettings,
+  snapshot: BackupSnapshot,
+  migrations: readonly Migration[],
+): Promise<Result<void, RestoreError>> {
   const key = await readKey(deps.keyStore);
   if (!key.ok || key.value === null) return err('storage-failed');
   const lock = await phone.lock.loadSettings();
@@ -63,13 +96,13 @@ export async function prepareRestore(
   try {
     await deps.files.remove(BACKUP_TEMP_NAME);
     db = createDatabase(await deps.driver.open(BACKUP_TEMP_NAME, key.value));
-    const { schemaVersion } = snapshot.value;
+    const { schemaVersion } = snapshot;
     await applyMigrations(
       db,
       migrations.filter((migration) => migration.version <= schemaVersion),
       0,
     );
-    await db.transaction((tx) => insertSnapshot(tx, snapshot.value));
+    await db.transaction((tx) => insertSnapshot(tx, snapshot));
     await applyMigrations(db, migrations, schemaVersion).catch((error: unknown) => {
       throw refusal(error);
     });

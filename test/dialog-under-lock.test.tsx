@@ -10,6 +10,7 @@ import { ErrorReportScreen } from '@/features/errors/error-report-screen';
 import { ExportScreen } from '@/features/export/export-screen';
 import { LockGate } from '@/features/lock/lock-gate';
 import { UNANSWERED_MS } from '@/features/lock/unanswered';
+import { CheckScreen } from '@/features/restore/check-screen';
 import { RestoreScreen } from '@/features/restore/restore-screen';
 import { StorageContext } from '@/features/storage/storage-context';
 import { createI18n } from '@/lib/i18n';
@@ -17,7 +18,7 @@ import { createI18n } from '@/lib/i18n';
 import { unwrap } from './arbitraries';
 import { createFakeStorage } from './fakes/fake-storage';
 
-// The backup, export and restore screens behind the real lock, on iOS, where the system's dialogs
+// The backup, export, restore and check screens behind the real lock, on iOS, where the system's dialogs
 // show inside flust and so over its lock screen, and the error report on Android, whose share sheet
 // takes flust out of the front, and the export on Android, written only once flust is open.
 
@@ -76,6 +77,7 @@ jest.mock('@/features/storage/storage-context', () => ({
     '@/features/storage/storage-context',
   ),
   useRestore: () => () => undefined,
+  useCheckBackup: () => () => undefined,
 }));
 // The sheet says that it is gone as soon as it is confirmed.
 jest.mock('@/ui/confirm-sheet', () => {
@@ -200,8 +202,11 @@ it.each([
   },
 );
 
-it('closes the dialog of the restore, and gives the screen back as it was', async () => {
-  await launch(RestoreScreen);
+it.each([
+  ['restore', RestoreScreen],
+  ['check', CheckScreen],
+])('closes the dialog of the %s, and gives the screen back as it was', async (_, Screen) => {
+  await launch(Screen);
   const dialog = hold(mockModule.pickBackup);
   await press('Choose the file');
   await leaveAndComeBack();

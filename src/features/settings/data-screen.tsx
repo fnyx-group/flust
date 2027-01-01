@@ -33,6 +33,11 @@ export function DataScreen() {
             onPress={() => router.push('/restore')}
           />
           <NavRow
+            label={t('settings.checkBackup')}
+            subtitle={t('settings.data.checkBackup')}
+            onPress={() => router.push('/check-backup')}
+          />
+          <NavRow
             label={t('settings.export')}
             subtitle={t('settings.data.export')}
             onPress={() => router.push('/export')}

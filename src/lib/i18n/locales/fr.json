@@ -407,6 +407,7 @@
     "blocks": "Apps bloquées",
     "backup": "Sauvegarde",
     "restore": "Restaurer une sauvegarde",
+    "checkBackup": "Vérifier une sauvegarde",
     "export": "Exporter tes données",
     "discreet": "Mode discret",
     "privacy": "Confidentialité",
@@ -416,6 +417,7 @@
       "row": "Tes données",
       "backup": "Garde une copie chiffrée de ton parcours.",
       "restore": "Retrouve un parcours sauvegardé.",
+      "checkBackup": "Sans rien changer à tes données.",
       "export": "Lis tes données en dehors de flust.",
       "newPhone": "Si tu changes de téléphone, il te faudra une sauvegarde et sa phrase de passe."
     }
@@ -480,6 +482,23 @@
       "message": "Tes données actuelles seront perdues.",
       "cancel": "Annuler",
       "restore": "Remplacer"
+    }
+  },
+  "backupCheck": {
+    "title": "Vérifier une sauvegarde",
+    "what": "Pour savoir si flust peut la restaurer, sans rien changer à tes données.",
+    "check": "Vérifier",
+    "checking": "Vérification en cours",
+    "notConfirmed": "Aucune sauvegarde n'a été vérifiée.",
+    "locked": "flust s'est verrouillé entre-temps. Aucune sauvegarde n'a été vérifiée. Réessaie.",
+    "wrongPassphrase": "La phrase de passe ne correspond pas, ou le fichier est abîmé.",
+    "refused": "La sauvegarde s'ouvre, mais flust ne peut pas la restaurer.",
+    "failed": "La vérification n'a pas marché. Réessaie.",
+    "checked": {
+      "title": "Sauvegarde vérifiée",
+      "opens": "Elle s'ouvre avec ta phrase de passe, et flust peut la restaurer.",
+      "date": "Elle date du {{date}}.",
+      "done": "Terminé"
     }
   },
   "export": {

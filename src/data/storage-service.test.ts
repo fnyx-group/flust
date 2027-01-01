@@ -278,6 +278,45 @@ describe('storage service restore', () => {
     expect(unwrap(await second.journey.load())?.start).toBe(Date.UTC(2026, 10, 1));
   });
 
+  it('checks a backup without closing storage, and an open asked for meanwhile waits', async () => {
+    const plain = await backupOf(createFakeStorage());
+    const fake = createFakeStorage();
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+    const order: string[] = [];
+
+    const checking = service.checkBackup(storage, plain).then((checked) => {
+      order.push('checked');
+      return checked;
+    });
+    const opening = service.open().then((opened) => {
+      order.push('opened');
+      return opened;
+    });
+
+    expect(await checking).toEqual(ok({ createdAt: Date.UTC(2026, 11, 12) }));
+    expect(unwrap(await unwrap(await opening).journey.load())).toBeNull();
+    expect(order).toEqual(['checked', 'opened']);
+    expect(unwrap(await storage.journey.load())).toBeNull();
+    expect([...fake.disk.stored.keys()]).toEqual([DATABASE_NAME]);
+  });
+
+  // One mount of the app never asks for both at once (src/features/storage/restore-swap.ts), but
+  // Android can mount it twice. The restore is then given up twice over: the check deleted what it had
+  // built, as here, and the storage of the other mount is still open, as in the next test.
+  it('keeps the data in use when a check comes between the two steps of a restore', async () => {
+    const plain = await backupOf(createFakeStorage());
+    const fake = createFakeStorage();
+    const service = createStorageService(fake.deps);
+    const storage = unwrap(await service.open());
+
+    unwrap(await service.prepareRestore(storage, plain));
+    unwrap(await service.checkBackup(storage, plain));
+    expect(await service.commitRestore(storage)).toEqual(err('storage-failed'));
+
+    expect(unwrap(await unwrap(await service.open()).journey.load())).toBeNull();
+  });
+
   it('gives up while a second mount of the app still has storage open', async () => {
     const plain = await backupOf(createFakeStorage());
     const fake = createFakeStorage();

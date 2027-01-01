@@ -1,5 +1,5 @@
-import type { RestoreError } from '@/data/restore-database';
-import type { Result } from '@/domain/result';
+import type { CheckedBackup, RestoreError } from '@/data/restore-database';
+import { err, type Result } from '@/domain/result';
 import { codeOf } from '@/data/native/native-error';
 
 export type PickOutcome =
@@ -21,7 +21,8 @@ export type PickDeps = {
   pick(): Promise<Uint8Array | null | 'locked'>;
 };
 
-// The phone's own check comes before the dialog, as for a backup: a restore replaces everything.
+// The phone's own check comes before the dialog, as for a backup: a restore replaces everything, and
+// a check says whether a passphrase opens a file.
 export async function pickBackupFile(deps: PickDeps): Promise<PickOutcome> {
   if (!(await deps.confirmOwner())) return { kind: 'not-confirmed' };
   try {
@@ -35,28 +36,41 @@ export async function pickBackupFile(deps: PickDeps): Promise<PickOutcome> {
   }
 }
 
-export type RestoreOutcome =
-  | { readonly kind: 'restored' }
+// Why a backup was neither restored nor found good.
+export type BackupFailure =
   // A wrong passphrase and a damaged file cannot be told apart.
-  | { readonly kind: 'wrong-passphrase' }
-  | { readonly kind: 'not-a-backup' }
+  | 'wrong-passphrase'
+  | 'not-a-backup'
   // Made by a later flust, whether its file format or its content: an update reads it.
-  | { readonly kind: 'too-new' }
+  | 'too-new'
   // Argon2id could not run, such as for want of memory.
-  | { readonly kind: 'decryption-failed' }
-  | { readonly kind: 'out-of-memory' }
+  | 'decryption-failed'
+  | 'out-of-memory'
   // A backup this flust cannot read back.
-  | { readonly kind: 'refused' }
-  | { readonly kind: 'failed' };
+  | 'refused'
+  | 'failed';
 
-export type RestoreDeps = {
+export type RestoreOutcome = { readonly kind: 'restored' | BackupFailure };
+
+export type CheckOutcome =
+  ({ readonly kind: 'checked' } & CheckedBackup) | { readonly kind: BackupFailure };
+
+type OpenDeps = {
   open(passphrase: string, file: Uint8Array): Promise<Uint8Array>;
+};
+
+export type RestoreDeps = OpenDeps & {
   // Builds the database of the content, then puts it in place of the data: StorageGate does it,
   // since storage must close and every screen go first. Nothing changes before it succeeds.
   restore(plain: Uint8Array): Promise<Result<void, RestoreError>>;
 };
 
-const OPEN_ERRORS: Readonly<Record<string, RestoreOutcome['kind']>> = {
+export type CheckDeps = OpenDeps & {
+  // Builds the same database, then deletes it. Nothing changes, whatever it finds.
+  check(plain: Uint8Array): Promise<Result<CheckedBackup, RestoreError>>;
+};
+
+const OPEN_ERRORS: Readonly<Record<string, BackupFailure>> = {
   'unknown-version': 'too-new',
   'not-a-backup': 'not-a-backup',
   'wrong-passphrase-or-damaged': 'wrong-passphrase',
@@ -64,31 +78,51 @@ const OPEN_ERRORS: Readonly<Record<string, RestoreOutcome['kind']>> = {
   'out-of-memory': 'out-of-memory',
 };
 
-const RESTORE_ERRORS: Readonly<Record<RestoreError, RestoreOutcome['kind']>> = {
+const RESTORE_ERRORS: Readonly<Record<RestoreError, BackupFailure>> = {
   'not-a-backup': 'not-a-backup',
   'too-new': 'too-new',
   refused: 'refused',
   'storage-failed': 'failed',
 };
 
-// The whole file is checked before anything is read from it, then the content is checked again
-// as data. The decrypted content is cleared once the restore has used it.
 export async function restoreFromFile(
   deps: RestoreDeps,
   passphrase: string,
   file: Uint8Array,
 ): Promise<RestoreOutcome> {
+  const restored = await withContent(deps, passphrase, file, (plain) => deps.restore(plain));
+  return { kind: restored.ok ? 'restored' : restored.error };
+}
+
+// Opens the file and checks its content as a restore does, and stops there.
+export async function checkFile(
+  deps: CheckDeps,
+  passphrase: string,
+  file: Uint8Array,
+): Promise<CheckOutcome> {
+  const checked = await withContent(deps, passphrase, file, (plain) => deps.check(plain));
+  return checked.ok ? { kind: 'checked', ...checked.value } : { kind: checked.error };
+}
+
+// The whole file is checked before anything is read from it, then the content is checked again
+// as data. The decrypted content is cleared once `read` has used it.
+async function withContent<T>(
+  deps: OpenDeps,
+  passphrase: string,
+  file: Uint8Array,
+  read: (plain: Uint8Array) => Promise<Result<T, RestoreError>>,
+): Promise<Result<T, BackupFailure>> {
   let plain: Uint8Array;
   try {
     plain = await deps.open(passphrase, file);
   } catch (error) {
-    return { kind: OPEN_ERRORS[codeOf(error) ?? ''] ?? 'failed' };
+    return err(OPEN_ERRORS[codeOf(error) ?? ''] ?? 'failed');
   }
   try {
-    const restored = await deps.restore(plain);
-    return restored.ok ? { kind: 'restored' } : { kind: RESTORE_ERRORS[restored.error] };
+    const result = await read(plain);
+    return result.ok ? result : err(RESTORE_ERRORS[result.error]);
   } catch {
-    return { kind: 'failed' };
+    return err('failed');
   } finally {
     plain.fill(0);
   }

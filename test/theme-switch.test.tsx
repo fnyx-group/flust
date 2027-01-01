@@ -228,6 +228,7 @@ const screens: Href[] = [
   '/trusted-person',
   '/backup',
   '/restore',
+  '/check-backup',
   '/export',
   '/erase',
   '/about',

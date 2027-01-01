@@ -604,7 +604,7 @@ A tap applies the choice at once, once it is stored, and the screen stays open. 
 
 ### Data
 
-"Tes données" groups what copies the data and what erases it. Scrolling, with 24 points between blocks: rows with a line under their label (detail style, secondary text): "Sauvegarde", "Restaurer une sauvegarde" and "Exporter tes données". A line in secondary text says that a change of phone takes a backup and its passphrase. "Tout effacer" follows, alone in its group, in red. Each row opens its own screen.
+"Tes données" groups what copies the data and what erases it. Scrolling, with 24 points between blocks: rows with a line under their label (detail style, secondary text): "Sauvegarde", "Restaurer une sauvegarde", "Vérifier une sauvegarde" and "Exporter tes données". A line in secondary text says that a change of phone takes a backup and its passphrase. "Tout effacer" follows, alone in its group, in red. Each row opens its own screen.
 
 ## Filter
 
@@ -742,7 +742,7 @@ A screen pushed over the tabs, on Android and iOS. The back button stays at the 
 
 At the bottom, over the keyboard, "Enregistrer la sauvegarde" (primary), enabled once the passphrase has 12 characters and matches, and "Annuler" (text button). When the app lock is on, the phone asks to unlock first. Once the data is encrypted, the system's "save as" dialog opens with the name `flust-2026-12-12.flustbackup`, or on iOS the system's export dialog, which offers to save the file under that name. From the button until the end, the button reads "Sauvegarde en cours", both buttons and the back button are disabled, and the system's back waits. A line above the buttons, announced when it appears, reads "Aucune sauvegarde n'a été faite." when the phone's check did not pass, "Le chiffrement n'a pas marché. Ferme d'autres apps pour libérer de la mémoire, puis réessaie." when the encryption failed, "La sauvegarde n'a pas été enregistrée. Réessaie, ou choisis un autre dossier." when reading or writing failed, and, on iOS, "flust n'a pas pu vérifier ta sauvegarde. Un nouveau fichier est peut-être dans le dossier choisi, mais il risque de ne pas s'ouvrir. Réessaie, ou choisis un autre dossier." when the saved file could not be read back as written. Closing the dialog brings the screen back as it was, with no line.
 
-Above a text scale of 1.3, that line ends the scrolling content, which scrolls to it, in the place of the footer, where it would push the buttons out of a small screen. It stays in view when the keyboard comes back after a system dialog, until the person writes, touches a field or scrolls. While the keyboard is open, "Annuler" goes away too: the back button does the same. It is so on the restore screen, and the line on the export screen. These screens and the one of the erase show the sign of a message screen, a thin line and a chevron, while their text goes on under the buttons.
+Above a text scale of 1.3, that line ends the scrolling content, which scrolls to it, in the place of the footer, where it would push the buttons out of a small screen. It stays in view when the keyboard comes back after a system dialog, until the person writes, touches a field or scrolls. While the keyboard is open, "Annuler" goes away too: the back button does the same. It is so on the restore screen and the one that checks a backup, and the line on the export screen. These screens and the one of the erase show the sign of a message screen, a thin line and a chevron, while their text goes on under the buttons.
 
 Once saved, a message screen: "Sauvegarde enregistrée" (screen title), "Le fichier flust-2026-12-12.flustbackup est dans le dossier choisi." with the name the system gave it, or "La sauvegarde est dans le dossier choisi." when the provider of the folder does not show it, and "Terminé" (primary), under the mark. "Terminé" goes back to the screen under it.
 
@@ -769,6 +769,17 @@ A screen pushed over the welcome screen or the tabs, on Android and iOS. The bac
 3. From the settings only, a warning on the danger surface, with a warning triangle and "La sauvegarde remplace tout ce que contient flust." (15/600).
 
 At the bottom, "Choisir le fichier" (primary), which opens the system's "open" dialog, after the phone's check when the app lock is on and a journey exists. Once a file is chosen, it becomes "Restaurer", red from the settings, primary from the welcome screen, enabled once the field is not empty. From the settings, it opens a sheet, "Remplacer tes données ?", which says "Tes données actuelles seront perdues.", with "Annuler" (primary) and "Remplacer" (red text button). "Annuler" (text button) goes back. While the file is read or restored, the button reads "Lecture du fichier" or "Restauration en cours", the buttons that choose a file, restore, cancel or go back are disabled, and the system's back waits. A line above the buttons, announced when it appears, says why a restore did not happen, and that nothing was changed. Once the data is checked, a screen shows "Restauration en cours" (screen title) until the app opens again on home.
+
+## Check a backup
+
+A screen pushed over the tabs, on Android and iOS, built as the [restore](#restore) one, with nothing red and no sheet, since nothing can be lost:
+
+1. The title, "Vérifier une sauvegarde", and "Pour savoir si flust peut la restaurer, sans rien changer à tes données." (paragraph, secondary text).
+2. Once a file is chosen, the same two rows and the same field as to restore.
+
+At the bottom, "Choisir le fichier" (primary), after the phone's check when the app lock is on, then "Vérifier" (primary), enabled once the field is not empty, and "Annuler" (text button). While the backup is checked, the button reads "Vérification en cours", and every way out waits as on the restore screen. A line above the buttons, announced when it appears, says why the check did not pass, in the words of the restore but for the ones that say that nothing was changed: "Aucune sauvegarde n'a été vérifiée." when the phone's check did not pass, "La phrase de passe ne correspond pas, ou le fichier est abîmé.", "La sauvegarde s'ouvre, mais flust ne peut pas la restaurer." and "La vérification n'a pas marché. Réessaie."
+
+Once checked, a message screen: "Sauvegarde vérifiée" (screen title), "Elle s'ouvre avec ta phrase de passe, et flust peut la restaurer.", then "Elle date du samedi 12 décembre 2026.", left out when the backup holds no date, and "Terminé" (primary), which goes back to "Tes données".
 
 ## Export
 

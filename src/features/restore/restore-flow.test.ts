@@ -1,5 +1,11 @@
 import { err, ok } from '@/domain/result';
-import { pickBackupFile, restoreFromFile, type RestoreDeps } from '@/features/restore/restore-flow';
+import {
+  checkFile,
+  pickBackupFile,
+  restoreFromFile,
+  type CheckDeps,
+  type RestoreDeps,
+} from '@/features/restore/restore-flow';
 
 function coded(code: string): Error {
   return Object.assign(new Error(code), { code });
@@ -94,5 +100,54 @@ describe('restoreFromFile', () => {
     const { deps } = setUp({ restore: () => Promise.reject(new Error('gone')) });
 
     expect(await restoreFromFile(deps, 'un éléphant rose', file)).toEqual({ kind: 'failed' });
+  });
+});
+
+describe('checkFile', () => {
+  const file = new Uint8Array([9, 9]);
+
+  function setUp(overrides: Partial<CheckDeps> = {}) {
+    const plain = new Uint8Array([1, 2, 3]);
+    const checked: number[][] = [];
+    const deps: CheckDeps = {
+      open: async () => plain,
+      async check(content) {
+        checked.push([...content]);
+        return ok({ createdAt: 5 });
+      },
+      ...overrides,
+    };
+    return { deps, checked, plain };
+  }
+
+  it('says when the backup was made, and clears the decrypted content', async () => {
+    const { deps, checked, plain } = setUp();
+
+    expect(await checkFile(deps, 'un éléphant rose', file)).toEqual({
+      kind: 'checked',
+      createdAt: 5,
+    });
+    expect(checked).toEqual([[1, 2, 3]]);
+    expect([...plain]).toEqual([0, 0, 0]);
+  });
+
+  it('checks nothing of a file that does not open', async () => {
+    const { deps, checked } = setUp({
+      open: () => Promise.reject(coded('wrong-passphrase-or-damaged')),
+    });
+
+    expect(await checkFile(deps, 'un éléphant rose', file)).toEqual({ kind: 'wrong-passphrase' });
+    expect(checked).toEqual([]);
+  });
+
+  it.each<[string, CheckDeps['check'], string]>([
+    ['is refused', async () => err('refused'), 'refused'],
+    ['cannot be checked by the phone', async () => err('storage-failed'), 'failed'],
+    ['makes the check throw', () => Promise.reject(new Error('gone')), 'failed'],
+  ])('reports content that %s, and clears it', async (_, check, kind) => {
+    const { deps, plain } = setUp({ check });
+
+    expect(await checkFile(deps, 'un éléphant rose', file)).toEqual({ kind });
+    expect([...plain]).toEqual([0, 0, 0]);
   });
 });
