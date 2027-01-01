@@ -732,7 +732,7 @@
       "languageHint": "Öffnet die Liste der Sprachen",
       "languageTitle": "Sprache",
       "title": "Willkommen",
-      "promise": "Kein Konto und keine Werbung. Alles bleibt verschlüsselt auf deinem Handy.",
+      "promise": "Kein Konto und keine Werbung. Was du aufschreibst, bleibt verschlüsselt auf deinem Handy.",
       "start": "Los geht's",
       "restore": "Backup wiederherstellen"
     },
@@ -1625,8 +1625,8 @@
       "on": "Die Blockierung ist an.",
       "off": "Es ist nichts blockiert.",
       "inactive": "Die Blockierung funktioniert gerade nicht.",
-      "voided": "Deine Auswahl blockiert vielleicht nichts mehr.",
-      "voided-part": "Ein Teil deiner Auswahl blockiert vielleicht nichts mehr.",
+      "voided": "Die Blockierung funktioniert vielleicht nicht mehr.",
+      "voided-part": "Ein Teil der Blockierung funktioniert vielleicht nicht mehr.",
       "unconfirmed": "flust kann nicht prüfen, ob die Blockierung an ist.",
       "unconfirmed-off": "flust kann nicht prüfen, ob alles freigegeben ist.",
       "checking": "Die Blockierung wird geprüft.",
@@ -1690,7 +1690,7 @@
       "saveFailed": "Die Anfrage wurde nicht gespeichert. Was du herausnehmen wolltest, bleibt blockiert.",
       "kept": "flust konnte nicht freigeben, was du wolltest. Es bleibt blockiert.",
       "unconfirmed": "flust kann nicht prüfen, ob es freigegeben ist.",
-      "changed": "flust findet in der Bildschirmzeit nicht mehr, was du freigeben wolltest. Was blockiert ist, bleibt es auch. Du kannst alles freigeben lassen."
+      "changed": "flust findet in der Bildschirmzeit nicht mehr, was du freigeben wolltest. Es wurde nichts freigegeben. Du kannst alles freigeben lassen."
     }
   },
   "licenses": {

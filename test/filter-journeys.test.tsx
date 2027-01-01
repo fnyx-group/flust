@@ -1089,7 +1089,7 @@ describe('the blocked apps', () => {
   const ON = 'Blocking is on.';
   const NONE = 'Nothing is blocked.';
   const INACTIVE = "Blocking isn't working right now.";
-  const PART = 'Some of what you chose may not block anything any more.';
+  const PART = 'Part of the blocking may not work any more.';
   const CHANGED = /^flust no longer finds in Screen Time what you wanted to unblock/;
   const apps = (...names: string[]): BlockedItems => ({ ...NOTHING, apps: names });
   const CHOICE: BlockedItems = { apps: ['insta', 'tok'], categories: ['social'], sites: ['web'] };
@@ -1306,7 +1306,7 @@ describe('the blocked apps', () => {
     phone.giveAccess({ seen: 'next-launch' });
     await openBlocks(phone);
     expect(screen.queryByText(ON)).toBeNull();
-    expect(screen.getByText('What you chose may not block anything any more.')).toBeOnTheScreen();
+    expect(screen.getByText('Blocking may not work any more.')).toBeOnTheScreen();
     await choose(phone, apps('new'), 'Choose again');
     expect(phone.pickers).toEqual([NOTHING]);
     expect(phone.blocks.apps).toContain('new');
@@ -1931,7 +1931,7 @@ describe('the blocked apps', () => {
       phone.giveAccess({ seen: 'next-launch' });
       await openBlocks(phone);
       expect(screen.queryByText(ON)).toBeNull();
-      expect(screen.getByText('What you chose may not block anything any more.')).toBeOnTheScreen();
+      expect(screen.getByText('Blocking may not work any more.')).toBeOnTheScreen();
     });
 
     it('are to be chosen again on another iPhone, since the backup has nothing of them', async () => {

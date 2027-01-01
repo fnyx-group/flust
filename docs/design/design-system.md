@@ -635,7 +635,7 @@ A filter that is on reads "Le filtre est activé.". The state can also read "flu
 
 On the iPhone only, a screen pushed over the tabs, built like the filter's: the back button and "Apps bloquées" title, then, scrolling, with 24 points between blocks:
 
-1. The state (heading style) and the flower of the filter around a barred circle, violet only while something is blocked: "Le blocage est activé.", "Rien n'est bloqué." or "Le blocage ne marche pas.". While it is on, the numbers follow (body), such as "2 apps, 1 catégorie", then "flust sait combien, mais pas lesquels. Apple ne lui donne pas les noms.". Otherwise the reason, and a secondary button such as "Redonner l'accès" or "Choisir à nouveau". When only a part was chosen after the access was removed, "Une partie de ton choix ne bloque peut-être plus rien.", with the reason and no button.
+1. The state (heading style) and the flower of the filter around a barred circle, violet only while something is blocked: "Le blocage est activé.", "Rien n'est bloqué." or "Le blocage ne marche pas.". While it is on, the numbers follow (body), such as "2 apps, 1 catégorie", then "flust sait combien, mais pas lesquels. Apple ne lui donne pas les noms.". Otherwise the reason, and a secondary button such as "Redonner l'accès" or "Choisir à nouveau". When only a part was chosen after the access was removed, "Une partie du blocage ne marche peut-être plus.", with the reason and no button.
 2. Rows between lines: "Choisir quoi bloquer", or "Modifier ton choix", which opens Apple's picker, then "Tout débloquer". When what was blocked is gone from Screen Time, "Ne plus rien bloquer" takes its place.
 3. Two lines without a label (paragraph, secondary text): what can be chosen, and the wait. Then the row "En savoir plus", as on the screen of the filter, over the rest: that a site is apart from its app, that everything can be removed in Settings, that a backup does not keep the choice, and that the iPhone may ask for the access.
 
@@ -861,7 +861,7 @@ They are drawn from the screens of the app, run in its tests over a made-up jour
 
 ![Onboarding, start](screens/onboarding-6.png)
 
-The welcome screen is on the violet of the mark. It shows the brand lockup and the language pill at the top, then the black [loop](#line-drawings), the title, "Bienvenue", and the promise, "Pas de compte ni de pub. Tout reste chiffré sur ton téléphone." At the bottom, always in view, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. The rest scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side.
+The welcome screen is on the violet of the mark. It shows the brand lockup and the language pill at the top, then the black [loop](#line-drawings), the title, "Bienvenue", and the promise, "Pas de compte ni de pub. Ce que tu notes reste chiffré sur ton téléphone." At the bottom, always in view, "Commencer" (primary), then "Restaurer une sauvegarde" (text button), which opens the restore screen. The rest scrolls when it does not fit, and the pill wraps under the name when both no longer fit side by side.
 
 The other steps have a header with the back button, a segment for each step, 26 by 4 points at most, and the step in figures, "2 / 5" (tag style). Screen readers read "Étape 2 sur 5". The button that moves on is always in view.
 

@@ -732,7 +732,7 @@
       "languageHint": "Ouvre la liste des langues",
       "languageTitle": "Langue",
       "title": "Bienvenue",
-      "promise": "Pas de compte ni de pub. Tout reste chiffré sur ton téléphone.",
+      "promise": "Pas de compte ni de pub. Ce que tu notes reste chiffré sur ton téléphone.",
       "start": "Commencer",
       "restore": "Restaurer une sauvegarde"
     },
@@ -825,8 +825,8 @@
         "in-bed-at-night": "je suis au lit le soir",
         "alone-at-home": "personne d'autre n'est à la maison",
         "stress": "le stress monte",
-        "tiredness": "la fatigue me gagne",
-        "boredom": "l'ennui s'installe",
+        "tiredness": "je suis à plat",
+        "boredom": "je m'ennuie",
         "after-social-media": "je sors des réseaux sociaux",
         "after-alcohol": "j'ai bu de l'alcool",
         "weekend": "c'est le week-end"
@@ -1625,8 +1625,8 @@
       "on": "Le blocage est activé.",
       "off": "Rien n'est bloqué.",
       "inactive": "Le blocage ne marche pas.",
-      "voided": "Ton choix ne bloque peut-être plus rien.",
-      "voided-part": "Une partie de ton choix ne bloque peut-être plus rien.",
+      "voided": "Le blocage ne marche peut-être plus.",
+      "voided-part": "Une partie du blocage ne marche peut-être plus.",
       "unconfirmed": "flust n'arrive pas à vérifier que le blocage est activé.",
       "unconfirmed-off": "flust n'arrive pas à vérifier que tout est débloqué.",
       "checking": "Vérification du blocage.",
@@ -1690,7 +1690,7 @@
       "saveFailed": "La demande n'a pas été enregistrée. Ce que tu voulais retirer reste bloqué.",
       "kept": "flust n'a pas pu débloquer ce que tu as demandé. Ça reste bloqué.",
       "unconfirmed": "flust n'arrive pas à vérifier que c'est débloqué.",
-      "changed": "flust ne retrouve plus dans Temps d'écran ce que tu voulais débloquer. Ce qui est bloqué le reste. Tu peux demander à tout débloquer."
+      "changed": "flust ne retrouve plus dans Temps d'écran ce que tu voulais débloquer. Rien n'a été débloqué. Tu peux demander à tout débloquer."
     }
   },
   "licenses": {
