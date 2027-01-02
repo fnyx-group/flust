@@ -52,6 +52,8 @@ describe('backup repository', () => {
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.blocksRequest);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.blocksWanted);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.blocksVoided);
+    expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.keptAppsRequest);
+    expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.keptAppsWanted);
     expect(BACKUP_SETTINGS).not.toContain(SETTING_KEYS.reminderPrompt);
     expect(
       [
@@ -62,6 +64,8 @@ describe('backup repository', () => {
         SETTING_KEYS.blocksRequest,
         SETTING_KEYS.blocksWanted,
         SETTING_KEYS.blocksVoided,
+        SETTING_KEYS.keptAppsRequest,
+        SETTING_KEYS.keptAppsWanted,
         SETTING_KEYS.reminderPrompt,
       ].sort(),
     ).toEqual(Object.values(SETTING_KEYS).sort());

@@ -588,7 +588,7 @@
     "back": "Volver",
     "title": "Borrar todo",
     "what": "Todo lo que hay en flust se borrará de este teléfono.",
-    "filter": "Si el filtro o el bloqueo de apps está activo, también se desactiva.",
+    "filter": "Si el filtro, el bloqueo de apps o el ajuste que impide eliminarlas está activo, también se desactiva.",
     "stays": "El filtro y el icono de la app se quedan como están.",
     "final": "No se puede deshacer.",
     "noRecovery": "Solo podrás recuperar lo que esté en una copia de seguridad.",
@@ -597,7 +597,7 @@
     "confirm": {
       "title": "¿Borrar para siempre?",
       "message": "Todo lo que hay en flust se borrará. No se puede deshacer.",
-      "messageFilter": "Todo lo que hay en flust se borrará. No se puede deshacer. Si el filtro o el bloqueo de apps está activo, también se desactiva.",
+      "messageFilter": "Todo lo que hay en flust se borrará. No se puede deshacer. Si el filtro, el bloqueo de apps o el ajuste que impide eliminarlas está activo, también se desactiva.",
       "cancel": "Cancelar",
       "erase": "Borrar todo"
     },
@@ -610,7 +610,7 @@
     },
     "filterLeft": {
       "title": "Tus datos se borraron",
-      "body": "flust no pudo quitar todo de Tiempo de Uso. Puede que el filtro de Apple o el bloqueo de apps siga activo.",
+      "body": "flust no pudo quitar todo de Tiempo de Uso. Puede que el filtro de Apple, el bloqueo de apps o el ajuste que impide eliminarlas siga activo.",
       "settings": "Para quitarlos, abre los ajustes del iPhone, busca Tiempo de Uso, que en algunos países se llama Tiempo en pantalla, y quita el acceso de flust.",
       "later": "También puedes continuar. Lo que siga activo se podrá desactivar en flust, después de esperar 20 minutos.",
       "failed": "flust sigue sin poder quitarlo todo.",
@@ -1733,6 +1733,34 @@
       "kept": "flust no pudo desbloquear lo que pediste. Sigue bloqueado.",
       "unconfirmed": "flust no puede comprobar que ya está desbloqueado.",
       "changed": "flust ya no encuentra en Tiempo de Uso lo que querías desbloquear. No se ha desbloqueado nada. Puedes pedir desbloquear todo."
+    }
+  },
+  "keptApps": {
+    "title": "Impedir que se eliminen apps",
+    "hint": "Vale para todas las apps, también flust.",
+    "status": {
+      "on": "Este ajuste está activado.",
+      "off": "Este ajuste está desactivado.",
+      "inactive": "Puede que este ajuste ya no funcione.",
+      "unconfirmed": "flust no puede comprobar que este ajuste está activado.",
+      "unconfirmed-off": "flust no puede comprobar que este ajuste está desactivado.",
+      "checking": "Comprobando este ajuste.",
+      "unknown": "flust no sabe si este ajuste está activado."
+    },
+    "removed": "Ya no está en Tiempo de Uso.",
+    "left": "flust ya no tiene acceso a Tiempo de Uso, y este ajuste sigue ahí. Vuelve a dar acceso para terminar de quitarlo.",
+    "filterMayReturn": "El filtro puede volver si le das otra vez a flust acceso a Tiempo de Uso.",
+    "again": "Reactivar",
+    "delay": "Para poder eliminar apps otra vez, esperas 20 minutos y luego tienes 10 minutos para confirmar.",
+    "settings": "En los ajustes del iPhone, también puedes quitarle a flust el acceso a Tiempo de Uso sin esperar. Entonces flust ya no le pide a tu iPhone que impida eliminar apps.",
+    "problem": {
+      "not-authorized": "Sin el acceso que pide el iPhone, flust no puede impedir que se eliminen apps.",
+      "unavailable": "flust no pudo activar este ajuste. Inténtalo de nuevo."
+    },
+    "request": {
+      "about": "Pediste poder eliminar apps otra vez.",
+      "confirmTitle": "¿Dejar que se eliminen apps otra vez?",
+      "kept": "flust no pudo desactivar este ajuste. Sigue activado. Inténtalo de nuevo."
     }
   },
   "licenses": {

@@ -33,7 +33,7 @@ type MockPhone = {
   // What the iPhone's module does to Apple's store.
   turnFilterOff: () => Promise<void>;
   // New for each phone: flust makes the calls to one module wait for each other.
-  module: { turnOff: () => Promise<void>; clearBlocks: () => Promise<void> } | null;
+  module: Record<'turnOff' | 'clearBlocks' | 'releaseApps', () => Promise<void>> | null;
   closeStorage: (() => Promise<void>) | null;
   service: StorageService | null;
 };
@@ -198,6 +198,7 @@ function newPhone() {
         return mockPhone.turnFilterOff();
       },
       clearBlocks: async () => undefined,
+      releaseApps: async () => undefined,
     },
     closeStorage: null,
     service: createStorageService(storageDeps, undefined, steps),
@@ -246,7 +247,7 @@ it('finishes an erase before it counts the launch or opens the database', async 
 });
 
 const FILTER_LEFT =
-  "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.";
+  "flust couldn't remove everything from Screen Time. Apple's filter, app blocking or the setting that keeps apps from being deleted may still be on.";
 const refuse = () => Promise.reject(new Error('not-cleared'));
 
 async function eraseEverything() {
@@ -327,12 +328,14 @@ describe("an erase that leaves only Apple's filter", () => {
     await pass(DELIBERATE_MS);
     await fireEvent.press(screen.getByText('Erase everything'));
     expect(
-      screen.getByText('If the filter or app blocking is on, it is turned off too.'),
+      screen.getByText(
+        'If the filter, app blocking or the setting that keeps apps from being deleted is on, it is turned off too.',
+      ),
     ).toBeOnTheScreen();
     await fireEvent.press(screen.getByText('Erase your data'));
     expect(
       screen.getByText(
-        'Everything flust holds will be deleted. This is permanent. If the filter or app blocking is on, it is turned off too.',
+        'Everything flust holds will be deleted. This is permanent. If the filter, app blocking or the setting that keeps apps from being deleted is on, it is turned off too.',
       ),
     ).toBeOnTheScreen();
     await eraseEverything();
@@ -454,7 +457,8 @@ describe('erasing data that cannot be read', () => {
   });
 
   it('says that the filter goes too on an iPhone, and stays on Android with the icon', async () => {
-    const GOES = 'If the filter or app blocking is on, it is turned off too.';
+    const GOES =
+      'If the filter, app blocking or the setting that keeps apps from being deleted is on, it is turned off too.';
     const STAYS = 'The filter and the app icon stay as they are.';
     for (const [os, line, other] of [
       ['ios', GOES, STAYS],

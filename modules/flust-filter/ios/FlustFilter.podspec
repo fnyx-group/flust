@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'FlustFilter'
   s.version        = '0.1.0'
-  s.summary        = 'The content filter and the blocked apps on iOS, with Screen Time.'
-  s.description    = 'Turns on the adult filter of Screen Time with at most 45 names added, turns it off, blocks the apps, categories and sites the person chooses, and reads what the system holds.'
+  s.summary        = 'The content filter, the blocked apps and the kept apps on iOS, with Screen Time.'
+  s.description    = 'Turns on the adult filter of Screen Time with at most 45 names added, turns it off, blocks the apps, categories and sites the person chooses, keeps apps from being deleted, and reads what the system holds.'
   s.license        = 'MPL-2.0'
   s.author         = 'flust'
   s.homepage       = 'https://docs.expo.dev/modules/'

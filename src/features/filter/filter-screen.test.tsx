@@ -15,6 +15,7 @@ import { ASKING_SHOWN_MS, DOUBT_READS, DOUBT_STEP_MS } from '@/features/filter/s
 import { SEEN_MS } from '@/features/filter/use-last-failure';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { useFilterResume } from '@/features/filter/use-filter-resume';
+import { useKeptAppsWatch } from '@/features/kept-apps/use-kept-apps';
 import { LockContext, type LockApi } from '@/features/lock/lock-context';
 import { useRouter } from '@/features/navigation/use-router';
 import { FilterStep } from '@/features/onboarding/steps/filter-step';
@@ -110,6 +111,7 @@ function Lock({ children }: PropsWithChildren) {
 
 function Resume({ children }: PropsWithChildren) {
   useFilterResume();
+  useKeptAppsWatch();
   return children;
 }
 
@@ -244,10 +246,12 @@ const requested = (leftMs: number) => async (storage: Storage) => {
 };
 
 describe('the filter screen on an iPhone', () => {
-  it('shows one switch, what the filter does and does not do, and nothing of Android', async () => {
+  it('shows its switch, the one that keeps apps, what it does and does not do, and nothing of Android', async () => {
     await open('filter');
     expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
-    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    expect(
+      screen.getAllByRole('switch').map((one) => one.props.accessibilityLabel as unknown),
+    ).toEqual(['Filter', 'Keep apps from being deleted']);
     expect(screen.getByText(WHAT)).toBeOnTheScreen();
     expect(
       screen.getByText(/^Some sites can still get through.*turn on SafeSearch yourself\.$/),
@@ -279,6 +283,16 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
     expect(theSwitch()).toBeChecked();
     expect(said()).toEqual(['The filter is on.']);
+  });
+
+  // The app lock would take the system's dialog for a departure.
+  it('asks for the access on behalf of the kept apps as a screen of the system', async () => {
+    const { phone } = await open('filter');
+    await fireEvent.press(screen.getByRole('switch', { name: 'Keep apps from being deleted' }));
+    await pass(0);
+    expect(systemScreens).toHaveBeenCalledTimes(1);
+    expect(phone.dialogs).toBe(1);
+    expect(phone.keptApps).toBe('current');
   });
 
   it('asks for nothing when the person declines', async () => {
@@ -354,7 +368,7 @@ describe('the filter screen on an iPhone', () => {
     expect(screen.getByText("The filter isn't working right now.")).toBeOnTheScreen();
     expect(screen.getByText('flust no longer has access to Screen Time.')).toBeOnTheScreen();
     expect(said()).toEqual(["The filter isn't working right now."]);
-    expect(new Set(phone.calls)).toEqual(new Set(['getState']));
+    expect(new Set(phone.calls)).toEqual(new Set(['getState', 'getKeptApps']));
 
     await fireEvent.press(screen.getByText('Turn the filter back on'));
     await pass(0);

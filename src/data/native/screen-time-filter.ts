@@ -21,13 +21,18 @@ export function screenTimeBridge(): ScreenTimeBridge | null {
   return bridge;
 }
 
-// What erasing everything does to the filter. On iOS it clears Apple's store, and the one of the
-// blocked apps: each is tried whatever comes of the other. On Android the filter stays on, so that
-// erasing is not a way around its delay (docs/decisions/0040-filter-delay.md).
+// What erasing everything does to the filter. On iOS it clears Apple's store, and those of the
+// blocked apps and of the kept apps: each is tried whatever comes of the others. On Android the
+// filter stays on, so that erasing is not a way around its delay
+// (docs/decisions/0040-filter-delay.md).
 export async function eraseFilter(): Promise<void> {
   if (Platform.OS !== 'ios') return;
   const bridge = screenTimeBridge();
-  const cleared = await Promise.all([bridge?.turnOff(), bridge?.blocks.clear()]);
+  const cleared = await Promise.all([
+    bridge?.turnOff(),
+    bridge?.blocks.clear(),
+    bridge?.keptApps.turnOff(),
+  ]);
   if (cleared.some((store) => store?.ok !== true)) {
     throw new Error('What Screen Time holds for flust could not be cleared.');
   }

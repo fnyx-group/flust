@@ -36,6 +36,8 @@ export const SETTING_KEYS = {
   blocksRequest: 'blocks-request',
   blocksWanted: 'blocks-wanted',
   blocksVoided: 'blocks-voided',
+  keptAppsRequest: 'kept-apps-request',
+  keptAppsWanted: 'kept-apps-wanted',
   announcedSeal: 'announced-seal',
   trustedPerson: 'trusted-person',
 } as const;

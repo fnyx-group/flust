@@ -84,8 +84,9 @@ export type ScreenTimeView =
   | { readonly state: 'checking' }
   // Screen Time does not answer.
   | { readonly state: 'unknown' }
-  // `held`: turned off while the access is gone, and still in the store. It can come back.
-  | { readonly state: 'off'; readonly held?: true }
+  // `held`: turned off while the access is gone, and still in the store. It can come back. `stuck`:
+  // still there with the access given, for the kept apps alone: it is on, whatever the person asked.
+  | { readonly state: 'off'; readonly held?: true; readonly stuck?: true }
   | { readonly state: 'on' }
   | { readonly state: 'inactive'; readonly reason: ScreenTimeInactiveReason }
   // Wanted, and Screen Time does not say whether flust has its access. `held`: the store still has

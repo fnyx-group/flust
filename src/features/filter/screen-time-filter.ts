@@ -1,75 +1,16 @@
-import type { WantedRepository } from '@/data/screen-time-settings';
-import type { ScreenTimeBridge } from '@/data/screen-time-bridge';
-import { screenTimeProblem } from '@/domain/screen-time';
-import type { AppFilter, WeakenOutcome } from '@/features/filter/app-filter';
-import {
-  createScreenTimeKeeper,
-  type ScreenTimeKeeperDeps,
-} from '@/features/filter/screen-time-keeper';
+import type { AppFilter } from '@/features/filter/app-filter';
+import { createScreenTimeSwitch } from '@/features/filter/screen-time-switch';
 
-type ScreenTimeFilterDeps = Pick<ScreenTimeKeeperDeps, 'onChange' | 'onProgress'> & {
-  bridge: Pick<ScreenTimeBridge, 'read' | 'request' | 'turnOn' | 'turnOff'>;
-  repository: WantedRepository;
-};
-
-// The iPhone filter (docs/decisions/0057-ios-content-filter.md), over the rules of
-// screen-time-keeper.ts.
-export function createScreenTimeFilter(deps: ScreenTimeFilterDeps): AppFilter {
-  const { bridge, repository } = deps;
-  const keeper = createScreenTimeKeeper({
-    ...deps,
-    read: () => bridge.read(),
-    clear: () => bridge.turnOff(),
-    request: () => bridge.request(),
-  });
-
+// The iPhone filter (docs/decisions/0057-ios-content-filter.md).
+export function createScreenTimeFilter(
+  deps: Parameters<typeof createScreenTimeSwitch>[0],
+): AppFilter {
+  const { view, turnOn, turnOff, ...shared } = createScreenTimeSwitch(deps);
   return {
-    status: () => ({ available: true, screenTime: keeper.view() }),
-    progress: keeper.progress,
-    check: keeper.check,
-    checkAgain: keeper.checkAgain,
-    start: keeper.start,
-    async enable({ disclosed, systemScreen }) {
-      if (!disclosed) return 'needs-disclosure';
-      if (keeper.progress() !== 'idle') return 'canceled';
-      return keeper.alone(async () => {
-        const access = await keeper.gainAccess(systemScreen);
-        if (access === 'ended') return 'canceled';
-        if (access === 'no-answer') return 'unavailable';
-        let { failure } = access;
-        const tried = failure === null && (await keeper.forgetTurningOff());
-        if (keeper.stopped()) return 'canceled';
-        if (failure === null && !tried) failure = 'unavailable';
-        if (tried) {
-          const applied = await bridge.turnOn();
-          if (!applied.ok) failure = applied.error;
-          // At once: flust closed before the next reading must find it wanted.
-          else if (!keeper.stopped()) await repository.saveWanted(true);
-        }
-        // A failure says nothing of what is active: a filter that was there may have been put back.
-        const after = await keeper.lookAndShow();
-        if (after === null) return 'canceled';
-        if (after.state === 'on') return 'started';
-        const problem = failure === null ? null : screenTimeProblem(failure);
-        // Turned on or not, such as when the answer took too long: the state says that flust cannot
-        // tell, which a failure would contradict.
-        const unsure = after.state === 'unknown' || (after.state === 'unconfirmed' && after.held);
-        if (tried && unsure && (problem === null || problem === 'unavailable')) return 'unknown';
-        return failure === null ? 'unavailable' : (problem ?? 'canceled');
-      });
-    },
-    withdraw: keeper.withdraw,
-    async weaken(kind) {
-      if (kind !== 'filter') return 'kept';
-      return keeper.inTurn(async (): Promise<WeakenOutcome> => {
-        const after = await keeper.turnOff();
-        if (after === null) return 'unknown';
-        if (after.state === 'on') return 'kept';
-        // A store that reads as empty is not enough: without its access, flust may not be able to
-        // read it.
-        return after.state === 'off' ? 'off' : 'unknown';
-      });
-    },
-    finishTurningOff: keeper.finishTurningOff,
+    ...shared,
+    status: () => ({ available: true, screenTime: view() }),
+    enable: async ({ disclosed, systemScreen }) =>
+      disclosed ? turnOn(systemScreen) : 'needs-disclosure',
+    weaken: async (kind) => (kind === 'filter' ? turnOff() : 'kept'),
   };
 }

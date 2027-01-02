@@ -99,6 +99,7 @@
 - [0074 More ways through an urge](decisions/0074-more-ways-through-an-urge.md): three breathing rhythms chosen on the urge screen and kept with the settings, whose seconds are flust's own choice, and three exercises inside that screen, a puzzle, a wave to ride and the five senses, of which nothing is stored. The breathing, the puzzle and the senses also open from "Parcours", outside of an urge and without a trace.
 - [0075 A trusted person](decisions/0075-trusted-person.md): one name and number, typed by the person and kept encrypted, reached from the help or the urge screen by a message or a call that they send themselves, never shown under the lock, and how the links carry the text on each system.
 - [0076 Short texts to read](decisions/0076-short-texts.md): four short texts from "Parcours", what the studies say and their limits, the sources, nothing recorded, and the reading by a professional before the first release.
+- [0077 Keeping apps from being deleted on the iPhone](decisions/0077-keep-apps-on-iphone.md): a switch of its own beside the filter's, off at first, for every app, turned off after the filter's wait, never on Android.
 
 ## Development
 

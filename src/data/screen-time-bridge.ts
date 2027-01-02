@@ -18,8 +18,9 @@ export type PickerWords = {
   readonly done: string;
 };
 
-// modules/flust-filter on iOS: the filter (docs/decisions/0057-ios-content-filter.md) and the apps
-// the person blocks (docs/decisions/0071-block-apps-on-iphone.md), each with a store of its own.
+// modules/flust-filter on iOS: the filter (docs/decisions/0057-ios-content-filter.md), the apps the
+// person blocks (docs/decisions/0071-block-apps-on-iphone.md) and the setting that keeps apps from
+// being deleted (docs/decisions/0077-keep-apps-on-iphone.md), each with a store of its own.
 export type NativeScreenTime = {
   // Shows nothing. `authorization` is 'not-determined', 'denied', 'approved' or 'unknown';
   // `policy`, what Apple's store holds, is 'none', 'current' or 'other'.
@@ -48,6 +49,11 @@ export type NativeScreenTime = {
   removeBlocks(items: BlockedItems): Promise<void>;
   // Clears the store of the blocked apps, and leaves the filter's. Rejects as turnOff does.
   clearBlocks(): Promise<void>;
+  // The same three as getState, turnOn and turnOff, for the setting that keeps apps from being
+  // deleted. Its store holds 'none' or 'current'.
+  getKeptApps(): Promise<unknown>;
+  keepApps(): Promise<void>;
+  releaseApps(): Promise<void>;
 };
 
 export type BlocksState = {
@@ -70,19 +76,24 @@ export type BlocksBridge = {
   request(): Promise<Result<ScreenTimeAuthorization, ScreenTimeFailure>>;
 };
 
-export type ScreenTimeBridge = {
+// What is on or off as a whole, over a store of its own: the filter, and the kept apps.
+export type SwitchBridge = {
   // Null when Screen Time does not answer, or answers something unexpected.
   read(): Promise<ScreenTimeState | null>;
   request(): Promise<Result<ScreenTimeAuthorization, ScreenTimeFailure>>;
   turnOn(): Promise<Result<void, ScreenTimeFailure>>;
   turnOff(): Promise<Result<void, ScreenTimeFailure>>;
+};
+
+export type ScreenTimeBridge = SwitchBridge & {
   readonly blocks: BlocksBridge;
+  readonly keptApps: SwitchBridge;
 };
 
 // One call at a time, in the order they are asked, and none rejects. A call that takes too long is
 // given up, so that no screen waits for it for good. If it has not begun by then it never does, so
-// a clear asked for by an erase cannot turn off, much later, a filter turned on since. The filter and
-// the blocked apps each have their own turn: one that hangs does not hold the other.
+// a clear asked for by an erase cannot turn off, much later, a filter turned on since. The filter,
+// the blocked apps and the kept apps each have their own turn: one that hangs does not hold another.
 //
 // The picker has no limit either, and holds no turn: it changes nothing.
 //
@@ -93,7 +104,6 @@ export type ScreenTimeBridge = {
 // the same answer. In turn, it would open a dialog again after the first answer, even for a journey
 // erased since.
 export function createScreenTimeBridge(native: NativeScreenTime): ScreenTimeBridge {
-  const filter = createTurns();
   const blocks = createTurns();
   // The one dialog of Apple, whoever asks.
   const ask = shared(async () => readAuthorization(await native.requestAuthorization()));
@@ -102,17 +112,37 @@ export function createScreenTimeBridge(native: NativeScreenTime): ScreenTimeBrid
     return () => settled(asked);
   };
 
+  function createSwitch(calls: {
+    getState: () => Promise<unknown>;
+    turnOn: () => Promise<void>;
+    turnOff: () => Promise<void>;
+  }): SwitchBridge {
+    const turns = createTurns();
+    return {
+      async read() {
+        try {
+          return readState(await turns.inTime(calls.getState));
+        } catch {
+          return null;
+        }
+      },
+      request: requestAfter(turns),
+      turnOn: () => settled(() => turns.inTime(calls.turnOn)),
+      turnOff: () => settled(() => turns.inTime(calls.turnOff)),
+    };
+  }
+
   return {
-    async read() {
-      try {
-        return readState(await filter.inTime(() => native.getState()));
-      } catch {
-        return null;
-      }
-    },
-    request: requestAfter(filter),
-    turnOn: () => settled(() => filter.inTime(() => native.turnOn())),
-    turnOff: () => settled(() => filter.inTime(() => native.turnOff())),
+    ...createSwitch({
+      getState: () => native.getState(),
+      turnOn: () => native.turnOn(),
+      turnOff: () => native.turnOff(),
+    }),
+    keptApps: createSwitch({
+      getState: () => native.getKeptApps(),
+      turnOn: () => native.keepApps(),
+      turnOff: () => native.releaseApps(),
+    }),
     blocks: {
       async read() {
         try {

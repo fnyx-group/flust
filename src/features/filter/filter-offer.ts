@@ -40,7 +40,13 @@ const SCREEN_TIME = {
   on: 'filter.screenTime.on',
   // What still gets through is said without a tap.
   notes: ['filter.screenTime.what', 'filter.screenTime.limits'],
-  more: ['filter.screenTime.removal', 'filter.screenTime.privacy'],
+  more: [
+    'filter.screenTime.removal',
+    'filter.screenTime.privacy',
+    // The other switch of the iPhone (features/kept-apps).
+    'keptApps.delay',
+    'keptApps.settings',
+  ],
   onboarding: {
     title: 'filter.screenTime.onboardingTitle',
     subtitle: 'filter.screenTime.onboardingSubtitle',

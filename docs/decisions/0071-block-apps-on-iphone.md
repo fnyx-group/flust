@@ -74,7 +74,7 @@ A backup holds none of the three. A restore keeps `blocks-voided` from the data 
 - Access that flust cannot confirm, no answer, or a removal that does not read back: as for the filter.
 - The access is asked for only when it does not read as approved, so the choice can change with no network. While Apple's dialog has no answer, a request can still be made or confirmed: the wish to choose is then taken back, as when the person leaves the screen.
 - A call about the blocked apps that hangs does not stop the filter from being turned on.
-- Erasing everything clears both stores, each whatever happens to the other. If one is left, one screen speaks for both.
+- Erasing everything clears both stores, each whatever happens to the other. If one is left, one screen speaks for both. Since then, a third store follows the same rule ([0077](0077-keep-apps-on-iphone.md)).
 - After a restore on the same iPhone, the blocks stay and take the wait, and a request that was waiting is dropped. On another iPhone, nothing is blocked and the choice has to be made again. The screen says so in advance.
 - When flust locks, it closes the picker, as it does for the file dialogs ([0023](0023-app-lock.md#update-2026-12-25-the-file-dialogs-of-ios-close-with-the-lock)), and nothing changes.
 
