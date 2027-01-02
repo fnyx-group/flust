@@ -4,12 +4,15 @@ import { useTranslation } from 'react-i18next';
 
 import { localDayNumber } from '@/domain/local-time';
 import { DEFAULT_LOCK_SETTINGS } from '@/domain/lock';
+import type { Protection } from '@/domain/onboarding';
 import { clampStart, defaultPastStart, startBounds } from '@/domain/start-point';
 import { finish, FINISH_ERROR_MESSAGES, type FinishError } from '@/features/onboarding/finish';
 import { ProtectionCard } from '@/features/onboarding/steps/protection-card';
 import { StartPicker } from '@/features/onboarding/steps/start-picker';
 import { StepLayout } from '@/features/onboarding/step-layout';
+import { useUnderWay } from '@/features/onboarding/use-under-way';
 import { useLock } from '@/features/lock/lock-context';
+import { whenUnanswered } from '@/features/lock/unanswered';
 import { requestReminderSync } from '@/features/reminders/sync-requests';
 import type { StepProps } from '@/features/onboarding/step-props';
 import { deviceOffsetAt } from '@/features/shared/device-time';
@@ -33,10 +36,8 @@ export function StartStep({ answers, latestAnswers, onChange, progress, onBack }
   const lock = useLock();
   const [now, setNow] = useState(() => Date.now());
   const lastPast = useRef(answers.start.kind === 'past' ? answers.start.at : null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<FinishError | null>(null);
-  // State updates land one render later, so a second tap in the same frame still sees busy false.
-  const finishing = useRef(false);
+  const { underWay, isFinishing, start: begin } = useUnderWay();
   const bounds = startBounds(now);
   const { start } = answers;
 
@@ -75,9 +76,8 @@ export function StartStep({ answers, latestAnswers, onChange, progress, onBack }
 
   // The session switches the navigator to the tabs once everything is stored.
   async function submit() {
-    if (finishing.current) return;
-    finishing.current = true;
-    setBusy(true);
+    const end = begin('finishing');
+    if (end === null) return;
     setError(null);
     const at = Date.now();
     const final = latestAnswers();
@@ -88,9 +88,25 @@ export function StartStep({ answers, latestAnswers, onChange, progress, onBack }
       setJourney(result.value);
       return;
     }
-    finishing.current = false;
-    setBusy(false);
+    end();
     showError(result.error);
+  }
+
+  // A prompt that is never answered gives the screen back too: the switch stays off.
+  async function ask(task: () => Promise<void>) {
+    const end = begin('asking');
+    if (end === null) return;
+    const stopWaiting = whenUnanswered(end);
+    await task();
+    stopWaiting();
+    end();
+  }
+
+  // What is stored at the end was read when it began: nothing changes after that, not even by an
+  // answer that comes late.
+  function protect(change: Partial<Protection>) {
+    if (isFinishing()) return;
+    onChange((latest) => ({ ...latest, protection: { ...latest.protection, ...change } }));
   }
 
   return (
@@ -98,8 +114,12 @@ export function StartStep({ answers, latestAnswers, onChange, progress, onBack }
       progress={progress}
       title={t('onboarding.start.title')}
       onBack={onBack}
-      backDisabled={busy}
-      action={{ label: t('onboarding.start.finish'), onPress: () => void submit(), disabled: busy }}
+      backDisabled={underWay !== null}
+      action={{
+        label: t('onboarding.start.finish'),
+        onPress: () => void submit(),
+        disabled: underWay !== null,
+      }}
       footer={
         error !== null && (
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
@@ -127,12 +147,9 @@ export function StartStep({ answers, latestAnswers, onChange, progress, onBack }
       )}
       <ProtectionCard
         protection={answers.protection}
-        onChange={(change) =>
-          onChange((latest) => ({
-            ...latest,
-            protection: { ...latest.protection, ...change },
-          }))
-        }
+        onChange={protect}
+        disabled={underWay !== null}
+        onAsk={(task) => void ask(task)}
       />
     </StepLayout>
   );

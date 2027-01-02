@@ -22,6 +22,9 @@ type ProtectionCardProps = {
   protection: Protection;
   // Only what changes: the other one may have changed since this was drawn.
   onChange: (change: Partial<Protection>) => void;
+  disabled: boolean;
+  // Runs what asks the system, unless something is under way already.
+  onAsk: (task: () => Promise<void>) => void;
 };
 
 type Notice = 'lock-not-confirmed' | 'denied' | 'save-failed' | null;
@@ -34,12 +37,11 @@ const NOTICES = {
 
 // Both start off. Each asks the device when turned on, so what is chosen here is known to work:
 // the lock is confirmed once, and the reminder only stays on once notifications are allowed.
-export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
+export function ProtectionCard({ protection, onChange, disabled, onAsk }: ProtectionCardProps) {
   const styles = useStyles();
   const { t, i18n } = useTranslation();
   const lock = useLock();
   const storage = useStorage();
-  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [{ hour12 }] = useState(deviceCalendar);
 
@@ -52,16 +54,14 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
     }
   }
 
-  async function run(task: () => Promise<void>) {
-    if (busy) return;
-    setBusy(true);
+  // Turning one off asks nothing. A question that fails leaves the switch off, and says so.
+  function toggle(on: boolean, off: Partial<Protection>, ask: () => Promise<void>) {
     show(null);
-    await task();
-    setBusy(false);
+    if (on) onAsk(() => ask().catch(() => show('save-failed')));
+    else onChange(off);
   }
 
-  async function toggleLock(on: boolean) {
-    if (!on) return onChange({ lock: false });
+  async function askForLock() {
     const security = await lock.refreshSecurity();
     // The sentence under the switch says it, and may have just come there.
     if (security.kind === 'none') {
@@ -74,8 +74,7 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
     else show('lock-not-confirmed');
   }
 
-  async function toggleCheckIn(on: boolean) {
-    if (!on) return onChange({ checkInReminder: false });
+  async function askForCheckIn() {
     const current = await notifier.getPermission();
     const permission =
       current.granted || !current.canAskAgain ? current : await askForNotifications(storage, lock);
@@ -93,15 +92,15 @@ export function ProtectionCard({ protection, onChange }: ProtectionCardProps) {
           title={lockToggleLabel(t, lock.security, Platform.OS)}
           subtitle={lock.security.kind === 'none' ? unavailable : lockToggleHint(t, lock.security)}
           value={protection.lock}
-          disabled={busy}
-          onChange={(on) => void run(() => toggleLock(on))}
+          disabled={disabled}
+          onChange={(on) => toggle(on, { lock: false }, askForLock)}
         />
         <SwitchRow
           title={t('reminders.checkIn.title')}
           subtitle={t('onboarding.start.protection.checkInSubtitle', { time })}
           value={protection.checkInReminder}
-          disabled={busy}
-          onChange={(on) => void run(() => toggleCheckIn(on))}
+          disabled={disabled}
+          onChange={(on) => toggle(on, { checkInReminder: false }, askForCheckIn)}
         />
       </RowGroup>
       {notice !== null && (
