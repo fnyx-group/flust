@@ -53,3 +53,7 @@ What it costs: a try goes to the three resolvers, each over its addresses in tur
 In the simulation, with an app that asks every second, DNS comes back within 4 seconds after an outage of up to 50 seconds, and within 11 seconds after a longer one that Android did not report. When Android reports that the network works again, the probes start at once.
 
 The resolvers, their order, the budgets of the lookups and the absence of any fallback to plain DNS do not change. A network that blocks port 853 for good still leaves the filter without DNS. DNS over HTTPS on port 443 is the way out there, decided the same day in [0069](0069-filter-through-https.md), which also changes the times and the number of tries given here.
+
+## Update, 2027-01-02: DNS.SB agrees in writing
+
+The association wrote to DNS.SB on 25 November 2026, then on 18 December, to ask whether flust may use it as its default resolver. DNS.SB's administrator answered on 2 January 2027: "Feel free to use our service." flust uses it less than what was asked, only where Quad9 does not answer. The whole exchange is kept with the association's records, as the release checklist asks ([Release](../development/release.md)).
