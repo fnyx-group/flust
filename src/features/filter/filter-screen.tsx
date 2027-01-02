@@ -34,6 +34,8 @@ import { useEnableFilter } from '@/features/filter/use-enable-filter';
 import { useFilterRequest } from '@/features/filter/use-filter-request';
 import { useFilterStatus } from '@/features/filter/use-filter-status';
 import { useLastFailure } from '@/features/filter/use-last-failure';
+import { KeptAppsRow } from '@/features/kept-apps/kept-apps-row';
+import { useKeptAppsAsking } from '@/features/kept-apps/use-kept-apps';
 import { useGoBack } from '@/features/navigation/use-go-back';
 import { useRouter } from '@/features/navigation/use-router';
 import { useStorage } from '@/features/storage/storage-context';
@@ -57,7 +59,8 @@ const NETWORK_SETTINGS = 'android.settings.WIRELESS_SETTINGS';
 // Two switches at most: anything more would be a way to weaken the filter in a weak moment
 // (docs/decisions/0038-content-filter.md). The iPhone's filter has the first one only. Turning
 // either on is immediate; turning either off waits 20 minutes, then asks once more
-// (docs/decisions/0040-filter-delay.md).
+// (docs/decisions/0040-filter-delay.md). On an iPhone, the switch that keeps apps from being deleted
+// is under it, and weakens nothing of the filter (docs/decisions/0077-keep-apps-on-iphone.md).
 export function FilterScreen() {
   const styles = useStyles();
   const router = useRouter();
@@ -67,6 +70,7 @@ export function FilterScreen() {
   const request = useFilterRequest(refresh);
   const { pending, ask, cancel, dropIfOver } = request;
   const enabling = useEnableFilter(status, refresh);
+  const keptAppsAsking = useKeptAppsAsking();
   const [busy, setBusy] = useState(false);
   const [retries, setRetries] = useState(0);
   const view = filterView(status);
@@ -173,6 +177,7 @@ export function FilterScreen() {
           <FilterState
             view={view}
             busy={working}
+            accessAsked={keptAppsAsking}
             onEnable={() => void enabling.enable(youtubeStrict)}
             onCheck={tryAgain}
             onFinishTurningOff={finishTurningOff}
@@ -208,7 +213,13 @@ export function FilterScreen() {
           <SwitchRow
             title={t('filter.filter')}
             value={enabled}
-            disabled={working || pending?.kind === 'filter' || !answers}
+            disabled={
+              working ||
+              pending?.kind === 'filter' ||
+              !answers ||
+              // The same dialog of Apple, one at a time.
+              (!enabled && keptAppsAsking)
+            }
             onChange={changeFilter}
           />
           {vpn !== null && (
@@ -218,6 +229,12 @@ export function FilterScreen() {
               value={youtubeStrict === true}
               disabled={working || !enabled || pending !== null}
               onChange={changeYoutube}
+            />
+          )}
+          {vpn === null && (
+            <KeptAppsRow
+              filterAsking={enabling.busy}
+              filterMayReturn={view.state === 'off' && view.held === true}
             />
           )}
         </RowGroup>

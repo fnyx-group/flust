@@ -588,7 +588,7 @@
     "back": "Retour",
     "title": "Tout effacer",
     "what": "Tout ce que contient flust sera supprimé de ce téléphone.",
-    "filter": "Si le filtre ou le blocage d'apps est actif, il est désactivé aussi.",
+    "filter": "Si le filtre, le blocage d'apps ou le réglage qui empêche d'en supprimer est actif, il est désactivé aussi.",
     "stays": "Le filtre et l'icône de l'app restent comme ils sont.",
     "final": "C'est définitif.",
     "noRecovery": "Tu pourras retrouver seulement ce qui est dans une sauvegarde.",
@@ -597,7 +597,7 @@
     "confirm": {
       "title": "Effacer définitivement ?",
       "message": "Tout ce que contient flust sera supprimé. C'est définitif.",
-      "messageFilter": "Tout ce que contient flust sera supprimé. C'est définitif. Si le filtre ou le blocage d'apps est actif, il est désactivé aussi.",
+      "messageFilter": "Tout ce que contient flust sera supprimé. C'est définitif. Si le filtre, le blocage d'apps ou le réglage qui empêche d'en supprimer est actif, il est désactivé aussi.",
       "cancel": "Annuler",
       "erase": "Tout effacer"
     },
@@ -610,7 +610,7 @@
     },
     "filterLeft": {
       "title": "Tes données ont été effacées",
-      "body": "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple ou le blocage d'apps est peut-être encore actif.",
+      "body": "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple, le blocage d'apps ou le réglage qui empêche d'en supprimer est peut-être encore actif.",
       "settings": "Pour les retirer, ouvre Réglages, cherche Temps d'écran, puis retire l'accès de flust.",
       "later": "Tu peux aussi continuer. Ce qui est encore actif pourra être désactivé dans flust, après 20 minutes d'attente.",
       "failed": "flust n'a toujours pas pu tout retirer.",
@@ -1733,6 +1733,34 @@
       "kept": "flust n'a pas pu débloquer ce que tu as demandé. Ça reste bloqué.",
       "unconfirmed": "flust n'arrive pas à vérifier que c'est débloqué.",
       "changed": "flust ne retrouve plus dans Temps d'écran ce que tu voulais débloquer. Rien n'a été débloqué. Tu peux demander à tout débloquer."
+    }
+  },
+  "keptApps": {
+    "title": "Empêcher de supprimer des apps",
+    "hint": "Ça vaut pour toutes les apps, flust aussi.",
+    "status": {
+      "on": "Ce réglage est activé.",
+      "off": "Ce réglage est désactivé.",
+      "inactive": "Ce réglage ne marche peut-être plus.",
+      "unconfirmed": "flust n'arrive pas à vérifier que ce réglage est activé.",
+      "unconfirmed-off": "flust n'arrive pas à vérifier que ce réglage est désactivé.",
+      "checking": "Vérification de ce réglage.",
+      "unknown": "flust ne sait pas si ce réglage est activé."
+    },
+    "removed": "Il n'est plus dans Temps d'écran.",
+    "left": "flust n'a plus accès à Temps d'écran, et ce réglage y est encore. Redonne l'accès pour finir de le retirer.",
+    "filterMayReturn": "Le filtre peut revenir si tu redonnes à flust l'accès à Temps d'écran.",
+    "again": "Réactiver",
+    "delay": "Pour pouvoir supprimer des apps à nouveau, tu attends 20 minutes, puis tu as 10 minutes pour confirmer.",
+    "settings": "Dans Réglages, tu peux aussi retirer à flust l'accès à Temps d'écran sans attendre. flust ne demande alors plus à ton iPhone de t'empêcher de supprimer des apps.",
+    "problem": {
+      "not-authorized": "Sans accès à Temps d'écran, flust ne peut pas empêcher de supprimer des apps.",
+      "unavailable": "flust n'a pas pu activer ce réglage. Réessaie."
+    },
+    "request": {
+      "about": "Tu as demandé à pouvoir supprimer des apps à nouveau.",
+      "confirmTitle": "Ne plus empêcher de supprimer des apps ?",
+      "kept": "flust n'a pas pu désactiver ce réglage. Il reste activé. Réessaie."
     }
   },
   "licenses": {

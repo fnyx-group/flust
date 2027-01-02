@@ -16,7 +16,7 @@ const swift = fs.readFileSync(
 
 const nothing = async () => undefined;
 
-function setUp({ turnOff = nothing, clearBlocks = nothing } = {}) {
+function setUp({ turnOff = nothing, clearBlocks = nothing, releaseApps = nothing } = {}) {
   const native = {
     getState: jest.fn(),
     requestAuthorization: jest.fn(),
@@ -28,6 +28,9 @@ function setUp({ turnOff = nothing, clearBlocks = nothing } = {}) {
     addBlocks: jest.fn(),
     removeBlocks: jest.fn(),
     clearBlocks: jest.fn(clearBlocks),
+    getKeptApps: jest.fn(),
+    keepApps: jest.fn(),
+    releaseApps: jest.fn(releaseApps),
   };
   lookUp.mockReturnValue(native);
   return native;
@@ -69,7 +72,7 @@ describe('closeAppPicker', () => {
 });
 
 describe('eraseFilter', () => {
-  it("clears both of Apple's stores on iOS, and asks for nothing", async () => {
+  it("clears all three of Apple's stores on iOS, and asks for nothing", async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     const native = setUp();
 
@@ -78,12 +81,13 @@ describe('eraseFilter', () => {
     expect(lookUp).toHaveBeenCalledWith('FlustFilter');
     expect(native.turnOff).toHaveBeenCalledTimes(1);
     expect(native.clearBlocks).toHaveBeenCalledTimes(1);
+    expect(native.releaseApps).toHaveBeenCalledTimes(1);
     expect(native.requestAuthorization).not.toHaveBeenCalled();
     expect(native.turnOn).not.toHaveBeenCalled();
   });
 
-  it.each(['turnOff', 'clearBlocks'] as const)(
-    'fails when %s leaves something, and still clears the other store',
+  it.each(['turnOff', 'clearBlocks', 'releaseApps'] as const)(
+    'fails when %s leaves something, and still clears the others',
     async (stuck) => {
       jest.replaceProperty(Platform, 'OS', 'ios');
       const native = setUp({
@@ -95,6 +99,7 @@ describe('eraseFilter', () => {
       await expect(eraseFilter()).rejects.toThrow('could not be cleared');
       expect(native.turnOff).toHaveBeenCalledTimes(1);
       expect(native.clearBlocks).toHaveBeenCalledTimes(1);
+      expect(native.releaseApps).toHaveBeenCalledTimes(1);
     },
   );
 

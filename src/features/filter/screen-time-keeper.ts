@@ -21,6 +21,9 @@ export type ScreenTimeKeeperDeps = {
   clear(): Promise<unknown>;
   request: ScreenTimeBridge['request'];
   repository: WantedRepository;
+  // For the kept apps alone: a turning off that was confirmed is finished whenever it can be, and
+  // never counts again as wanted (docs/decisions/0077-keep-apps-on-iphone.md).
+  finishesTurningOff?: boolean;
   // Told each time the view may have changed.
   onChange: () => void;
   // Told each time the progress has changed, even once stopped.
@@ -39,9 +42,10 @@ export const DOUBT_STEP_MS = 1000;
 // How long the access is asked for before flust says so: nothing flashes when Apple answers at once.
 export const ASKING_SHOWN_MS = 1000;
 
-// What the filter (screen-time-filter.ts) and the blocked apps (features/blocks/app-blocks.ts) of the
-// iPhone share. Each has a keeper of its own, over its own store, its own choice in the database
-// and its own turns, so that nothing of one is ever read or written for the other.
+// What the filter (screen-time-filter.ts), the blocked apps (features/blocks/app-blocks.ts) and the
+// kept apps (features/kept-apps/kept-apps.ts) of the iPhone share. Each has a keeper of its own, over
+// its own store, its own choice in the database and its own turns, so that nothing of one is ever read
+// or written for the other.
 //
 // Apple's store says what it holds, and the database whether it should hold something, so that what
 // was removed in the Settings shows as inactive.
@@ -50,7 +54,8 @@ export const ASKING_SHOWN_MS = 1000;
 // wanted even when the database says nothing of it, as after a restore or an erase that could not
 // clear it, and turning it off takes the request and its wait. Not while the access reads as denied:
 // it counts once the access is back. What was turned off by a confirmed request counts again only if
-// the access reads as approved. Nothing here clears a store otherwise.
+// the access reads as approved. Nothing here clears a store otherwise, but for
+// `finishesTurningOff`.
 //
 // Reading never asks for the authorization. Only `gainAccess` and `finishTurningOff` do, after a tap.
 //
@@ -66,6 +71,8 @@ export function createScreenTimeKeeper(deps: ScreenTimeKeeperDeps) {
   let last: Promise<unknown> = Promise.resolve();
   let progress: FilterProgress = 'idle';
   let justTurnedOff = false;
+  // In this run of flust, for `finishesTurningOff`.
+  let clearedAgain = false;
   let endAsking: () => void = () => undefined;
   let nextCheck: Promise<void> | null = null;
   let doubt: { left: number; timer: ReturnType<typeof setTimeout> | null } | null = null;
@@ -96,11 +103,23 @@ export function createScreenTimeKeeper(deps: ScreenTimeKeeperDeps) {
   // Null once stopped: the database is closed, or about to be.
   async function look(): Promise<Found | null> {
     if (stopped) return null;
-    const state = await deps.read();
+    let state = await deps.read();
     if (stopped) return null;
     if (state === null) return { view: { state: 'unknown' }, adopts: false };
     const stored = await repository.loadWanted();
     if (stopped) return null;
+    if (deps.finishesTurningOff === true) {
+      // It may have been turned off: nothing is adopted over that.
+      if (!stored.ok) return { view: { state: 'unknown' }, adopts: false };
+      if (stored.value === 'off') {
+        state = await finish(state);
+        if (stopped) return null;
+        if (state === null) return { view: { state: 'unknown' }, adopts: false };
+        if (isStuck(state)) {
+          return { view: { state: 'off', held: true, stuck: true }, adopts: false };
+        }
+      }
+    }
     if (isSettled(state.authorization)) justTurnedOff = false;
     // Without the choice, only an approved access shows that the filter is on.
     const saved = stored.ok ? stored.value : 'off';
@@ -110,6 +129,16 @@ export function createScreenTimeKeeper(deps: ScreenTimeKeeperDeps) {
       view: screenTimeView(state, saved, justTurnedOff),
       adopts: wanted && saved !== 'on',
     };
+  }
+
+  // What the person has confirmed needs nothing more from them. Once in each run whatever the store
+  // reads, since developers report a setting that stays although it reads as gone. That one counts
+  // only with the access, without which the store may not follow.
+  async function finish(state: ScreenTimeState): Promise<ScreenTimeState | null> {
+    if (clearedAgain && !isStuck(state)) return state;
+    clearedAgain = state.authorization === 'approved';
+    await deps.clear();
+    return stopped ? null : deps.read();
   }
 
   // Apple may apply the filter after flust has given up on it, or was closed. Were it still saved
@@ -275,7 +304,7 @@ export function createScreenTimeKeeper(deps: ScreenTimeKeeperDeps) {
       return lookAndShow();
     },
     async finishTurningOff(systemScreen: SystemScreen): Promise<ScreenTimeProblem | null> {
-      if (stopped || progress !== 'idle' || view.state !== 'unconfirmed-off') return null;
+      if (stopped || progress !== 'idle' || !isLeft(view)) return null;
       show({ state: 'checking' });
       return alone(async () => {
         let problem: ScreenTimeProblem | null = null;
@@ -294,6 +323,16 @@ export function createScreenTimeKeeper(deps: ScreenTimeKeeperDeps) {
       });
     },
   };
+}
+
+// Turned off by a confirmed request, and still in the store or maybe so.
+function isLeft(view: ScreenTimeView): boolean {
+  return view.state === 'unconfirmed-off' || (view.state === 'off' && view.held === true);
+}
+
+// Still in the store with the access given.
+function isStuck({ authorization, policy }: ScreenTimeState): boolean {
+  return authorization === 'approved' && policy !== 'none';
 }
 
 // An answer that may only be early, or missing this once.

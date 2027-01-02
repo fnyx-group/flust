@@ -13,6 +13,7 @@ import { LaunchGate } from '@/features/errors/launch-gate';
 import { installErrorHandlers } from '@/features/errors/report-error';
 import { useIconAction } from '@/features/emergency/use-icon-action';
 import { useFilterResume } from '@/features/filter/use-filter-resume';
+import { useKeptAppsWatch } from '@/features/kept-apps/use-kept-apps';
 import { LockGate } from '@/features/lock/lock-gate';
 import { useHeldNavigation } from '@/features/lock/use-held-navigation';
 import { CoveredSheets } from '@/features/navigation/covered-sheets';
@@ -96,6 +97,7 @@ function RootStack() {
   useIconAction(isCurrentRoot);
   useFilterResume();
   useBlocksWatch();
+  useKeptAppsWatch();
   return (
     <Stack
       screenListeners={LISTENERS}

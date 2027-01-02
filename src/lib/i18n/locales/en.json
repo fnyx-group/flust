@@ -588,7 +588,7 @@
     "back": "Back",
     "title": "Erase everything",
     "what": "Everything flust holds will be deleted from this phone.",
-    "filter": "If the filter or app blocking is on, it is turned off too.",
+    "filter": "If the filter, app blocking or the setting that keeps apps from being deleted is on, it is turned off too.",
     "stays": "The filter and the app icon stay as they are.",
     "final": "This is permanent.",
     "noRecovery": "You'll only be able to get back what is in a backup.",
@@ -597,7 +597,7 @@
     "confirm": {
       "title": "Erase for good?",
       "message": "Everything flust holds will be deleted. This is permanent.",
-      "messageFilter": "Everything flust holds will be deleted. This is permanent. If the filter or app blocking is on, it is turned off too.",
+      "messageFilter": "Everything flust holds will be deleted. This is permanent. If the filter, app blocking or the setting that keeps apps from being deleted is on, it is turned off too.",
       "cancel": "Cancel",
       "erase": "Erase everything"
     },
@@ -610,7 +610,7 @@
     },
     "filterLeft": {
       "title": "Your data has been erased",
-      "body": "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.",
+      "body": "flust couldn't remove everything from Screen Time. Apple's filter, app blocking or the setting that keeps apps from being deleted may still be on.",
       "settings": "To remove them, open Settings, then Screen Time, then Apps with Screen Time Access, and turn flust off.",
       "later": "You can also continue. What is still on can be turned off in flust, after a 20 minute wait.",
       "failed": "flust still couldn't remove everything.",
@@ -1733,6 +1733,34 @@
       "kept": "flust couldn't unblock what you asked. It stays blocked.",
       "unconfirmed": "flust can't confirm that it is unblocked.",
       "changed": "flust no longer finds in Screen Time what you wanted to unblock. Nothing was unblocked. You can ask to unblock everything."
+    }
+  },
+  "keptApps": {
+    "title": "Keep apps from being deleted",
+    "hint": "This covers every app, flust too.",
+    "status": {
+      "on": "This setting is on.",
+      "off": "This setting is off.",
+      "inactive": "This setting may not work any more.",
+      "unconfirmed": "flust can't confirm that this setting is on.",
+      "unconfirmed-off": "flust can't confirm that this setting is off.",
+      "checking": "Checking this setting.",
+      "unknown": "flust can't tell whether this setting is on."
+    },
+    "removed": "It is no longer in Screen Time.",
+    "left": "flust no longer has access to Screen Time, and this setting is still there. Give access again to finish removing it.",
+    "filterMayReturn": "The filter can come back if you give flust access to Screen Time again.",
+    "again": "Turn back on",
+    "delay": "To be able to delete apps again, you wait 20 minutes, then you have 10 minutes to confirm.",
+    "settings": "In Settings, you can also remove flust's access to Screen Time with no wait. flust then no longer asks your iPhone to keep apps from being deleted.",
+    "problem": {
+      "not-authorized": "Without access to Screen Time, flust can't keep apps from being deleted.",
+      "unavailable": "flust couldn't turn on this setting. Try again."
+    },
+    "request": {
+      "about": "You asked to be able to delete apps again.",
+      "confirmTitle": "Let apps be deleted again?",
+      "kept": "flust couldn't turn off this setting. It stays on. Try again."
     }
   },
   "licenses": {

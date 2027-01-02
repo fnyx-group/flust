@@ -706,8 +706,8 @@ describe('the erase', () => {
     ['android', 'The filter and the app icon stay as they are.', /deleted\. This is permanent\.$/],
     [
       'ios',
-      'If the filter or app blocking is on, it is turned off too.',
-      /permanent\. If the filter or app/,
+      'If the filter, app blocking or the setting that keeps apps from being deleted is on, it is turned off too.',
+      /permanent\. If the filter, app blocking or the setting/,
     ],
   ] as const)('says what becomes of the filter on %s', async (os, line, message) => {
     jest.replaceProperty(Platform, 'OS', os);

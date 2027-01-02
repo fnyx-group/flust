@@ -271,8 +271,8 @@ it.each([
   [
     'a filter left',
     <FilterLeftScreen key="" onContinue={nothing} />,
-    "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.",
-    "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple ou le blocage d'apps est peut-être encore actif.",
+    "flust couldn't remove everything from Screen Time. Apple's filter, app blocking or the setting that keeps apps from being deleted may still be on.",
+    "flust n'a pas pu tout retirer de Temps d'écran. Le filtre d'Apple, le blocage d'apps ou le réglage qui empêche d'en supprimer est peut-être encore actif.",
   ],
 ])('says what flust knows of %s, in both languages', async (_, element, inEnglish, inFrench) => {
   await show(element, 1, 'en');

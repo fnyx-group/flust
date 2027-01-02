@@ -41,12 +41,13 @@ function createPhone(state: Partial<ScreenTimeState> = {}, saved: SavedChoice = 
   };
 
   // One run of flust, or one journey of the same run when it is given the bridge.
-  function launch(bridge = createScreenTimeBridge(native)) {
+  function launch(bridge = createScreenTimeBridge(native), finishesTurningOff = false) {
     const shown: string[] = [];
     const steps: string[] = [];
     const filter = createScreenTimeFilter({
       bridge,
       repository,
+      finishesTurningOff,
       onChange: () => void shown.push(view()),
       onProgress: () => void steps.push(filter.progress()),
     });
@@ -1400,4 +1401,21 @@ describe('finishing a turning off', () => {
     await finished;
     expect(phone.calls).toEqual(['getState', 'requestAuthorization']);
   });
+});
+
+// For the kept apps (docs/decisions/0077-keep-apps-on-iphone.md). Their journeys are in
+// test/filter-journeys.test.tsx.
+it('finishes nothing and saves nothing when it cannot read what was saved', async () => {
+  const { phone, database, launch } = createPhone(HELD, 'off');
+  database.broken = true;
+  const { view, filter } = launch(undefined, true);
+  await pass(CERTAIN_MS);
+  expect(view()).toBe('unknown');
+  expect(phone.calls).not.toContain('turnOff');
+  database.broken = false;
+  filter.check();
+  await pass(0);
+  expect(phone.policy).toBe('none');
+  expect(view()).toBe('off');
+  expect(database.saved).toBe('off');
 });

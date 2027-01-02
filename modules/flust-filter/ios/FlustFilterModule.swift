@@ -1,16 +1,20 @@
 import ExpoModulesCore
 
-// The iPhone filter and the blocked apps for JavaScript. The rules are in ScreenTimeFilter.swift and
-// AppBlocks.swift, which know nothing of Expo. Each failure rejects with a code of FilterFailure.
+// The iPhone filter, the blocked apps and the kept apps for JavaScript. The rules are in
+// ScreenTimeFilter.swift, AppBlocks.swift and KeptApps.swift, which know nothing of Expo. Each
+// failure rejects with a code of FilterFailure.
 public class FlustFilterModule: Module {
   private let filter = ScreenTimeFilter(
     authorization: SystemAuthorization(), store: SystemFilterStore())
   private let blocks = AppBlocks(authorization: SystemAuthorization(), store: SystemBlockStore())
+  private let keptApps = KeptApps(
+    authorization: SystemAuthorization(), store: SystemKeptAppsStore())
   private let picker = AppPicker()
 
   public func definition() -> ModuleDefinition {
     let filter = self.filter
     let blocks = self.blocks
+    let keptApps = self.keptApps
     let picker = self.picker
 
     Name("FlustFilter")
@@ -72,6 +76,22 @@ public class FlustFilterModule: Module {
 
     AsyncFunction("clearBlocks") { () async throws in
       try await Self.coded { try await blocks.clear() }
+    }
+
+    // The authorization and whether apps are kept from being deleted, in the same words as the
+    // filter. Shows nothing.
+    AsyncFunction("getKeptApps") { () async throws -> [String: String] in
+      let authorization = await keptApps.authorizationStatus()
+      let policy = await keptApps.held()
+      return ["authorization": authorization.rawValue, "policy": policy.rawValue]
+    }
+
+    AsyncFunction("keepApps") { () async throws in
+      try await Self.coded { try await keptApps.turnOn() }
+    }
+
+    AsyncFunction("releaseApps") { () async throws in
+      try await Self.coded { try await keptApps.turnOff() }
     }
   }
 

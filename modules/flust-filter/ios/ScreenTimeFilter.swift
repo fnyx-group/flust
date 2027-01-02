@@ -16,7 +16,8 @@ enum FilterAuthorization: String {
   case unknown
 }
 
-// What the store holds, by the names JavaScript reads.
+// What the store holds, by the names JavaScript reads. The kept apps use the first two
+// (KeptApps.swift).
 enum HeldPolicy: String {
   case nothing = "none"
   // Apple's adult filter with exactly the names of this version.
@@ -25,8 +26,8 @@ enum HeldPolicy: String {
   case other
 }
 
-// Why a call failed, for the filter and for the blocked apps (AppBlocks.swift), by the codes
-// JavaScript reads. None names a site or an app.
+// Why a call failed, for the filter, the blocked apps (AppBlocks.swift) and the kept apps
+// (KeptApps.swift), by the codes JavaScript reads. None names a site or an app.
 enum FilterFailure: String, Error {
   case canceled
   case noPasscode = "no-passcode"

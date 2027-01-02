@@ -25,8 +25,9 @@ The checks before each store release, in order. A release that fails one is not 
 9. If the video journal is built, the privacy policy covers it ([Privacy policy](#privacy-policy)).
 10. Before the first public release on Android, an independent security audit of the content filter has taken place, its TLS code included ([0033](../decisions/0033-android-filter-network-access.md)).
 11. Before the first public release, a psychologist or an addiction specialist has read the four short texts of "À lire", in every language of the app, and what they asked to change is changed. The date and their profession are written in [0076](../decisions/0076-short-texts.md).
-12. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released: its steps [for every release](manual-checklist.md#for-every-release), and the sections of what has changed since the last one.
-13. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
+12. Before the first public release on the iPhone with the switch that keeps apps from being deleted, item 25 of the iOS part of the [manual checklist](manual-checklist.md#ios) has passed on an iPhone, above all that apps can be deleted again once it is off. Developers report a setting that stays, with no remedy but to reset the device ([0077](../decisions/0077-keep-apps-on-iphone.md)).
+13. The Maestro flows and the full layout matrix (`scripts/e2e-android.sh --full-matrix`) pass on the field APK of the release bundle ([Testing](testing.md#end-to-end)), and the [manual checklist](manual-checklist.md) is done for the platforms being released: its steps [for every release](manual-checklist.md#for-every-release), and the sections of what has changed since the last one.
+14. The release goes out as a phased rollout on both stores ([Scenarios](../product/scenarios.md#production-incidents)).
 
 ## Native builds
 

@@ -5,6 +5,7 @@ import { createDatabase, type Database } from '@/data/database';
 import { createFilterRepository, type FilterRepository } from '@/data/filter-repository';
 import { createJournalRepository, type JournalRepository } from '@/data/journal-repository';
 import { createJourneyRepository, type JourneyRepository } from '@/data/journey-repository';
+import { createKeptAppsRepository, type KeptAppsRepository } from '@/data/kept-apps-repository';
 import { createLapseRepository, type LapseRepository } from '@/data/lapse-repository';
 import { createLockRepository, type LockRepository } from '@/data/lock-repository';
 import { applyMigrations, latestVersion, readUserVersion } from '@/data/migrate';
@@ -53,6 +54,7 @@ export type Storage = {
   readonly lock: LockRepository;
   readonly filter: FilterRepository;
   readonly blocks: BlocksRepository;
+  readonly keptApps: KeptAppsRepository;
   readonly backup: BackupRepository;
   readonly statistics: StatisticsRepository;
   readonly trustedPerson: TrustedPersonRepository;
@@ -343,6 +345,7 @@ function toStorage(deps: StorageDeps, db: Database): Storage {
     lock: createLockRepository(db),
     filter: createFilterRepository(db),
     blocks: createBlocksRepository(db),
+    keptApps: createKeptAppsRepository(db),
     backup: createBackupRepository(db),
     statistics: createStatisticsRepository(db),
     trustedPerson: createTrustedPersonRepository(db),

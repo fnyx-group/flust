@@ -20,10 +20,11 @@ import { createFakeScreenTime, hold, type FakePhone } from './fakes/fake-screen-
 import { createFakeStorage } from './fakes/fake-storage';
 import { seedJourney } from './seed';
 
-// Whole journeys with the iPhone filter and the blocked apps, through the real app: every route, every gate and the real
-// database, over a stand-in for the phone that follows what Apple documents
-// (test/fakes/fake-screen-time.ts). A test that names a possibility covers a behavior Apple does
-// not document, which docs/development/manual-checklist.md checks on a real iPhone.
+// Whole journeys with the iPhone filter, the blocked apps and the kept apps, through the real app:
+// every route, every gate and the real database, over a stand-in for the phone that follows what
+// Apple documents (test/fakes/fake-screen-time.ts). A test that names a possibility covers a
+// behavior Apple does not document, which docs/development/manual-checklist.md checks on a real
+// iPhone.
 
 const mockApp: {
   module: NativeScreenTime | null;
@@ -153,7 +154,7 @@ const CANNOT_CONFIRM_OFF = "flust can't confirm that the filter is off.";
 const MAY_RETURN = 'It can come back if you give flust access to Screen Time again.';
 const CANNOT_CONFIRM = "flust can't confirm that the filter is protecting.";
 const FILTER_LEFT =
-  "flust couldn't remove everything from Screen Time. Apple's filter or app blocking may still be on.";
+  "flust couldn't remove everything from Screen Time. Apple's filter, app blocking or the setting that keeps apps from being deleted may still be on.";
 const NOW = Date.UTC(2026, 11, 22, 12);
 
 const pass = (ms: number) =>
@@ -1985,6 +1986,812 @@ describe('the blocked apps', () => {
     await act(async () => router.push('/blocked-apps'));
     await pass(0);
     expect(screen.queryByText('Blocked apps')).toBeNull();
+    expect(phone.calls).toEqual([]);
+  });
+});
+
+describe('the setting that keeps apps from being deleted', () => {
+  const TITLE = 'Keep apps from being deleted';
+  const ABOUT = 'You asked to be able to delete apps again.';
+  const MAY_NOT_WORK = 'This setting may not work any more.';
+  const CANNOT_CONFIRM_SETTING = "flust can't confirm that this setting is on.";
+  const CANNOT_CONFIRM_SETTING_OFF = "flust can't confirm that this setting is off.";
+  const STAYS = "flust couldn't turn off this setting. It stays on. Try again.";
+  const LEFT = /^flust no longer has access to Screen Time, and this setting is still there/;
+  const keptSwitch = () => screen.getByRole('switch', { name: TITLE });
+
+  async function phoneThatKeeps(state: Partial<ScreenTimeState> = {}) {
+    const phone = await newPhone({ authorization: 'approved', ...state });
+    phone.keptApps = 'current';
+    await withStorage(phone, async (open) => unwrap(await open.keptApps.saveWanted(true)));
+    return phone;
+  }
+
+  async function openFilter(phone: Phone, settlesAfter: number | 'never' = 0) {
+    await relaunch(phone, settlesAfter, '/filter');
+    await pass(CERTAIN_MS);
+  }
+
+  async function toggle() {
+    await fireEvent.press(keptSwitch());
+    await pass(0);
+  }
+
+  async function confirmTurningOff() {
+    await press('Confirm');
+    expect(screen.getByText('Let apps be deleted again?')).toBeOnTheScreen();
+    await press('Turn off');
+  }
+
+  const waits = (minutes: number) =>
+    expect(screen.getByLabelText(`You can confirm in ${minutes} min.`)).toBeOnTheScreen();
+  const nothingWaits = () => expect(screen.queryByLabelText(/^You can confirm in/)).toBeNull();
+  // What VoiceOver reads from now on.
+  function listen() {
+    const announced = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibilityWithOptions')
+      .mockImplementation(() => undefined)
+      .mockClear();
+    return () => announced.mock.calls.map(([text]) => text);
+  }
+
+  // Turned off by a confirmed request, without the access and with the store still holding it.
+  async function phoneThatIsLeft(state: Partial<ScreenTimeState> = {}) {
+    const phone = await phoneThatKeeps(state);
+    phone.withoutAccess.clears = false;
+    phone.removeAccess({ seen: 'at-once' });
+    await openFilter(phone);
+    await toggle();
+    await pass(FILTER_WAIT_MS);
+    await confirmTurningOff();
+    expect(phone.keptApps).toBe('current');
+    expect(screen.getByText(LEFT)).toBeOnTheScreen();
+    return phone;
+  }
+
+  const savedKept = async (phone: Phone) =>
+    unwrap(await withStorage(phone, (open) => open.keptApps.loadWanted()));
+
+  it('is off at first, turns on at once, and leaves the filter off', async () => {
+    const phone = await newPhone();
+    await launch(phone, '/filter');
+    expect(keptSwitch()).not.toBeChecked();
+    expect(screen.getByText('This covers every app, flust too.')).toBeOnTheScreen();
+    const details = [/^To be able to delete apps again, you wait 20 minutes/, /^In Settings, you/];
+    for (const text of details) expect(screen.queryByText(text)).toBeNull();
+    await press('Learn more');
+    for (const text of details) expect(screen.getByText(text)).toBeOnTheScreen();
+
+    await toggle();
+    expect(phone.dialogs).toBe(1);
+    expect(phone.keptApps).toBe('current');
+    expect(keptSwitch()).toBeChecked();
+    expect(theSwitch()).not.toBeChecked();
+    expect(phone.policy).toBe('none');
+    expect(phone.calls).not.toContain('turnOn');
+    // Turning it on never clears anything.
+    expect(phone.calls).not.toContain('releaseApps');
+    nothingWaits();
+
+    await openFilter(phone);
+    expect(keptSwitch()).toBeChecked();
+    expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+  });
+
+  it('turns off only after 20 minutes and a confirmation', async () => {
+    const phone = await phoneThatKeeps();
+    await openFilter(phone);
+    await toggle();
+    expect(screen.getByText(ABOUT)).toBeOnTheScreen();
+    waits(20);
+    expect(keptSwitch()).toBeChecked();
+    expect(keptSwitch()).toBeDisabled();
+    await pass(FILTER_WAIT_MS - MS_PER_MINUTE);
+    expect(screen.queryByText('Confirm')).toBeNull();
+    await pass(MS_PER_MINUTE);
+    expect(phone.keptApps).toBe('current');
+    expect(phone.calls).not.toContain('releaseApps');
+    await confirmTurningOff();
+    expect(phone.keptApps).toBe('none');
+    expect(keptSwitch()).not.toBeChecked();
+    nothingWaits();
+    await openFilter(phone);
+    expect(keptSwitch()).not.toBeChecked();
+    expect(keptSwitch()).toBeEnabled();
+  });
+
+  it('stays when the request is cancelled or not confirmed in time', async () => {
+    const phone = await phoneThatKeeps();
+    await openFilter(phone);
+    await toggle();
+    await press('Cancel the request');
+    nothingWaits();
+
+    await toggle();
+    await pass(FILTER_WAIT_MS);
+    expect(screen.getByText('Confirm')).toBeOnTheScreen();
+    await pass(FULL_REQUEST_MS - FILTER_WAIT_MS);
+    expect(screen.queryByText('Confirm')).toBeNull();
+    expect(keptSwitch()).toBeChecked();
+    expect(phone.calls).not.toContain('releaseApps');
+  });
+
+  it('says what was asked aloud, and when it can be confirmed', async () => {
+    const phone = await phoneThatKeeps();
+    await openFilter(phone);
+    const said = listen();
+    await toggle();
+    expect(said()).toEqual([`${ABOUT} You can confirm in 20 min.`]);
+    await pass(FILTER_WAIT_MS);
+    expect(said()).toHaveLength(2);
+    expect(said()[1]).toMatch(/^You asked to be able to delete apps again\. Confirm within/);
+    // Under the other one, whose place does not change as the wait ends.
+    const answers = screen.getAllByRole('button', { name: /^(Confirm|Cancel the request)$/ });
+    expect(answers.map((one) => one.props.accessibilityHint as unknown)).toEqual([TITLE, TITLE]);
+    expect(answers[0]).toHaveTextContent('Cancel the request');
+    expect(answers[1]).toHaveTextContent('Confirm');
+  });
+
+  it('goes on waiting through a restart', async () => {
+    const phone = await phoneThatKeeps();
+    await openFilter(phone);
+    await toggle();
+    await pass(10 * MS_PER_MINUTE);
+    await openFilter(phone);
+    waits(10);
+    await pass(10 * MS_PER_MINUTE);
+    await confirmTurningOff();
+    expect(phone.keptApps).toBe('none');
+  });
+
+  describe('with the filter', () => {
+    // The countdown and the buttons of the filter come first, and its own are in its row.
+    it('each wait and stop on their own, on the same screen', async () => {
+      const phone = await phoneThatKeeps({ policy: 'current' });
+      await openFilter(phone);
+      await toggle();
+      await pass(5 * MS_PER_MINUTE);
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      waits(20);
+      waits(15);
+      expect(screen.getByText('The filter stays on')).toBeOnTheScreen();
+      expect(screen.getByText(ABOUT)).toBeOnTheScreen();
+      const cancels = screen.getAllByRole('button', { name: 'Cancel the request' });
+      expect(cancels.map((button) => button.props.accessibilityHint as unknown)).toEqual([
+        TITLE,
+        undefined,
+      ]);
+
+      await pass(15 * MS_PER_MINUTE);
+      await confirmTurningOff();
+      expect(phone.keptApps).toBe('none');
+      expect(phone.policy).toBe('current');
+      expect(phone.calls).not.toContain('turnOff');
+      waits(5);
+
+      await pass(5 * MS_PER_MINUTE);
+      await press('Confirm');
+      expect(screen.getByText('Turn the filter off?')).toBeOnTheScreen();
+      await press('Turn off');
+      expect(phone.policy).toBe('none');
+    });
+
+    it('stays on when the filter is turned off', async () => {
+      const phone = await phoneThatKeeps({ policy: 'current' });
+      await openFilter(phone);
+      await expectTheWait(phone);
+      expect(phone.keptApps).toBe('current');
+      expect(keptSwitch()).toBeChecked();
+      expect(phone.calls).not.toContain('releaseApps');
+    });
+
+    it('cancels its own request alone', async () => {
+      const phone = await phoneThatKeeps({ policy: 'current' });
+      await openFilter(phone);
+      await toggle();
+      await pass(5 * MS_PER_MINUTE);
+      await fireEvent.press(theSwitch());
+      await pass(0);
+      const [own] = screen.getAllByRole('button', { name: 'Cancel the request' });
+      await fireEvent.press(own as NonNullable<typeof own>);
+      await pass(0);
+      waits(20);
+      expect(screen.queryByText(ABOUT)).toBeNull();
+      expect(keptSwitch()).toBeEnabled();
+    });
+
+    it('asks for the access one at a time', async () => {
+      const phone = await newPhone();
+      await launch(phone, '/filter');
+      const answer = hold(phone, 'requestAuthorization');
+      await toggle();
+      expect(theSwitch()).toBeDisabled();
+      await pass(ASKING_SHOWN_MS);
+      expect(screen.getAllByText(ASKED)).toHaveLength(1);
+      answer();
+      await pass(0);
+      expect(screen.queryByText(ASKED)).toBeNull();
+      expect(theSwitch()).toBeEnabled();
+      expect(phone.keptApps).toBe('current');
+      expect(phone.policy).toBe('none');
+    });
+
+    it('says before it asks for the access that the filter can come back', async () => {
+      const RETURNS = 'The filter can come back if you give flust access to Screen Time again.';
+      const phone = await newPhone({ authorization: 'approved', policy: 'current' });
+      phone.withoutAccess.clears = false;
+      await openFilter(phone);
+      expect(screen.queryByText(RETURNS)).toBeNull();
+      phone.removeAccess({ seen: 'at-once' });
+      await comeBack();
+      await pass(CERTAIN_MS);
+      await waitThenTurnOff();
+      expect(phone.policy).toBe('current');
+      expect(screen.getByText(RETURNS)).toBeOnTheScreen();
+      await toggle();
+      expect(phone.keptApps).toBe('current');
+      expect(screen.queryByText(RETURNS)).toBeNull();
+    });
+
+    it('leaves the filter free once the screen is left, whatever Apple does not answer', async () => {
+      const phone = await newPhone();
+      await launch(phone, '/settings');
+      await act(async () => router.push('/filter'));
+      await pass(0);
+      hold(phone, 'requestAuthorization');
+      await toggle();
+      await pass(ASKING_SHOWN_MS);
+      expect(theSwitch()).toBeDisabled();
+      await act(async () => router.back());
+      await pass(0);
+      await act(async () => router.push('/filter'));
+      await pass(0);
+      expect(theSwitch()).toBeEnabled();
+      expect(keptSwitch()).toBeEnabled();
+      expect(screen.queryByText(ASKED)).toBeNull();
+    });
+
+    it('leaves the filter free when the screen is left at once', async () => {
+      const phone = await newPhone();
+      await launch(phone, '/settings');
+      await act(async () => router.push('/filter'));
+      await pass(0);
+      hold(phone, 'requestAuthorization');
+      await toggle();
+      await pass(ASKING_SHOWN_MS / 2);
+      await act(async () => router.back());
+      await pass(ASKING_SHOWN_MS);
+      await act(async () => router.push('/filter'));
+      await pass(0);
+      expect(theSwitch()).toBeEnabled();
+      expect(screen.queryByText(ASKED)).toBeNull();
+    });
+
+    it('shows the filter that comes back with the access', async () => {
+      const phone = await newPhone({ authorization: 'approved', policy: 'current' });
+      phone.withoutAccess.clears = false;
+      phone.removeAccess({ seen: 'at-once' });
+      await openFilter(phone);
+      await waitThenTurnOff();
+      expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+      await toggle();
+      expect(phone.keptApps).toBe('current');
+      expect(screen.getByText('The filter is on.')).toBeOnTheScreen();
+    });
+
+    it('keeps the sheet of the filter from opening over the dialog', async () => {
+      const phone = await phoneThatKeeps({ policy: 'current' });
+      phone.removeAccess({ seen: 'at-once' });
+      await openFilter(phone);
+      const answer = hold(phone, 'requestAuthorization');
+      const button = () => screen.getByRole('button', { name: 'Turn the filter back on' });
+      expect(button()).toBeEnabled();
+      await press('Turn back on');
+      expect(button()).toBeDisabled();
+      answer();
+      await pass(0);
+      expect(keptSwitch()).toBeChecked();
+    });
+
+    it('lets the filter be read again while it asks for the access', async () => {
+      const phone = await newPhone();
+      phone.broken = { getState: 'unavailable' };
+      await openFilter(phone);
+      const answer = hold(phone, 'requestAuthorization');
+      await toggle();
+      phone.broken = {};
+      await press('Try again');
+      expect(screen.getByText('The filter is off.')).toBeOnTheScreen();
+      answer();
+      await pass(0);
+      expect(phone.keptApps).toBe('current');
+    });
+
+    it('can be read again and finished while the filter asks for the access', async () => {
+      const phone = await phoneThatIsLeft();
+      const answer = hold(phone, 'requestAuthorization');
+      await turnOnFromTheSwitch();
+      phone.broken = { getKeptApps: 'unavailable' };
+      const finishing = screen.getByRole('button', { name: 'Give access again' });
+      expect(finishing).toBeEnabled();
+      await comeBack();
+      await pass(CERTAIN_MS);
+      phone.broken = {};
+      await press('Try again');
+      expect(screen.getByText(LEFT)).toBeOnTheScreen();
+      await press('Give access again');
+      answer();
+      await pass(0);
+      expect(phone.dialogs).toBe(1);
+      expect(phone.keptApps).toBe('none');
+      expect(phone.policy).toBe('current');
+    });
+
+    it('cannot ask for the access while the filter does', async () => {
+      const phone = await newPhone();
+      await launch(phone, '/filter');
+      const answer = hold(phone, 'requestAuthorization');
+      await turnOnFromTheSwitch();
+      expect(keptSwitch()).toBeDisabled();
+      answer();
+      await pass(0);
+      expect(keptSwitch()).toBeEnabled();
+      expect(phone.policy).toBe('current');
+      expect(phone.keptApps).toBe('none');
+    });
+  });
+
+  describe('a turning off that fails', () => {
+    it('is said, and can be tried again at once, with no other request', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      phone.broken = { releaseApps: 'not-cleared' };
+      const said = listen();
+      await confirmTurningOff();
+      expect(screen.getByText(STAYS)).toBeOnTheScreen();
+      expect(said()).toEqual([STAYS]);
+      expect(keptSwitch()).toBeChecked();
+      expect(phone.keptApps).toBe('current');
+      nothingWaits();
+
+      await press('Try again');
+      expect(said()).toEqual([STAYS, STAYS]);
+      await toggle();
+      expect(screen.getByText(STAYS)).toBeOnTheScreen();
+      nothingWaits();
+      expect(await savedKept(phone)).toBe('off');
+
+      phone.broken = {};
+      await press('Try again');
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByText(STAYS)).toBeNull();
+      expect(keptSwitch()).not.toBeChecked();
+      expect(phone.calls).not.toContain('requestAuthorization');
+    });
+
+    it('ends its request even when Screen Time does not answer', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      phone.broken = { releaseApps: 'unavailable', getKeptApps: 'unavailable' };
+      await confirmTurningOff();
+      await pass(CERTAIN_MS);
+      expect(await savedKept(phone)).toBe('off');
+      // Nothing that could still be taken back.
+      expect(screen.queryByText('Cancel the request')).toBeNull();
+      expect(screen.queryByText('Confirm')).toBeNull();
+      expect(screen.queryByText("If you don't confirm, nothing changes.")).toBeNull();
+      expect(screen.getByRole('alert')).toHaveTextContent(CANNOT_CONFIRM_SETTING_OFF);
+      phone.broken = {};
+      await press('Try again');
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByRole('alert')).toBeNull();
+      // Nor is that failure said again later.
+      await toggle();
+      await pass(CERTAIN_MS);
+      expect(keptSwitch()).toBeChecked();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('keeps its request when the turning off could not be saved', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      phone.broken = { getKeptApps: 'unavailable' };
+      const db = await phone.storage.rawDatabase();
+      await db.exec(`CREATE TRIGGER full BEFORE UPDATE ON setting
+        WHEN NEW.key = 'kept-apps-wanted' BEGIN SELECT RAISE(ABORT, 'disk full'); END;`);
+      await confirmTurningOff();
+      expect(await savedKept(phone)).toBe('on');
+      expect(phone.calls).not.toContain('releaseApps');
+      expect(screen.getByText('Cancel the request')).toBeOnTheScreen();
+      await db.exec('DROP TRIGGER full');
+      await db.close();
+      phone.broken = {};
+      await confirmTurningOff();
+      expect(phone.keptApps).toBe('none');
+    });
+
+    it('is finished by itself at the next launch or return to flust', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      phone.broken = { releaseApps: 'not-cleared' };
+      await confirmTurningOff();
+      await relaunch(phone, 0, '/filter');
+      await pass(CERTAIN_MS);
+      await comeBack();
+      await pass(0);
+      expect(screen.getByText(STAYS)).toBeOnTheScreen();
+      phone.broken = {};
+      await comeBack();
+      await pass(0);
+      expect(phone.keptApps).toBe('none');
+      expect(keptSwitch()).not.toBeChecked();
+    });
+
+    // Another request, such as one made since on another connection: its own wait is not over.
+    it('leaves it on when the request saved is not the one confirmed', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      await withStorage(phone, async (open) => {
+        const at = { wall: Date.now(), elapsed: mockApp.elapsed, boot: null };
+        unwrap(await open.keptApps.saveRequest({ leftMs: FULL_REQUEST_MS }, at));
+      });
+      await confirmTurningOff();
+      expect(phone.calls).not.toContain('releaseApps');
+      expect(phone.keptApps).toBe('current');
+      waits(20);
+    });
+
+    it('ends its request without a word when it goes through later than flust waits', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      phone.late = { releaseApps: 9 * MS_PER_SECOND };
+      await confirmTurningOff();
+      await pass(8 * MS_PER_SECOND);
+      expect(screen.getByRole('alert')).toHaveTextContent(CANNOT_CONFIRM_SETTING_OFF);
+      await pass(10 * MS_PER_SECOND);
+      expect(phone.keptApps).toBe('none');
+      expect(keptSwitch()).not.toBeChecked();
+      expect(screen.queryByText('Confirm')).toBeNull();
+      expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('is not taken for done when the access reads as neither given nor removed', async () => {
+      const phone = await phoneThatKeeps();
+      Object.assign(phone.withoutAccess, { reads: false, clears: false });
+      await openFilter(phone, 'never');
+      expect(screen.getByText(CANNOT_CONFIRM_SETTING)).toBeOnTheScreen();
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      await confirmTurningOff();
+      expect(screen.getByText(CANNOT_CONFIRM_SETTING_OFF)).toBeOnTheScreen();
+      expect(phone.keptApps).toBe('current');
+      nothingWaits();
+
+      await press('Check access');
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByText(CANNOT_CONFIRM_SETTING_OFF)).toBeNull();
+      expect(keptSwitch()).not.toBeChecked();
+      expect(phone.calls).not.toContain('keepApps');
+    });
+
+    it('can be finished with no other wait once the access is given again', async () => {
+      const phone = await phoneThatIsLeft();
+      await press('Give access again');
+      expect(phone.dialogs).toBe(1);
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByText(LEFT)).toBeNull();
+      expect(keptSwitch()).not.toBeChecked();
+    });
+
+    it('can be tried again at once when that fails too', async () => {
+      const phone = await phoneThatIsLeft();
+      phone.broken = { releaseApps: 'not-cleared' };
+      await press('Give access again');
+      expect(screen.getByText(STAYS)).toBeOnTheScreen();
+      expect(keptSwitch()).toBeChecked();
+      phone.broken = {};
+      await toggle();
+      expect(phone.keptApps).toBe('none');
+      nothingWaits();
+    });
+
+    it('is finished by itself when the filter gets the access back', async () => {
+      const phone = await phoneThatIsLeft();
+      await turnOnFromTheSwitch();
+      expect(phone.policy).toBe('current');
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByText(LEFT)).toBeNull();
+      expect(keptSwitch()).not.toBeChecked();
+      await comeBack();
+      await pass(0);
+      expect(keptSwitch()).not.toBeChecked();
+      expect(phone.calls).not.toContain('keepApps');
+    });
+
+    it('is finished by itself when the access comes back in Settings', async () => {
+      const phone = await phoneThatIsLeft();
+      phone.giveAccess({ seen: 'at-once' });
+      await comeBack();
+      await pass(0);
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByText(LEFT)).toBeNull();
+      expect(keptSwitch()).not.toBeChecked();
+    });
+  });
+
+  // A developer reports a setting that stays although it was turned off.
+  describe('once turned off', () => {
+    const released = (phone: Phone) => phone.calls.filter((name) => name === 'releaseApps').length;
+
+    async function turnedOff() {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      await confirmTurningOff();
+      return phone;
+    }
+
+    it('is cleared again once at each launch, without a word', async () => {
+      const phone = await turnedOff();
+      for (let run = 0; run < 2; run += 1) {
+        await relaunch(phone, 0, '/filter');
+        const said = listen();
+        await pass(CERTAIN_MS);
+        await comeBack();
+        await pass(0);
+        const before = released(phone);
+        expect(before).toBeGreaterThan(0);
+        phone.calls.length = 0;
+        await comeBack();
+        await pass(CERTAIN_MS);
+        expect(released(phone)).toBe(0);
+        expect(said()).toEqual([]);
+        expect(keptSwitch()).not.toBeChecked();
+        expect(keptSwitch()).toBeEnabled();
+      }
+    });
+
+    it('is cleared with the access, even when it reads as given only later', async () => {
+      const phone = await turnedOff();
+      await relaunch(phone, 'never', '/');
+      await pass(CERTAIN_MS);
+      expect(phone.authorization).toBe('not-determined');
+      phone.giveAccess({ seen: 'at-once' });
+      phone.calls.length = 0;
+      await act(async () => router.push('/filter'));
+      await pass(0);
+      expect(released(phone)).toBe(1);
+      await comeBack();
+      await pass(CERTAIN_MS);
+      expect(released(phone)).toBe(1);
+    });
+
+    it('can be turned on again, and is then left alone at launch', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      await confirmTurningOff();
+      await toggle();
+      expect(phone.keptApps).toBe('current');
+      const before = released(phone);
+      await openFilter(phone);
+      expect(released(phone)).toBe(before);
+      expect(keptSwitch()).toBeChecked();
+    });
+
+    it('changes nothing for who has never used it, nor for what an erase or a restore left', async () => {
+      const unused = await newPhone({ authorization: 'approved' });
+      await openFilter(unused);
+      expect(released(unused)).toBe(0);
+      const found = await newPhone({ authorization: 'approved' });
+      found.keptApps = 'current';
+      await openFilter(found);
+      expect(released(found)).toBe(0);
+      expect(keptSwitch()).toBeChecked();
+    });
+  });
+
+  describe('without the access to Screen Time', () => {
+    it('does not turn on, and says why', async () => {
+      const phone = await newPhone();
+      phone.answers = 'refuse';
+      await launch(phone, '/filter');
+      await toggle();
+      await pass(CERTAIN_MS);
+      expect(phone.keptApps).toBe('none');
+      expect(keptSwitch()).not.toBeChecked();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        "Without access to Screen Time, flust can't keep apps from being deleted.",
+      );
+    });
+
+    it('says nothing of a dialog the person closed', async () => {
+      const phone = await newPhone();
+      phone.answers = 'close';
+      await launch(phone, '/filter');
+      await toggle();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(keptSwitch()).not.toBeChecked();
+    });
+
+    it('says what to do when the access cannot be asked for', async () => {
+      const phone = await newPhone();
+      phone.broken = { requestAuthorization: 'no-passcode' };
+      await launch(phone, '/filter');
+      await toggle();
+      expect(screen.getByRole('alert')).toHaveTextContent(/^This iPhone has no passcode/);
+    });
+
+    it('shows that it may not work once it is removed, and asks again only after a tap', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone);
+      phone.removeAccess({ seen: 'at-once' });
+      await comeBack();
+      await pass(CERTAIN_MS);
+      expect(screen.getByText(MAY_NOT_WORK)).toBeOnTheScreen();
+      expect(phone.calls).not.toContain('requestAuthorization');
+      await press('Turn back on');
+      expect(phone.dialogs).toBe(1);
+      expect(screen.queryByText(MAY_NOT_WORK)).toBeNull();
+      expect(keptSwitch()).toBeChecked();
+    });
+
+    it('can be turned off while Apple does not answer another wish', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone, 'never');
+      await toggle();
+      await pass(FILTER_WAIT_MS);
+      hold(phone, 'requestAuthorization');
+      const said = listen();
+      await press('Check access');
+      await pass(ASKING_SHOWN_MS);
+      expect(said()).toEqual([ASKED]);
+      await confirmTurningOff();
+      expect(phone.keptApps).toBe('none');
+      expect(screen.queryByText(ASKED)).toBeNull();
+    });
+
+    it('takes the wait when it cannot be confirmed, whatever Apple does not answer', async () => {
+      const phone = await phoneThatKeeps();
+      await openFilter(phone, 'never');
+      const answer = hold(phone, 'requestAuthorization');
+      await press('Check access');
+      await pass(ASKING_SHOWN_MS);
+      expect(screen.getByText(ASKED)).toBeOnTheScreen();
+      // The way out takes the other wish back.
+      await toggle();
+      waits(20);
+      expect(screen.queryByText(ASKED)).toBeNull();
+      answer();
+      await pass(FILTER_WAIT_MS);
+      await confirmTurningOff();
+      expect(phone.keptApps).toBe('none');
+      expect(phone.calls).not.toContain('keepApps');
+    });
+  });
+
+  it('says when it is gone from Screen Time', async () => {
+    const phone = await phoneThatKeeps();
+    phone.keptApps = 'none';
+    await openFilter(phone);
+    expect(screen.getByText(MAY_NOT_WORK)).toBeOnTheScreen();
+    expect(screen.getByText('It is no longer in Screen Time.')).toBeOnTheScreen();
+  });
+
+  it('says so when it could not be turned on, and nothing more when the store lost it', async () => {
+    const phone = await newPhone({ authorization: 'approved' });
+    phone.broken = { keepApps: 'not-applied' };
+    await openFilter(phone);
+    await toggle();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "flust couldn't turn on this setting. Try again.",
+    );
+    expect(keptSwitch()).not.toBeChecked();
+    expect(await savedKept(phone)).toBeNull();
+  });
+
+  it('says no more that it could not be turned on once it has read as on', async () => {
+    const phone = await newPhone({ authorization: 'approved' });
+    phone.broken = { keepApps: 'not-applied' };
+    await openFilter(phone);
+    await toggle();
+    expect(screen.getByRole('alert')).toBeOnTheScreen();
+    // Applied after all.
+    phone.keptApps = 'current';
+    await comeBack();
+    await pass(0);
+    expect(keptSwitch()).toBeChecked();
+    phone.keptApps = 'none';
+    await comeBack();
+    await pass(CERTAIN_MS);
+    expect(screen.getByText(MAY_NOT_WORK)).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('can be read again when Screen Time does not answer', async () => {
+    const UNKNOWN = "flust can't tell whether this setting is on.";
+    const phone = await phoneThatKeeps();
+    phone.broken = { getKeptApps: 'unavailable' };
+    await openFilter(phone);
+    expect(screen.getByText(UNKNOWN)).toBeOnTheScreen();
+    expect(keptSwitch()).toBeDisabled();
+    const said = listen();
+    await press('Try again');
+    expect(said()).toEqual([UNKNOWN]);
+    phone.broken = {};
+    await press('Try again');
+    expect(keptSwitch()).toBeChecked();
+    expect(keptSwitch()).toBeEnabled();
+  });
+
+  async function eraseAll() {
+    await press('Erase your data');
+    await press('Erase everything');
+    await pass(STEP_LIMIT_MS);
+  }
+
+  it('goes with everything else when it is erased, with no wait', async () => {
+    const phone = await phoneThatKeeps();
+    await relaunch(phone, 0, '/erase');
+    await eraseAll();
+    expect(phone.keptApps).toBe('none');
+    expect(screen.getByText('Start')).toBeOnTheScreen();
+  });
+
+  it('may be left by an erase, which says so and can try again', async () => {
+    const phone = await phoneThatKeeps();
+    phone.broken = { releaseApps: 'not-cleared' };
+    await relaunch(phone, 0, '/erase');
+    await eraseAll();
+    expect(screen.getByText(FILTER_LEFT)).toBeOnTheScreen();
+    phone.broken = {};
+    await press('Try again');
+    await pass(STEP_LIMIT_MS);
+    expect(phone.keptApps).toBe('none');
+    expect(screen.queryByText(FILTER_LEFT)).toBeNull();
+  });
+
+  it('stays through a restore, with a new wait, and is not in the backup', async () => {
+    const phone = await phoneThatKeeps();
+    await openFilter(phone);
+    await toggle();
+    mockApp.backup = await backupOf(phone);
+    expect(new TextDecoder().decode(mockApp.backup)).not.toMatch(/kept-apps/);
+    await pass(FILTER_WAIT_MS - MS_PER_MINUTE);
+    await relaunch(phone, 0, '/restore');
+    await press('Choose the file');
+    await fireEvent.changeText(screen.getByLabelText('Passphrase'), 'correct horse battery');
+    await press('Restore');
+    await press('Replace');
+    await pass(CERTAIN_MS);
+    expect(phone.keptApps).toBe('current');
+    await openFilter(phone);
+    expect(keptSwitch()).toBeChecked();
+    nothingWaits();
+    await toggle();
+    waits(20);
+  });
+
+  it('does not exist on Android', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const phone = await newPhone();
+    await launch(phone, '/filter');
+    expect(screen.queryByRole('switch', { name: TITLE })).toBeNull();
     expect(phone.calls).toEqual([]);
   });
 });

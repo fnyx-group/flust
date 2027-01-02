@@ -588,7 +588,7 @@
     "back": "Zurück",
     "title": "Alles löschen",
     "what": "Alles, was in flust ist, wird von diesem Handy gelöscht.",
-    "filter": "Wenn der Filter an ist oder Apps blockiert sind, wird auch das ausgeschaltet.",
+    "filter": "Wenn der Filter an ist, Apps blockiert sind oder das Löschen von Apps verhindert wird, wird auch das ausgeschaltet.",
     "stays": "Der Filter und das App-Symbol bleiben, wie sie sind.",
     "final": "Das lässt sich nicht rückgängig machen.",
     "noRecovery": "Zurückholen kannst du dann nur, was in einem Backup ist.",
@@ -597,7 +597,7 @@
     "confirm": {
       "title": "Endgültig löschen?",
       "message": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen.",
-      "messageFilter": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen. Wenn der Filter an ist oder Apps blockiert sind, wird auch das ausgeschaltet.",
+      "messageFilter": "Alles, was in flust ist, wird gelöscht. Das lässt sich nicht rückgängig machen. Wenn der Filter an ist, Apps blockiert sind oder das Löschen von Apps verhindert wird, wird auch das ausgeschaltet.",
       "cancel": "Abbrechen",
       "erase": "Alles löschen"
     },
@@ -610,7 +610,7 @@
     },
     "filterLeft": {
       "title": "Deine Daten sind gelöscht",
-      "body": "flust konnte nicht alles aus der Bildschirmzeit entfernen. Vielleicht ist der Filter von Apple noch an, oder es sind noch Apps blockiert.",
+      "body": "flust konnte nicht alles aus der Bildschirmzeit entfernen. Vielleicht ist der Filter von Apple noch an, es sind noch Apps blockiert, oder das Löschen von Apps wird noch verhindert.",
       "settings": "Um das zu entfernen, öffne die Einstellungen, such nach Bildschirmzeit und schalte dort den Zugriff für flust aus.",
       "later": "Du kannst auch weitermachen. Was noch an ist, kannst du später in flust ausschalten, nach 20 Minuten Wartezeit.",
       "failed": "flust konnte immer noch nicht alles entfernen.",
@@ -1733,6 +1733,34 @@
       "kept": "flust konnte nicht freigeben, was du wolltest. Es bleibt blockiert.",
       "unconfirmed": "flust kann nicht prüfen, ob es freigegeben ist.",
       "changed": "flust findet in der Bildschirmzeit nicht mehr, was du freigeben wolltest. Es wurde nichts freigegeben. Du kannst alles freigeben lassen."
+    }
+  },
+  "keptApps": {
+    "title": "Löschen von Apps verhindern",
+    "hint": "Das gilt für alle Apps, auch für flust.",
+    "status": {
+      "on": "Diese Einstellung ist an.",
+      "off": "Diese Einstellung ist aus.",
+      "inactive": "Diese Einstellung funktioniert vielleicht nicht mehr.",
+      "unconfirmed": "flust kann nicht prüfen, ob diese Einstellung an ist.",
+      "unconfirmed-off": "flust kann nicht prüfen, ob diese Einstellung aus ist.",
+      "checking": "Diese Einstellung wird geprüft.",
+      "unknown": "flust weiß nicht, ob diese Einstellung an ist."
+    },
+    "removed": "Sie ist nicht mehr in der Bildschirmzeit.",
+    "left": "flust hat keinen Zugriff mehr auf die Bildschirmzeit, und diese Einstellung ist dort noch da. Gib wieder Zugriff, um sie ganz zu entfernen.",
+    "filterMayReturn": "Der Filter kann zurückkommen, wenn du flust wieder Zugriff auf die Bildschirmzeit gibst.",
+    "again": "Wieder einschalten",
+    "delay": "Um wieder Apps löschen zu können, wartest du 20 Minuten und hast dann 10 Minuten zum Bestätigen.",
+    "settings": "In den Einstellungen kannst du flust den Zugriff auf die Bildschirmzeit auch ohne Wartezeit entziehen. flust bittet dein iPhone dann nicht mehr, das Löschen von Apps zu verhindern.",
+    "problem": {
+      "not-authorized": "Ohne Zugriff auf die Bildschirmzeit kann flust das Löschen von Apps nicht verhindern.",
+      "unavailable": "flust konnte diese Einstellung nicht einschalten. Versuch es noch mal."
+    },
+    "request": {
+      "about": "Du möchtest wieder Apps löschen können.",
+      "confirmTitle": "Löschen von Apps wieder erlauben?",
+      "kept": "flust konnte diese Einstellung nicht ausschalten. Sie bleibt an. Versuch es noch mal."
     }
   },
   "licenses": {

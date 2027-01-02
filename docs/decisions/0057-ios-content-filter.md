@@ -23,7 +23,7 @@ Our lists hold about 304,000 domains, so the iPhone cannot take them. The AI lis
 - The code is Swift, in `modules/flust-filter`. `ios.entitlements` in `app.json` sets the entitlement, with no config plugin.
 - At launch, flust reads the authorization and the store. When the filter should be on and either says otherwise, it shows the filter as inactive.
 - flust never asks for the Family Controls App and Website Usage capability, which can reveal the domains visited.
-- Nothing blocks the removal of flust in 1.0. Apple's setting covers every app on the phone, and individual authorization does not guarantee it.
+- Nothing blocks the removal of flust in 1.0. Apple's setting covers every app on the phone, and individual authorization does not guarantee it. Since then, the person can turn that setting on, apart from the filter ([0077](0077-keep-apps-on-iphone.md)).
 - Turning the filter off in flust follows the delay of [0040](0040-filter-delay.md). On iOS it does not trust the date either ([update of 0040](0040-filter-delay.md#update-2026-12-22-the-wait-on-ios-without-the-date)).
 
 ### Identifiers

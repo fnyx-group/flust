@@ -10,11 +10,11 @@ import {
 } from '@/domain/app-blocks';
 import type { ScreenTimeFailure, ScreenTimeState } from '@/domain/screen-time';
 
-// The iPhone's side of the filter and of the blocked apps: the access the person gives and Apple's
-// two stores, which outlive flust, behind the functions of modules/flust-filter/ios. It does what the Swift module does and
-// what Apple documents. What Apple does not document is marked below: a test that relies on it
-// covers a possibility, not a fact, and docs/development/manual-checklist.md checks it on a real
-// iPhone.
+// The iPhone's side of the filter, of the blocked apps and of the kept apps: the access the person
+// gives and Apple's three stores, which outlive flust, behind the functions of
+// modules/flust-filter/ios. It does what the Swift module does and what Apple documents. What Apple
+// does not document is marked below: a test that relies on it covers a possibility, not a fact, and
+// docs/development/manual-checklist.md checks it on a real iPhone.
 //
 // Documented (docs/decisions/0057-ios-content-filter.md):
 // - the status starts at not determined in each run, and a request that succeeds sets it,
@@ -35,6 +35,8 @@ export type FakePhone = {
   policy: ScreenTimeState['policy'];
   // What the store of the blocked apps holds, by the same rules.
   blocks: BlockedItems;
+  // Whether the store of the kept apps keeps them from being deleted, by the same rules.
+  keptApps: 'none' | 'current';
   // What is chosen when the person ends the picker, from what it opened on, or null when they
   // cancel.
   picks: (shown: BlockedItems) => BlockedItems | null;
@@ -100,6 +102,7 @@ export function createFakeScreenTime(state: Partial<ScreenTimeState> = {}) {
     authorization: state.authorization ?? 'not-determined',
     policy: state.policy ?? 'none',
     blocks: NOTHING,
+    keptApps: 'none',
     picks: () => null,
     pickers: [],
     keepsBlocks: true,
@@ -136,6 +139,7 @@ export function createFakeScreenTime(state: Partial<ScreenTimeState> = {}) {
   const open = () => phone.access === 'given' && phone.authorization === 'approved';
   const held = () => (open() || phone.withoutAccess.reads ? phone.policy : 'none');
   const heldBlocks = () => (open() || phone.withoutAccess.reads ? phone.blocks : NOTHING);
+  const heldKept = () => (open() || phone.withoutAccess.reads ? phone.keptApps : 'none');
   let closePicker: () => void = () => undefined;
 
   // As AppBlocks.swift: what does not read back is taken back.
@@ -219,6 +223,19 @@ export function createFakeScreenTime(state: Partial<ScreenTimeState> = {}) {
         answer('clearBlocks', () => {
           if (open() || phone.withoutAccess.clears) phone.blocks = NOTHING;
           if (!isNothing(heldBlocks())) throw screenTimeError('not-cleared');
+        }),
+      getKeptApps: () =>
+        answer('getKeptApps', () => ({ authorization: phone.authorization, policy: heldKept() })),
+      keepApps: () =>
+        answer('keepApps', () => {
+          if (phone.authorization !== 'approved') throw screenTimeError('not-authorized');
+          if (!open() && !phone.withoutAccess.writes) throw screenTimeError('not-applied');
+          phone.keptApps = 'current';
+        }),
+      releaseApps: () =>
+        answer('releaseApps', () => {
+          if (open() || phone.withoutAccess.clears) phone.keptApps = 'none';
+          if (heldKept() !== 'none') throw screenTimeError('not-cleared');
         }),
     };
   }

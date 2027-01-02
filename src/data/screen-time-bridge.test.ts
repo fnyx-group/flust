@@ -108,6 +108,28 @@ describe('the blocked apps, over the bridge', () => {
   });
 });
 
+describe('the kept apps, over the bridge', () => {
+  it('are read, turned on and turned off apart from the filter', async () => {
+    const { bridge, phone } = setUp();
+    expect(await bridge.keptApps.turnOn()).toEqual(ok(undefined));
+    expect(phone.keptApps).toBe('current');
+    expect(await bridge.keptApps.read()).toEqual({ authorization: 'approved', policy: 'current' });
+    expect(await bridge.read()).toEqual({ authorization: 'approved', policy: 'none' });
+    expect(await bridge.keptApps.turnOff()).toEqual(ok(undefined));
+    expect(phone.keptApps).toBe('none');
+    expect(phone.calls).toEqual(['keepApps', 'getKeptApps', 'getState', 'releaseApps']);
+  });
+
+  it('do not wait for a call about the filter that never answers, and the reverse', async () => {
+    const { bridge, phone } = setUp();
+    phone.broken = { getState: 'never', getKeptApps: 'never' };
+    void bridge.read();
+    expect(await bridge.keptApps.turnOn()).toEqual(ok(undefined));
+    void bridge.keptApps.read();
+    expect(await bridge.blocks.read()).not.toBeNull();
+  });
+});
+
 describe('the calls to Screen Time', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());

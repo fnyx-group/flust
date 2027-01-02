@@ -20,6 +20,8 @@ const FLOWER = 112;
 type FilterStateProps = {
   view: Exclude<FilterView, { state: 'unavailable' }>;
   busy: boolean;
+  // Something else asks for the access to Screen Time: the sheet of the filter would open over it.
+  accessAsked: boolean;
   onEnable: () => void;
   onCheck: () => void;
   onFinishTurningOff: () => void;
@@ -32,6 +34,7 @@ type FilterStateProps = {
 export function FilterState({
   view,
   busy,
+  accessAsked,
   onEnable,
   onCheck,
   onFinishTurningOff,
@@ -68,7 +71,7 @@ export function FilterState({
         <Button
           variant="secondary"
           label={reasonActionLabel(t, view.reason)}
-          disabled={busy}
+          disabled={busy || accessAsked}
           onPress={action === 'enable' ? onEnable : onNetworkSettings}
         />
       )}
@@ -106,7 +109,7 @@ export function FilterState({
           <Button
             variant="secondary"
             label={t('filter.screenTime.unconfirmed.action')}
-            disabled={busy}
+            disabled={busy || accessAsked}
             onPress={onEnable}
           />
         </>
